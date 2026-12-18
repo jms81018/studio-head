@@ -94,9 +94,8 @@ file is missing, a generated placeholder is shown.
 3. Headless simulation of one movie from pitch to results, with tests
 4. Balance report script
 5. Minimal UI to play one movie end to end
+5b. Electron shell: real mods folder (tested by loading mods from an actual folder on disk), saves on disk, packaged builds
 6. Weekly calendar, inbox, "sim until" button
 7. Full version one data (≈300 actors, 30 directors, 12 studios)
 8. Ratings, marketing, press tours, difficulty settings
 9. Creation tools, tutorial, polish
-
-Proposed: an Electron shell (real mods folder, saves on disk) right after step 5. See the desktop doc.

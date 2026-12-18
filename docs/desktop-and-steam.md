@@ -36,8 +36,9 @@ them over IPC.
 
 ## Plan
 
-- **Proposed: right after step 5 (minimal playable UI).** Electron shell with a real mods folder,
-  saves on disk and a packaged build for Windows, macOS and Linux. Until then the browser build only
+- **Step 5b, right after step 5 (minimal playable UI). Agreed.** Electron shell with a real mods folder,
+  saves on disk and a packaged build for Windows, macOS and Linux. Its tests must load mods from a
+  real folder on disk through the Electron main process, since that is the point of the desktop build. Until then the browser build only
   sees the bundled `packs/` folder (a browser can't read arbitrary folders without a file picker).
 - **After version one:** Steamworks integration (achievements, cloud saves, Workshop upload and
   subscribe) once there is a Steam app id to test against.
