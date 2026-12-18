@@ -3,24 +3,60 @@
     "{title} is a triumph from first frame to last.",
     "{lead} gives the performance of a career in {title}.",
     "{director} has made something remarkable.",
-    "The best {genre} film in years. Run, don't walk."
+    "The best {genre} film in years. Run, don't walk.",
+    "Pure movie magic.",
+    "{lead} has never been better.",
+    "{title} will be talked about for years.",
+    "A {genre} film that reminds you why you go to the movies.",
+    "{director} at the height of their powers.",
+    "Funny, moving and impossible to forget.",
+    "Bold, generous and beautifully made.",
+    "The year's best film, and it isn't close.",
+    "I walked out grinning and went straight back in."
   ],
   "positive": [
     "A sturdy, satisfying {genre} picture.",
     "{lead} is terrific, and {title} mostly keeps up.",
     "Smart, confident and a lot of fun.",
-    "Not perfect, but {title} earns its big moments."
+    "Not perfect, but {title} earns its big moments.",
+    "{title} is a crowd-pleaser with a brain.",
+    "Well made, well acted and worth the ticket.",
+    "{director} keeps it moving and keeps it honest.",
+    "A few stumbles, plenty of pleasures.",
+    "Solid {genre} entertainment for a Friday night.",
+    "{lead} carries it with ease.",
+    "Better than it has any right to be.",
+    "A confident, good-looking piece of work.",
+    "{title} delivers what it promises."
   ],
   "mixed": [
     "{title} has moments, but never quite comes together.",
     "{lead} tries hard; the script doesn't help.",
     "A handsome film with a hollow center.",
-    "Half of a good movie."
+    "Half of a good movie.",
+    "{lead} deserved a better movie.",
+    "Every good scene is followed by two flat ones.",
+    "{title} is fine. Just fine.",
+    "It looks expensive and feels cheap.",
+    "Too long by half an hour.",
+    "{director} can't decide what film this is.",
+    "Some sparks, no fire.",
+    "Pleasant enough, gone by the parking lot.",
+    "An interesting idea, unevenly handled."
   ],
   "pan": [
     "{title} is a chore.",
     "Even {lead} can't save this one.",
     "{director} seems to have lost interest halfway through, and so did I.",
-    "A {genre} film with no surprises and no pulse."
+    "A {genre} film with no surprises and no pulse.",
+    "{title} is ninety minutes I'll never get back.",
+    "Loud, dumb and somehow boring.",
+    "A mess from start to finish.",
+    "{lead} looks like they'd rather be anywhere else.",
+    "Not so much a {genre} film as a hostage situation.",
+    "Avoid.",
+    "Whatever went wrong here, it went wrong early.",
+    "Dead on arrival.",
+    "The worst film of the year so far."
   ]
 }

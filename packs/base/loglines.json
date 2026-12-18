@@ -35,5 +35,113 @@
     "When {hero} must {goal}, they come face to face with {threat}.",
     "{hero} has one week to {goal} before {threat} catches up.",
     "Against {threat}, {hero} sets out to {goal}."
+  ],
+  "genre.comedy.threat": [
+    "a wedding that keeps getting worse",
+    "their mother-in-law",
+    "a talking parrot",
+    "a very small budget",
+    "a rival food truck",
+    "a case of mistaken identity"
+  ],
+  "genre.comedy.goal": [
+    "win the office talent show",
+    "survive a family reunion",
+    "throw the party of the decade",
+    "get their dog back",
+    "fake a whole engagement"
+  ],
+  "genre.romance.threat": [
+    "their ex",
+    "a career on the other side of the world",
+    "a misunderstanding at the airport",
+    "the one rule they swore never to break"
+  ],
+  "genre.romance.goal": [
+    "say what they should have said years ago",
+    "save the bookshop where they met",
+    "survive a summer together"
+  ],
+  "genre.horror.threat": [
+    "a creature in the woods",
+    "something in the walls",
+    "the house on Fallow Lane",
+    "a cursed videotape",
+    "whatever lives under the lake"
+  ],
+  "genre.horror.goal": [
+    "survive one terrible night",
+    "get the children out of town",
+    "finish the séance they started"
+  ],
+  "genre.scifi.threat": [
+    "an alien signal",
+    "a rogue AI",
+    "a dying star",
+    "the colony's last secret"
+  ],
+  "genre.scifi.goal": [
+    "bring the crew home",
+    "stop the countdown",
+    "make first contact"
+  ],
+  "genre.fantasy.threat": [
+    "a waking dragon",
+    "the Thorn King",
+    "a broken prophecy",
+    "the witch of the northern wood"
+  ],
+  "genre.fantasy.goal": [
+    "return a stolen crown",
+    "reach the edge of the map",
+    "break an ancient curse"
+  ],
+  "genre.action.threat": [
+    "a ruthless cartel",
+    "a hijacked train",
+    "a private army",
+    "a ticking bomb"
+  ],
+  "genre.action.goal": [
+    "pull off one last job",
+    "rescue the ambassador",
+    "clear their name"
+  ],
+  "genre.animation.hero": [
+    "a lost little robot",
+    "a brave young fox",
+    "a lighthouse mouse",
+    "a cloud who wants to rain"
+  ],
+  "genre.animation.threat": [
+    "a grumpy old storm",
+    "the big city",
+    "a mischievous shadow"
+  ],
+  "genre.animation.goal": [
+    "find their way home",
+    "save the forest festival",
+    "make a friend"
+  ],
+  "genre.drama.threat": [
+    "their own worst instincts",
+    "a family secret",
+    "a failing body",
+    "the bank"
+  ],
+  "genre.drama.goal": [
+    "win back the family farm",
+    "make peace with a dying father",
+    "keep the mill open"
+  ],
+  "genre.thriller.threat": [
+    "a corrupt senator",
+    "a stalker who knows everything",
+    "a witness who won't stay quiet"
+  ],
+  "genre.thriller.goal": [
+    "expose a conspiracy",
+    "find a missing child",
+    "prove they're not crazy"
   ]
 }

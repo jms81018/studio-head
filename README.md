@@ -4,9 +4,10 @@ A deep, moddable movie studio management sim in the spirit of Total Extreme Wres
 You run a film studio week by week: you pick scripts, cast stars with hidden flaws and plan
 releases, and you live with the results.
 
-> Status: **version one, step 4 of 9.** A headless simulation of one film from pitch to results,
-> bot players that run a studio for decades, and a balance report that measures the economy against
-> design targets. Plus the data model, content packs and a developer UI. No playable UI yet.
+> Status: **version one, step 5 of 9.** You can pick a studio and make films one after another in the
+> browser: pitch, director, cast, budget, story beats, release date, marketing, then the premiere and
+> results. Underneath: a headless simulation, bot players that run studios for decades, and a balance
+> report. No weekly calendar or saves yet (step 6).
 
 ## Requirements
 
@@ -16,8 +17,15 @@ releases, and you live with the results.
 
 ```bash
 npm install
-npm run dev          # opens the dev UI at http://localhost:5173
+npm run dev          # opens the game at http://localhost:5173
 ```
+
+**Playing:** the **Studio** tab. Choose a studio, then make a film: hear pitches (the grade is your script
+reader's opinion, not the truth), hire a director, cast three roles, set the budget and story beats,
+pick an opening weekend on the release calendar and a marketing spend, then greenlight it. The premiere
+plays out the box office week by week, the critics weigh in, and the results show where the money went,
+whose draw rose or fell, and what you learned about people's hidden stats. Then the next film.
+**Database** and **Mods** are developer views of the loaded content.
 
 ## Test and check
 
@@ -58,6 +66,7 @@ engine/      pure TypeScript simulation. No UI, DOM or Node imports (engine/tsco
              box office, background releases, results; plus aging, economy, discovery
   world/     history book (permanent), chronicle (compacted weekly logs), generated talent
   ai/        bot players and the multi-year studio runner
+  play/      the film desk: pure functions the UI calls to make a film (pitches, options, greenlight)
   rng/       seeded random numbers (state lives in the save)
 config/balance.json   every tunable number
 config/balance-targets.json   what the balance report checks against (design targets, not inputs)
@@ -122,9 +131,12 @@ file is missing, a generated placeholder is shown.
 2. ~~Data model and sample data (20 actors, 3 studios, 3 directors)~~
 3. ~~Headless simulation of one movie from pitch to results, with tests~~
 4. ~~Balance report script, bot players, economy tuning~~
-5. Minimal UI to play one movie end to end
+5. ~~Minimal UI to play one movie end to end~~
 5b. Electron shell: real mods folder (tested by loading mods from an actual folder on disk), saves on disk, packaged builds
 6. Weekly calendar, inbox, "sim until" button
-7. Full version one data (≈300 actors, 30 directors, 12 studios)
-8. Ratings, marketing, press tours, difficulty settings
+7. Full version one data (≈300 actors, 30 directors, 12 studios). Keep the star share realistic: the
+   20 sample actors are star-heavy, and that alone makes play far easier than the tuned economy.
+8. Ratings, marketing, press tours, difficulty settings. Easy and Normal get a safety net (bank loans or
+   a board bailout tied to board patience); Hard doesn't, and thin margins are a Hard setting. The
+   beginner bot should survive and make a modest profit on Easy.
 9. Creation tools, tutorial, polish

@@ -28,12 +28,18 @@ export function generateTitle(ctx: SimContext, rng: Rng, genre: Genre): string {
   });
 }
 
-export function generateLogline(ctx: SimContext, rng: Rng): string {
+export function generateLogline(ctx: SimContext, rng: Rng, genre?: Genre): string {
   const db = ctx.db;
-  const line = fill(pickOr(rng, list(db, 'loglines.template'), '{hero} must {goal}.'), {
-    hero: pickOr(rng, list(db, 'loglines.hero'), 'a stranger'),
-    goal: pickOr(rng, list(db, 'loglines.goal'), 'set things right'),
-    threat: pickOr(rng, list(db, 'loglines.threat'), 'trouble'),
+  const slug = genre ? genre.id.slice(genre.id.indexOf('.') + 1) : '';
+  // Genre lists (loglines.genre.<slug>.hero etc.) win when a pack has them, so a comedy sounds like a comedy.
+  const pick = (key: string, fallback: string) => {
+    const own = slug ? list(db, `loglines.genre.${slug}.${key}`) : [];
+    return own.length && rng.chance(0.75) ? rng.pick(own) : pickOr(rng, list(db, `loglines.${key}`), fallback);
+  };
+  const line = fill(pick('template', '{hero} must {goal}.'), {
+    hero: pick('hero', 'a stranger'),
+    goal: pick('goal', 'set things right'),
+    threat: pick('threat', 'trouble'),
   });
   return line.charAt(0).toUpperCase() + line.slice(1);
 }
@@ -63,7 +69,7 @@ export function generatePitch(ctx: SimContext, rng: Rng, genreId?: string): Pitc
     id: `script.${rng.int(0, 2 ** 31 - 1).toString(36)}${rng.int(0, 2 ** 31 - 1).toString(36)}`,
     title: generateTitle(ctx, rng, genre),
     genre: genre.id,
-    logline: generateLogline(ctx, rng),
+    logline: generateLogline(ctx, rng, genre),
     quality,
     scope,
   };
