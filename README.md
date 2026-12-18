@@ -41,10 +41,12 @@ whose draw rose or fell, what you learned about people's hidden stats, and up to
 for the result ("Opened small: nobody knew the lead."). Then the next film.
 
 **Saves:** the game autosaves in the browser (IndexedDB) when you start a studio and the moment a film
-is released. Reload the page and press **Continue**. Only one save slot for now; starting a new studio
-replaces it. A film you were halfway through planning isn't kept, and you come back to a fresh set of
-pitches. Saves live in that browser only; clearing site data deletes them. The desktop build (step 5b)
-moves saves to files on disk.
+is released. Reload the page and press **Continue**. There is one save slot for now (more in step 8):
+starting a new studio asks before it replaces the saved game. **Export save** (in the studio bar, or
+next to Continue) downloads the game as a file; **Load a save file…** on the studio screen brings one
+back. A film you were halfway through planning isn't kept; you come back to a fresh set of pitches.
+Browser saves live in that browser only, and clearing site data deletes them, so export anything you
+care about. The desktop build (step 5b) moves saves to files on disk. Format and size: [docs/saves.md](docs/saves.md).
 **Database** and **Mods** are developer views of the loaded content.
 
 ## Test and check
@@ -57,6 +59,7 @@ npm run validate-pack -- packs examples/mods   # check mods against the base pac
 npm run check        # all of the above
 npx tsx tools/dev/career-curves.ts base:actor.cole_brannigan   # print a career over time
 npx tsx tools/dev/one-film.ts 7 agnes_thorley action           # one film, pitch to results, as a report
+npx tsx tools/dev/save-size.ts                                 # size and load time of a 40-year save
 npx tsx tools/dev/quality-scenarios.ts                         # quality spread for named setups
 npx tsx tools/dev/miscast.ts                                   # the against-type gamble and worst cases
 ```

@@ -119,7 +119,8 @@ describe('history book after 40 years', async () => {
     expect(chronicle.years[0]!.highlights.length).toBeLessThanOrEqual(8);
   });
 
-  it('stays small and fast', () => {
+  // The history book alone. The whole save file, history included, is measured in save40.test.ts.
+  it('the history book stays small and its records build fast', () => {
     const t0 = performance.now();
     allTimeRecords(cfg, book);
     buildHistoryIndex(book);

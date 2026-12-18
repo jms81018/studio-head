@@ -7,6 +7,7 @@ import { Portrait } from '../components/Portrait';
 import { Poster, RangeBar, Stat } from '../components/bits';
 import { dateLabel, money, personName, seasonLabel } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
+import { downloadText, pickTextFile } from '../platform/download';
 
 const scopeLabel = (s: number) => (s < 0.75 ? 'Small' : s < 1.25 ? 'Standard' : s < 1.75 ? 'Big' : 'Epic');
 const gradeClass = (g: string) => (g.startsWith('A') ? 'hi' : g.startsWith('B') ? 'mid' : g.startsWith('C') ? 'lo' : 'vlo');
@@ -14,8 +15,18 @@ const gradeClass = (g: string) => (g.startsWith('A') ? 'hi' : g.startsWith('B') 
 // ─── Studio ─────────────────────────────────────────────────────────────────
 
 export function StudioStep() {
-  const { base, startStudio, autosave, continueSave, saveNotes } = useGame();
+  const { base, startStudio, autosave, continueSave, saveNotes, importSave } = useGame();
   if (!base) return null;
+  const start = (s: Studio) => {
+    if (autosave && !confirm(`Start a new game as ${s.name}?\n\nThis replaces your saved game:\n${autosave.label}\n\nExport it first if you want to keep it.`)) return;
+    startStudio(s.id, 1985);
+  };
+  const doImport = async () => {
+    const text = await pickTextFile();
+    if (text === null) return;
+    if (autosave && !confirm(`Load this file?\n\nIt replaces your saved game:\n${autosave.label}`)) return;
+    await importSave(text);
+  };
   const studios = Object.values(base.db.studios);
   return (
     <div>
@@ -26,7 +37,10 @@ export function StudioStep() {
             <b>{autosave.label}</b>
             {autosave.savedAt && <span className="sub"> · saved {new Date(autosave.savedAt).toLocaleString()}</span>}
           </div>
-          <button className="primary" onClick={() => void continueSave()}>Continue</button>
+          <div className="continue-actions">
+            <ExportButton />
+            <button className="primary" onClick={() => void continueSave()}>Continue</button>
+          </div>
         </div>
       )}
       {saveNotes.length > 0 && <ul className="save-notes">{saveNotes.map((n) => <li key={n}>{n}</li>)}</ul>}
@@ -44,13 +58,23 @@ export function StudioStep() {
               <tr><td>Distribution</td><td>home <Stat v={s.distribution.domestic} /> abroad <Stat v={s.distribution.international} /></td></tr>
               <tr><td>Known for</td><td>{Object.keys(s.genreSpecialties).map((g) => base.db.genres[g]?.name).join(', ') || '—'}</td></tr>
             </tbody></table>
-            <button className="primary" onClick={() => startStudio(s.id, 1985)}>Run {s.shortName ?? s.name}</button>
+            <button className="primary" onClick={() => start(s)}>Run {s.shortName ?? s.name}</button>
           </div>
         ))}
       </div>
       <p className="sub">Other start years arrive with the world builder in step 6: the sample cast is hand-made for 1985.
-        The game autosaves in this browser after every release{autosave ? '; starting a new studio replaces the saved one' : ''}.</p>
+        The game autosaves in this browser after every release{autosave ? '; starting a new studio replaces the saved one' : ''}.
+        {' '}<button className="link" onClick={() => void doImport()}>Load a save file…</button></p>
     </div>
+  );
+}
+
+/** Download the current game, or the autosave when no game is running. */
+export function ExportButton({ className }: { className?: string }) {
+  const exportSave = useGame((g) => g.exportSave);
+  return (
+    <button className={className} title="Download this save as a file, to back it up or move it to another computer"
+      onClick={() => void exportSave().then((f) => f && downloadText(f.name, f.text))}>Export save</button>
   );
 }
 

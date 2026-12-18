@@ -136,3 +136,4 @@ table.pick tbody tr { cursor: pointer; }
 /* ─── Saves ─────────────────────────────────────────────────────────────── */
 .continue { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; margin-bottom: 18px; border: 1px solid var(--line, #333); border-left: 4px solid var(--accent, #e0b84a); background: rgba(255,255,255,0.03); }
 .save-notes { margin: 0 0 14px; padding: 8px 14px 8px 30px; border: 1px solid #8a6d1f; background: rgba(224,184,74,0.08); font-size: 13px; }
+.continue-actions { display: flex; gap: 8px; }

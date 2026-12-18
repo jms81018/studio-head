@@ -1,4 +1,5 @@
-import type { StatChange } from '../model/world';
+import type { Actor, Director } from '../model/entities';
+import type { FilmRecord, StatChange } from '../model/world';
 import type { Rng } from '../rng/rng';
 import { indexStatChanges } from '../sim/aging';
 import { generateBackgroundSlate, type BackgroundFilm } from '../sim/background';
@@ -26,6 +27,8 @@ export interface StudioRunOptions {
     /** Use only generated people, leaving out the packs' own (keeps eras comparable for balancing). */
     only?: boolean;
   };
+  /** Return the world this run built (people, stat changes, every film), e.g. to build a save from it. */
+  keepWorld?: boolean;
 }
 
 export interface RunFilm {
@@ -80,6 +83,11 @@ export interface StudioRun {
   broke: boolean;
   brokeYear?: number;
   endCashReal: number;
+  /**
+   * Everything a save would have to keep from this run: people generated during it, every
+   * permanent stat change, and every film released (the studio's and its rivals').
+   */
+  world?: { actors: Actor[]; directors: Director[]; statChanges: StatChange[]; films: FilmRecord[] };
 }
 
 export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions): StudioRun {
@@ -94,8 +102,12 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
   // Talent: generated pool at the start, newcomers each year.
   const g = opts.generatedTalent;
   let ctx: SimContext = g?.only ? { ...baseCtx, db: { ...baseCtx.db, actors: {}, directors: {} } } : baseCtx;
+  const generated = { actors: [] as Actor[], directors: [] as Director[] };
   const addTalent = (year: number, actors: number, directors: number, minAge: number, maxAge: number, batch: string) => {
-    ctx = withTalent(ctx, generateTalent(ctx, rng, { year, minAge, maxAge, batch, actors, directors }));
+    const people = generateTalent(ctx, rng, { year, minAge, maxAge, batch, actors, directors });
+    generated.actors.push(...people.actors);
+    generated.directors.push(...people.directors);
+    ctx = withTalent(ctx, people);
   };
   if (g) addTalent(opts.startYear, g.actors, g.directors, 18, 70, `y${opts.startYear}`);
 
@@ -124,6 +136,7 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
   const changes: StatChange[] = [];
   const busyUntil = new Map<string, number>();
   const films: RunFilm[] = [];
+  const released: FilmRecord[] = [];
   const profitByYear = new Map<number, number>();
   const costByYear = new Map<number, number>();
   const revenueByYear = new Map<number, number>();
@@ -167,6 +180,7 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
         for (const c of plan.input.plan.cast) busyUntil.set(c.personId, now + s.personBusyWeeks);
         busyUntil.set(plan.input.plan.directorId, now + s.personBusyWeeks);
         changes.push(...r.statChanges);
+        released.push(r.record);
 
         const relWeek = absWeek(rel);
         cash -= r.costs.script + r.costs.production + r.costs.feesTotal;
@@ -210,7 +224,12 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
   // Money still owed after the last year (late releases' revenue) counts toward the final cash.
   for (const [, amount] of flows) cash += amount;
   const lastYear = years.at(-1)?.year ?? opts.startYear;
-  return { options: opts, startCash, films, years, broke, brokeYear, endCashReal: Math.round(real(cash, lastYear)) };
+  if (!opts.keepWorld) return { options: opts, startCash, films, years, broke, brokeYear, endCashReal: Math.round(real(cash, lastYear)) };
+  const rivals = [...slates.entries()].filter(([y]) => y >= opts.startYear && y <= lastYear).flatMap(([, x]) => x.map((c) => c.record));
+  return {
+    options: opts, startCash, films, years, broke, brokeYear, endCashReal: Math.round(real(cash, lastYear)),
+    world: { ...generated, statChanges: changes, films: [...released, ...rivals] },
+  };
 }
 
 export { fromAbsWeek };

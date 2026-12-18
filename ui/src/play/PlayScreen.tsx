@@ -3,7 +3,7 @@ import { filmCost, type CastSlot } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame, type Phase } from '../game/store';
 import { Premiere } from './Premiere';
-import { CastStep, DirectorStep, PitchStep, PosterPreview, ProductionStep, ReleaseStep, StudioStep } from './steps';
+import { CastStep, DirectorStep, ExportButton, PitchStep, PosterPreview, ProductionStep, ReleaseStep, StudioStep } from './steps';
 
 const STEPS: { phase: Phase; label: string }[] = [
   { phase: 'pitch', label: 'Pitch' }, { phase: 'director', label: 'Director' }, { phase: 'cast', label: 'Cast' },
@@ -39,7 +39,8 @@ export function PlayScreen() {
         <span>Cash <b>{money(g.save.cash)}</b></span>
         <span>Films {g.save.films.length}</span>
         <span>Lifetime profit <b className={g.save.films.reduce((s, f) => s + f.profit, 0) >= 0 ? 'good' : 'bad'}>{money(g.save.films.reduce((s, f) => s + f.profit, 0))}</b></span>
-        <button className="link" onClick={() => { if (confirm('Quit this studio and pick another?')) g.quit(); }}>Quit</button>
+        <ExportButton className="link" />
+        <button className="link" onClick={() => { if (confirm('Leave this studio? It stays saved and Continue brings you back, but a film you are still planning is lost.')) g.quit(); }}>Quit</button>
       </div>
 
       {g.phase === 'premiere' ? <Premiere /> : (

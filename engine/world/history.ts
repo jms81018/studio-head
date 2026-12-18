@@ -48,6 +48,12 @@ export function addFilm(book: HistoryBook, film: FilmRecord): void {
   if (last && (last.year > film.year || (last.year === film.year && last.week > film.week))) sortFilms(book);
 }
 
+/** Add many films at once (loading a save): one sort instead of one per out-of-order film. */
+export function addFilms(book: HistoryBook, films: readonly FilmRecord[]): void {
+  book.films.push(...films);
+  sortFilms(book);
+}
+
 function sortFilms(book: HistoryBook) {
   book.films.sort((a, b) => a.year - b.year || a.week - b.week || a.id.localeCompare(b.id));
 }

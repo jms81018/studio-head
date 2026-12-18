@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  actorOptions, castRoles, defaultBalance, directorOptions, draftPlan, makeFilm, newPlaySave, offerPitches, playContext,
+  actorOptions, castRoles, defaultBalance, emptyWorld, packList, directorOptions, draftPlan, makeFilm, newPlaySave, offerPitches, playContext,
   readSaveFile, releaseWeeks, SAVE_VERSION, SaveError, suggestedMarketing, toSaveFile, type LoadedPack, type PlaySave, type SimContext,
 } from '../engine';
 import { loadBase } from './helpers';
@@ -69,11 +69,21 @@ describe('save files', () => {
     expect(warnings.some((w) => w.includes('0.0.1'))).toBe(true);
   });
 
+  it('upgrades a format 1 save (the step 5 browser autosave) to the current format', () => {
+    const play = playN(2);
+    const v1 = { format: 'studio-head-save', version: 1, savedAt: 'x', label: 'old', packs: packList(res.packs), play: JSON.parse(JSON.stringify(play)) };
+    const { save } = readSaveFile(v1, res.packs);
+    expect(save.version).toBe(SAVE_VERSION);
+    expect(save.play).toEqual(play);
+    expect(save.world).toEqual(emptyWorld());
+  });
+
   it('refuses things that are not usable saves, with a reason', () => {
     const good = roundTrip(playN(1)) as Record<string, unknown>;
     expect(() => readSaveFile({ hello: 1 }, res.packs)).toThrow(SaveError);
     expect(() => readSaveFile({ ...good, version: SAVE_VERSION + 1 }, res.packs)).toThrow(/newer version/);
     expect(() => readSaveFile({ ...good, version: 0 }, res.packs)).toThrow(/format 0/);
+    expect(() => readSaveFile({ ...good, world: undefined }, res.packs)).toThrow(/damaged: world/);
     expect(() => readSaveFile({ ...good, play: { ...(good.play as object), cash: 'lots' } }, res.packs)).toThrow(/damaged: play\.cash/);
   });
 });
