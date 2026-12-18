@@ -1,0 +1,35 @@
+import type { CreditRole } from './entities';
+import type { GameDate } from './world';
+
+/**
+ * A script in development. `quality` is hidden from the player: they judge
+ * scripts by coverage notes, the writer's track record and gut feel.
+ */
+export interface Script {
+  id: string;
+  title: string;
+  genre: string;
+  logline: string;
+  /** Hidden, 1–100. The ceiling a good production can reach (directors can lift it a little). */
+  quality: number;
+  /** Production scale: 1.0 = typical for the genre, 0.5 = small, 2.0+ = epic. Sets the budget it needs. */
+  scope: number;
+}
+
+export interface CastSlot {
+  personId: string;
+  role: Exclude<CreditRole, 'director'>;
+  characterId?: string;
+}
+
+/** Everything the player decided for a film, as the engine sees it. */
+export interface FilmPlan {
+  script: Script;
+  studioId: string;
+  directorId: string;
+  cast: CastSlot[];
+  /** Production budget in the shooting year's dollars (marketing is separate). */
+  budget: number;
+  /** When shooting happens; stats are read as of this date. */
+  shootDate: GameDate;
+}

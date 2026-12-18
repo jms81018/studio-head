@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react';
 import {
-  ACTOR_HIDDEN, ACTOR_STATS, buildHistoryIndex, defaultBalance, filmography, personStatsAt, seedHistoryFromPacks,
+  ACTOR_HIDDEN, ACTOR_STATS, buildHistoryIndex, defaultBalance, filmography, initialRange, personStatsAt, seedHistoryFromPacks,
   type Actor, type LoadResult,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
+
+/** Stand-in for a save's seed until saves exist (step 6). */
+const DEV_SAVE_SEED = 'dev';
 
 const money = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1e3)}K`);
 
@@ -83,7 +86,6 @@ export function DatabaseScreen({ res }: { res: LoadResult }) {
 
 function ActorCard({ actor, year, credits, res }: { actor: Actor; year: number; credits: ReturnType<typeof filmography>; res: LoadResult }) {
   const origin = res.origins[actor.id];
-  const width = defaultBalance.discovery.initialRangeWidth;
   return (
     <section className="panel card">
       <div className="card-head">
@@ -98,9 +100,8 @@ function ActorCard({ actor, year, credits, res }: { actor: Actor; year: number; 
       <h3>Hidden (what a new studio head would know)</h3>
       <div className="hidden">
         {ACTOR_HIDDEN.map((k) => {
-          const v = actor.hidden[k];
-          const lo = Math.max(1, Math.min(100 - width, v - width / 2));
-          return <div key={k}><span className="sub">{k}</span> <b>{Math.round(lo)}–{Math.round(lo + width)}</b></div>;
+          const r = initialRange(defaultBalance, DEV_SAVE_SEED, actor.id, k, actor.hidden[k]);
+          return <div key={k}><span className="sub">{k}</span> <b>{r.lo}–{r.hi}</b></div>;
         })}
       </div>
       <h3>Filmography</h3>

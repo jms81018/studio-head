@@ -127,6 +127,8 @@ export const Genre = z.object({
   legs: z.number().min(0.3).max(3),
   /** Typical budget in the pack's currencyYear dollars. */
   typicalBudget: Money,
+  /** How much the genre lives on money on screen, 0–1. Scales budget effects on quality. */
+  spectacle: z.number().min(0).max(1).default(0.3),
   castWeights: CastWeights,
   ext: Ext,
 });

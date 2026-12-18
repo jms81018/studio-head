@@ -42,6 +42,53 @@
     }
   },
 
+  "quality": {
+    "_readme": "How a film's quality (1-100, hidden until release) is built. See docs/quality-model.md for the plain-English version.",
+    "director": {
+      "_weights": "Director execution = weighted mix of these stats (sums to 1), plus genre affinity.",
+      "weights": { "craft": 0.40, "vision": 0.35, "actorDirection": 0.25 },
+      "genreAffinityPoints": 0.5,
+      "_liftDrag": "The story starts at the script's quality and moves toward the director's execution: liftShare of the gap if the director is better, dragShare if worse. drag > lift means bad directors ruin more than good ones rescue.",
+      "liftShare": 0.30,
+      "dragShare": 0.45,
+      "_inconsistencySd": "Random swing in execution per film, in points, for a director with consistency 0 (scales down to 0 at consistency 100).",
+      "inconsistencySd": 8
+    },
+    "cast": {
+      "_roleWeights": "How much each role counts toward the cast's performance score.",
+      "roleWeights": { "lead": 1.0, "supporting": 0.5, "voice": 0.8, "cameo": 0.1 },
+      "genreAffinityPoints": 0.3,
+      "_directorInfluence": "A director's actorDirection scales performances by up to ±this share (100 → +15%, 0 → -15%).",
+      "directorInfluence": 0.15,
+      "_impact": "Quality points per cast point above or below the neutral score (a typical working professional in the genre).",
+      "neutral": 60,
+      "impact": 0.20,
+      "_storyGate": "A cast's POSITIVE effect is scaled by min(1, story / storyGate): great acting can't fully lift a weak story. Negative effects are never gated.",
+      "storyGate": 70,
+      "inconsistencySd": 10
+    },
+    "budget": {
+      "_readme": "Budget ratio = production budget / budget the script needs (genre typical budget × script scope, in that year's dollars).",
+      "_underfund": "Below a ratio of 1: lose (1 - ratio) × underfundPenalty × (spectacleBase + genre spectacle) points.",
+      "underfundPenalty": 22,
+      "spectacleBase": 0.5,
+      "_overfund": "Above 1: gain overfundBonus × genre spectacle × log2(ratio) points, with ratio capped at overfundCap. Money buys polish, not a better story.",
+      "overfundBonus": 6,
+      "overfundCap": 2.0
+    },
+    "_noiseSd": "Everything else that goes right or wrong on a production, in quality points.",
+    "noiseSd": 5,
+    "events": {
+      "_magic": "Lightning in a bottle: rare, unpredictable boost.",
+      "magicChance": 0.02,
+      "magicBonus": 12,
+      "_troubled": "Troubled production: chance = troubledBaseChance + troubledRiskChance × risk², where risk (0-1) is the worst ego-vs-professionalism score among the director and leads.",
+      "troubledBaseChance": 0.02,
+      "troubledRiskChance": 0.10,
+      "troubledPenalty": 12
+    }
+  },
+
   "discovery": {
     "_readme": "Hidden stat visibility. Players start with a range of this width around the true value (clamped to 1-100) unless the difficulty says otherwise.",
     "initialRangeWidth": 60

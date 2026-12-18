@@ -112,7 +112,7 @@ Like an actor, with
 {
   "id": "base:genre.action", "name": "Action", "color": "#d7402b", "posterFont": "Impact",
   "audienceSize": 1.15, "internationalAppeal": 1.3, "familyAppeal": 25,
-  "criticBias": -8, "legs": 0.9, "typicalBudget": 18000000,
+  "criticBias": -8, "legs": 0.9, "typicalBudget": 18000000, "spectacle": 0.9,
   "castWeights": { "action": 0.6, "charisma": 0.2, "drama": 0.1, "comedy": 0.1, "range": 0 }
 }
 ```

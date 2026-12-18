@@ -30,6 +30,38 @@ export const BalanceConfig = z.object({
     ticketPrice: PriceIndex,
     productionCost: PriceIndex,
   }),
+  quality: z.object({
+    director: z.object({
+      weights: z.object({ craft: z.number(), vision: z.number(), actorDirection: z.number() }),
+      genreAffinityPoints: z.number(),
+      liftShare: z.number().min(0).max(1),
+      dragShare: z.number().min(0).max(1),
+      inconsistencySd: z.number().min(0),
+    }),
+    cast: z.object({
+      roleWeights: z.object({ lead: z.number(), supporting: z.number(), voice: z.number(), cameo: z.number() }),
+      genreAffinityPoints: z.number(),
+      directorInfluence: z.number().min(0).max(1),
+      neutral: z.number().min(0).max(100),
+      impact: z.number().min(0),
+      storyGate: z.number().min(1).max(100),
+      inconsistencySd: z.number().min(0),
+    }),
+    budget: z.object({
+      underfundPenalty: z.number().min(0),
+      spectacleBase: z.number().min(0),
+      overfundBonus: z.number().min(0),
+      overfundCap: z.number().min(1),
+    }),
+    noiseSd: z.number().min(0),
+    events: z.object({
+      magicChance: z.number().min(0).max(1),
+      magicBonus: z.number(),
+      troubledBaseChance: z.number().min(0).max(1),
+      troubledRiskChance: z.number().min(0).max(1),
+      troubledPenalty: z.number(),
+    }),
+  }),
   discovery: z.object({ initialRangeWidth: z.number().min(0).max(100) }),
   history: z.object({ keepWeeklyYears: z.number().int().min(0).max(50) }),
 });
