@@ -85,10 +85,73 @@ describe('quality model', () => {
     expect(q1.quality).toBe(q2.quality);
   });
 
-  it('miscasting hurts', () => {
-    const star = avg(plan({ genre: 'action', director: 'rosa_kincaid', cast: [{ personId: A('cole_brannigan'), role: 'lead' }] }));
-    const miscast = avg(plan({ genre: 'action', director: 'rosa_kincaid', cast: [{ personId: A('agnes_thorley'), role: 'lead' }] }));
-    expect(miscast).toBeLessThan(star - 2);
+  describe('casting against type', () => {
+    const runs = (p: FilmPlan, c: SimContext = ctx, n = 6000) => {
+      const rng = new Rng('against');
+      return Array.from({ length: n }, () => computeQuality(c, p, rng));
+    };
+    const action = (lead: string, extra: Partial<Parameters<typeof plan>[0]> = {}) =>
+      plan({ genre: 'action', director: 'rosa_kincaid', cast: [{ personId: A(lead), role: 'lead' }], ...extra });
+    const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const sd = (xs: number[]) => Math.sqrt(mean(xs.map((x) => (x - mean(xs)) ** 2)));
+
+    it('a miscast lead usually costs 10-15 points against a fitting star', () => {
+      const star = runs(action('cole_brannigan')).map((b) => b.quality);
+      const miscast = runs(action('agnes_thorley')).filter((b) => !b.performances[0]!.inspired).map((b) => b.quality);
+      const gap = mean(star) - mean(miscast);
+      expect(gap).toBeGreaterThanOrEqual(10);
+      expect(gap).toBeLessThanOrEqual(15);
+    });
+
+    it('is a gamble: more variance, and sometimes inspired enough to beat the safe choice', () => {
+      const star = runs(action('cole_brannigan'));
+      const miscast = runs(action('agnes_thorley'));
+      expect(sd(miscast.map((b) => b.quality))).toBeGreaterThan(sd(star.map((b) => b.quality)) * 1.3);
+      const inspired = miscast.filter((b) => b.performances[0]!.inspired);
+      expect(inspired.length / miscast.length).toBeGreaterThan(0.08);
+      expect(inspired.length / miscast.length).toBeLessThan(0.25);
+      expect(mean(inspired.map((b) => b.quality))).toBeGreaterThan(mean(star.map((b) => b.quality)));
+    });
+
+    it('higher range means better odds of an inspired turn', () => {
+      const base = db.actors[A('agnes_thorley')]!;
+      const narrow = { ...base, id: 'test:actor.narrow', stats: { ...base.stats, range: 30 } };
+      const c = { ...ctx, db: { ...db, actors: { ...db.actors, [narrow.id]: narrow } } };
+      const rate = (id: string) => {
+        const p = plan({ genre: 'action', director: 'rosa_kincaid', cast: [{ personId: id, role: 'lead' }] });
+        const all = runs(p, c);
+        return all.filter((b) => b.performances[0]!.inspired).length / all.length;
+      };
+      expect(rate(base.id)).toBeGreaterThan(rate(narrow.id) * 3);
+    });
+
+    it('bad performances cost more per point than good ones earn', () => {
+      const all = runs(action('agnes_thorley')).concat(runs(action('cole_brannigan')));
+      for (const b of all) {
+        for (const p of b.performances) {
+          const d = p.performance - defaultBalance.quality.cast.neutral;
+          expect(p.contribution).toBeCloseTo(d * (d >= 0 ? defaultBalance.quality.cast.impactAbove : defaultBalance.quality.cast.impactBelow));
+        }
+      }
+    });
+
+    it('worst case: misfits plus a director with no actor handling hit the floor, never below it', () => {
+      const hopeless = { ...db.directors['base:director.rosa_kincaid']!, id: 'test:director.hopeless', stats: { vision: 60, craft: 86, actorDirection: 1, commercial: 82 } };
+      const misfit = { ...db.actors[A('agnes_thorley')]!, id: 'test:actor.misfit', stats: { range: 1, charisma: 1, draw: 1, action: 1, comedy: 1, drama: 1 }, genres: {} };
+      const c = { ...ctx, db: { ...db, directors: { ...db.directors, [hopeless.id]: hopeless }, actors: { ...db.actors, [misfit.id]: misfit } } };
+      const p = plan({ genre: 'action', director: 'hopeless', cast: [{ personId: misfit.id, role: 'lead' }] });
+      p.directorId = hopeless.id;
+      const all = runs(p, c, 2000);
+      for (const b of all) expect(b.castEffect).toBeGreaterThanOrEqual(-defaultBalance.quality.cast.maxPenalty);
+      expect(Math.min(...all.map((b) => b.castEffect))).toBe(-defaultBalance.quality.cast.maxPenalty);
+      // Bad handling adds only a couple of points to a real miscast.
+      const thorleyGood = mean(runs(action('agnes_thorley')).map((b) => b.castEffect));
+      const pBad = action('agnes_thorley');
+      pBad.directorId = hopeless.id;
+      const thorleyBad = mean(runs(pBad, c).map((b) => b.castEffect));
+      expect(thorleyGood - thorleyBad).toBeGreaterThan(0);
+      expect(thorleyGood - thorleyBad).toBeLessThan(4);
+    });
   });
 
   it('underfunding hurts spectacle genres more; extra money helps only a little', () => {

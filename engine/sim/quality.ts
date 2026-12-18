@@ -23,6 +23,12 @@ export interface PerformanceResult {
   fit: number;
   /** Fit after the director's handling and the actor's own consistency roll. */
   performance: number;
+  /** Quality points this performance is worth before role-group weighting (asymmetric). */
+  contribution: number;
+  /** Fit was below the against-type threshold for a real role. */
+  againstType: boolean;
+  /** An against-type gamble that paid off. Critics and fans notice. */
+  inspired: boolean;
 }
 
 /**
@@ -110,27 +116,50 @@ export function computeQuality(ctx: SimContext, plan: FilmPlan, rng: Rng): Quali
   const gap = exec - script;
   const story = script + gap * (gap >= 0 ? q.director.liftShare : q.director.dragShare);
 
-  // 3. Cast performances.
+  // 3. Cast performances, scored per actor (bad performances hurt more than good ones help).
+  const c = q.cast;
   const dStats = personStatsAt(ctx.cfg, director, plan.shootDate, ctx.statChanges).stats;
-  const handling = 1 + q.cast.directorInfluence * (dStats.actorDirection! - 50) / 50;
+  const handling = 1 + c.directorInfluence * (dStats.actorDirection! - 50) / 50;
   const performances: PerformanceResult[] = [];
-  let wSum = 0;
-  let pSum = 0;
+  const groups: Partial<Record<CastSlot['role'], number[]>> = {};
   for (const slot of plan.cast) {
     const actor = ctx.db.actors[slot.personId];
     if (!actor) continue;
     const fit = castFit(ctx, actor, genre, plan);
-    const aHidden = personStatsAt(ctx.cfg, actor, plan.shootDate, ctx.statChanges).hidden;
-    const sd = q.cast.inconsistencySd * (100 - aHidden.consistency!) / 100;
-    const performance = clamp(fit * handling + rng.normal(0, sd), 0, 100);
-    performances.push({ personId: actor.id, role: slot.role, fit, performance });
-    const w = q.cast.roleWeights[slot.role];
-    wSum += w;
-    pSum += performance * w;
+    const now = personStatsAt(ctx.cfg, actor, plan.shootDate, ctx.statChanges);
+    const sd = c.inconsistencySd * (100 - now.hidden.consistency!) / 100;
+    let performance = fit * handling + rng.normal(0, sd);
+    const againstType = slot.role !== 'cameo' && fit < c.againstType.fitBelow;
+    let inspired = false;
+    if (againstType) {
+      const at = c.againstType;
+      const chance = clamp(at.baseChance + at.rangeBonus * (now.stats.range! - 50) / 50, 0, at.maxChance);
+      if (rng.next() < chance) {
+        inspired = true;
+        performance = Math.max(performance, c.neutral + at.inspiredLift);
+      } else {
+        performance += rng.normal(-at.penalty, at.sd);
+      }
+    }
+    performance = clamp(performance, 0, 100);
+    const delta = performance - c.neutral;
+    const contribution = delta * (delta >= 0 ? c.impactAbove : c.impactBelow);
+    performances.push({ personId: actor.id, role: slot.role, fit, performance, contribution, againstType, inspired });
+    (groups[slot.role] ??= []).push(contribution);
   }
-  const castScore = wSum > 0 ? pSum / wSum : q.cast.neutral;
-  let castEffect = (castScore - q.cast.neutral) * q.cast.impact;
-  if (castEffect > 0) castEffect *= Math.min(1, story / q.cast.storyGate);
+  // Weighted average over the role groups present (a lone lead counts fully).
+  let castEffect = 0;
+  let groupWeightSum = 0;
+  for (const [role, list] of Object.entries(groups) as [CastSlot['role'], number[]][]) {
+    castEffect += c.groupWeights[role] * (list.reduce((x, y) => x + y, 0) / list.length);
+    groupWeightSum += c.groupWeights[role];
+  }
+  if (groupWeightSum > 0) castEffect /= groupWeightSum;
+  if (castEffect > 0) castEffect *= Math.min(1, story / c.storyGate);
+  castEffect = Math.max(castEffect, -c.maxPenalty);
+  const castScore = performances.length
+    ? performances.reduce((x, p) => x + p.performance * c.groupWeights[p.role], 0) / performances.reduce((x, p) => x + c.groupWeights[p.role], 0)
+    : c.neutral;
 
   // 4. Budget.
   const needed = budgetNeeded(ctx, genre, plan.script.scope, year);

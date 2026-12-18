@@ -55,17 +55,29 @@
       "inconsistencySd": 8
     },
     "cast": {
-      "_roleWeights": "How much each role counts toward the cast's performance score.",
-      "roleWeights": { "lead": 1.0, "supporting": 0.5, "voice": 0.8, "cameo": 0.1 },
+      "_readme": "Each actor gets a performance score (genre fit, scaled by the director's handling of actors, plus a consistency wobble). Performances are compared with `neutral` (a typical working professional). Each point BELOW costs impactBelow, each point ABOVE earns impactAbove: a bad performance hurts more than a good one helps. Actors are averaged within their role group, then the groups present are averaged using groupWeights (so a lone lead counts fully, and leads dominate supporting players).",
+      "groupWeights": { "lead": 1.0, "voice": 0.8, "supporting": 0.35, "cameo": 0.05 },
       "genreAffinityPoints": 0.3,
       "_directorInfluence": "A director's actorDirection scales performances by up to ±this share (100 → +15%, 0 → -15%).",
       "directorInfluence": 0.15,
-      "_impact": "Quality points per cast point above or below the neutral score (a typical working professional in the genre).",
       "neutral": 60,
-      "impact": 0.20,
+      "impactAbove": 0.20,
+      "impactBelow": 0.35,
       "_storyGate": "A cast's POSITIVE effect is scaled by min(1, story / storyGate): great acting can't fully lift a weak story. Negative effects are never gated.",
       "storyGate": 70,
-      "inconsistencySd": 10
+      "inconsistencySd": 10,
+      "_maxPenalty": "Floor on the total cast effect, so stacked worst cases stay a disaster rather than an absurdity.",
+      "maxPenalty": 18,
+      "againstType": {
+        "_readme": "An actor whose genre fit is below `fitBelow` in a lead, voice or supporting role is cast against type. Usually it goes worse than their fit (minus `penalty`, with an extra `sd` swing). But with chance = baseChance + rangeBonus × (range - 50) / 50 (capped at maxChance) the gamble pays off: the performance is inspired and scores at least neutral + inspiredLift. Inspired turns also excite critics and fans (see critics/audience).",
+        "fitBelow": 45,
+        "penalty": 5,
+        "sd": 12,
+        "baseChance": 0.06,
+        "rangeBonus": 0.12,
+        "maxChance": 0.22,
+        "inspiredLift": 25
+      }
     },
     "budget": {
       "_readme": "Budget ratio = production budget / budget the script needs (genre typical budget × script scope, in that year's dollars).",

@@ -27,13 +27,21 @@ Each actor's **fit** is how their current stats match the genre (action films wa
 charisma, dramas want drama and range…), plus their comfort with the genre. Then:
 - The director's handling of actors scales performances by up to ±15%.
 - Inconsistent actors swing up or down from film to film.
-- Leads count fully, supporting roles half, cameos barely.
 
-The cast's average is compared with **60** (a typical working professional). Each point above or
-below moves quality by **0.2**, so the cast's effect is usually between −8 and +8.
+Each performance is compared with **60** (a typical working professional).
+**Bad performances hurt more than good ones help:** each point below 60 costs **0.35** quality,
+each point above earns **0.2**. Actors are averaged within their role group (leads, supporting,
+voice, cameo), and the groups are averaged with leads dominating (lead 1.0, voice 0.8,
+supporting 0.35, cameo 0.05). So a terrible lead can't be hidden behind a good supporting cast.
 
 **A great cast can't fully lift a weak story.** Positive cast effects are scaled down when the story
-is below 70: a story of 35 gets only half the bonus. A bad cast always hurts in full.
+is below 70: a story of 35 gets only half the bonus. A bad cast always hurts in full, down to a floor of
+**−18** however badly things stack.
+
+**Casting against type is a gamble.** An actor whose fit is below 45 in a real role is cast against type.
+Usually it goes worse than their fit suggests (−5 and a wide ±12 swing). But sometimes it's inspired:
+the chance is 6% plus up to 12% more for high **range** (an actor's versatility), capped at 22%.
+An inspired turn plays well above a typical professional, and critics and fans will make noise about it.
 
 **Star power (draw) doesn't count toward quality at all.** Draw sells tickets; it doesn't make the
 film better. Charisma does count where the genre wants it (romance, comedy, animation).
@@ -61,6 +69,7 @@ Each script needs a budget (the genre's typical budget × the script's scale, in
 | Great script, weak director, strong cast | 79 | 72–86 |
 | Great romance script, journeyman cast | 73 | 66–80 |
 | Average action script, action director, action star | 62 | 55–70 |
+| …same, prestige drama actress miscast as lead | 56 | 47–66 |
 | …same at double the budget | 68 | 61–75 |
 | …same at half the budget | 47 | 40–55 |
 | Bad script, great director, strong cast | 51 | 43–58 |
@@ -68,4 +77,13 @@ Each script needs a budget (the genre's typical budget × the script's scale, in
 | Bad romance script, two big stars | 38 | 31–46 |
 | Bad romance script, journeyman cast | 37 | 30–44 |
 
-Reproduce with `npx tsx tools/dev/quality-scenarios.ts`.
+### Casting against type (average action script, 20,000 runs each)
+
+| Lead | Quality | Inspired | When inspired | Otherwise |
+|---|---|---|---|---|
+| Cole Brannigan (action star, fit 68) | 64 | – | – | 64 |
+| Agnes Thorley (54, drama, range 93, fit 36) | 54 | 16% | 67 | 52 |
+| Same, director with no actor handling | 48 | 16% | 61 | 45 |
+| A lead and supporting cast with every stat at 1 | 40 | 0% | – | 40 (cast hits the −18 floor) |
+
+Reproduce with `npx tsx tools/dev/quality-scenarios.ts` and `npx tsx tools/dev/miscast.ts`.
