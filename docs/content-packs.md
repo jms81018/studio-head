@@ -121,9 +121,14 @@ Like an actor, with
   "id": "base:genre.action", "name": "Action", "color": "#d7402b", "posterFont": "Impact",
   "audienceSize": 1.15, "internationalAppeal": 1.3, "familyAppeal": 25,
   "criticBias": -8, "legs": 0.9, "typicalBudget": 18000000, "spectacle": 0.9,
+  "volatility": 1.4, "breakout": 0.8,
   "castWeights": { "action": 0.6, "charisma": 0.2, "drama": 0.1, "comedy": 0.1, "range": 0 }
 }
 ```
+
+`volatility` (0.2–3, default 1) scales box office luck: higher means more surprise hits and bombs.
+`breakout` (−1 to 2, default 0) sets how far a loved film runs beyond its opening: positive for
+high-risk, high-reward genres, negative for safe genres whose results stay near the middle.
 
 ### Franchise, character
 

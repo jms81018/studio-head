@@ -47,9 +47,14 @@ function applySet(cfg: Record<string, unknown>, expr: string) {
   if (!(path.at(-1)! in o)) throw new Error(`--set: unknown key ${expr}`);
   o[path.at(-1)!] = value;
 }
-const rawCfg = structuredClone(defaultBalance) as unknown as Record<string, unknown>;
+const configPath = opt('config', '');
+const rawCfg = (configPath ? JSON.parse(readFileSync(resolve(configPath), 'utf8')) : structuredClone(defaultBalance)) as Record<string, unknown>;
 for (const s of sets) applySet(rawCfg, s);
 const cfg = BalanceConfig.parse(rawCfg);
+type Check = { area: string; check: string; target: string; now: string; ok: boolean };
+const checks: Check[] = [];
+const check = (area: string, name: string, target: string, now: string, ok: boolean) => checks.push({ area, check: name, target, now, ok });
+const summary: Record<string, unknown> = {};
 const targets = JSON.parse(readFileSync(resolve('config/balance-targets.json'), 'utf8'));
 
 // ─── World ──────────────────────────────────────────────────────────────────
@@ -57,14 +62,15 @@ const res = await loadPacks(fsPackSource(resolve('packs')));
 if (res.hasErrors) throw new Error('base pack has errors; run npm run validate-pack');
 const indie: Studio = {
   ...res.db.studios['base:studio.ninth_circle']!,
-  id: 'bal:studio.indie', name: 'Test Indie', shortName: 'Indie', tier: 'indie', cash: 30_000_000, prestige: 30,
-  distribution: { domestic: 40, international: 25 },
+  id: 'bal:studio.indie', name: 'Test Indie', shortName: 'Indie', tier: 'indie', cash: 50_000_000, prestige: 30,
+  distribution: { domestic: 50, international: 35 },
 };
 const baseCtx: SimContext = {
   cfg, db: { ...res.db, studios: { ...res.db.studios, [indie.id]: indie } }, currencyYears: { ...res.currencyYears, bal: cfg.economy.baseYear },
 };
 const STUDIOS = targets.studioSize.order as string[];
-const TALENT = { actors: 250, directors: 30, newActorsPerYear: 12, newDirectorsPerYear: 2 };
+// Generated people only: the sample pack's 20 actors are all of an age, which would make 1985 look easier than other eras.
+const TALENT = { actors: 250, directors: 30, newActorsPerYear: 12, newDirectorsPerYear: 2, only: true };
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
@@ -95,9 +101,12 @@ const started = performance.now();
 log(`# Balance report`);
 log();
 log(`Seed \`${seed}\`, ${careers} careers per studio and skill, ${years} years each, ${marketFilms} market films.`);
+if (configPath) log(`Config: \`${configPath}\``);
 if (sets.length) log(`Config overrides: ${sets.map((s) => `\`${s}\``).join(', ')}`);
-log(`Overhead: ${Object.values(cfg.studioSim.overheadPerYear).some((v) => v > 0) ? JSON.stringify(cfg.studioSim.overheadPerYear) : 'none'}. Talent market: ${cfg.talentMarket.enabled ? `on (max booked ${cfg.talentMarket.maxBooked})` : 'off'}. Fee skill weight: ${cfg.salary.skillWeight}.`);
+log(`Running costs: ${Object.values(cfg.studioSim.overheadPerYear).some((v) => v > 0) ? JSON.stringify(cfg.studioSim.overheadPerYear) : 'none'}. Talent market: ${cfg.talentMarket.enabled ? `on (max booked ${cfg.talentMarket.maxBooked})` : 'off'}. Fee skill weight: ${cfg.salary.skillWeight}. Script prices: ${Object.values(cfg.pitch.priceShare).some((v) => v > 0) ? 'on' : 'off'}.`);
 log();
+const TARGETS_AT = out.length; // the targets table is inserted here at the end
+
 
 // ─── 1. Bot careers ─────────────────────────────────────────────────────────
 type Cell = { studio: string; skill: BotSkill; runs: StudioRun[] };
@@ -127,6 +136,9 @@ function cellStats(c: Cell) {
     broke: c.runs.filter((r) => r.broke).length / c.runs.length,
     brokeYear: quantile(c.runs.filter((r) => r.broke).map((r) => r.brokeYear! - 1985 + 1), 0.5),
     cashMult: c.runs.map((r) => r.endCashReal / r.startCash),
+    /** Each career's average yearly profit in 1985 dollars (overhead included). */
+    yearlyProfit: c.runs.map((r) => avg(r.years.map((y) => convertMoney(cfg, y.profit, y.year, 1985, 'productionCost')))),
+    smashRate: smashes / (films.length || 1),
     profitableYears: activeYears.filter((y) => y.profit > 0).length / (activeYears.length || 1),
     streakP90: quantile(streaks, 0.9),
     streak3: streaks.filter((s) => s >= 3).length / streaks.length,
@@ -143,14 +155,14 @@ const get = (studio: string, skill: BotSkill) => stats.get(`${studio}|${skill}`)
 
 log(`## 1. Bot studios over ${years} years`);
 log();
-log(`Each bot starts in 1985 with the studio's cash and makes up to ${JSON.stringify(cfg.studioSim.filmsPerYear)} films a year (fewer if it can't afford them, or passes). Bots see only what a player sees. "Broke" = a whole year in which the studio could not afford a single film. End cash is in 1985 dollars, as a multiple of starting cash.`);
+log(`Each bot starts in 1985 with the studio's cash and makes up to ${JSON.stringify(cfg.studioSim.filmsPerYear)} films a year (fewer if it can't afford them, or passes). Bots see only what a player sees. "Broke" = a whole year in which the studio could not afford a single film. Yearly profit is each career's average per year, in 1985 dollars, after running costs.`);
 log();
 log(table(
-  ['Studio', 'Bot', 'Broke', 'End cash p10 / median / p90', 'Profitable years', 'Losing streak p90', 'Films/yr', 'Quality', 'Critics', 'Loss', 'Modest', 'Solid', 'Big', 'Smash', 'Years per smash', 'Swing'],
+  ['Studio', 'Bot', 'Broke', 'Yearly profit p10 / median / p90', 'Profitable years', 'Losing streak p90', 'Films/yr', 'Quality', 'Critics', 'Loss', 'Modest', 'Solid', 'Big', 'Smash', 'Years per smash', 'Swing'],
   cells.map((c) => {
     const s = get(c.studio, c.skill);
     return [short(c.studio), c.skill, pct(s.broke) + (s.broke ? ` (yr ${num(s.brokeYear, 0)})` : ''),
-      `${num(quantile(s.cashMult, 0.1))}× / ${num(quantile(s.cashMult, 0.5))}× / ${num(quantile(s.cashMult, 0.9))}×`,
+      `${money(quantile(s.yearlyProfit, 0.1))} / ${money(quantile(s.yearlyProfit, 0.5))} / ${money(quantile(s.yearlyProfit, 0.9))}`,
       pct(s.profitableYears), num(s.streakP90, 0), num(s.filmsPerYear), num(s.quality, 0), num(s.critic, 0),
       pct(s.buckets.loss!), pct(s.buckets.modest!), pct(s.buckets.solid!), pct(s.buckets.big!), pct(s.buckets.smash!),
       Number.isFinite(s.yearsBetweenSmashes) ? num(s.yearsBetweenSmashes) : 'never', num(s.swing, 2)];
@@ -163,30 +175,36 @@ log();
 // Targets
 const T = targets.reference;
 const ref = get(T.studio, T.skill);
-const checks: [string, string, string, boolean][] = [];
-for (const k of ['loss', 'modest', 'solid', 'big'] as const) {
-  checks.push([`Films: ${k}`, `${pct(T.filmMix[k][0])}–${pct(T.filmMix[k][1])}`, pct(ref.buckets[k]!), inRange(ref.buckets[k]!, T.filmMix[k])]);
+const R = `${short(T.studio)}, ${T.skill}`;
+for (const k of ['loss', 'modest', 'solid', 'big', 'smash'] as const) {
+  check(R, `Films: ${k}`, `${pct(T.filmMix[k][0])}–${pct(T.filmMix[k][1])}`, pct(ref.buckets[k]!), inRange(ref.buckets[k]!, T.filmMix[k]));
 }
-checks.push(['Years between smashes (4×+)', `${T.yearsBetweenSmashes[0]}–${T.yearsBetweenSmashes[1]}`, num(ref.yearsBetweenSmashes), inRange(ref.yearsBetweenSmashes, T.yearsBetweenSmashes)]);
-checks.push(['Profitable years', `${pct(T.profitableYears[0])}–${pct(T.profitableYears[1])}`, pct(ref.profitableYears), inRange(ref.profitableYears, T.profitableYears)]);
-checks.push(['Worst losing streak (p90 of careers)', `${T.losingStreakP90[0]}–${T.losingStreakP90[1]} years`, `${num(ref.streakP90, 0)} years`, inRange(ref.streakP90, T.losingStreakP90)]);
-checks.push(['Went broke', `≤ ${pct(T.brokeShareMax)}`, pct(ref.broke), ref.broke <= T.brokeShareMax]);
+check(R, 'Profitable years', `${pct(T.profitableYears[0])}–${pct(T.profitableYears[1])}`, pct(ref.profitableYears), inRange(ref.profitableYears, T.profitableYears));
+check(R, 'Worst losing streak (p90 of careers)', `${T.losingStreakP90[0]}–${T.losingStreakP90[1]} years`, `${num(ref.streakP90, 0)} years`, inRange(ref.streakP90, T.losingStreakP90));
+check(R, 'Went broke', `≤ ${pct(T.brokeShareMax)}`, pct(ref.broke), ref.broke <= T.brokeShareMax);
+for (const studio of STUDIOS) {
+  const range = targets.smashTiming[studio] as [number, number] | undefined;
+  if (!range) continue;
+  const y = get(studio, 'competent').yearsBetweenSmashes;
+  check('Smash timing', `${short(studio)}: years between smashes`, range[1] >= 1000 ? `${range[0]}+ (rarely)` : `${range[0]}–${range[1]}`, Number.isFinite(y) ? num(y) : 'never', !Number.isFinite(y) ? range[1] >= 1000 : inRange(y, range));
+}
 const K = targets.skills;
 for (const studio of STUDIOS) {
   const r = get(studio, 'random'); const c = get(studio, 'competent'); const e = get(studio, 'expert');
-  checks.push([`${short(studio)}: random bots go broke`, `≥ ${pct(K.randomBrokeShareMin)}`, pct(r.broke), r.broke >= K.randomBrokeShareMin]);
-  checks.push([`${short(studio)}: competent bots survive`, `≤ ${pct(K.competentBrokeShareMax)} broke`, pct(c.broke), c.broke <= K.competentBrokeShareMax]);
-  const ratio = quantile(e.cashMult, 0.5) / quantile(c.cashMult, 0.5);
-  checks.push([`${short(studio)}: expert vs competent end cash`, `${K.expertVsCompetentCash[0]}–${K.expertVsCompetentCash[1]}×`, `${num(ratio)}×`, inRange(ratio, K.expertVsCompetentCash)]);
+  check('Skill', `${short(studio)}: random bots go broke`, `≥ ${pct(K.randomBrokeShareMin)}`, pct(r.broke), r.broke >= K.randomBrokeShareMin);
+  check('Skill', `${short(studio)}: competent bots survive`, `≤ ${pct(K.competentBrokeShareMax)} broke`, pct(c.broke), c.broke <= K.competentBrokeShareMax);
+  const cp = quantile(c.yearlyProfit, 0.5); const ep = quantile(e.yearlyProfit, 0.5);
+  const ratio = cp > 0 ? ep / cp : Infinity;
+  check('Skill', `${short(studio)}: expert vs competent yearly profit`, `${K.expertVsCompetentYearlyProfit[0]}–${K.expertVsCompetentYearlyProfit[1]}×`,
+    cp > 0 ? `${num(ratio)}× (${money(ep)} vs ${money(cp)})` : `competent loses money (${money(cp)})`, inRange(ratio, K.expertVsCompetentYearlyProfit));
+  check('Skill', `${short(studio)}: experts hit more smashes`, 'expert > competent', `${pct(e.smashRate)} vs ${pct(c.smashRate)}`, e.smashRate > c.smashRate);
 }
 const swings = STUDIOS.map((s) => get(s, 'competent').swing);
-checks.push(['Smaller studios swing harder (competent)', STUDIOS.map(short).join(' > '), swings.map((x) => num(x, 2)).join(' > '), swings.every((x, i) => i === 0 || x <= swings[i - 1]!)]);
-log(`### Targets (${short(T.studio)}, ${T.skill} bot, unless noted)`);
-log();
-log(table(['Check', 'Target', 'Now', ''], checks.map(([a, b, c, ok]) => [a, b, c, verdict(ok)])));
-log();
-log(`**${checks.filter((c) => c[3]).length} of ${checks.length} targets met.**`);
-log();
+check('Studio size', 'Smaller studios swing harder (competent)', STUDIOS.map(short).join(' > '), swings.map((x) => num(x, 2)).join(' > '), swings.every((x, i) => i === 0 || x <= swings[i - 1]!));
+summary.careers = Object.fromEntries(cells.map((c) => {
+  const st = get(c.studio, c.skill);
+  return [`${short(c.studio)}|${c.skill}`, { broke: st.broke, yearlyProfit: quantile(st.yearlyProfit, 0.5), profitableYears: st.profitableYears, buckets: st.buckets, yearsBetweenSmashes: st.yearsBetweenSmashes, quality: st.quality, critic: st.critic, streakP90: st.streakP90 }];
+}));
 
 // Where the money goes, by skill (reference studio)
 log(`### Where the money goes (${short(T.studio)}, average film)`);
@@ -207,36 +225,84 @@ log(`Money in 1985 dollars (production cost index).`);
 log();
 
 // ─── 2. Start year ──────────────────────────────────────────────────────────
-log(`## 2. Late start years`);
+log(`## 2. Start years`);
 log();
 log(`Competent bot at ${short(T.studio)}, 10 years from each start year. Margin = total profit / total cost. Video/TV share = home video and TV as a share of the studio's revenue.`);
 log();
 const startRows: (string | number)[][] = [];
+const eraStats: Record<number, { margin: number; broke: number; profitableYears: number }> = {};
 for (const startYear of [1975, 1985, 1995, 2005, 2015]) {
   const runs: StudioRun[] = [];
-  for (let i = 0; i < Math.max(6, Math.round(careers / 2)); i++) {
+  for (let i = 0; i < Math.max(40, careers); i++) {
     runs.push(runStudio(baseCtx, new Rng(`${seed}:start:${startYear}:${i}`), { studioId: T.studio, skill: 'competent', startYear, years: 10, generatedTalent: TALENT }));
   }
   const films = runs.flatMap((r) => r.films);
-  const yrs = runs.flatMap((r) => r.years.filter((y) => y.releases > 0));
-  startRows.push([startYear, pct(sum(films.map((f) => f.profit)) / sum(films.map((f) => f.cost))),
-    pct(sum(films.map((f) => f.ancillary)) / sum(films.map((f) => f.revenue))),
-    pct(bucketShares(films.map((f) => f.roi)).loss!), pct(yrs.filter((y) => y.profit > 0).length / (yrs.length || 1)),
-    pct(runs.filter((r) => r.broke).length / runs.length), num(quantile(runs.map((r) => r.endCashReal / r.startCash), 0.5)) + '×']);
+  const allYears = runs.flatMap((r) => r.years);
+  const yrs = allYears.filter((y) => y.releases > 0);
+  const margin = sum(allYears.map((y) => y.revenue - y.cost)) / sum(allYears.map((y) => y.cost));
+  const broke = runs.filter((r) => r.broke).length / runs.length;
+  const profitableYears = yrs.filter((y) => y.profit > 0).length / (yrs.length || 1);
+  eraStats[startYear] = { margin, broke, profitableYears };
+  startRows.push([startYear, pct(margin), pct(sum(films.map((f) => f.ancillary)) / sum(films.map((f) => f.revenue))),
+    pct(bucketShares(films.map((f) => f.roi)).loss!), pct(profitableYears), pct(broke),
+    money(quantile(runs.map((r) => avg(r.years.map((y) => convertMoney(cfg, y.profit, y.year, startYear, 'productionCost')))), 0.5))]);
 }
 process.stderr.write(`start years done (${((performance.now() - started) / 1000).toFixed(0)}s)\n`);
-log(table(['Start', 'Margin', 'Video/TV share', 'Films losing money', 'Profitable years', 'Broke', 'End cash (median)'], startRows));
+log(table(['Start', 'Margin', 'Video/TV share', 'Films losing money', 'Profitable years', 'Broke', `Yearly profit (median, start year's dollars)`], startRows));
 log();
+const E = targets.eras;
+check('Eras', 'Margin, 1975 start', `${pct(E.margin1975[0])}–${pct(E.margin1975[1])}`, pct(eraStats[1975]!.margin), inRange(eraStats[1975]!.margin, E.margin1975));
+check('Eras', 'Margin, 2015 start', `${pct(E.margin2015[0])}–${pct(E.margin2015[1])}`, pct(eraStats[2015]!.margin), inRange(eraStats[2015]!.margin, E.margin2015));
+check('Eras', 'Gentle slope (margins fall 1975 → 1995 → 2015)', 'falling', [1975, 1995, 2015].map((y) => pct(eraStats[y]!.margin)).join(' → '),
+  eraStats[1975]!.margin > eraStats[1995]!.margin && eraStats[1995]!.margin > eraStats[2015]!.margin);
+check('Eras', 'Went broke, 2015 start', `≤ ${pct(E.broke2015Max)}`, pct(eraStats[2015]!.broke), eraStats[2015]!.broke <= E.broke2015Max);
+check('Eras', 'Profitable years, 2015 start', `${pct(E.profitableYears2015[0])}–${pct(E.profitableYears2015[1])}`, pct(eraStats[2015]!.profitableYears), inRange(eraStats[2015]!.profitableYears, E.profitableYears2015));
+summary.eras = eraStats;
 
-// ─── 3. Film market ─────────────────────────────────────────────────────────
-log(`## 3. The film market`);
+// ─── Genres ─────────────────────────────────────────────────────────────────
+log(`## 3. Genre risk`);
+log();
+log(`Competent bots' films at all three studios, by genre. Spectacle should be high risk, high reward; small dramas and horror the safe, low-ceiling choice.`);
+log();
+const G = targets.genres;
+const compFilms = cells.filter((c) => c.skill === 'competent').flatMap((c) => c.runs.flatMap((r) => r.films));
+const byGenre = new Map<string, typeof compFilms>();
+for (const f of compFilms) (byGenre.get(f.genre) ?? byGenre.set(f.genre, []).get(f.genre)!).push(f);
+log(table(['Genre', 'Films', 'Avg cost (1985 $)', 'ROI mean', 'ROI spread (sd)', 'Loss', 'Big 2.5×+', 'Smash 4×+', 'Best 1%'],
+  [...byGenre.entries()].sort((x, y) => avg(y[1].map((f) => f.roi)) - avg(x[1].map((f) => f.roi))).map(([g, fs]) => {
+    const rois = fs.map((f) => f.roi); const b = bucketShares(rois);
+    return [baseCtx.db.genres[g]?.name ?? g, fs.length, money(avg(fs.map((f) => convertMoney(cfg, f.cost, f.year, 1985, 'productionCost')))),
+      num(avg(rois), 2), num(sd(rois), 2), pct(b.loss!), pct(b.big! + b.smash!), pct(b.smash!), `${num(quantile(rois, 0.99), 1)}×`];
+  })));
+log();
+const groupStats = (ids: string[]) => {
+  const rois = ids.flatMap((g) => (byGenre.get(g) ?? []).map((f) => f.roi));
+  return { rois, b: bucketShares(rois), sd: sd(rois), mean: avg(rois) };
+};
+const spec = groupStats(G.spectacle); const safe = groupStats(G.safe);
+const specNames = G.spectacle.map(short).join('/'); const safeNames = G.safe.map(short).join('/');
+check('Genres', `Spectacle (${specNames}) smash more than safe (${safeNames})`, `≥ ${G.spectacleSmashVsSafeMin}×`, `${pct(spec.b.smash!)} vs ${pct(safe.b.smash!)}`,
+  spec.b.smash! >= G.spectacleSmashVsSafeMin * safe.b.smash! && spec.b.smash! > 0);
+check('Genres', 'Safe genres lose money less often', 'safe < spectacle', `${pct(safe.b.loss!)} vs ${pct(spec.b.loss!)}`, safe.b.loss! < spec.b.loss!);
+check('Genres', 'Spectacle is more volatile (ROI spread)', 'spectacle > safe', `${num(spec.sd, 2)} vs ${num(safe.sd, 2)}`, spec.sd > safe.sd);
+{
+  const big = compFilms.filter((f) => convertMoney(cfg, f.production, f.year, 1985, 'productionCost') >= 25e6);
+  const share = big.filter((f) => f.roi < 1).length / (big.length || 1);
+  check('Genres', 'Competent films with $25M+ budgets that lose money', `${pct(G.bigBudgetLossShare[0])}–${pct(G.bigBudgetLossShare[1])}`, `${pct(share)} of ${big.length}`, inRange(share, G.bigBudgetLossShare));
+  summary.bigBudgetLossShare = share;
+}
+summary.genres = { spectacle: { mean: spec.mean, sd: spec.sd, ...spec.b }, safe: { mean: safe.mean, sd: safe.sd, ...safe.b } };
+
+// ─── 4. Film market ─────────────────────────────────────────────────────────
+log(`## 4. The film market`);
 log();
 log(`${marketFilms} plausible films from sensible-but-varied studios: random genre and script, a director from the available pool, a lead picked from a random star-power band, budget 0.6–1.6× what the script needs, marketing 0.5–1.5× typical, any week. Money in 1985 dollars.`);
 log();
 const ERAS = [1975, 1985, 1995, 2005, 2015, 2025];
 const eraCtx = new Map<number, SimContext>();
 const mrng = new Rng(`${seed}:market`);
-for (const y of ERAS) eraCtx.set(y, withTalent(baseCtx, generateTalent(baseCtx, mrng, { year: y, minAge: 18, maxAge: 70, batch: `m${y}`, ...TALENT })));
+const genOnly: SimContext = { ...baseCtx, db: { ...baseCtx.db, actors: {}, directors: {} } };
+for (const y of ERAS) eraCtx.set(y, withTalent(genOnly, generateTalent(genOnly, mrng, { year: y, minAge: 18, maxAge: 70, batch: `m${y}`, ...TALENT })));
 const DRAW_BANDS = [[0, 40, 'unknown (<40)'], [40, 60, 'working (40–59)'], [60, 80, 'name (60–79)'], [80, 101, 'star (80+)']] as const;
 type MarketRow = { year: number; genre: string; budget85: number; drawBand: string; rating: string; worldwide85: number; critic: number; audience: number; roi: number };
 const market: MarketRow[] = [];
@@ -296,11 +362,29 @@ function breakdown(title: string, key: (r: MarketRow) => string, order?: string[
 breakdown('genre', (r) => r.genre);
 const BUDGET_BANDS = [[0, 5e6, 'under $5M'], [5e6, 12e6, '$5–12M'], [12e6, 25e6, '$12–25M'], [25e6, Infinity, '$25M+']] as const;
 breakdown('production budget (1985 dollars)', (r) => BUDGET_BANDS.find(([lo, hi]) => r.budget85 >= lo && r.budget85 < hi)![2], BUDGET_BANDS.map((b) => b[2]));
+{
+  const big = market.filter((r) => r.budget85 >= 25e6);
+  summary.marketBigBudgetLossShare = big.filter((r) => r.roi < 1).length / (big.length || 1);
+}
 breakdown('lead star power (current draw)', (r) => r.drawBand, DRAW_BANDS.map((b) => b[2]));
 breakdown('era', (r) => String(r.year));
 breakdown('rating', (r) => r.rating);
 log(`Ratings arrive in step 8; until then every film is NR, so the rating table has one row.`);
 log();
+
+// ─── Targets table, at the top ──────────────────────────────────────────────
+{
+  const passed = checks.filter((c) => c.ok).length;
+  const block = [
+    `## Targets: ${passed} of ${checks.length} met`, '',
+    `From \`config/balance-targets.json\`. The reference is a competent bot at ${short(targets.reference.studio)} from 1985, unless the area says otherwise.`, '',
+    table(['Area', 'Check', 'Target', 'Now', ''], checks.map((c) => [c.area, c.check, c.target, c.now, verdict(c.ok)])), '',
+  ];
+  out.splice(TARGETS_AT, 0, ...block);
+  summary.passed = passed;
+  summary.total = checks.length;
+  summary.checks = checks;
+}
 
 // ─── Files ──────────────────────────────────────────────────────────────────
 mkdirSync(outDir, { recursive: true });
@@ -317,5 +401,6 @@ writeFileSync(resolve(outDir, 'careers.csv'), csv(cells.flatMap((c) => c.runs.ma
   studio: short(c.studio), skill: c.skill, career: i, broke: r.broke, brokeYear: r.brokeYear ?? '', startCash: r.startCash, endCashReal: r.endCashReal, films: r.films.length,
 })))));
 writeFileSync(resolve(outDir, 'market.csv'), csv(market));
+writeFileSync(resolve(outDir, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
 console.log(out.join('\n'));
 process.stderr.write(`\nWrote ${outDir}/balance-report.md and CSVs in ${((performance.now() - started) / 1000).toFixed(0)}s\n`);

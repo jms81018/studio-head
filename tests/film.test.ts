@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   actorFee, actorMarketRate, addFilm, applyBeats, budgetNeeded, buildHistoryIndex, createHistoryBook, defaultBalance,
-  drawChanges, filmography, generateBackgroundSlate, generatePitch, personStatsAt, receive, review, Rng, simulateFilm, typicalMarketing,
+  drawChanges, experience, feeBasis, filmography, generateBackgroundSlate, generatePitch, personStatsAt, receive, review, Rng, simulateFilm, typicalMarketing,
   type Actor, type BackgroundFilm, type CastSlot, type Database, type FilmPlan, type SimContext, type SimulateFilmInput,
 } from '../engine';
 import { loadBase } from './helpers';
@@ -115,7 +115,8 @@ describe('salaries', () => {
     const cheapStar = variant('sterling_ashby', 'test:actor.cheap', { draw: 90 }, 10_000);
     const fee = actorFee(ctxFor({ ...db, actors: { ...db.actors, [cheapStar.id]: cheapStar } }), cheapStar, 'lead', shoot);
     const now = personStatsAt(defaultBalance, cheapStar, shoot);
-    expect(fee).toBeGreaterThanOrEqual(actorMarketRate(ctx, now.stats.draw!, now.hidden.ego!, 1985) * defaultBalance.salary.clampMin * 0.99);
+    const basis = feeBasis(ctx, now.stats, experience(defaultBalance.salary.experienceYears, cheapStar.debutYear, shoot.year));
+    expect(fee).toBeGreaterThanOrEqual(actorMarketRate(ctx, basis, now.hidden.ego!, 1985) * defaultBalance.salary.clampMin * 0.99);
     expect(fee).toBeGreaterThan(1_000_000);
   });
 

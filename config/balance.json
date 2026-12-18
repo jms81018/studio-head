@@ -111,17 +111,21 @@
   "salary": {
     "_readme": "Stars must cost real money. An actor's market rate rises steeply with their CURRENT draw: minFee + (maxFee - minFee) × (draw / 100)^drawExponent, in economy.baseYear dollars, scaled by the production cost index. Their quoted fee (salary.base in the data, adjusted by how their draw has moved since their peak) is clamped to [clampMin, clampMax] × market rate, so a big name can never be cheap. Ego adds a premium.",
     "minFee": 40000,
-    "maxFee": 4000000,
+    "maxFee": 7000000,
     "drawExponent": 3,
-    "_skillWeight": "EXPERIMENT, 0 = off: how much an actor's acting skill (not only fame) sets their price. The fee basis is draw x (1 - skillWeight) + best acting stat x skillWeight.",
-    "skillWeight": 0,
+    "_skillWeight": "How much an actor's acting skill (not only fame) sets their price, once the market has seen it (see _experience). The fee basis is draw x (1 - w) + best acting stat x w, with w = skillWeight x experience. 0 = fame alone.",
+    "skillWeight": 0.3,
+    "_experience": "Cheap skill: the market only prices what it has seen. Skill counts toward an actor's fee in proportion to years since debut / experienceYears; a director's reputation starts at unprovenReputation and moves to their real level over directorExperienceYears. A brilliant newcomer costs what an unknown costs.",
+    "experienceYears": 8,
+    "directorExperienceYears": 10,
+    "unprovenReputation": 45,
     "egoPremium": 0.3,
     "clampMin": 0.6,
     "clampMax": 1.8,
     "roleShare": { "lead": 1.0, "voice": 0.6, "supporting": 0.45, "cameo": 0.1 },
     "_director": "Directors: quoted fee clamped the same way to a market rate driven by reputation = average of vision, craft and commercial.",
     "directorMinFee": 60000,
-    "directorMaxFee": 2500000,
+    "directorMaxFee": 5000000,
     "directorExponent": 2.5
   },
 
@@ -136,8 +140,8 @@
     "scopeMax": 2.5,
     "coverageSd": 12,
     "grades": [ [88, "A"], [80, "A-"], [73, "B+"], [66, "B"], [59, "B-"], [52, "C+"], [44, "C"], [34, "D"], [0, "F"] ],
-    "_price": "EXPERIMENT, off when every share is 0: what buying a script costs, as a share of the budget it needs, by coverage grade. Writers with well-reviewed scripts ask for more.",
-    "priceShare": { "A": 0, "A-": 0, "B+": 0, "B": 0, "B-": 0, "C+": 0, "C": 0, "D": 0, "F": 0 }
+    "_price": "What buying a script costs, as a share of the budget it needs, by coverage grade. Writers with well-reviewed scripts ask for more. All 0 = scripts are free.",
+    "priceShare": { "A": 0.22, "A-": 0.16, "B+": 0.11, "B": 0.08, "B-": 0.055, "C+": 0.035, "C": 0.025, "D": 0.02, "F": 0.015 }
   },
 
   "beats": {
@@ -167,7 +171,9 @@
 
   "boxOffice": {
     "_readme": "Opening weekend = baseOpening (economy.baseYear dollars) × ticket price index × season × genre audience size × star power × franchise × reviews × marketing × spectacle × distribution × hype × competition × luck. Domestic total = opening × legs. International = domestic × era ratio × genre and distribution factors.",
-    "baseOpening": 3200000,
+    "_marketSize": "Tickets a film can sell per era, relative to 1985 (1.0): wide releases on thousands of screens grew the audience per film. This is what keeps later eras workable while production costs outgrow ticket prices.",
+    "marketSize": { "1970": 1.012, "1980": 0.966, "1985": 1.0, "1990": 1.1, "1995": 1.26, "2000": 1.34, "2005": 1.26, "2010": 1.24, "2015": 1.3, "2025": 1.36 },
+    "baseOpening": 3300000,
     "_season": "Market size by week of year (interpolated): summer and the holidays are big, January and September are quiet.",
     "season": { "1": 0.8, "5": 0.75, "9": 0.9, "14": 1.0, "20": 1.15, "22": 1.3, "34": 1.25, "36": 0.8, "42": 0.95, "46": 1.15, "47": 1.3, "51": 1.4, "52": 1.25 },
     "_star": "Star power = exp(starWeight × (average lead draw - 50) / 50). Draw 80 ≈ ×1.43, draw 30 ≈ ×0.79.",
@@ -184,14 +190,17 @@
     "_spectacle": "Big-budget spectacle sells itself a little: exp(spectacleWeight × genre spectacle × log2(budget ratio, clamped to ±1)).",
     "spectacleWeight": 0.3,
     "distributionReference": 70,
-    "distributionWeight": 0.5,
+    "distributionWeight": 0.25,
     "inspiredBuzz": 10,
     "_competition": "Crowding = competitors' strength weighted by how close their release is (same week 1.0, then the overlap list). Opening × 1 / (1 + competitionWeight × crowding / (season × releasesPerWeek)).",
     "competitionWeight": 0.35,
     "releasesPerWeek": 2.5,
     "overlap": [1.0, 0.6, 0.3, 0.15],
     "_luck": "Lognormal luck on the opening: the occasional sleeper hit or inexplicable bomb.",
-    "luckSigma": 0.3,
+    "luckSigma": 0.5,
+    "_breakout": "Genre breakout: domestic gross x exp(genre.breakout x breakoutWeight x (audience score - breakoutCenter) / 20). Genres with positive breakout are high risk, high reward; negative breakout squeezes results toward the middle. Luck is also scaled by genre.volatility.",
+    "breakoutWeight": 0.6,
+    "breakoutCenter": 60,
     "_legs": "Domestic total / opening weekend = legsBase × genre legs × exp(audienceWeight × (audience score - 65) / 25) × reviews × later competition × small noise.",
     "legsBase": 3.3,
     "legsAudienceWeight": 0.6,
@@ -201,14 +210,14 @@
     "openingWeekendShareOfWeek": 0.65,
     "_international": "International / domestic ratio by era (interpolated), × genre international appeal × distribution × star power abroad × noise.",
     "internationalRatio": { "1970": 0.5, "1985": 0.7, "1995": 1.0, "2005": 1.4, "2015": 1.8, "2025": 1.7 },
-    "internationalDistributionWeight": 0.6,
+    "internationalDistributionWeight": 0.3,
     "internationalStarWeight": 0.3,
     "internationalSigma": 0.2,
     "_studioShare": "Share of gross the studio keeps (rentals).",
     "studioShareDomestic": 0.5,
     "studioShareInternational": 0.4,
     "_ancillary": "Home video and TV: studio revenue as a fraction of the domestic gross, by era (interpolated). The VHS boom, the DVD peak, then the decline.",
-    "ancillaryShare": { "1970": 0.15, "1980": 0.35, "1985": 0.6, "1990": 0.85, "2000": 1.05, "2005": 1.2, "2010": 0.9, "2015": 0.7, "2025": 0.6 },
+    "ancillaryShare": { "1970": 0.15, "1980": 0.35, "1985": 0.55, "1990": 0.7, "2000": 0.74, "2005": 0.7, "2010": 0.67, "2015": 0.65, "2025": 0.55 },
     "_background": "Rival studios' background releases: count per week ~ releasesPerWeek × season (Poisson); quality ~ normal(mean, sd); they compete for screens and go into the history book.",
     "backgroundQualityMean": 52,
     "backgroundQualitySd": 14,
@@ -298,11 +307,11 @@
     "theatricalPayoutWeeks": 8,
     "ancillaryPayoutWeeks": 30,
     "personBusyWeeks": 20,
-    "_overhead": "EXPERIMENT, not in the game yet: yearly studio running costs in base-year dollars. 0 = none.",
+    "_overhead": "Yearly studio running costs (offices, staff, distribution arm) in base-year dollars, paid weekly. Bigger studios cost more to keep open. 0 = none.",
     "overheadPerYear": {
-      "major": 0,
-      "mini_major": 0,
-      "indie": 0
+      "major": 12000000,
+      "mini_major": 3000000,
+      "indie": 500000
     }
   },
   "talentMarket": {
@@ -322,18 +331,18 @@
     },
     "competent": {
       "pitchesSeen": 5,
-      "maxShareOfCash": 0.5,
-      "passBelowGrade": "F",
+      "maxShareOfCash": 0.4,
+      "passBelowGrade": "D",
       "budget": 1.0,
       "marketing": 1.0,
       "beats": 2,
       "releaseChoices": 4,
       "drawWeight": 0.3,
-      "costWeight": 0.25
+      "costWeight": 0.45
     },
     "expert": {
-      "pitchesSeen": 10,
-      "maxShareOfCash": 0.4,
+      "pitchesSeen": 6,
+      "maxShareOfCash": 0.3,
       "passBelowGrade": "C",
       "budget": 1.0,
       "spectacleBudget": 1.25,

@@ -46,9 +46,14 @@ export function typicalMarketing(ctx: SimContext, genre: Genre, year: number): n
   return budgetNeeded(ctx, genre, 1, year) * ctx.cfg.boxOffice.marketingTypicalShare;
 }
 
+/** How many tickets a film can sell in a given era, relative to the base year (wide releases on more screens). */
+export function marketSize(ctx: SimContext, year: number): number {
+  return keyframes(ctx.cfg.boxOffice.marketSize, year);
+}
+
 /** Normalized strength of a film for competition purposes: its opening relative to a baseline opening that year. */
 export function competitorStrength(ctx: SimContext, openingWeekend: number, year: number): number {
-  return openingWeekend / (ctx.cfg.boxOffice.baseOpening * priceIndex(ctx.cfg, 'ticketPrice', year) / priceIndex(ctx.cfg, 'ticketPrice', ctx.cfg.economy.baseYear));
+  return openingWeekend / (ctx.cfg.boxOffice.baseOpening * marketSize(ctx, year) * priceIndex(ctx.cfg, 'ticketPrice', year) / priceIndex(ctx.cfg, 'ticketPrice', ctx.cfg.economy.baseYear));
 }
 
 /** How crowded the release window is, from other films' release weeks and strengths. */
@@ -85,9 +90,10 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
   const hype = Math.max(0.3, 1 + (x.hypePct + (x.inspired ? b.inspiredBuzz : 0)) / 100);
   const normal = normalCrowding(ctx, season);
   const competition = (1 + b.competitionWeight * normal / (season * b.releasesPerWeek)) / (1 + b.competitionWeight * x.crowdingBefore / (season * b.releasesPerWeek));
-  const luck = Math.exp(rng.normal(0, b.luckSigma));
+  const luck = Math.exp(rng.normal(0, b.luckSigma * x.genre.volatility));
 
-  const openingWeekend = b.baseOpening * tix * season * x.genre.audienceSize * star * franchise * reviews * awareness * spectacle * distribution * hype * competition * luck;
+  const market = marketSize(ctx, x.year);
+  const openingWeekend = b.baseOpening * market * tix * season * x.genre.audienceSize * star * franchise * reviews * awareness * spectacle * distribution * hype * competition * luck;
 
   const laterCompetition = (1 + b.competitionWeight * 0.5 * normal / (season * b.releasesPerWeek)) / (1 + b.competitionWeight * 0.5 * x.crowdingAfter / (season * b.releasesPerWeek));
   const legs = clamp(
@@ -95,7 +101,9 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
       * laterCompetition * Math.exp(rng.normal(0, b.legsSigma)),
     b.legsMin, b.legsMax,
   );
-  const domestic = openingWeekend * legs;
+  // Word of mouth, scaled by genre: loved spectacle becomes a phenomenon, small films stay small.
+  const breakout = Math.exp(x.genre.breakout * b.breakoutWeight * (x.audienceScore - b.breakoutCenter) / 20);
+  const domestic = openingWeekend * legs * breakout;
 
   // Weekly run: week 1 includes the opening weekend; the rest decays geometrically to the total.
   const week1 = Math.min(domestic, openingWeekend / b.openingWeekendShareOfWeek);
@@ -126,7 +134,7 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
     domestic: Math.round(domestic),
     international: Math.round(international),
     legs,
-    factors: { season, genre: x.genre.audienceSize, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, legs, internationalRatio: intlRatio, ticketPrice: tix },
+    factors: { market, season, genre: x.genre.audienceSize, breakout, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, legs, internationalRatio: intlRatio, ticketPrice: tix },
   };
 }
 

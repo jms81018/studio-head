@@ -129,6 +129,13 @@ export const Genre = z.object({
   typicalBudget: Money,
   /** How much the genre lives on money on screen, 0–1. Scales budget effects on quality. */
   spectacle: z.number().min(0).max(1).default(0.3),
+  /** How wild box office luck is (1.0 = average). Spectacle is volatile; small dramas are steady. */
+  volatility: z.number().min(0.2).max(3).default(1),
+  /**
+   * How strongly audience reaction multiplies the gross, both ways (0 = normal). Positive: a loved
+   * film becomes a phenomenon, a disliked one collapses. Negative: results squeeze toward the middle.
+   */
+  breakout: z.number().min(-1).max(2).default(0),
   castWeights: CastWeights,
   ext: Ext,
 });

@@ -121,7 +121,7 @@ file is missing, a generated placeholder is shown.
 1. ~~Stack, folder structure, content pack format~~
 2. ~~Data model and sample data (20 actors, 3 studios, 3 directors)~~
 3. ~~Headless simulation of one movie from pitch to results, with tests~~
-4. ~~Balance report script, bot players~~ (economy tuning waits on design sign-off)
+4. ~~Balance report script, bot players, economy tuning~~
 5. Minimal UI to play one movie end to end
 5b. Electron shell: real mods folder (tested by loading mods from an actual folder on disk), saves on disk, packaged builds
 6. Weekly calendar, inbox, "sim until" button

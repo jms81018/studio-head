@@ -1,26 +1,47 @@
 {
   "_readme": "What the balance report checks against. These are design targets, not simulation inputs: changing them changes what counts as PASS, not how the game plays. Film buckets are by ROI (revenue / total cost): loss < 1, modest 1-1.5, solid 1.5-2.5, big 2.5-4, smash 4+.",
   "reference": {
-    "_readme": "A competent player at a mid-sized studio.",
+    "_readme": "A competent player at a mid-sized studio, starting in 1985. The film mix adds up: about 35% loss, 30% modest, 20% solid, 9% big, 6% smash.",
     "studio": "base:studio.ninth_circle",
     "skill": "competent",
     "filmMix": {
-      "loss": [0.35, 0.40],
-      "modest": [0.30, 0.40],
-      "solid": [0.15, 0.25],
-      "big": [0.03, 0.07]
+      "loss": [0.31, 0.39],
+      "modest": [0.26, 0.34],
+      "solid": [0.16, 0.24],
+      "big": [0.06, 0.12],
+      "smash": [0.04, 0.08]
     },
-    "yearsBetweenSmashes": [2, 3],
-    "profitableYears": [0.70, 0.80],
+    "profitableYears": [0.7, 0.8],
     "_streak": "A rough stretch of 2-3 bad years can happen, without ending the save.",
     "losingStreakP90": [2, 3],
     "brokeShareMax": 0.05
   },
+  "smashTiming": {
+    "_readme": "Smashes are a per-film rate (about 6%), so studio size sets how often one comes along: a major about every 2 years, a mid-sized studio about every 3, an indie rarely. Competent bots. 'Rarely' = 5 years or more.",
+    "base:studio.silver_harbor": [1.5, 2.5],
+    "base:studio.ninth_circle": [2.0, 4.0],
+    "bal:studio.indie": [5, 1000]
+  },
   "skills": {
-    "_readme": "Random bots go broke; competent ones do fine; experts do clearly better, not infinitely better (median end cash vs competent at the same studio).",
+    "_readme": "Random bots go broke; competent ones do fine; experts do clearly better, not infinitely better (median average yearly profit, expert vs competent at the same studio), and hit smashes more often.",
     "randomBrokeShareMin": 0.8,
     "competentBrokeShareMax": 0.05,
-    "expertVsCompetentCash": [1.3, 3.0]
+    "expertVsCompetentYearlyProfit": [1.3, 3.0]
+  },
+  "eras": {
+    "_readme": "Competent bot at the reference studio, 10 years from each start year. A gentle slope: generous in the 70s, tighter after the DVD boom, never hopeless.",
+    "margin1975": [0.5, 0.7],
+    "margin2015": [0.18, 0.32],
+    "broke2015Max": 0.03,
+    "profitableYears2015": [0.58, 0.72]
+  },
+  "genres": {
+    "_readme": "Big-budget spectacle is high risk and high reward: more losses, more smashes, wider spread. Small dramas and horror are the safe, low-ceiling choice. Measured on competent bots' films at all studios.",
+    "spectacle": ["base:genre.action", "base:genre.scifi", "base:genre.fantasy"],
+    "safe": ["base:genre.drama", "base:genre.horror"],
+    "spectacleSmashVsSafeMin": 2.0,
+    "bigBudgetLossShare": [0.25, 0.5],
+    "_bigBudget": "Competent bots' films with a production budget of $25M+ (1985 dollars) should lose money often but not usually."
   },
   "studioSize": {
     "_readme": "Smaller studios swing harder: the spread of yearly results (sd of yearly ROI) should fall as studios grow.",

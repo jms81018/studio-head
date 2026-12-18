@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  Actor, defaultBalance, Director, generateTalent, indexStatChanges, personStatsAt, priceIndex, Rng, runStudio, scriptPrice,
-  generatePitch, withTalent, type BalanceConfig, type SimContext, type StudioRun,
+  Actor, actorFee, computeBoxOffice, defaultBalance, Director, directorFee, experience, generateTalent, indexStatChanges, personStatsAt, priceIndex, Rng, runStudio, scriptPrice,
+  generatePitch, withTalent, type BalanceConfig, type Genre, type SimContext, type StudioRun,
 } from '../engine';
 import { loadBase } from './helpers';
 
@@ -99,20 +99,74 @@ describe('bot studios', () => {
   });
 });
 
-describe('experimental economy levers are off by default', () => {
-  it('scripts are free unless priceShare is set', async () => {
+describe('quality costs money', () => {
+  it('better-reviewed scripts cost more, and all-zero shares make scripts free', async () => {
     const c = await ctx();
     const p = generatePitch(c, new Rng('p'));
-    expect(scriptPrice(c, p.script, p.coverage, 1985)).toBe(0);
+    const at = (grade: string) => scriptPrice(c, p.script, grade, 1985);
+    expect(at('A')).toBeGreaterThan(at('B'));
+    expect(at('B')).toBeGreaterThan(at('C'));
+    expect(at('F')).toBeGreaterThan(0);
     const cfg = structuredClone(defaultBalance);
-    cfg.pitch.priceShare = Object.fromEntries(Object.keys(cfg.pitch.priceShare).map((k) => [k, 0.1]));
-    expect(scriptPrice(await ctx(cfg), p.script, p.coverage, 1985)).toBeGreaterThan(0);
+    cfg.pitch.priceShare = Object.fromEntries(Object.keys(cfg.pitch.priceShare).map((k) => [k, 0]));
+    expect(scriptPrice(await ctx(cfg), p.script, p.coverage, 1985)).toBe(0);
   });
 
-  it('talent market and fee skill weight are off', () => {
+  it('bigger studios cost more to run; the talent market experiment stays off', () => {
+    const o = defaultBalance.studioSim.overheadPerYear;
+    expect(o.major).toBeGreaterThan(o.mini_major);
+    expect(o.mini_major).toBeGreaterThan(o.indie);
     expect(defaultBalance.talentMarket.enabled).toBe(false);
-    expect(defaultBalance.salary.skillWeight).toBe(0);
-    expect(Object.values(defaultBalance.studioSim.overheadPerYear).every((v) => v === 0)).toBe(true);
+  });
+});
+
+describe('cheap skill', () => {
+  it('a skilled newcomer costs less than an established actor with the same stats', async () => {
+    const c = await ctx();
+    const best = (a: Actor) => Math.max(a.stats.action ?? 0, a.stats.comedy ?? 0, a.stats.drama ?? 0);
+    const vet = Object.values(c.db.actors).find((a) => a.debutYear <= 1975 && best(a) > (a.stats.draw ?? 0) + 10)!;
+    expect(vet).toBeDefined();
+    const date = { year: 1985, week: 10 };
+    const rookie = { ...vet, id: 'test:actor.rookie', debutYear: 1984 };
+    const db = { ...c.db, actors: { ...c.db.actors, [rookie.id]: rookie } };
+    const c2 = { ...c, db };
+    expect(actorFee(c2, rookie, 'lead', date)).toBeLessThan(actorFee(c2, vet, 'lead', date));
+    expect(experience(defaultBalance.salary.experienceYears, 1984, 1985)).toBeLessThan(0.2);
+  });
+
+  it('an unproven director is priced below a proven one of equal ability', async () => {
+    const c = await ctx();
+    const date = { year: 1985, week: 10 };
+    const proven = (d: Director) => {
+      const st = personStatsAt(defaultBalance, d, date).stats;
+      return (st.vision! + st.craft! + st.actorDirection! + st.commercial!) / 4;
+    };
+    const vet = Object.values(c.db.directors).find((d) => d.debutYear <= 1975 && proven(d) > defaultBalance.salary.unprovenReputation + 15)!;
+    expect(vet).toBeDefined();
+    const rookie = { ...vet, id: 'test:director.rookie', debutYear: 1985 };
+    expect(directorFee(c, rookie, date)).toBeLessThan(directorFee(c, vet, date));
+  });
+});
+
+describe('genre risk', () => {
+  const inputs = (genre: Genre, audienceScore: number) => ({
+    year: 1985, week: 20, genre, criticScore: audienceScore, audienceScore, leadDraw: 55, franchiseFanbase: 0, fanReactionPct: 0,
+    hypePct: 0, inspired: false, marketingSpend: 5_000_000, budgetRatio: 1, distribution: { domestic: 70, international: 70 },
+    crowdingBefore: 0, crowdingAfter: 0,
+  });
+  const median = (c: SimContext, genre: Genre, aud: number) => {
+    const xs = Array.from({ length: 301 }, (_, i) => computeBoxOffice(c, inputs(genre, aud), new Rng(`g${i}`)).domestic).sort((a, b) => a - b);
+    return xs[150]!;
+  };
+
+  it('spectacle has a fatter top end than drama when the film is loved', async () => {
+    const c = await ctx();
+    const action = c.db.genres['base:genre.action']!;
+    const drama = c.db.genres['base:genre.drama']!;
+    // How much a great film beats a middling one: much more for spectacle.
+    const lift = (g: Genre) => median(c, g, 90) / median(c, g, 60);
+    expect(lift(action)).toBeGreaterThan(lift(drama) * 1.3);
+    expect(action.volatility).toBeGreaterThan(drama.volatility);
   });
 });
 

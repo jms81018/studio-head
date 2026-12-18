@@ -21,7 +21,11 @@ export interface StudioRunOptions {
   startYear: number;
   years: number;
   /** Add a generated talent pool plus yearly newcomers (recommended: the sample data alone is too small). */
-  generatedTalent?: { actors: number; directors: number; newActorsPerYear: number; newDirectorsPerYear: number };
+  generatedTalent?: {
+    actors: number; directors: number; newActorsPerYear: number; newDirectorsPerYear: number;
+    /** Use only generated people, leaving out the packs' own (keeps eras comparable for balancing). */
+    only?: boolean;
+  };
 }
 
 export interface RunFilm {
@@ -88,8 +92,8 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
   const startCash = Math.round(convertMoney(cfg, studio.cash, fromYear, opts.startYear, 'productionCost'));
 
   // Talent: generated pool at the start, newcomers each year.
-  let ctx: SimContext = baseCtx;
   const g = opts.generatedTalent;
+  let ctx: SimContext = g?.only ? { ...baseCtx, db: { ...baseCtx.db, actors: {}, directors: {} } } : baseCtx;
   const addTalent = (year: number, actors: number, directors: number, minAge: number, maxAge: number, batch: string) => {
     ctx = withTalent(ctx, generateTalent(ctx, rng, { year, minAge, maxAge, batch, actors, directors }));
   };

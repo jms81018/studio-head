@@ -25,17 +25,29 @@ export function actorMarketRate(ctx: SimContext, draw: number, ego: number, year
 export function actorFee(ctx: SimContext, actor: Actor, role: CastSlot['role'], date: GameDate): number {
   const s = ctx.cfg.salary;
   const now = personStatsAt(ctx.cfg, actor, date, ctx.statChanges);
-  const basis = feeBasis(ctx, now.stats);
+  const basis = feeBasis(ctx, now.stats, experience(ctx.cfg.salary.experienceYears, actor.debutYear, date.year));
   const market = actorMarketRate(ctx, basis, now.hidden.ego!, date.year);
   const fromYear = ctx.currencyYears[parseId(actor.id)?.pack ?? 'base'] ?? ctx.cfg.economy.baseYear;
-  const peakBasis = Math.max(1, feeBasis(ctx, actor.stats));
+  const peakBasis = Math.max(1, feeBasis(ctx, actor.stats, 1));
   const quoted = convertMoney(ctx.cfg, actor.salary.base, fromYear, date.year, 'productionCost') * Math.pow(basis / peakBasis, s.drawExponent);
   return Math.round(clamp(quoted, market * s.clampMin, market * s.clampMax) * s.roleShare[role]);
 }
 
-/** What an actor's price is based on: their draw, blended with their best acting stat by salary.skillWeight. */
-export function feeBasis(ctx: SimContext, stats: Readonly<Record<string, number>>): number {
-  const w = ctx.cfg.salary.skillWeight;
+/**
+ * How established someone is, 0–1: years since debut over the years it takes the business
+ * to know what they're worth. Unproven people are priced on fame, not skill. That is where
+ * cheap skill comes from: a brilliant newcomer costs what an unknown costs.
+ */
+export function experience(years: number, debutYear: number, year: number): number {
+  return years <= 0 ? 1 : clamp((year - debutYear) / years, 0, 1);
+}
+
+/**
+ * What an actor's price is based on: their draw, blended with their best acting stat by
+ * salary.skillWeight, and only as far as their track record (experience 0–1) lets the market see it.
+ */
+export function feeBasis(ctx: SimContext, stats: Readonly<Record<string, number>>, exp = 1): number {
+  const w = ctx.cfg.salary.skillWeight * exp;
   const draw = stats.draw ?? 0;
   if (w === 0) return draw;
   const skill = Math.max(stats.action ?? 0, stats.comedy ?? 0, stats.drama ?? 0);
@@ -45,7 +57,9 @@ export function feeBasis(ctx: SimContext, stats: Readonly<Record<string, number>
 export function directorFee(ctx: SimContext, director: Director, date: GameDate): number {
   const s = ctx.cfg.salary;
   const st = personStatsAt(ctx.cfg, director, date, ctx.statChanges).stats;
-  const reputation = (st.vision! + st.craft! + st.commercial!) / 3;
+  // Priced on what they deliver on screen and at the box office, as far as their track record shows it.
+  const proven = (st.vision! + st.craft! + st.actorDirection! + st.commercial!) / 4;
+  const reputation = s.unprovenReputation + (proven - s.unprovenReputation) * experience(s.directorExperienceYears, director.debutYear, date.year);
   const market = (s.directorMinFee + (s.directorMaxFee - s.directorMinFee) * Math.pow(reputation / 100, s.directorExponent))
     * priceIndex(ctx.cfg, 'productionCost', date.year) / priceIndex(ctx.cfg, 'productionCost', ctx.cfg.economy.baseYear);
   const fromYear = ctx.currencyYears[parseId(director.id)?.pack ?? 'base'] ?? ctx.cfg.economy.baseYear;

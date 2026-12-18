@@ -9,6 +9,9 @@ A pitch is a title, logline, genre and scale (how big a production it needs) wit
 The player sees a script reader's **coverage grade** (A to F): the true quality plus noise. A good script
 usually gets good coverage, but not always.
 
+Scripts cost money: a share of the budget the script needs, from about 2% for a D to 22% for an A.
+Well-reviewed writers ask for more, so a great script is a real investment.
+
 ## 2. Casting costs real money
 
 Every actor has a **market rate** that rises steeply with their *current* draw. A draw-90 star costs more
@@ -16,6 +19,11 @@ than four times a draw-50 actor. Their quoted fee (from the data) follows their 
 can never fall below 60% of market rate. So a big name is never cheap, even if a mod says so. Ego adds a
 premium. Leads pay full fee, voice roles 60%, supporting 45%, cameos 10%. Directors are priced the same
 way from their reputation.
+
+**Cheap skill.** The market prices what it has seen. An actor's fee is based on draw plus, once they
+have a track record, their acting skill; a newcomer is priced on fame alone. Directors start priced as
+journeymen and move to their real level over about ten years. So a gifted unknown costs what an unknown
+costs, and finding one is a real edge.
 
 Fees are paid **on top of** the production budget. Stars don't eat into the money on screen, but they
 eat into profit.
@@ -55,10 +63,16 @@ An **inspired against-type performance** gives critics +5, audiences +6 and 10% 
 - **The studio's domestic distribution reach.**
 - **Hype from story beats.**
 - **Competition:** rival films in the same and nearby weeks. A crowded weekend hurts.
-- **Luck:** the occasional sleeper or inexplicable bomb.
+- **Luck:** the occasional sleeper or inexplicable bomb. Spectacle genres are luckier and unluckier
+  (genre `volatility`).
+- **Market size:** wide releases grew the audience a film can reach over the eras.
 
 **Legs** (total domestic ÷ opening weekend) come mostly from **audience score** (word of mouth), then
 reviews and later competition. A star on a bad script opens big and then collapses.
+
+**Breakout:** a loved spectacle film keeps running far past its opening (genre `breakout`), while a
+drama's results stay close to the middle. Big-budget spectacle is high risk, high reward; drama and
+horror are the safe, low-ceiling choice.
 
 **International** gross is a share of domestic that grows by era (international markets were smaller in
 1985 than in 2015), adjusted by genre, international distribution and star power abroad.
@@ -71,7 +85,8 @@ slates comes after version one.
 
 The studio keeps 50% of the domestic gross and 40% of international, plus **home video and TV**, a share
 of the domestic gross that changes by era: small in the 1970s, big in the VHS and DVD years, smaller
-again later. Total cost = production budget + fees + marketing.
+again later. Total cost = script + production budget + fees + marketing. Studios also pay yearly
+running costs by size; those come out of the studio's profit, not each film's.
 
 ROI = studio revenue ÷ total cost. Verdicts: **Smash** ≥ 2.5, **Hit** ≥ 1.5, **Modest success** ≥ 1.05,
 **Disappointment** ≥ 0.75, **Flop** below.
