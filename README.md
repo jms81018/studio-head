@@ -7,11 +7,24 @@ releases, and you live with the results.
 > Status: **version one, step 5 of 9.** You can pick a studio and make films one after another in the
 > browser: pitch, director, cast, budget, story beats, release date, marketing, then the premiere and
 > results. Underneath: a headless simulation, bot players that run studios for decades, and a balance
-> report. No weekly calendar or saves yet (step 6).
+> report. The game autosaves in your browser after every release. No weekly calendar yet (step 6).
 
 ## Requirements
 
-- Node.js 20+ (developed on 22)
+- Node.js 20+ (developed on 22), from https://nodejs.org (the LTS installer includes npm)
+- Git, to get the code (https://git-scm.com)
+
+First time on a new computer:
+
+```bash
+git clone https://github.com/jms81018/studio-head.git
+cd studio-head
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173 in a browser. Leave the terminal open while you play; Ctrl+C stops it.
+To get later updates: `git pull`, then `npm install` again (in case new packages were added), then `npm run dev`.
 
 ## Run
 
@@ -24,7 +37,14 @@ npm run dev          # opens the game at http://localhost:5173
 reader's opinion, not the truth), hire a director, cast three roles, set the budget and story beats,
 pick an opening weekend on the release calendar and a marketing spend, then greenlight it. The premiere
 plays out the box office week by week, the critics weigh in, and the results show where the money went,
-whose draw rose or fell, and what you learned about people's hidden stats. Then the next film.
+whose draw rose or fell, what you learned about people's hidden stats, and up to three plain reasons
+for the result ("Opened small: nobody knew the lead."). Then the next film.
+
+**Saves:** the game autosaves in the browser (IndexedDB) when you start a studio and the moment a film
+is released. Reload the page and press **Continue**. Only one save slot for now; starting a new studio
+replaces it. A film you were halfway through planning isn't kept, and you come back to a fresh set of
+pitches. Saves live in that browser only; clearing site data deletes them. The desktop build (step 5b)
+moves saves to files on disk.
 **Database** and **Mods** are developer views of the loaded content.
 
 ## Test and check
@@ -67,6 +87,7 @@ engine/      pure TypeScript simulation. No UI, DOM or Node imports (engine/tsco
   world/     history book (permanent), chronicle (compacted weekly logs), generated talent
   ai/        bot players and the multi-year studio runner
   play/      the film desk: pure functions the UI calls to make a film (pitches, options, greenlight)
+  save/      save files: format version, migrations, pack list and mismatch warnings, the SaveStore interface
   rng/       seeded random numbers (state lives in the save)
 config/balance.json   every tunable number
 config/balance-targets.json   what the balance report checks against (design targets, not inputs)
@@ -133,10 +154,16 @@ file is missing, a generated placeholder is shown.
 4. ~~Balance report script, bot players, economy tuning~~
 5. ~~Minimal UI to play one movie end to end~~
 5b. Electron shell: real mods folder (tested by loading mods from an actual folder on disk), saves on disk, packaged builds
-6. Weekly calendar, inbox, "sim until" button
+6. Weekly calendar, inbox, "sim until" button. **Actor availability:** people are booked on other
+   films (rival releases get real casts), so your first choice is often busy and you plan around
+   schedules.
 7. Full version one data (≈300 actors, 30 directors, 12 studios). Keep the star share realistic: the
    20 sample actors are star-heavy, and that alone makes play far easier than the tuned economy.
+   Then re-check whether stars need to cost more (draw currently moves money more than script or director).
 8. Ratings, marketing, press tours, difficulty settings. Easy and Normal get a safety net (bank loans or
    a board bailout tied to board patience); Hard doesn't, and thin margins are a Hard setting. The
    beginner bot should survive and make a modest profit on Easy.
 9. Creation tools, tutorial, polish
+
+Noted for later: writer relationships that improve your pitch desk (writers you've worked with bring
+you better scripts). Today only studio prestige shifts the odds.

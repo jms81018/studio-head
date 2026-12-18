@@ -31,7 +31,7 @@ export function App() {
             Mods {contested + errors > 0 && <span className="badge">{contested + errors}</span>}
           </button>
         </nav>
-        <div className="build">v0.1 · step 5 build</div>
+        <div className="build">v0.1 · step 5 build + saves</div>
       </header>
       <main>
         {error && <div className="panel error">Failed to load packs: {error}</div>}

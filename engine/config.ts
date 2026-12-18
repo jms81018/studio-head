@@ -93,6 +93,10 @@ export const BalanceConfig = z.object({
     coverageSd: z.number().min(0),
     grades: z.array(z.tuple([z.number(), z.string()])).min(1),
     priceShare: z.record(z.string(), z.number().min(0)),
+    desk: z.object({
+      size: z.number().int().min(1).default(4), decentQuality: z.number().default(60),
+      decentChance: z.number().min(0).max(1).default(0.85), prestigeShift: z.number().default(4),
+    }).prefault({}),
   }),
   beats: z.object({ free: z.number().int().min(0), crowdingPenalty: z.number().min(0) }),
   critics: z.object({

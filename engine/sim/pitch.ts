@@ -59,11 +59,21 @@ export function scriptPrice(ctx: SimContext, script: Script, coverage: string, y
 }
 
 /** A new pitch with a hidden quality. `genreId` picks the genre, else one at random. */
-export function generatePitch(ctx: SimContext, rng: Rng, genreId?: string): Pitch {
+export interface PitchOptions {
+  /** Added to the quality mean (studio prestige, later relationships with writers). */
+  qualityShift?: number;
+  /** Draw again (up to a few times) until the hidden quality is at least this. */
+  minQuality?: number;
+}
+
+export function generatePitch(ctx: SimContext, rng: Rng, genreId?: string, opts: PitchOptions = {}): Pitch {
   const p = ctx.cfg.pitch;
   const genres = Object.values(ctx.db.genres);
   const genre = (genreId ? ctx.db.genres[genreId] : undefined) ?? rng.pick(genres);
-  const quality = Math.round(clamp(rng.normal(p.qualityMean, p.qualitySd), p.qualityMin, p.qualityMax));
+  const draw = () => Math.round(clamp(rng.normal(p.qualityMean + (opts.qualityShift ?? 0), p.qualitySd), p.qualityMin, p.qualityMax));
+  let quality = draw();
+  for (let i = 0; opts.minQuality !== undefined && quality < opts.minQuality && i < 30; i++) quality = draw();
+  if (opts.minQuality !== undefined) quality = Math.max(quality, Math.round(opts.minQuality));
   const scope = Math.round(clamp(Math.exp(rng.normal(0, p.scopeSigma)), p.scopeMin, p.scopeMax) * 100) / 100;
   const script: Script = {
     id: `script.${rng.int(0, 2 ** 31 - 1).toString(36)}${rng.int(0, 2 ** 31 - 1).toString(36)}`,

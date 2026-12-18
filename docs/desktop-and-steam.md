@@ -24,7 +24,7 @@ Electron main process (Node)
   ├─ fsPackSource(<user data>/mods)              player's mods folder
   ├─ fsPackSource(<each Workshop item folder>)   subscribed Workshop items
   └─ saves on disk (<user data>/saves)
-          ▲ IPC (preload script exposes a PackSource + save API)
+          ▲ IPC (preload script exposes a PackSource + SaveStore, the same interface the browser build implements with IndexedDB)
 Renderer (the same React UI as the browser build)
   └─ engine runs here, unchanged
 ```

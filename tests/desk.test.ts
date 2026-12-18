@@ -51,6 +51,16 @@ describe('film desk', () => {
     for (const o of a.offers) expect(o.price).toBeGreaterThan(0);
   });
 
+  it('most desks have a script worth making, and prestige draws better writers', () => {
+    const desks = (studio: string) => Array.from({ length: 300 }, (_, i) => offerPitches(base, newPlaySave(base, studio, 1985, `d${i}`)).offers);
+    const ninth = desks(STUDIO);
+    const silver = desks('base:studio.silver_harbor');
+    const decent = ninth.filter((d) => d.some((o) => o.pitch.script.quality >= defaultBalance.pitch.desk.decentQuality)).length / ninth.length;
+    expect(decent).toBeGreaterThan(0.9);
+    const avg = (ds: typeof ninth) => ds.flat().reduce((s, o) => s + o.pitch.script.quality, 0) / ds.flat().length;
+    expect(avg(silver)).toBeGreaterThan(avg(ninth) + 1);
+  });
+
   it('shows hidden stats as ranges that contain the truth', () => {
     const save = newPlaySave(base, STUDIO, 1985, 'h');
     const { offers } = offerPitches(base, save);

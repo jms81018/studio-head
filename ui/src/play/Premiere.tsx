@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { explainResult } from '../../../engine';
 import { Poster } from '../components/bits';
 import { Portrait } from '../components/Portrait';
 import { dateLabel, money, personName, shortId } from '../game/format';
@@ -70,7 +71,12 @@ export function Premiere() {
 
       {done && (
         <div className="results">
-          <div className={`verdict ${profitable ? 'good' : 'bad'}`}>{r.verdict}</div>
+          <div className="verdict-row">
+            <div className={`verdict ${profitable ? 'good' : 'bad'}`}>{r.verdict}</div>
+            <ul className="why">
+              {explainResult(ctx, r).map((x) => <li key={x.text} className={x.tone}>{x.text}</li>)}
+            </ul>
+          </div>
           <div className="res-grid">
             <div className="panel">
               <h2>Reception</h2>
@@ -100,7 +106,7 @@ export function Premiere() {
                 <tr><td>Marketing</td><td>−{money(r.costs.marketing)}</td></tr>
                 <tr className="total"><td>Profit</td><td className={profitable ? 'good' : 'bad'}>{money(r.profit)} ({r.roi.toFixed(2)}×)</td></tr>
               </tbody></table>
-              {videoSaved && <div className="note">Lost money in theaters; home video and TV turned it into a profit.</div>}
+              {videoSaved && <div className="note">Home video and TV made the difference.</div>}
             </div>
             <div className="panel">
               <h2>Behind the scenes</h2>

@@ -82,17 +82,33 @@ export interface PitchOffer {
   budgetNeeded: number;
 }
 
-export function offerPitches(ctx: SimContext, save: PlaySave, n = 4): { offers: PitchOffer[]; save: PlaySave } {
+/** How much better (or worse) the scripts that reach this studio are: prestige draws good writers. */
+export function deskQualityShift(ctx: SimContext, save: PlaySave): number {
+  const studio = ctx.db.studios[save.studioId];
+  return studio ? ctx.cfg.pitch.desk.prestigeShift * (studio.prestige - 50) / 50 : 0;
+}
+
+export function offerPitches(ctx: SimContext, save: PlaySave, n = ctx.cfg.pitch.desk.size): { offers: PitchOffer[]; save: PlaySave } {
   const rng = new Rng(`${save.saveSeed}:pitch:${save.pitchCounter}`);
+  const desk = ctx.cfg.pitch.desk;
+  const shift = deskQualityShift(ctx, save);
+  const offer = (pitch: Pitch): PitchOffer => {
+    const genre = ctx.db.genres[pitch.script.genre]!;
+    return { pitch, price: scriptPrice(ctx, pitch.script, pitch.coverage, save.date.year), budgetNeeded: Math.round(budgetNeeded(ctx, genre, pitch.script.scope, save.date.year)) };
+  };
   const offers: PitchOffer[] = [];
   const seenGenres = new Set<string>();
   for (let i = 0; offers.length < n && i < n * 4; i++) {
-    const pitch = generatePitch(ctx, rng);
+    const pitch = generatePitch(ctx, rng, undefined, { qualityShift: shift });
     // A desk of pitches should offer variety: at most one per genre.
     if (seenGenres.has(pitch.script.genre)) continue;
     seenGenres.add(pitch.script.genre);
-    const genre = ctx.db.genres[pitch.script.genre]!;
-    offers.push({ pitch, price: scriptPrice(ctx, pitch.script, pitch.coverage, save.date.year), budgetNeeded: Math.round(budgetNeeded(ctx, genre, pitch.script.scope, save.date.year)) });
+    offers.push(offer(pitch));
+  }
+  // Most desks have at least one script worth making. Which one it is stays hidden: coverage is still only a hint.
+  if (offers.length && !offers.some((o) => o.pitch.script.quality >= desk.decentQuality) && rng.chance(desk.decentChance)) {
+    const worst = offers.reduce((w, o, i) => (o.pitch.script.quality < offers[w]!.pitch.script.quality ? i : w), 0);
+    offers[worst] = offer(generatePitch(ctx, rng, offers[worst]!.pitch.script.genre, { qualityShift: shift, minQuality: desk.decentQuality }));
   }
   return { offers, save: { ...save, pitchCounter: save.pitchCounter + 1 } };
 }
@@ -178,8 +194,19 @@ export function beatOptions(ctx: SimContext, genreId: string) {
 }
 
 /** Rival releases for a year. Fixed per save, so the calendar the player reads is the one they face. */
+const slateCache = new WeakMap<object, Map<string, BackgroundFilm[]>>();
+
 export function rivalSlate(ctx: SimContext, save: PlaySave, year: number): BackgroundFilm[] {
-  return generateBackgroundSlate(ctx, new Rng(`${save.saveSeed}:slate:${year}`), { year, fromWeek: 1, toWeek: 52, excludeStudioId: save.studioId });
+  // Pure for a given content database, seed, studio and year, so it is cached per database.
+  let byKey = slateCache.get(ctx.db);
+  if (!byKey) slateCache.set(ctx.db, (byKey = new Map()));
+  const key = `${save.saveSeed}|${save.studioId}|${year}`;
+  let slate = byKey.get(key);
+  if (!slate) {
+    slate = generateBackgroundSlate(ctx, new Rng(`${save.saveSeed}:slate:${year}`), { year, fromWeek: 1, toWeek: 52, excludeStudioId: save.studioId });
+    byKey.set(key, slate);
+  }
+  return slate;
 }
 
 export interface ReleaseWeek {

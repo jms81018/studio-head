@@ -12,6 +12,13 @@ usually gets good coverage, but not always.
 Scripts cost money: a share of the budget the script needs, from about 2% for a D to 22% for an A.
 Well-reviewed writers ask for more, so a great script is a real investment.
 
+**The pitch desk** (`pitch.desk` in balance.json) shows four pitches, at most one per genre. So that a
+desk rarely feels hopeless, when none of the four is decent (true quality 60 or more) there's an 85%
+chance the worst is swapped for a decent script in the same genre. Studio prestige shifts every script's
+quality by up to ±4 points (prestige 100 gives +4, prestige 0 gives −4): good writers bring their work to
+prestigious lots. Result: about 9 desks in 10 have something worth making, and about 1 in 10 is still
+grim. Writer relationships will shift the odds later.
+
 ## 2. Casting costs real money
 
 Every actor has a **market rate** that rises steeply with their *current* draw. A draw-90 star costs more
@@ -102,3 +109,11 @@ ROI = studio revenue ÷ total cost. Verdicts: **Smash** ≥ 2.5, **Hit** ≥ 1.5
 - **Hidden stats get discovered.** After every film, the ranges for the cast's and director's consistency
   narrow, along with the leads' and director's professionalism. A troubled production exposes ego
   and professionalism much faster. The truth stays at a random spot inside each range.
+
+## Why it did what it did
+
+The results screen gives up to three plain reasons, built by `explainResult` (engine/sim/explain.ts)
+from the box office factors: an unknown lead ("Opened small: nobody knew the lead."), a star who sold
+it, thin marketing, crowded weekends, the season, word of mouth, a breakout, harsh critics, a troubled
+shoot, a thin budget on screen, miscasting, fees eating the profit, and home video rescuing a theatrical
+loss. Reasons that match the outcome come first (why a flop flopped, why a hit hit).

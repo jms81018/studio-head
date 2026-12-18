@@ -14,12 +14,23 @@ const gradeClass = (g: string) => (g.startsWith('A') ? 'hi' : g.startsWith('B') 
 // ─── Studio ─────────────────────────────────────────────────────────────────
 
 export function StudioStep() {
-  const { base, startStudio } = useGame();
+  const { base, startStudio, autosave, continueSave, saveNotes } = useGame();
   if (!base) return null;
   const studios = Object.values(base.db.studios);
   return (
     <div>
-      <h1>Choose your studio</h1>
+      {autosave && (
+        <div className="continue">
+          <div>
+            <div className="sub">Saved game</div>
+            <b>{autosave.label}</b>
+            {autosave.savedAt && <span className="sub"> · saved {new Date(autosave.savedAt).toLocaleString()}</span>}
+          </div>
+          <button className="primary" onClick={() => void continueSave()}>Continue</button>
+        </div>
+      )}
+      {saveNotes.length > 0 && <ul className="save-notes">{saveNotes.map((n) => <li key={n}>{n}</li>)}</ul>}
+      <h1>{autosave ? 'Or start a new studio' : 'Choose your studio'}</h1>
       <p className="lede">It's March 1985. Pick the lot you'll run. Each has its own cash, reach and reputation.</p>
       <div className="studios">
         {studios.map((s: Studio) => (
@@ -37,7 +48,8 @@ export function StudioStep() {
           </div>
         ))}
       </div>
-      <p className="sub">Other start years arrive with the world builder in step 6: the sample cast is hand-made for 1985.</p>
+      <p className="sub">Other start years arrive with the world builder in step 6: the sample cast is hand-made for 1985.
+        The game autosaves in this browser after every release{autosave ? '; starting a new studio replaces the saved one' : ''}.</p>
     </div>
   );
 }

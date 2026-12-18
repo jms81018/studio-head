@@ -141,7 +141,9 @@
     "coverageSd": 12,
     "grades": [ [88, "A"], [80, "A-"], [73, "B+"], [66, "B"], [59, "B-"], [52, "C+"], [44, "C"], [34, "D"], [0, "F"] ],
     "_price": "What buying a script costs, as a share of the budget it needs, by coverage grade. Writers with well-reviewed scripts ask for more. All 0 = scripts are free.",
-    "priceShare": { "A": 0.22, "A-": 0.16, "B+": 0.11, "B": 0.08, "B-": 0.055, "C+": 0.035, "C": 0.025, "D": 0.02, "F": 0.015 }
+    "priceShare": { "A": 0.22, "A-": 0.16, "B+": 0.11, "B": 0.08, "B-": 0.055, "C+": 0.035, "C": 0.025, "D": 0.02, "F": 0.015 },
+    "_desk": "The player's pitch desk: `size` pitches per meeting. If none has a true quality of at least decentQuality, then with probability decentChance the weakest is swapped for a decent one, so most desks offer something worth making. Studio prestige shifts every pitch's quality by prestigeShift x (prestige - 50) / 50: good writers bring their best work to prestigious studios. Bots read pitches without the desk.",
+    "desk": { "size": 4, "decentQuality": 60, "decentChance": 0.85, "prestigeShift": 4 }
   },
 
   "beats": {
