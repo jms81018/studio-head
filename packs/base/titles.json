@@ -1,0 +1,121 @@
+{
+  "pattern": [
+    "The {adjective} {noun}",
+    "{noun} of the {place}",
+    "{adjective} {noun}",
+    "The Last {noun}",
+    "{name}'s {noun}",
+    "Night of the {noun}",
+    "{place} {noun}",
+    "{noun}"
+  ],
+  "adjective": [
+    "Silent",
+    "Burning",
+    "Crimson",
+    "Midnight",
+    "Broken",
+    "Golden",
+    "Hollow",
+    "Savage",
+    "Velvet",
+    "Iron",
+    "Electric",
+    "Final",
+    "Lonely",
+    "Distant",
+    "Wicked",
+    "Bright",
+    "Frozen",
+    "Restless"
+  ],
+  "noun": [
+    "Harbor",
+    "Signal",
+    "Promise",
+    "Horizon",
+    "Kingdom",
+    "Witness",
+    "Frontier",
+    "Echo",
+    "Ransom",
+    "Garden",
+    "Pursuit",
+    "Verdict",
+    "Storm",
+    "Engine",
+    "Lantern",
+    "Covenant",
+    "Asylum",
+    "Carnival",
+    "Mirror",
+    "Highway"
+  ],
+  "place": [
+    "Coast",
+    "City",
+    "North",
+    "Valley",
+    "Desert",
+    "Moon",
+    "Deep",
+    "Border",
+    "Island",
+    "Underground"
+  ],
+  "name": [
+    "Jenny",
+    "Harper",
+    "Delgado",
+    "Sam",
+    "Lucky",
+    "Molly",
+    "Kowalski",
+    "Ruby"
+  ],
+  "genre.horror": [
+    "Hollow",
+    "Crypt",
+    "Shriek",
+    "Ritual",
+    "Basement",
+    "Thing Below"
+  ],
+  "genre.scifi": [
+    "Starfall",
+    "Orbit",
+    "Protocol",
+    "Colony",
+    "Signal",
+    "Quantum Run"
+  ],
+  "genre.comedy": [
+    "Mixup",
+    "Road Trip",
+    "Wedding",
+    "Weekend",
+    "Big Break",
+    "Roommates"
+  ],
+  "genre.animation": [
+    "Little Lantern",
+    "Tumbleweed",
+    "Moonbeam",
+    "Paws",
+    "Clockwork Mouse"
+  ],
+  "genre.romance": [
+    "Sweetheart",
+    "Summer",
+    "Postcards",
+    "Second Chances",
+    "Moonlight"
+  ],
+  "genre.action": [
+    "Firestorm",
+    "Hard Target",
+    "Countdown",
+    "Breakpoint",
+    "Overdrive"
+  ]
+}

@@ -1,0 +1,125 @@
+[
+  {
+    "id": "base:beat.plot_twist",
+    "name": "Plot twist",
+    "category": "twist",
+    "description": "Nothing is what it seemed. Lands hard with a skilled director, feels cheap without one.",
+    "quality": {
+      "base": 0.5,
+      "skill": 4,
+      "sd": 4
+    },
+    "hype": 2,
+    "audience": 2,
+    "fanReaction": 0,
+    "sequelSetup": 0
+  },
+  {
+    "id": "base:beat.major_death",
+    "name": "Major character death",
+    "category": "death",
+    "description": "Someone the audience loves doesn't make it out.",
+    "quality": {
+      "base": 1,
+      "skill": 3,
+      "sd": 3
+    },
+    "hype": 2,
+    "audience": -1,
+    "fanReaction": -6,
+    "sequelSetup": 0,
+    "tags": {
+      "violence": 1
+    }
+  },
+  {
+    "id": "base:beat.surprise_cameo",
+    "name": "Surprise cameo",
+    "category": "cameo",
+    "description": "A famous face drops in for one scene. Pure buzz.",
+    "quality": {
+      "base": 0,
+      "skill": 1,
+      "sd": 1
+    },
+    "hype": 5,
+    "audience": 2,
+    "fanReaction": 6,
+    "sequelSetup": 0
+  },
+  {
+    "id": "base:beat.villain_reveal",
+    "name": "Villain reveal",
+    "category": "villain",
+    "description": "The real enemy was in plain sight all along.",
+    "quality": {
+      "base": 1,
+      "skill": 3,
+      "sd": 3
+    },
+    "hype": 2,
+    "audience": 1,
+    "fanReaction": 0,
+    "sequelSetup": 0
+  },
+  {
+    "id": "base:beat.post_credits",
+    "name": "Post-credits scene",
+    "category": "post_credits",
+    "description": "A tease after the credits. Fans stay seated; critics have already left.",
+    "quality": {
+      "base": 0,
+      "skill": 0,
+      "sd": 0.5
+    },
+    "hype": 2,
+    "audience": 1,
+    "fanReaction": 5,
+    "sequelSetup": 10
+  },
+  {
+    "id": "base:beat.sequel_setup",
+    "name": "Sequel-bait ending",
+    "category": "sequel_setup",
+    "description": "Leave the door wide open. Critics hate it; the franchise office loves it.",
+    "quality": {
+      "base": -2,
+      "skill": 1,
+      "sd": 2
+    },
+    "hype": 1,
+    "audience": -2,
+    "fanReaction": 0,
+    "sequelSetup": 20
+  },
+  {
+    "id": "base:beat.ambiguous_ending",
+    "name": "Ambiguous ending",
+    "category": "ending",
+    "description": "Let the audience decide what happened. Critics lean in; crowds grumble.",
+    "quality": {
+      "base": 0,
+      "skill": 5,
+      "sd": 6
+    },
+    "hype": 0,
+    "audience": -4,
+    "fanReaction": 0,
+    "sequelSetup": 0
+  },
+  {
+    "id": "base:beat.love_story",
+    "name": "Love story",
+    "category": "romance",
+    "description": "A romance threaded through the plot.",
+    "quality": {
+      "base": 1,
+      "skill": 2,
+      "sd": 2
+    },
+    "hype": 1,
+    "audience": 3,
+    "fanReaction": 0,
+    "sequelSetup": 0
+  }
+]

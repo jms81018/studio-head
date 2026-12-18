@@ -4,8 +4,9 @@ A deep, moddable movie studio management sim in the spirit of Total Extreme Wres
 You run a film studio week by week: you pick scripts, cast stars with hidden flaws and plan
 releases, and you live with the results.
 
-> Status: **version one, step 2 of 9.** Data model, content pack loader, sample base pack, aging model,
-> history book, and a developer UI (database browser and mod list). No gameplay yet.
+> Status: **version one, step 3 of 9.** A headless simulation of one film from pitch to results:
+> quality, story beats, named critics, audience score, box office with competition, money, careers
+> and hidden-stat discovery. Plus the data model, content packs and a developer UI. No playable UI yet.
 
 ## Requirements
 
@@ -27,6 +28,9 @@ npm run validate-pack                          # check everything in ./packs
 npm run validate-pack -- packs examples/mods   # check mods against the base pack
 npm run check        # all of the above
 npx tsx tools/dev/career-curves.ts base:actor.cole_brannigan   # print a career over time
+npx tsx tools/dev/one-film.ts 7 agnes_thorley action           # one film, pitch to results, as a report
+npx tsx tools/dev/quality-scenarios.ts                         # quality spread for named setups
+npx tsx tools/dev/miscast.ts                                   # the against-type gamble and worst cases
 ```
 
 ## Project layout
@@ -35,7 +39,8 @@ npx tsx tools/dev/career-curves.ts base:actor.cole_brannigan   # print a career 
 engine/      pure TypeScript simulation. No UI, DOM or Node imports (engine/tsconfig.json enforces it)
   model/     schemas and types: content (entities.ts), packs (pack.ts), save-side state (world.ts)
   content/   pack loader, merge rules, conflict log, cross-reference checks
-  sim/       aging and career curves, economy (price indices); later the movie pipeline
+  sim/       the film pipeline: pitch, salary, quality, beats, reception (critics, audience),
+             box office, background releases, results; plus aging, economy, discovery
   world/     history book (permanent), chronicle (compacted weekly logs)
   rng/       seeded random numbers (state lives in the save)
 config/balance.json   every tunable number
@@ -68,6 +73,9 @@ All game content lives in **content packs**: a folder with a `pack.json`, JSON d
 5. Run `npm run validate-pack` and fix anything it reports. The in-game **Mods** tab shows
    the load order and every record a pack replaced or patched, with conflicts between packs flagged.
 
+Word lists (`titles.json`, `loglines.json`, `quotes.json`, `names.json`, `headlines.json`) are objects of
+string arrays. They **merge** across packs instead of replacing, so a pack can just add words.
+
 Portraits: put images in `images/actors/` and set `"portrait": "images/actors/jane_doe.png"`. If the
 file is missing, a generated placeholder is shown.
 
@@ -85,13 +93,17 @@ file is missing, a generated placeholder is shown.
   uncompacted data.
 - **Mod conflicts are visible.** When a later pack replaces or patches a record, the loader logs it.
   If two packs other than the record's owner fight over the same record, it is flagged as a conflict.
+- **How a film plays out** is explained in plain English in [docs/quality-model.md](docs/quality-model.md)
+  and [docs/film-pipeline.md](docs/film-pipeline.md).
+- **Stars sell tickets, not quality.** Draw drives openings and salaries, never quality. Bad performances
+  cost more than good ones earn, and casting against type is a gamble driven by the actor's range.
 - **Desktop:** Electron, chosen for its more proven Steam path. See [docs/desktop-and-steam.md](docs/desktop-and-steam.md).
 
 ## Roadmap (version one)
 
 1. ~~Stack, folder structure, content pack format~~
 2. ~~Data model and sample data (20 actors, 3 studios, 3 directors)~~
-3. Headless simulation of one movie from pitch to results, with tests
+3. ~~Headless simulation of one movie from pitch to results, with tests~~
 4. Balance report script
 5. Minimal UI to play one movie end to end
 5b. Electron shell: real mods folder (tested by loading mods from an actual folder on disk), saves on disk, packaged builds

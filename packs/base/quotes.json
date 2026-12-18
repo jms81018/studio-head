@@ -1,0 +1,26 @@
+{
+  "rave": [
+    "{title} is a triumph from first frame to last.",
+    "{lead} gives the performance of a career in {title}.",
+    "{director} has made something remarkable.",
+    "The best {genre} film in years. Run, don't walk."
+  ],
+  "positive": [
+    "A sturdy, satisfying {genre} picture.",
+    "{lead} is terrific, and {title} mostly keeps up.",
+    "Smart, confident and a lot of fun.",
+    "Not perfect, but {title} earns its big moments."
+  ],
+  "mixed": [
+    "{title} has moments, but never quite comes together.",
+    "{lead} tries hard; the script doesn't help.",
+    "A handsome film with a hollow center.",
+    "Half of a good movie."
+  ],
+  "pan": [
+    "{title} is a chore.",
+    "Even {lead} can't save this one.",
+    "{director} seems to have lost interest halfway through, and so did I.",
+    "A {genre} film with no surprises and no pulse."
+  ]
+}

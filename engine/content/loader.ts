@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import { parseId } from '../model/common';
 import {
-  COLLECTIONS, COLLECTION_NAMES, Patch, PackManifest, RESERVED_FILES, emptyDatabase,
+  COLLECTIONS, COLLECTION_NAMES, LIST_FILES, ListFile, Patch, PackManifest, RESERVED_FILES, emptyDatabase,
   type CollectionName, type Database,
 } from '../model/pack';
 import type { PackSource } from './source';
@@ -50,6 +50,8 @@ export interface LoadedPack {
   /** Records this pack defined or replaced, per collection. */
   recordCounts: Partial<Record<CollectionName, number>>;
   patchCount: number;
+  /** Word lists this pack contributed to. */
+  listCount: number;
   imageFiles: string[];
 }
 
@@ -108,7 +110,7 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
       issues.push({ severity: 'error', pack: dir, file: 'pack.json', message: `duplicate pack id "${manifest.id}" (also in another folder); skipped` });
       continue;
     }
-    packs.push({ dir, manifest, status: 'loaded', order: -1, recordCounts: {}, patchCount: 0, imageFiles: [] });
+    packs.push({ dir, manifest, status: 'loaded', order: -1, recordCounts: {}, patchCount: 0, listCount: 0, imageFiles: [] });
   }
 
   // 2. Enabled filter + dependency check (repeat until stable: skipping one pack can orphan another)
@@ -149,6 +151,21 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
       if (file === 'pack.json' || file === 'patches.json' || IMAGE_RE.test(file)) continue;
       const collection = collectionForFile(file);
       if (collection === 'reserved') continue;
+      if (collection !== null && typeof collection === 'object') {
+        const data = await readJson(source, pack.dir, file, pid, issues);
+        if (data === undefined) continue;
+        const parsed = ListFile.safeParse(data);
+        if (!parsed.success) {
+          for (const i of zodIssues(parsed.error)) issues.push({ severity: 'error', pack: pid, file, path: i.path, message: `${i.message}; expected an object of string arrays` });
+          continue;
+        }
+        for (const [key, words] of Object.entries(parsed.data)) {
+          const k = `${collection.list}.${key}`;
+          db.lists[k] = [...new Set([...(db.lists[k] ?? []), ...words])];
+        }
+        pack.listCount += Object.keys(parsed.data).length;
+        continue;
+      }
       if (!collection) {
         if (file.endsWith('.json')) issues.push({ severity: 'warning', pack: pid, file, message: 'unknown data file, ignored' });
         continue;
@@ -235,11 +252,12 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
-function collectionForFile(file: string): CollectionName | 'reserved' | null {
+function collectionForFile(file: string): CollectionName | 'reserved' | { list: string } | null {
   const m = /^([a-z_]+)(?:\.json|\/[^/]+\.json)$/.exec(file);
   if (!m) return null;
   const name = m[1]!;
   if ((COLLECTION_NAMES as string[]).includes(name)) return name as CollectionName;
+  if ((LIST_FILES as readonly string[]).includes(name)) return { list: name };
   if ((RESERVED_FILES as readonly string[]).includes(name)) return 'reserved';
   return null;
 }

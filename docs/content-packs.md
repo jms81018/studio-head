@@ -14,12 +14,20 @@ my-pack/
 ├─ franchises.json
 ├─ characters.json
 ├─ films.json           historical films (careers and records before the start year)
+├─ critics.json         named critics with biases, tastes and signature quotes
+├─ story_beats.json     bookable story moments (twists, deaths, cameos…)
+├─ titles.json          word lists (merged across packs): film title patterns and words
+├─ loglines.json        word lists: logline templates, heroes, goals, threats
+├─ quotes.json          word lists: review quotes by tier (rave, positive, mixed, pan)
 ├─ patches.json         field-level changes to records from any pack
 └─ images/              portraits, logos (png, jpg, webp, gif, svg)
 ```
 
-Reserved for later steps (accepted now, not read yet): `critics`, `story_beats`, `content_tags`,
-`rating_rules`, `events`, `headlines`, `names`, `titles`, `awards`. Other `.json` files produce a warning.
+Reserved for later steps (accepted now, not read yet): `content_tags`, `rating_rules`, `events`, `awards`.
+Other `.json` files produce a warning.
+
+**Word lists** (`titles`, `loglines`, `quotes`, `names`, `headlines`) are JSON objects of string arrays.
+Unlike records, they merge: every pack's words are added to the pool. Templates use `{placeholders}`.
 
 ## pack.json
 
@@ -146,6 +154,34 @@ Archetypes: `hero, villain, antihero, sidekick, mentor, love_interest, comic_rel
 }
 ```
 Roles: `lead, supporting, cameo, voice, director`. Ratings: `G, PG, PG-13, R, NC-17, X, NR`.
+
+### Critic
+
+```json
+{
+  "id": "base:critic.harriet_vance", "name": "Harriet Vance", "outlet": "The Coastal Ledger",
+  "bio": "…", "activeFrom": 1958, "activeUntil": 2010,
+  "harshness": -6,                         // added to every score
+  "influence": 1.5,                        // weight in the headline critic score
+  "genreBias": { "base:genre.horror": -8 },
+  "tastes": { "auteur": 8, "spectacle": -4, "starVehicle": -3, "boldCasting": 0, "family": 0 },
+  "volatility": 5,                         // personal random swing
+  "quotes": { "rave": ["{title} is the rare film that trusts its audience."], "pan": ["…"] }
+}
+```
+
+### Story beat
+
+```json
+{
+  "id": "base:beat.plot_twist", "name": "Plot twist", "category": "twist", "description": "…",
+  "quality": { "base": 0.5, "skill": 4, "sd": 4 },   // base + skill × (director execution − 60) / 40 ± sd
+  "hype": 2, "audience": 2, "fanReaction": 0, "sequelSetup": 0,
+  "requiresFranchise": false, "genres": ["base:genre.thriller"],   // genres optional
+  "tags": { "violence": 1 }                           // for ratings (step 8)
+}
+```
+Categories: `twist, death, cameo, villain, post_credits, sequel_setup, romance, ending, other`.
 
 ## Checking a pack
 

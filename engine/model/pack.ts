@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Ext, Id, Year } from './common';
-import { Actor, Character, Director, Film, Franchise, Genre, Studio } from './entities';
+import { Actor, Character, Critic, Director, Film, Franchise, Genre, StoryBeat, Studio } from './entities';
 
 export const PACK_FORMAT_VERSION = 1;
 
@@ -54,15 +54,24 @@ export const COLLECTIONS = {
   franchises: { idType: 'franchise', schema: Franchise },
   characters: { idType: 'character', schema: Character },
   films: { idType: 'film', schema: Film },
+  critics: { idType: 'critic', schema: Critic },
+  story_beats: { idType: 'beat', schema: StoryBeat },
 } as const;
 
 export type CollectionName = keyof typeof COLLECTIONS;
 export const COLLECTION_NAMES = Object.keys(COLLECTIONS) as CollectionName[];
 
-/** Files the loader understands but that are not record collections yet (later steps). */
-export const RESERVED_FILES = [
-  'critics', 'story_beats', 'content_tags', 'rating_rules', 'events', 'headlines', 'names', 'titles', 'awards',
-] as const;
+/**
+ * Word-list files: a JSON object of string arrays, e.g. titles.json
+ *   { "adjective": ["Silent", "Burning"], "noun": ["Harbor", "Signal"] }
+ * Lists from every pack are MERGED (concatenated, duplicates dropped), never replaced,
+ * so packs can add words without fighting. Read as db.lists["titles.adjective"].
+ */
+export const LIST_FILES = ['titles', 'loglines', 'quotes', 'names', 'headlines'] as const;
+export const ListFile = z.record(z.string(), z.array(z.string()));
+
+/** Files the loader understands but that are not read yet (later steps). */
+export const RESERVED_FILES = ['content_tags', 'rating_rules', 'events', 'awards'] as const;
 
 export interface Database {
   actors: Record<string, Actor>;
@@ -72,10 +81,19 @@ export interface Database {
   franchises: Record<string, Franchise>;
   characters: Record<string, Character>;
   films: Record<string, Film>;
+  critics: Record<string, Critic>;
+  story_beats: Record<string, StoryBeat>;
+  /** Merged word lists: "<file>.<key>" → words. */
+  lists: Record<string, string[]>;
 }
 
 export type RecordOf<C extends CollectionName> = Database[C][string];
 
+/** A word list, or an empty array if no pack provides it. */
+export function list(db: Database, key: string): string[] {
+  return db.lists[key] ?? [];
+}
+
 export function emptyDatabase(): Database {
-  return { actors: {}, directors: {}, studios: {}, genres: {}, franchises: {}, characters: {}, films: {} };
+  return { actors: {}, directors: {}, studios: {}, genres: {}, franchises: {}, characters: {}, films: {}, critics: {}, story_beats: {}, lists: {} };
 }

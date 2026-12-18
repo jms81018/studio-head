@@ -33,6 +33,12 @@ export function validateReferences(db: Database): LoadIssue[] {
   for (const c of Object.values(db.characters)) {
     if (c.franchiseId && !db.franchises[c.franchiseId]) err(c.id, `unknown franchise "${c.franchiseId}"`);
   }
+  for (const c of Object.values(db.critics)) {
+    for (const g of Object.keys(c.genreBias)) genre(c.id, g, 'genreBias');
+  }
+  for (const b of Object.values(db.story_beats)) {
+    for (const g of b.genres ?? []) genre(b.id, g, 'genres');
+  }
   for (const film of Object.values(db.films)) {
     if (!db.studios[film.studioId]) err(film.id, `unknown studio "${film.studioId}"`);
     genre(film.id, film.genre, 'genre');

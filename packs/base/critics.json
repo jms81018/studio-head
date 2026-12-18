@@ -1,0 +1,164 @@
+[
+  {
+    "id": "base:critic.harriet_vance",
+    "name": "Harriet Vance",
+    "outlet": "The Coastal Ledger",
+    "bio": "Forty years on the aisle seat. Has never once used the word 'fun' as praise.",
+    "activeFrom": 1958,
+    "harshness": -6,
+    "influence": 1.5,
+    "genreBias": {
+      "base:genre.drama": 5,
+      "base:genre.horror": -8,
+      "base:genre.comedy": -3,
+      "base:genre.action": -4
+    },
+    "tastes": {
+      "auteur": 8,
+      "spectacle": -4,
+      "starVehicle": -3
+    },
+    "volatility": 5,
+    "quotes": {
+      "rave": [
+        "{title} is the rare film that trusts its audience. I will be thinking about it for years."
+      ],
+      "pan": [
+        "{title} mistakes noise for feeling. I left early and regretted staying that long."
+      ]
+    }
+  },
+  {
+    "id": "base:critic.marty_kowalski",
+    "name": "Marty Kowalski",
+    "outlet": "Marty at the Movies (TV)",
+    "bio": "Thumbs, popcorn and a catchphrase. America's most-watched film critic.",
+    "activeFrom": 1974,
+    "harshness": 4,
+    "influence": 1.3,
+    "genreBias": {
+      "base:genre.action": 5,
+      "base:genre.comedy": 5,
+      "base:genre.drama": -3
+    },
+    "tastes": {
+      "spectacle": 4,
+      "starVehicle": 3
+    },
+    "volatility": 7,
+    "quotes": {
+      "rave": [
+        "Grab your popcorn, folks: {title} is the ride of the year!"
+      ],
+      "pan": [
+        "Save your money and rent something else. {title} is a snooze."
+      ]
+    }
+  },
+  {
+    "id": "base:critic.delphine_arceneaux",
+    "name": "Delphine Arceneaux",
+    "outlet": "Cinema Quarterly",
+    "bio": "Auteurist, festival juror, and the reason three directors got second chances.",
+    "activeFrom": 1966,
+    "harshness": -3,
+    "influence": 1.0,
+    "genreBias": {
+      "base:genre.drama": 6,
+      "base:genre.scifi": 4
+    },
+    "tastes": {
+      "auteur": 12,
+      "boldCasting": 6,
+      "family": -4
+    },
+    "volatility": 6
+  },
+  {
+    "id": "base:critic.gil_rourke",
+    "name": "Gil Rourke",
+    "outlet": "The Daily Trumpet",
+    "bio": "Grew up on drive-in double bills and still defends most of them.",
+    "activeFrom": 1970,
+    "harshness": 0,
+    "influence": 0.9,
+    "genreBias": {
+      "base:genre.horror": 10,
+      "base:genre.scifi": 6,
+      "base:genre.fantasy": 5,
+      "base:genre.romance": -6
+    },
+    "tastes": {
+      "spectacle": 2
+    },
+    "volatility": 9
+  },
+  {
+    "id": "base:critic.bea_lindstrom",
+    "name": "Bea Lindstrom",
+    "outlet": "Family Screen Guide",
+    "bio": "Reviews every film by one test: could you take your mother?",
+    "activeFrom": 1962,
+    "harshness": 2,
+    "influence": 0.8,
+    "genreBias": {
+      "base:genre.animation": 8,
+      "base:genre.horror": -12,
+      "base:genre.thriller": -5
+    },
+    "tastes": {
+      "family": 8
+    },
+    "volatility": 5
+  },
+  {
+    "id": "base:critic.oscar_pemberton",
+    "name": "Oscar Pemberton",
+    "outlet": "Metro Weekly",
+    "bio": "Professional contrarian. If everyone loves it, he has questions.",
+    "activeFrom": 1975,
+    "harshness": -2,
+    "influence": 0.8,
+    "genreBias": {},
+    "tastes": {
+      "starVehicle": -6,
+      "boldCasting": 8
+    },
+    "volatility": 14
+  },
+  {
+    "id": "base:critic.ruth_adair",
+    "name": "Ruth Adair",
+    "outlet": "The Trade Sheet",
+    "bio": "Reads a film like a balance sheet, and is rarely wrong about which ones will make money.",
+    "activeFrom": 1960,
+    "harshness": 0,
+    "influence": 1.2,
+    "genreBias": {
+      "base:genre.action": 2
+    },
+    "tastes": {
+      "spectacle": 3,
+      "starVehicle": 4
+    },
+    "volatility": 4
+  },
+  {
+    "id": "base:critic.leon_fairweather",
+    "name": "Leon Fairweather",
+    "outlet": "Reel Talk (radio)",
+    "bio": "Late-night radio critic with a cult audience and a soft spot for the weird.",
+    "activeFrom": 1979,
+    "harshness": 1,
+    "influence": 0.6,
+    "genreBias": {
+      "base:genre.comedy": 6,
+      "base:genre.horror": 4,
+      "base:genre.drama": -2
+    },
+    "tastes": {
+      "boldCasting": 4
+    },
+    "volatility": 10
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "hero": [
+    "a burned-out cop",
+    "a small-town teacher",
+    "a disgraced pilot",
+    "two estranged sisters",
+    "a retired thief",
+    "a rookie reporter",
+    "a single father",
+    "an aging boxer",
+    "a teenage inventor",
+    "a stubborn widow"
+  ],
+  "goal": [
+    "clear their name",
+    "win back the family farm",
+    "find a missing child",
+    "pull off one last job",
+    "expose a conspiracy",
+    "save a failing diner",
+    "get home for the holidays",
+    "survive one terrible night"
+  ],
+  "threat": [
+    "a ruthless cartel",
+    "a storm of the century",
+    "a creature in the woods",
+    "their own worst instincts",
+    "a corrupt senator",
+    "an alien signal",
+    "the clock",
+    "a family secret"
+  ],
+  "template": [
+    "When {hero} must {goal}, they come face to face with {threat}.",
+    "{hero} has one week to {goal} before {threat} catches up.",
+    "Against {threat}, {hero} sets out to {goal}."
+  ]
+}

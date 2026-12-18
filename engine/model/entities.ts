@@ -192,3 +192,79 @@ export const Film = z.object({
   ext: Ext,
 });
 export type Film = z.infer<typeof Film>;
+
+// ─── Critics ─────────────────────────────────────────────────────────────────
+
+const QuoteTiers = z.object({
+  rave: z.array(z.string()).default([]),
+  positive: z.array(z.string()).default([]),
+  mixed: z.array(z.string()).default([]),
+  pan: z.array(z.string()).default([]),
+});
+
+/**
+ * A named critic. Their score for a film starts from its quality and bends with
+ * their biases. Quote templates may use {title}, {lead}, {director}, {genre}.
+ */
+export const Critic = z.object({
+  id: Id,
+  name: z.string().min(1),
+  outlet: z.string().min(1),
+  bio: z.string().default(''),
+  activeFrom: Year,
+  activeUntil: Year.optional(),
+  /** Added to every score: negative = harsh, positive = generous. */
+  harshness: Bonus,
+  /** Weight of this critic in the aggregate critic score. */
+  influence: z.number().min(0.1).max(3).default(1),
+  genreBias: GenreBonusMap.default({}),
+  /**
+   * Tastes, in points at full strength:
+   *  auteur: director vision above 70 · spectacle: money on screen in spectacle genres ·
+   *  starVehicle: lead draw above 70 · boldCasting: inspired against-type turns (half as much against failed ones) ·
+   *  family: the genre's family appeal.
+   */
+  tastes: z.object({
+    auteur: Bonus.default(0),
+    spectacle: Bonus.default(0),
+    starVehicle: Bonus.default(0),
+    boldCasting: Bonus.default(0),
+    family: Bonus.default(0),
+  }).prefault({}),
+  /** Personal random swing per review. */
+  volatility: z.number().min(0).max(30).default(7),
+  /** Signature lines, used before the shared pool in quotes.json. */
+  quotes: QuoteTiers.prefault({}),
+  ext: Ext,
+});
+export type Critic = z.infer<typeof Critic>;
+
+// ─── Story beats ─────────────────────────────────────────────────────────────
+
+/**
+ * A key story moment the player can book (twist, death, cameo...).
+ * Quality effect = quality.base + quality.skill × (director execution − 60) / 40, ± quality.sd:
+ * a twist lands with a good director and falls flat with a weak one.
+ */
+export const StoryBeat = z.object({
+  id: Id,
+  name: z.string().min(1),
+  category: z.enum(['twist', 'death', 'cameo', 'villain', 'post_credits', 'sequel_setup', 'romance', 'ending', 'other']),
+  description: z.string().default(''),
+  quality: z.object({ base: z.number(), skill: z.number(), sd: z.number().min(0) }),
+  /** Percent change to opening-weekend interest. */
+  hype: z.number().default(0),
+  /** Audience score points. */
+  audience: z.number().default(0),
+  /** Percent change to opening interest from franchise fans (sequels only). */
+  fanReaction: z.number().default(0),
+  /** Value for a future sequel (franchise system, later). */
+  sequelSetup: z.number().default(0),
+  requiresFranchise: z.boolean().default(false),
+  /** Allowed genres; omit for all. */
+  genres: z.array(Id).optional(),
+  /** Content tags this beat adds (violence, language, sex, drugs), used by ratings in step 8. */
+  tags: z.record(z.string(), z.number()).default({}),
+  ext: Ext,
+});
+export type StoryBeat = z.infer<typeof StoryBeat>;
