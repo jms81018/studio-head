@@ -329,6 +329,18 @@
       "marketingMax": 2.5,
       "beatsMax": 4
     },
+    "_beginner": "A new player: makes safe mistakes. Reads two scripts and takes the better-sounding one, is star-struck (pays for draw, ignores price), budgets a little thin, markets light, books one beat and releases whenever the film is ready. Never goes all in.",
+    "beginner": {
+      "pitchesSeen": 2,
+      "maxShareOfCash": 0.4,
+      "passBelowGrade": "F",
+      "budget": 0.9,
+      "marketing": 0.7,
+      "beats": 1,
+      "releaseChoices": 1,
+      "drawWeight": 0.8,
+      "costWeight": 0
+    },
     "competent": {
       "pitchesSeen": 5,
       "maxShareOfCash": 0.4,

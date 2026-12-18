@@ -152,6 +152,7 @@ export const BalanceConfig = z.object({
   talentMarket: z.object({ enabled: z.boolean(), reputationFrom: z.number().min(0).max(99), maxBooked: z.number().min(0).max(1) }),
   bots: z.object({
     random: z.object({ budgetMin: z.number().positive(), budgetMax: z.number().positive(), marketingMin: z.number().min(0), marketingMax: z.number().min(0), beatsMax: z.number().int().min(0) }),
+    beginner: BotSkillConfig,
     competent: BotSkillConfig,
     expert: BotSkillConfig.extend({ spectacleBudget: z.number().positive(), marketingQualityScale: z.number().min(0) }),
   }),

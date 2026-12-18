@@ -1,0 +1,276 @@
+/**
+ * The film desk: everything a player needs to make one film, as pure functions over a small
+ * play save. The UI only renders what these return and stores the save; no game logic lives in it.
+ *
+ * This is the step-5 slice of the game. The weekly calendar, inbox and full saves (step 6) will
+ * wrap this; the save shape here is the part of the real save that a single film touches.
+ */
+import type { Actor, Director, Genre, Studio } from '../model/entities';
+import type { CastSlot, FilmPlan } from '../model/production';
+import type { DiscoveredStats, GameDate, KnownRange, StatChange } from '../model/world';
+import { absWeek, fromAbsWeek } from '../ai/bots';
+import { ageAt, indexStatChanges, personStatsAt } from '../sim/aging';
+import { beatAllowed } from '../sim/beats';
+import { crowding, normalCrowding, seasonFactor, typicalMarketing } from '../sim/boxoffice';
+import { generateBackgroundSlate, type BackgroundFilm } from '../sim/background';
+import { knownRange } from '../sim/discovery';
+import { convertMoney } from '../sim/economy';
+import { simulateFilm, type FilmResult } from '../sim/film';
+import { generatePitch, scriptPrice, type Pitch } from '../sim/pitch';
+import { budgetNeeded, castFit, directorExecution, type SimContext } from '../sim/quality';
+import { actorFee, directorFee } from '../sim/salary';
+import { Rng } from '../rng/rng';
+
+/** One finished film, as the studio's own record of it. */
+export interface MadeFilm {
+  title: string;
+  genre: string;
+  release: GameDate;
+  leadIds: string[];
+  directorId: string;
+  criticScore: number;
+  audienceScore: number;
+  openingWeekend: number;
+  worldwide: number;
+  cost: number;
+  profit: number;
+  roi: number;
+  verdict: string;
+  legacy: number;
+}
+
+export interface PlaySave {
+  saveSeed: string;
+  studioId: string;
+  startYear: number;
+  /** Today: the next film is greenlit now. */
+  date: GameDate;
+  cash: number;
+  statChanges: StatChange[];
+  discovered: DiscoveredStats;
+  films: MadeFilm[];
+  /** Counts pitches offered, so every offer is new but reproducible from the seed. */
+  pitchCounter: number;
+}
+
+export function newPlaySave(ctx: SimContext, studioId: string, startYear: number, saveSeed: string): PlaySave {
+  const studio = ctx.db.studios[studioId];
+  if (!studio) throw new Error(`unknown studio ${studioId}`);
+  const fromYear = ctx.currencyYears[studioId.split(':')[0]!] ?? ctx.cfg.economy.baseYear;
+  return {
+    saveSeed, studioId, startYear,
+    date: { year: startYear, week: 10 },
+    cash: Math.round(convertMoney(ctx.cfg, studio.cash, fromYear, startYear, 'productionCost')),
+    statChanges: [], discovered: {}, films: [], pitchCounter: 0,
+  };
+}
+
+/** The engine context with this save's permanent stat changes applied. */
+export function playContext(base: SimContext, save: PlaySave): SimContext {
+  return { ...base, statChanges: indexStatChanges(save.statChanges) };
+}
+
+export const releaseLeadWeeks = (ctx: SimContext) => ctx.cfg.studioSim.leadTimeWeeks;
+
+// ─── Pitches ────────────────────────────────────────────────────────────────
+
+export interface PitchOffer {
+  pitch: Pitch;
+  /** What the writer asks for the script. */
+  price: number;
+  /** The production budget this script needs to look right. */
+  budgetNeeded: number;
+}
+
+export function offerPitches(ctx: SimContext, save: PlaySave, n = 4): { offers: PitchOffer[]; save: PlaySave } {
+  const rng = new Rng(`${save.saveSeed}:pitch:${save.pitchCounter}`);
+  const offers: PitchOffer[] = [];
+  const seenGenres = new Set<string>();
+  for (let i = 0; offers.length < n && i < n * 4; i++) {
+    const pitch = generatePitch(ctx, rng);
+    // A desk of pitches should offer variety: at most one per genre.
+    if (seenGenres.has(pitch.script.genre)) continue;
+    seenGenres.add(pitch.script.genre);
+    const genre = ctx.db.genres[pitch.script.genre]!;
+    offers.push({ pitch, price: scriptPrice(ctx, pitch.script, pitch.coverage, save.date.year), budgetNeeded: Math.round(budgetNeeded(ctx, genre, pitch.script.scope, save.date.year)) });
+  }
+  return { offers, save: { ...save, pitchCounter: save.pitchCounter + 1 } };
+}
+
+// ─── People ─────────────────────────────────────────────────────────────────
+
+/** A plan with only the script and date filled in, for scoring people before the cast exists. */
+export function draftPlan(save: PlaySave, pitch: Pitch, budget: number): FilmPlan {
+  return { script: pitch.script, studioId: save.studioId, directorId: '', cast: [], budget, shootDate: save.date };
+}
+
+const HIDDEN = ['consistency', 'ego', 'leakRisk', 'professionalism'] as const;
+
+/** What the player knows about someone's hidden stats: ranges, never the true numbers. */
+export function hiddenRanges(ctx: SimContext, save: PlaySave, person: Actor | Director): Record<string, KnownRange> {
+  const h = personStatsAt(ctx.cfg, person, save.date, ctx.statChanges).hidden;
+  const out: Record<string, KnownRange> = {};
+  for (const k of HIDDEN) if (h[k] !== undefined) out[k] = knownRange(ctx.cfg, save.discovered, save.saveSeed, person.id, k, h[k]!);
+  return out;
+}
+
+export interface DirectorOption {
+  director: Director;
+  age: number;
+  /** How well they'd handle this script, 0–100 (visible stats and genre experience). */
+  execution: number;
+  fee: number;
+  stats: Record<string, number>;
+  hidden: Record<string, KnownRange>;
+}
+
+export function directorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): DirectorOption[] {
+  const genre = ctx.db.genres[plan.script.genre]!;
+  return Object.values(ctx.db.directors)
+    .filter((d) => d.debutYear <= save.date.year && ageAt(d, save.date.year) <= 82)
+    .map((d) => ({
+      director: d, age: ageAt(d, save.date.year),
+      execution: Math.round(directorExecution(ctx, d, genre, plan)),
+      fee: directorFee(ctx, d, save.date),
+      stats: personStatsAt(ctx.cfg, d, save.date, ctx.statChanges).stats as Record<string, number>,
+      hidden: hiddenRanges(ctx, save, d),
+    }))
+    .sort((a, b) => b.execution - a.execution);
+}
+
+/** The roles a film of this genre casts. */
+export function castRoles(genre: Genre): CastSlot['role'][] {
+  return genre.id.endsWith('.animation') ? ['voice', 'voice', 'supporting'] : ['lead', 'supporting', 'supporting'];
+}
+
+export interface ActorOption {
+  actor: Actor;
+  age: number;
+  /** How well they suit this genre right now, 0–100. */
+  fit: number;
+  /** What they'd ask for each role. */
+  fees: Record<CastSlot['role'], number>;
+  stats: Record<string, number>;
+  hidden: Record<string, KnownRange>;
+}
+
+export function actorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): ActorOption[] {
+  const genre = ctx.db.genres[plan.script.genre]!;
+  return Object.values(ctx.db.actors)
+    .filter((a) => a.debutYear <= save.date.year && ageAt(a, save.date.year) >= 8 && ageAt(a, save.date.year) <= 90)
+    .map((a) => ({
+      actor: a, age: ageAt(a, save.date.year),
+      fit: Math.round(castFit(ctx, a, genre, plan)),
+      fees: {
+        lead: actorFee(ctx, a, 'lead', save.date), voice: actorFee(ctx, a, 'voice', save.date),
+        supporting: actorFee(ctx, a, 'supporting', save.date), cameo: actorFee(ctx, a, 'cameo', save.date),
+      },
+      stats: personStatsAt(ctx.cfg, a, save.date, ctx.statChanges).stats as Record<string, number>,
+      hidden: hiddenRanges(ctx, save, a),
+    }))
+    .sort((a, b) => b.fit - a.fit);
+}
+
+// ─── Beats, marketing, release ──────────────────────────────────────────────
+
+export function beatOptions(ctx: SimContext, genreId: string) {
+  return Object.values(ctx.db.story_beats).map((b) => ({ beat: b, blocked: beatAllowed(b, genreId, false) }));
+}
+
+/** Rival releases for a year. Fixed per save, so the calendar the player reads is the one they face. */
+export function rivalSlate(ctx: SimContext, save: PlaySave, year: number): BackgroundFilm[] {
+  return generateBackgroundSlate(ctx, new Rng(`${save.saveSeed}:slate:${year}`), { year, fromWeek: 1, toWeek: 52, excludeStudioId: save.studioId });
+}
+
+export interface ReleaseWeek {
+  date: GameDate;
+  season: number;
+  /** Rival releases that week. */
+  rivals: BackgroundFilm[];
+  /** 1 = a normal weekend for the season; above 1 is more crowded. */
+  crowding: number;
+}
+
+function competitorsAround(ctx: SimContext, save: PlaySave, date: GameDate): BackgroundFilm[] {
+  const n = absWeek(date);
+  const out: BackgroundFilm[] = [];
+  for (const y of [date.year - 1, date.year, date.year + 1]) {
+    for (const f of rivalSlate(ctx, save, y)) {
+      const d = absWeek({ year: y, week: f.record.week });
+      if (Math.abs(d - n) <= 3) out.push({ ...f, record: { ...f.record, week: date.week + (d - n) } });
+    }
+  }
+  return out;
+}
+
+/** The weeks this film could open in: from about the earliest the shoot allows, for four months. */
+export function releaseWeeks(ctx: SimContext, save: PlaySave): ReleaseWeek[] {
+  const first = absWeek(save.date) + releaseLeadWeeks(ctx) - 4;
+  const out: ReleaseWeek[] = [];
+  for (let n = first; n < first + 18; n++) {
+    const date = fromAbsWeek(n);
+    const comps = competitorsAround(ctx, save, date);
+    const season = seasonFactor(ctx, date.week);
+    const c = crowding(ctx, comps.map((f) => ({ week: f.record.week, strength: f.strength })), date.week);
+    out.push({ date, season, rivals: comps.filter((f) => f.record.week === date.week), crowding: (c.before + 0.5 * c.after) / (normalCrowding(ctx, season) || 1) });
+  }
+  return out;
+}
+
+export function suggestedMarketing(ctx: SimContext, genre: Genre, scope: number, year: number): number {
+  return Math.round(typicalMarketing(ctx, genre, year) * scope);
+}
+
+// ─── Greenlight and release ─────────────────────────────────────────────────
+
+export interface FilmChoices {
+  pitch: Pitch;
+  directorId: string;
+  cast: CastSlot[];
+  budget: number;
+  beatIds: string[];
+  marketing: number;
+  release: GameDate;
+}
+
+export function filmCost(ctx: SimContext, save: PlaySave, c: Pick<FilmChoices, 'pitch' | 'directorId' | 'cast' | 'budget' | 'marketing'>): number {
+  const script = scriptPrice(ctx, c.pitch.script, c.pitch.coverage, save.date.year);
+  const d = ctx.db.directors[c.directorId];
+  const fees = c.cast.reduce((s, x) => s + actorFee(ctx, ctx.db.actors[x.personId]!, x.role, save.date), 0) + (d ? directorFee(ctx, d, save.date) : 0);
+  return script + c.budget + fees + c.marketing;
+}
+
+/** Make the film and fold the results into the save: cash, stat changes, what was learned, the record. */
+export function makeFilm(base: SimContext, save: PlaySave, c: FilmChoices): { result: FilmResult; save: PlaySave } {
+  const ctx = playContext(base, save);
+  const plan: FilmPlan = { script: c.pitch.script, studioId: save.studioId, directorId: c.directorId, cast: c.cast, budget: c.budget, shootDate: save.date };
+  const rng = new Rng(`${save.saveSeed}:film:${save.films.length}`);
+  const result = simulateFilm(ctx, {
+    plan, beatIds: c.beatIds, release: { date: c.release, marketing: c.marketing },
+    saveSeed: save.saveSeed, discovered: save.discovered,
+    scriptCost: scriptPrice(ctx, c.pitch.script, c.pitch.coverage, save.date.year),
+    competitors: competitorsAround(ctx, save, c.release),
+  }, rng);
+
+  const discovered: DiscoveredStats = { ...save.discovered };
+  for (const d of result.discoveries) discovered[d.personId] = { ...discovered[d.personId], [d.stat]: d.range };
+  const leads = c.cast.filter((x) => x.role === 'lead' || x.role === 'voice').map((x) => x.personId);
+  const made: MadeFilm = {
+    title: result.title, genre: c.pitch.script.genre, release: c.release, leadIds: leads, directorId: c.directorId,
+    criticScore: result.criticScore, audienceScore: result.audienceScore, openingWeekend: result.boxOffice.openingWeekend,
+    worldwide: result.worldwide, cost: result.costs.total, profit: result.profit, roi: result.roi, verdict: result.verdict, legacy: result.legacy,
+  };
+  return {
+    result,
+    save: {
+      ...save,
+      date: fromAbsWeek(absWeek(c.release) + 1),
+      cash: save.cash + result.profit,
+      statChanges: [...save.statChanges, ...result.statChanges],
+      discovered,
+      films: [...save.films, made],
+    },
+  };
+}
+
+export const studioOf = (ctx: SimContext, save: PlaySave): Studio => ctx.db.studios[save.studioId]!;

@@ -99,6 +99,25 @@ describe('bot studios', () => {
   });
 });
 
+describe('star pool by start year', () => {
+  // A 2015 start must have a normal mix of stars, names and unknowns, not a retired hand-made cast.
+  const mix = async (year: number) => {
+    const c = await ctx();
+    const g = generateTalent(c, new Rng(`pool${year}`), { year, minAge: 18, maxAge: 70, batch: `p${year}`, actors: 280, directors: 0 });
+    const actors = [...Object.values(c.db.actors), ...g.actors].filter((a) => a.debutYear <= year && year - a.birthYear <= 80);
+    const draw = (a: Actor) => personStatsAt(defaultBalance, a, { year, week: 1 }).stats.draw!;
+    return { stars: actors.filter((a) => draw(a) >= 75).length, names: actors.filter((a) => draw(a) >= 55 && draw(a) < 75).length, total: actors.length };
+  };
+  it('2015 has about as many stars and name actors as 1985', async () => {
+    const early = await mix(1985);
+    const late = await mix(2015);
+    expect(late.total).toBeGreaterThan(250);
+    expect(late.stars).toBeGreaterThanOrEqual(Math.max(5, early.stars * 0.5));
+    expect(late.stars).toBeLessThanOrEqual(early.stars * 2.5);
+    expect(late.names).toBeGreaterThanOrEqual(early.names * 0.6);
+  });
+});
+
 describe('quality costs money', () => {
   it('better-reviewed scripts cost more, and all-zero shares make scripts free', async () => {
     const c = await ctx();

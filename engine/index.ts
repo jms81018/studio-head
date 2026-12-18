@@ -30,3 +30,4 @@ export * from './rng/rng';
 export * from './world/talent';
 export * from './ai/bots';
 export * from './ai/studioRun';
+export * from './play/desk';

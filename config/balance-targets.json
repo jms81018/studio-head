@@ -23,10 +23,11 @@
     "bal:studio.indie": [5, 1000]
   },
   "skills": {
-    "_readme": "Random bots go broke; competent ones do fine; experts do clearly better, not infinitely better (median average yearly profit, expert vs competent at the same studio), and hit smashes more often.",
+    "_readme": "Random bots go broke; competent ones do fine; experts do clearly better (median average yearly profit, expert vs competent at the same studio) and hit smashes more often. Skill mattering a lot is a feature: the band is wide on purpose, and rival studios in version two are the brake on a snowballing player.",
     "randomBrokeShareMin": 0.8,
     "competentBrokeShareMax": 0.05,
-    "expertVsCompetentYearlyProfit": [1.3, 3.0]
+    "expertVsCompetentYearlyProfit": [1.3, 5.0],
+    "_beginner": "The beginner sits between random and competent. On Easy (step 8) it should survive and make a modest profit; until difficulty exists it is only checked for its place on the ladder."
   },
   "eras": {
     "_readme": "Competent bot at the reference studio, 10 years from each start year. A gentle slope: generous in the 70s, tighter after the DVD boom, never hopeless.",

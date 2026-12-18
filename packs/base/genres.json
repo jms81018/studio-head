@@ -169,11 +169,11 @@
     "name": "Animation",
     "color": "#4caf50",
     "posterFont": "Cooper Black",
-    "audienceSize": 0.88,
+    "audienceSize": 0.78,
     "internationalAppeal": 1.2,
     "familyAppeal": 90,
     "criticBias": 2,
-    "legs": 1.15,
+    "legs": 1.05,
     "typicalBudget": 15000000,
     "spectacle": 0.6,
     "castWeights": {

@@ -198,6 +198,9 @@ for (const studio of STUDIOS) {
   check('Skill', `${short(studio)}: expert vs competent yearly profit`, `${K.expertVsCompetentYearlyProfit[0]}–${K.expertVsCompetentYearlyProfit[1]}×`,
     cp > 0 ? `${num(ratio)}× (${money(ep)} vs ${money(cp)})` : `competent loses money (${money(cp)})`, inRange(ratio, K.expertVsCompetentYearlyProfit));
   check('Skill', `${short(studio)}: experts hit more smashes`, 'expert > competent', `${pct(e.smashRate)} vs ${pct(c.smashRate)}`, e.smashRate > c.smashRate);
+  const b = get(studio, 'beginner');
+  const rp = quantile(r.yearlyProfit, 0.5); const bp = quantile(b.yearlyProfit, 0.5);
+  check('Skill', `${short(studio)}: beginner between random and competent`, 'random < beginner < competent', `${money(rp)} < ${money(bp)} < ${money(cp)} (beginner broke ${pct(b.broke)})`, rp < bp && bp < cp);
 }
 const swings = STUDIOS.map((s) => get(s, 'competent').swing);
 check('Studio size', 'Smaller studios swing harder (competent)', STUDIOS.map(short).join(' > '), swings.map((x) => num(x, 2)).join(' > '), swings.every((x, i) => i === 0 || x <= swings[i - 1]!));

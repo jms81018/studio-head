@@ -20,8 +20,8 @@ import { clamp } from '../sim/util';
  * Used by the balance report to answer "does skill matter?". The same decision rules
  * are a starting point for rival studios planning real slates after version one.
  */
-export type BotSkill = 'random' | 'competent' | 'expert';
-export const BOT_SKILLS: readonly BotSkill[] = ['random', 'competent', 'expert'];
+export type BotSkill = 'random' | 'beginner' | 'competent' | 'expert';
+export const BOT_SKILLS: readonly BotSkill[] = ['random', 'beginner', 'competent', 'expert'];
 
 export interface BotView {
   ctx: SimContext;
