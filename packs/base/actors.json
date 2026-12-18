@@ -1,0 +1,793 @@
+[
+  {
+    "id": "base:actor.dana_whitlock",
+    "name": {
+      "first": "Dana",
+      "last": "Whitlock"
+    },
+    "gender": "female",
+    "birthYear": 1952,
+    "debutYear": 1974,
+    "nationality": "US",
+    "bio": "Former stage comic who became America's favorite exasperated mom-next-door.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 1400000
+    },
+    "genres": {
+      "base:genre.comedy": 10,
+      "base:genre.romance": 6
+    },
+    "tags": [
+      "everyman",
+      "wholesome"
+    ],
+    "stats": {
+      "range": 72,
+      "charisma": 81,
+      "draw": 74,
+      "action": 40,
+      "comedy": 86,
+      "drama": 70
+    },
+    "hidden": {
+      "consistency": 66,
+      "ego": 35,
+      "leakRisk": 12,
+      "professionalism": 84
+    }
+  },
+  {
+    "id": "base:actor.cole_brannigan",
+    "name": {
+      "first": "Cole",
+      "last": "Brannigan"
+    },
+    "gender": "male",
+    "birthYear": 1948,
+    "debutYear": 1970,
+    "nationality": "US",
+    "bio": "Ironclad's Jack Harrow. Still the biggest gun in town, but the knees are starting to talk.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 2200000
+    },
+    "genres": {
+      "base:genre.action": 15,
+      "base:genre.drama": -5
+    },
+    "tags": [
+      "action_hero",
+      "tabloid"
+    ],
+    "stats": {
+      "range": 48,
+      "charisma": 78,
+      "draw": 82,
+      "action": 88,
+      "comedy": 40,
+      "drama": 52
+    },
+    "hidden": {
+      "consistency": 70,
+      "ego": 72,
+      "leakRisk": 20,
+      "professionalism": 68
+    }
+  },
+  {
+    "id": "base:actor.marisol_vega_hart",
+    "name": {
+      "first": "Marisol",
+      "last": "Vega-Hart"
+    },
+    "gender": "female",
+    "birthYear": 1959,
+    "debutYear": 1981,
+    "nationality": "US",
+    "bio": "Theater-trained powerhouse whose screen roles are finally catching up with her talent.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 450000
+    },
+    "genres": {
+      "base:genre.drama": 12,
+      "base:genre.thriller": 6
+    },
+    "tags": [
+      "serious"
+    ],
+    "stats": {
+      "range": 88,
+      "charisma": 70,
+      "draw": 45,
+      "action": 35,
+      "comedy": 50,
+      "drama": 91
+    },
+    "hidden": {
+      "consistency": 80,
+      "ego": 40,
+      "leakRisk": 10,
+      "professionalism": 90
+    }
+  },
+  {
+    "id": "base:actor.theo_lindqvist",
+    "name": {
+      "first": "Theo",
+      "last": "Lindqvist"
+    },
+    "gender": "male",
+    "birthYear": 1961,
+    "debutYear": 1983,
+    "nationality": "US",
+    "bio": "Swedish-American cover boy with a camera-ready jawline and a habit of talking too much.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 300000
+    },
+    "genres": {
+      "base:genre.romance": 8,
+      "base:genre.scifi": 4
+    },
+    "tags": [
+      "heartthrob",
+      "tabloid"
+    ],
+    "stats": {
+      "range": 55,
+      "charisma": 90,
+      "draw": 68,
+      "action": 62,
+      "comedy": 58,
+      "drama": 55
+    },
+    "hidden": {
+      "consistency": 42,
+      "ego": 78,
+      "leakRisk": 74,
+      "professionalism": 50
+    }
+  },
+  {
+    "id": "base:actor.agnes_thorley",
+    "name": {
+      "first": "Agnes",
+      "last": "Thorley"
+    },
+    "gender": "female",
+    "birthYear": 1931,
+    "debutYear": 1952,
+    "nationality": "US",
+    "bio": "Three-time nominee, zero-time winner, and the most feared table read in Hollywood.",
+    "career": {
+      "curve": "steady",
+      "peakAge": 48
+    },
+    "salary": {
+      "base": 900000
+    },
+    "genres": {
+      "base:genre.drama": 15
+    },
+    "tags": [
+      "serious",
+      "glamour"
+    ],
+    "stats": {
+      "range": 93,
+      "charisma": 72,
+      "draw": 55,
+      "action": 15,
+      "comedy": 60,
+      "drama": 95
+    },
+    "hidden": {
+      "consistency": 88,
+      "ego": 55,
+      "leakRisk": 8,
+      "professionalism": 92
+    }
+  },
+  {
+    "id": "base:actor.rex_calloway",
+    "name": {
+      "first": "Rex",
+      "last": "Calloway"
+    },
+    "gender": "male",
+    "birthYear": 1940,
+    "debutYear": 1963,
+    "nationality": "US",
+    "bio": "Twenty years of henchmen and cops before anyone noticed he could carry a picture.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 600000
+    },
+    "genres": {
+      "base:genre.drama": 8,
+      "base:genre.thriller": 8
+    },
+    "tags": [
+      "everyman",
+      "serious"
+    ],
+    "stats": {
+      "range": 84,
+      "charisma": 66,
+      "draw": 50,
+      "action": 50,
+      "comedy": 62,
+      "drama": 82
+    },
+    "hidden": {
+      "consistency": 76,
+      "ego": 30,
+      "leakRisk": 15,
+      "professionalism": 86
+    }
+  },
+  {
+    "id": "base:actor.june_okafor",
+    "name": {
+      "first": "June",
+      "last": "Okafor"
+    },
+    "gender": "female",
+    "birthYear": 1963,
+    "debutYear": 1982,
+    "nationality": "US",
+    "bio": "Rising star who seems equally at home cracking jokes or cracking skulls.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 250000
+    },
+    "genres": {
+      "base:genre.comedy": 4,
+      "base:genre.scifi": 6
+    },
+    "tags": [
+      "wholesome",
+      "everyman"
+    ],
+    "stats": {
+      "range": 78,
+      "charisma": 82,
+      "draw": 52,
+      "action": 60,
+      "comedy": 72,
+      "drama": 74
+    },
+    "hidden": {
+      "consistency": 72,
+      "ego": 30,
+      "leakRisk": 18,
+      "professionalism": 88
+    }
+  },
+  {
+    "id": "base:actor.buck_stoddard",
+    "name": {
+      "first": "Buck",
+      "last": "Stoddard"
+    },
+    "gender": "male",
+    "birthYear": 1944,
+    "debutYear": 1966,
+    "nationality": "US",
+    "bio": "Barroom brawler on and off screen. Directors love his punches and dread his phone calls.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 900000
+    },
+    "genres": {
+      "base:genre.action": 10,
+      "base:genre.comedy": -5
+    },
+    "tags": [
+      "action_hero",
+      "tabloid"
+    ],
+    "stats": {
+      "range": 42,
+      "charisma": 70,
+      "draw": 60,
+      "action": 84,
+      "comedy": 45,
+      "drama": 40
+    },
+    "hidden": {
+      "consistency": 40,
+      "ego": 82,
+      "leakRisk": 60,
+      "professionalism": 38
+    }
+  },
+  {
+    "id": "base:actor.priya_ramaswamy",
+    "name": {
+      "first": "Priya",
+      "last": "Ramaswamy"
+    },
+    "gender": "female",
+    "birthYear": 1957,
+    "debutYear": 1979,
+    "nationality": "US",
+    "bio": "Arthouse favorite on the verge of a breakthrough.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 350000
+    },
+    "genres": {
+      "base:genre.drama": 10,
+      "base:genre.romance": 6
+    },
+    "tags": [
+      "serious"
+    ],
+    "stats": {
+      "range": 86,
+      "charisma": 68,
+      "draw": 38,
+      "action": 30,
+      "comedy": 55,
+      "drama": 88
+    },
+    "hidden": {
+      "consistency": 82,
+      "ego": 28,
+      "leakRisk": 10,
+      "professionalism": 91
+    }
+  },
+  {
+    "id": "base:actor.sterling_ashby",
+    "name": {
+      "first": "Sterling",
+      "last": "Ashby"
+    },
+    "gender": "male",
+    "birthYear": 1950,
+    "debutYear": 1971,
+    "nationality": "US",
+    "bio": "The last of the matinee idols. Studios pay for the smile; audiences pay to see it.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 2000000
+    },
+    "genres": {
+      "base:genre.romance": 12,
+      "base:genre.thriller": 6
+    },
+    "tags": [
+      "glamour",
+      "heartthrob"
+    ],
+    "stats": {
+      "range": 70,
+      "charisma": 92,
+      "draw": 80,
+      "action": 55,
+      "comedy": 62,
+      "drama": 70
+    },
+    "hidden": {
+      "consistency": 68,
+      "ego": 65,
+      "leakRisk": 25,
+      "professionalism": 74
+    }
+  },
+  {
+    "id": "base:actor.lou_pellegrino",
+    "name": {
+      "first": "Lou",
+      "last": "Pellegrino"
+    },
+    "gender": "male",
+    "birthYear": 1946,
+    "debutYear": 1969,
+    "nationality": "US",
+    "bio": "Scene-stealing sidekick. He never gets the girl, but he always gets the laugh.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 500000
+    },
+    "genres": {
+      "base:genre.comedy": 12
+    },
+    "tags": [
+      "everyman"
+    ],
+    "stats": {
+      "range": 66,
+      "charisma": 74,
+      "draw": 48,
+      "action": 30,
+      "comedy": 88,
+      "drama": 58
+    },
+    "hidden": {
+      "consistency": 60,
+      "ego": 40,
+      "leakRisk": 30,
+      "professionalism": 70
+    }
+  },
+  {
+    "id": "base:actor.nadia_kowalczyk",
+    "name": {
+      "first": "Nadia",
+      "last": "Kowalczyk"
+    },
+    "gender": "female",
+    "birthYear": 1960,
+    "debutYear": 1978,
+    "nationality": "US",
+    "bio": "Reigning scream queen trying, with mixed success, to escape the genre that made her.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 400000
+    },
+    "genres": {
+      "base:genre.horror": 18,
+      "base:genre.thriller": 8
+    },
+    "tags": [
+      "edgy"
+    ],
+    "stats": {
+      "range": 64,
+      "charisma": 76,
+      "draw": 58,
+      "action": 66,
+      "comedy": 42,
+      "drama": 64
+    },
+    "hidden": {
+      "consistency": 64,
+      "ego": 50,
+      "leakRisk": 35,
+      "professionalism": 72
+    }
+  },
+  {
+    "id": "base:actor.hollis_reed",
+    "name": {
+      "first": "Hollis",
+      "last": "Reed"
+    },
+    "gender": "male",
+    "birthYear": 1935,
+    "debutYear": 1955,
+    "nationality": "US",
+    "bio": "Gravel-voiced Western veteran. He has worn the same hat in nineteen films.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 700000
+    },
+    "genres": {
+      "base:genre.drama": 6,
+      "base:genre.action": 4
+    },
+    "tags": [
+      "serious",
+      "everyman"
+    ],
+    "stats": {
+      "range": 68,
+      "charisma": 80,
+      "draw": 52,
+      "action": 60,
+      "comedy": 45,
+      "drama": 74
+    },
+    "hidden": {
+      "consistency": 84,
+      "ego": 45,
+      "leakRisk": 12,
+      "professionalism": 88
+    }
+  },
+  {
+    "id": "base:actor.tamsin_greer",
+    "name": {
+      "first": "Tamsin",
+      "last": "Greer"
+    },
+    "gender": "female",
+    "birthYear": 1955,
+    "debutYear": 1975,
+    "nationality": "US",
+    "bio": "Magazine-cover glamour and a famously long list of demands.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 1200000
+    },
+    "genres": {
+      "base:genre.romance": 10,
+      "base:genre.drama": 4
+    },
+    "tags": [
+      "glamour",
+      "tabloid"
+    ],
+    "stats": {
+      "range": 62,
+      "charisma": 88,
+      "draw": 70,
+      "action": 40,
+      "comedy": 60,
+      "drama": 66
+    },
+    "hidden": {
+      "consistency": 46,
+      "ego": 88,
+      "leakRisk": 55,
+      "professionalism": 48
+    }
+  },
+  {
+    "id": "base:actor.desmond_achterberg",
+    "name": {
+      "first": "Desmond",
+      "last": "Achterberg"
+    },
+    "gender": "male",
+    "birthYear": 1958,
+    "debutYear": 1980,
+    "nationality": "US",
+    "bio": "Cult sci-fi lead with an intense following and an even more intense method.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 300000
+    },
+    "genres": {
+      "base:genre.scifi": 15,
+      "base:genre.fantasy": 8
+    },
+    "tags": [
+      "edgy"
+    ],
+    "stats": {
+      "range": 76,
+      "charisma": 64,
+      "draw": 40,
+      "action": 58,
+      "comedy": 50,
+      "drama": 72
+    },
+    "hidden": {
+      "consistency": 58,
+      "ego": 48,
+      "leakRisk": 40,
+      "professionalism": 66
+    }
+  },
+  {
+    "id": "base:actor.wendell_crane",
+    "name": {
+      "first": "Wendell",
+      "last": "Crane"
+    },
+    "gender": "male",
+    "birthYear": 1964,
+    "debutYear": 1982,
+    "nationality": "US",
+    "bio": "Teen comedy sensation. Every high schooler can quote his lines.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 200000
+    },
+    "genres": {
+      "base:genre.comedy": 12,
+      "base:genre.romance": 4
+    },
+    "tags": [
+      "heartthrob",
+      "comic"
+    ],
+    "stats": {
+      "range": 50,
+      "charisma": 80,
+      "draw": 55,
+      "action": 48,
+      "comedy": 82,
+      "drama": 42
+    },
+    "hidden": {
+      "consistency": 50,
+      "ego": 60,
+      "leakRisk": 62,
+      "professionalism": 58
+    }
+  },
+  {
+    "id": "base:actor.rosalind_adeyemi",
+    "name": {
+      "first": "Rosalind",
+      "last": "Adeyemi"
+    },
+    "gender": "female",
+    "birthYear": 1949,
+    "debutYear": 1972,
+    "nationality": "US",
+    "bio": "The supporting actress every director requests and every critic praises.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 400000
+    },
+    "genres": {
+      "base:genre.drama": 10
+    },
+    "tags": [
+      "serious",
+      "wholesome"
+    ],
+    "stats": {
+      "range": 82,
+      "charisma": 72,
+      "draw": 42,
+      "action": 35,
+      "comedy": 58,
+      "drama": 84
+    },
+    "hidden": {
+      "consistency": 86,
+      "ego": 30,
+      "leakRisk": 8,
+      "professionalism": 94
+    }
+  },
+  {
+    "id": "base:actor.gus_halvorsen",
+    "name": {
+      "first": "Gus",
+      "last": "Halvorsen"
+    },
+    "gender": "male",
+    "birthYear": 1953,
+    "debutYear": 1977,
+    "nationality": "US",
+    "bio": "Dependable everyman. You have seen him in forty films and could not name one.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 300000
+    },
+    "genres": {
+      "base:genre.thriller": 4
+    },
+    "tags": [
+      "everyman"
+    ],
+    "stats": {
+      "range": 64,
+      "charisma": 70,
+      "draw": 45,
+      "action": 55,
+      "comedy": 64,
+      "drama": 62
+    },
+    "hidden": {
+      "consistency": 74,
+      "ego": 25,
+      "leakRisk": 20,
+      "professionalism": 82
+    }
+  },
+  {
+    "id": "base:actor.celeste_duvall",
+    "name": {
+      "first": "Celeste",
+      "last": "Duvall"
+    },
+    "gender": "female",
+    "birthYear": 1966,
+    "debutYear": 1984,
+    "nationality": "US",
+    "bio": "Nineteen years old, one film in, and already on every casting director's list.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 120000
+    },
+    "genres": {
+      "base:genre.fantasy": 10,
+      "base:genre.romance": 8
+    },
+    "tags": [
+      "wholesome",
+      "heartthrob"
+    ],
+    "stats": {
+      "range": 58,
+      "charisma": 84,
+      "draw": 35,
+      "action": 45,
+      "comedy": 55,
+      "drama": 60
+    },
+    "hidden": {
+      "consistency": 50,
+      "ego": 45,
+      "leakRisk": 45,
+      "professionalism": 70
+    }
+  },
+  {
+    "id": "base:actor.mickey_szabo",
+    "name": {
+      "first": "Mickey",
+      "last": "Szabo"
+    },
+    "gender": "male",
+    "birthYear": 1962,
+    "debutYear": 1981,
+    "nationality": "US",
+    "bio": "Manic comic talent. Brilliant takes, missed call times, and he can't keep a secret.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 350000
+    },
+    "genres": {
+      "base:genre.comedy": 10,
+      "base:genre.action": 6
+    },
+    "tags": [
+      "comic",
+      "tabloid"
+    ],
+    "stats": {
+      "range": 60,
+      "charisma": 84,
+      "draw": 58,
+      "action": 64,
+      "comedy": 80,
+      "drama": 48
+    },
+    "hidden": {
+      "consistency": 30,
+      "ego": 74,
+      "leakRisk": 85,
+      "professionalism": 32
+    }
+  }
+]

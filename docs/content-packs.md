@@ -1,0 +1,156 @@
+# Content pack format (formatVersion 1)
+
+A content pack is a folder. The base game (`packs/base`) uses exactly this format, so anything the
+base game can do, a pack can do.
+
+```
+my-pack/
+├─ pack.json            required: the manifest
+├─ actors.json          a JSON array of records…
+├─ actors/              …or a folder of files, each an array or a single record (merged)
+├─ directors.json
+├─ studios.json
+├─ genres.json
+├─ franchises.json
+├─ characters.json
+├─ films.json           historical films (careers and records before the start year)
+├─ patches.json         field-level changes to records from any pack
+└─ images/              portraits, logos (png, jpg, webp, gif, svg)
+```
+
+Reserved for later steps (accepted now, not read yet): `critics`, `story_beats`, `content_tags`,
+`rating_rules`, `events`, `headlines`, `names`, `titles`, `awards`. Other `.json` files produce a warning.
+
+## pack.json
+
+| field | | |
+|---|---|---|
+| `id` | required | lowercase letters, digits, `_`, `-`. Prefix for this pack's record ids |
+| `name`, `version` | required | version is semver, e.g. `1.0.0` |
+| `formatVersion` | required | `1` |
+| `author`, `description` | optional | |
+| `dependencies` | optional | pack ids that must be present; they load first |
+| `loadAfter` | optional | pack ids that load first *if present* |
+| `currencyYear` | optional, default 1985 | which year's dollars salaries, cash and typical budgets use |
+| `historyThroughYear` | optional | last year covered by `films.json` |
+| `ext` | optional | free-form extension data |
+
+## Ids
+
+`<pack>:<type>.<slug>`, e.g. `base:actor.dana_whitlock`, `my_mod:studio.nova_pictures`.
+The type must match the file (`actor` in actors, `film` in films…). New records use your own pack
+id; to **replace** a record from another pack, reuse its id exactly.
+
+## Load order and merge rules
+
+1. Packs with missing dependencies are skipped (and so are packs depending on them).
+2. Order: dependencies and `loadAfter` first; ties → `base` first, then alphabetical by id.
+3. Each pack's records load, then its `patches.json`.
+4. A record with an existing id **replaces** the earlier one entirely.
+5. A patch changes only the listed fields (dotted paths like `"stats.draw"`). The patched record is
+   re-validated; an invalid patch is rejected and the record stays as it was.
+6. `{ "target": "...", "remove": true }` deletes a record. Dangling references are reported.
+
+Every replace, patch and removal is logged and shown in the in-game Mods tab. If two packs other
+than the record's owner change the same record (or the same field), it is flagged as a **conflict**.
+
+## Records
+
+All stats are integers 1–100. Every record accepts an optional `ext` object for data the engine
+doesn't use yet (future features, other mods); unknown keys are ignored.
+
+### Actor
+
+```json
+{
+  "id": "base:actor.dana_whitlock",
+  "name": { "first": "Dana", "last": "Whitlock", "billing": "optional poster name" },
+  "gender": "female",                       // female | male | nonbinary
+  "birthYear": 1952,
+  "debutYear": 1974,
+  "nationality": "US",
+  "portrait": "images/actors/dana_whitlock.png",  // optional; placeholder if missing
+  "bio": "…",
+  "career": { "curve": "steady", "peakAge": 38 }, // early_bloomer | steady | late_bloomer; peakAge optional
+  "salary": { "base": 1400000 },            // asking fee at peak, in currencyYear dollars
+  "genres": { "base:genre.comedy": 10 },    // comfort zones, -50..50
+  "tags": ["everyman", "wholesome"],        // persona tags; brand fit reads these
+  "stats":  { "range": 72, "charisma": 81, "draw": 74, "action": 40, "comedy": 86, "drama": 70 },
+  "hidden": { "consistency": 66, "ego": 35, "leakRisk": 12, "professionalism": 84 }
+}
+```
+
+`stats` are **peak** values. The engine derives the value at any date from the career curve
+(tuned in `config/balance.json → aging`) plus permanent stat changes recorded during play.
+
+### Director
+
+Like an actor, with
+`"stats": { "vision", "craft", "actorDirection", "commercial" }` and
+`"hidden": { "consistency", "ego", "budgetDiscipline", "professionalism" }`.
+
+### Studio
+
+```json
+{
+  "id": "base:studio.silver_harbor", "name": "Silver Harbor Pictures", "shortName": "Silver Harbor",
+  "founded": 1921, "tier": "major",          // major | mini_major | indie
+  "playable": true,
+  "colors": { "primary": "#1d2b4f", "secondary": "#c0c7d1" },
+  "logo": "images/studios/silver_harbor.png",
+  "bio": "…",
+  "cash": 120000000, "prestige": 78,
+  "distribution": { "domestic": 85, "international": 75 },
+  "brand": { "familyFriendly": 50, "prestige": 85, "edgy": 25, "blockbuster": 60 },
+  "genreSpecialties": { "base:genre.drama": 15 }
+}
+```
+
+### Genre
+
+```json
+{
+  "id": "base:genre.action", "name": "Action", "color": "#d7402b", "posterFont": "Impact",
+  "audienceSize": 1.15, "internationalAppeal": 1.3, "familyAppeal": 25,
+  "criticBias": -8, "legs": 0.9, "typicalBudget": 18000000,
+  "castWeights": { "action": 0.6, "charisma": 0.2, "drama": 0.1, "comedy": 0.1, "range": 0 }
+}
+```
+
+### Franchise, character
+
+```json
+{ "id": "base:franchise.ironclad", "name": "Ironclad", "ownerStudioId": "base:studio.ninth_circle",
+  "genre": "base:genre.action", "foundedYear": 1979, "fanbase": 68, "description": "…" }
+
+{ "id": "base:character.jack_harrow", "name": "Jack Harrow", "franchiseId": "base:franchise.ironclad",
+  "archetype": "hero", "popularity": 82, "description": "…" }
+```
+Archetypes: `hero, villain, antihero, sidekick, mentor, love_interest, comic_relief, other`.
+
+### Film (history before the start year)
+
+```json
+{
+  "id": "base:film.ironclad", "title": "Ironclad", "year": 1979, "week": 24,
+  "studioId": "base:studio.ninth_circle", "genre": "base:genre.action", "rating": "R",
+  "budget": 11000000, "opening": 15000000,              // release-year dollars; opening optional
+  "gross": { "domestic": 68000000, "international": 52000000 },
+  "criticScore": 61, "audienceScore": 78,
+  "franchiseId": "base:franchise.ironclad",
+  "credits": [
+    { "personId": "base:actor.cole_brannigan", "role": "lead", "characterId": "base:character.jack_harrow" },
+    { "personId": "base:director.rosa_kincaid", "role": "director" }
+  ],
+  "tagline": "One man. One suit. No surrender."
+}
+```
+Roles: `lead, supporting, cameo, voice, director`. Ratings: `G, PG, PG-13, R, NC-17, X, NR`.
+
+## Checking a pack
+
+```bash
+npm run validate-pack -- packs path/to/your/mods
+```
+Errors give the file and the exact path, e.g. `actors.json › [12].stats.charisma: Too big: expected number to be <=100`.
+A bad record is skipped; the rest of the pack still loads.

@@ -1,0 +1,102 @@
+# STUDIO HEAD
+
+A deep, moddable movie studio management sim in the spirit of Total Extreme Wrestling.
+You run a film studio week by week: you pick scripts, cast stars with hidden flaws and plan
+releases, and you live with the results.
+
+> Status: **version one, step 2 of 9.** Data model, content pack loader, sample base pack, aging model,
+> history book, and a developer UI (database browser and mod list). No gameplay yet.
+
+## Requirements
+
+- Node.js 20+ (developed on 22)
+
+## Run
+
+```bash
+npm install
+npm run dev          # opens the dev UI at http://localhost:5173
+```
+
+## Test and check
+
+```bash
+npm test             # engine tests (Vitest, headless)
+npm run typecheck    # engine (no DOM, no Node), tools/tests (Node), UI (DOM)
+npm run validate-pack                          # check everything in ./packs
+npm run validate-pack -- packs examples/mods   # check mods against the base pack
+npm run check        # all of the above
+npx tsx tools/dev/career-curves.ts base:actor.cole_brannigan   # print a career over time
+```
+
+## Project layout
+
+```
+engine/      pure TypeScript simulation. No UI, DOM or Node imports (engine/tsconfig.json enforces it)
+  model/     schemas and types: content (entities.ts), packs (pack.ts), save-side state (world.ts)
+  content/   pack loader, merge rules, conflict log, cross-reference checks
+  sim/       aging and career curves, economy (price indices); later the movie pipeline
+  world/     history book (permanent), chronicle (compacted weekly logs)
+  rng/       seeded random numbers (state lives in the save)
+config/balance.json   every tunable number
+packs/base/           the base universe, in the same format as user content packs
+platform/node/        file-system pack source for tools, tests and (later) the desktop app
+tools/                validate-pack, dev scripts; later the balance report
+tests/                engine tests
+ui/                   React + Vite front end
+examples/mods/        two small example mods (they deliberately conflict, to show the mod list)
+docs/                 content pack format, desktop and Steam plan
+```
+
+## Adding data
+
+All game content lives in **content packs**: a folder with a `pack.json`, JSON data files and an
+`images/` folder. The base game is itself a pack (`packs/base`). The full format is in
+[docs/content-packs.md](docs/content-packs.md). Short version:
+
+1. Make a folder next to `packs/base`, e.g. `packs/my-mod/`.
+2. Add `pack.json`:
+   ```json
+   { "id": "my_mod", "name": "My Mod", "version": "1.0.0", "formatVersion": 1,
+     "dependencies": ["base"], "currencyYear": 1985 }
+   ```
+3. Add records in `actors.json` (or several files in `actors/`), `directors.json`, `studios.json`,
+   `genres.json`, `franchises.json`, `characters.json`, `films.json`. New records use your
+   pack id as prefix: `my_mod:actor.jane_doe`.
+4. To change one field of an existing record, use `patches.json`:
+   `[{ "target": "base:actor.dana_whitlock", "set": { "hidden.ego": 80 } }]`
+5. Run `npm run validate-pack` and fix anything it reports. The in-game **Mods** tab shows
+   the load order and every record a pack replaced or patched, with conflicts between packs flagged.
+
+Portraits: put images in `images/actors/` and set `"portrait": "images/actors/jane_doe.png"`. If the
+file is missing, a generated placeholder is shown.
+
+## Design notes
+
+- **Money is in each year's dollars.** Historical film grosses are in their release year's dollars;
+  salaries, studio cash and typical budgets are in the pack's `currencyYear` dollars. `config/balance.json →
+  economy` holds two price indices: ticket prices, and production costs, which grew much faster.
+- **Careers are a curve plus a change log.** Each person has peak stats and a curve type
+  (`early_bloomer`, `steady`, `late_bloomer`, optional `peakAge`). Injuries, scandals, comebacks and
+  fame from hits or flops are permanent stat changes stored in the save, applied on top of the curve.
+- **The history book is never compacted.** Every film, award, record and filmography is kept forever.
+  Only the weekly chronicle (headlines, inbox, hype logs) is rolled into yearly summaries after
+  `history.keepWeeklyYears` years. A test simulates 40 years and checks the all-time records against
+  uncompacted data.
+- **Mod conflicts are visible.** When a later pack replaces or patches a record, the loader logs it.
+  If two packs other than the record's owner fight over the same record, it is flagged as a conflict.
+- **Desktop:** Electron, chosen for its more proven Steam path. See [docs/desktop-and-steam.md](docs/desktop-and-steam.md).
+
+## Roadmap (version one)
+
+1. ~~Stack, folder structure, content pack format~~
+2. ~~Data model and sample data (20 actors, 3 studios, 3 directors)~~
+3. Headless simulation of one movie from pitch to results, with tests
+4. Balance report script
+5. Minimal UI to play one movie end to end
+6. Weekly calendar, inbox, "sim until" button
+7. Full version one data (≈300 actors, 30 directors, 12 studios)
+8. Ratings, marketing, press tours, difficulty settings
+9. Creation tools, tutorial, polish
+
+Proposed: an Electron shell (real mods folder, saves on disk) right after step 5. See the desktop doc.

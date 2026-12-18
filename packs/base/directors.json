@@ -1,0 +1,113 @@
+[
+  {
+    "id": "base:director.viktor_allard",
+    "name": {
+      "first": "Viktor",
+      "last": "Allard"
+    },
+    "gender": "male",
+    "birthYear": 1938,
+    "debutYear": 1966,
+    "bio": "Auteur with a shelf of festival prizes, a reputation for 90-take days and budgets that only go up.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 1000000
+    },
+    "genres": {
+      "base:genre.drama": 15,
+      "base:genre.scifi": 10,
+      "base:genre.comedy": -10
+    },
+    "tags": [
+      "auteur"
+    ],
+    "stats": {
+      "vision": 92,
+      "craft": 80,
+      "actorDirection": 76,
+      "commercial": 42
+    },
+    "hidden": {
+      "consistency": 60,
+      "ego": 86,
+      "budgetDiscipline": 24,
+      "professionalism": 55
+    }
+  },
+  {
+    "id": "base:director.rosa_kincaid",
+    "name": {
+      "first": "Rosa",
+      "last": "Kincaid"
+    },
+    "gender": "female",
+    "birthYear": 1947,
+    "debutYear": 1974,
+    "bio": "Built the Ironclad series from a drive-in script. On time, on budget and loud.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 800000
+    },
+    "genres": {
+      "base:genre.action": 15,
+      "base:genre.thriller": 10,
+      "base:genre.romance": -5
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 62,
+      "craft": 86,
+      "actorDirection": 60,
+      "commercial": 82
+    },
+    "hidden": {
+      "consistency": 82,
+      "ego": 40,
+      "budgetDiscipline": 80,
+      "professionalism": 86
+    }
+  },
+  {
+    "id": "base:director.teddy_brennan",
+    "name": {
+      "first": "Teddy",
+      "last": "Brennan"
+    },
+    "gender": "male",
+    "birthYear": 1950,
+    "debutYear": 1977,
+    "bio": "Cheerful comedy journeyman. Shoots fast, keeps the cast happy, rarely surprises anyone.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 350000
+    },
+    "genres": {
+      "base:genre.comedy": 15,
+      "base:genre.romance": 5,
+      "base:genre.animation": 5
+    },
+    "tags": [
+      "journeyman"
+    ],
+    "stats": {
+      "vision": 42,
+      "craft": 58,
+      "actorDirection": 72,
+      "commercial": 74
+    },
+    "hidden": {
+      "consistency": 50,
+      "ego": 30,
+      "budgetDiscipline": 88,
+      "professionalism": 72
+    }
+  }
+]

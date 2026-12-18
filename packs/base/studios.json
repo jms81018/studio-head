@@ -1,0 +1,89 @@
+[
+  {
+    "id": "base:studio.silver_harbor",
+    "name": "Silver Harbor Pictures",
+    "shortName": "Silver Harbor",
+    "founded": 1921,
+    "tier": "major",
+    "colors": {
+      "primary": "#1d2b4f",
+      "secondary": "#c0c7d1"
+    },
+    "bio": "Old-money prestige studio with a vault of classics and a board that expects awards.",
+    "cash": 120000000,
+    "prestige": 78,
+    "distribution": {
+      "domestic": 85,
+      "international": 75
+    },
+    "brand": {
+      "familyFriendly": 50,
+      "prestige": 85,
+      "edgy": 25,
+      "blockbuster": 60
+    },
+    "genreSpecialties": {
+      "base:genre.drama": 15,
+      "base:genre.romance": 8,
+      "base:genre.thriller": 5
+    }
+  },
+  {
+    "id": "base:studio.ninth_circle",
+    "name": "Ninth Circle Films",
+    "shortName": "Ninth Circle",
+    "founded": 1972,
+    "tier": "mini_major",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#c8102e"
+    },
+    "bio": "Born in drive-in horror, grown fat on R-rated action. Cheap, fast and proud of it.",
+    "cash": 45000000,
+    "prestige": 40,
+    "distribution": {
+      "domestic": 60,
+      "international": 45
+    },
+    "brand": {
+      "familyFriendly": 10,
+      "prestige": 35,
+      "edgy": 85,
+      "blockbuster": 45
+    },
+    "genreSpecialties": {
+      "base:genre.horror": 20,
+      "base:genre.thriller": 10,
+      "base:genre.action": 8
+    }
+  },
+  {
+    "id": "base:studio.lanternlight",
+    "name": "Lanternlight Studios",
+    "shortName": "Lanternlight",
+    "founded": 1934,
+    "tier": "major",
+    "colors": {
+      "primary": "#e0a526",
+      "secondary": "#0f6e74"
+    },
+    "bio": "Family entertainment institution. Its hand-drawn mascot is on every lunchbox in America.",
+    "cash": 95000000,
+    "prestige": 60,
+    "distribution": {
+      "domestic": 80,
+      "international": 80
+    },
+    "brand": {
+      "familyFriendly": 92,
+      "prestige": 50,
+      "edgy": 5,
+      "blockbuster": 70
+    },
+    "genreSpecialties": {
+      "base:genre.animation": 25,
+      "base:genre.fantasy": 12,
+      "base:genre.comedy": 8
+    }
+  }
+]

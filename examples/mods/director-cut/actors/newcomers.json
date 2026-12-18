@@ -1,0 +1,30 @@
+[
+  {
+    "id": "director_cut:actor.vera_lindgren",
+    "name": { "first": "Vera", "last": "Lindgren" },
+    "gender": "female",
+    "birthYear": 1962,
+    "debutYear": 1983,
+    "bio": "Festival darling with a cult following and no interest in sequels.",
+    "career": { "curve": "late_bloomer" },
+    "salary": { "base": 150000 },
+    "genres": { "base:genre.drama": 12, "base:genre.horror": 6 },
+    "tags": ["serious", "edgy"],
+    "stats": { "range": 84, "charisma": 66, "draw": 30, "action": 35, "comedy": 40, "drama": 86 },
+    "hidden": { "consistency": 70, "ego": 45, "leakRisk": 20, "professionalism": 80 }
+  },
+  {
+    "id": "base:actor.dana_whitlock",
+    "name": { "first": "Dana", "last": "Whitlock" },
+    "gender": "female",
+    "birthYear": 1952,
+    "debutYear": 1974,
+    "bio": "In this mod, Dana is a serious dramatic actress whose comedy years are behind her.",
+    "career": { "curve": "late_bloomer" },
+    "salary": { "base": 1400000 },
+    "genres": { "base:genre.drama": 10 },
+    "tags": ["serious"],
+    "stats": { "range": 85, "charisma": 78, "draw": 70, "action": 40, "comedy": 60, "drama": 88 },
+    "hidden": { "consistency": 75, "ego": 50, "leakRisk": 10, "professionalism": 88 }
+  }
+]

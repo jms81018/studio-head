@@ -1,0 +1,160 @@
+[
+  {
+    "id": "base:genre.action",
+    "name": "Action",
+    "color": "#d7402b",
+    "posterFont": "Impact",
+    "audienceSize": 1.15,
+    "internationalAppeal": 1.3,
+    "familyAppeal": 25,
+    "criticBias": -8,
+    "legs": 0.9,
+    "typicalBudget": 18000000,
+    "castWeights": {
+      "action": 0.6,
+      "charisma": 0.2,
+      "drama": 0.1,
+      "comedy": 0.1
+    }
+  },
+  {
+    "id": "base:genre.comedy",
+    "name": "Comedy",
+    "color": "#f2b632",
+    "posterFont": "Cooper Black",
+    "audienceSize": 1.05,
+    "internationalAppeal": 0.75,
+    "familyAppeal": 50,
+    "criticBias": -3,
+    "legs": 1.0,
+    "typicalBudget": 10000000,
+    "castWeights": {
+      "comedy": 0.6,
+      "charisma": 0.25,
+      "range": 0.15
+    }
+  },
+  {
+    "id": "base:genre.drama",
+    "name": "Drama",
+    "color": "#3b5b8c",
+    "posterFont": "Georgia",
+    "audienceSize": 0.75,
+    "internationalAppeal": 0.8,
+    "familyAppeal": 20,
+    "criticBias": 10,
+    "legs": 1.2,
+    "typicalBudget": 9000000,
+    "castWeights": {
+      "drama": 0.55,
+      "range": 0.3,
+      "charisma": 0.15
+    }
+  },
+  {
+    "id": "base:genre.horror",
+    "name": "Horror",
+    "color": "#5a0f1c",
+    "posterFont": "Chiller",
+    "audienceSize": 0.8,
+    "internationalAppeal": 1.0,
+    "familyAppeal": 0,
+    "criticBias": -10,
+    "legs": 0.75,
+    "typicalBudget": 5000000,
+    "castWeights": {
+      "drama": 0.3,
+      "range": 0.3,
+      "charisma": 0.2,
+      "action": 0.2
+    }
+  },
+  {
+    "id": "base:genre.scifi",
+    "name": "Sci-Fi",
+    "color": "#2bb3c0",
+    "posterFont": "Eurostile",
+    "audienceSize": 1.0,
+    "internationalAppeal": 1.2,
+    "familyAppeal": 35,
+    "criticBias": 0,
+    "legs": 0.95,
+    "typicalBudget": 20000000,
+    "castWeights": {
+      "action": 0.35,
+      "drama": 0.3,
+      "range": 0.2,
+      "charisma": 0.15
+    }
+  },
+  {
+    "id": "base:genre.fantasy",
+    "name": "Fantasy",
+    "color": "#7b4bb7",
+    "posterFont": "Trajan",
+    "audienceSize": 0.95,
+    "internationalAppeal": 1.2,
+    "familyAppeal": 60,
+    "criticBias": -2,
+    "legs": 1.0,
+    "typicalBudget": 20000000,
+    "castWeights": {
+      "action": 0.3,
+      "drama": 0.3,
+      "charisma": 0.25,
+      "range": 0.15
+    }
+  },
+  {
+    "id": "base:genre.thriller",
+    "name": "Thriller",
+    "color": "#2f3a40",
+    "posterFont": "Futura",
+    "audienceSize": 0.9,
+    "internationalAppeal": 1.0,
+    "familyAppeal": 10,
+    "criticBias": 2,
+    "legs": 1.0,
+    "typicalBudget": 12000000,
+    "castWeights": {
+      "drama": 0.45,
+      "range": 0.3,
+      "action": 0.15,
+      "charisma": 0.1
+    }
+  },
+  {
+    "id": "base:genre.romance",
+    "name": "Romance",
+    "color": "#d9637e",
+    "posterFont": "Didot",
+    "audienceSize": 0.8,
+    "internationalAppeal": 0.85,
+    "familyAppeal": 30,
+    "criticBias": 0,
+    "legs": 1.15,
+    "typicalBudget": 8000000,
+    "castWeights": {
+      "charisma": 0.45,
+      "drama": 0.35,
+      "comedy": 0.2
+    }
+  },
+  {
+    "id": "base:genre.animation",
+    "name": "Animation",
+    "color": "#4caf50",
+    "posterFont": "Cooper Black",
+    "audienceSize": 1.0,
+    "internationalAppeal": 1.2,
+    "familyAppeal": 90,
+    "criticBias": 2,
+    "legs": 1.3,
+    "typicalBudget": 15000000,
+    "castWeights": {
+      "comedy": 0.4,
+      "charisma": 0.4,
+      "range": 0.2
+    }
+  }
+]

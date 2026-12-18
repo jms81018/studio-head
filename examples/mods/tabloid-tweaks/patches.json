@@ -1,0 +1,5 @@
+[
+  { "target": "base:actor.dana_whitlock", "set": { "hidden.leakRisk": 60, "tags": ["tabloid"] } },
+  { "target": "base:director.viktor_allard", "set": { "hidden.ego": 70 } },
+  { "target": "base:actor.theo_lindqvist", "set": { "hidden.leakRisk": 90 } }
+]

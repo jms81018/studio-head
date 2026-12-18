@@ -1,0 +1,347 @@
+[
+  {
+    "id": "base:film.dust_and_glory",
+    "title": "Dust and Glory",
+    "year": 1976,
+    "week": 48,
+    "studioId": "base:studio.silver_harbor",
+    "genre": "base:genre.drama",
+    "rating": "PG",
+    "budget": 6000000,
+    "gross": {
+      "domestic": 38000000,
+      "international": 15000000
+    },
+    "criticScore": 82,
+    "audienceScore": 79,
+    "credits": [
+      {
+        "personId": "base:actor.hollis_reed",
+        "role": "lead"
+      },
+      {
+        "personId": "base:actor.rex_calloway",
+        "role": "supporting"
+      },
+      {
+        "personId": "base:director.viktor_allard",
+        "role": "director"
+      }
+    ],
+    "tagline": "The frontier remembers."
+  },
+  {
+    "id": "base:film.ironclad",
+    "title": "Ironclad",
+    "year": 1979,
+    "week": 24,
+    "studioId": "base:studio.ninth_circle",
+    "genre": "base:genre.action",
+    "rating": "R",
+    "budget": 11000000,
+    "gross": {
+      "domestic": 68000000,
+      "international": 52000000
+    },
+    "criticScore": 61,
+    "audienceScore": 78,
+    "credits": [
+      {
+        "personId": "base:actor.cole_brannigan",
+        "role": "lead",
+        "characterId": "base:character.jack_harrow"
+      },
+      {
+        "personId": "base:actor.buck_stoddard",
+        "role": "supporting",
+        "characterId": "base:character.general_kessler"
+      },
+      {
+        "personId": "base:director.rosa_kincaid",
+        "role": "director"
+      }
+    ],
+    "franchiseId": "base:franchise.ironclad",
+    "tagline": "One man. One suit. No surrender."
+  },
+  {
+    "id": "base:film.night_shift_at_crowleys",
+    "title": "Night Shift at Crowley's",
+    "year": 1980,
+    "week": 43,
+    "studioId": "base:studio.ninth_circle",
+    "genre": "base:genre.horror",
+    "rating": "R",
+    "budget": 2500000,
+    "gross": {
+      "domestic": 22000000,
+      "international": 9000000
+    },
+    "criticScore": 45,
+    "audienceScore": 62,
+    "credits": [
+      {
+        "personId": "base:actor.nadia_kowalczyk",
+        "role": "lead"
+      },
+      {
+        "personId": "base:actor.gus_halvorsen",
+        "role": "supporting"
+      }
+    ],
+    "tagline": "Some customers never leave."
+  },
+  {
+    "id": "base:film.the_long_quiet",
+    "title": "The Long Quiet",
+    "year": 1981,
+    "week": 46,
+    "studioId": "base:studio.silver_harbor",
+    "genre": "base:genre.drama",
+    "rating": "PG",
+    "budget": 7000000,
+    "gross": {
+      "domestic": 34000000,
+      "international": 18000000
+    },
+    "criticScore": 88,
+    "audienceScore": 80,
+    "credits": [
+      {
+        "personId": "base:actor.agnes_thorley",
+        "role": "lead"
+      },
+      {
+        "personId": "base:actor.rex_calloway",
+        "role": "supporting"
+      },
+      {
+        "personId": "base:actor.rosalind_adeyemi",
+        "role": "supporting"
+      },
+      {
+        "personId": "base:director.viktor_allard",
+        "role": "director"
+      }
+    ]
+  },
+  {
+    "id": "base:film.ironclad_ii",
+    "title": "Ironclad II: Steel Rain",
+    "year": 1982,
+    "week": 25,
+    "studioId": "base:studio.ninth_circle",
+    "genre": "base:genre.action",
+    "rating": "R",
+    "budget": 18000000,
+    "gross": {
+      "domestic": 81000000,
+      "international": 70000000
+    },
+    "criticScore": 54,
+    "audienceScore": 74,
+    "credits": [
+      {
+        "personId": "base:actor.cole_brannigan",
+        "role": "lead",
+        "characterId": "base:character.jack_harrow"
+      },
+      {
+        "personId": "base:actor.nadia_kowalczyk",
+        "role": "supporting",
+        "characterId": "base:character.mara_voss"
+      },
+      {
+        "personId": "base:actor.buck_stoddard",
+        "role": "supporting",
+        "characterId": "base:character.general_kessler"
+      },
+      {
+        "personId": "base:director.rosa_kincaid",
+        "role": "director"
+      }
+    ],
+    "franchiseId": "base:franchise.ironclad",
+    "tagline": "The war came home."
+  },
+  {
+    "id": "base:film.honeymoon_hotel",
+    "title": "Honeymoon Hotel",
+    "year": 1983,
+    "week": 27,
+    "studioId": "base:studio.silver_harbor",
+    "genre": "base:genre.comedy",
+    "rating": "PG",
+    "budget": 9000000,
+    "gross": {
+      "domestic": 62000000,
+      "international": 21000000
+    },
+    "criticScore": 64,
+    "audienceScore": 77,
+    "credits": [
+      {
+        "personId": "base:actor.dana_whitlock",
+        "role": "lead"
+      },
+      {
+        "personId": "base:actor.lou_pellegrino",
+        "role": "supporting"
+      },
+      {
+        "personId": "base:director.teddy_brennan",
+        "role": "director"
+      }
+    ]
+  },
+  {
+    "id": "base:film.the_lantern_fox",
+    "title": "The Lantern Fox",
+    "year": 1983,
+    "week": 47,
+    "studioId": "base:studio.lanternlight",
+    "genre": "base:genre.animation",
+    "rating": "G",
+    "budget": 14000000,
+    "gross": {
+      "domestic": 71000000,
+      "international": 64000000
+    },
+    "criticScore": 79,
+    "audienceScore": 85,
+    "credits": [
+      {
+        "personId": "base:actor.dana_whitlock",
+        "role": "voice"
+      },
+      {
+        "personId": "base:actor.hollis_reed",
+        "role": "voice"
+      },
+      {
+        "personId": "base:director.teddy_brennan",
+        "role": "director"
+      }
+    ]
+  },
+  {
+    "id": "base:film.blue_meridian",
+    "title": "Blue Meridian",
+    "year": 1984,
+    "week": 7,
+    "studioId": "base:studio.silver_harbor",
+    "genre": "base:genre.romance",
+    "rating": "PG-13",
+    "budget": 10000000,
+    "gross": {
+      "domestic": 41000000,
+      "international": 30000000
+    },
+    "criticScore": 70,
+    "audienceScore": 72,
+    "credits": [
+      {
+        "personId": "base:actor.sterling_ashby",
+        "role": "lead"
+      },
+      {
+        "personId": "base:actor.tamsin_greer",
+        "role": "lead"
+      },
+      {
+        "personId": "base:actor.priya_ramaswamy",
+        "role": "supporting"
+      }
+    ]
+  },
+  {
+    "id": "base:film.spring_break_sabotage",
+    "title": "Spring Break Sabotage",
+    "year": 1984,
+    "week": 12,
+    "studioId": "base:studio.ninth_circle",
+    "genre": "base:genre.comedy",
+    "rating": "R",
+    "budget": 4000000,
+    "gross": {
+      "domestic": 39000000,
+      "international": 8000000
+    },
+    "criticScore": 38,
+    "audienceScore": 70,
+    "credits": [
+      {
+        "personId": "base:actor.mickey_szabo",
+        "role": "lead"
+      },
+      {
+        "personId": "base:actor.wendell_crane",
+        "role": "supporting"
+      },
+      {
+        "personId": "base:actor.june_okafor",
+        "role": "supporting"
+      }
+    ]
+  },
+  {
+    "id": "base:film.velocity_seven",
+    "title": "Velocity Seven",
+    "year": 1984,
+    "week": 30,
+    "studioId": "base:studio.ninth_circle",
+    "genre": "base:genre.scifi",
+    "rating": "PG-13",
+    "budget": 16000000,
+    "gross": {
+      "domestic": 29000000,
+      "international": 25000000
+    },
+    "criticScore": 58,
+    "audienceScore": 66,
+    "credits": [
+      {
+        "personId": "base:actor.desmond_achterberg",
+        "role": "lead"
+      },
+      {
+        "personId": "base:actor.theo_lindqvist",
+        "role": "supporting"
+      },
+      {
+        "personId": "base:actor.marisol_vega_hart",
+        "role": "supporting"
+      }
+    ]
+  },
+  {
+    "id": "base:film.thornwood",
+    "title": "Thornwood",
+    "year": 1984,
+    "week": 49,
+    "studioId": "base:studio.lanternlight",
+    "genre": "base:genre.fantasy",
+    "rating": "PG",
+    "budget": 15000000,
+    "gross": {
+      "domestic": 33000000,
+      "international": 36000000
+    },
+    "criticScore": 66,
+    "audienceScore": 71,
+    "credits": [
+      {
+        "personId": "base:actor.celeste_duvall",
+        "role": "lead"
+      },
+      {
+        "personId": "base:actor.hollis_reed",
+        "role": "supporting"
+      },
+      {
+        "personId": "base:actor.june_okafor",
+        "role": "supporting"
+      }
+    ]
+  }
+]

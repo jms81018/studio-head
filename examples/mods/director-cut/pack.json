@@ -1,0 +1,10 @@
+{
+  "id": "director_cut",
+  "name": "Director's Cut (example mod)",
+  "version": "1.0.0",
+  "formatVersion": 1,
+  "author": "Example",
+  "description": "Adds one actor, replaces Dana Whitlock with a moodier take, and bumps Viktor Allard's ego.",
+  "dependencies": ["base"],
+  "currencyYear": 1985
+}

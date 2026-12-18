@@ -1,0 +1,11 @@
+{
+  "id": "tabloid_tweaks",
+  "name": "Tabloid Tweaks (example mod)",
+  "version": "1.0.0",
+  "formatVersion": 1,
+  "author": "Example",
+  "description": "Makes stars leakier. Deliberately conflicts with director_cut to show the mod list's conflict view.",
+  "dependencies": ["base"],
+  "loadAfter": ["director_cut"],
+  "currencyYear": 1985
+}

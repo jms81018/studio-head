@@ -1,0 +1,11 @@
+[
+  {
+    "id": "base:franchise.ironclad",
+    "name": "Ironclad",
+    "ownerStudioId": "base:studio.ninth_circle",
+    "genre": "base:genre.action",
+    "foundedYear": 1979,
+    "fanbase": 68,
+    "description": "Armored ex-marine Jack Harrow against the private armies of a crumbling near-future America."
+  }
+]

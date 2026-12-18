@@ -1,0 +1,54 @@
+{
+  "_readme": "Every tunable number in the simulation lives here. Values are validated by engine/config.ts. Later steps add sections (quality, boxOffice, critics, hype...).",
+
+  "aging": {
+    "_readme": "Career curve presets. A stat's value at an age = peak value × curve factor + permanent stat changes. The factor rises from riseStart at debut to 1.0 at the start of the plateau, holds, then declines.",
+    "curves": {
+      "early_bloomer": { "peakAge": 27, "plateauYears": 6,  "riseStart": 0.80, "declineMultiplier": 1.30 },
+      "steady":        { "peakAge": 34, "plateauYears": 12, "riseStart": 0.75, "declineMultiplier": 0.75 },
+      "late_bloomer":  { "peakAge": 43, "plateauYears": 10, "riseStart": 0.60, "declineMultiplier": 0.80 }
+    },
+    "_statClasses": "How each stat ages. physical fades first, craft barely fades, fame sits in between (and is mostly driven by results via stat changes).",
+    "statClass": {
+      "action": "physical",
+      "comedy": "persona",
+      "charisma": "persona",
+      "draw": "fame",
+      "drama": "craft",
+      "range": "craft",
+      "vision": "craft",
+      "craft": "craft",
+      "actorDirection": "craft",
+      "commercial": "persona"
+    },
+    "declinePerYear": { "physical": 0.022, "persona": 0.009, "fame": 0.010, "craft": 0.005 },
+    "_declineAcceleration": "Decline after the plateau is declinePerYear × curve multiplier × (years + declineAcceleration × years²), so it speeds up in old age while each stat class keeps its own pace.",
+    "declineAcceleration": 0.021,
+    "_physicalPeakAgeCap": "Physical stats (action) never peak later than this, even for late bloomers.",
+    "physicalPeakAgeCap": 32,
+    "floor": 0.30
+  },
+
+  "economy": {
+    "_readme": "Price indices relative to 1985 = 1.0. Keyframes are interpolated (log-linear); outside the range they extrapolate at tailRate per year. ticketPrice scales grosses; productionCost scales budgets and salaries (it grew much faster than tickets).",
+    "baseYear": 1985,
+    "ticketPrice": {
+      "keyframes": { "1950": 0.13, "1960": 0.20, "1970": 0.44, "1980": 0.79, "1985": 1.00, "1990": 1.18, "1995": 1.23, "2000": 1.53, "2005": 1.81, "2010": 2.21, "2015": 2.37, "2020": 2.57, "2025": 3.10 },
+      "tailRate": 0.025
+    },
+    "productionCost": {
+      "keyframes": { "1950": 0.12, "1960": 0.18, "1970": 0.35, "1980": 0.70, "1985": 1.00, "1990": 1.65, "1995": 2.30, "2000": 3.10, "2005": 3.80, "2010": 4.40, "2015": 5.20, "2020": 5.80, "2025": 6.50 },
+      "tailRate": 0.03
+    }
+  },
+
+  "discovery": {
+    "_readme": "Hidden stat visibility. Players start with a range of this width around the true value (clamped to 1-100) unless the difficulty says otherwise.",
+    "initialRangeWidth": 60
+  },
+
+  "history": {
+    "_readme": "Weekly logs (inbox, ticker, hype curves) older than this many years are rolled into yearly summaries. Films, awards, records and filmographies are never compacted.",
+    "keepWeeklyYears": 2
+  }
+}

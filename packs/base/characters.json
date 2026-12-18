@@ -1,0 +1,26 @@
+[
+  {
+    "id": "base:character.jack_harrow",
+    "name": "Jack Harrow",
+    "franchiseId": "base:franchise.ironclad",
+    "archetype": "hero",
+    "popularity": 82,
+    "description": "Ex-marine in powered armor. Few words, many explosions."
+  },
+  {
+    "id": "base:character.mara_voss",
+    "name": "Mara Voss",
+    "franchiseId": "base:franchise.ironclad",
+    "archetype": "antihero",
+    "popularity": 64,
+    "description": "Mercenary pilot who has switched sides twice. Fans want her own film."
+  },
+  {
+    "id": "base:character.general_kessler",
+    "name": "General Kessler",
+    "franchiseId": "base:franchise.ironclad",
+    "archetype": "villain",
+    "popularity": 58,
+    "description": "Warlord of the Western Free Zone. Survived the first film, which annoyed critics and delighted fans."
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "id": "base",
+  "name": "Studio Head: Base Universe",
+  "version": "0.1.0",
+  "formatVersion": 1,
+  "author": "Studio Head team",
+  "description": "The fictional base universe: original actors, directors, studios and films. Sample size for step 2.",
+  "dependencies": [],
+  "loadAfter": [],
+  "currencyYear": 1985,
+  "historyThroughYear": 1984
+}
