@@ -29,6 +29,8 @@ export interface SimulateFilmInput {
   /** For hidden-stat discovery. */
   saveSeed?: string;
   discovered?: DiscoveredStats;
+  /** What the script cost to buy (see scriptPrice). */
+  scriptCost?: number;
   /** Competing releases. Generated around the release week if omitted. */
   competitors?: BackgroundFilm[];
 }
@@ -48,9 +50,11 @@ export interface FilmResult {
   reviews: Review[];
   criticScore: number;
   audienceScore: number;
+  /** Average current draw of the leads at release. */
+  leadDraw: number;
   boxOffice: BoxOfficeResult;
   worldwide: number;
-  costs: { production: number; fees: Fee[]; feesTotal: number; marketing: number; total: number };
+  costs: { script: number; production: number; fees: Fee[]; feesTotal: number; marketing: number; total: number };
   revenue: number;
   revenueSplit: { theatrical: number; ancillary: number };
   profit: number;
@@ -127,7 +131,8 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     .map((c) => ({ personId: c.personId, role: c.role, fee: actorFee(ctx, c.actor!, c.role as Parameters<typeof actorFee>[2], plan.shootDate) }));
   fees.push({ personId: director.id, role: 'director', fee: directorFee(ctx, director, plan.shootDate) });
   const feesTotal = fees.reduce((s, f) => s + f.fee, 0);
-  const totalCost = plan.budget + feesTotal + release.marketing;
+  const scriptCost = input.scriptCost ?? 0;
+  const totalCost = scriptCost + plan.budget + feesTotal + release.marketing;
   const rev = studioRevenue(ctx, boxOffice.domestic, boxOffice.international, release.date.year);
   const revenue = rev.total;
   const profit = revenue - totalCost;
@@ -175,9 +180,9 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
 
   return {
     title: plan.script.title, quality, beats, finalQuality,
-    reviews: reception.reviews, criticScore: reception.criticScore, audienceScore: reception.audienceScore,
+    reviews: reception.reviews, criticScore: reception.criticScore, audienceScore: reception.audienceScore, leadDraw,
     boxOffice, worldwide,
-    costs: { production: plan.budget, fees, feesTotal, marketing: release.marketing, total: totalCost },
+    costs: { script: scriptCost, production: plan.budget, fees, feesTotal, marketing: release.marketing, total: totalCost },
     revenue, revenueSplit: { theatrical: rev.theatrical, ancillary: rev.ancillary }, profit, roi, verdict, legacy, statChanges, discoveries, record, competitors,
   };
 }

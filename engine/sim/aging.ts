@@ -32,7 +32,7 @@ export function curveFactor(
   let peak = peakAgeOverride ?? preset.peakAge;
   if (statClass === 'physical') peak = Math.min(peak, a.physicalPeakAgeCap);
   const start = peak - preset.plateauYears / 2;
-  const end = peak + preset.plateauYears / 2;
+  const end = Math.max(peak + preset.plateauYears / 2, a.declineStartAge[statClass] ?? 0);
 
   if (age < start) {
     const span = Math.max(1, start - debutAge);
@@ -57,6 +57,23 @@ export interface PersonStats {
  * apply to them (e.g. a scandal raising leakRisk).
  */
 export function personStatsAt(
+  cfg: BalanceConfig, person: Person, date: GameDate, changes?: StatChangeIndex | readonly StatChange[],
+): PersonStats {
+  // One-entry cache per person: a film reads the same person's stats several times in a row.
+  // Results are frozen so a caller can't corrupt the cache.
+  const key = dateKey(date);
+  const hit = statsCache.get(person);
+  if (hit && hit.key === key && hit.cfg === cfg && hit.changes === changes) return hit.value;
+  const value = computeStatsAt(cfg, person, date, changes);
+  Object.freeze(value.stats);
+  Object.freeze(value.hidden);
+  statsCache.set(person, { key, cfg, changes, value });
+  return value;
+}
+
+const statsCache = new WeakMap<Person, { key: number; cfg: BalanceConfig; changes: unknown; value: PersonStats }>();
+
+function computeStatsAt(
   cfg: BalanceConfig, person: Person, date: GameDate, changes?: StatChangeIndex | readonly StatChange[],
 ): PersonStats {
   const age = date.year - person.birthYear;

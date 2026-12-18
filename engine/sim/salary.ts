@@ -25,12 +25,21 @@ export function actorMarketRate(ctx: SimContext, draw: number, ego: number, year
 export function actorFee(ctx: SimContext, actor: Actor, role: CastSlot['role'], date: GameDate): number {
   const s = ctx.cfg.salary;
   const now = personStatsAt(ctx.cfg, actor, date, ctx.statChanges);
-  const draw = now.stats.draw!;
-  const market = actorMarketRate(ctx, draw, now.hidden.ego!, date.year);
+  const basis = feeBasis(ctx, now.stats);
+  const market = actorMarketRate(ctx, basis, now.hidden.ego!, date.year);
   const fromYear = ctx.currencyYears[parseId(actor.id)?.pack ?? 'base'] ?? ctx.cfg.economy.baseYear;
-  const peakDraw = Math.max(1, actor.stats.draw);
-  const quoted = convertMoney(ctx.cfg, actor.salary.base, fromYear, date.year, 'productionCost') * Math.pow(draw / peakDraw, s.drawExponent);
+  const peakBasis = Math.max(1, feeBasis(ctx, actor.stats));
+  const quoted = convertMoney(ctx.cfg, actor.salary.base, fromYear, date.year, 'productionCost') * Math.pow(basis / peakBasis, s.drawExponent);
   return Math.round(clamp(quoted, market * s.clampMin, market * s.clampMax) * s.roleShare[role]);
+}
+
+/** What an actor's price is based on: their draw, blended with their best acting stat by salary.skillWeight. */
+export function feeBasis(ctx: SimContext, stats: Readonly<Record<string, number>>): number {
+  const w = ctx.cfg.salary.skillWeight;
+  const draw = stats.draw ?? 0;
+  if (w === 0) return draw;
+  const skill = Math.max(stats.action ?? 0, stats.comedy ?? 0, stats.drama ?? 0);
+  return draw * (1 - w) + skill * w;
 }
 
 export function directorFee(ctx: SimContext, director: Director, date: GameDate): number {

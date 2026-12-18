@@ -21,9 +21,16 @@
       "actorDirection": "craft",
       "commercial": "persona"
     },
-    "declinePerYear": { "physical": 0.022, "persona": 0.009, "fame": 0.010, "craft": 0.005 },
+    "declinePerYear": { "physical": 0.016, "persona": 0.009, "fame": 0.010, "craft": 0.005 },
     "_declineAcceleration": "Decline after the plateau is declinePerYear × curve multiplier × (years + declineAcceleration × years²), so it speeds up in old age while each stat class keeps its own pace.",
-    "declineAcceleration": 0.021,
+    "declineAcceleration": 0.012,
+    "_declineStartAge": "A stat class never starts declining before this age, whatever the career curve says. An early bloomer's fame and body peak early, but their acting craft keeps going.",
+    "declineStartAge": {
+      "physical": 0,
+      "persona": 45,
+      "fame": 0,
+      "craft": 58
+    },
     "_physicalPeakAgeCap": "Physical stats (action) never peak later than this, even for late bloomers.",
     "physicalPeakAgeCap": 32,
     "floor": 0.30
@@ -106,6 +113,8 @@
     "minFee": 40000,
     "maxFee": 4000000,
     "drawExponent": 3,
+    "_skillWeight": "EXPERIMENT, 0 = off: how much an actor's acting skill (not only fame) sets their price. The fee basis is draw x (1 - skillWeight) + best acting stat x skillWeight.",
+    "skillWeight": 0,
     "egoPremium": 0.3,
     "clampMin": 0.6,
     "clampMax": 1.8,
@@ -126,7 +135,9 @@
     "scopeMin": 0.4,
     "scopeMax": 2.5,
     "coverageSd": 12,
-    "grades": [ [88, "A"], [80, "A-"], [73, "B+"], [66, "B"], [59, "B-"], [52, "C+"], [44, "C"], [34, "D"], [0, "F"] ]
+    "grades": [ [88, "A"], [80, "A-"], [73, "B+"], [66, "B"], [59, "B-"], [52, "C+"], [44, "C"], [34, "D"], [0, "F"] ],
+    "_price": "EXPERIMENT, off when every share is 0: what buying a script costs, as a share of the budget it needs, by coverage grade. Writers with well-reviewed scripts ask for more.",
+    "priceShare": { "A": 0, "A-": 0, "B+": 0, "B": 0, "B-": 0, "C+": 0, "C": 0, "D": 0, "F": 0 }
   },
 
   "beats": {
@@ -238,5 +249,100 @@
   "history": {
     "_readme": "Weekly logs (inbox, ticker, hype curves) older than this many years are rolled into yearly summaries. Films, awards, records and filmographies are never compacted.",
     "keepWeeklyYears": 2
+  },
+  "talent": {
+    "_readme": "Generated people: the balance report's synthetic talent pool now, newcomers entering the industry later. Stats are peak values (0-100).",
+    "archetypes": {
+      "action": 0.25,
+      "comedy": 0.25,
+      "drama": 0.3,
+      "allround": 0.2
+    },
+    "statMean": 52,
+    "statSd": 12,
+    "primaryBoost": 22,
+    "charismaMean": 56,
+    "charismaSd": 14,
+    "drawMean": 45,
+    "drawSd": 14,
+    "starChance": 0.08,
+    "starDrawMean": 84,
+    "starDrawSd": 6,
+    "egoFromDraw": 0.35,
+    "curves": {
+      "early_bloomer": 0.3,
+      "steady": 0.5,
+      "late_bloomer": 0.2
+    },
+    "debutAgeMin": 18,
+    "debutAgeMax": 27,
+    "salarySigma": 0.25,
+    "directorArchetypes": {
+      "auteur": 0.25,
+      "craftsman": 0.35,
+      "commercial": 0.4
+    },
+    "directorStatMean": 55,
+    "directorStatSd": 13,
+    "directorBoost": 18
+  },
+  "studioSim": {
+    "_readme": "The headless studio runner used by bots and the balance report. Films are greenlit through the year; costs are paid when spent and money comes back after release.",
+    "filmsPerYear": {
+      "major": 8,
+      "mini_major": 5,
+      "indie": 3
+    },
+    "leadTimeWeeks": 30,
+    "marketingWeeksBefore": 4,
+    "theatricalPayoutWeeks": 8,
+    "ancillaryPayoutWeeks": 30,
+    "personBusyWeeks": 20,
+    "_overhead": "EXPERIMENT, not in the game yet: yearly studio running costs in base-year dollars. 0 = none.",
+    "overheadPerYear": {
+      "major": 0,
+      "mini_major": 0,
+      "indie": 0
+    }
+  },
+  "talentMarket": {
+    "_readme": "EXPERIMENT, off by default: in-demand people are sometimes booked by other studios when you try to hire them. Chance = maxBooked x how far their reputation is above reputationFrom.",
+    "enabled": false,
+    "reputationFrom": 55,
+    "maxBooked": 0.6
+  },
+  "bots": {
+    "_readme": "Decision rules for bot players. 'random' picks anything; 'competent' plays sensibly with what a player can see; 'expert' plays sharply but sees no hidden numbers either.",
+    "random": {
+      "budgetMin": 0.4,
+      "budgetMax": 2.0,
+      "marketingMin": 0.2,
+      "marketingMax": 2.5,
+      "beatsMax": 4
+    },
+    "competent": {
+      "pitchesSeen": 5,
+      "maxShareOfCash": 0.5,
+      "passBelowGrade": "F",
+      "budget": 1.0,
+      "marketing": 1.0,
+      "beats": 2,
+      "releaseChoices": 4,
+      "drawWeight": 0.3,
+      "costWeight": 0.25
+    },
+    "expert": {
+      "pitchesSeen": 10,
+      "maxShareOfCash": 0.4,
+      "passBelowGrade": "C",
+      "budget": 1.0,
+      "spectacleBudget": 1.25,
+      "marketing": 1.0,
+      "marketingQualityScale": 0.5,
+      "beats": 3,
+      "releaseChoices": 12,
+      "drawWeight": 0.45,
+      "costWeight": 0.6
+    }
   }
 }

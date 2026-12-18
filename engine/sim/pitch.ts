@@ -2,7 +2,7 @@ import { list } from '../model/pack';
 import type { Genre } from '../model/entities';
 import type { Script } from '../model/production';
 import type { Rng } from '../rng/rng';
-import type { SimContext } from './quality';
+import { budgetNeeded, type SimContext } from './quality';
 import { clamp, fill } from './util';
 
 export interface Pitch {
@@ -42,6 +42,14 @@ export function coverageGrade(ctx: SimContext, quality: number, rng: Rng): strin
   const est = quality + rng.normal(0, ctx.cfg.pitch.coverageSd);
   for (const [min, grade] of ctx.cfg.pitch.grades) if (est >= min) return grade;
   return ctx.cfg.pitch.grades.at(-1)![1];
+}
+
+/** What buying this script costs, in the given year's dollars (scales with its coverage grade and the budget it needs). */
+export function scriptPrice(ctx: SimContext, script: Script, coverage: string, year: number): number {
+  const share = ctx.cfg.pitch.priceShare[coverage] ?? 0;
+  const genre = ctx.db.genres[script.genre];
+  if (!genre || share === 0) return 0;
+  return Math.round(budgetNeeded(ctx, genre, script.scope, year) * share);
 }
 
 /** A new pitch with a hidden quality. `genreId` picks the genre, else one at random. */

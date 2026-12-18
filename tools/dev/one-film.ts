@@ -57,7 +57,11 @@ console.log(`Weekly: ${r.boxOffice.weekly.slice(0, 8).map(M).join('  ')}${r.boxO
 console.log(`Domestic ${M(r.boxOffice.domestic)} (legs ${r.boxOffice.legs.toFixed(2)}×) + international ${M(r.boxOffice.international)} = ${M(r.worldwide)} worldwide`);
 console.log(`Factors: ${Object.entries(r.boxOffice.factors).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ')}`);
 console.log(`\n━━ RESULT ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
-console.log(`Revenue ${M(r.revenue)} (theatrical ${M(r.revenueSplit.theatrical)} + video/TV ${M(r.revenueSplit.ancillary)}) − cost ${M(r.costs.total)} = ${r.profit >= 0 ? '' : '−'}${M(Math.abs(r.profit))}   ROI ${r.roi.toFixed(2)}   ${r.verdict.toUpperCase()}   legacy ${r.legacy}`);
+console.log(`Theatrical rentals     ${M(r.revenueSplit.theatrical)}`);
+console.log(`Home video and TV     ${M(r.revenueSplit.ancillary)}`);
+console.log(`Costs                −${M(r.costs.total)}  (script ${M(r.costs.script)}, production ${M(r.costs.production)}, fees ${M(r.costs.feesTotal)}, marketing ${M(r.costs.marketing)})`);
+console.log(`Profit               ${r.profit >= 0 ? ' ' : '−'}${M(Math.abs(r.profit))}   ROI ${r.roi.toFixed(2)}   ${r.verdict.toUpperCase()}   legacy ${r.legacy}`);
+if (r.revenueSplit.theatrical < r.costs.total && r.profit > 0) console.log(`  Lost money in theaters; home video and TV turned it into a profit.`);
 for (const c of r.statChanges) console.log(`  ${c.personId.split('.')[1]} draw ${c.delta > 0 ? '+' : ''}${c.delta} (${c.reason})`);
 for (const d of r.discoveries) console.log(`  learned: ${d.personId.split('.')[1]} ${d.stat} is ${d.range.lo}–${d.range.hi}`);
 console.log('');

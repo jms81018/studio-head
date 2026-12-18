@@ -24,7 +24,14 @@ describe('career curves', () => {
     const early = actor({ career: { curve: 'early_bloomer' } });
     const late = actor({ career: { curve: 'late_bloomer' } });
     expect(at(early, 1975).stats.drama!).toBeGreaterThan(at(late, 1975).stats.drama!); // age 25
-    expect(at(late, 1995).stats.drama!).toBeGreaterThan(at(early, 1995).stats.drama!); // age 45
+    expect(at(late, 1995).stats.draw!).toBeGreaterThan(at(early, 1995).stats.draw!); // age 45: fame fades early for early bloomers
+  });
+
+  it("an early bloomer's craft keeps going until the craft decline age", () => {
+    const early = actor({ career: { curve: 'early_bloomer' } });
+    const start = cfg.aging.declineStartAge.craft!;
+    expect(at(early, 1950 + start).stats.drama!).toBe(at(early, 1980).stats.drama!); // age 30 vs the decline age
+    expect(at(early, 1950 + start + 10).stats.drama!).toBeLessThan(at(early, 1980).stats.drama!);
   });
 
   it('physical stats fade faster than craft', () => {

@@ -16,11 +16,17 @@ const PriceIndex = z.object({
   tailRate: z.number().min(0).max(0.5),
 });
 
+const BotSkillConfig = z.object({
+  pitchesSeen: z.number().int().min(1), maxShareOfCash: z.number().min(0.05).max(1), passBelowGrade: z.string(), budget: z.number().positive(), marketing: z.number().min(0),
+  beats: z.number().int().min(0), releaseChoices: z.number().int().min(1), drawWeight: z.number(), costWeight: z.number(),
+});
+
 export const BalanceConfig = z.object({
   aging: z.object({
     curves: z.object({ early_bloomer: CurvePreset, steady: CurvePreset, late_bloomer: CurvePreset }),
     statClass: z.record(z.string(), StatClass),
     declinePerYear: z.record(StatClass, z.number().min(0).max(1)),
+    declineStartAge: z.record(StatClass, z.number().min(0).max(100)),
     declineAcceleration: z.number().min(0).max(0.1),
     physicalPeakAgeCap: z.number().min(10).max(90),
     floor: z.number().min(0).max(1),
@@ -76,6 +82,7 @@ export const BalanceConfig = z.object({
   salary: z.object({
     minFee: z.number().min(0), maxFee: z.number().min(0), drawExponent: z.number().min(0.5), egoPremium: z.number(),
     clampMin: z.number().min(0), clampMax: z.number().min(1),
+    skillWeight: z.number().min(0).max(1),
     roleShare: z.object({ lead: z.number(), voice: z.number(), supporting: z.number(), cameo: z.number() }),
     directorMinFee: z.number().min(0), directorMaxFee: z.number().min(0), directorExponent: z.number().min(0.5),
   }),
@@ -84,6 +91,7 @@ export const BalanceConfig = z.object({
     scopeSigma: z.number().min(0), scopeMin: z.number().min(0.1), scopeMax: z.number(),
     coverageSd: z.number().min(0),
     grades: z.array(z.tuple([z.number(), z.string()])).min(1),
+    priceShare: z.record(z.string(), z.number().min(0)),
   }),
   beats: z.object({ free: z.number().int().min(0), crowdingPenalty: z.number().min(0) }),
   critics: z.object({
@@ -123,6 +131,28 @@ export const BalanceConfig = z.object({
   }),
   discovery: z.object({ initialRangeWidth: z.number().min(0).max(100) }),
   history: z.object({ keepWeeklyYears: z.number().int().min(0).max(50) }),
+  talent: z.object({
+    archetypes: z.object({ action: z.number().min(0), comedy: z.number().min(0), drama: z.number().min(0), allround: z.number().min(0) }),
+    statMean: z.number(), statSd: z.number().min(0), primaryBoost: z.number(), charismaMean: z.number(), charismaSd: z.number().min(0),
+    drawMean: z.number(), drawSd: z.number().min(0), starChance: z.number().min(0).max(1), starDrawMean: z.number(), starDrawSd: z.number().min(0),
+    egoFromDraw: z.number(),
+    curves: z.object({ early_bloomer: z.number().min(0), steady: z.number().min(0), late_bloomer: z.number().min(0) }),
+    debutAgeMin: z.number().int().min(5), debutAgeMax: z.number().int().max(80), salarySigma: z.number().min(0),
+    directorArchetypes: z.object({ auteur: z.number().min(0), craftsman: z.number().min(0), commercial: z.number().min(0) }),
+    directorStatMean: z.number(), directorStatSd: z.number().min(0), directorBoost: z.number(),
+  }),
+  studioSim: z.object({
+    filmsPerYear: z.object({ major: z.number().int().min(0), mini_major: z.number().int().min(0), indie: z.number().int().min(0) }),
+    leadTimeWeeks: z.number().int().min(1), marketingWeeksBefore: z.number().int().min(0),
+    theatricalPayoutWeeks: z.number().int().min(0), ancillaryPayoutWeeks: z.number().int().min(0), personBusyWeeks: z.number().int().min(1),
+    overheadPerYear: z.object({ major: z.number().min(0), mini_major: z.number().min(0), indie: z.number().min(0) }),
+  }),
+  talentMarket: z.object({ enabled: z.boolean(), reputationFrom: z.number().min(0).max(99), maxBooked: z.number().min(0).max(1) }),
+  bots: z.object({
+    random: z.object({ budgetMin: z.number().positive(), budgetMax: z.number().positive(), marketingMin: z.number().min(0), marketingMax: z.number().min(0), beatsMax: z.number().int().min(0) }),
+    competent: BotSkillConfig,
+    expert: BotSkillConfig.extend({ spectacleBudget: z.number().positive(), marketingQualityScale: z.number().min(0) }),
+  }),
 });
 export type BalanceConfig = z.infer<typeof BalanceConfig>;
 

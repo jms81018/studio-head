@@ -27,3 +27,6 @@ export * from './sim/util';
 export * from './world/history';
 export * from './world/chronicle';
 export * from './rng/rng';
+export * from './world/talent';
+export * from './ai/bots';
+export * from './ai/studioRun';
