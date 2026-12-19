@@ -153,8 +153,9 @@ Next actions:
       for their date, actors booked to wrap (at least 20 weeks, the owner's call) and directors to the
       end of post, the caps (3/4/6 films, 4/6/10 scripts held), buy and hold in development, and the
       production board with schedule strips. The profit shift is explained in DECISIONS.md (mostly
-      noise; the rest is the release window). The balance report's bots now use these schedules too;
-      their competent numbers moved (77/70/66/66 → 72/59/65/68) and wait for the owner.
+      noise; the rest is the release window). The balance report's bots now use these schedules too
+      and choose their greenlight week like a player (competent 75/65/66/66 at 300 careers per start,
+      against 78/66/67/67 on the old timing); the old timing option is removed.
       After step 2: rewrites, holds on people, scripts going stale.
    2. **Done (switched on):** problems during the shoot (clash, injury, walk-out, over-budget days,
       great dailies) with choices and a default after a week, the 10% contingency, a production log

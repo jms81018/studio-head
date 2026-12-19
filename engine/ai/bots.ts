@@ -37,12 +37,14 @@ export interface BotView {
   calendar: (year: number) => BackgroundFilm[];
   /** For the talent-market availability roll. */
   rng: Rng;
-  /** Release window as before live production (26–42 weeks after greenlight, whatever the film). */
-  flatSchedule?: boolean;
+  /** Let a skilled bot hold the greenlight up to bots.<skill>.greenlightFlexWeeks so the release window reaches a good season. */
+  holdForTiming?: boolean;
 }
 
 export interface BotPlan {
   input: SimulateFilmInput;
+  /** Weeks after the planning date that the film is greenlit (0 unless the bot held it for timing). */
+  greenlightDelay: number;
   pitch: Pitch;
   /** Production + fees + marketing. */
   cost: number;
@@ -85,15 +87,38 @@ function roleSlots(genre: Genre): CastSlot['role'][] {
 }
 
 /** The weeks a film greenlit now could open in: from the end of post, for four months (as in the weekly game). */
-export function releaseWindow(ctx: SimContext, script: FilmPlan['script'], date: GameDate, flat = false): [number, number] {
-  if (flat) return [absWeek(date) + ctx.cfg.studioSim.leadTimeWeeks - 4, absWeek(date) + ctx.cfg.studioSim.leadTimeWeeks + 12];
+export function releaseWindow(ctx: SimContext, script: FilmPlan['script'], date: GameDate): [number, number] {
   const earliest = scheduleFor(ctx, script, absWeek(date)).ready;
   return [earliest, earliest + 16];
 }
 
+/**
+ * How good a release window is for a bot that tries `k` random weeks in it and keeps the best season:
+ * the expected best of k draws (k large ≈ the best week in the window).
+ */
+export function windowValue(ctx: SimContext, [first, last]: [number, number], k: number): number {
+  const v: number[] = [];
+  for (let n = first; n <= last; n++) v.push(seasonFactor(ctx, fromAbsWeek(n).week));
+  v.sort((a, b) => a - b);
+  let e = 0;
+  for (let i = 1; i <= v.length; i++) e += v[i - 1]! * (Math.pow(i / v.length, k) - Math.pow((i - 1) / v.length, k));
+  return e;
+}
+
+/** The greenlight delay (0..flex weeks) whose release window is best for this script; the earliest on a tie. */
+export function bestGreenlightDelay(ctx: SimContext, script: FilmPlan['script'], now: number, flex: number, k: number): number {
+  let best = 0;
+  let bestValue = -Infinity;
+  for (let d = 0; d <= flex; d++) {
+    const value = windowValue(ctx, releaseWindow(ctx, script, fromAbsWeek(now + d)), k);
+    if (value > bestValue + 1e-9) { bestValue = value; best = d; }
+  }
+  return best;
+}
+
 /** Pick the week to release in, from the window after post-production. */
 function chooseRelease(view: BotView, skill: BotSkill, script: FilmPlan['script'], rng: Rng): GameDate {
-  const [earliest, latest] = releaseWindow(view.ctx, script, view.date, view.flatSchedule);
+  const [earliest, latest] = releaseWindow(view.ctx, script, view.date);
   if (skill === 'random') return fromAbsWeek(rng.int(earliest, latest));
   const choices = view.ctx.cfg.bots[skill].releaseChoices;
   let best = earliest;
@@ -139,7 +164,8 @@ function chooseBeats(view: BotView, skill: BotSkill, genre: Genre, exec: number,
  * Plan one film, or return null if the bot passes (nothing worth making, or nothing affordable).
  */
 export function planFilm(view: BotView, skill: BotSkill, rng: Rng): BotPlan | null {
-  const { ctx, date } = view;
+  const ctx = view.ctx;
+  let date = view.date;
   const cfg = ctx.cfg;
   // Sensible bots never bet more than a share of their cash on one film.
   const budgetCap = skill === 'random' ? view.available : view.available * cfg.bots[skill].maxShareOfCash;
@@ -172,6 +198,14 @@ export function planFilm(view: BotView, skill: BotSkill, rng: Rng): BotPlan | nu
   pitch ??= cheapest;
   if (!pitch) return null;
   if (skill !== 'random' && gradeValue(ctx, pitch.coverage) < gradeValue(ctx, cfg.bots[skill].passBelowGrade)) return null;
+  // Timing: a skilled bot can hold the script and greenlight a few weeks later, so the film can open
+  // in a good season. Everything from here (people, fees, release) is planned for the greenlight date.
+  let greenlightDelay = 0;
+  if (view.holdForTiming && skill !== 'random') {
+    const b = cfg.bots[skill];
+    greenlightDelay = bestGreenlightDelay(ctx, pitch.script, absWeek(date), b.greenlightFlexWeeks, b.releaseChoices);
+    if (greenlightDelay > 0) { date = fromAbsWeek(absWeek(date) + greenlightDelay); view = { ...view, date }; }
+  }
   const genre = ctx.db.genres[pitch.script.genre]!;
   const estQuality = gradeValue(ctx, pitch.coverage) + 4;
   const needed = budgetNeeded(ctx, genre, pitch.script.scope, date.year);
@@ -237,5 +271,5 @@ export function planFilm(view: BotView, skill: BotSkill, rng: Rng): BotPlan | nu
 
   const exec = directorExecution(ctx, director, genre, stub);
   const beatIds = chooseBeats(view, skill, genre, exec, rng);
-  return { input: { plan, beatIds, release: { date: releaseDate, marketing }, scriptCost }, pitch, cost };
+  return { input: { plan, beatIds, release: { date: releaseDate, marketing }, scriptCost }, greenlightDelay, pitch, cost };
 }

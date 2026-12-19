@@ -407,7 +407,7 @@
       "marketingMax": 2.5,
       "beatsMax": 4
     },
-    "_beginner": "A new player: makes safe mistakes. Reads two scripts and takes the better-sounding one, is star-struck (pays for draw, ignores price), budgets a little thin, markets light, books one beat and releases whenever the film is ready. Never goes all in.",
+    "_beginner": "A new player: makes safe mistakes. Reads two scripts and takes the better-sounding one, is star-struck (pays for draw, ignores price), budgets a little thin, markets light, books one beat and releases whenever the film is ready. Never goes all in. greenlightFlexWeeks: in the 20-year studio runs (live schedules), a bot may hold a greenlight up to this many weeks after its slot, so the chosen script's release window reaches a good season, as a player would. Bot behaviour only.",
     "beginner": {
       "pitchesSeen": 2,
       "maxShareOfCash": 0.4,
@@ -416,6 +416,7 @@
       "marketing": 0.7,
       "beats": 1,
       "releaseChoices": 1,
+      "greenlightFlexWeeks": 0,
       "drawWeight": 0.8,
       "costWeight": 0
     },
@@ -427,6 +428,7 @@
       "marketing": 1.0,
       "beats": 2,
       "releaseChoices": 4,
+      "greenlightFlexWeeks": 8,
       "drawWeight": 0.3,
       "costWeight": 0.45
     },
@@ -440,6 +442,7 @@
       "marketingQualityScale": 0.5,
       "beats": 3,
       "releaseChoices": 12,
+      "greenlightFlexWeeks": 8,
       "drawWeight": 0.45,
       "costWeight": 0.6
     }

@@ -7,7 +7,7 @@ import { convertMoney } from '../sim/economy';
 import { simulateFilm } from '../sim/film';
 import type { SimContext } from '../sim/quality';
 import { generateTalent, withTalent } from '../world/talent';
-import { absWeek, fromAbsWeek, planFilm, type BotSkill } from './bots';
+import { absWeek, fromAbsWeek, planFilm, type BotPlan, type BotSkill } from './bots';
 import { actorsFreeAt, filmCap, scheduleFor } from '../play/schedule';
 import { botIncidentChoice, contingencyFor, incidentsEnabled, productionEffect, resolveIncident, rollIncidents, type IncidentPolicy } from '../play/incidents';
 
@@ -40,12 +40,6 @@ export interface StudioRunOptions {
    * its skill (random and beginner take the line producer's call, competent and expert weigh fixes).
    */
   incidentPolicy?: IncidentPolicy;
-  /**
-   * 'live' (default): the weekly game's production schedules, bookings by stage and film limit.
-   * 'flat': the timing used before live production (every film opens 26–42 weeks after greenlight,
-   * everyone booked 20 weeks, no limit), kept for comparison.
-   */
-  schedules?: 'live' | 'flat';
   /** Return the world this run built (people, stat changes, every film), e.g. to build a save from it. */
   keepWorld?: boolean;
 }
@@ -155,8 +149,7 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
   const changes: StatChange[] = [];
   const busyUntil = new Map<string, number>();
   const opening: number[] = []; // release weeks of films greenlit and not yet out
-  const live = (opts.schedules ?? 'live') === 'live';
-  const cap = live ? filmCap(baseCtx, studio) : Infinity;
+  const cap = filmCap(baseCtx, studio);
   const films: RunFilm[] = [];
   const released: FilmRecord[] = [];
   const profitByYear = new Map<number, number>();
@@ -172,6 +165,56 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
   const slots = s.filmsPerYear[studio.tier];
   const endYear = opts.startYear + opts.years;
 
+  /** Greenlight a planned film on absolute week `now` and simulate it to its results. */
+  const greenlight = (plan: BotPlan, now: number, year: number, week: number) => {
+    const rel = plan.input.release.date;
+    const competitors = calendar(rel.year).filter((c) => Math.abs(c.record.week - rel.week) <= 3);
+    let production;
+    if (incidentsEnabled(ctx)) {
+      // The shoot's problems, decided on the spot by the bot's policy. Their own stream, so the rest of the run is unchanged.
+      const p = plan.input.plan;
+      const film = { budget: p.budget, directorId: p.directorId, cast: p.cast, greenlit: { year, week } };
+      const policy: IncidentPolicy = opts.incidentPolicy ?? (opts.skill === 'competent' || opts.skill === 'expert' ? opts.skill : 'default');
+      const incidents = rollIncidents(ctx, p, scheduleFor(ctx, p.script, now), new Rng(`${JSON.stringify(rng.state())}:incidents`), `run.${films.length}`)
+        .map((i) => resolveIncident(ctx, i, botIncidentChoice(ctx, i, film, policy), film, i.week));
+      const used = incidents.reduce((s, i) => s + (i.cost ?? 0), 0);
+      production = { ...productionEffect(incidents), costAdjust: used - contingencyFor(ctx, p.budget) };
+    }
+    const r = simulateFilm(ctx, { ...plan.input, competitors, ...(production ? { production } : {}) }, rng);
+    const sc = scheduleFor(ctx, plan.input.plan.script, now);
+    for (const c of plan.input.plan.cast) busyUntil.set(c.personId, actorsFreeAt(ctx, sc, now));
+    busyUntil.set(plan.input.plan.directorId, sc.ready);
+    changes.push(...r.statChanges);
+    released.push(r.record);
+
+    const relWeek = absWeek(rel);
+    opening.push(relWeek);
+    cash -= r.costs.script + r.costs.production + r.costs.feesTotal;
+    const mWeek = Math.max(now + 1, relWeek - s.marketingWeeksBefore);
+    addFlow(mWeek, -r.costs.marketing);
+    committed += r.costs.marketing;
+    commitments.set(mWeek, (commitments.get(mWeek) ?? 0) + r.costs.marketing);
+    addFlow(relWeek + s.theatricalPayoutWeeks, r.revenueSplit.theatrical);
+    addFlow(relWeek + s.ancillaryPayoutWeeks, r.revenueSplit.ancillary);
+
+    bump(profitByYear, rel.year, r.profit);
+    bump(costByYear, rel.year, r.costs.total);
+    bump(revenueByYear, rel.year, r.revenue);
+    releasesByYear.set(rel.year, (releasesByYear.get(rel.year) ?? 0) + 1);
+    films.push({
+      year: rel.year, week: rel.week, title: r.title, genre: plan.input.plan.script.genre,
+      coverage: plan.pitch.coverage, scriptQuality: plan.input.plan.script.quality, quality: r.finalQuality,
+      criticScore: r.criticScore, audienceScore: r.audienceScore,
+      leadDraw: r.leadDraw,
+      cost: r.costs.total, production: r.costs.production, fees: r.costs.feesTotal, marketing: r.costs.marketing,
+      directorExecution: r.quality.directorExecution, domestic: r.boxOffice.domestic, international: r.boxOffice.international,
+      opening: r.boxOffice.openingWeekend, theatrical: r.revenueSplit.theatrical, ancillary: r.revenueSplit.ancillary,
+      revenue: r.revenue, profit: r.profit, roi: r.roi, verdict: r.verdict,
+      inspired: r.quality.performances.some((p) => p.inspired),
+    });
+  };
+
+  const pending: { plan: BotPlan; at: number }[] = [];
   for (let year = opts.startYear; year < endYear + 1 && !broke; year++) {
     if (g && year > opts.startYear) {
       addTalent(year, g.newActorsPerYear, 0, 18, 26, `y${year}a`);
@@ -191,58 +234,29 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
       committed -= commitments.get(now) ?? 0;
       commitments.delete(now);
 
+      for (let i = pending.length - 1; i >= 0; i--) {
+        const h = pending[i]!;
+        if (h.at !== now) continue;
+        pending.splice(i, 1);
+        committed -= h.plan.cost;
+        greenlight(h.plan, now, year, week);
+      }
       for (const gw of greenlightWeeks) {
         if (gw !== week) continue;
-        const inProgress = opening.filter((w) => w > now).length;
+        const inProgress = opening.filter((w) => w > now).length + pending.length;
         if (inProgress >= cap) { greenlit++; continue; } // full: not a pass, the studio is busy
-        const plan = planFilm({ ctx, studioId: studio.id, date: { year, week }, available: cash - committed, busyUntil, calendar, rng, flatSchedule: !live }, opts.skill, rng);
+        const plan = planFilm({ ctx, studioId: studio.id, date: { year, week }, available: cash - committed, busyUntil, calendar, rng, holdForTiming: true }, opts.skill, rng);
         if (!plan) continue;
-        const rel = plan.input.release.date;
-        const competitors = calendar(rel.year).filter((c) => Math.abs(c.record.week - rel.week) <= 3);
-        let production;
-        if (incidentsEnabled(ctx)) {
-          // The shoot's problems, decided on the spot by the bot's policy. Their own stream, so the rest of the run is unchanged.
-          const p = plan.input.plan;
-          const film = { budget: p.budget, directorId: p.directorId, cast: p.cast, greenlit: { year, week } };
-          const policy: IncidentPolicy = opts.incidentPolicy ?? (opts.skill === 'competent' || opts.skill === 'expert' ? opts.skill : 'default');
-          const incidents = rollIncidents(ctx, p, scheduleFor(ctx, p.script, now), new Rng(`${JSON.stringify(rng.state())}:incidents`), `run.${films.length}`)
-            .map((i) => resolveIncident(ctx, i, botIncidentChoice(ctx, i, film, policy), film, i.week));
-          const used = incidents.reduce((s, i) => s + (i.cost ?? 0), 0);
-          production = { ...productionEffect(incidents), costAdjust: used - contingencyFor(ctx, p.budget) };
-        }
-        const r = simulateFilm(ctx, { ...plan.input, competitors, ...(production ? { production } : {}) }, rng);
         greenlit++;
-        const sc = scheduleFor(ctx, plan.input.plan.script, now);
-        for (const c of plan.input.plan.cast) busyUntil.set(c.personId, live ? actorsFreeAt(ctx, sc, now) : now + s.personBusyWeeks);
-        busyUntil.set(plan.input.plan.directorId, live ? sc.ready : now + s.personBusyWeeks);
-        changes.push(...r.statChanges);
-        released.push(r.record);
-
-        const relWeek = absWeek(rel);
-        opening.push(relWeek);
-        cash -= r.costs.script + r.costs.production + r.costs.feesTotal;
-        const mWeek = Math.max(now + 1, relWeek - s.marketingWeeksBefore);
-        addFlow(mWeek, -r.costs.marketing);
-        committed += r.costs.marketing;
-        commitments.set(mWeek, (commitments.get(mWeek) ?? 0) + r.costs.marketing);
-        addFlow(relWeek + s.theatricalPayoutWeeks, r.revenueSplit.theatrical);
-        addFlow(relWeek + s.ancillaryPayoutWeeks, r.revenueSplit.ancillary);
-
-        bump(profitByYear, rel.year, r.profit);
-        bump(costByYear, rel.year, r.costs.total);
-        bump(revenueByYear, rel.year, r.revenue);
-        releasesByYear.set(rel.year, (releasesByYear.get(rel.year) ?? 0) + 1);
-        films.push({
-          year: rel.year, week: rel.week, title: r.title, genre: plan.input.plan.script.genre,
-          coverage: plan.pitch.coverage, scriptQuality: plan.input.plan.script.quality, quality: r.finalQuality,
-          criticScore: r.criticScore, audienceScore: r.audienceScore,
-          leadDraw: r.leadDraw,
-          cost: r.costs.total, production: r.costs.production, fees: r.costs.feesTotal, marketing: r.costs.marketing,
-          directorExecution: r.quality.directorExecution, domestic: r.boxOffice.domestic, international: r.boxOffice.international,
-          opening: r.boxOffice.openingWeekend, theatrical: r.revenueSplit.theatrical, ancillary: r.revenueSplit.ancillary,
-          revenue: r.revenue, profit: r.profit, roi: r.roi, verdict: r.verdict,
-          inspired: r.quality.performances.some((p) => p.inspired),
-        });
+        if (plan.greenlightDelay > 0) {
+          // Held for timing: the people are attached now and the money set aside until the greenlight.
+          const at = now + plan.greenlightDelay;
+          pending.push({ plan, at });
+          committed += plan.cost;
+          const sc = scheduleFor(ctx, plan.input.plan.script, at);
+          for (const c of plan.input.plan.cast) busyUntil.set(c.personId, actorsFreeAt(ctx, sc, at));
+          busyUntil.set(plan.input.plan.directorId, sc.ready);
+        } else greenlight(plan, now, year, week);
       }
     }
     if (year < endYear) {

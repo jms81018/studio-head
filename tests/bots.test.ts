@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   Actor, actorFee, computeBoxOffice, defaultBalance, Director, directorFee, experience, generateTalent, indexStatChanges, personStatsAt, priceIndex, Rng, runStudio, scriptPrice,
-  generatePitch, withTalent, type BalanceConfig, type Genre, type SimContext, type StudioRun,
+  generatePitch, withTalent, absWeek, bestGreenlightDelay, fromAbsWeek, releaseWindow, windowValue, type BalanceConfig, type Genre, type SimContext, type StudioRun,
 } from '../engine';
 import { loadBase } from './helpers';
 
@@ -12,8 +12,8 @@ async function ctx(cfg: BalanceConfig = defaultBalance): Promise<SimContext> {
   return { cfg, db: res.db, currencyYears: res.currencyYears };
 }
 
-const run = (c: SimContext, skill: 'random' | 'competent' | 'expert', seed: string, startYear = 1985, years = 10, schedules: 'live' | 'flat' = 'live') =>
-  runStudio(c, new Rng(seed), { studioId: 'base:studio.ninth_circle', skill, startYear, years, generatedTalent: TALENT, schedules });
+const run = (c: SimContext, skill: 'random' | 'competent' | 'expert', seed: string, startYear = 1985, years = 10) =>
+  runStudio(c, new Rng(seed), { studioId: 'base:studio.ninth_circle', skill, startYear, years, generatedTalent: TALENT });
 
 const margin = (runs: StudioRun[]) => {
   const films = runs.flatMap((r) => r.films);
@@ -80,10 +80,8 @@ describe('bot studios', () => {
 
   it('a late start is tighter but still workable', async () => {
     const c = await ctx();
-    // Pinned to the timing before live production: on live schedules one of these three 2015 careers goes
-    // broke, and the owner hasn't yet decided on the balance bots' numbers there (DECISIONS.md).
-    const early = [0, 1, 2].map((i) => run(c, 'competent', `era-${i}`, 1985, 8, 'flat'));
-    const late = [0, 1, 2].map((i) => run(c, 'competent', `era-${i}`, 2015, 8, 'flat'));
+    const early = [0, 1, 2].map((i) => run(c, 'competent', `era-${i}`, 1985, 8));
+    const late = [0, 1, 2].map((i) => run(c, 'competent', `era-${i}`, 2015, 8));
     expect(margin(late)).toBeLessThan(margin(early));
     expect(late.filter((r) => r.broke).length).toBe(0);
     // Home video and TV matter less after the DVD boom.
@@ -98,6 +96,30 @@ describe('bot studios', () => {
     const with_ = run(c, 'competent', 'oh', 1985, 3);
     const without = run(await ctx(), 'competent', 'oh', 1985, 3);
     expect(with_.years[0]!.profit).toBeLessThan(without.years[0]!.profit);
+  });
+});
+
+describe('greenlight timing', () => {
+  it('a skilled bot holds a script so its release window reaches a better season, and never worse', async () => {
+    const c = await ctx();
+    const script = { genre: 'base:genre.action', scope: 1.4 } as Parameters<typeof releaseWindow>[1];
+    let held = 0;
+    for (let week = 1; week <= 52; week++) {
+      const now = absWeek({ year: 1990, week });
+      const d = bestGreenlightDelay(c, script, now, 8, 4);
+      expect(d).toBeGreaterThanOrEqual(0);
+      expect(d).toBeLessThanOrEqual(8);
+      const value = (n: number) => windowValue(c, releaseWindow(c, script, fromAbsWeek(n)), 4);
+      expect(value(now + d)).toBeGreaterThanOrEqual(value(now) - 1e-9);
+      if (d > 0) held++;
+    }
+    // Some greenlight weeks are worth holding, most are not.
+    expect(held).toBeGreaterThan(0);
+    expect(held).toBeLessThan(52);
+    // A bot that tries more weeks values a window more (best of 12 ≥ best of 4 ≥ the average week).
+    const w = releaseWindow(c, script, { year: 1990, week: 10 });
+    expect(windowValue(c, w, 12)).toBeGreaterThanOrEqual(windowValue(c, w, 4));
+    expect(windowValue(c, w, 4)).toBeGreaterThanOrEqual(windowValue(c, w, 1) - 1e-9);
   });
 });
 

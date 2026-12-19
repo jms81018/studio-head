@@ -19,6 +19,7 @@ const PriceIndex = z.object({
 const BotSkillConfig = z.object({
   pitchesSeen: z.number().int().min(1), maxShareOfCash: z.number().min(0.05).max(1), passBelowGrade: z.string(), budget: z.number().positive(), marketing: z.number().min(0),
   beats: z.number().int().min(0), releaseChoices: z.number().int().min(1), drawWeight: z.number(), costWeight: z.number(),
+  greenlightFlexWeeks: z.number().int().min(0).max(26).default(0),
 });
 
 export const BalanceConfig = z.object({
