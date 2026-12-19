@@ -38,4 +38,5 @@ export * from './play/desk';
 export * from './play/text';
 export * from './play/week';
 export * from './play/paper';
+export * from './play/worldBuild';
 export * from './save/save';

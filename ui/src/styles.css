@@ -160,3 +160,9 @@ table.pick tbody tr { cursor: pointer; }
 .mods-folder code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 .mod-alert { margin: 0 0 10px; padding: 8px 12px; border-left: 4px solid #c0392b; background: #3a1d1a; color: #f3d9d4; font-size: 13px; }
 .mod-alert button.link { color: #f3d9d4; margin-left: 4px; }
+
+/* Start year and the world builder's progress */
+select.year-pick { font: inherit; font-weight: 700; padding: 0 4px; border: 1px solid currentColor; background: transparent; color: inherit; }
+.building { max-width: 640px; margin: 60px auto; text-align: center; }
+.build-bar { height: 14px; border: 2px solid currentColor; margin: 18px 0 8px; }
+.build-bar > div { height: 100%; background: var(--accent, #c8102e); transition: width 0.2s; }

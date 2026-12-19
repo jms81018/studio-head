@@ -34,13 +34,18 @@ export function curveFactor(
   const start = peak - preset.plateauYears / 2;
   const end = Math.max(peak + preset.plateauYears / 2, a.declineStartAge[statClass] ?? 0);
 
+  // Trial switch (off unless aging.fameRise.start is set): fame starts low at debut whatever the curve.
+  const fr = statClass === 'fame' ? a.fameRise : undefined;
+  const fameCap = fr && fr.start !== null
+    ? (() => { const t = clamp((age - debutAge) / fr.years, 0, 1); return fr.start + (1 - fr.start) * t * t * (3 - 2 * t); })()
+    : 1;
   if (age < start) {
     const span = Math.max(1, start - debutAge);
     const t = clamp((age - debutAge) / span, 0, 1);
     const smooth = t * t * (3 - 2 * t);
-    return preset.riseStart + (1 - preset.riseStart) * smooth;
+    return Math.min(fameCap, preset.riseStart + (1 - preset.riseStart) * smooth);
   }
-  if (age <= end) return 1;
+  if (age <= end) return fameCap;
   const y = age - end;
   const m = preset.declineMultiplier;
   return Math.max(a.floor, 1 - a.declinePerYear[statClass]! * m * (y + a.declineAcceleration * y * y));

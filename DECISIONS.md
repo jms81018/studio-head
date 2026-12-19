@@ -80,6 +80,8 @@ ones; where a later decision changed an earlier one, the entry says so. The game
 | Distribution reach, the DVD peak and starting cash were adjusted during tuning; kept. Starting cash becomes a difficulty slider in step 8. | Approved after the fact. |
 | The balance report uses generated talent only. | The hand-made sample actors are old by 2015 and made late starts look broken. The real game still needs a believable 2015 star pool (checked; to be re-checked with the full data). |
 | **Real-cast economy fix (step 7c):** pack stars cut from 23 to 15, hand-made originals repriced to market, then `salary.maxFee` raised from $7M to $9M because it was still easy. | Owner-approved in that order. With the pack cast: losses 31%, profitable years 87%, 1985 margin 74%. The random-films test stays skipped at its 60% ceiling (63% now). |
+| **Later start years come from a built world:** the weekly game plays 1985 to the year before the start for all twelve studios (an observer stands in for the player), then the player starts in March. Same seed, same past. | Every start year gets a believable history from the same simulation, including the player's own studio. The pack's hand-made history still ends in 1984. |
+| **Newcomer draw fixes are trial switches, off** (`aging.fameRise`, `results.rivalCareers`). | They change formulas, so they wait for the owner. |
 | **Don't change star pricing yet.** Draw moves money more than script or director, but the 20 sample actors are star-heavy. | Re-check after step 7's full data with a realistic star share. |
 
 ## Pitch desk, availability and results

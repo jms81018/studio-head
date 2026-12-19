@@ -58,20 +58,40 @@ easy, so the approved fallback `salary.maxFee` $7M → $9M was applied. Result w
 Warning: with the generated pool, $9M leaves indie competent bots going broke 42% of the time. The
 random-films test still fails its 60% flop ceiling (63%) and stays skipped, as the owner asked.
 
+Start years (done): pick any year from 1985 to 2025 on the studio screen. For a later start the
+world builder plays the weekly game from 1985 to the year before, for all twelve studios, then the
+player starts in March of the chosen year. 2015 takes about 3 to 4 seconds, with a progress bar.
+- **2015 star mix (normal):** 6% stars, 13% names, 80% others among working actors (1985: 4%, 19%,
+  76%). Most 2015 stars are in-game newcomers, so the hand-made cast's retirement doesn't hollow it out.
+- **2015 economy (hard):** the simple bot in the weekly game, 10 years from each start: 1985 loses money
+  on 37% of films with 75% profitable years and a 16% median margin; 2015 loses on 56%, 45% profitable
+  years, a −8% median margin. Without a built past it was worse (−17%). Nobody went broke. This is
+  harsher than the agreed era slope (about 60% → 40% in the balance report); not tuned, needs the owner.
+- **Newcomer draw:** generated newcomers start at a median draw of 33 (90th percentile 57, a few
+  around 65 to 80) because the career curve starts at 60 to 80% of peak. Two trial switches measured,
+  both off in `balance.json` until the owner decides: `aging.fameRise` (fame starts at 30% of peak and
+  ramps over 6 years) and `results.rivalCareers` (rival hits and flops move their actors' draw).
+
 Next actions (7c):
-1. Done: economy data fix and $9M top fee.
-2. Start-year selection with a world builder that sims the years in between, then check a 2015 start
-   has a normal mix of stars, name actors and unknowns.
-3. Apply whatever economy change is approved, then re-measure. **Ask before any economy change.**
-4. **Then propose an order** for production as a live process, the gossip column, record histories
-   and yearly board goals, to come before ratings and marketing.
+1. The owner's call on newcomer draw (trial switches) and the 2015 economy gap.
+2. The owner's call on the proposed order of the four features below.
+
+Proposed order, awaiting approval (all before ratings and marketing):
+1. **Record histories:** records, when each fell, "this week in history" in the paper. The data
+   exists; cheapest; built worlds give later starts a rich past to draw on.
+2. **Yearly board goals:** a few targets a year, judged in January. Sets up board patience, the step 8
+   safety net and difficulty.
+3. **Production as a live process:** weekly decisions per film in production (overruns, reshoots, on-set
+   trouble), across several films at once.
+4. **Gossip column:** rumors with sources you learn to trust; feeds on production trouble, hidden stats
+   and leaks, so it comes after production.
 
 ## Then
 
 7. **Full version one data (current, 7c left):** about 300 actors, 30 directors, 12 studios, with careers and film histories
    before 1985, and a realistic star share (the 20 sample actors are star-heavy). Plus the universes data
    groundwork (see current step).
-   - Check a 2015 start has a normal mix of stars, name actors and unknowns.
+   - Check a 2015 start has a normal mix of stars, name actors and unknowns. (Done, see above.)
    - **Then re-check star pricing:** draw currently moves money more than script or director.
    - Ask before any economy change.
 7½. **Before ratings and marketing (order to be proposed after step 7):** production as a live process

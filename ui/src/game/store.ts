@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import {
   advanceWeek, AUTOSAVE_SLOT, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, quickRelease, readSaveFile,
-  restoreSave, SaveError, saveToText, simUntil, startGame, studioOf, toSaveFile,
+  restoreSave, SaveError, createWorldBuilder, FIRST_START_YEAR, saveToText, simUntil, startGame, studioOf, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
   type PlaySave, type Production, type SaveFile, type SaveWorld, type SimContext, type StoredResult,
 } from '../../../engine';
@@ -67,7 +67,10 @@ interface GameState {
   continueSave: () => Promise<void>;
   exportSave: () => Promise<{ name: string; text: string } | null>;
   importSave: (text: string) => Promise<void>;
-  startStudio: (studioId: string, startYear: number) => void;
+  /** Starts a new game. A start after 1985 first plays the years in between (see `building`). */
+  startStudio: (studioId: string, startYear: number) => Promise<void>;
+  /** Set while the world builder plays the years before a later start. */
+  building: { year: number; target: number; progress: number } | null;
   setPhase: (p: Phase) => void;
   setDraft: (patch: Partial<Draft>) => void;
   newPitches: () => void;
@@ -162,6 +165,7 @@ export const useGame = create<GameState>((set, get) => {
     autosave: null,
     saveNotes: [],
     save: null,
+    building: null,
     phase: 'studio',
     offers: [],
     draft: emptyDraft(),
@@ -218,12 +222,24 @@ export const useGame = create<GameState>((set, get) => {
       }
     },
 
-    startStudio: (studioId, startYear) => {
+    startStudio: async (studioId, startYear) => {
       const packBase = get().packBase!;
+      if (get().building) return;
       // The UI may use real randomness for a new save's seed; the engine never does.
       const seed = Math.random().toString(36).slice(2, 10);
-      const game = startGame(packBase, studioId, startYear, seed);
-      set({ ...gameState(packBase, game), phase: 'pitch', view: { kind: 'hub' }, last: null, draft: emptyDraft(), result: null, premiere: null, saveNotes: [] });
+      let past;
+      if (startYear > FIRST_START_YEAR) {
+        // Play the years in between in slices, so the page can show progress.
+        const builder = createWorldBuilder(packBase, startYear, seed);
+        set({ building: { year: builder.year(), target: startYear, progress: 0 } });
+        while (!builder.step(13)) {
+          set({ building: { year: builder.year(), target: startYear, progress: builder.progress() } });
+          await new Promise((r) => setTimeout(r, 0));
+        }
+        past = builder.result();
+      }
+      const game = startGame(packBase, studioId, startYear, seed, past);
+      set({ ...gameState(packBase, game), building: null, phase: 'pitch', view: { kind: 'hub' }, last: null, draft: emptyDraft(), result: null, premiere: null, saveNotes: [] });
       autosave(get, set);
     },
 

@@ -100,10 +100,12 @@ npx tsx tools/dev/one-film.ts 7 agnes_thorley action           # one film, pitch
 npx tsx tools/dev/save-size.ts                                 # size and load time of a real 40-year save
 npx tsx tools/dev/week-run.ts 12                               # a 12-year weekly game, headless, as a report
 npx tsx tools/dev/text-variety.ts 6                            # repeats in memos, headlines and titles over 6 years
+npx tsx tools/dev/start-year.ts 2015                           # a later start: star mix and the weekly-game economy vs 1985
 npm run test:desktop                                           # drives the real desktop app: mods, broken mod, saves
 node tools/dev/browser-check.cjs                               # with npm run dev running: plays the hub in a
                                                                # real browser, screenshots to reports/screens/
 node tools/dev/database-check.cjs                              # with npm run dev running: every Database view
+node tools/dev/start-year-check.cjs                            # with npm run dev running: start in 2005, reload, continue
 npx tsx tools/data/roster.ts actors 1985 1 40                  # the base pack's people ranked by draw in a year
 npx tsx tools/data/rebuild-history.ts                          # regenerate the 1970-84 background films
 npx tsx tools/dev/quality-scenarios.ts                         # quality spread for named setups

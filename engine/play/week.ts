@@ -11,13 +11,14 @@
  */
 import type { Actor, Director } from '../model/entities';
 import type { CastSlot, FilmPlan } from '../model/production';
-import type { DiscoveredStats, FilmRecord, GameDate } from '../model/world';
+import type { DiscoveredStats, FilmRecord, GameDate, StatChange } from '../model/world';
 import { absWeek, fromAbsWeek } from '../ai/bots';
 import { ageAt, personStatsAt } from '../sim/aging';
 import { compactChronicle } from '../world/chronicle';
 import { convertMoney } from '../sim/economy';
 import { simulateFilm, type FilmResult } from '../sim/film';
 import { explainResult } from '../sim/explain';
+import { drawChanges } from '../sim/results';
 import { scriptPrice } from '../sim/pitch';
 import type { SimContext } from '../sim/quality';
 import { actorFee, directorFee } from '../sim/salary';
@@ -159,9 +160,18 @@ function inbox(play: PlaySave, date: GameDate, kind: InboxKind, title: string, b
   return item;
 }
 
-/** A new game: the studio, a desk of scripts, rivals already shooting, and a welcome memo. */
-export function startGame(base: SimContext, studioId: string, startYear: number, saveSeed: string): Game {
+/**
+ * A new game: the studio, a desk of scripts, rivals already shooting, and a welcome memo.
+ * For a start after 1985, pass the world built by createWorldBuilder (engine/play/worldBuild.ts).
+ */
+export function startGame(
+  packBase: SimContext, studioId: string, startYear: number, saveSeed: string,
+  past: { world: SaveWorld; statChanges: StatChange[] } = { world: emptyGameWorld(), statChanges: [] },
+): Game {
+  const world = past.world;
+  const base = gameContext(packBase, world);
   let play = newPlaySave(base, studioId, startYear, saveSeed);
+  play.statChanges = [...past.statChanges];
   const ctx = playContext(base, play);
   const offered = offerPitches(ctx, play);
   play = { ...offered.save, desk: { offers: offered.offers, arrived: play.date } };
@@ -174,7 +184,7 @@ export function startGame(base: SimContext, studioId: string, startYear: number,
     studio: studio.name, year: startYear, cash: moneyText(play.cash), count: offered.offers.length,
     best: best?.pitch.script.title ?? 'nothing yet', grade: best?.pitch.coverage ?? '—',
   }, new Set()), false);
-  return { play, world: emptyGameWorld() };
+  return { play, world };
 }
 
 // ─── Greenlight ─────────────────────────────────────────────────────────────
@@ -453,11 +463,24 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   if (opened.length) ctx = playContext(ctx, play);
 
   // 5. Rival films open; their credits come from the bookings made when they started shooting.
+  let rivalCareerChanged = false;
   for (const f of rivalSlate(ctx, play, date.year)) {
     if (f.record.week !== date.week) continue;
     const credits = play.bookings.filter((b) => b.filmId === f.record.id).map((b) => ({ personId: b.personId, role: b.role }));
     newRecords.push(credits.length ? { ...f.record, credits } : f.record);
+    // Trial switch (off by default): rival hits and flops move their actors' draw too.
+    const rcar = cfg.results.rivalCareers;
+    if (rcar?.enabled && credits.length && f.record.budget > 0) {
+      const roi = ((f.record.domestic + f.record.international) / f.record.budget) * rcar.roiPerGross;
+      const cast = credits.filter((c) => c.role === 'lead' || c.role === 'supporting').map((c) => ({ personId: c.personId, role: c.role as 'lead' | 'supporting' }));
+      const changes = drawChanges(ctx, cast as unknown as CastSlot[], [], roi, date, f.record.id, f.record.title);
+      if (changes.length) {
+        play.statChanges = [...play.statChanges, ...changes];
+        rivalCareerChanged = true;
+      }
+    }
   }
+  if (rivalCareerChanged) ctx = playContext(ctx, play);
   if (newRecords.length) world.films = [...world.films, ...(newRecords as SaveWorld['films'])];
 
   // 6. The chart, and what the trade writes about it.

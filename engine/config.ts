@@ -30,6 +30,7 @@ export const BalanceConfig = z.object({
     declineAcceleration: z.number().min(0).max(0.1),
     physicalPeakAgeCap: z.number().min(10).max(90),
     floor: z.number().min(0).max(1),
+    fameRise: z.object({ start: z.number().min(0).max(1).nullable(), years: z.number().min(1).max(20) }).optional(),
   }),
   economy: z.object({
     baseYear: z.number().int(),
@@ -134,6 +135,7 @@ export const BalanceConfig = z.object({
     legacyCritic: z.number(), legacyAudience: z.number(), legacyBoxOffice: z.number(), eraTypicalOpenings: z.number().positive(),
     legacyInspired: z.number(), legacyMagic: z.number(),
     revealConsistency: z.number().min(0).max(1), revealProfessionalism: z.number().min(0).max(1), revealTroubled: z.number().min(0).max(1),
+    rivalCareers: z.object({ enabled: z.boolean(), roiPerGross: z.number().positive() }).optional(),
   }),
   discovery: z.object({ initialRangeWidth: z.number().min(0).max(100) }),
   history: z.object({ keepWeeklyYears: z.number().int().min(0).max(50) }),

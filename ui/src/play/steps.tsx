@@ -3,6 +3,7 @@ import { FolderButtons } from '../components/FolderButtons';
 import { isDesktop } from '../platform/desktop';
 import {
   actorOptions, beatOptions, castRoles, directorOptions, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
+  convertMoney, FIRST_START_YEAR, LAST_START_YEAR,
   type ActorOption, type Booking, type CastSlot, type Studio,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
@@ -17,12 +18,24 @@ const gradeClass = (g: string) => (g.startsWith('A') ? 'hi' : g.startsWith('B') 
 // ─── Studio ─────────────────────────────────────────────────────────────────
 
 export function StudioStep() {
-  const { base, startStudio, autosave, continueSave, saveNotes, importSave } = useGame();
+  const { base, startStudio, autosave, continueSave, saveNotes, importSave, building } = useGame();
+  const [year, setYear] = useState(FIRST_START_YEAR);
   if (!base) return null;
   const start = (s: Studio) => {
-    if (autosave && !confirm(`Start a new game as ${s.name}?\n\nThis replaces your saved game:\n${autosave.label}\n\nExport it first if you want to keep it.`)) return;
-    startStudio(s.id, 1985);
+    if (autosave && !confirm(`Start a new game as ${s.name} in ${year}?\n\nThis replaces your saved game:\n${autosave.label}\n\nExport it first if you want to keep it.`)) return;
+    void startStudio(s.id, year);
   };
+  if (building) {
+    return (
+      <div className="building">
+        <h1>Writing the history books</h1>
+        <p className="lede">Playing {FIRST_START_YEAR} to {building.target - 1} so your {building.target} has a past: every rival release, every casting, every newcomer.</p>
+        <div className="build-bar"><div style={{ width: `${Math.round(building.progress * 100)}%` }} /></div>
+        <p className="sub">Now in {building.year} · {Math.round(building.progress * 100)}%</p>
+      </div>
+    );
+  }
+  const cashIn = (s: Studio) => convertMoney(base.cfg, s.cash, base.currencyYears[s.id.split(':')[0]!] ?? base.cfg.economy.baseYear, year, 'productionCost');
   const doImport = async () => {
     const text = await pickTextFile();
     if (text === null) return;
@@ -47,7 +60,13 @@ export function StudioStep() {
       )}
       {saveNotes.length > 0 && <ul className="save-notes">{saveNotes.map((n) => <li key={n}>{n}</li>)}</ul>}
       <h1>{autosave ? 'Or start a new studio' : 'Choose your studio'}</h1>
-      <p className="lede">It's March 1985. Pick the lot you'll run. Each has its own cash, reach and reputation.</p>
+      <p className="lede">
+        It's March{' '}
+        <select className="year-pick" value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Start year">
+          {Array.from({ length: LAST_START_YEAR - FIRST_START_YEAR + 1 }, (_, i) => FIRST_START_YEAR + i).map((y) => <option key={y} value={y}>{y}</option>)}
+        </select>. Pick the lot you'll run. Each has its own cash, reach and reputation.
+        {year > FIRST_START_YEAR && <> The years since 1985 are played out first, so the business has a history (a few seconds).</>}
+      </p>
       <div className="studios">
         {studios.map((s: Studio) => (
           <div key={s.id} className="studio pickable" style={{ borderColor: s.colors.primary === '#111111' ? s.colors.secondary : s.colors.primary }}>
@@ -55,7 +74,7 @@ export function StudioStep() {
             <div className="sub">{s.tier.replace('_', '-')} · est. {s.founded}</div>
             <p className="bio">{s.bio}</p>
             <table className="kv"><tbody>
-              <tr><td>Cash</td><td><b>{money(s.cash)}</b></td></tr>
+              <tr><td>Cash</td><td><b>{money(cashIn(s))}</b></td></tr>
               <tr><td>Prestige</td><td><Stat v={s.prestige} /></td></tr>
               <tr><td>Distribution</td><td>home <Stat v={s.distribution.domestic} /> abroad <Stat v={s.distribution.international} /></td></tr>
               <tr><td>Known for</td><td>{Object.keys(s.genreSpecialties).map((g) => base.db.genres[g]?.name).join(', ') || '—'}</td></tr>
@@ -64,8 +83,7 @@ export function StudioStep() {
           </div>
         ))}
       </div>
-      <p className="sub">Other start years arrive with the world builder in step 6: the sample cast is hand-made for 1985.
-        The game autosaves {isDesktop ? 'to your Saves folder' : 'in this browser'} after every release{autosave ? '; starting a new studio replaces the saved one' : ''}.
+      <p className="sub">The game autosaves {isDesktop ? 'to your Saves folder' : 'in this browser'} after every release{autosave ? '; starting a new studio replaces the saved one' : ''}.
         {' '}<button className="link" onClick={() => void doImport()}>Load a save file…</button>
         {' '}<FolderButtons className="link" /></p>
     </div>
