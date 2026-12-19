@@ -111,7 +111,7 @@
   "salary": {
     "_readme": "Stars must cost real money. An actor's market rate rises steeply with their CURRENT draw: minFee + (maxFee - minFee) × (draw / 100)^drawExponent, in economy.baseYear dollars, scaled by the production cost index. Their quoted fee (salary.base in the data, adjusted by how their draw has moved since their peak) is clamped to [clampMin, clampMax] × market rate, so a big name can never be cheap. Ego adds a premium.",
     "minFee": 40000,
-    "maxFee": 7000000,
+    "maxFee": 9000000,
     "drawExponent": 3,
     "_skillWeight": "How much an actor's acting skill (not only fame) sets their price, once the market has seen it (see _experience). The fee basis is draw x (1 - w) + best acting stat x w, with w = skillWeight x experience. 0 = fame alone.",
     "skillWeight": 0.3,

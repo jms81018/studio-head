@@ -286,8 +286,8 @@ describe('pitches and background releases', () => {
 });
 
 describe('believable outcomes over many random films', () => {
-  // SKIPPED pending the owner's step 7c economy decision (ROADMAP.md): with the full 300-person cast,
-  // random films flop about 61% of the time (ceiling 60%). Not loosened without asking.
+  // SKIPPED: the owner kept the 60% ceiling (step 7c). After the data fix and the $9M top fee, random
+  // films flop about 63% of the time with the full cast. Re-check when the economy is next looked at.
   it.skip('mostly sensible, with rare outliers both ways', () => {
     const rng = new Rng('believable');
     // People actually working in 1985 (the base pack also holds people who debut later). Leads come

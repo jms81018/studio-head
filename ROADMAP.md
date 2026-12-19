@@ -40,7 +40,7 @@ Done:
   (tested).
 
 - **7c so far:** Database browse views for every collection (properties show their top three sacred
-  elements). Economy re-check measured (below); waiting on the owner's decision.
+  elements). Economy re-check measured (below) and the approved data fix applied.
 
 Economy re-check with the real cast (quick report, `--pack-talent`, competent bot at Ninth Circle from
 1985): 25 of 36 targets met, against 28 with the generated pool the economy was tuned on. Films losing
@@ -51,8 +51,15 @@ options, not applied: fee floor `salary.clampMin` 0.6 → 0.85 gives 29% losses 
 `salary.maxFee` $7M → $9M gives 28% losses and a 91% margin. The 2015 figures are not meaningful until
 start-year selection sims the years in between.
 
+Approved fix, applied: the pack's stars cut from 23 to 15 (eight demoted to name actors, 1985 draw
+62–67) and the 20 hand-made originals repriced to about market. Measured: 28% losses, 92% margin, still
+easy, so the approved fallback `salary.maxFee` $7M → $9M was applied. Result with the pack cast: 27 of
+36 targets; losses 31%, modest 23%, solid 27%, big 13%, smash 6%, profitable years 87%, 1985 margin 74%.
+Warning: with the generated pool, $9M leaves indie competent bots going broke 42% of the time. The
+random-films test still fails its 60% flop ceiling (63%) and stays skipped, as the owner asked.
+
 Next actions (7c):
-1. The owner's call on the economy with the real cast (and on the skipped random-films test).
+1. Done: economy data fix and $9M top fee.
 2. Start-year selection with a world builder that sims the years in between, then check a 2015 start
    has a normal mix of stars, name actors and unknowns.
 3. Apply whatever economy change is approved, then re-measure. **Ask before any economy change.**

@@ -14,7 +14,7 @@
       "curve": "steady"
     },
     "salary": {
-      "base": 1400000
+      "base": 3105000
     },
     "genres": {
       "base:genre.comedy": 10,
@@ -60,7 +60,7 @@
       "curve": "early_bloomer"
     },
     "salary": {
-      "base": 2200000
+      "base": 4881000
     },
     "genres": {
       "base:genre.action": 15,
@@ -106,7 +106,7 @@
       "curve": "late_bloomer"
     },
     "salary": {
-      "base": 450000
+      "base": 1463000
     },
     "genres": {
       "base:genre.drama": 12,
@@ -145,7 +145,7 @@
       "curve": "early_bloomer"
     },
     "salary": {
-      "base": 300000
+      "base": 2301000
     },
     "genres": {
       "base:genre.romance": 8,
@@ -192,7 +192,7 @@
       "peakAge": 48
     },
     "salary": {
-      "base": 900000
+      "base": 2197000
     },
     "genres": {
       "base:genre.drama": 15
@@ -231,7 +231,7 @@
       "curve": "late_bloomer"
     },
     "salary": {
-      "base": 600000
+      "base": 1331000
     },
     "genres": {
       "base:genre.drama": 8,
@@ -271,7 +271,7 @@
       "curve": "steady"
     },
     "salary": {
-      "base": 250000
+      "base": 1311000
     },
     "genres": {
       "base:genre.comedy": 4,
@@ -311,7 +311,7 @@
       "curve": "early_bloomer"
     },
     "salary": {
-      "base": 900000
+      "base": 2659000
     },
     "genres": {
       "base:genre.action": 10,
@@ -351,7 +351,7 @@
       "curve": "late_bloomer"
     },
     "salary": {
-      "base": 350000
+      "base": 1033000
     },
     "genres": {
       "base:genre.drama": 10,
@@ -390,7 +390,7 @@
       "curve": "steady"
     },
     "salary": {
-      "base": 2000000
+      "base": 3333000
     },
     "genres": {
       "base:genre.romance": 12,
@@ -436,7 +436,7 @@
       "curve": "steady"
     },
     "salary": {
-      "base": 500000
+      "base": 1476000
     },
     "genres": {
       "base:genre.comedy": 12
@@ -474,7 +474,7 @@
       "curve": "early_bloomer"
     },
     "salary": {
-      "base": 400000
+      "base": 1574000
     },
     "genres": {
       "base:genre.horror": 18,
@@ -513,7 +513,7 @@
       "curve": "steady"
     },
     "salary": {
-      "base": 700000
+      "base": 1412000
     },
     "genres": {
       "base:genre.drama": 6,
@@ -553,7 +553,7 @@
       "curve": "early_bloomer"
     },
     "salary": {
-      "base": 1200000
+      "base": 2928000
     },
     "genres": {
       "base:genre.romance": 10,
@@ -599,7 +599,7 @@
       "curve": "late_bloomer"
     },
     "salary": {
-      "base": 300000
+      "base": 976000
     },
     "genres": {
       "base:genre.scifi": 15,
@@ -638,7 +638,7 @@
       "curve": "early_bloomer"
     },
     "salary": {
-      "base": 200000
+      "base": 1852000
     },
     "genres": {
       "base:genre.comedy": 12,
@@ -678,7 +678,7 @@
       "curve": "steady"
     },
     "salary": {
-      "base": 400000
+      "base": 1075000
     },
     "genres": {
       "base:genre.drama": 10
@@ -717,7 +717,7 @@
       "curve": "steady"
     },
     "salary": {
-      "base": 300000
+      "base": 806000
     },
     "genres": {
       "base:genre.thriller": 4
@@ -755,7 +755,7 @@
       "curve": "early_bloomer"
     },
     "salary": {
-      "base": 120000
+      "base": 627000
     },
     "genres": {
       "base:genre.fantasy": 10,
@@ -795,7 +795,7 @@
       "curve": "early_bloomer"
     },
     "salary": {
-      "base": 350000
+      "base": 2214000
     },
     "genres": {
       "base:genre.comedy": 10,
@@ -918,7 +918,7 @@
       "curve": "late_bloomer"
     },
     "salary": {
-      "base": 2777000
+      "base": 2166000
     },
     "genres": {},
     "tags": [
@@ -928,7 +928,7 @@
     "stats": {
       "range": 52,
       "charisma": 71,
-      "draw": 73,
+      "draw": 67,
       "action": 45,
       "comedy": 70,
       "drama": 43
@@ -1001,7 +1001,7 @@
       "curve": "steady"
     },
     "salary": {
-      "base": 6161000
+      "base": 4067000
     },
     "genres": {
       "base:genre.action": 5,
@@ -1019,7 +1019,7 @@
     "stats": {
       "range": 77,
       "charisma": 67,
-      "draw": 86,
+      "draw": 77,
       "action": 64,
       "comedy": 87,
       "drama": 73
@@ -1526,7 +1526,7 @@
       "curve": "steady"
     },
     "salary": {
-      "base": 2618000
+      "base": 2713000
     },
     "genres": {
       "base:genre.action": 11,
@@ -1541,7 +1541,7 @@
     "stats": {
       "range": 51,
       "charisma": 64,
-      "draw": 76,
+      "draw": 66,
       "action": 73,
       "comedy": 65,
       "drama": 70
@@ -6548,7 +6548,7 @@
       "curve": "late_bloomer"
     },
     "salary": {
-      "base": 2945000
+      "base": 1993000
     },
     "genres": {},
     "tags": [
@@ -6558,7 +6558,7 @@
     "stats": {
       "range": 73,
       "charisma": 56,
-      "draw": 75,
+      "draw": 65,
       "action": 51,
       "comedy": 67,
       "drama": 61
@@ -6999,7 +6999,7 @@
       "curve": "late_bloomer"
     },
     "salary": {
-      "base": 5402000
+      "base": 4125000
     },
     "genres": {
       "base:genre.horror": 5,
@@ -7012,7 +7012,7 @@
     "stats": {
       "range": 81,
       "charisma": 55,
-      "draw": 94,
+      "draw": 82,
       "action": 55,
       "comedy": 53,
       "drama": 75
@@ -7166,7 +7166,7 @@
       "curve": "steady"
     },
     "salary": {
-      "base": 3041000
+      "base": 2022000
     },
     "genres": {
       "base:genre.comedy": 11,
@@ -7180,7 +7180,7 @@
     "stats": {
       "range": 64,
       "charisma": 66,
-      "draw": 73,
+      "draw": 66,
       "action": 54,
       "comedy": 51,
       "drama": 69
@@ -7495,7 +7495,7 @@
       "curve": "steady"
     },
     "salary": {
-      "base": 2062000
+      "base": 1907000
     },
     "genres": {
       "base:genre.animation": 8
@@ -7507,7 +7507,7 @@
     "stats": {
       "range": 56,
       "charisma": 72,
-      "draw": 76,
+      "draw": 66,
       "action": 40,
       "comedy": 70,
       "drama": 41
@@ -9617,7 +9617,7 @@
       "curve": "steady"
     },
     "salary": {
-      "base": 3769000
+      "base": 3175000
     },
     "genres": {
       "base:genre.action": 8
@@ -9629,7 +9629,7 @@
     "stats": {
       "range": 67,
       "charisma": 47,
-      "draw": 73,
+      "draw": 66,
       "action": 87,
       "comedy": 49,
       "drama": 24
