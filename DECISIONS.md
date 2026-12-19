@@ -81,7 +81,11 @@ ones; where a later decision changed an earlier one, the entry says so. The game
 | The balance report uses generated talent only. | The hand-made sample actors are old by 2015 and made late starts look broken. The real game still needs a believable 2015 star pool (checked; to be re-checked with the full data). |
 | **Real-cast economy fix (step 7c):** pack stars cut from 23 to 15, hand-made originals repriced to market, then `salary.maxFee` raised from $7M to $9M because it was still easy. | Owner-approved in that order. With the pack cast: losses 31%, profitable years 87%, 1985 margin 74%. The random-films test stays skipped at its 60% ceiling (63% now). |
 | **Later start years come from a built world:** the weekly game plays 1985 to the year before the start for all twelve studios (an observer stands in for the player), then the player starts in March. Same seed, same past. | Every start year gets a believable history from the same simulation, including the player's own studio. The pack's hand-made history still ends in 1984. |
-| **Newcomer draw fixes are trial switches, off** (`aging.fameRise`, `results.rivalCareers`). | They change formulas, so they wait for the owner. |
+| **Newcomers earn their fame:** debut at 30% of peak draw, full over 6 years (`aging.fameRise`, from 1985 debuts), and rival hits and flops move draw at 30% strength (`results.rivalCareers`). | Owner-approved: A on; B kept only because stars stayed near 6% and names near 13–17%. Pack careers before 1985 keep the fame their history gives them. |
+| **Actors retire** at an age drawn once per person (mean 60, 50–75, stars later); data can set `career.retireAge`. | Owner asked for realistic retirement so the pool stays stable. |
+| **Newcomers debut the year they arrive, and top up the pack's own debuts** to the yearly intake. | Fixes found while checking drift: backdated debuts made famous newcomers with no films, and the pack's 1985–90 debuts were being doubled. |
+| **The real indies and the 2015 economy are not tuned yet.** | Measured and reported; the owner decides (ask before any economy change). |
+| **Order before ratings and marketing:** record histories, then production as a live process, then the gossip column, then yearly board goals. | The owner's order. |
 | **Don't change star pricing yet.** Draw moves money more than script or director, but the 20 sample actors are star-heavy. | Re-check after step 7's full data with a realistic star share. |
 
 ## Pitch desk, availability and results

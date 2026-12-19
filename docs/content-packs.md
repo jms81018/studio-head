@@ -86,7 +86,7 @@ doesn't use yet (future features, other mods); unknown keys are ignored.
   "nationality": "US",
   "portrait": "images/actors/dana_whitlock.png",  // optional; placeholder if missing
   "bio": "…",
-  "career": { "curve": "steady", "peakAge": 38 }, // early_bloomer | steady | late_bloomer; peakAge optional
+  "career": { "curve": "steady", "peakAge": 38 }, // early_bloomer | steady | late_bloomer; peakAge optional; retireAge optional (else drawn, see balance.json retirement)
   "salary": { "base": 1400000 },            // asking fee at peak, in currencyYear dollars
   "genres": { "base:genre.comedy": 10 },    // comfort zones, -50..50
   "tags": ["everyman", "wholesome"],        // persona tags; brand fit reads these

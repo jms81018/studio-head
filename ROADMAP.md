@@ -61,30 +61,37 @@ random-films test still fails its 60% flop ceiling (63%) and stays skipped, as t
 Start years (done): pick any year from 1985 to 2025 on the studio screen. For a later start the
 world builder plays the weekly game from 1985 to the year before, for all twelve studios, then the
 player starts in March of the chosen year. 2015 takes about 3 to 4 seconds, with a progress bar.
-- **2015 star mix (normal):** 6% stars, 13% names, 80% others among working actors (1985: 4%, 19%,
-  76%). Most 2015 stars are in-game newcomers, so the hand-made cast's retirement doesn't hollow it out.
-- **2015 economy (hard):** the simple bot in the weekly game, 10 years from each start: 1985 loses money
-  on 37% of films with 75% profitable years and a 16% median margin; 2015 loses on 56%, 45% profitable
-  years, a −8% median margin. Without a built past it was worse (−17%). Nobody went broke. This is
-  harsher than the agreed era slope (about 60% → 40% in the balance report); not tuned, needs the owner.
-- **Newcomer draw:** generated newcomers start at a median draw of 33 (90th percentile 57, a few
-  around 65 to 80) because the career curve starts at 60 to 80% of peak. Two trial switches measured,
-  both off in `balance.json` until the owner decides: `aging.fameRise` (fame starts at 30% of peak and
-  ramps over 6 years) and `results.rivalCareers` (rival hits and flops move their actors' draw).
+- **The first chart** only shows films the history book has (it used to show unrecorded early-year
+  releases). Fixed.
+
+Population and newcomers (done, owner-approved):
+- **Newcomer fame ramp on** (`aging.fameRise`): people debuting from 1985 show 30% of their peak draw
+  at debut, reaching the normal curve over 6 years. Pack careers before 1985 keep their written fame.
+- **Rival careers on at 30% strength** (`results.rivalCareers`): rival hits and flops move their actors'
+  draw. Kept because stars stayed at 5–7% and names at 13–19% across three seeds and five decades.
+- **Retirement:** actors without a `retireAge` get one drawn from their id (mean 60, 50–75, stars six
+  years later; hand-written top 40 work to 75 unless their data says otherwise). Directors to 80.
+- **Fixes found on the way:** the generator backdated newcomers' debuts by up to 7 years (they arrived
+  famous with no films); newcomers now debut the year they arrive. Generated newcomers were added on top
+  of the pack's own debuts (about 20 a year until 1990); they now top the year up to 10.
+- **Pool:** 233 working actors in 1985, 301 in 1995, 352 in 2005, 385 in 2015, about 400 by 2024. It
+  levels off but stays about 70% above 1985. Holding it near 1985 needs fewer newcomers or earlier exits
+  for people who never break through; both measured (about 330 to 340 by 2015), neither applied.
+
+Economy re-measured after all of the above (not tuned):
+- **2015 is unchanged:** weekly game, simple bot, 10 years: 1985 has 75% profitable years and 35% of
+  films losing money; 2015 has 49% and 55%. Balance report: 2015 profitable years 50%, 15% broke. The
+  target is about 65% profitable years for competent play. Population drift was not the cause.
+- **Real indies are harsh:** competent bots go broke 33% (Sable Finch), 42% (Midnight Reel) and 58%
+  (Cobblestone), mostly in years 2 to 5. Cause: starting cash ($28M, $22M, $18M against the test
+  indie's $50M). With $50M each, they go broke 0–8%.
+- Balance report with the pack cast: 38 of 51 targets; Ninth Circle 1985 losses 31%, profitable years
+  86% (target 70–80%).
 
 Next actions (7c):
-1. The owner's call on newcomer draw (trial switches) and the 2015 economy gap.
-2. The owner's call on the proposed order of the four features below.
-
-Proposed order, awaiting approval (all before ratings and marketing):
-1. **Record histories:** records, when each fell, "this week in history" in the paper. The data
-   exists; cheapest; built worlds give later starts a rich past to draw on.
-2. **Yearly board goals:** a few targets a year, judged in January. Sets up board patience, the step 8
-   safety net and difficulty.
-3. **Production as a live process:** weekly decisions per film in production (overruns, reshoots, on-set
-   trouble), across several films at once.
-4. **Gossip column:** rumors with sources you learn to trust; feeds on production trouble, hidden stats
-   and leaks, so it comes after production.
+1. The owner's call on the real indies (starting cash or another fix) and on the 2015 economy.
+2. The owner's call on the pool size (leave at about 400, or hold nearer 1985).
+3. Then step 7½ in the approved order below.
 
 ## Then
 
@@ -94,9 +101,15 @@ Proposed order, awaiting approval (all before ratings and marketing):
    - Check a 2015 start has a normal mix of stars, name actors and unknowns. (Done, see above.)
    - **Then re-check star pricing:** draw currently moves money more than script or director.
    - Ask before any economy change.
-7½. **Before ratings and marketing (order to be proposed after step 7):** production as a live process
-   with weekly decisions, the gossip column with source reliability, record histories ("this week in
-   history", record lineages), yearly board goals.
+7½. **Before ratings and marketing, in the owner's order:**
+   1. **Record histories:** all-time records and when each fell, record lineages, "this week in
+      history" in the paper.
+   2. **Production as a live process:** weekly decisions per film in production (overruns, reshoots,
+      on-set trouble), across several films at once.
+   3. **Gossip column:** rumors with sources you learn to trust; feeds on production trouble, hidden
+      stats and leaks.
+   4. **Yearly board goals:** a few targets a year, judged in January; sets up board patience, the
+      step 8 safety net and difficulty.
 8. **Ratings, marketing, press tours, difficulty:**
    - Content tags on beats and ratings (G to NC-17) with real-world style rules, affecting audience,
      merchandise potential and critics.
