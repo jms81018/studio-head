@@ -42,7 +42,7 @@ export function generateBackgroundSlate(
       const genre = rng.weighted(genres, (g) => g.audienceSize);
       const studio = studios.length ? rng.pick(studios) : undefined;
       const quality = clamp(rng.normal(b.backgroundQualityMean, b.backgroundQualitySd), 5, 98);
-      const criticScore = Math.round(clamp(quality + genre.criticBias + rng.normal(0, 7), 1, 100));
+      const criticScore = Math.round(clamp(quality + genre.criticBias + rng.normal(0, 7), 1, b.backgroundCriticMax));
       const a = ctx.cfg.audience;
       const audienceScore = Math.round(clamp(a.base + a.qualityWeight * quality + a.entertainmentWeight * rng.normal(60, 10) + rng.normal(0, a.noiseSd), 1, 100));
       const budgetRatio = Math.exp(rng.normal(0, 0.25));

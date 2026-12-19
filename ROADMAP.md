@@ -109,15 +109,29 @@ domestic grosses shrink in real terms; and home video and TV are paid on the dom
 they shrink with it even though 2015 grosses are mostly international. Fees take a bigger share (27%
 against 21%) and the bot hires less famous leads.
 
-Proposed fix, not applied: home video and TV also earn on part of the international gross, by era
-(0 in 1985, 0.1 in 1995, 0.2 in 2005, 0.35 in 2015, 0.45 in 2025; switch
-`boxOffice.ancillaryInternationalWeight`, absent = off). Measured: 2015 profitable years 48% → 65%,
-films losing money 54% → 45%; 2005 profitable years 49% → 64%; 1985 unchanged. (Weight 0.5 by 2015
-overshoots to 70%. Raising 2015 market size from 1.3 to 1.6 instead gives 63%.)
+The fix (home video and TV also earn on part of the international gross, switch
+`boxOffice.ancillaryInternationalWeight`, absent = off) was approved at
+{ 1985: 0, 1995: 0.1, 2005: 0.2, 2015: 0.35, 2025: 0.45 }, then measured properly and **turned back
+off pending the owner's call**, because the two ways of measuring disagree:
+
+| Profitable years (margin) | 1985 | 1995 | 2005 | 2015 |
+|---|---:|---:|---:|---:|
+| Weekly game, simple bot, built world, 30 careers, approved curve | 71% | 58% | 55% | 59% |
+| Balance report, competent bot, quick (12 careers), fix off | 75% (45%) | 64% (34%) | 57% (40%) | 60% (32%), 15% broke |
+| Balance report, quick, approved curve | 77% (50%) | 71% (43%) | 74% (72%) | 83% (78%), 0% broke |
+| Balance report, full (60 careers), curve at 10% by 2015 | 77% (49%) | 70% (46%) | 66% (48%) | 66% (42%), 3% broke |
+
+The extra money is a share of the gross, so it helps films that earn a lot far more than films that
+scrape by: competent bots gain hugely, the plainer simple bot only a little. The approved curve breaks
+three era targets and the "late start is tighter" test, with 1995 as the dip. The smaller curve
+{ 1985: 0, 1995: 0.03, 2005: 0.06, 2015: 0.1, 2025: 0.13 } meets every 2015 target in the full report
+and falls smoothly, but leaves the simple bot below 59% in the weekly game (not re-measured).
+2005 shows 17–20% of competent bots going broke with or without the fix.
 
 Next actions:
-1. The owner's call on the 2015 fix.
-2. Step 7½.2, production as a live process (record histories are done).
+1. The owner's call on the 2015 fix curve.
+2. The owner's answers on the live production proposal ([docs/proposals/live-production.md](docs/proposals/live-production.md)),
+   then step 7½.2.
 
 ## Then
 
@@ -132,8 +146,14 @@ Next actions:
       worldwide, critics, audiences; any genre), news when a record falls (opening and critics on
       opening weekend, domestic when a run passes the standing record), "this week in history" in
       the paper. All computed from the history book; nothing new in saves.
-   2. **Production as a live process:** weekly decisions per film in production (overruns, reshoots,
-      on-set trouble), across several films at once.
+      Critic scores in the history book stop at 97 (pack films rescaled above 93, rival releases
+      capped by `boxOffice.backgroundCriticMax`) so the critics' record can fall; "this week in
+      history" only remembers notable films (record setters, a year's top 5, critics' 90+, your own)
+      and leaves the box out otherwise (12 of 52 weeks in 1985).
+   2. **Production as a live process (proposed, waiting for answers):** stages from development to
+      release, a cap on films in progress by studio size, schedules with slack and delays, booking
+      conflicts, problems during the shoot with choices and defaults, and a production log that the
+      gossip column will read. See [docs/proposals/live-production.md](docs/proposals/live-production.md).
    3. **Gossip column:** rumors with sources you learn to trust; feeds on production trouble, hidden
       stats and leaks.
    4. **Yearly board goals:** a few targets a year, judged in January; sets up board patience, the

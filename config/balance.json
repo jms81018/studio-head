@@ -222,11 +222,14 @@
     "studioShareInternational": 0.4,
     "_ancillary": "Home video and TV: studio revenue as a fraction of the domestic gross, by era (interpolated). The VHS boom, the DVD peak, then the decline.",
     "ancillaryShare": { "1970": 0.15, "1980": 0.35, "1985": 0.55, "1990": 0.7, "2000": 0.74, "2005": 0.7, "2010": 0.67, "2015": 0.65, "2025": 0.55 },
+    "_ancillaryInternational": "OFF until the owner decides. ancillaryInternationalWeight = how much of the international gross also earns home video and TV money (absent = domestic only). The approved curve { 1985: 0, 1995: 0.1, 2005: 0.2, 2015: 0.35, 2025: 0.45 } overshot in the balance report (2015 margin 78%, 83% profitable years); { 1985: 0, 1995: 0.03, 2005: 0.06, 2015: 0.1, 2025: 0.13 } meets the 2015 targets. See ROADMAP.md.",
     "_background": "Rival studios' background releases: count per week ~ releasesPerWeek × season (Poisson); quality ~ normal(mean, sd); they compete for screens and go into the history book.",
     "backgroundQualityMean": 52,
     "backgroundQualitySd": 14,
     "backgroundDrawMean": 50,
-    "backgroundDrawSd": 15
+    "backgroundDrawSd": 15,
+    "_backgroundCriticMax": "Highest critic score a rival background release can get, so the history book never holds a perfect 100 and the critics' record can always fall. Your own films can still reach 100.",
+    "backgroundCriticMax": 97
   },
 
   "results": {

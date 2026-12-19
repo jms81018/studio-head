@@ -55,7 +55,7 @@
     "birthYear": 1948,
     "debutYear": 1970,
     "nationality": "US",
-    "bio": "Ironclad's Jack Harrow. Still the biggest gun in town, but the knees are starting to talk.",
+    "bio": "Ironclad's Jack Harrow, and the biggest action star of the late seventies. Sid Kovac and Merle Dobbs sell more tickets now, the knees are starting to talk, and he has noticed both.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -87,7 +87,7 @@
     "ext": {
       "profile": {
         "signature": "Jack Harrow's scowl, two guns and no shirt.",
-        "reputation": "Still the biggest gun in town, and tired of hearing about his knees."
+        "reputation": "Used to be the biggest gun in town, and doesn't like being reminded."
       }
     }
   },
@@ -1222,7 +1222,7 @@
     "birthYear": 1941,
     "debutYear": 1961,
     "nationality": "US",
-    "bio": "Former rodeo rider who does his own stunts and all of his own publicity. Twenty years of action pictures and never once late to set.",
+    "bio": "Former rodeo rider who became a box office giant on charm alone. The fights were always more grin than punch, and these days a double takes the falls. Twenty-four years of westerns and cop pictures, and never once late to set.",
     "career": {
       "curve": "steady"
     },
@@ -1250,7 +1250,7 @@
     },
     "ext": {
       "profile": {
-        "signature": "A one-liner, a punch and a hat that never falls off.",
+        "signature": "A one-liner, a grin and a hat that never falls off.",
         "reputation": "The hardest worker in the business. Some of his films are terrible anyway."
       }
     }
@@ -2172,7 +2172,7 @@
     "birthYear": 1949,
     "debutYear": 1971,
     "nationality": "US",
-    "bio": "A former model who traded catalogues for character parts and became the go-to man for decent people in terrible trouble.",
+    "bio": "A former insurance clerk who never looked like a movie star, which is exactly why he became the go-to man for decent people in terrible trouble.",
     "career": {
       "curve": "steady"
     },
@@ -3842,7 +3842,7 @@
     "birthYear": 1959,
     "debutYear": 1982,
     "nationality": "US",
-    "bio": "A session guitarist who got cast as a biker in a low-budget action film and kept getting the call.",
+    "bio": "A session guitarist who got cast as a biker in a low-budget action film. She can't throw a punch and her line readings are flat, but the poster sold, so she keeps getting the call.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -3870,8 +3870,8 @@
     },
     "ext": {
       "profile": {
-        "signature": "The biker who rides off alone.",
-        "reputation": "Still working out what kind of star she is."
+        "signature": "The biker who rides off alone, usually just before the fight.",
+        "reputation": "A face audiences like and a skill set nobody has found yet."
       }
     }
   },

@@ -127,6 +127,7 @@ export const BalanceConfig = z.object({
     ancillaryShare: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)),
     ancillaryInternationalWeight: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)).optional(),
     backgroundQualityMean: z.number(), backgroundQualitySd: z.number().min(0), backgroundDrawMean: z.number(), backgroundDrawSd: z.number().min(0),
+    backgroundCriticMax: z.number().min(1).max(100).default(100),
   }),
   results: z.object({
     verdicts: z.array(z.tuple([z.number(), z.string()])).min(1),

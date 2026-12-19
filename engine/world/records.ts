@@ -101,7 +101,7 @@ export function historyFilms(db: Database, world: Pick<SaveWorld, 'films'>, star
 }
 
 /** Record setters, and the biggest worldwide gross of each year. Cached per film list. */
-const notableCache = new WeakMap<readonly FilmRecord[], { setters: Map<string, RecordKind>; yearTop: Map<number, number> }>();
+const notableCache = new WeakMap<readonly FilmRecord[], { setters: Map<string, RecordKind>; yearTop: Map<number, number>; yearRank: Map<string, number> }>();
 function notables(films: readonly FilmRecord[]) {
   let n = notableCache.get(films);
   if (!n) {
@@ -110,7 +110,12 @@ function notables(films: readonly FilmRecord[]) {
     // A film's size relative to the biggest film of its own year, so old and new compete fairly.
     const yearTop = new Map<number, number>();
     for (const f of films) yearTop.set(f.year, Math.max(yearTop.get(f.year) ?? 0, worldwide(f)));
-    notableCache.set(films, (n = { setters, yearTop }));
+    // Each film's place in its own year's worldwide chart (0 = the year's biggest).
+    const byYear = new Map<number, FilmRecord[]>();
+    for (const f of films) (byYear.get(f.year) ?? byYear.set(f.year, []).get(f.year)!).push(f);
+    const yearRank = new Map<string, number>();
+    for (const list of byYear.values()) list.sort((a, b) => worldwide(b) - worldwide(a) || order(a, b)).forEach((f, i) => yearRank.set(f.id, i));
+    notableCache.set(films, (n = { setters, yearTop, yearRank }));
   }
   return n;
 }
@@ -123,17 +128,25 @@ export interface ThisWeekInHistory {
   record?: RecordKind;
 }
 
+/** A film worth remembering: a record setter, one of its year's top grossers, a critics' darling, or one of the player's. */
+export const HISTORY_TOP_OF_YEAR = 5;
+export const HISTORY_CRITIC_DARLING = 90;
+
 /**
  * Picks the most notable film released in this week of an earlier year: record setters and the
  * player's own films first, round anniversaries next, then the biggest grosses (relative to their
- * year). Deterministic, so the paper says the same thing on a reload.
+ * year). Only notable films count, so a week where nothing much opened returns nothing and the
+ * paper leaves the box out. Deterministic, so the paper says the same thing on a reload.
  */
 export function thisWeekInHistory(films: readonly FilmRecord[], date: GameDate, playerStudioId?: string): ThisWeekInHistory | undefined {
   const candidates = films.filter((f) => f.week === date.week && f.year < date.year && worldwide(f) > 0);
   if (!candidates.length) return undefined;
-  const { setters, yearTop } = notables(films);
+  const { setters, yearTop, yearRank } = notables(films);
   let best: { f: FilmRecord; score: number } | undefined;
   for (const f of candidates) {
+    const notable = setters.has(f.id) || f.studioId === playerStudioId || (yearRank.get(f.id) ?? Infinity) < HISTORY_TOP_OF_YEAR
+      || f.criticScore >= HISTORY_CRITIC_DARLING;
+    if (!notable) continue;
     const yearsAgo = date.year - f.year;
     const score = worldwide(f) / Math.max(1, yearTop.get(f.year) ?? 1)
       + (setters.has(f.id) ? 1.5 : 0)
@@ -142,7 +155,8 @@ export function thisWeekInHistory(films: readonly FilmRecord[], date: GameDate, 
       + (f.criticScore >= 85 ? 0.3 : 0);
     if (!best || score > best.score || (score === best.score && order(f, best.f) < 0)) best = { f, score };
   }
-  const film = best!.f;
+  if (!best) return undefined;
+  const film = best.f;
   const record = setters.get(film.id);
   return { film, yearsAgo: date.year - film.year, ...(record ? { record } : {}) };
 }

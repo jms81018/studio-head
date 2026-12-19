@@ -153,7 +153,8 @@ function FrontPage({ ctx, save, page, skin }: { ctx: SimContext; save: PlaySave;
               <p>{page.history.text}</p>
             </div>
           )}
-          <HottestNames ctx={ctx} save={save} rows={m ? 4 : 6} />
+          {/* Weeks with no notable anniversary give the space to the names list. */}
+          <HottestNames ctx={ctx} save={save} rows={(m ? 4 : 6) + (page.history ? 0 : 2)} />
         </section>
       </div>
     </article>

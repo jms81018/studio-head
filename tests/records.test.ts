@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   advanceWeek, defaultBalance, frontPage, gameContext, historyFilms, loadPacks, RECORD_KINDS, recordLineage, recordValue, standingRecord,
-  startGame, thisWeekInHistory, type FilmRecord, type SimContext,
+  HISTORY_CRITIC_DARLING, HISTORY_TOP_OF_YEAR, startGame, thisWeekInHistory, type FilmRecord, type SimContext,
 } from '../engine';
 import { fsPackSource } from '../platform/node/fsPackSource';
 
@@ -75,5 +75,38 @@ describe('records in play', () => {
     expect(page.history!.text).toContain(film.title);
     // Same week, same pick.
     expect(thisWeekInHistory(packFilms, g.play.date, STUDIO)!.film.id).toBe(film.id);
+  });
+
+  it('"this week in history" only remembers notable films, and skips weeks with none', () => {
+    const top = new Map<number, number[]>();
+    for (const f of packFilms) (top.get(f.year) ?? top.set(f.year, []).get(f.year)!).push(f.domestic + f.international);
+    for (const list of top.values()) list.sort((a, b) => b - a);
+    const setters = new Set(RECORD_KINDS.flatMap(({ kind }) => recordLineage(packFilms, kind).map((r) => r.film.id)));
+    let skipped = 0;
+    for (let week = 1; week <= 52; week++) {
+      const pick = thisWeekInHistory(packFilms, { year: 1985, week });
+      if (!pick) { skipped++; continue; }
+      const f = pick.film;
+      const notable = setters.has(f.id) || f.domestic + f.international >= top.get(f.year)![HISTORY_TOP_OF_YEAR - 1]! || f.criticScore >= HISTORY_CRITIC_DARLING;
+      expect(notable, `${f.title} (${f.year}) is not notable`).toBe(true);
+    }
+    // Fifteen years of history fill most weeks, but not all.
+    expect(skipped).toBeGreaterThan(0);
+    expect(skipped).toBeLessThan(26);
+    // A week where only small films opened: nothing to say.
+    const small = packFilms.filter((f) => f.week === 30 && f.year === 1980);
+    const minor = { ...small[0]!, id: 'test:minor', week: 30, year: 1980, criticScore: 50, opening: 1, domestic: 1, international: 0 };
+    const book = [...packFilms.filter((f) => f.week !== 30), minor];
+    expect(thisWeekInHistory(book, { year: 1985, week: 30 })).toBeUndefined();
+  });
+
+  it('the critics\' record can fall: no film in the history book has a perfect 100', () => {
+    expect(Math.max(...packFilms.map((f) => f.criticScore))).toBeLessThan(100);
+    const g = startGame(base, STUDIO, 1985, 'critics-cap');
+    let game = g;
+    for (let i = 0; i < 52 * 3; i++) game = advanceWeek(gameContext(base, game.world), game).game;
+    const rivals = game.world.films.filter((f) => f.studioId !== STUDIO);
+    expect(rivals.length).toBeGreaterThan(100);
+    expect(Math.max(...rivals.map((f) => f.criticScore))).toBeLessThanOrEqual(base.cfg.boxOffice.backgroundCriticMax);
   });
 });
