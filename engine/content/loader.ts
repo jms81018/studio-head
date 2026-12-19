@@ -92,7 +92,12 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
   const packs: LoadedPack[] = [];
 
   // 1. Manifests
-  const dirs = await source.listPackDirs();
+  let dirs: string[] = [];
+  try {
+    dirs = await source.listPackDirs();
+  } catch (e) {
+    issues.push({ severity: 'error', pack: '', message: `cannot list packs: ${errMsg(e)}` });
+  }
   for (const dir of dirs) {
     let raw: unknown;
     try {
@@ -143,7 +148,13 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
   // 4. Records and patches, pack by pack
   for (const pack of ordered) {
     const pid = pack.manifest.id;
-    const files = [...(await source.listFiles(pack.dir))].sort();
+    let files: string[];
+    try {
+      files = [...(await source.listFiles(pack.dir))].sort();
+    } catch (e) {
+      skip(pack, `cannot read the pack's files: ${errMsg(e)}`);
+      continue;
+    }
     const fileSet = new Set(files);
     pack.imageFiles = files.filter((f) => IMAGE_RE.test(f));
     const seenInPack = new Set<string>();

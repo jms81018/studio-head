@@ -257,6 +257,14 @@ Patterns use `{adjective}`, `{noun}`, `{place}`, `{name}`, `{name2}` and `{thing
 and in one year's rival releases, re-roll to avoid reusing a word, so bigger lists mean fewer odd
 combinations. Keep titles original: no real film titles or close copies.
 
+## Where mods go
+
+In the desktop app, put each mod in its own folder in **Documents/Studio Head/Mods** (the **Mods folder**
+button opens it), then press **Reload mods** on the Mods screen. Inside the game a mod's folder shows as
+`mods:<folder>`, so it never clashes with a bundled pack, and image paths in it work the same as in the
+base pack. A folder without `pack.json`, bad JSON, or a bad record is reported on the Mods screen with the
+file and path; the rest loads. The browser build only loads the bundled `packs/` folder.
+
 ## Checking a pack
 
 ```bash

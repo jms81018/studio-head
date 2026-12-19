@@ -137,3 +137,10 @@ table.pick tbody tr { cursor: pointer; }
 .continue { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; margin-bottom: 18px; border: 1px solid var(--line, #333); border-left: 4px solid var(--accent, #e0b84a); background: rgba(255,255,255,0.03); }
 .save-notes { margin: 0 0 14px; padding: 8px 14px 8px 30px; border: 1px solid #8a6d1f; background: rgba(224,184,74,0.08); font-size: 13px; }
 .continue-actions { display: flex; gap: 8px; }
+
+/* Desktop: mods folder panel and the broken-pack alert */
+.mods-folder { display: flex; gap: 10px; align-items: end; margin: 0 0 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; }
+.mods-folder > div { flex: 1; min-width: 0; }
+.mods-folder code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.mod-alert { margin: 0 0 10px; padding: 8px 12px; border-left: 4px solid #c0392b; background: #3a1d1a; color: #f3d9d4; font-size: 13px; }
+.mod-alert button.link { color: #f3d9d4; margin-left: 4px; }

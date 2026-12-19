@@ -1,4 +1,5 @@
 import type { PackSource } from '../../../engine';
+import { MOD_DIR_PREFIX, modAssetUrl } from '../../../platform/desktop/bridge';
 
 /**
  * Browser build: the packs/ folder is bundled by Vite. Players' own mod folders
@@ -32,5 +33,7 @@ export const globPackSource: PackSource = {
 
 /** URL for a resolved asset key like "base/images/actors/x.png". */
 export function assetUrl(key: string | undefined): string | undefined {
-  return key ? images[PREFIX + key] : undefined;
+  if (!key) return undefined;
+  if (key.startsWith(MOD_DIR_PREFIX)) return modAssetUrl(key);
+  return images[PREFIX + key];
 }

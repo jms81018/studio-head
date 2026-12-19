@@ -1,4 +1,24 @@
 import { COLLECTION_NAMES, type LoadResult } from '../../../engine';
+import { MOD_DIR_PREFIX } from '../../../platform/desktop/bridge';
+import { openFolder, useFolders } from '../components/FolderButtons';
+import { isDesktop } from '../platform/desktop';
+
+/** Where mods go, with buttons to open the folder and reload. */
+function ModsFolder() {
+  const folders = useFolders();
+  if (!isDesktop) {
+    return <p className="sub">The browser build only loads the packs bundled with the game. Mods from a folder need the desktop build.</p>;
+  }
+  return (
+    <div className="mods-folder">
+      <div><div className="sub">Your mods folder</div><code>{folders?.mods ?? '…'}</code></div>
+      <button onClick={() => openFolder('mods')}>Open mods folder</button>
+      <button onClick={() => location.reload()} title="Load the packs again after changing a mod">Reload mods</button>
+    </div>
+  );
+}
+
+const fromModsFolder = (dir: string) => dir.startsWith(MOD_DIR_PREFIX);
 
 /** Which packs loaded, in what order, and every record a later pack changed. */
 export function ModListScreen({ res }: { res: LoadResult }) {
@@ -8,13 +28,14 @@ export function ModListScreen({ res }: { res: LoadResult }) {
     <div className="grid2">
       <section className="panel">
         <h2>Load order</h2>
+        <ModsFolder />
         <table className="dense">
           <thead><tr><th>#</th><th>Pack</th><th>Version</th><th>Contents</th><th>Status</th></tr></thead>
           <tbody>
             {packs.map((p) => (
               <tr key={p.dir} className={p.status === 'skipped' ? 'dim' : ''}>
                 <td>{p.order >= 0 ? p.order + 1 : '–'}</td>
-                <td><b>{p.manifest.name}</b><div className="sub">{p.manifest.id} · by {p.manifest.author}</div></td>
+                <td><b>{p.manifest.name}</b><div className="sub">{p.manifest.id} · by {p.manifest.author}{fromModsFolder(p.dir) ? ` · Mods/${p.dir.slice(MOD_DIR_PREFIX.length)}` : ''}</div></td>
                 <td>{p.manifest.version}</td>
                 <td className="sub">
                   {[
@@ -45,7 +66,7 @@ export function ModListScreen({ res }: { res: LoadResult }) {
         <ul className="issues">
           {issues.map((i, k) => (
             <li key={k} className={i.severity}>
-              <span className="tag">{i.severity}</span> {[i.pack, i.file, i.path].filter(Boolean).join(' › ')}: {i.message}
+              <span className="tag">{i.severity}</span> {[i.pack && fromModsFolder(i.pack) ? `Mods/${i.pack.slice(MOD_DIR_PREFIX.length)}` : i.pack, i.file, i.path].filter(Boolean).join(' › ')}: {i.message}
             </li>
           ))}
         </ul>

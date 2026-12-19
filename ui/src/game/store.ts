@@ -5,7 +5,7 @@ import {
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
   type PlaySave, type Production, type SaveFile, type SaveWorld, type SimContext, type StoredResult,
 } from '../../../engine';
-import { idbSaves } from '../platform/idbSaves';
+import { saveStore } from '../platform/desktop';
 import { dateLabel } from './format';
 
 /**
@@ -107,7 +107,7 @@ function autosave(get: () => GameState, set: (p: Partial<GameState>) => void) {
   if (!file) return;
   saving = saving.then(async () => {
     try {
-      await idbSaves.write(AUTOSAVE_SLOT, file);
+      await saveStore.write(AUTOSAVE_SLOT, file);
       set({ autosave: { label: file.label, savedAt: file.savedAt } });
     } catch (e) {
       set({ saveNotes: [`Autosave failed: ${(e as Error).message}`] });
@@ -174,7 +174,7 @@ export const useGame = create<GameState>((set, get) => {
     init: (res) => {
       const packBase = { cfg: defaultBalance, db: res.db, currencyYears: res.currencyYears };
       set({ packBase, base: packBase, packs: res.packs });
-      idbSaves.read(AUTOSAVE_SLOT)
+      saveStore.read(AUTOSAVE_SLOT)
         .then((raw) => {
           const f = raw as { label?: string; savedAt?: string } | undefined;
           if (f?.label) set({ autosave: { label: f.label, savedAt: f.savedAt ?? '' } });
@@ -184,7 +184,7 @@ export const useGame = create<GameState>((set, get) => {
 
     continueSave: async () => {
       try {
-        const raw = await idbSaves.read(AUTOSAVE_SLOT);
+        const raw = await saveStore.read(AUTOSAVE_SLOT);
         if (!raw) { set({ autosave: null }); return; }
         load(get, set, raw);
       } catch (e) {
@@ -196,7 +196,7 @@ export const useGame = create<GameState>((set, get) => {
       const g = get();
       let file = currentFile(g);
       if (!file) {
-        const raw = await idbSaves.read(AUTOSAVE_SLOT);
+        const raw = await saveStore.read(AUTOSAVE_SLOT);
         if (!raw) return null;
         file = readSaveFile(raw, g.packs).save;
       }
@@ -211,7 +211,7 @@ export const useGame = create<GameState>((set, get) => {
         try { raw = JSON.parse(text); } catch { throw new SaveError('That file is not a STUDIO HEAD save.'); }
         const { save: file } = readSaveFile(raw, get().packs);
         load(get, set, file);
-        await idbSaves.write(AUTOSAVE_SLOT, file);
+        await saveStore.write(AUTOSAVE_SLOT, file);
         set({ autosave: { label: file.label, savedAt: file.savedAt } });
       } catch (e) {
         set({ saveNotes: [e instanceof SaveError ? e.message : `Couldn't import the save: ${(e as Error).message}`] });

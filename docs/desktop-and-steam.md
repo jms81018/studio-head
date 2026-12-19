@@ -15,27 +15,35 @@ Electron's Steam path is clearly more proven, so the desktop shell will be Elect
 fragile on both, but a menu-driven sim doesn't depend on it. Achievements, cloud saves and
 Workshop matter more, and Electron handles those.
 
-## Architecture
+## Architecture (built in step 5b)
 
 ```
-Electron main process (Node)
-  ├─ Steam (steamworks.js or steamworks-ffi-node): achievements, cloud saves, Workshop
-  ├─ fsPackSource(<install>/packs)               bundled base pack
-  ├─ fsPackSource(<user data>/mods)              player's mods folder
-  ├─ fsPackSource(<each Workshop item folder>)   subscribed Workshop items
-  └─ saves on disk (<user data>/saves)
-          ▲ IPC (preload script exposes a PackSource + SaveStore, the same interface the browser build implements with IndexedDB)
-Renderer (the same React UI as the browser build)
+Electron main process (platform/electron/main.ts: glue only)
+  ├─ modsPackSource(Documents/Studio Head/Mods)    platform/desktop/modsSource.ts
+  ├─ fsSaveStore(Documents/Studio Head/Saves)      platform/node/fsSaveStore.ts
+  ├─ studio-mod://pack/<mod>/<file>                mod images and fonts, locked to the mods folder
+  └─ later: Steam (steamworks.js or steamworks-ffi-node), Workshop item folders as more mod roots
+          ▲ IPC through the preload bridge (platform/electron/preload.ts → window.studioHead)
+Game window (the same React UI as the browser build; sandboxed, context isolation, no Node)
+  ├─ packs = bundled packs (inside the app) + the mods folder, renamed "mods:<folder>"
+  ├─ saves = window.studioHead.saves (IndexedDB in the browser build)
   └─ engine runs here, unchanged
 ```
 
-The engine already reads content only through the `PackSource` interface, and
-`combinePackSources()` merges several roots. Workshop items and the mods folder are just more
-roots, so no engine changes are needed. Steam calls stay in the main process; the renderer calls
-them over IPC.
+The engine reads content only through `PackSource` and `combinePackSources()`, so Workshop folders
+will be one more source, with no engine changes. Steam calls will stay in the main process.
+
+Testing:
+- `tests/desktop.test.ts` runs the main-process code on real temporary folders: the example mod,
+  a mod portrait, seven kinds of broken mod, path escapes, and save files.
+- `npm run test:desktop` drives the real app with Playwright against a throwaway folder: mod listed,
+  broken mod reported, mod image served, studio started, save file on disk, continue after restart.
+  `STUDIO_HEAD_EXE=release/linux-unpacked/studio-head node tools/dev/desktop-check.cjs` runs the same
+  check on a packaged build.
 
 ## Plan
 
+- **Step 5b: done.** Built as described above; the notes below were the plan.
 - **Step 5b, right after step 5 (minimal playable UI). Agreed.** Electron shell with a real mods folder,
   saves on disk and a packaged build for Windows, macOS and Linux. Its tests must load mods from a
   real folder on disk through the Electron main process, since that is the point of the desktop build. Until then the browser build only

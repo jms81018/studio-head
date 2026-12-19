@@ -66,3 +66,18 @@ export function combinePackSources(...sources: PackSource[]): PackSource {
     },
   };
 }
+
+/** Show every folder of a source under a prefix (e.g. "mods:"), so it can't clash with folders of another source. */
+export function prefixedPackSource(source: PackSource, prefix: string): PackSource {
+  const strip = (dir: string) => {
+    if (!dir.startsWith(prefix)) throw new Error(`unknown pack folder ${dir}`);
+    return dir.slice(prefix.length);
+  };
+  return {
+    async listPackDirs() {
+      return (await source.listPackDirs()).map((d) => prefix + d);
+    },
+    listFiles: (dir) => source.listFiles(strip(dir)),
+    readText: (dir, path) => source.readText(strip(dir), path),
+  };
+}

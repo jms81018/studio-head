@@ -46,7 +46,8 @@ that keeps up to three films in production):
 
 Measured in Node on the development container. A slow laptop might take three or four times as long,
 still well under a second. The browser stores the save uncompressed in IndexedDB (6 MB at 40 years is
-fine there); the desktop build will write it compressed.
+fine there); the desktop app writes it gzipped to `Documents/Studio Head/Saves/autosave.shsave`,
+through a temporary file so a crash mid-write never leaves a broken save.
 
 Earlier versions of this page quoted 0.64 MB and 80 ms from a projected save, made before the weekly
 loop existed. Those projections were heavier than the real game: rival films' casts rarely change their

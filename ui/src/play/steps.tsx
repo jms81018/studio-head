@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { FolderButtons } from '../components/FolderButtons';
+import { isDesktop } from '../platform/desktop';
 import {
   actorOptions, beatOptions, castRoles, directorOptions, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
   type ActorOption, type Booking, type CastSlot, type Studio,
@@ -63,8 +65,9 @@ export function StudioStep() {
         ))}
       </div>
       <p className="sub">Other start years arrive with the world builder in step 6: the sample cast is hand-made for 1985.
-        The game autosaves in this browser after every release{autosave ? '; starting a new studio replaces the saved one' : ''}.
-        {' '}<button className="link" onClick={() => void doImport()}>Load a save file…</button></p>
+        The game autosaves {isDesktop ? 'to your Saves folder' : 'in this browser'} after every release{autosave ? '; starting a new studio replaces the saved one' : ''}.
+        {' '}<button className="link" onClick={() => void doImport()}>Load a save file…</button>
+        {' '}<FolderButtons className="link" /></p>
     </div>
   );
 }

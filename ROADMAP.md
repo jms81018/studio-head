@@ -22,21 +22,21 @@ rough and what's next, then commit and push to `jms81018/studio-head`.
      text twice in one in-tray; about 1,300 title words with no repeated word on a desk; denser hub
      (coming soon table, hottest names); greenlight screens restyled to the paper look.
 
-## Current step: 5b, the Electron shell
+5b. Electron desktop shell: mods from `Documents/Studio Head/Mods`, saves as gzipped files in
+   `Documents/Studio Head/Saves`, Saves folder and Mods folder buttons, broken mods reported (never a
+   crash), packaged Linux and Windows builds. Tested on real folders (`tests/desktop.test.ts`) and by
+   driving the real app, dev and packaged (`npm run test:desktop`). No Steam.
+
+## Current step: 7, full version one data
 
 Next actions:
-1. Add an Electron main process and preload that serve the same UI, with no game rules in the shell.
-2. A file-system pack source for a real mods folder (the Node source in `platform/node/` is the start),
-   behind the same `PackSource` interface the browser uses.
-3. **A test that loads mods from an actual folder on disk** (including the deliberately conflicting
-   example mods) and checks the conflicts appear in the Mods screen.
-4. Saves as files on disk (compressed), behind the `SaveStore` interface; keep export and import.
-5. Packaged builds for Windows, macOS and Linux; document how to run and build in the README.
-6. Do not wire Steamworks yet (after version one).
+1. About 300 actors, 30 directors and 12 studios with careers and film histories before 1985.
+2. A realistic star share; check a 2015 start has stars, name actors and unknowns.
+3. Re-check star pricing once the real cast is in. Ask before any economy change.
 
 ## Then
 
-7. **Full version one data:** about 300 actors, 30 directors, 12 studios, with careers and film histories
+7. **Full version one data (current):** about 300 actors, 30 directors, 12 studios, with careers and film histories
    before 1985, and a realistic star share (the 20 sample actors are star-heavy).
    - Check a 2015 start has a normal mix of stars, name actors and unknowns.
    - **Then re-check star pricing:** draw currently moves money more than script or director.
@@ -67,6 +67,11 @@ Next actions:
 - The economy feels easy with the sample cast (see step 7).
 - Random title combinations are occasionally odd ("Nora Goes to Boardwalk").
 - Visual polish waits for a designer.
+- Desktop: the macOS build must be made on a Mac (electron-builder can't make a .dmg on Linux), and the
+  Windows build is made from Linux but not yet run on Windows. No builds are code-signed, so Windows
+  SmartScreen and macOS Gatekeeper will warn.
+- Desktop: changing a mod needs "Reload mods" or a restart; there's no live reload.
+- Desktop: the app has no icon yet.
 
 ## After version one
 

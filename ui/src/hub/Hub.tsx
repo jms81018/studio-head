@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { FolderButtons } from '../components/FolderButtons';
 import {
   absWeek, committedSpend, fromAbsWeek, frontPage, headline, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
   type ChartRow, type EraSkin, type FrontPage as Paper, type InboxItem, type MainEvent, type PlaySave, type Production, type SimContext,
@@ -62,6 +63,7 @@ function OfficeStrip() {
         <div className="h-go">
           <button className="h-btn ghost" onClick={() => g.setView({ kind: g.view.kind === 'records' ? 'hub' : 'records' })}>Records</button>
           <button className="h-btn ghost" onClick={exportSave} title="Download this save as a file">Export save</button>
+          <FolderButtons />
           <button className="h-btn ghost" onClick={() => { if (confirm('Leave this studio? It stays saved and Continue brings you back.')) g.quit(); }}>Quit</button>
           <button className="h-btn week" onClick={g.nextWeek}>Next week</button>
           <button className="h-btn sim" onClick={g.simUntil}>Sim until something needs me</button>

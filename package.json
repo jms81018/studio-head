@@ -10,24 +10,64 @@
     "typecheck": "tsc -p engine/tsconfig.json && tsc -p tsconfig.node.json && tsc -p ui/tsconfig.json",
     "validate-pack": "tsx tools/validate-pack.ts",
     "check": "npm run typecheck && npm test && npm run validate-pack",
-    "balance": "tsx tools/balance/report.ts"
-  },
-  "dependencies": {
-    "zod": "^4.6.7",
-    "zustand": "^5.1.0"
+    "balance": "tsx tools/balance/report.ts",
+    "desktop:main": "node tools/build-electron.mjs",
+    "desktop": "vite build && npm run desktop:main && electron .",
+    "desktop:dev": "npm run desktop:main && node tools/desktop-dev.mjs",
+    "desktop:pack": "vite build && npm run desktop:main && electron-builder --dir",
+    "desktop:dist": "vite build && npm run desktop:main && electron-builder",
+    "test:desktop": "vite build && npm run desktop:main && node tools/dev/desktop-check.cjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "main": "dist-electron/main.cjs",
+  "build": {
+    "appId": "com.studiohead.game",
+    "productName": "Studio Head",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.simulation-games"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "category": "Game"
+    }
+  },
+  "author": "Studio Head team"
 }

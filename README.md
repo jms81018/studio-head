@@ -34,6 +34,26 @@ npm install
 npm run dev          # opens the game at http://localhost:5173
 ```
 
+### Desktop app
+
+```bash
+npm run desktop       # builds, then opens the game in its own window (Electron)
+npm run desktop:dev   # the same with hot reload, for development
+npm run desktop:pack  # a packaged app for this computer in release/ (unzipped, quick)
+npm run desktop:dist  # installers for this computer in release/ (Windows: installer and portable .exe;
+                      # Linux: AppImage and .tar.gz; macOS: .dmg, which has to be built on a Mac)
+```
+
+The desktop app keeps your files in **Documents/Studio Head**:
+- **Saves/** holds the autosave (`autosave.shsave`, compressed). An exported save (`.json`) copied in
+  here is read too.
+- **Mods/** holds one folder per mod (see [Adding data](#adding-data)). After adding or changing a mod,
+  press **Reload mods** on the Mods screen or restart.
+
+**Saves folder** and **Mods folder** buttons in the studio bar (and on the studio screen) open them.
+A broken mod never stops the game: a banner names it, the Mods screen lists each error with the file,
+and everything else loads. Steam isn't wired in yet (after version one).
+
 **Playing:** the **Studio** tab. Choose a studio. You start in the office, in March 1985:
 - **The trade paper** (The Reel Ledger) leads with your next opening when one is close: a tale of the
   tape against the strongest rival film that weekend, exhibitor heat (what tracking expects, and why),
@@ -55,13 +75,13 @@ npm run dev          # opens the game at http://localhost:5173
 The **Film desk (old)** tab is the step 5 one-film wizard. It plays the same game (a film made there
 shows up in the hub's theaters lane) and stays until the hub has fully replaced it.
 
-**Saves:** the game autosaves in the browser (IndexedDB) when you start a studio and the moment a film
+**Saves:** the game autosaves (in the browser's IndexedDB, or as a file in the desktop app) when you start a studio and the moment a film
 is released. Reload the page and press **Continue**. There is one save slot for now (more in step 8):
 starting a new studio asks before it replaces the saved game. **Export save** (in the studio bar, or
 next to Continue) downloads the game as a file; **Load a save file…** on the studio screen brings one
 back. A film you were halfway through planning isn't kept; you come back to a fresh set of pitches.
 Browser saves live in that browser only, and clearing site data deletes them, so export anything you
-care about. The desktop build (step 5b) moves saves to files on disk. Format and size: [docs/saves.md](docs/saves.md).
+care about. The desktop app keeps saves as files instead (see above). Format and size: [docs/saves.md](docs/saves.md).
 **Database** and **Mods** are developer views of the loaded content.
 
 ## Test and check
@@ -77,6 +97,7 @@ npx tsx tools/dev/one-film.ts 7 agnes_thorley action           # one film, pitch
 npx tsx tools/dev/save-size.ts                                 # size and load time of a real 40-year save
 npx tsx tools/dev/week-run.ts 12                               # a 12-year weekly game, headless, as a report
 npx tsx tools/dev/text-variety.ts 6                            # repeats in memos, headlines and titles over 6 years
+npm run test:desktop                                           # drives the real desktop app: mods, broken mod, saves
 node tools/dev/browser-check.cjs                               # with npm run dev running: plays the hub in a
                                                                # real browser, screenshots to reports/screens/
 npx tsx tools/dev/quality-scenarios.ts                         # quality spread for named setups
@@ -115,7 +136,9 @@ engine/      pure TypeScript simulation. No UI, DOM or Node imports (engine/tsco
 config/balance.json   every tunable number
 config/balance-targets.json   what the balance report checks against (design targets, not inputs)
 packs/base/           the base universe, in the same format as user content packs
-platform/node/        file-system pack source for tools, tests and (later) the desktop app
+platform/node/        file-system pack source and file save store (tools, tests, desktop app)
+platform/desktop/     desktop folders, the mods-folder pack source and the API the window gets (plain Node)
+platform/electron/    Electron main process and preload: glue only
 tools/                validate-pack, balance report (tools/balance), dev scripts
 tests/                engine tests
 ui/                   React + Vite front end
