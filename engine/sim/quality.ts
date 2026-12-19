@@ -98,7 +98,10 @@ export function productionRisk(ctx: SimContext, plan: FilmPlan): number {
  * Build a film's quality from script, director, cast and budget.
  * See docs/quality-model.md for the plain-English explanation.
  */
-export function computeQuality(ctx: SimContext, plan: FilmPlan, rng: Rng): QualityBreakdown {
+/** Live production's outcome (engine/play/incidents.ts), used in place of the troubled/lightning roll. */
+export interface ProductionOutcome { event: 'magic' | 'troubled' | null; effect: number }
+
+export function computeQuality(ctx: SimContext, plan: FilmPlan, rng: Rng, production?: ProductionOutcome): QualityBreakdown {
   const q = ctx.cfg.quality;
   const genre = ctx.db.genres[plan.script.genre];
   if (!genre) throw new Error(`unknown genre ${plan.script.genre}`);
@@ -173,9 +176,12 @@ export function computeQuality(ctx: SimContext, plan: FilmPlan, rng: Rng): Quali
   const risk = productionRisk(ctx, plan);
   let event: QualityBreakdown['event'] = null;
   let eventEffect = 0;
-  const roll = rng.next();
+  const roll = rng.next(); // drawn even when live production decides, so the rest of the film's stream is unchanged
   const troubledChance = q.events.troubledBaseChance + q.events.troubledRiskChance * risk * risk;
-  if (roll < troubledChance) {
+  if (production) {
+    event = production.event;
+    eventEffect = production.effect;
+  } else if (roll < troubledChance) {
     event = 'troubled';
     eventEffect = -q.events.troubledPenalty;
   } else if (roll < troubledChance + q.events.magicChance) {

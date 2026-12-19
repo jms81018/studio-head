@@ -1,4 +1,5 @@
 import type { Schedule } from './schedule';
+import type { Incident } from './incidents';
 /**
  * The play section of a save: everything about the player's studio that changes week to week.
  * Pack content is never copied in; people and films are referred to by id.
@@ -40,6 +41,8 @@ export interface MadeFilm {
   legs?: number;
   reviews?: { criticId: string; score: number; quote: string }[];
   notes?: { text: string; tone: 'good' | 'bad' | 'learn' | 'plain' }[];
+  /** Live production: the production log, kept as plain lines. */
+  shoot?: string[];
 }
 
 /** A script offered to the studio: the pitch, what the writer asks, what it needs to shoot. */
@@ -77,8 +80,18 @@ export interface InboxItem {
   title: string;
   body: string;
   filmId?: string;
+  /** A shoot problem waiting for a decision (live production): its id on the film. */
+  incidentId?: string;
   /** Stops "sim until something needs me". */
   attention: boolean;
+}
+
+/** One line of a film's production log: what happened on set, who was involved, and whether the press heard. */
+export interface LogLine {
+  week: number;
+  text: string;
+  people: string[];
+  known: 'studio' | 'press';
 }
 
 /** A film's results as kept while it plays in theaters (the full result minus the competitor list). */
@@ -98,6 +111,12 @@ export interface Production {
   /** Shoot, wrap and end of post, in absolute weeks (engine/play/schedule.ts). */
   schedule: Schedule;
   costs: { script: number; production: number; fees: number; marketing: number };
+  /** Live production (step 2, when production.incidents.enabled): the shoot's problems, rolled at greenlight. */
+  incidents?: Incident[];
+  /** Held inside the production budget; `used` grows with every overrun or paid fix. Refunded at the wrap. */
+  contingency?: { held: number; used: number; refunded?: number };
+  /** What happened on set, for the results screen and (later) the gossip column. */
+  log?: LogLine[];
   /** Set on release week. */
   result?: StoredResult;
 }

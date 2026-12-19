@@ -44,6 +44,13 @@ const ProductionSchema = z.object({
   budget: z.number(), beatIds: z.array(z.string()), marketing: z.number(), greenlit: GameDate, release: GameDate,
   schedule: z.object({ shootStart: z.number().int(), wrap: z.number().int(), ready: z.number().int() }),
   costs: z.object({ script: z.number(), production: z.number(), fees: z.number(), marketing: z.number() }),
+  incidents: z.array(z.object({
+    id: z.string(), kind: z.enum(['clash', 'injury', 'walkout', 'overage', 'dailies']), week: z.number().int(), people: z.array(z.string()),
+    amount: z.number().optional(), defaultChoice: z.string(), choice: z.string().optional(), decidedWeek: z.number().int().optional(),
+    byDefault: z.boolean().optional(), quality: z.number().optional(), cost: z.number().optional(), outcome: z.string().optional(),
+  })).optional(),
+  contingency: z.object({ held: z.number(), used: z.number(), refunded: z.number().optional() }).optional(),
+  log: z.array(z.object({ week: z.number().int(), text: z.string(), people: z.array(z.string()), known: z.enum(['studio', 'press']) })).optional(),
   result: ResultSchema.optional(),
 });
 
@@ -69,6 +76,7 @@ const PlaySaveSchema = z.object({
     legs: z.number().optional(),
     reviews: z.array(z.object({ criticId: z.string(), score: z.number(), quote: z.string() })).optional(),
     notes: z.array(z.object({ text: z.string(), tone: z.enum(['good', 'bad', 'learn', 'plain']) })).optional(),
+    shoot: z.array(z.string()).optional(),
   })),
   pitchCounter: z.number().int().min(0),
   slate: z.array(z.lazy(() => ProductionSchema)),
@@ -78,7 +86,7 @@ const PlaySaveSchema = z.object({
   flows: z.array(z.object({ week: z.number().int(), amount: z.number(), kind: z.enum(['marketing', 'theatrical', 'ancillary']), filmId: z.string() })),
   inbox: z.array(z.object({
     id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board']),
-    title: z.string(), body: z.string(), filmId: z.string().optional(), attention: z.boolean(),
+    title: z.string(), body: z.string(), filmId: z.string().optional(), incidentId: z.string().optional(), attention: z.boolean(),
   })),
   desk: z.object({ offers: z.array(z.lazy(() => OfferSchema)), arrived: GameDate }),
   development: z.array(z.lazy(() => OfferSchema.extend({ bought: GameDate }))),

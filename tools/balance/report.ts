@@ -3,6 +3,7 @@
  *
  *   npm run balance                       full report (a few minutes)
  *   npm run balance -- --quick            fewer runs, for a fast look
+ *   npm run balance -- --incident-policy default   with live production on, every bot takes the defaults
  *   npm run balance -- --set boxOffice.legsBase=3.0 --set talentMarket.enabled=true
  *                                         try config changes without editing balance.json
  *
@@ -30,6 +31,8 @@ const years = Number(opt('years', '20'));
 const marketFilms = Number(opt('films', quick ? '1500' : '6000'));
 const seed = opt('seed', 'balance');
 const outDir = resolve(opt('out', 'reports'));
+// --incident-policy default: every bot takes the line producer's call on shoot problems (live production on).
+const POLICY = opt('incident-policy', '') ? { incidentPolicy: opt('incident-policy', '') as 'default' | 'competent' | 'expert' } : {};
 const sets = args.flatMap((a, i) => (a === '--set' && args[i + 1] ? [args[i + 1]!] : []));
 
 function applySet(cfg: Record<string, unknown>, expr: string) {
@@ -120,7 +123,7 @@ const cells: Cell[] = [];
 for (const studio of STUDIOS) for (const skill of BOT_SKILLS) {
   const runs: StudioRun[] = [];
   for (let i = 0; i < careers; i++) {
-    runs.push(runStudio(baseCtx, new Rng(`${seed}:${studio}:${skill}:${i}`), { studioId: studio, skill, startYear: 1985, years, generatedTalent: TALENT }));
+    runs.push(runStudio(baseCtx, new Rng(`${seed}:${studio}:${skill}:${i}`), { studioId: studio, skill, startYear: 1985, years, generatedTalent: TALENT, ...POLICY }));
   }
   cells.push({ studio, skill, runs });
   process.stderr.write(`careers ${short(studio)} ${skill} done (${((performance.now() - started) / 1000).toFixed(0)}s)\n`);
@@ -243,7 +246,7 @@ const eraStats: Record<number, { margin: number; broke: number; profitableYears:
 for (const startYear of [1975, 1985, 1995, 2005, 2015]) {
   const runs: StudioRun[] = [];
   for (let i = 0; i < Math.max(40, careers); i++) {
-    runs.push(runStudio(baseCtx, new Rng(`${seed}:start:${startYear}:${i}`), { studioId: T.studio, skill: 'competent', startYear, years: 10, generatedTalent: TALENT }));
+    runs.push(runStudio(baseCtx, new Rng(`${seed}:start:${startYear}:${i}`), { studioId: T.studio, skill: 'competent', startYear, years: 10, generatedTalent: TALENT, ...POLICY }));
   }
   const films = runs.flatMap((r) => r.films);
   const allYears = runs.flatMap((r) => r.years);

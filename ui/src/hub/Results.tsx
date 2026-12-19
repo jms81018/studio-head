@@ -98,6 +98,12 @@ export function FilmResults({ filmId }: { filmId: string }) {
               <ul className="ig-why">{f.why.map((w, i) => <li key={i} style={{ color: w.tone === 'bad' ? 'var(--bad)' : 'var(--good)' }}>{w.text}</li>)}</ul>
             </>
           )}
+          {f.shoot && f.shoot.length > 0 && (
+            <>
+              <h3 style={{ marginTop: 14 }}>On set</h3>
+              <ul className="ig-notes">{f.shoot.map((t, i) => <li key={i} className="plain">{t}</li>)}</ul>
+            </>
+          )}
           {f.notes && f.notes.length > 0 && (
             <>
               <h3 style={{ marginTop: 14 }}>Behind the scenes</h3>

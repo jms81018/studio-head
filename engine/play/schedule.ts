@@ -4,7 +4,9 @@
  *
  *   greenlit ──pre-production── shootStart ──shooting── wrap ──post── ready ··slack·· release
  *
- * Actors are booked from greenlight to wrap; the director stays to the end of post.
+ * Actors are booked from greenlight to wrap, but never for less than studioSim.personBusyWeeks (about
+ * 20 weeks, as before live production): the owner chose to keep actors as scarce as they were until
+ * booking by role size is designed. The director stays to the end of post.
  */
 import { parseId } from '../model/common';
 import type { Script } from '../model/production';
@@ -38,6 +40,10 @@ export function scheduleFor(ctx: SimContext, script: Pick<Script, 'genre' | 'sco
   const wrap = shootStart + w.shoot;
   return { shootStart, wrap, ready: wrap + w.post };
 }
+
+/** The week a film's actors are free again: the wrap, but at least personBusyWeeks after greenlight. */
+export const actorsFreeAt = (ctx: SimContext, sc: Schedule, greenlit: number) =>
+  Math.max(sc.wrap, greenlit + ctx.cfg.studioSim.personBusyWeeks);
 
 /** Weeks between the film being finished and its release (negative: it can't make the date). */
 export const slackWeeks = (p: Pick<Production, 'schedule' | 'release'>, releaseWeek: number) => releaseWeek - p.schedule.ready;

@@ -5,7 +5,7 @@ import { personStatsAt } from './aging';
 import { generateBackgroundSlate, type BackgroundFilm } from './background';
 import { applyBeats, type BeatsOutcome } from './beats';
 import { computeBoxOffice, crowding, studioRevenue, type BoxOfficeResult } from './boxoffice';
-import { computeQuality, type QualityBreakdown, type SimContext } from './quality';
+import { computeQuality, type ProductionOutcome, type QualityBreakdown, type SimContext } from './quality';
 import { receive, type Review } from './reception';
 import { discoveriesFromFilm, drawChanges, legacyPoints, verdictFor, type Discovery } from './results';
 import { actorFee, directorFee } from './salary';
@@ -33,6 +33,12 @@ export interface SimulateFilmInput {
   scriptCost?: number;
   /** Competing releases. Generated around the release week if omitted. */
   competitors?: BackgroundFilm[];
+  /**
+   * Live production (engine/play/incidents.ts): the shoot's problems and their fixes replace the
+   * troubled/lightning roll, and contingency left over (negative) or overruns (positive) adjust the
+   * production cost.
+   */
+  production?: ProductionOutcome & { costAdjust: number };
 }
 
 export interface Fee {
@@ -85,7 +91,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const franchise = input.franchiseId ? db.franchises[input.franchiseId] : undefined;
 
   // 1. Production
-  const quality = computeQuality(ctx, plan, rng);
+  const quality = computeQuality(ctx, plan, rng, input.production);
   const beats = applyBeats(ctx, input.beatIds, genre.id, !!franchise, quality.directorExecution, rng);
   const finalQuality = Math.round(clamp(quality.quality + beats.qualityTotal, 1, 100));
 
@@ -132,7 +138,8 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   fees.push({ personId: director.id, role: 'director', fee: directorFee(ctx, director, plan.shootDate) });
   const feesTotal = fees.reduce((s, f) => s + f.fee, 0);
   const scriptCost = input.scriptCost ?? 0;
-  const totalCost = scriptCost + plan.budget + feesTotal + release.marketing;
+  const productionCost = plan.budget + (input.production?.costAdjust ?? 0);
+  const totalCost = scriptCost + productionCost + feesTotal + release.marketing;
   const rev = studioRevenue(ctx, boxOffice.domestic, boxOffice.international, release.date.year);
   const revenue = rev.total;
   const profit = revenue - totalCost;
@@ -182,7 +189,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     title: plan.script.title, quality, beats, finalQuality,
     reviews: reception.reviews, criticScore: reception.criticScore, audienceScore: reception.audienceScore, leadDraw,
     boxOffice, worldwide,
-    costs: { script: scriptCost, production: plan.budget, fees, feesTotal, marketing: release.marketing, total: totalCost },
+    costs: { script: scriptCost, production: productionCost, fees, feesTotal, marketing: release.marketing, total: totalCost },
     revenue, revenueSplit: { theatrical: rev.theatrical, ancillary: rev.ancillary }, profit, roi, verdict, legacy, statChanges, discoveries, record, competitors,
   };
 }

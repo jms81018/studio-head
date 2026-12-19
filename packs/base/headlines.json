@@ -7,6 +7,7 @@
     "showdown: {title} {studio} {rival} {rivalStudio}. cameras_roll, wrap, memo_cameras, memo_wrap: {title} {studio} {director} {star} {costar} {genre} {budget} {date} {wrap} {weeks}.",
     "rival_cast, rival_cast_star: {star} {studio} {title} {director} {genre} {date}. newcomer: {name} {first} {age}.",
     "review_rave, review_pan and memo_opening_*: {title} {studio} {rank} {weekend} {star} {director} {tracking} {vs} {criticScore} {audienceScore} {critic} {outlet} {quote} {panCritic} {panOutlet} {panQuote} {rival} {rivalWeekend}; reviews also {score}.",
+    "memo_incident_* and leak_* (live production problems): {title} {studio} {director} {star} {costar} {genre} {budget} {date} {wrap} {weeks} {amount}; {star} is the person involved.",
     "memo_campaign, memo_campaign_rival: {title} {cash} {date} {tracking} {star} {director} {rival} {rivalStudio} {rivalTracking}.",
     "memo_results_profit, memo_results_loss: {title} {total} {worldwide} {profit} {loss} {verdict} {roi} {weeks} {star} {video} {critic} {audience}.",
     "memo_scripts: {count} {titles} {best} {grade} {bestGenre} {worst} {worstGrade} {price}. memo_welcome: {studio} {year} {cash} {count} {best} {grade}.",
@@ -396,5 +397,67 @@
     "This week in {year}: ‘{title}’ ({studio}) took {record}, with {star} above the title.",
     "From the files, {year}: ‘{title}’ opened and set {record}. It finished at {total} worldwide.",
     "{years} years ago: ‘{title}’ and {record}. The trade’s headline that week ran in red."
+  ],
+  "memo_incident_clash": [
+    "{director} and {star} haven’t spoken since Tuesday. The crew is taking sides on ‘{title}’. The line producer wants a decision before it costs us the picture.",
+    "Shouting match on the ‘{title}’ set this morning: {star} wants the scene rewritten, {director} wants {star} to learn the lines. Somebody has to blink.",
+    "{star} locked themselves in their trailer after {director} called for take thirty-one. ‘{title}’ lost half a day. How do we handle it?",
+    "The atmosphere on ‘{title}’ is poison. {director} says {star} is undermining them with the cast; {star} says the same about {director}.",
+    "Two egos, one picture. {director} and {star} are fighting over the ending of ‘{title}’ and the dailies are starting to show it.",
+    "{star}’s agent called: either {director} stops shooting coverage of their bad side or they’re done. Your call on ‘{title}’."
+  ],
+  "memo_incident_injury": [
+    "{star} came down wrong on a stunt for ‘{title}’. Nothing broken, but the doctor says no more action for weeks.",
+    "Bad news from the ‘{title}’ set: {star} tore a ligament in the chase sequence. The schedule can’t wait for it to heal.",
+    "{star} skipped the safety walk-through and paid for it: a cracked rib on day {weeks} of ‘{title}’. We need a plan for the remaining action.",
+    "The rig failed on ‘{title}’ and {star} took the fall. They’re fine, they’re furious, and they can’t do their own stunts for the rest of the shoot.",
+    "Hospital report: {star} sprained an ankle on the ‘{title}’ set. The big set piece is still to shoot."
+  ],
+  "memo_incident_walkout": [
+    "{star} walked off the ‘{title}’ set at lunch and hasn’t come back. Their people say it’s about the script. It’s about the money.",
+    "{star} has gone home. Not to the hotel, home. ‘{title}’ has three weeks of their scenes left to shoot.",
+    "{star} wants a rewrite of their big scene, a bigger trailer and a fee bump, or they don’t come back to ‘{title}’.",
+    "Word from the ‘{title}’ set: {star} won’t work with half the crew. They’ve left the lot and their agent is ‘unavailable’.",
+    "{star} read the trades, decided they’re underpaid, and stopped showing up to ‘{title}’. We need to decide how to finish without them, or with them."
+  ],
+  "memo_incident_overage": [
+    "‘{title}’ is behind: the weather turned and {director} lost four days. Making them up costs {amount}.",
+    "The effects shots on ‘{title}’ aren’t working and {director} wants another week to get them right. That’s {amount} over.",
+    "Line producer’s report on ‘{title}’: {amount} over, mostly overtime. {director} says it’s on the screen.",
+    "{director} is shooting more takes than we budgeted. ‘{title}’ needs {amount} more to finish the sequence.",
+    "A location fell through on ‘{title}’ and we’re rebuilding it on the lot. Cost to us: {amount}.",
+    "The set piece on ‘{title}’ took twice as long as planned. {director} wants {amount} to finish it properly."
+  ],
+  "memo_incident_dailies": [
+    "I’ve seen the dailies from ‘{title}’. {star} is doing the best work of their career. Don’t tell anyone yet.",
+    "The projection room went quiet after this week’s ‘{title}’ dailies. Then people started clapping. {director} has something.",
+    "Whatever {director} is doing on ‘{title}’, keep them doing it. The dailies are the best I’ve seen on this lot in years.",
+    "The crew on ‘{title}’ is staying late to watch dailies. That never happens. {star} is electric."
+  ],
+  "leak_clash": [
+    "Sources: {director} and {star} at war on the set of ‘{title}’",
+    "Set visit: shouting, slammed doors and a very quiet crew on {studio}’s ‘{title}’",
+    "‘{title}’ insiders describe a ‘toxic’ shoot as {star} and {director} feud",
+    "Trouble in paradise? {star} said to be ‘impossible’ on ‘{title}’"
+  ],
+  "leak_injury": [
+    "{star} injured on the set of ‘{title}’; production presses on",
+    "Stunt mishap on ‘{title}’ leaves {star} on crutches",
+    "{studio} plays down {star} injury on ‘{title}’"
+  ],
+  "leak_walkout": [
+    "{star} walks off ‘{title}’; {studio} says the shoot is ‘on schedule’",
+    "Pay dispute? {star} absent from the ‘{title}’ set for a week",
+    "{star} and {studio} at odds as ‘{title}’ stalls"
+  ],
+  "leak_overage": [
+    "‘{title}’ said to be over budget as {director} keeps shooting",
+    "{studio}’s ‘{title}’ running late and over, say crew members",
+    "Overtime on ‘{title}’: {director} won’t call it a day"
+  ],
+  "leak_dailies": [
+    "Buzz building on {studio}’s ‘{title}’: insiders rave about early footage",
+    "Early word on ‘{title}’: {star} ‘never better’",
+    "The talk of the lot: whatever {director} is shooting on ‘{title}’"
   ]
 }

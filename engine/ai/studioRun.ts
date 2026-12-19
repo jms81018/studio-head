@@ -1,6 +1,6 @@
 import type { Actor, Director } from '../model/entities';
 import type { FilmRecord, StatChange } from '../model/world';
-import type { Rng } from '../rng/rng';
+import { Rng } from '../rng/rng';
 import { indexStatChanges } from '../sim/aging';
 import { generateBackgroundSlate, type BackgroundFilm } from '../sim/background';
 import { convertMoney } from '../sim/economy';
@@ -8,12 +8,20 @@ import { simulateFilm } from '../sim/film';
 import type { SimContext } from '../sim/quality';
 import { generateTalent, withTalent } from '../world/talent';
 import { absWeek, fromAbsWeek, planFilm, type BotSkill } from './bots';
+import { actorsFreeAt, filmCap, scheduleFor } from '../play/schedule';
+import { botIncidentChoice, contingencyFor, incidentsEnabled, productionEffect, resolveIncident, rollIncidents, type IncidentPolicy } from '../play/incidents';
 
 /**
  * Runs one studio for many years with a bot making every decision.
  * Money moves on the dates it would really move: production and fees at greenlight,
  * marketing just before release, theatrical rentals a few weeks after release,
  * home video and TV months later.
+ *
+ * Production runs on the weekly game's schedules (engine/play/schedule.ts): each film opens no
+ * earlier than the end of its post-production, actors are booked to the wrap (at least
+ * personBusyWeeks), the director to the end of post, and the studio has at most its tier's
+ * number of films between greenlight and release. A greenlight slot that finds the studio full
+ * is skipped, as a player at the limit would wait.
  */
 
 export interface StudioRunOptions {
@@ -27,6 +35,17 @@ export interface StudioRunOptions {
     /** Use only generated people, leaving out the packs' own (keeps eras comparable for balancing). */
     only?: boolean;
   };
+  /**
+   * Live production problems (when production.incidents.enabled): how the bot handles them. Defaults to
+   * its skill (random and beginner take the line producer's call, competent and expert weigh fixes).
+   */
+  incidentPolicy?: IncidentPolicy;
+  /**
+   * 'live' (default): the weekly game's production schedules, bookings by stage and film limit.
+   * 'flat': the timing used before live production (every film opens 26–42 weeks after greenlight,
+   * everyone booked 20 weeks, no limit), kept for comparison.
+   */
+  schedules?: 'live' | 'flat';
   /** Return the world this run built (people, stat changes, every film), e.g. to build a save from it. */
   keepWorld?: boolean;
 }
@@ -135,6 +154,9 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
 
   const changes: StatChange[] = [];
   const busyUntil = new Map<string, number>();
+  const opening: number[] = []; // release weeks of films greenlit and not yet out
+  const live = (opts.schedules ?? 'live') === 'live';
+  const cap = live ? filmCap(baseCtx, studio) : Infinity;
   const films: RunFilm[] = [];
   const released: FilmRecord[] = [];
   const profitByYear = new Map<number, number>();
@@ -171,18 +193,33 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
 
       for (const gw of greenlightWeeks) {
         if (gw !== week) continue;
-        const plan = planFilm({ ctx, studioId: studio.id, date: { year, week }, available: cash - committed, busyUntil, calendar, rng }, opts.skill, rng);
+        const inProgress = opening.filter((w) => w > now).length;
+        if (inProgress >= cap) { greenlit++; continue; } // full: not a pass, the studio is busy
+        const plan = planFilm({ ctx, studioId: studio.id, date: { year, week }, available: cash - committed, busyUntil, calendar, rng, flatSchedule: !live }, opts.skill, rng);
         if (!plan) continue;
         const rel = plan.input.release.date;
         const competitors = calendar(rel.year).filter((c) => Math.abs(c.record.week - rel.week) <= 3);
-        const r = simulateFilm(ctx, { ...plan.input, competitors }, rng);
+        let production;
+        if (incidentsEnabled(ctx)) {
+          // The shoot's problems, decided on the spot by the bot's policy. Their own stream, so the rest of the run is unchanged.
+          const p = plan.input.plan;
+          const film = { budget: p.budget, directorId: p.directorId, cast: p.cast, greenlit: { year, week } };
+          const policy: IncidentPolicy = opts.incidentPolicy ?? (opts.skill === 'competent' || opts.skill === 'expert' ? opts.skill : 'default');
+          const incidents = rollIncidents(ctx, p, scheduleFor(ctx, p.script, now), new Rng(`${JSON.stringify(rng.state())}:incidents`), `run.${films.length}`)
+            .map((i) => resolveIncident(ctx, i, botIncidentChoice(ctx, i, film, policy), film, i.week));
+          const used = incidents.reduce((s, i) => s + (i.cost ?? 0), 0);
+          production = { ...productionEffect(incidents), costAdjust: used - contingencyFor(ctx, p.budget) };
+        }
+        const r = simulateFilm(ctx, { ...plan.input, competitors, ...(production ? { production } : {}) }, rng);
         greenlit++;
-        for (const c of plan.input.plan.cast) busyUntil.set(c.personId, now + s.personBusyWeeks);
-        busyUntil.set(plan.input.plan.directorId, now + s.personBusyWeeks);
+        const sc = scheduleFor(ctx, plan.input.plan.script, now);
+        for (const c of plan.input.plan.cast) busyUntil.set(c.personId, live ? actorsFreeAt(ctx, sc, now) : now + s.personBusyWeeks);
+        busyUntil.set(plan.input.plan.directorId, live ? sc.ready : now + s.personBusyWeeks);
         changes.push(...r.statChanges);
         released.push(r.record);
 
         const relWeek = absWeek(rel);
+        opening.push(relWeek);
         cash -= r.costs.script + r.costs.production + r.costs.feesTotal;
         const mWeek = Math.max(now + 1, relWeek - s.marketingWeeksBefore);
         addFlow(mWeek, -r.costs.marketing);

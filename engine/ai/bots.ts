@@ -11,6 +11,7 @@ import { generatePitch, scriptPrice, type Pitch } from '../sim/pitch';
 import { budgetNeeded, castFit, directorExecution, type SimContext } from '../sim/quality';
 import { actorFee, directorFee } from '../sim/salary';
 import { clamp } from '../sim/util';
+import { scheduleFor } from '../play/schedule';
 
 /**
  * Bot players. They make every decision a player makes for one film, seeing only what a
@@ -26,7 +27,7 @@ export const BOT_SKILLS: readonly BotSkill[] = ['random', 'beginner', 'competent
 export interface BotView {
   ctx: SimContext;
   studioId: string;
-  /** Greenlight date. Shooting starts now; release is about leadTimeWeeks later. */
+  /** Greenlight date. The film's schedule (engine/play/schedule.ts) starts here; it can open once post ends. */
   date: GameDate;
   /** Cash the studio can commit to this film. */
   available: number;
@@ -36,6 +37,8 @@ export interface BotView {
   calendar: (year: number) => BackgroundFilm[];
   /** For the talent-market availability roll. */
   rng: Rng;
+  /** Release window as before live production (26–42 weeks after greenlight, whatever the film). */
+  flatSchedule?: boolean;
 }
 
 export interface BotPlan {
@@ -81,11 +84,16 @@ function roleSlots(genre: Genre): CastSlot['role'][] {
   return genre.id.endsWith('.animation') ? ['voice', 'voice', 'supporting'] : ['lead', 'supporting', 'supporting'];
 }
 
-/** Pick the week to release in, from a window after the lead time. */
-function chooseRelease(view: BotView, skill: BotSkill, rng: Rng): GameDate {
-  const s = view.ctx.cfg.studioSim;
-  const earliest = absWeek(view.date) + s.leadTimeWeeks - 4;
-  const latest = absWeek(view.date) + s.leadTimeWeeks + 12;
+/** The weeks a film greenlit now could open in: from the end of post, for four months (as in the weekly game). */
+export function releaseWindow(ctx: SimContext, script: FilmPlan['script'], date: GameDate, flat = false): [number, number] {
+  if (flat) return [absWeek(date) + ctx.cfg.studioSim.leadTimeWeeks - 4, absWeek(date) + ctx.cfg.studioSim.leadTimeWeeks + 12];
+  const earliest = scheduleFor(ctx, script, absWeek(date)).ready;
+  return [earliest, earliest + 16];
+}
+
+/** Pick the week to release in, from the window after post-production. */
+function chooseRelease(view: BotView, skill: BotSkill, script: FilmPlan['script'], rng: Rng): GameDate {
+  const [earliest, latest] = releaseWindow(view.ctx, script, view.date, view.flatSchedule);
   if (skill === 'random') return fromAbsWeek(rng.int(earliest, latest));
   const choices = view.ctx.cfg.bots[skill].releaseChoices;
   let best = earliest;
@@ -219,7 +227,7 @@ export function planFilm(view: BotView, skill: BotSkill, rng: Rng): BotPlan | nu
     marketing = typical * e.marketing * clamp(1 + e.marketingQualityScale * (estQuality - 55) / 50, 0.5, 1.6);
   } else marketing = typical * cfg.bots.competent.marketing;
   marketing = Math.round(marketing);
-  const releaseDate = chooseRelease(view, skill, rng);
+  const releaseDate = chooseRelease(view, skill, pitch.script, rng);
 
   const plan: FilmPlan = { ...stub, cast };
   const fees = cast.reduce((s, c) => s + actorFee(ctx, ctx.db.actors[c.personId]!, c.role, date), 0) + directorFee(ctx, director, date);

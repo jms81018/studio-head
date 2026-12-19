@@ -348,7 +348,25 @@
     "shootMin": 6, "shootMax": 16, "postMin": 6, "postMax": 20,
     "_caps": "Films between greenlight and release (a film frees its slot the week it opens), and scripts bought and held in development, by studio size.",
     "maxInProgress": { "indie": 3, "mini_major": 4, "major": 6 },
-    "maxInDevelopment": { "indie": 4, "mini_major": 6, "major": 10 }
+    "maxInDevelopment": { "indie": 4, "mini_major": 6, "major": 10 },
+    "incidents": {
+      "_readme": "Live production, step 2: problems during the shoot (engine/play/incidents.ts). OFF until the owner has seen the measurements. When on, they replace the hidden troubled and lightning rolls: trouble keeps its old chance and shows up as a clash, an injury or a walk-out whose default costs quality.events.troubledPenalty; great dailies keep the lightning chance and bonus. Choices are shares of troubledPenalty (lower = less quality lost).",
+      "enabled": false,
+      "_contingency": "Held inside each production budget (no extra cash at greenlight). Overruns and paid fixes draw on it; what is left comes back at the wrap; anything past it is paid from cash.",
+      "contingencyShare": 0.10,
+      "troubleWeights": { "clash": 1.0, "injury": 0.8, "walkout": 0.6 },
+      "_overage": "Over-budget days: up to `slots` chances of `chance` each, sized as a share of the budget (lognormal, mean sizeMean x discipline factor). The defaults are tuned so approving every overrun costs about contingencyShare of the budget on average, making the contingency revenue-neutral for default play. Discipline factor = 1 + disciplineScale x (disciplineMid - the director's budget discipline) / 50, clamped. 'Lean on the director' pays leanShare of the overrun and loses leanQualityPerBudget points per 100% of budget; 'cut' pays nothing and loses cutQualityPerBudget.",
+      "overage": { "slots": 3, "chance": 0.4, "sizeMean": 0.0833, "sizeSigma": 0.6, "disciplineMid": 60, "disciplineScale": 0.6, "factorMin": 0.4, "factorMax": 1.8, "leanShare": 0.5, "leanQualityPerBudget": 15, "cutQualityPerBudget": 50 },
+      "choices": {
+        "clash": { "director": 0.6, "star": 0.7, "mediator": 0.35, "mediatorCost": 0.02 },
+        "injury": { "rewrite": 0.75, "stunt": 0.4, "stuntCost": 0.04 },
+        "walkout": { "demands": 0.25, "demandsFeeShare": 0.4, "talkSuccess": 0.15 }
+      },
+      "_leaks": "Chance a problem reaches the press = leakScale x the highest leak risk (0-100) among the people involved / 100. A mediator halves it.",
+      "leakScale": 0.5,
+      "_bots": "Bots weigh a quality point at this share of the production budget when choosing a fix.",
+      "botPointValue": { "competent": 0.008, "expert": 0.012 }
+    }
   },
   "pipeline": {
     "_readme": "The weekly game (step 6). Timing and presentation only: costs and revenue are the studioSim rules above. A film is in pre-production for preProductionWeeks after greenlight; its shoot and post lengths are in production below. studioSim.leadTimeWeeks and personBusyWeeks still time rival films and the headless studio runner.",

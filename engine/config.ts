@@ -168,6 +168,23 @@ export const BalanceConfig = z.object({
     shootMin: z.number().int().min(1), shootMax: z.number().int().min(1), postMin: z.number().int().min(1), postMax: z.number().int().min(1),
     maxInProgress: z.object({ major: z.number().int().min(1), mini_major: z.number().int().min(1), indie: z.number().int().min(1) }),
     maxInDevelopment: z.object({ major: z.number().int().min(0), mini_major: z.number().int().min(0), indie: z.number().int().min(0) }),
+    incidents: z.object({
+      enabled: z.boolean(),
+      contingencyShare: z.number().min(0).max(0.5),
+      troubleWeights: z.object({ clash: z.number().min(0), injury: z.number().min(0), walkout: z.number().min(0) }),
+      overage: z.object({
+        slots: z.number().int().min(0).max(10), chance: z.number().min(0).max(1), sizeMean: z.number().min(0).max(1), sizeSigma: z.number().min(0).max(2),
+        disciplineMid: z.number(), disciplineScale: z.number().min(0), factorMin: z.number().min(0), factorMax: z.number().min(0),
+        leanShare: z.number().min(0).max(1), leanQualityPerBudget: z.number().min(0), cutQualityPerBudget: z.number().min(0),
+      }),
+      choices: z.object({
+        clash: z.object({ director: z.number().min(0), star: z.number().min(0), mediator: z.number().min(0), mediatorCost: z.number().min(0) }),
+        injury: z.object({ rewrite: z.number().min(0), stunt: z.number().min(0), stuntCost: z.number().min(0) }),
+        walkout: z.object({ demands: z.number().min(0), demandsFeeShare: z.number().min(0), talkSuccess: z.number().min(0) }),
+      }),
+      leakScale: z.number().min(0).max(1),
+      botPointValue: z.object({ competent: z.number().min(0), expert: z.number().min(0) }),
+    }),
   }),
   pipeline: z.object({
     preProductionWeeks: z.number().int().min(1).max(30), maxRunWeeks: z.number().int().min(4).max(60),

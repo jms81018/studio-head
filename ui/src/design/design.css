@@ -505,3 +505,9 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .desk .pitch-group { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin: 10px 0 4px; }
 .desk .pitch.held { outline: 2px dashed #b08a2a; }
 .desk .next { display: flex; gap: 10px; align-items: center; justify-content: flex-end; }
+
+/* Live production: choices on a memo, a decision badge on the production board */
+.h-memo .h-choices { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.h-memo .h-choices .h-stamp { font-size: 11px; }
+.h-memo .h-contingency, .h-memo .h-decided { display: block; width: 100%; font-size: 11px; color: #8d929b; margin-top: 2px; }
+.h-card .h-alert { margin-top: 4px; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #b3261e; }

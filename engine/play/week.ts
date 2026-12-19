@@ -27,8 +27,13 @@ import { Rng } from '../rng/rng';
 import type { SaveWorld } from '../save/save';
 import { bookingClash, competitorsAround, newPlaySave, offerPitches, playContext, rivalSlate, type FilmChoices } from './desk';
 import { freshHeadline, listTitles, moneyText } from './text';
-import type { Booking, InboxItem, InboxKind, LedgerYear, MadeFilm, PlaySave, Production, StoredResult } from './state';
-import { developmentCap, filmCap, filmsInProgress, scheduleFor } from './schedule';
+import type { Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult } from './state';
+import { actorsFreeAt, developmentCap, filmCap, filmsInProgress, scheduleFor } from './schedule';
+import {
+  contingencyFor, incidentChoices, incidentsEnabled, productionEffect, resolveIncident, rollIncidents,
+  type Incident, type IncidentFilm,
+} from './incidents';
+import { knownRange, reveal } from '../sim/discovery';
 import { rivalFor, trackingFor, weekendChart } from './paper';
 import { generateTalent, withTalent } from '../world/talent';
 import { historyFilms, recordValue, standingRecord, yearsBetween } from '../world/records';
@@ -220,11 +225,11 @@ export function greenlightCosts(ctx: SimContext, play: PlaySave, c: Pick<FilmCho
 export const earliestRelease = (ctx: SimContext, play: PlaySave, script: Pick<Script, 'genre' | 'scope'>) =>
   fromAbsWeek(scheduleFor(ctx, script, absWeek(play.date)).ready);
 
-/** How long each person on a film greenlit today is booked: actors to wrap, the director to the end of post. */
+/** How long each person on a film greenlit today is booked: actors to wrap (at least personBusyWeeks), the director to the end of post. */
 export function bookingSpans(ctx: SimContext, play: PlaySave, script: Pick<Script, 'genre' | 'scope'>): { actors: [number, number]; director: [number, number] } {
   const now = absWeek(play.date);
   const sc = scheduleFor(ctx, script, now);
-  return { actors: [now, sc.wrap], director: [now, sc.ready] };
+  return { actors: [now, actorsFreeAt(ctx, sc, now)], director: [now, sc.ready] };
 }
 
 /** Is this script held in development (already paid for)? */
@@ -267,13 +272,20 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
     greenlit: play.date, release: c.release, schedule: scheduleFor(ctx, c.pitch.script, absWeek(play.date)),
     costs: { script: costs.script, production: costs.production, fees: costs.fees, marketing: costs.marketing },
   };
+  if (incidentsEnabled(ctx)) {
+    const plan: FilmPlan = { script: c.pitch.script, studioId: play.studioId, directorId: c.directorId, cast: c.cast, budget: production.budget, shootDate: play.date };
+    production.incidents = rollIncidents(ctx, plan, production.schedule, new Rng(`${play.saveSeed}:incidents:${id}`), `${play.saveSeed}.${id}`);
+    production.contingency = { held: contingencyFor(ctx, production.budget), used: 0 };
+    production.log = [];
+  }
   play.slate.push(production);
   const now = absWeek(play.date);
   const s = ctx.cfg.studioSim;
   const sc = production.schedule;
-  // Actors are needed through the shoot; the director stays through post.
+  // Actors are needed through the shoot (and at least personBusyWeeks); the director stays through post.
   play.bookings.push({ personId: c.directorId, role: 'director', from: now, to: sc.ready, filmId: id, title: c.pitch.script.title, studioId: play.studioId });
-  for (const x of c.cast) play.bookings.push({ personId: x.personId, role: x.role, from: now, to: sc.wrap, filmId: id, title: c.pitch.script.title, studioId: play.studioId });
+  const actorsFree = actorsFreeAt(ctx, sc, now);
+  for (const x of c.cast) play.bookings.push({ personId: x.personId, role: x.role, from: now, to: actorsFree, filmId: id, title: c.pitch.script.title, studioId: play.studioId });
   play.cash -= costs.upfront;
   ledgerYear(play, play.date.year).spent += costs.upfront;
   play.development = play.development.filter((h) => h.pitch.script.id !== c.pitch.script.id);
@@ -308,6 +320,95 @@ export function buyScript(base: SimContext, game: Game, scriptId: string): Game 
   };
   ledgerYear(play, play.date.year).spent += offer.price;
   return { ...game, play };
+}
+
+// ─── Live production: problems during the shoot ──────────────────────────────
+
+const incidentFilm = (p: Production): IncidentFilm => ({ budget: p.budget, directorId: p.directorId, cast: p.cast, greenlit: p.greenlit });
+
+/** Problems on this film that have surfaced and wait for a decision. */
+export const openIncidents = (play: PlaySave, p: Production): Incident[] =>
+  (p.incidents ?? []).filter((i) => !i.choice && i.week <= absWeek(play.date));
+
+/** Pay for a decided problem: from the contingency first, past it from cash. */
+function settleIncident(play: PlaySave, p: Production, inc: Incident) {
+  const c = p.contingency;
+  if (!c || !inc.cost) return;
+  const overBefore = Math.max(0, c.used - c.held);
+  c.used += inc.cost;
+  const extra = Math.max(0, c.used - c.held) - overBefore;
+  if (extra > 0) {
+    play.cash -= extra;
+    ledgerYear(play, play.date.year).spent += extra;
+  }
+}
+
+function logLine(ctx: SimContext, play: PlaySave, p: Production, inc: Incident, text: string, leakable: boolean): LogLine {
+  let known: LogLine['known'] = 'studio';
+  if (leakable) {
+    const risk = Math.max(0, ...inc.people.map((id) => {
+      const a = ctx.db.actors[id];
+      return a ? personStatsAt(ctx.cfg, a, play.date, ctx.statChanges).hidden.leakRisk ?? 0 : 20;
+    }));
+    const quiet = inc.choice === 'mediator' ? 0.5 : 1;
+    if (new Rng(`${play.saveSeed}:leak:${inc.id}:${text.length}`).chance(ctx.cfg.production.incidents.leakScale * quiet * risk / 100)) known = 'press';
+  }
+  const line: LogLine = { week: absWeek(play.date), text, people: inc.people, known };
+  (p.log ??= []).push(line);
+  return line;
+}
+
+/** Choose how to handle a problem on one of the studio's films. */
+export function decideIncident(base: SimContext, game: Game, filmId: string, incidentId: string, choiceId: string): Game {
+  const play: PlaySave = { ...game.play, ledger: game.play.ledger.map((l) => ({ ...l })), slate: game.play.slate.map((x) => (x.id === filmId ? { ...x, incidents: x.incidents?.map((i) => ({ ...i })), contingency: x.contingency && { ...x.contingency }, log: [...(x.log ?? [])] } : x)) };
+  const ctx = playContext(gameContext(base, game.world), play);
+  const p = play.slate.find((x) => x.id === filmId);
+  const at = p?.incidents?.findIndex((i) => i.id === incidentId) ?? -1;
+  if (!p || at < 0) throw new Error('No such problem on that film.');
+  const inc = p.incidents![at]!;
+  if (inc.choice) throw new Error('That has already been decided.');
+  if (inc.week > absWeek(play.date)) throw new Error('That hasn\'t happened yet.');
+  if (!incidentChoices(ctx, inc, incidentFilm(p)).some((x) => x.id === choiceId)) throw new Error('Not one of the choices.');
+  const done = resolveIncident(ctx, inc, choiceId, incidentFilm(p), absWeek(play.date));
+  p.incidents![at] = done;
+  settleIncident(play, p, done);
+  logLine(ctx, play, p, done, decisionText(ctx, p, done), done.choice !== 'mediator');
+  play.inbox = play.inbox.map((m) => (m.incidentId === incidentId ? { ...m, attention: false } : m));
+  return { ...game, play };
+}
+
+/** Memo title and log line for a problem as it surfaces. */
+function incidentStory(kind: Incident['kind'], v: { title: string; star: string; director: string; amount: string }): { title: string; log: string } {
+  switch (kind) {
+    case 'clash': return { title: `Trouble on the set of ‘${v.title}’`, log: `${v.director} and ${v.star} clashed on set.` };
+    case 'injury': return { title: `${v.star} hurt on ‘${v.title}’`, log: `${v.star} was injured during a stunt.` };
+    case 'walkout': return { title: `${v.star} walks off ‘${v.title}’`, log: `${v.star} walked off the set.` };
+    case 'overage': return { title: `‘${v.title}’ is running over`, log: `The shoot fell behind: ${v.amount} over.` };
+    case 'dailies': return { title: `The dailies on ‘${v.title}’ are special`, log: 'The dailies came back better than anyone hoped.' };
+  }
+}
+
+/** A problem shows the player something about the people in it. */
+function revealFromIncident(ctx: SimContext, play: PlaySave, inc: Incident) {
+  const r = ctx.cfg.results;
+  const stat = inc.kind === 'overage' ? 'budgetDiscipline' : inc.kind === 'injury' ? 'professionalism' : inc.kind === 'dailies' ? 'consistency' : 'ego';
+  const factor = inc.kind === 'clash' || inc.kind === 'walkout' ? r.revealTroubled : r.revealProfessionalism;
+  const rng = new Rng(`${play.saveSeed}:reveal:${inc.id}`);
+  for (const id of inc.people) {
+    const person = ctx.db.actors[id] ?? ctx.db.directors[id];
+    const truth = person ? (personStatsAt(ctx.cfg, person, play.date, ctx.statChanges).hidden as Record<string, number | undefined>)[stat] : undefined;
+    if (truth === undefined) continue;
+    const cur = knownRange(ctx.cfg, play.discovered, play.saveSeed, id, stat, truth);
+    play.discovered = { ...play.discovered, [id]: { ...play.discovered[id] } };
+    reveal(ctx.cfg, play.discovered, rng, play.saveSeed, id, stat, truth, Math.floor((cur.hi - cur.lo) * factor));
+  }
+}
+
+function decisionText(ctx: SimContext, p: Production, inc: Incident): string {
+  const label = incidentChoices(ctx, inc, incidentFilm(p)).find((x) => x.id === inc.choice)?.label ?? inc.choice;
+  const how = inc.byDefault ? 'The line producer\'s call' : 'Decision';
+  const money = inc.cost ? `, ${moneyText(inc.cost)}` : '';
+  return `${how}: ${label}${money}.${inc.outcome && inc.outcome !== label ? ` ${inc.outcome}` : ''}`;
 }
 
 /** Money already promised to future weeks (marketing not yet spent). */
@@ -476,6 +577,48 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       inbox(play, date, 'production', `Cameras roll on ‘${title}’`, memo('memo_cameras', vars), false, p.id);
       say(news('cameras_roll', vars), [p.id]);
     }
+    // Live production: problems surface during the shoot; one left a week gets the line producer's call.
+    if (p.incidents) {
+      p.incidents = [...p.incidents];
+      if (p.contingency) p.contingency = { ...p.contingency };
+      p.log = [...(p.log ?? [])];
+      for (let k = 0; k < p.incidents.length; k++) {
+        let inc = p.incidents[k]!;
+        if (!inc.choice && inc.week < now) {
+          inc = resolveIncident(ctx, inc, inc.defaultChoice, incidentFilm(p), now, true);
+          p.incidents[k] = inc;
+          settleIncident(play, p, inc);
+          logLine(ctx, play, p, inc, decisionText(ctx, p, inc), true);
+          const done = inc.id;
+          play.inbox = play.inbox.map((m) => (m.incidentId === done ? { ...m, attention: false } : m));
+        }
+        if (inc.week !== now) continue;
+        const who = inc.people.find((x) => x !== p.directorId) ?? inc.people[0];
+        const v = { ...vars, star: who ? personName(ctx, who) : lead, amount: moneyText(inc.amount ?? 0) };
+        const story = incidentStory(inc.kind, v);
+        const item = inbox(play, date, 'production', story.title, memo(`memo_incident_${inc.kind}`, v), inc.kind !== 'dailies', p.id);
+        item.incidentId = inc.id;
+        revealFromIncident(ctx, play, inc);
+        const line = logLine(ctx, play, p, inc, story.log, true);
+        if (line.known === 'press') say(news(`leak_${inc.kind}`, v), [p.id]);
+        if (inc.kind === 'dailies') {
+          // Nothing to decide: the good news is simply noted.
+          p.incidents[k] = resolveIncident(ctx, inc, 'noted', incidentFilm(p), now);
+          item.attention = false;
+        }
+      }
+    }
+    if (now === p.schedule.wrap && p.contingency && p.contingency.refunded === undefined) {
+      const refund = Math.max(0, p.contingency.held - p.contingency.used);
+      p.contingency = { ...p.contingency, refunded: refund };
+      if (refund > 0) {
+        play.cash += refund;
+        ledgerYear(play, play.date.year).spent -= refund;
+        (p.log ??= []).push({ week: now, text: `Wrapped with ${moneyText(refund)} of the contingency unspent; it comes back to the studio.`, people: [], known: 'studio' });
+      } else if (p.contingency.used > p.contingency.held) {
+        (p.log ??= []).push({ week: now, text: `Wrapped ${moneyText(p.contingency.used - p.contingency.held)} over budget, past the contingency.`, people: [], known: 'studio' });
+      }
+    }
     if (now === p.schedule.wrap) {
       inbox(play, date, 'production', `‘${title}’ wraps`, memo('memo_wrap', vars), false, p.id);
       say(news('wrap', vars), [p.id]);
@@ -484,8 +627,9 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (now === r && !p.result) {
       tracked.set(p.id, trackingFor(ctx, play, p).opening);
       const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit };
+      const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: p.contingency ? p.contingency.used - p.contingency.held : 0 } : undefined;
       const result = simulateFilm(ctx, {
-        plan, beatIds: p.beatIds, release: { date: p.release, marketing: p.marketing },
+        plan, beatIds: p.beatIds, release: { date: p.release, marketing: p.marketing }, ...(live ? { production: live } : {}),
         saveSeed: play.saveSeed, discovered: play.discovered, scriptCost: p.costs.script,
         competitors: competitorsAround(ctx, play, p.release), filmId: `${studioPack(play.studioId)}:film.${play.saveSeed}-${p.id}`,
       }, new Rng(`${play.saveSeed}:film:${p.id}`));
@@ -513,6 +657,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         legs: Math.round(res.boxOffice.legs * 100) / 100,
         reviews: res.reviews.map((v) => ({ criticId: v.criticId, score: v.score, quote: v.quote })),
         notes: behindTheScenes(ctx, res),
+        ...(p.log?.length ? { shoot: p.log.map((l) => l.text) } : {}),
       };
       play.films.push(made);
       play.slate = play.slate.filter((x) => x.id !== p.id);

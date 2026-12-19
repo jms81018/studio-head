@@ -1,11 +1,33 @@
 import { create } from 'zustand';
 import {
-  absWeek, advanceWeek, buyScript, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
+  absWeek, advanceWeek, buyScript, decideIncident, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, FIRST_START_YEAR, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
   type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
 } from '../../../engine';
 import { saveStore } from '../platform/desktop';
+import type { BalanceConfig } from '../../../engine';
+
+/**
+ * Development builds only: `?set=production.incidents.enabled=true` (repeatable) changes a balance
+ * value for this session, like the balance report's --set. Release builds always use balance.json.
+ */
+function devBalance(): BalanceConfig {
+  if (!import.meta.env.DEV || typeof location === 'undefined') return defaultBalance;
+  const sets = new URLSearchParams(location.search).getAll('set');
+  if (!sets.length) return defaultBalance;
+  const cfg = JSON.parse(JSON.stringify(defaultBalance)) as Record<string, unknown>;
+  for (const expr of sets) {
+    const [path, raw] = [expr.slice(0, expr.indexOf('=')), expr.slice(expr.indexOf('=') + 1)];
+    const keys = path.split('.');
+    let o = cfg as Record<string, unknown>;
+    for (const k of keys.slice(0, -1)) o = (o[k] ?? {}) as Record<string, unknown>;
+    let v: unknown = raw;
+    try { v = JSON.parse(raw); } catch { /* keep the string */ }
+    o[keys.at(-1)!] = v;
+  }
+  return cfg as unknown as BalanceConfig;
+}
 import { dateLabel } from './format';
 import { stopSet, useOptions } from './options';
 
@@ -96,6 +118,8 @@ interface GameState {
   newPitches: () => void;
   /** Buy the drafted script and hold it in development. */
   buyDraftScript: () => void;
+  /** Choose how to handle a problem on a film in production. */
+  decide: (filmId: string, incidentId: string, choiceId: string) => void;
   /** The draft as engine choices, if complete. */
   choices: () => FilmChoices | null;
   /** Greenlight the draft into the slate. */
@@ -224,7 +248,7 @@ export const useGame = create<GameState>((set, get) => {
     dirty: false,
 
     init: (res) => {
-      const packBase = { cfg: defaultBalance, db: res.db, currencyYears: res.currencyYears };
+      const packBase = { cfg: devBalance(), db: res.db, currencyYears: res.currencyYears };
       set({ packBase, base: packBase, packs: res.packs });
       void get().refreshSaves();
     },
@@ -345,6 +369,14 @@ export const useGame = create<GameState>((set, get) => {
       const { packBase, base, save, world, draft } = get();
       if (!packBase || !base || !save || !draft.offer) return;
       const out = buyScript(base, { play: save, world }, draft.offer.pitch.script.id);
+      set({ ...gameState(packBase, out), dirty: true });
+      autosave(get, set);
+    },
+
+    decide: (filmId, incidentId, choiceId) => {
+      const { packBase, base, save, world } = get();
+      if (!packBase || !base || !save) return;
+      const out = decideIncident(base, { play: save, world }, filmId, incidentId, choiceId);
       set({ ...gameState(packBase, out), dirty: true });
       autosave(get, set);
     },

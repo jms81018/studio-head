@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import {
-  absWeek, committedSpend, developmentCap, filmCap, filmsInProgress, fromAbsWeek, frontPage, headline, isWorking, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
+  absWeek, committedSpend, developmentCap, incidentChoices, openIncidents, filmCap, filmsInProgress, fromAbsWeek, frontPage, headline, isWorking, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
   type ChartRow, type EraSkin, type FrontPage as Paper, type InboxItem, type MainEvent, type PitchOffer, type PlaySave, type Production, type SimContext,
 } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
@@ -416,6 +416,7 @@ function SlateBoard({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin
                     <div className="tt">{p.pitch.script.title}</div>
                     <div className="g">{ctx.db.genres[p.pitch.script.genre]?.name} · {STAGE_LABEL[stage]}</div>
                     <div className="n">{cardNote(ctx, save, p)}</div>
+                    {openIncidents(save, p).length > 0 && <div className="h-alert">Decision needed: see the in-tray</div>}
                     {p.result ? <div className="prog"><i style={{ width: `${stageProgress(ctx, p, save.date) * 100}%` }} /></div> : <ScheduleStrip p={p} now={now} />}
                   </button>
                 );
@@ -463,6 +464,26 @@ function InTray({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin: Er
   const action = (i: InboxItem) => {
     if (i.kind === 'opening' && i.filmId && save.slate.some((p) => p.id === i.filmId && p.result)) return <button className="h-stamp" onClick={() => g.setView({ kind: 'event', productionId: i.filmId! })}>Replay the opening</button>;
     if (i.kind === 'results' && i.filmId) return <button className="h-stamp" onClick={() => g.setView({ kind: 'results', filmId: i.filmId! })}>Open the books</button>;
+    if (i.incidentId && i.filmId) {
+      const p = save.slate.find((x) => x.id === i.filmId);
+      const inc = p && openIncidents(save, p).find((x) => x.id === i.incidentId);
+      if (p && inc) {
+        const film = { budget: p.budget, directorId: p.directorId, cast: p.cast, greenlit: p.greenlit };
+        const left = p.contingency ? Math.max(0, p.contingency.held - p.contingency.used) : 0;
+        return (
+          <div className="h-choices">
+            {incidentChoices(ctx, inc, film).map((c, k) => (
+              <button key={c.id} className="h-stamp" title={c.detail} onClick={() => g.decide(p.id, inc.id, c.id)}>
+                {c.label}{c.cost ? ` · ${money(c.cost)}` : ''}{k === 0 ? ' (default)' : ''}
+              </button>
+            ))}
+            <span className="h-contingency">Contingency left: {money(left)}. If you don't decide this week, the line producer takes the default.</span>
+          </div>
+        );
+      }
+      const done = p?.incidents?.find((x) => x.id === i.incidentId);
+      return done?.choice ? <span className="h-decided">{done.byDefault ? 'Line producer\'s call' : 'Decided'}: {incidentChoices(ctx, done, { budget: p!.budget, directorId: p!.directorId, cast: p!.cast, greenlit: p!.greenlit }).find((c) => c.id === done.choice)?.label}</span> : null;
+    }
     if (i.kind === 'scripts' || i.kind === 'welcome') return <button className="h-stamp" onClick={() => { g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); }}>Read the scripts</button>;
     return null;
   };

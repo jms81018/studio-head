@@ -22,7 +22,7 @@ import { actorFee, directorFee } from '../sim/salary';
 import { Rng } from '../rng/rng';
 
 import type { Booking, MadeFilm, PitchOffer, PlaySave } from './state';
-import { scheduleFor } from './schedule';
+import { actorsFreeAt, scheduleFor } from './schedule';
 
 export function newPlaySave(ctx: SimContext, studioId: string, startYear: number, saveSeed: string): PlaySave {
   const studio = ctx.db.studios[studioId];
@@ -157,7 +157,8 @@ export interface ActorOption {
 
 export function actorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): ActorOption[] {
   const genre = ctx.db.genres[plan.script.genre]!;
-  const busy = unavailable(ctx, save, scheduleFor(ctx, plan.script, absWeek(save.date)).wrap);
+  const now = absWeek(save.date);
+  const busy = unavailable(ctx, save, actorsFreeAt(ctx, scheduleFor(ctx, plan.script, now), now));
   return Object.values(ctx.db.actors)
     .filter((a) => isWorking(ctx.cfg, a, save.date.year, 8))
     .map((a) => ({
