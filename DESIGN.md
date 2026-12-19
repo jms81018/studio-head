@@ -90,10 +90,15 @@ hits, flops make sense, and lucky outliers are rare but possible.
 
 The data model leaves room for all of these; none is built in version one.
 
+- **Version 1.1 (approved, immediately after version one):** properties and rights, persistent
+  characters and recasting, fidelity, multi-film contracts, basic sequel and setup tracking. Design:
+  [docs/proposals/universes.md](docs/proposals/universes.md). Step 7 lays the data groundwork.
+- **Version two (approved):** rival studio slates and rights bidding, phase plans and crossovers, the full
+  continuity web.
 - **Version two candidates:** rival studios running their own slates and decisions (poaching talent,
   release date fights; also the natural brake on a snowballing expert player), talent scouting and a
-  talent pipeline, awards shows, chemistry between actors, franchise fatigue, shared-universe continuity,
-  era trend shifts, random actor deaths and recasting, writer relationships that improve the pitch desk.
+  talent pipeline, awards shows, chemistry between actors, franchise fatigue,
+  era trend shifts, random actor deaths, writer relationships that improve the pitch desk.
 - **Version three candidates:** TV and networks, streaming (the shrinking home video line after the DVD
   peak sets this up), merchandise and theme parks.
 - **After version one, on desktop:** Steamworks (achievements, cloud saves, Workshop upload and download).

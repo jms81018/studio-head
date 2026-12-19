@@ -30,17 +30,30 @@ rough and what's next, then commit and push to `jms81018/studio-head`.
 ## Current step: 7, full version one data
 
 Next actions:
-1. About 300 actors, 30 directors and 12 studios with careers and film histories before 1985.
-2. A realistic star share; check a 2015 start has stars, name actors and unknowns.
-3. Re-check star pricing once the real cast is in. Ask before any economy change.
+1. Data groundwork from the approved universes proposal ([docs/proposals/universes.md](docs/proposals/universes.md)):
+   schemas and loading for `rights_holders`, `properties`, `arcs`, `universes`, plus extended `characters`
+   and `films`; reference checks; Database browse views. **No new game rules**: the franchise factor reads
+   the property's fanbase with the same numbers.
+2. About 300 actors, 30 directors and 12 studios with careers and film histories before 1985, with
+   character castings (who played whom) in the franchise films.
+3. Lodestar Comics and the other example properties in the base pack.
+4. A realistic star share; check a 2015 start has stars, name actors and unknowns.
+5. Re-check star pricing once the real cast is in. Ask before any economy change.
+6. Confirm the player can run several projects at once.
+7. **Then propose an order** for production as a live process, the gossip column, record histories
+   and yearly board goals, to come before ratings and marketing.
 
 ## Then
 
 7. **Full version one data (current):** about 300 actors, 30 directors, 12 studios, with careers and film histories
-   before 1985, and a realistic star share (the 20 sample actors are star-heavy).
+   before 1985, and a realistic star share (the 20 sample actors are star-heavy). Plus the universes data
+   groundwork (see current step).
    - Check a 2015 start has a normal mix of stars, name actors and unknowns.
    - **Then re-check star pricing:** draw currently moves money more than script or director.
    - Ask before any economy change.
+7½. **Before ratings and marketing (order to be proposed after step 7):** production as a live process
+   with weekly decisions, the gossip column with source reliability, record histories ("this week in
+   history", record lineages), yearly board goals.
 8. **Ratings, marketing, press tours, difficulty:**
    - Content tags on beats and ratings (G to NC-17) with real-world style rules, affecting audience,
      merchandise potential and critics.
@@ -74,6 +87,14 @@ Next actions:
 - Desktop: the app has no icon yet.
 
 ## After version one
+
+**Version 1.1, immediately after version one:** properties and rights (options, licenses, deadlines,
+abstract market interest), persistent characters (state, relationships, portrayals) and recasting,
+fidelity (a specific list of changes built from each property's sacred elements, with the stance as a
+shortcut), multi-film contracts, basic sequel and setup tracking.
+
+**Version 2:** rival studio slates and rights bidding, phases and crossovers, plus the rest of the
+continuity system (facts and breaks, homework and fatigue, reboots and continuities).
 
 Version two and three candidates are listed in [DESIGN.md](DESIGN.md#deferred-to-later-versions):
 rival studio slates, scouting, awards, chemistry, franchise fatigue, shared universes, era trends, deaths

@@ -1,6 +1,7 @@
 # Gap analysis: what Total Extreme Wrestling does that STUDIO HEAD doesn't yet
 
-> **Status: proposal, not approved.** Design only.
+> **Status: accepted as a direction.** Production as a live process, the gossip column, record histories
+> and yearly board goals come before ratings and marketing, in an order to be proposed after step 7.
 
 Each row says what TEW does, what we have today, and the studio equivalent proposed. "When" places it
 in the version one steps or after them (see [universes.md](universes.md) section 6 and ROADMAP.md).

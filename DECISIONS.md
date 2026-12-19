@@ -107,6 +107,20 @@ ones; where a later decision changed an earlier one, the entry says so. The game
 | **Generated titles avoid repeating words** on one pitch desk and within a year's rival slate. Base pack titles and phrases are original, never real film titles or near copies. | Variety, and the base universe stays fully fictional. |
 | **The hub is dense like TEW**, and the greenlight screens use the paper look. | Less empty space; one design system. |
 
+## Source material and universes
+
+Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis: [docs/proposals/tew-gap-analysis.md](docs/proposals/tew-gap-analysis.md).
+
+| Decision | Reason |
+|---|---|
+| **Step 7 lays the data groundwork only:** new pack files (rights holders, properties, arcs, universes), extended characters and films, character castings in the pre-1985 history, Lodestar Comics in the base pack. No new game rules. | Writing 300 actors' histories once, with who played whom, avoids redoing the most expensive work later. |
+| **Version 1.1, immediately after version one:** properties and rights, persistent characters, fidelity, basic sequel and setup tracking (plus multi-film contracts and recasting, which they need). | The core of the long-term goal without waiting for rivals. |
+| **Version 2:** rival studios and rights bidding, phases and crossovers. | Rights only become a real contest once rivals bid; phases and crossovers need the continuity base first. |
+| **Fidelity is a specific list of changes** built from each property's sacred elements; the stance (faithful, adapted, in name only) is a shortcut that picks typical changes. The UI shows only the top few sacred elements per property. | Depth for modders and players who want it, a quick path for those who don't, and no wall of options. |
+| Characters exist apart from actors; an original hit can become a property. | Universes outlive casts; the player's own films can seed universes. |
+| After step 7, propose an order for production as a live process, the gossip column, record histories and yearly board goals, all before ratings and marketing. | The biggest feel gains for the least work (from the gap analysis). |
+| The player must be able to run several projects at once. | Core to the TEW feel: many things in motion. |
+
 ## Desktop and Steam
 
 | Decision | Reason |

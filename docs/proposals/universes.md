@@ -1,6 +1,9 @@
 # Proposal: source material, characters and shared universes
 
-> **Status: proposal, not approved.** Design only; nothing here is built. Numbers are starting guesses
+> **Status: approved (December 2026)** with this split: step 7 builds the data groundwork only; version 1.1
+> builds properties, rights, persistent characters, fidelity (the specific list, with the stance as a
+> shortcut; the UI shows the top few sacred elements) and basic sequel and setup tracking; version 2 builds
+> rival bidding, phases and crossovers. Nothing beyond step 7's groundwork is built yet. Numbers are starting guesses
 > to tune with the balance tools, like every other number in `balance.json`.
 
 The goal: modders can run large shared universes built on source material (comics, novels, games,
