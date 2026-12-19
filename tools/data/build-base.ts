@@ -12,6 +12,8 @@
  *   played which character, plus setups, payoffs and facts.
  *
  * It refuses to run twice: after the first run, the JSON in packs/base is the source of truth.
+ * Since then people were curated by hand (names, profiles, director specialties) and the background
+ * history is regenerated with tools/data/rebuild-history.ts.
  * The output is deterministic (fixed seed).
  */
 import { readFileSync, writeFileSync } from 'node:fs';

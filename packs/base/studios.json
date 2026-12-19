@@ -26,6 +26,13 @@
       "base:genre.drama": 15,
       "base:genre.romance": 8,
       "base:genre.thriller": 5
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Prestige drama",
+        "signature": "Awards first, profits second, and a lobby full of statuettes.",
+        "reputation": "The town’s old money. Talent takes less to work there; the board takes more convincing."
+      }
     }
   },
   {
@@ -55,6 +62,13 @@
       "base:genre.horror": 20,
       "base:genre.thriller": 10,
       "base:genre.action": 8
+    },
+    "ext": {
+      "profile": {
+        "specialty": "R-rated action and horror",
+        "signature": "Cheap, fast and loud. The poster is approved before the script.",
+        "reputation": "Drive-in upstart turned contender. Pays late, greenlights fast."
+      }
     }
   },
   {
@@ -84,6 +98,13 @@
       "base:genre.animation": 25,
       "base:genre.fantasy": 12,
       "base:genre.comedy": 8
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Animated family features",
+        "signature": "A mascot on every lunchbox and a sing-along in every picture.",
+        "reputation": "The family brand. Parents trust the logo more than the reviews."
+      }
     }
   },
   {
@@ -96,7 +117,7 @@
       "primary": "#7a1f2b",
       "secondary": "#e8c66a"
     },
-    "bio": "The oldest lot on the boulevard. Family pictures, holiday musicals and a mascot older than most of its executives.",
+    "bio": "The oldest lot on the boulevard. Holiday musicals, screwball comedies and costume romance, made by people who still call it the picture business.",
     "cash": 210000000,
     "prestige": 62,
     "distribution": {
@@ -104,15 +125,22 @@
       "international": 80
     },
     "brand": {
-      "familyFriendly": 88,
-      "prestige": 55,
+      "familyFriendly": 75,
+      "prestige": 65,
       "edgy": 8,
       "blockbuster": 70
     },
     "genreSpecialties": {
-      "base:genre.comedy": 8,
-      "base:genre.fantasy": 10,
-      "base:genre.animation": 6
+      "base:genre.romance": 10,
+      "base:genre.comedy": 10,
+      "base:genre.drama": 5
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Musicals, comedies and costume pictures",
+        "signature": "Holiday musicals, screwball comedies and period romance, made the old way.",
+        "reputation": "The oldest lot on the boulevard. Grand, slow and allergic to anything with an R."
+      }
     }
   },
   {
@@ -142,6 +170,13 @@
       "base:genre.action": 14,
       "base:genre.scifi": 8,
       "base:genre.thriller": 5
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Blockbuster action",
+        "signature": "Big guns, bigger budgets, global openings.",
+        "reputation": "The summer studio, still sore about the 1981 comic picture."
+      }
     }
   },
   {
@@ -170,6 +205,13 @@
     "genreSpecialties": {
       "base:genre.animation": 18,
       "base:genre.fantasy": 6
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Hand-drawn animation",
+        "signature": "Every cel signed by the artist who painted it.",
+        "reputation": "Artists’ studio. Beautiful, beloved and always behind schedule."
+      }
     }
   },
   {
@@ -198,6 +240,13 @@
     "genreSpecialties": {
       "base:genre.comedy": 12,
       "base:genre.romance": 14
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Romantic comedy",
+        "signature": "Small-town weddings, meet-cutes and a happy ending guaranteed.",
+        "reputation": "Cozy and reliable. Rarely a smash, almost never a disaster."
+      }
     }
   },
   {
@@ -226,6 +275,13 @@
     "genreSpecialties": {
       "base:genre.scifi": 16,
       "base:genre.fantasy": 10
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Science fiction and fantasy effects",
+        "signature": "Spaceships, dragons and an effects shop that rivals rent by the week.",
+        "reputation": "Model makers who became moguls. Tech first, story second."
+      }
     }
   },
   {
@@ -254,6 +310,13 @@
     "genreSpecialties": {
       "base:genre.thriller": 14,
       "base:genre.action": 8
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Location thrillers",
+        "signature": "Four countries, one briefcase, financed on presales.",
+        "reputation": "Lean and international. Sells overseas before it shoots."
+      }
     }
   },
   {
@@ -282,6 +345,13 @@
     "genreSpecialties": {
       "base:genre.drama": 16,
       "base:genre.romance": 6
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Festival drama",
+        "signature": "The films two former critics kept asking for.",
+        "reputation": "Festival darlings on thin margins. Stars take pay cuts for the prestige."
+      }
     }
   },
   {
@@ -291,8 +361,8 @@
     "founded": 1966,
     "tier": "indie",
     "colors": {
-      "primary": "#111111",
-      "secondary": "#b81d24"
+      "primary": "#1e3b2f",
+      "secondary": "#c9d6c3"
     },
     "bio": "Drive-in horror on drive-in budgets. Owns a fog machine, a lake and the rights to a very persistent gravedigger.",
     "cash": 22000000,
@@ -310,6 +380,13 @@
     "genreSpecialties": {
       "base:genre.horror": 18,
       "base:genre.thriller": 5
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Low-budget horror",
+        "signature": "A fog machine, a lake and the sequel rights to everything.",
+        "reputation": "Horror on drive-in money. Its gravedigger has outlived three studio heads."
+      }
     }
   },
   {
@@ -337,6 +414,13 @@
     },
     "genreSpecialties": {
       "base:genre.comedy": 14
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Irreverent comedy",
+        "signature": "Loud, cheap and occasionally brilliant.",
+        "reputation": "College-radio crew who never grew up. Cult hits and lawsuits."
+      }
     }
   }
 ]

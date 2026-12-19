@@ -34,6 +34,13 @@
       "ego": 86,
       "budgetDiscipline": 24,
       "professionalism": 55
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Prestige drama and cerebral science fiction",
+        "signature": "Long silent opening shots and an ending that argues with the audience.",
+        "reputation": "The critics’ favourite and the accountants’ nightmare."
+      }
     }
   },
   {
@@ -71,6 +78,13 @@
       "ego": 40,
       "budgetDiscipline": 80,
       "professionalism": 86
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Practical-effects action",
+        "signature": "Real stunts, real explosions, and a hero who is limping by the last reel.",
+        "reputation": "Bankable. Studios hand her the summer picture and stop worrying."
+      }
     }
   },
   {
@@ -108,19 +122,26 @@
       "ego": 30,
       "budgetDiscipline": 88,
       "professionalism": 72
+    },
+    "ext": {
+      "profile": {
+        "specialty": "Ensemble comedy",
+        "signature": "Lets the cast improvise the last take of every scene.",
+        "reputation": "Actors love him; critics forget him by Friday."
+      }
     }
   },
   {
-    "id": "base:director.selma_reilly",
+    "id": "base:director.hedda_reilly",
     "name": {
-      "first": "Selma",
+      "first": "Hedda",
       "last": "Reilly"
     },
     "gender": "female",
     "birthYear": 1942,
     "debutYear": 1974,
     "nationality": "US",
-    "bio": "A former editor who cuts in camera.",
+    "bio": "Cut her teeth on drive-in creature features and never apologised for it. Her monsters are always a little sympathetic.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -128,8 +149,8 @@
       "base": 1095000
     },
     "genres": {
-      "base:genre.action": 12,
-      "base:genre.horror": 13
+      "base:genre.horror": 14,
+      "base:genre.thriller": 9
     },
     "tags": [
       "craftsman"
@@ -146,7 +167,13 @@
       "budgetDiscipline": 64,
       "professionalism": 54
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Creature horror",
+        "signature": "Shows the monster early and makes you feel sorry for it.",
+        "reputation": "Brilliant with rubber suits, impatient with actors."
+      }
+    }
   },
   {
     "id": "base:director.pete_hartigan",
@@ -158,7 +185,7 @@
     "birthYear": 1919,
     "debutYear": 1951,
     "nationality": "US",
-    "bio": "Shoots on real locations only, whatever the weather.",
+    "bio": "Started in radio mysteries and has made thrillers in five decades. Still draws every storyboard himself.",
     "career": {
       "curve": "steady"
     },
@@ -183,7 +210,13 @@
       "budgetDiscipline": 85,
       "professionalism": 74
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Classic suspense",
+        "signature": "A staircase, a shadow and a long wait for the bang.",
+        "reputation": "A living legend; almost nobody under fifty has worked with him."
+      }
+    }
   },
   {
     "id": "base:director.odette_driscoll",
@@ -195,7 +228,7 @@
     "birthYear": 1929,
     "debutYear": 1962,
     "nationality": "US",
-    "bio": "Shoots on real locations only, whatever the weather.",
+    "bio": "Shoots on real locations only, whatever the weather. Her fairy tales are muddy, cold and genuinely frightening.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -221,7 +254,13 @@
       "budgetDiscipline": 71,
       "professionalism": 62
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Dark fantasy",
+        "signature": "Fairy tales shot like war documentaries.",
+        "reputation": "Festival royalty who has never had a hit and doesn’t seem to want one."
+      }
+    }
   },
   {
     "id": "base:director.ethan_ellsworth",
@@ -233,7 +272,7 @@
     "birthYear": 1931,
     "debutYear": 1958,
     "nationality": "GB",
-    "bio": "Makes one personal film every three years; critics wait for each one.",
+    "bio": "Writes and directs bittersweet romances about long marriages, every one shot in the same seaside town.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -259,7 +298,13 @@
       "budgetDiscipline": 83,
       "professionalism": 41
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Bittersweet romance",
+        "signature": "Old couples, one last summer, a letter read aloud.",
+        "reputation": "Critics wait for each one; crews dread his rewrites on set."
+      }
+    }
   },
   {
     "id": "base:director.gordon_crocker",
@@ -271,7 +316,7 @@
     "birthYear": 1922,
     "debutYear": 1951,
     "nationality": "US",
-    "bio": "Shoots on real locations only, whatever the weather.",
+    "bio": "Has made animated features since the war, and drew the first walk cycle of the mascot on every Lanternlight lunchbox.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -279,8 +324,8 @@
       "base": 1047000
     },
     "genres": {
-      "base:genre.animation": 13,
-      "base:genre.action": 11
+      "base:genre.animation": 15,
+      "base:genre.fantasy": 9
     },
     "tags": [
       "auteur"
@@ -297,7 +342,13 @@
       "budgetDiscipline": 61,
       "professionalism": 68
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Classic animated musicals",
+        "signature": "Big musical numbers and a villain children remember for life.",
+        "reputation": "The grand old man of animation, slower with every picture."
+      }
+    }
   },
   {
     "id": "base:director.madeline_tanaka",
@@ -309,7 +360,7 @@
     "birthYear": 1943,
     "debutYear": 1969,
     "nationality": "US",
-    "bio": "Came from commercials and still thinks in thirty seconds.",
+    "bio": "Came from perfume commercials. Her weepies look like a million dollars and usually cost two.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -335,19 +386,25 @@
       "budgetDiscipline": 28,
       "professionalism": 74
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Glossy melodrama",
+        "signature": "Rain on windows, slow dissolves and a hospital in the last act.",
+        "reputation": "Makes audiences cry and producers sweat."
+      }
+    }
   },
   {
-    "id": "base:director.ken_crocker",
+    "id": "base:director.kenneth_vail",
     "name": {
-      "first": "Ken",
-      "last": "Crocker"
+      "first": "Kenneth",
+      "last": "Vail"
     },
     "gender": "male",
     "birthYear": 1938,
     "debutYear": 1971,
     "nationality": "US",
-    "bio": "Makes one personal film every three years; critics wait for each one.",
+    "bio": "Makes paranoid science fiction about bodies and machines. Fired from two studio pictures for refusing to cut a scene.",
     "career": {
       "curve": "steady"
     },
@@ -355,8 +412,8 @@
       "base": 535000
     },
     "genres": {
-      "base:genre.horror": 6,
-      "base:genre.scifi": 7
+      "base:genre.horror": 9,
+      "base:genre.scifi": 10
     },
     "tags": [
       "auteur"
@@ -373,7 +430,13 @@
       "budgetDiscipline": 58,
       "professionalism": 55
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Body-horror science fiction",
+        "signature": "The one scene that half the audience walks out of.",
+        "reputation": "Cult hero, studio headache."
+      }
+    }
   },
   {
     "id": "base:director.dudley_bachman",
@@ -385,7 +448,7 @@
     "birthYear": 1949,
     "debutYear": 1981,
     "nationality": "US",
-    "bio": "Never met a sequel they didn’t like.",
+    "bio": "Former effects supervisor who moved up to the big chair. His debut was the Third Rail picture, and he has never met a sequel he didn’t like.",
     "career": {
       "curve": "steady"
     },
@@ -411,7 +474,13 @@
       "budgetDiscipline": 37,
       "professionalism": 50
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Effects spectacle",
+        "signature": "The money shot is always the spaceship.",
+        "reputation": "Delivers the spectacle; treats the budget as a suggestion."
+      }
+    }
   },
   {
     "id": "base:director.denise_ingram",
@@ -423,7 +492,7 @@
     "birthYear": 1936,
     "debutYear": 1969,
     "nationality": "US",
-    "bio": "A former editor who cuts in camera.",
+    "bio": "Former science reporter who makes quiet, plausible science fiction, with a technical adviser for everything.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -449,19 +518,25 @@
       "budgetDiscipline": 65,
       "professionalism": 57
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Hard science fiction",
+        "signature": "No lasers, real equations, and a scientist who is right too late.",
+        "reputation": "Respected and prickly. Argues with every writer she meets."
+      }
+    }
   },
   {
-    "id": "base:director.selma_grady",
+    "id": "base:director.coral_grady",
     "name": {
-      "first": "Selma",
+      "first": "Coral",
       "last": "Grady"
     },
     "gender": "female",
     "birthYear": 1955,
     "debutYear": 1981,
     "nationality": "US",
-    "bio": "Has made a film in every genre and a bad one in none.",
+    "bio": "Former script supervisor whose first feature, a fairy-tale romance, was the sleeper hit of 1982.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -487,7 +562,13 @@
       "budgetDiscipline": 63,
       "professionalism": 54
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Fantasy romance",
+        "signature": "A wish, a mix-up and a kiss in the rain.",
+        "reputation": "Rising fast. Every studio wants her next one."
+      }
+    }
   },
   {
     "id": "base:director.emmett_buckley",
@@ -499,7 +580,7 @@
     "birthYear": 1955,
     "debutYear": 1983,
     "nationality": "US",
-    "bio": "A former editor who cuts in camera.",
+    "bio": "Made a sword-and-sorcery film for $400,000 at 26 and has talked about it ever since.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -507,7 +588,8 @@
       "base": 1141000
     },
     "genres": {
-      "base:genre.fantasy": 6
+      "base:genre.fantasy": 10,
+      "base:genre.action": 5
     },
     "tags": [
       "craftsman"
@@ -524,7 +606,13 @@
       "budgetDiscipline": 82,
       "professionalism": 67
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Sword and sorcery",
+        "signature": "Practical monsters, a lot of smoke and a hero with a borrowed sword.",
+        "reputation": "Talented, and always the first to say so."
+      }
+    }
   },
   {
     "id": "base:director.otis_yarrow",
@@ -536,7 +624,7 @@
     "birthYear": 1937,
     "debutYear": 1969,
     "nationality": "US",
-    "bio": "Knows what audiences want before they do.",
+    "bio": "Thirty years in television. Brings films in on schedule because he has never known another way.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -545,10 +633,10 @@
     },
     "genres": {
       "base:genre.thriller": 8,
-      "base:genre.animation": 10
+      "base:genre.comedy": 8
     },
     "tags": [
-      "commercial"
+      "journeyman"
     ],
     "stats": {
       "vision": 54,
@@ -562,19 +650,25 @@
       "budgetDiscipline": 90,
       "professionalism": 86
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Rescue jobs",
+        "signature": "Two cameras, flat lighting, wrapped by Friday.",
+        "reputation": "The studios’ fireman: sent in when a production is sinking."
+      }
+    }
   },
   {
-    "id": "base:director.bert_rocha",
+    "id": "base:director.lyle_rocha",
     "name": {
-      "first": "Bert",
+      "first": "Lyle",
       "last": "Rocha"
     },
     "gender": "male",
     "birthYear": 1928,
     "debutYear": 1961,
     "nationality": "US",
-    "bio": "Has made a film in every genre and a bad one in none.",
+    "bio": "Copperline’s master animator. Spent four years on a single feature, and it shows in every frame.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -583,7 +677,7 @@
     },
     "genres": {
       "base:genre.animation": 15,
-      "base:genre.action": 7
+      "base:genre.comedy": 7
     },
     "tags": [
       "craftsman"
@@ -600,19 +694,25 @@
       "budgetDiscipline": 65,
       "professionalism": 72
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Hand-crafted animation",
+        "signature": "Painted backgrounds you could hang in a gallery.",
+        "reputation": "A perfectionist: always late, usually worth it."
+      }
+    }
   },
   {
-    "id": "base:director.damon_radcliffe",
+    "id": "base:director.damon_ruskin",
     "name": {
       "first": "Damon",
-      "last": "Radcliffe"
+      "last": "Ruskin"
     },
     "gender": "male",
     "birthYear": 1935,
     "debutYear": 1965,
     "nationality": "US",
-    "bio": "A former editor who cuts in camera.",
+    "bio": "A shock merchant who worked out that audiences laugh hardest right after they scream.",
     "career": {
       "curve": "steady"
     },
@@ -621,7 +721,7 @@
     },
     "genres": {
       "base:genre.horror": 12,
-      "base:genre.animation": 11
+      "base:genre.comedy": 8
     },
     "tags": [
       "craftsman"
@@ -638,19 +738,25 @@
       "budgetDiscipline": 45,
       "professionalism": 47
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Horror comedy",
+        "signature": "A joke, a scream, then another joke.",
+        "reputation": "Fun on set, until he isn’t."
+      }
+    }
   },
   {
-    "id": "base:director.wilson_crocker",
+    "id": "base:director.wilson_pryce",
     "name": {
       "first": "Wilson",
-      "last": "Crocker"
+      "last": "Pryce"
     },
     "gender": "male",
     "birthYear": 1926,
     "debutYear": 1956,
     "nationality": "GB",
-    "bio": "Knows what audiences want before they do.",
+    "bio": "Has made sixty films and can’t name a favourite. Sells the title and the poster before there is a script.",
     "career": {
       "curve": "steady"
     },
@@ -658,8 +764,8 @@
       "base": 936000
     },
     "genres": {
-      "base:genre.scifi": 13,
-      "base:genre.romance": 13
+      "base:genre.action": 12,
+      "base:genre.comedy": 12
     },
     "tags": [
       "commercial"
@@ -676,7 +782,13 @@
       "budgetDiscipline": 78,
       "professionalism": 37
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Drive-in quickies",
+        "signature": "Title first, script later.",
+        "reputation": "Every picture makes money; none of them makes a list."
+      }
+    }
   },
   {
     "id": "base:director.amos_conley",
@@ -688,7 +800,7 @@
     "birthYear": 1928,
     "debutYear": 1959,
     "nationality": "US",
-    "bio": "The studio’s fixer when a production goes wrong.",
+    "bio": "Stuntman, then second-unit director, then the real thing. The studio calls him when a chase has to work.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -696,8 +808,8 @@
       "base": 1261000
     },
     "genres": {
-      "base:genre.fantasy": 11,
-      "base:genre.thriller": 13
+      "base:genre.thriller": 13,
+      "base:genre.action": 8
     },
     "tags": [
       "craftsman"
@@ -714,7 +826,13 @@
       "budgetDiscipline": 55,
       "professionalism": 70
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Chase thrillers",
+        "signature": "Car chases with real cars on real streets.",
+        "reputation": "Gets it done. Actors find him cold."
+      }
+    }
   },
   {
     "id": "base:director.boyd_judd",
@@ -726,7 +844,7 @@
     "birthYear": 1937,
     "debutYear": 1961,
     "nationality": "US",
-    "bio": "Has made a film in every genre and a bad one in none.",
+    "bio": "A former cameraman who shoots action like ballet and leaves the story to someone else.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -734,8 +852,8 @@
       "base": 1898000
     },
     "genres": {
-      "base:genre.animation": 15,
-      "base:genre.action": 11
+      "base:genre.action": 14,
+      "base:genre.scifi": 8
     },
     "tags": [
       "craftsman"
@@ -752,7 +870,13 @@
       "budgetDiscipline": 60,
       "professionalism": 66
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Stylish action",
+        "signature": "The whole fight in one long take.",
+        "reputation": "The best eye in town; the plot is somebody else’s problem."
+      }
+    }
   },
   {
     "id": "base:director.august_blaine",
@@ -764,7 +888,7 @@
     "birthYear": 1928,
     "debutYear": 1959,
     "nationality": "US",
-    "bio": "A former editor who cuts in camera.",
+    "bio": "Thirty years of courtroom and newsroom dramas. Unflashy, reliable and always near the award lists.",
     "career": {
       "curve": "steady"
     },
@@ -772,8 +896,8 @@
       "base": 1223000
     },
     "genres": {
-      "base:genre.horror": 11,
-      "base:genre.drama": 14
+      "base:genre.drama": 14,
+      "base:genre.thriller": 8
     },
     "tags": [
       "craftsman"
@@ -790,7 +914,13 @@
       "budgetDiscipline": 55,
       "professionalism": 63
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Courtroom and newsroom drama",
+        "signature": "A long speech in a wood-panelled room.",
+        "reputation": "A safe pair of hands for an adult drama."
+      }
+    }
   },
   {
     "id": "base:director.clyde_morrow",
@@ -802,7 +932,7 @@
     "birthYear": 1921,
     "debutYear": 1949,
     "nationality": "FR",
-    "bio": "Quietly the best-liked director on any lot.",
+    "bio": "Directed the musicals your parents fell in love to. A golden-age master with a famous temper.",
     "career": {
       "curve": "steady"
     },
@@ -810,8 +940,9 @@
       "base": 2647000
     },
     "genres": {
-      "base:genre.fantasy": 9,
-      "base:genre.romance": 12
+      "base:genre.romance": 12,
+      "base:genre.comedy": 7,
+      "base:genre.fantasy": 6
     },
     "tags": [
       "craftsman"
@@ -828,7 +959,13 @@
       "budgetDiscipline": 58,
       "professionalism": 73
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Musicals and big romance",
+        "signature": "A staircase number with two hundred dancers.",
+        "reputation": "A genius on his good days."
+      }
+    }
   },
   {
     "id": "base:director.duke_kane",
@@ -840,7 +977,7 @@
     "birthYear": 1934,
     "debutYear": 1967,
     "nationality": "US",
-    "bio": "On time, on budget and never in the trades.",
+    "bio": "Lanternlight’s house director: twenty family films, animated and live action, every one on time.",
     "career": {
       "curve": "steady"
     },
@@ -849,7 +986,7 @@
     },
     "genres": {
       "base:genre.animation": 11,
-      "base:genre.scifi": 8
+      "base:genre.fantasy": 8
     },
     "tags": [
       "craftsman"
@@ -866,7 +1003,13 @@
       "budgetDiscipline": 59,
       "professionalism": 80
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Family adventure",
+        "signature": "A talking-animal sidekick and a happy ending.",
+        "reputation": "Never in the trades, never over schedule."
+      }
+    }
   },
   {
     "id": "base:director.bruno_bailey",
@@ -878,7 +1021,7 @@
     "birthYear": 1920,
     "debutYear": 1947,
     "nationality": "GB",
-    "bio": "Shoots on real locations only, whatever the weather.",
+    "bio": "Golden-age epic maker who built a medieval city on a back lot and nearly sank a studio doing it.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -886,8 +1029,8 @@
       "base": 1302000
     },
     "genres": {
-      "base:genre.romance": 8,
-      "base:genre.scifi": 14
+      "base:genre.drama": 10,
+      "base:genre.action": 8
     },
     "tags": [
       "auteur"
@@ -904,19 +1047,25 @@
       "budgetDiscipline": 26,
       "professionalism": 70
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Historical epics",
+        "signature": "A cast of thousands, all of them real.",
+        "reputation": "A visionary that insurers won’t cover."
+      }
+    }
   },
   {
-    "id": "base:director.irene_calder",
+    "id": "base:director.irene_vasko",
     "name": {
       "first": "Irene",
-      "last": "Calder"
+      "last": "Vasko"
     },
     "gender": "female",
     "birthYear": 1949,
     "debutYear": 1977,
     "nationality": "US",
-    "bio": "A former editor who cuts in camera.",
+    "bio": "A former editor who cuts in camera. Her crime and war dramas run ninety minutes with no fat.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -925,7 +1074,7 @@
     },
     "genres": {
       "base:genre.action": 7,
-      "base:genre.drama": 7
+      "base:genre.drama": 9
     },
     "tags": [
       "craftsman"
@@ -942,7 +1091,13 @@
       "budgetDiscipline": 58,
       "professionalism": 79
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Lean crime drama",
+        "signature": "Ninety minutes, no fat, and an ending that doesn’t wait for you.",
+        "reputation": "The editor’s editor. Studios trust her with troubled scripts."
+      }
+    }
   },
   {
     "id": "base:director.dino_goodwin",
@@ -954,7 +1109,7 @@
     "birthYear": 1940,
     "debutYear": 1973,
     "nationality": "US",
-    "bio": "Has made a film in every genre and a bad one in none.",
+    "bio": "Shot The Gravedigger’s Daughter in his uncle’s cemetery for $90,000 and made Midnight Reel’s fortune.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -962,8 +1117,8 @@
       "base": 1537000
     },
     "genres": {
-      "base:genre.action": 6,
-      "base:genre.horror": 12
+      "base:genre.horror": 12,
+      "base:genre.thriller": 7
     },
     "tags": [
       "craftsman"
@@ -980,7 +1135,13 @@
       "budgetDiscipline": 49,
       "professionalism": 69
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Slashers",
+        "signature": "The killer’s view through a window.",
+        "reputation": "A genre master who wants to make a drama; nobody lets him."
+      }
+    }
   },
   {
     "id": "base:director.bert_sloane",
@@ -992,7 +1153,7 @@
     "birthYear": 1954,
     "debutYear": 1980,
     "nationality": "US",
-    "bio": "A former editor who cuts in camera.",
+    "bio": "Commercials kid who makes date movies look like perfume ads and sells a soundtrack with every one.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -1018,7 +1179,13 @@
       "budgetDiscipline": 62,
       "professionalism": 66
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Glossy date movies",
+        "signature": "Slow motion, neon and a hit single over the credits.",
+        "reputation": "Critics hate him; teenagers queue round the block."
+      }
+    }
   },
   {
     "id": "base:director.nora_haskell",
@@ -1030,7 +1197,7 @@
     "birthYear": 1919,
     "debutYear": 1946,
     "nationality": "US",
-    "bio": "Has made a film in every genre and a bad one in none.",
+    "bio": "The first woman to direct at Silver Harbor. Her post-war dramas are taught in film schools.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -1056,7 +1223,13 @@
       "budgetDiscipline": 51,
       "professionalism": 65
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Domestic drama",
+        "signature": "Women at kitchen tables saying exactly what they mean.",
+        "reputation": "Revered, semi-retired and choosy about projects."
+      }
+    }
   },
   {
     "id": "base:director.mabel_hendricks",
@@ -1068,7 +1241,7 @@
     "birthYear": 1960,
     "debutYear": 1987,
     "nationality": "US",
-    "bio": "Writes, directs and occasionally edits on a kitchen table.",
+    "bio": "A documentary editor in New York with a political thriller script that everyone keeps passing on.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -1094,7 +1267,13 @@
       "budgetDiscipline": 48,
       "professionalism": 65
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Paranoid political thrillers",
+        "signature": "Surveillance footage, overheard phone calls and no music.",
+        "reputation": "Unknown outside the documentary world."
+      }
+    }
   },
   {
     "id": "base:director.brock_mcgraw",
@@ -1106,7 +1285,7 @@
     "birthYear": 1963,
     "debutYear": 1988,
     "nationality": "US",
-    "bio": "Writes, directs and occasionally edits on a kitchen table.",
+    "bio": "Off-Broadway wunderkind with a hit play and a film deal waiting to happen.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -1114,8 +1293,8 @@
       "base": 1256000
     },
     "genres": {
-      "base:genre.animation": 8,
-      "base:genre.romance": 5
+      "base:genre.drama": 8,
+      "base:genre.romance": 6
     },
     "tags": [
       "auteur"
@@ -1132,6 +1311,12 @@
       "budgetDiscipline": 68,
       "professionalism": 100
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "specialty": "Stage-to-screen drama",
+        "signature": "Two actors, one room and a lot of shouting.",
+        "reputation": "Theatre people adore him; film people haven’t met him yet."
+      }
+    }
   }
 ]
