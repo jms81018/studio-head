@@ -240,6 +240,23 @@ is a moment (`number_one`, `big_opening`, `bomb`, `showdown`, `memo_campaign`, `
 entry is a template with `{placeholders}` such as `{title}`, `{studio}`, `{rival}`, `{gross}`. The base
 pack's `_readme` key lists every moment and its placeholders.
 
+- The game never shows the same memo text twice in one in-tray, and avoids repeating a headline within
+  8 weeks. Give each key many variants (the base pack has 6–12): templates whose wording pattern hasn't
+  been used yet are picked first.
+- A template is skipped when one of its placeholders has no value that week (for example `{rival}` when
+  nothing opens against the film), so you can write templates that only fit some situations.
+- If every template would repeat, the game adds a sentence from `<key>_tail` or `tail`.
+- `staff.<kind>` lists the named people who sign memos (`welcome`, `scripts`, `production`, `campaign`,
+  `opening`, `results`, `money`, `board`).
+
+### Titles (`titles.json`)
+
+Shared lists `titles.pattern`, `titles.adjective`, `titles.noun`, `titles.place`, `titles.name`, plus per
+genre `titles.genre.<genre>.noun`, `.adjective`, `.phrase` (whole ready-made titles) and `.pattern`.
+Patterns use `{adjective}`, `{noun}`, `{place}`, `{name}`, `{name2}` and `{thing}`. Titles on one pitch desk,
+and in one year's rival releases, re-roll to avoid reusing a word, so bigger lists mean fewer odd
+combinations. Keep titles original: no real film titles or close copies.
+
 ## Checking a pack
 
 ```bash

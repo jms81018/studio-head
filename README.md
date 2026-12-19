@@ -76,6 +76,7 @@ npx tsx tools/dev/career-curves.ts base:actor.cole_brannigan   # print a career 
 npx tsx tools/dev/one-film.ts 7 agnes_thorley action           # one film, pitch to results, as a report
 npx tsx tools/dev/save-size.ts                                 # size and load time of a real 40-year save
 npx tsx tools/dev/week-run.ts 12                               # a 12-year weekly game, headless, as a report
+npx tsx tools/dev/text-variety.ts 6                            # repeats in memos, headlines and titles over 6 years
 node tools/dev/browser-check.cjs                               # with npm run dev running: plays the hub in a
                                                                # real browser, screenshots to reports/screens/
 npx tsx tools/dev/quality-scenarios.ts                         # quality spread for named setups

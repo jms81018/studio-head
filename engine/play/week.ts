@@ -25,9 +25,9 @@ import { clamp } from '../sim/util';
 import { Rng } from '../rng/rng';
 import type { SaveWorld } from '../save/save';
 import { bookingClash, competitorsAround, newPlaySave, offerPitches, playContext, rivalSlate, type FilmChoices } from './desk';
-import { headline, moneyText } from './text';
+import { freshHeadline, listTitles, moneyText } from './text';
 import type { Booking, InboxItem, InboxKind, LedgerYear, MadeFilm, PlaySave, Production, StoredResult } from './state';
-import { weekendChart } from './paper';
+import { rivalFor, trackingFor, weekendChart } from './paper';
 import { generateTalent, withTalent } from '../world/talent';
 
 /** A running game: the play section and the world section of a save. */
@@ -169,7 +169,11 @@ export function startGame(base: SimContext, studioId: string, startYear: number,
   const now = absWeek(play.date);
   for (let w = now - ctx.cfg.studioSim.personBusyWeeks; w <= now; w++) play.bookings.push(...castRivals(ctx, play, w));
   const studio = ctx.db.studios[studioId]!;
-  inbox(play, play.date, 'welcome', `Welcome to ${studio.name}`, headline(ctx.db, new Rng(`${saveSeed}:welcome`), 'memo_welcome', {}), false);
+  const best = [...offered.offers].sort((a, b) => a.pitch.coverage.localeCompare(b.pitch.coverage))[0];
+  inbox(play, play.date, 'welcome', `Welcome to ${studio.name}`, freshHeadline(ctx.db, new Rng(`${saveSeed}:welcome`), 'memo_welcome', {
+    studio: studio.name, year: startYear, cash: moneyText(play.cash), count: offered.offers.length,
+    best: best?.pitch.script.title ?? 'nothing yet', grade: best?.pitch.coverage ?? '—',
+  }, new Set()), false);
   return { play, world: emptyGameWorld() };
 }
 
@@ -293,6 +297,16 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const studio = ctx.db.studios[play.studioId]!;
   const rng = new Rng(`${play.saveSeed}:week:${now}`);
   const firstItem = play.nextId;
+  // Never the same text twice: memos against the whole in-tray, headlines against the last two months.
+  const usedMemo = new Set(play.inbox.map((i) => i.body));
+  const usedNews = new Set(world.chronicle.weekly.filter((e) => now - absWeek(e.date) < 8).map((e) => e.text));
+  const memo = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedMemo, '', monthOf(date));
+  const news = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedNews, '', monthOf(date));
+  const studioOf = (id: string) => ctx.db.studios[id]?.name ?? 'an independent';
+  const leadOf = (filmId: string) => {
+    const b = play.bookings.find((x) => x.filmId === filmId && x.role === 'lead');
+    return b ? personName(ctx, b.personId) : 'an unknown cast';
+  };
   const opened: string[] = [];
   const finished: string[] = [];
   const newRecords: FilmRecord[] = [];
@@ -308,8 +322,14 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (last) {
       const releases = play.films.filter((f) => f.release.year === date.year - 1).length + play.slate.filter((p) => p.release.year === date.year - 1 && p.result).length;
       const profit = ledgerProfit(last);
+      const mine = play.films.filter((f) => f.release.year === date.year - 1).sort((a, b) => b.worldwide - a.worldwide);
+      const yearTop = world.films.filter((f) => f.year === date.year - 1).sort((a, b) => b.domestic + b.international - a.domestic - a.international)[0];
       inbox(play, date, 'board', `${date.year - 1}: ${profit >= 0 ? 'in the black' : 'in the red'}`,
-        headline(ctx.db, rng, 'memo_year', { year: date.year - 1, count: releases, profit: moneyText(profit) }), true);
+        memo(profit >= 0 ? 'memo_year_good' : 'memo_year_bad', {
+          year: date.year - 1, count: releases, profit: moneyText(profit), loss: moneyText(-profit), cash: moneyText(play.cash),
+          best: mine[0]?.title ?? 'nothing', bestGross: moneyText(mine[0]?.worldwide ?? 0),
+          worst: mine.at(-1)?.title ?? 'nothing', top: yearTop?.title ?? 'nobody’s film', topStudio: yearTop ? studioOf(yearTop.studioId) : 'nobody',
+        }), true);
     }
     compactChronicle(cfg, world.chronicle, date.year);
     // New faces arrive.
@@ -318,6 +338,9 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     });
     if (fresh.actors.length || fresh.directors.length) {
       world.people = { actors: [...world.people.actors, ...fresh.actors], directors: [...world.people.directors, ...fresh.directors] };
+      for (const a of fresh.actors.slice(0, 2)) {
+        news('newcomer', { name: `${a.name.first} ${a.name.last}`, age: date.year - a.birthYear, first: a.name.first });
+      }
       ctx = playContext(withTalent(ctx, fresh), play);
     }
   }
@@ -333,29 +356,62 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (f.kind === 'marketing') {
       ledger.marketing -= f.amount;
       const p = play.slate.find((x) => x.id === f.filmId);
-      if (p) inbox(play, date, 'campaign', `The campaign for ‘${p.pitch.script.title}’ starts`, headline(ctx.db, rng, 'memo_campaign', { title: p.pitch.script.title, cash: moneyText(-f.amount) }), true, p.id);
+      if (p) {
+        const rival = rivalFor(ctx, play, p);
+        const t = trackingFor(ctx, play, p);
+        inbox(play, date, 'campaign', `The campaign for ‘${p.pitch.script.title}’ starts`, memo(rival ? 'memo_campaign_rival' : 'memo_campaign', {
+          title: p.pitch.script.title, cash: moneyText(-f.amount), date: monthOf(p.release), tracking: moneyText(t.opening),
+          star: p.cast[0] ? personName(ctx, p.cast[0].personId) : 'the cast', director: personName(ctx, p.directorId),
+          rival: rival?.film.title ?? '', rivalStudio: rival ? studioOf(rival.film.studioId) : '', rivalTracking: rival ? moneyText(rival.tracking) : '',
+        }), true, p.id);
+      }
     } else ledger[f.kind] += f.amount;
     return false;
   });
 
   // 3. Rivals hire for the shoots starting now; old bookings fall away once their film is out.
   play.bookings = play.bookings.filter((b) => now <= b.from + s.leadTimeWeeks);
-  play.bookings.push(...castRivals(ctx, play, now));
+  const hired = castRivals(ctx, play, now);
+  play.bookings.push(...hired);
+  {
+    const leads = hired.filter((b) => b.role === 'lead').map((b) => ({ b, a: ctx.db.actors[b.personId]! })).filter((x) => x.a)
+      .map((x) => ({ ...x, draw: personStatsAt(cfg, x.a, date, ctx.statChanges).stats.draw ?? 0 })).sort((a, b) => b.draw - a.draw);
+    const top = leads[0];
+    if (top && top.draw >= 45 && rng.chance(0.7)) {
+      const dir = hired.find((b) => b.filmId === top.b.filmId && b.role === 'director');
+      const film = rivalSlate(ctx, play, fromAbsWeek(now + s.leadTimeWeeks).year).find((f) => f.record.id === top.b.filmId);
+      news(top.draw >= 65 ? 'rival_cast_star' : 'rival_cast', {
+        star: personName(ctx, top.b.personId), studio: studioOf(top.b.studioId), title: top.b.title,
+        director: dir ? personName(ctx, dir.personId) : 'a director to be named',
+        genre: film ? (ctx.db.genres[film.record.genre]?.name ?? 'picture').toLowerCase() : 'picture', date: monthOf(fromAbsWeek(now + s.leadTimeWeeks)),
+      });
+    }
+  }
 
   // 4. The slate: shoots start and wrap, films open, runs end.
+  const tracked = new Map<string, number>();
   for (const p of [...play.slate]) {
     const g = absWeek(p.greenlit);
     const r = absWeek(p.release);
     const title = p.pitch.script.title;
     const lead = p.cast[0] ? personName(ctx, p.cast[0].personId) : 'the cast';
-    const vars = { title, studio: studio.name, director: personName(ctx, p.directorId), star: lead, date: monthOf(p.release) };
+    const support = p.cast.find((c, i) => i > 0 && c.role !== 'cameo');
+    const vars = {
+      title, studio: studio.name, director: personName(ctx, p.directorId), star: lead, date: monthOf(p.release),
+      costar: support ? personName(ctx, support.personId) : lead, genre: (ctx.db.genres[p.pitch.script.genre]?.name ?? 'picture').toLowerCase(),
+      budget: moneyText(p.budget), wrap: monthOf(fromAbsWeek(g + s.personBusyWeeks)), weeks: s.personBusyWeeks - cfg.pipeline.preProductionWeeks,
+    };
     if (now === g + cfg.pipeline.preProductionWeeks) {
-      inbox(play, date, 'production', `Cameras roll on ‘${title}’`, headline(ctx.db, rng, 'memo_cameras', vars), false, p.id);
-      say(headline(ctx.db, rng, 'cameras_roll', vars), [p.id]);
+      inbox(play, date, 'production', `Cameras roll on ‘${title}’`, memo('memo_cameras', vars), false, p.id);
+      say(news('cameras_roll', vars), [p.id]);
     }
-    if (now === g + s.personBusyWeeks) inbox(play, date, 'production', `‘${title}’ wraps`, headline(ctx.db, rng, 'memo_wrap', vars), false, p.id);
+    if (now === g + s.personBusyWeeks) {
+      inbox(play, date, 'production', `‘${title}’ wraps`, memo('memo_wrap', vars), false, p.id);
+      say(news('wrap', vars), [p.id]);
+    }
 
     if (now === r && !p.result) {
+      tracked.set(p.id, trackingFor(ctx, play, p).opening);
       const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit };
       const result = simulateFilm(ctx, {
         plan, beatIds: p.beatIds, release: { date: p.release, marketing: p.marketing },
@@ -386,7 +442,11 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       play.films.push(made);
       play.slate = play.slate.filter((x) => x.id !== p.id);
       inbox(play, date, 'results', `Final results: ‘${title}’`,
-        headline(ctx.db, rng, 'memo_results', { title, total: moneyText(res.boxOffice.domestic), profit: `${res.profit >= 0 ? 'a profit of' : 'a loss of'} ${moneyText(Math.abs(res.profit))}` }), true, p.id);
+        memo(res.profit >= 0 ? 'memo_results_profit' : 'memo_results_loss', {
+          title, total: moneyText(res.boxOffice.domestic), worldwide: moneyText(res.worldwide), profit: moneyText(res.profit), loss: moneyText(-res.profit),
+          verdict: res.verdict.toLowerCase(), roi: res.roi.toFixed(2), weeks: runWeeks(ctx, res), star: lead,
+          video: moneyText(res.revenueSplit.ancillary), critic: res.criticScore, audience: res.audienceScore,
+        }), true, p.id);
       finished.push(p.id);
     }
   }
@@ -408,24 +468,54 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     const row = chart.find((c) => c.productionId === id);
     const rank = row?.rank ?? 99;
     const res = p.result!;
-    const vars = { title: p.pitch.script.title, studio: studio.name, rank: row ? rank : 'n/a', weekend: moneyText(res.boxOffice.openingWeekend) };
+    const track = tracked.get(id) ?? res.boxOffice.openingWeekend;
+    const vs = Math.round((res.boxOffice.openingWeekend / Math.max(1, track) - 1) * 100);
+    const reviews = [...res.reviews].sort((a, b) => b.score - a.score);
+    const rave = reviews[0];
+    const pan = reviews.at(-1);
+    const rival = rivalFor(ctx, play, p);
+    const vars = {
+      title: p.pitch.script.title, studio: studio.name, rank: row ? rank : 'n/a', weekend: moneyText(res.boxOffice.openingWeekend),
+      star: p.cast[0] ? personName(ctx, p.cast[0].personId) : 'the cast', director: personName(ctx, p.directorId),
+      tracking: moneyText(track), vs: `${vs >= 0 ? '+' : '−'}${Math.abs(vs)}%`, criticScore: res.criticScore, audienceScore: res.audienceScore,
+      critic: rave?.name ?? 'the critics', outlet: rave?.outlet ?? 'the trades', quote: rave?.quote ?? 'No comment.',
+      panCritic: pan?.name ?? 'the critics', panOutlet: pan?.outlet ?? 'the trades', panQuote: pan?.quote ?? 'No comment.',
+      rival: rival?.film.title ?? '', rivalWeekend: rival ? moneyText(rival.film.opening) : '',
+    };
     const tone = rank === 1 || res.boxOffice.openingWeekend > p.costs.production * 0.35 ? 'hit' : rank <= 5 ? 'ok' : 'soft';
-    inbox(play, date, 'opening', `Opening weekend: ‘${p.pitch.script.title}’`, headline(ctx.db, rng, `memo_opening_${tone}`, vars), true, id);
+    inbox(play, date, 'opening', `Opening weekend: ‘${p.pitch.script.title}’`, memo(`memo_opening_${tone}`, vars), true, id);
+    const loud = res.criticScore >= 50 ? rave : pan;
+    if (loud) say(news(res.criticScore >= 50 ? 'review_rave' : 'review_pan', { ...vars, critic: loud.name, outlet: loud.outlet, quote: loud.quote, score: loud.score }), [id]);
   }
   const top = chart[0];
   if (top) {
-    const vars = { title: top.title, studio: ctx.db.studios[top.studioId]?.name ?? 'an independent', weekend: moneyText(top.weekend), total: moneyText(top.total), weeks: top.weeks };
-    say(headline(ctx.db, rng, top.isNew ? 'number_one_new' : 'number_one', vars), [top.filmId]);
+    const rowVars = (row: (typeof chart)[number]) => {
+      const made = row.productionId ? play.slate.find((x) => x.id === row.productionId) : undefined;
+      const rec = world.films.find((f) => f.id === row.filmId);
+      return {
+        title: row.title, studio: studioOf(row.studioId), weekend: moneyText(row.weekend), total: moneyText(row.total), weeks: row.weeks, rank: row.rank,
+        star: made?.cast[0] ? personName(ctx, made.cast[0].personId) : leadOf(row.filmId),
+        genre: (ctx.db.genres[rec?.genre ?? row.genre]?.name ?? 'picture').toLowerCase(),
+        drop: row.change === null ? '' : `${Math.round(Math.abs(row.change) * 100)}%`,
+        second: chart[1]?.title ?? 'the pack', secondWeekend: chart[1] ? moneyText(chart[1].weekend) : '',
+      };
+    };
+    say(news(top.isNew ? 'number_one_new' : 'number_one', rowVars(top)), [top.filmId]);
     for (const row of chart.slice(1)) {
-      const v = { title: row.title, studio: ctx.db.studios[row.studioId]?.name ?? 'an independent', weekend: moneyText(row.weekend), total: moneyText(row.total), weeks: row.weeks };
-      if (row.isNew && row.rank <= 3) say(headline(ctx.db, rng, 'big_opening', v), [row.filmId]);
-      else if (!row.isNew && row.weeks >= 7 && row.rank <= 4) say(headline(ctx.db, rng, 'legs', v), [row.filmId]);
+      if (row.isNew && row.rank <= 3) say(news('big_opening', rowVars(row)), [row.filmId]);
+      else if (!row.isNew && row.weeks >= 7 && row.rank <= 4) say(news('legs', rowVars(row)), [row.filmId]);
     }
-  } else say(headline(ctx.db, rng, 'slow_week', {}));
+    // Milestones: a film's running total crosses a round number this weekend.
+    const marks = [50e6, 100e6, 150e6, 200e6, 300e6, 400e6, 500e6].map((m) => convertMoney(cfg, m, 1985, date.year, 'ticketPrice'));
+    for (const row of chart) {
+      const crossed = marks.filter((m) => row.total >= m && row.total - row.weekend < m).at(-1);
+      if (crossed) say(news('milestone', { ...rowVars(row), mark: moneyText(Math.round(crossed / 1e6) * 1e6) }), [row.filmId]);
+    }
+  } else say(news('slow_week', { month: monthOf(date) }));
   for (const rec of newRecords) {
     if (rec.source !== 'background' || rec.budget <= 0) continue;
     if (rec.opening < rec.budget * 0.06 && rec.budget > convertMoney(cfg, 10e6, 1985, date.year, 'productionCost')) {
-      say(headline(ctx.db, rng, 'bomb', { title: rec.title, studio: ctx.db.studios[rec.studioId]?.name ?? 'an independent', weekend: moneyText(rec.opening) }), [rec.id]);
+      say(news('bomb', { title: rec.title, studio: studioOf(rec.studioId), weekend: moneyText(rec.opening), budget: moneyText(rec.budget), star: leadOf(rec.id) }), [rec.id]);
     }
   }
 
@@ -435,12 +525,20 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     play.pitchCounter = offered.save.pitchCounter;
     play.desk = { offers: offered.offers, arrived: date };
     const idle = !play.slate.some((p) => !p.result);
-    inbox(play, date, 'scripts', `${offered.offers.length} new scripts on the desk`, headline(ctx.db, rng, 'memo_scripts', { count: offered.offers.length }), idle);
+    const ranked = [...offered.offers].sort((a, b) => a.pitch.coverage.localeCompare(b.pitch.coverage));
+    inbox(play, date, 'scripts', `${offered.offers.length} new scripts on the desk`, memo('memo_scripts', {
+      count: offered.offers.length, titles: listTitles(offered.offers.map((o) => o.pitch.script.title)),
+      best: ranked[0]?.pitch.script.title ?? '', grade: ranked[0]?.pitch.coverage ?? '',
+      bestGenre: (ctx.db.genres[ranked[0]?.pitch.script.genre ?? '']?.name ?? '').toLowerCase(),
+      worst: ranked.at(-1)?.pitch.script.title ?? '', worstGrade: ranked.at(-1)?.pitch.coverage ?? '',
+      price: moneyText(ranked[0]?.price ?? 0),
+    }), idle);
   }
 
   // 8. Money trouble.
   if (play.cash < 0 && !play.inbox.some((i) => i.kind === 'money' && now - absWeek(i.date) < 8)) {
-    inbox(play, date, 'money', 'We are overdrawn', headline(ctx.db, rng, 'memo_broke', { cash: moneyText(-play.cash) }), true);
+    const owed = play.flows.filter((f) => f.amount > 0).reduce((t, f) => t + f.amount, 0);
+    inbox(play, date, 'money', 'We are overdrawn', memo('memo_broke', { cash: moneyText(-play.cash), owed: moneyText(owed) }), true);
   }
 
   if (play.inbox.length > cfg.pipeline.inboxKeep) play.inbox = play.inbox.slice(-cfg.pipeline.inboxKeep);

@@ -18,6 +18,9 @@ rough and what's next, then commit and push to `jms81018/studio-head`.
 6. Weekly game: calendar, slate, bookings and actor availability, cash flows, in-tray, "sim until",
    weekend chart and headlines. Built to the design system: trade paper hub (1985 skin as data),
    pay-per-view opening weekends, infographic results and records. Old film desk kept as a tab.
+   - Text and layout pass: many templates per memo and headline with names, numbers and quotes; no memo
+     text twice in one in-tray; about 1,300 title words with no repeated word on a desk; denser hub
+     (coming soon table, hottest names); greenlight screens restyled to the paper look.
 
 ## Current step: 5b, the Electron shell
 
@@ -35,7 +38,6 @@ Next actions:
 
 7. **Full version one data:** about 300 actors, 30 directors, 12 studios, with careers and film histories
    before 1985, and a realistic star share (the 20 sample actors are star-heavy).
-   - Much bigger title word lists (generated titles repeat words).
    - Check a 2015 start has a normal mix of stars, name actors and unknowns.
    - **Then re-check star pricing:** draw currently moves money more than script or director.
    - Ask before any economy change.
@@ -53,7 +55,7 @@ Next actions:
    - Create an actor, director, studio and franchise in game, saved in the content pack format, with
      portrait images.
    - Short interactive tutorial for the first film.
-   - Restyle the greenlight screens to the design system, then retire the old film desk tab.
+   - Retire the old film desk tab (the greenlight screens already use the hub look).
    - Magazine-style actor profiles; profit, prestige and legacy dashboard.
 
 ## Known rough edges to pick up along the way
@@ -63,6 +65,8 @@ Next actions:
 - Rival posters can show a face when the tale of the tape says "Unknowns".
 - Chart re-entries show no last-week rank.
 - The economy feels easy with the sample cast (see step 7).
+- Random title combinations are occasionally odd ("Nora Goes to Boardwalk").
+- Visual polish waits for a designer.
 
 ## After version one
 

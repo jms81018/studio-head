@@ -102,6 +102,10 @@ ones; where a later decision changed an earlier one, the entry says so. The game
 | **Placeholder portraits and posters from the layered procedural generators.** Packs can pin parts of a face (`ext.look`) or supply an image, which always wins. | Every person and film has art now; real art can replace it part by part. |
 | **No artist commission yet.** The commission list (about 195 parts in one flat caricature style) and the brief are in the design pass, for later. | Don't spend on art before the game is proven. |
 | Keep the step 5 film desk working until the hub replaces it. | Nothing playable is lost during the move. |
+| **Visual polish waits for a designer.** Until then, only what code can fix: text variety, density, consistency. | Don't spend effort on looks a designer will redo. |
+| **Never show the same memo text twice in one in-tray**; headlines don't repeat within 8 weeks. Templates prefer ones whose pattern hasn't been used; templates whose placeholders would be empty are skipped. | Repeated text makes the world feel canned. |
+| **Generated titles avoid repeating words** on one pitch desk and within a year's rival slate. Base pack titles and phrases are original, never real film titles or near copies. | Variety, and the base universe stays fully fictional. |
+| **The hub is dense like TEW**, and the greenlight screens use the paper look. | Less empty space; one design system. |
 
 ## Desktop and Steam
 

@@ -35,6 +35,7 @@ export function generateBackgroundSlate(
   const genres = Object.values(ctx.db.genres);
   if (!genres.length) return [];
   const out: BackgroundFilm[] = [];
+  const usedWords = new Set<string>();
   for (let week = Math.max(1, opts.fromWeek); week <= Math.min(52, opts.toWeek); week++) {
     const n = poisson(rng, b.releasesPerWeek * seasonFactor(ctx, week));
     for (let i = 0; i < n; i++) {
@@ -59,7 +60,7 @@ export function generateBackgroundSlate(
       }, rng);
       const record: FilmRecord = {
         id: `bg:film.y${opts.year}w${week}n${i}r${rng.int(0, 2 ** 31 - 1).toString(36)}`,
-        title: generateTitle(ctx, rng, genre),
+        title: generateTitle(ctx, rng, genre, usedWords),
         year: opts.year, week,
         studioId: studio?.id ?? 'bg:studio.independent',
         genre: genre.id,

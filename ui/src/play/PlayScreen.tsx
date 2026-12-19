@@ -3,6 +3,7 @@ import { greenlightCosts, type CastSlot } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame, type Phase } from '../game/store';
 import { Premiere } from './Premiere';
+import { FilmPoster } from '../design/art';
 import { CastStep, DirectorStep, ExportButton, PitchStep, PosterPreview, ProductionStep, ReleaseStep, StudioStep } from './steps';
 
 const STEPS: { phase: Phase; label: string }[] = [
@@ -46,7 +47,11 @@ export function DeskFlow({ mode }: { mode: 'desk' | 'hub' }) {
 
       <aside className="sheet panel">
         <h2>Greenlight sheet</h2>
-        {d.offer ? <PosterPreview /> : <div className="sub">No script yet.</div>}
+        {d.offer ? (mode === 'hub' ? (
+          <FilmPoster title={d.offer.pitch.script.title} genreId={d.offer.pitch.script.genre} year={(d.release ?? g.save.date).year}
+            studio={ctx.db.studios[g.save.studioId]!.name} director={d.directorId ? ctx.db.directors[d.directorId] : undefined}
+            cast={d.cast.filter((c) => c && (c.role === 'lead' || c.role === 'voice')).map((c) => ctx.db.actors[c!.personId]!).filter(Boolean)} />
+        ) : <PosterPreview />) : <div className="sub">No script yet.</div>}
         {d.offer && costs && (
           <table className="kv"><tbody>
             <tr><td>Script</td><td>{d.offer.pitch.script.title} <span className="sub">({d.offer.pitch.coverage})</span></td></tr>

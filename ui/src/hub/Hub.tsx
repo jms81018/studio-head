@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import {
-  absWeek, committedSpend, frontPage, headline, ledgerProfit, moneyOwed, personStatsAt, Rng, stageOf, stageProgress,
+  absWeek, committedSpend, fromAbsWeek, frontPage, headline, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
   type ChartRow, type EraSkin, type FrontPage as Paper, type InboxItem, type MainEvent, type PlaySave, type Production, type SimContext,
 } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
@@ -137,9 +137,15 @@ function FrontPage({ ctx, save, page, skin }: { ctx: SimContext; save: PlaySave;
           <ChartTable ctx={ctx} rows={page.chart} />
         </section>
         <section className="h-stories">
-          <h3 className="h-kicker">The trade</h3>
-          {(page.headlines.length > (m ? 0 : 1) ? page.headlines.slice(m ? 0 : 1) : page.wire.slice(0, 5)).map((h, i) => <article key={i}><h4>{h}</h4></article>)}
-          {!page.headlines.length && !page.wire.length && <p className="h-empty">Press "Next week" and the trade will have something to say.</p>}
+          {m && <OpeningSoon ctx={ctx} save={save} weeks={4} />}
+          <h3 className="h-kicker" style={m ? { marginTop: 8 } : undefined}>The trade</h3>
+          {(() => {
+            // This week's stories first, then the last few weeks', never repeating the banner.
+            const stories = [...new Set([...page.headlines, ...page.wire])].filter((h) => h !== banner).slice(0, m ? 4 : 6);
+            return stories.length ? stories.map((h, i) => <article key={i}><h4>{h}</h4></article>)
+              : <p className="h-empty">Press "Next week" and the trade will have something to say.</p>;
+          })()}
+          <HottestNames ctx={ctx} save={save} rows={m ? 5 : 7} />
         </section>
       </div>
     </article>
@@ -151,13 +157,49 @@ function LeadStory({ ctx, row }: { ctx: SimContext; row: ChartRow }) {
   const rec = g.world.films.find((f) => f.id === row.filmId);
   return (
     <div className="h-lead">
-      {rec ? <RecordPoster film={rec} db={ctx.db} studio={studioName(ctx, rec.studioId)} /> : <FilmPoster title={row.title} genreId={row.genre} year={g.save!.date.year} studio={studioName(ctx, row.studioId)} cast={[]} />}
+      {rec ? <RecordPoster film={rec} db={ctx.db} studio={studioName(ctx, rec.studioId)} width={96} /> : <FilmPoster title={row.title} genreId={row.genre} year={g.save!.date.year} studio={studioName(ctx, row.studioId)} cast={[]} width={96} />}
       <div>
         <h3 className="h-kicker">No. 1 this weekend</h3>
-        <p style={{ fontSize: 18, margin: '4px 0' }}><b>{row.title}</b> ({studioName(ctx, row.studioId)}) took {money(row.weekend)} in its {row.weeks === 1 ? 'first' : `${row.weeks}th`} weekend, {money(row.total)} in all.</p>
-        <p className="h-empty">Your next opening will lead this page, with a tale of the tape against whoever dates a film against you.</p>
+        <p style={{ fontSize: 15, lineHeight: 1.3, margin: '2px 0' }}><b>{row.title}</b> ({studioName(ctx, row.studioId)}) took {money(row.weekend)} in its {row.weeks === 1 ? 'first' : `${row.weeks}th`} weekend, {money(row.total)} in all.</p>
+        <p className="h-empty" style={{ fontSize: 13 }}>Your next opening will lead this page, with a tale of the tape against whoever dates a film against you.</p>
       </div>
+      <OpeningSoon ctx={ctx} save={g.save!} />
     </div>
+  );
+}
+
+/** The release schedule for the next few weekends: every wide release, yours highlighted. */
+function OpeningSoon({ ctx, save, weeks = 5 }: { ctx: SimContext; save: PlaySave; weeks?: number }) {
+  const now = absWeek(save.date);
+  const rows = useMemo(() => {
+    const out: { w: number; title: string; studio: string; genre: string; mine: boolean; strength: number }[] = [];
+    for (const y of new Set([save.date.year, fromAbsWeek(now + weeks).year])) {
+      for (const f of rivalSlate(ctx, save, y)) {
+        const w = absWeek({ year: y, week: f.record.week });
+        if (w > now && w <= now + weeks) out.push({ w, title: f.record.title, studio: studioShort(ctx, f.record.studioId), genre: ctx.db.genres[f.record.genre]?.name ?? '', mine: false, strength: f.strength });
+      }
+    }
+    for (const p of save.slate) {
+      const w = absWeek(p.release);
+      if (w > now && w <= now + weeks) out.push({ w, title: p.pitch.script.title, studio: studioShort(ctx, save.studioId), genre: ctx.db.genres[p.pitch.script.genre]?.name ?? '', mine: true, strength: 99 });
+    }
+    return out.sort((a, b) => a.w - b.w || b.strength - a.strength).slice(0, 9);
+  }, [ctx, save, now, weeks]);
+  return (
+    <section>
+      <h3 className="h-kicker">Opening soon</h3>
+      {rows.length ? (
+        <table className="h-chart num"><tbody>
+          {rows.map((r) => (
+            <tr key={`${r.w}-${r.title}`} className={r.mine ? 'you' : ''}>
+              <td className="t" style={{ width: 54 }}>{dateLabel(fromAbsWeek(r.w)).split(',')[0]}</td>
+              <td className="t"><b>{r.title}</b> · {r.studio}</td>
+              <td>{r.genre}</td>
+            </tr>
+          ))}
+        </tbody></table>
+      ) : <p className="h-empty">No wide releases dated yet.</p>}
+    </section>
   );
 }
 
@@ -241,6 +283,35 @@ function ChartTable({ ctx, rows }: { ctx: SimContext; rows: ChartRow[] }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** The business's biggest box office draws right now, and whether they can be hired. */
+function HottestNames({ ctx, save, rows }: { ctx: SimContext; save: PlaySave; rows: number }) {
+  const now = absWeek(save.date);
+  const list = useMemo(() => Object.values(ctx.db.actors)
+    .filter((a) => a.debutYear <= save.date.year && save.date.year - a.birthYear <= 80)
+    .map((a) => ({ a, draw: Math.round(personStatsAt(ctx.cfg, a, save.date, ctx.statChanges).stats.draw ?? 0) }))
+    .sort((x, y) => y.draw - x.draw).slice(0, rows), [ctx, save.date, save.statChanges, rows]);
+  return (
+    <>
+      <h3 className="h-kicker" style={{ marginTop: 8 }}>Hottest names</h3>
+      <table className="h-chart num"><tbody>
+        {list.map(({ a, draw }) => {
+          const b = save.bookings.find((x) => x.personId === a.id && x.from <= now && x.to > now)
+            ?? save.bookings.find((x) => x.personId === a.id && x.from > now);
+          return (
+            <tr key={a.id}>
+              <td className="t"><b>{personName(a)}</b>, {save.date.year - a.birthYear}</td>
+              <td>{draw}</td>
+              <td className="t" style={{ color: b ? 'var(--accent)' : 'var(--good)', fontSize: 12 }}>
+                {b ? `${b.studioId === save.studioId ? 'Yours' : studioShort(ctx, b.studioId)}: ‘${b.title}’` : 'Free'}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody></table>
+    </>
   );
 }
 
@@ -341,10 +412,15 @@ const MEMO_FROM: Record<string, string> = {
   welcome: 'The chairman', scripts: 'Story department', production: 'Head of production', campaign: 'Marketing',
   opening: 'Distribution', results: 'Accounting', money: 'Accounting', board: 'Chairman of the board',
 };
+/** Who signs a memo: a named member of staff from the pack (headlines.staff.<kind>), steady per memo. */
+const senderOf = (ctx: SimContext, i: InboxItem) => {
+  const staff = ctx.db.lists[`headlines.staff.${i.kind}`] ?? [];
+  return staff.length ? staff[(i.id * 7 + i.kind.length) % staff.length]! : MEMO_FROM[i.kind];
+};
 
 function InTray({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin: EraSkin }) {
   const g = useGame();
-  const items = [...save.inbox].reverse().slice(0, 8);
+  const items = [...save.inbox].reverse().slice(0, 12);
   const now = absWeek(save.date);
   const action = (i: InboxItem) => {
     if (i.kind === 'opening' && i.filmId && save.slate.some((p) => p.id === i.filmId && p.result)) return <button className="h-stamp" onClick={() => g.setView({ kind: 'event', productionId: i.filmId! })}>Replay the opening</button>;
@@ -358,7 +434,7 @@ function InTray({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin: Er
       {items.map((i) => (
         <div key={i.id} className={`h-memo ${MEMO_CLASS[i.kind] ?? ''} ${now - absWeek(i.date) > 3 ? 'old' : ''}`}>
           <div className="subj">{i.title}</div>
-          <div className="from">{MEMO_FROM[i.kind]} · {dateLabel(i.date)}</div>
+          <div className="from">{senderOf(ctx, i)} · {dateLabel(i.date)}</div>
           <p>{i.body}</p>
           {action(i) && <div className="h-stamps">{action(i)}</div>}
         </div>

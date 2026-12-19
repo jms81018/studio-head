@@ -1,87 +1,359 @@
 {
   "_readme": [
-    "Headline and memo templates for the weekly hub. Each key is a list of variants; one is picked at random.",
-    "Placeholders: {title} {studio} {gross} {total} {weekend} {rank} {weeks} {rival} {rivalStudio} {star} {director} {genre} {date} {cash} {profit} {count} {year}.",
-    "Packs add variants to any key; they are merged, never replaced."
+    "Headline and memo templates for the weekly hub. Each key is a list of variants. One is picked at random, and a variant whose text is already in the in-tray (memos) or in the last two months of headlines is skipped.",
+    "Packs add variants to any key; lists are merged, never replaced. Placeholders by key:",
+    "number_one, number_one_new, big_opening, legs, milestone: {title} {studio} {weekend} {total} {weeks} {rank} {star} {genre} {drop} {second} {secondWeekend}; milestone also {mark}.",
+    "bomb: {title} {studio} {weekend} {budget} {star}. slow_week: {month}.",
+    "showdown: {title} {studio} {rival} {rivalStudio}. cameras_roll, wrap, memo_cameras, memo_wrap: {title} {studio} {director} {star} {costar} {genre} {budget} {date} {wrap} {weeks}.",
+    "rival_cast, rival_cast_star: {star} {studio} {title} {director} {genre} {date}. newcomer: {name} {first} {age}.",
+    "review_rave, review_pan and memo_opening_*: {title} {studio} {rank} {weekend} {star} {director} {tracking} {vs} {criticScore} {audienceScore} {critic} {outlet} {quote} {panCritic} {panOutlet} {panQuote} {rival} {rivalWeekend}; reviews also {score}.",
+    "memo_campaign, memo_campaign_rival: {title} {cash} {date} {tracking} {star} {director} {rival} {rivalStudio} {rivalTracking}.",
+    "memo_results_profit, memo_results_loss: {title} {total} {worldwide} {profit} {loss} {verdict} {roi} {weeks} {star} {video} {critic} {audience}.",
+    "memo_scripts: {count} {titles} {best} {grade} {bestGenre} {worst} {worstGrade} {price}. memo_welcome: {studio} {year} {cash} {count} {best} {grade}.",
+    "memo_year_good, memo_year_bad: {year} {count} {profit} {loss} {cash} {best} {bestGross} {worst} {top} {topStudio}. memo_broke: {cash} {owed}.",
+    "tail: extra sentences used only when every variant of a key would repeat. staff.<kind>: who signs memos of that kind."
   ],
   "number_one": [
     "‘{title}’ holds the top spot with {weekend}",
-    "{studio}’s ‘{title}’ rules the weekend at {weekend}",
-    "Nothing can touch ‘{title}’: {weekend} and counting",
-    "‘{title}’ is No. 1 again; {total} so far"
+    "{studio}’s ‘{title}’ rules the weekend again at {weekend}",
+    "Nothing can touch ‘{title}’: {weekend}, {total} and counting",
+    "‘{title}’ is No. 1 for another weekend; {total} so far",
+    "{star} keeps ‘{title}’ on top: {weekend} in week {weeks}",
+    "‘{title}’ slips only {drop} and stays No. 1 with {weekend}",
+    "Week {weeks} and ‘{title}’ still leads; ‘{second}’ trails at {secondWeekend}",
+    "‘{title}’ fends off ‘{second}’ to hold No. 1 with {weekend}",
+    "The {genre} nobody can beat: ‘{title}’ tops the chart again",
+    "‘{title}’ crowned again; {studio} counts {total}",
+    "No change at the top: ‘{title}’ takes {weekend}",
+    "Exhibitors hold over ‘{title}’ as it wins another weekend"
   ],
   "number_one_new": [
     "‘{title}’ storms in at No. 1 with {weekend}",
     "{studio} takes the weekend: ‘{title}’ opens to {weekend}",
-    "Lines round the block for ‘{title}’, a {weekend} debut"
+    "Lines round the block for ‘{title}’, a {weekend} debut",
+    "{star} opens ‘{title}’ at No. 1 with {weekend}",
+    "‘{title}’ knocks ‘{second}’ off the top with a {weekend} bow",
+    "New champion: ‘{title}’ debuts with {weekend}",
+    "‘{title}’ owns the weekend; {studio} brass all smiles",
+    "A {weekend} start puts {star}’s ‘{title}’ on top",
+    "‘{title}’ opens big, leaving ‘{second}’ at {secondWeekend}",
+    "Sold-out shows for ‘{title}’: No. 1 with {weekend}",
+    "{studio}’s {genre} ‘{title}’ wins its first weekend outright",
+    "‘{title}’ arrives at No. 1; exhibitors add late shows"
   ],
   "big_opening": [
     "‘{title}’ bows strong at {weekend}",
-    "Exhibitors cheer as ‘{title}’ opens to {weekend}"
+    "Exhibitors cheer as ‘{title}’ opens to {weekend}",
+    "{star}’s ‘{title}’ lands at No. {rank} with {weekend}",
+    "‘{title}’ debuts at No. {rank}: a healthy {weekend}",
+    "{studio} pleased with ‘{title}’, No. {rank} on {weekend}",
+    "Solid start for the {genre} ‘{title}’: {weekend}",
+    "‘{title}’ muscles in at No. {rank}",
+    "Crowds find ‘{title}’: {weekend} out of the gate",
+    "‘{title}’ opens to {weekend}, better than the trade expected",
+    "Strong bow for {studio}’s ‘{title}’ at No. {rank}"
+  ],
+  "legs": [
+    "‘{title}’ refuses to fade: {total} after {weeks} weeks",
+    "Word of mouth keeps ‘{title}’ in the top ten, week {weeks}",
+    "‘{title}’ dips just {drop} in week {weeks}",
+    "The little {genre} that could: ‘{title}’ passes {total}",
+    "‘{title}’ still selling tickets after {weeks} weeks",
+    "Exhibitors won’t let go of ‘{title}’: {total} and holding",
+    "{star}’s ‘{title}’ plays on: No. {rank} in week {weeks}",
+    "‘{title}’ is the long-runner of the season at {total}",
+    "Week {weeks}, No. {rank}: ‘{title}’ won’t quit",
+    "Repeat business keeps ‘{title}’ climbing to {total}"
+  ],
+  "milestone": [
+    "‘{title}’ crosses {mark}",
+    "{mark} and counting for {studio}’s ‘{title}’",
+    "‘{title}’ joins the {mark} club in week {weeks}",
+    "{star}’s ‘{title}’ passes {mark} domestic",
+    "Champagne at {studio}: ‘{title}’ tops {mark}",
+    "‘{title}’ clears {mark}, {weeks} weeks in",
+    "The {genre} hit ‘{title}’ reaches {mark}",
+    "‘{title}’ breaks {mark}; {studio} plans a reissue already"
   ],
   "bomb": [
     "‘{title}’ fizzles with {weekend} on its first weekend",
     "Empty seats for {studio}’s ‘{title}’: just {weekend}",
-    "‘{title}’ bombs; {studio} brass decline comment"
-  ],
-  "legs": [
-    "‘{title}’ refuses to fade: {total} after {weeks} weeks",
-    "Word of mouth keeps ‘{title}’ in the top ten, week {weeks}"
+    "‘{title}’ bombs; {studio} brass decline comment",
+    "A {budget} picture opens to {weekend}: ‘{title}’ in trouble",
+    "{star} can’t save ‘{title}’, dead on arrival at {weekend}",
+    "‘{title}’ sinks; theaters pull it to matinees",
+    "{studio} quietly buries ‘{title}’ after a {weekend} bow",
+    "Write-down ahead for {studio}: ‘{title}’ opens to {weekend}",
+    "‘{title}’ cost {budget}. It made {weekend} on opening weekend.",
+    "Crickets for ‘{title}’; the trade asks who greenlit it"
   ],
   "showdown": [
     "{studio} and {rivalStudio} square off: ‘{title}’ vs ‘{rival}’",
     "Weekend war: ‘{title}’ takes on ‘{rival}’ head to head",
-    "{rivalStudio} moves ‘{rival}’ into {studio}’s path"
+    "{rivalStudio} moves ‘{rival}’ into {studio}’s path",
+    "‘{title}’ vs ‘{rival}’: only one can win the weekend",
+    "Screens at a premium as ‘{title}’ and ‘{rival}’ collide",
+    "{studio} won’t blink: ‘{title}’ stays dated against ‘{rival}’",
+    "Battle for the multiplex: {studio} against {rivalStudio}",
+    "‘{rival}’ and ‘{title}’ set for a same-day showdown"
   ],
   "showdown_deck": [
     "Two studios, one weekend, and only so many screens. Exhibitors are already picking sides.",
-    "The trade expects a dogfight for the holiday crowd, and neither studio is blinking.",
-    "Both camps say they welcome the competition. Neither means it."
+    "The trade expects a dogfight for the crowd, and neither studio is blinking.",
+    "Both camps say they welcome the competition. Neither means it.",
+    "Booking agents report bidding wars over the best screens in every major market.",
+    "One of these pictures will own the weekend. The other will own the excuses.",
+    "Insiders say the loser’s marketing chief should update the résumé now.",
+    "Theater owners love a fight. The studios footing the ad bills, less so."
   ],
   "cameras_roll": [
     "Cameras roll on {studio}’s ‘{title}’",
-    "{director} starts shooting ‘{title}’ with {star}"
+    "{director} starts shooting ‘{title}’ with {star}",
+    "{star} and {costar} on set for ‘{title}’",
+    "{studio} begins production on the {genre} ‘{title}’",
+    "First day of shooting for ‘{title}’; {director} at the helm",
+    "‘{title}’ goes before the cameras on a {budget} budget",
+    "{star} reports for duty on ‘{title}’",
+    "Lights, camera: {studio} starts ‘{title}’"
   ],
   "wrap": [
     "‘{title}’ wraps; {studio} eyes a {date} release",
-    "That’s a wrap on ‘{title}’"
+    "That’s a wrap on ‘{title}’",
+    "{director} wraps ‘{title}’, on schedule and on budget",
+    "{star} finishes shooting ‘{title}’",
+    "‘{title}’ heads into post; opens {date}",
+    "{studio} wraps the {genre} ‘{title}’"
   ],
   "slow_week": [
     "Quiet weekend at the box office as studios hold their fire",
     "Exhibitors wait out a soft week",
-    "Box office takes a breather"
+    "Box office takes a breather",
+    "A sleepy {month} weekend at the movies",
+    "Studios keep their powder dry; the chart barely moves",
+    "Concession sales outpace ticket sales in a dead week",
+    "Nothing new worth the gas money, say moviegoers"
   ],
-  "memo_scripts": [
-    "{count} new scripts came in from the agencies. Coverage is attached; the writers want answers before the next batch."
+  "rival_cast": [
+    "{star} signs on for {studio}’s ‘{title}’",
+    "{studio} lands {star} for the {genre} ‘{title}’",
+    "‘{title}’ casts {star}; {director} to direct",
+    "{director} and {star} team up on ‘{title}’ for {studio}",
+    "{star} joins ‘{title}’, set for {date}",
+    "{studio} books {star} through the summer for ‘{title}’",
+    "Casting news: {star} in {studio}’s ‘{title}’",
+    "{star} trades up: the lead in ‘{title}’"
   ],
-  "memo_cameras": [
-    "Day one on ‘{title}’ went fine. {director} is on schedule, {star} is in the trailer and not complaining yet."
+  "rival_cast_star": [
+    "{studio} pays top dollar: {star} to star in ‘{title}’",
+    "Coup for {studio}: {star} signs for ‘{title}’",
+    "{star} picks ‘{title}’ over a stack of offers",
+    "Big get: {star} headlines {studio}’s ‘{title}’, {director} directing",
+    "{star} is off the market until ‘{title}’ wraps",
+    "{studio} wins the bidding for {star}: ‘{title}’ dated for {date}",
+    "Agents confirm: {star} in ‘{title}’, and the fee is a record for {studio}",
+    "Hollywood’s hottest name, {star}, commits to ‘{title}’"
   ],
-  "memo_wrap": [
-    "‘{title}’ has wrapped. Post-production now; the release is set for {date}."
+  "newcomer": [
+    "New face in town: {name}, {age}, signs with an agency",
+    "Casting directors buzz about {name}, {age}",
+    "{name} lands an agent and a first audition list",
+    "Watch this one: {name}, {age}, fresh off the stage",
+    "Talent scouts circle {name}",
+    "{first} who? {name}, {age}, is the name agents keep dropping",
+    "{name} arrives in Hollywood with a suitcase and a headshot"
   ],
-  "memo_campaign": [
-    "The campaign for ‘{title}’ starts this week: trailers in theaters, TV spots, posters on the boulevards. {cash} goes out the door."
+  "review_rave": [
+    "{critic} on ‘{title}’: “{quote}”",
+    "“{quote}” says {critic} of {outlet}",
+    "{outlet}’s {critic} gives ‘{title}’ a {score}",
+    "Critics line up for ‘{title}’; {critic}: “{quote}”",
+    "‘{title}’ wins over {critic}: “{quote}”",
+    "Rave for {star}: “{quote}” ({critic}, {outlet})"
   ],
-  "memo_opening_hit": [
-    "We opened at No. {rank} with {weekend}. Exhibitors are asking for more prints."
+  "review_pan": [
+    "{critic} on ‘{title}’: “{quote}”",
+    "“{quote}” writes {critic} of {outlet}",
+    "{outlet}’s {critic} savages ‘{title}’: {score}",
+    "‘{title}’ gets the knives out; {critic}: “{quote}”",
+    "Rough notices for {star}: “{quote}” ({critic})",
+    "{critic} walks out on ‘{title}’, in print: “{quote}”"
   ],
-  "memo_opening_ok": [
-    "‘{title}’ opened at No. {rank} with {weekend}. Solid, not spectacular."
-  ],
-  "memo_opening_soft": [
-    "‘{title}’ came in at No. {rank} with {weekend}. Softer than tracking. Word of mouth has to carry it now."
-  ],
-  "memo_results": [
-    "‘{title}’ has finished its run: {total} domestic. The books on it: {profit}."
-  ],
-  "memo_broke": [
-    "Accounting says we are {cash} in the red. Nothing more can be greenlit until money comes in."
-  ],
-  "memo_year": [
-    "{year} is in the books: {count} releases, {profit} for the year. The board will read this closely."
+  "tail": [
+    "Again.",
+    "Same story as before.",
+    "Accounting has seen this film before.",
+    "Nothing new to add.",
+    "File it with the last one.",
+    "Déjà vu all over again."
   ],
   "memo_welcome": [
-    "The keys to the lot are yours. Scripts are on the desk, the trade paper is on the blotter, and the board meets at year end. Greenlight something, then let the weeks roll: we'll stop you when something needs you."
+    "The keys to the lot are yours. {count} scripts are on the desk (coverage likes ‘{best}’ at {grade}), the trade paper is on the blotter, and the board meets at year end. Greenlight something, then let the weeks roll: we’ll stop you when something needs you.",
+    "Welcome to {studio}. You have {cash} in the bank, {count} scripts waiting and a board that expects results by the end of {year}. Story says read ‘{best}’ first. Greenlight, then let the weeks roll."
+  ],
+  "memo_scripts": [
+    "{count} new scripts came in from the agencies: {titles}. Coverage likes ‘{best}’ ({grade}); ‘{worst}’ got a {worstGrade}. The writers want answers before the next batch.",
+    "Fresh batch on your desk: {titles}. My readers are split, but ‘{best}’ came back with a {grade}. The writer wants {price} and knows it.",
+    "The agencies sent over {count} scripts. Best coverage: ‘{best}’, a {bestGenre}, graded {grade}. Worst: ‘{worst}’ at {worstGrade}. Your call, as always.",
+    "{titles} are in. If you only read one, read ‘{best}’ ({grade}). If you read ‘{worst}’, don’t say I didn’t warn you.",
+    "New submissions this week: {titles}. Coverage notes attached. ‘{best}’ is the one the readers keep passing around the office.",
+    "{count} scripts in, {count} agents calling. ‘{best}’ ({grade}) is the pick of the litter; ‘{worst}’ ({worstGrade}) is the runt.",
+    "Reading pile updated: {titles}. A {grade} for ‘{best}’, which for a {bestGenre} is not nothing.",
+    "The mailroom brought {count} scripts: {titles}. My readers want you to know they liked ‘{best}’ and that ‘{worst}’ ruined a weekend.",
+    "Coverage on {titles} is done. Top grade: ‘{best}’ at {grade}. Price for that one: {price}. The others are cheaper for a reason.",
+    "{count} more scripts: {titles}. The best of them, ‘{best}’, would want about {price} for the rights. I’d move before another studio does."
+  ],
+  "memo_cameras": [
+    "Day one on ‘{title}’ went fine. {director} is on schedule, {star} is in the trailer and not complaining yet.",
+    "Cameras rolled on ‘{title}’ this morning. {director} got eleven setups; {star} knew the lines. We wrap in {wrap}.",
+    "‘{title}’ is shooting. {star} and {costar} had a chemistry read in the parking lot that the crew is still talking about.",
+    "First day on ‘{title}’: one broken dolly track, zero tantrums. {director} says {weeks} weeks to wrap.",
+    "We’re shooting ‘{title}’. Budget is {budget}; {director} swears we’ll stay inside it. I’ve heard that before.",
+    "‘{title}’ started principal photography. {star} brought doughnuts for the crew, which is a good sign or a bad one.",
+    "The {genre} ‘{title}’ is under way. {director} wants another camera; I said we’d talk about it in week two.",
+    "Production report, ‘{title}’, day one: on time, on budget, {star} on form. Wrap date {wrap}.",
+    "{director} called ‘action’ on ‘{title}’ at 7:04 this morning. {costar} was late; {star} wasn’t.",
+    "‘{title}’ is rolling. The dailies look like a {genre}, which is more than I can say for some pictures."
+  ],
+  "memo_wrap": [
+    "‘{title}’ has wrapped. Post-production now; the release is set for {date}.",
+    "That’s a wrap on ‘{title}’. {director} is in the cutting room; we open {date}.",
+    "We wrapped ‘{title}’ last night. {star} gave a speech at the party; {costar} gave a better one.",
+    "‘{title}’ is in the can. {director} came in at {budget}, give or take. Editing starts Monday; release {date}.",
+    "Principal photography on ‘{title}’ is done. The cut goes to the composer next; we’re on track for {date}.",
+    "Wrap report: ‘{title}’. {director} thinks it’s the best thing they’ve shot. They all say that. Opens {date}.",
+    "‘{title}’ wrapped on schedule. {star} has already been asked about it by three columnists.",
+    "Last shot on ‘{title}’ was a sunset that took four nights to get. Post now; in theaters {date}."
+  ],
+  "memo_campaign": [
+    "The campaign for ‘{title}’ starts this week: trailers in theaters, TV spots, posters on the boulevards. {cash} goes out the door. Tracking has us opening around {tracking}.",
+    "Marketing on ‘{title}’ is live: {cash} committed. Nobody has dated a big picture against us for {date}. Tracking: {tracking}.",
+    "Trailers for ‘{title}’ hit screens Friday. {star} is on the bus benches. Tracking says {tracking} for the opening.",
+    "We spent {cash} on ‘{title}’ this week. The poster tests well with women over thirty and men who like {star}. Tracking: {tracking}.",
+    "The ‘{title}’ campaign launched. The weekend of {date} is ours alone so far; tracking puts us at {tracking}.",
+    "‘{title}’: TV spots running, press junket booked, {cash} spent. Exhibitors are pencilling in {tracking}.",
+    "The trailer for ‘{title}’ played before every big picture this weekend. Tracking came back at {tracking}. No major rival that week.",
+    "Campaign report: ‘{title}’, {cash} out, tracking {tracking}. {director} hates the trailer. Directors always hate the trailer."
+  ],
+  "memo_campaign_rival": [
+    "The campaign for ‘{title}’ starts this week ({cash}). We open against {rivalStudio}’s ‘{rival}’: tracking has us at {tracking}, them at {rivalTracking}.",
+    "Marketing on ‘{title}’ is live. Bad news: ‘{rival}’ opens the same weekend. Tracking: us {tracking}, {rivalStudio} {rivalTracking}. It’s a fight.",
+    "We spent {cash} on ‘{title}’. {rivalStudio} is spending at least as much on ‘{rival}’. The trade has us at {tracking} against their {rivalTracking}.",
+    "‘{title}’ vs ‘{rival}’ is now a headline. Tracking: {tracking} to {rivalTracking}. {star} is doing every talk show that will have them.",
+    "Trailers for ‘{title}’ are out, and so are the ones for ‘{rival}’. Exhibitors are splitting screens; tracking {tracking} vs {rivalTracking}.",
+    "{rivalStudio} won’t move ‘{rival}’ off our weekend, so neither will we. {cash} committed to ‘{title}’; tracking {tracking} vs their {rivalTracking}.",
+    "Campaign launched for ‘{title}’. The showdown with ‘{rival}’ is all the trade wants to talk about. Current tracking: {tracking} to {rivalTracking}.",
+    "Head-to-head on {date}: ‘{title}’ ({tracking}) against ‘{rival}’ ({rivalTracking}). {cash} is out the door; now we find out what it bought."
+  ],
+  "memo_opening_hit": [
+    "We opened at No. {rank} with {weekend} (tracking said {tracking}). Exhibitors are asking for more prints.",
+    "‘{title}’ did {weekend}, {vs} on tracking. {critic} of {outlet}: “{quote}” The phones haven’t stopped.",
+    "No. {rank} and {weekend}. {star} called to say thank you; {director} called to ask about a sequel.",
+    "‘{title}’ beat ‘{rival}’ and everybody else: {weekend}. Critics {criticScore}, audiences {audienceScore}.",
+    "Opening weekend for ‘{title}’: {weekend}, No. {rank}. {critic}: “{quote}” Print that on the poster.",
+    "We have a hit. ‘{title}’ took {weekend}, {vs} against tracking. Audiences gave it {audienceScore}.",
+    "‘{title}’ owned the weekend with {weekend}. Even {panCritic} could only manage: “{panQuote}”",
+    "Big number: {weekend} for ‘{title}’. Theaters are adding midnight shows. {star} is the toast of the town."
+  ],
+  "memo_opening_ok": [
+    "‘{title}’ opened at No. {rank} with {weekend}. Solid, not spectacular (tracking said {tracking}).",
+    "{weekend} and No. {rank} for ‘{title}’. Critics gave it {criticScore}; audiences {audienceScore}. It has a chance to grow.",
+    "We came in at No. {rank}: {weekend}, {vs} on tracking. {critic} liked it: “{quote}”",
+    "‘{title}’ did {weekend}. ‘{rival}’ took {rivalWeekend}. Not the weekend we wanted, not the one we feared.",
+    "No. {rank}, {weekend}. {star} is fine with it. {director} is not. Word of mouth decides the rest.",
+    "Respectable start for ‘{title}’: {weekend}. {panCritic} of {panOutlet}: “{panQuote}” Ignore it.",
+    "‘{title}’ landed at No. {rank} with {weekend}. Audiences scored it {audienceScore}; that’s what we hang on to.",
+    "Opening: {weekend} ({vs} against tracking). Middle of the pack. The second weekend will tell us everything."
+  ],
+  "memo_opening_soft": [
+    "‘{title}’ came in at No. {rank} with {weekend}. Softer than tracking ({tracking}). Word of mouth has to carry it now.",
+    "{weekend} for ‘{title}’, {vs} on tracking. {panCritic} of {panOutlet}: “{panQuote}” Not helpful.",
+    "We opened at No. {rank}. {weekend}. ‘{rival}’ took {rivalWeekend}. I’d rather not say more in writing.",
+    "Disappointing weekend: ‘{title}’ did {weekend}. Critics {criticScore}, audiences {audienceScore}. {star}’s agent is already blaming the poster.",
+    "‘{title}’: {weekend}, No. {rank}. Tracking had us at {tracking}. Somebody in marketing owes me lunch.",
+    "Soft start. {weekend} for ‘{title}’. If audiences like it ({audienceScore} says maybe), it can still find legs.",
+    "No. {rank} with {weekend}. {director} says the theaters had the projectors too dark. I said nothing.",
+    "‘{title}’ opened to {weekend}, under the {tracking} we were promised. {critic} at least liked it: “{quote}”"
+  ],
+  "memo_results_profit": [
+    "‘{title}’ has finished its run: {total} domestic, {worldwide} worldwide. The books show a profit of {profit} ({roi}× its cost).",
+    "Final numbers on ‘{title}’: {worldwide} worldwide after {weeks} weeks. Profit {profit}. The board will want to know your secret.",
+    "‘{title}’ closes the books {verdict}: {profit} in profit. Home video and TV will add {video} on top of the rentals.",
+    "Run’s over for ‘{title}’. {total} at home, {worldwide} in all, {profit} to the good. {star} wants a raise.",
+    "We made {profit} on ‘{title}’ ({roi}×). Critics gave it {critic}, audiences {audience}. Frame the poster.",
+    "‘{title}’: {weeks} weeks, {worldwide}, a profit of {profit}. Accounting is buying the drinks.",
+    "The books on ‘{title}’ are closed: {profit} profit on {worldwide} worldwide. Verdict: {verdict}.",
+    "‘{title}’ paid off. {total} domestic, {video} still to come from video and TV, {profit} in the black."
+  ],
+  "memo_results_loss": [
+    "‘{title}’ has finished its run: {total} domestic, {worldwide} worldwide. The books show a loss of {loss}.",
+    "Final numbers on ‘{title}’: {worldwide} worldwide, a loss of {loss}. Verdict: {verdict}. The board will ask.",
+    "‘{title}’ closes {loss} in the red after {weeks} weeks. Video and TV ({video}) softened the blow, not enough.",
+    "Run’s over for ‘{title}’: {total} at home. We lost {loss}. {star}’s agent has stopped returning calls.",
+    "We lost {loss} on ‘{title}’ ({roi}× its cost). Critics {critic}, audiences {audience}. Lessons learned, I hope.",
+    "‘{title}’ is a write-down: {loss}. {worldwide} worldwide wasn’t close to covering it.",
+    "The books on ‘{title}’: {worldwide} in, {loss} lost. Verdict: {verdict}. Let’s not do that again.",
+    "‘{title}’ finished at {total} domestic. Loss {loss}. The trade will call it a misfire; I’d call it expensive."
+  ],
+  "memo_year_good": [
+    "{year} is in the books: {count} releases, a profit of {profit}. Our best was ‘{best}’ at {bestGross}. The board is pleased; nobody gets fired this year.",
+    "The board reviewed {year}: {profit} in profit from {count} releases. They want more like ‘{best}’ and fewer like ‘{worst}’.",
+    "{year}: in the black by {profit}. ‘{best}’ carried us ({bestGross}). The year’s biggest picture was ‘{top}’ from {topStudio}; the board noticed.",
+    "Year-end report: {count} films, {profit} profit, {cash} in the bank. The chairman sent a bottle. It’s a cheap bottle, but still.",
+    "{year} closed {profit} up. ‘{best}’ is the picture everyone at the club asks about. Keep it going.",
+    "Good year. {profit} on {count} releases in {year}. {topStudio} had the biggest hit with ‘{top}’, but we had the better books."
+  ],
+  "memo_year_bad": [
+    "{year} is in the books: {count} releases, a loss of {loss}. The board wants a plan before the next meeting.",
+    "The board reviewed {year}: down {loss}. ‘{worst}’ came up more than once. Our best was ‘{best}’ ({bestGross}); it wasn’t enough.",
+    "{year}: in the red by {loss}. {topStudio} had the year’s biggest picture with ‘{top}’. The chairman asked why it wasn’t ours.",
+    "Year-end: {count} films, {loss} lost, {cash} left. Patience upstairs is not unlimited.",
+    "We lost {loss} in {year}. The board’s word was ‘concerned’. Their next word won’t be as polite.",
+    "{year} closed {loss} down. ‘{best}’ did its part at {bestGross}. The rest of the slate didn’t."
+  ],
+  "memo_broke": [
+    "Accounting says we are {cash} in the red. Nothing more can be greenlit until money comes in. Owed to us from films already out: {owed}.",
+    "We’re overdrawn by {cash}. The bank is calling. {owed} is due to us from distributors; until it lands, no new pictures.",
+    "The account is {cash} short. No greenlights until it’s back above zero. Rentals still to come: {owed}.",
+    "Overdrawn: {cash}. The board has been told. Money still owed to us: {owed}. Spend nothing you don’t have to."
+  ],
+  "staff.welcome": [
+    "Chairman R. H. Vance",
+    "The chairman's office"
+  ],
+  "staff.scripts": [
+    "Dot Feldman, story editor",
+    "Marcus Lyle, story department",
+    "Irene Choi, head of development",
+    "Story department"
+  ],
+  "staff.production": [
+    "Sal Benedetto, head of production",
+    "Gwen Ashford, line producer",
+    "Production office",
+    "Hal Okafor, unit manager"
+  ],
+  "staff.campaign": [
+    "Trish Calloway, marketing",
+    "Benny Ruiz, publicity",
+    "Marketing department",
+    "Lou Adler-Kane, advertising"
+  ],
+  "staff.opening": [
+    "Frank Delmonico, distribution",
+    "Distribution",
+    "Vera Szabo, head of distribution"
+  ],
+  "staff.results": [
+    "Norman Pike, accounting",
+    "Accounting",
+    "Edith Marsh, controller"
+  ],
+  "staff.money": [
+    "Norman Pike, accounting",
+    "Edith Marsh, controller"
+  ],
+  "staff.board": [
+    "Chairman of the board",
+    "Chairman R. H. Vance"
   ]
 }

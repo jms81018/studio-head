@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   absWeek, actorOptions, advanceWeek, bookingClash, defaultBalance, draftPlan, earliestRelease, fromAbsWeek, frontPage, gameContext,
   greenlight, greenlightCosts, greenlightProblems, ledgerProfit, playContext, quickRelease, readSaveFile, restoreSave, simplePlan,
-  simUntil, stageOf, startGame, toSaveFile, trackingFor, unavailable, weekendChart, type Game, type SimContext,
+  simUntil, stageOf, startGame, tidyTitle, titleWords, freshHeadline, Rng, toSaveFile, trackingFor, unavailable, weekendChart, type Game, type SimContext,
 } from '../engine';
 import { loadBase } from './helpers';
 
@@ -217,5 +217,47 @@ describe('weekly game: saves', () => {
     const straight = weeks(mid, 60);
     expect(resumed.play).toEqual(straight.play);
     expect(resumed.world.films.length).toBe(straight.world.films.length);
+  });
+});
+
+describe('text variety', () => {
+  it('tidies doubled articles in generated titles', () => {
+    expect(tidyTitle('The The Tenant Upstairs')).toBe('The Tenant Upstairs');
+    expect(tidyTitle('A The Visitor')).toBe('The Visitor');
+    expect(tidyTitle('Return to the Coast')).toBe('Return to the Coast');
+  });
+
+  it('never shows the same memo text twice in the in-tray, and headlines do not repeat within two months', () => {
+    let g = startGame(packBase, STUDIO, 1985, 'variety');
+    const end = absWeek({ year: 1988, week: 1 });
+    while (absWeek(g.play.date) < end) {
+      const base = gameContext(packBase, g.world);
+      if (g.play.slate.filter((p) => !p.result).length < 3) {
+        const plan = simplePlan(playContext(base, g.play), g.play);
+        if (plan) g = greenlight(base, g, plan).game;
+      }
+      g = advanceWeek(base, g).game;
+      const bodies = g.play.inbox.map((i) => i.body);
+      expect(new Set(bodies).size).toBe(bodies.length);
+      const now = absWeek(g.play.date);
+      const recent = g.world.chronicle.weekly.filter((e) => e.kind === 'headline' && now - absWeek(e.date) < 8).map((e) => e.text);
+      expect(new Set(recent).size).toBe(recent.length);
+      if (g.play.desk.arrived.year === g.play.date.year && g.play.desk.arrived.week === g.play.date.week) {
+        const words = g.play.desk.offers.flatMap((o) => titleWords(o.pitch.script.title));
+        expect(new Set(words).size).toBe(words.length);
+      }
+    }
+    // Memos carry specifics: titles in quotes, money figures.
+    expect(g.play.inbox.filter((i) => /‘.+’/.test(i.body)).length).toBeGreaterThan(g.play.inbox.length * 0.7);
+  }, 60000);
+
+  it('skips variants that need a value the moment lacks, and makes a repeat different when it must', () => {
+    const lists = { ...db.lists, 'headlines.t': ['A {rival} B', 'Plain {title}'] };
+    const d = { ...db, lists };
+    const used = new Set<string>();
+    expect(freshHeadline(d, new Rng('x'), 't', { title: 'X', rival: '' }, used)).toBe('Plain X');
+    const again = freshHeadline(d, new Rng('y'), 't', { title: 'X', rival: '' }, used);
+    expect(again).not.toBe('Plain X');
+    expect(again.startsWith('Plain X')).toBe(true);
   });
 });

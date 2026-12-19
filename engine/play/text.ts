@@ -10,11 +10,62 @@ export function moneyText(v: number): string {
 
 /** Replace {key} placeholders. Unknown keys are left as they are, so a typo in a pack shows up. */
 export function fillTemplate(t: string, vars: Record<string, string | number>): string {
-  return t.replace(/\{(\w+)\}/g, (m, k: string) => (vars[k] !== undefined ? String(vars[k]) : m));
+  return t.replace(/\{(\w+)\}/g, (m, k: string) => (vars[k] !== undefined ? String(vars[k]) : m))
+    // "Ninth Circle Films’s" → "Ninth Circle Films’"
+    .replace(/s([’'])s\b/g, 's$1');
 }
 
 /** One variant of a headlines.json template, filled. Falls back to `fallback` when no pack has the key. */
 export function headline(db: Database, rng: Rng, key: string, vars: Record<string, string | number>, fallback = ''): string {
   const list = db.lists[`headlines.${key}`] ?? [];
   return fillTemplate(list.length ? rng.pick(list) : fallback, vars);
+}
+
+/**
+ * A variant of a template that isn't in `used` yet (used holds texts already showing: the in-tray,
+ * this week's headlines). Variants are tried in random order. If every variant would repeat, the
+ * `tails` list (headlines.<key>_tail, else headlines.tail) is used to make it different, and as a last
+ * resort the date. The chosen text is added to `used`.
+ */
+export function freshHeadline(
+  db: Database, rng: Rng, key: string, vars: Record<string, string | number>, used: Set<string>, fallback = '', stamp = '',
+): string {
+  const all = db.lists[`headlines.${key}`] ?? [];
+  // Skip variants that need a value this moment doesn't have (e.g. a rival when nobody opened against us).
+  const usable = all.filter((t) => [...t.matchAll(/\{(\w+)\}/g)].every((m) => vars[m[1]!] !== ''));
+  const list = usable.length ? usable : all;
+  // Prefer templates whose pattern hasn't shown up recently at all, not just texts that haven't.
+  const seen = (t: string) => {
+    const re = templatePattern(t);
+    for (const u of used) if (re.test(u)) return true;
+    return false;
+  };
+  const shuffled = rng.shuffle(list.length ? [...list] : [fallback]);
+  const order = [...shuffled.filter((t) => !seen(t)), ...shuffled.filter((t) => seen(t))];
+  let text = order.map((t) => fillTemplate(t, vars)).find((t) => !used.has(t));
+  if (text === undefined) {
+    const base = fillTemplate(order[0]!, vars);
+    const tails = rng.shuffle([...(db.lists[`headlines.${key}_tail`] ?? db.lists['headlines.tail'] ?? [])]);
+    text = tails.map((t) => `${base} ${fillTemplate(t, vars)}`).find((t) => !used.has(t)) ?? `${base}${stamp ? ` (${stamp})` : ''}`;
+  }
+  used.add(text);
+  return text;
+}
+
+const patternCache = new Map<string, RegExp>();
+/** A template as a regex that matches any text it could produce. */
+function templatePattern(t: string): RegExp {
+  let re = patternCache.get(t);
+  if (!re) {
+    const parts = t.split(/\{\w+\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    re = new RegExp(`^${parts.join('.+?')}$`, 's');
+    patternCache.set(t, re);
+  }
+  return re;
+}
+
+/** "‘A’, ‘B’ and ‘C’" */
+export function listTitles(titles: string[]): string {
+  const q = titles.map((t) => `‘${t}’`);
+  return q.length <= 1 ? (q[0] ?? '') : `${q.slice(0, -1).join(', ')} and ${q.at(-1)}`;
 }

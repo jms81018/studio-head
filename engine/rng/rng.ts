@@ -74,6 +74,15 @@ export class Rng {
     return items[Math.floor(this.next() * items.length)]!;
   }
 
+  /** Fisher-Yates, in place; returns the array. */
+  shuffle<T>(items: T[]): T[] {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(this.next() * (i + 1));
+      [items[i], items[j]] = [items[j]!, items[i]!];
+    }
+    return items;
+  }
+
   weighted<T>(items: readonly T[], weight: (t: T) => number): T {
     const total = items.reduce((s, t) => s + Math.max(0, weight(t)), 0);
     let r = this.next() * total;

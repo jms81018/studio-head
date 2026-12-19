@@ -16,7 +16,7 @@ import { generateBackgroundSlate, type BackgroundFilm } from '../sim/background'
 import { knownRange } from '../sim/discovery';
 import { convertMoney } from '../sim/economy';
 import { simulateFilm, type FilmResult } from '../sim/film';
-import { generatePitch, scriptPrice, type Pitch } from '../sim/pitch';
+import { generatePitch, scriptPrice, titleWords, type Pitch } from '../sim/pitch';
 import { budgetNeeded, castFit, directorExecution, type SimContext } from '../sim/quality';
 import { actorFee, directorFee } from '../sim/salary';
 import { Rng } from '../rng/rng';
@@ -61,8 +61,10 @@ export function offerPitches(ctx: SimContext, save: PlaySave, n = ctx.cfg.pitch.
   };
   const offers: PitchOffer[] = [];
   const seenGenres = new Set<string>();
+  // Titles on one desk share no words with each other or with the studio's recent films.
+  const avoidWords = new Set([...save.slate.map((p) => p.pitch.script.title), ...save.films.slice(-12).map((f) => f.title)].flatMap(titleWords));
   for (let i = 0; offers.length < n && i < n * 4; i++) {
-    const pitch = generatePitch(ctx, rng, undefined, { qualityShift: shift });
+    const pitch = generatePitch(ctx, rng, undefined, { qualityShift: shift, avoidWords });
     // A desk of pitches should offer variety: at most one per genre.
     if (seenGenres.has(pitch.script.genre)) continue;
     seenGenres.add(pitch.script.genre);
@@ -71,7 +73,7 @@ export function offerPitches(ctx: SimContext, save: PlaySave, n = ctx.cfg.pitch.
   // Most desks have at least one script worth making. Which one it is stays hidden: coverage is still only a hint.
   if (offers.length && !offers.some((o) => o.pitch.script.quality >= desk.decentQuality) && rng.chance(desk.decentChance)) {
     const worst = offers.reduce((w, o, i) => (o.pitch.script.quality < offers[w]!.pitch.script.quality ? i : w), 0);
-    offers[worst] = offer(generatePitch(ctx, rng, offers[worst]!.pitch.script.genre, { qualityShift: shift, minQuality: desk.decentQuality }));
+    offers[worst] = offer(generatePitch(ctx, rng, offers[worst]!.pitch.script.genre, { qualityShift: shift, minQuality: desk.decentQuality, avoidWords }));
   }
   return { offers, save: { ...save, pitchCounter: save.pitchCounter + 1 } };
 }
