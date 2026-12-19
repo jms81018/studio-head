@@ -121,6 +121,18 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 | After step 7, propose an order for production as a live process, the gossip column, record histories and yearly board goals, all before ratings and marketing. | The biggest feel gains for the least work (from the gap analysis). |
 | The player must be able to run several projects at once. | Core to the TEW feel: many things in motion. |
 
+## Base pack data (step 7b)
+
+| Decision | Reason |
+|---|---|
+| **The JSON in `packs/base` is the source of truth.** `tools/data/build-base.ts` was a one-time bootstrap; people are now edited by hand, and `tools/data/rebuild-history.ts` regenerates the 1970–1984 background films from them, keeping hand-made and franchise films. | Hand curation (names, profiles, specialties) must never be overwritten by a generator. |
+| **Ranked history casting:** each year's biggest films go to that year's biggest names, with noise; people work on at most three films a year. | The first pass matched leads to a capped draw target, so the biggest stars had as few as 2 credits in 24 years. Stars now have a median of about 20. |
+| **Every base pack person has their own surname,** and none matches `names.avoid` (both checked by `tests/basepack.test.ts`). Look-alike names (Eastman/Eastlake) are avoided too. | Repeated surnames read as accidental families and make the database harder to scan; real-name clashes break the fully fictional universe. |
+| **Hand-written profiles in `ext.profile`** (specialty, signature, reputation) for the top 40 actors by 1985 draw, all 30 directors and all 12 studios. The rest keep generated bios. Reputations are public perception and can hint at hidden stats, the way rumours do in TEW, but never state them. | The owner reviews and rewrites the top 40; the database needs personality where players look first. |
+| Director genre maps were rewritten to match each director's specialty, and franchise films were given directors who fit them. | The generator produced random pairs (seven directors led with animation, a musicals veteran directed a slasher sequel). Data, not economy numbers. |
+| Debut years spread: the generator put 45 actors' debuts in 1985; now 10 debut that year, the rest in 1982–84 and 1986–89. | 1985 should have a believable crop of newcomers, and later start years need people still to come. |
+| One random-films sanity test (`tests/film.test.ts`, "believable outcomes") is **skipped** pending the step 7c economy decision: with the full cast, random films flop about 61% of the time against a 60% ceiling. | The threshold is not loosened without asking. |
+
 ## Desktop and Steam
 
 | Decision | Reason |

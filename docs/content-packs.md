@@ -21,6 +21,11 @@ my-pack/
 ├─ quotes.json          word lists: review quotes by tier (rave, positive, mixed, pan)
 ├─ headlines.json       word lists: trade paper headlines and in-tray memos (see below)
 ├─ eras.json            era skins: how the game looks in a span of years (see below)
+├─ names.json           word lists: first and last names for generated people, and names to avoid
+├─ rights_holders.json  publishers, authors, estates, game companies, life rights (source material)
+├─ properties.json      source material: comics, novels, games, true stories, remakes
+├─ arcs.json            storylines inside a property that a film can adapt
+├─ universes.json       shared universes: properties and franchises with one canon
 ├─ patches.json         field-level changes to records from any pack
 └─ images/              portraits, logos (png, jpg, webp, gif, svg), fonts (woff2, woff, ttf, otf)
 ```
@@ -143,6 +148,67 @@ high-risk, high-reward genres, negative for safe genres whose results stay near 
 ```
 Archetypes: `hero, villain, antihero, sidekick, mentor, love_interest, comic_relief, other`.
 
+Characters can also carry `propertyId` (the source material), `traits` (what fans expect, such as
+`"wisecracking"`), `playingAge` (`{ "min": 22, "max": 42 }`), `firstAppearance` (a year) and
+`startState`: `{ "status": "alive", "relationships": [{ "characterId": "…", "kind": "ally", "strength": 60 }] }`.
+Characters exist apart from the actors who play them; films record who played whom (see Film).
+
+### Profiles (`ext.profile`)
+
+Actors, directors and studios can carry a short profile that the Database and profile screens show:
+
+```json
+"ext": { "profile": {
+  "specialty": "Practical-effects action",              // directors and studios
+  "signature": "Real stunts, real explosions, and a hero who is limping by the last reel.",
+  "reputation": "Bankable. Studios hand her the summer picture and stop worrying."
+} }
+```
+A reputation is what the town says, not the truth: hidden stats are still found out through results.
+In the base pack the top 40 actors (by 1985 draw), every director and every studio have one.
+
+### Source material: rights holders, properties, arcs, universes
+
+**Data only in version one:** the game loads, checks and shows these, but no rule reads them yet.
+Rights deals, fidelity and character state arrive in version 1.1. The full design, with what every
+field will do, is in [proposals/universes.md](proposals/universes.md).
+
+```json
+{ "id": "base:holder.lodestar", "name": "Lodestar Comics", "kind": "publisher", "founded": 1952,
+  "temperament": "protective", "fidelityDemand": 70, "description": "…" }
+```
+Holder kinds: `publisher, author, estate, game_company, studio, life_rights, public_domain`.
+Temperaments: `protective, mercenary, hands_off, collaborative`.
+
+```json
+{ "id": "base:property.third_rail", "name": "Third Rail", "kind": "comic_series",
+  "holderId": "base:holder.lodestar",                   // a rights holder, or a studio for its own originals
+  "firstYear": 1963,
+  "popularity": { "1963": 45, "1975": 70, "1985": 62 }, // interpolated between years
+  "fanbase": { "size": 55, "intensity": 80 }, "awareness": 60, "prestige": 45,
+  "sourceQuality": 72,                                  // hidden, like script quality
+  "genres": { "base:genre.action": 10 }, "continuityStrictness": 75,
+  "characters": ["base:character.third_rail"], "arcs": ["base:arc.the_long_dark"],
+  "iconic": [{ "id": "origin", "label": "Charged by the third rail in a subway storm", "sacredness": 70, "kind": "origin" }],
+  "sourceFilmId": "base:film.…",                        // remakes only
+  "startingRights": [{ "studioId": "base:studio.redwood_crown", "kind": "license", "from": 1979, "until": 1987 }]
+}
+```
+`iconic` lists what fans hold sacred; the interface shows only the top few. Element kinds:
+`origin, ending, character, trait, tone, setting, item, other`.
+
+```json
+{ "id": "base:arc.the_long_dark", "name": "The Long Dark", "propertyId": "base:property.third_rail",
+  "characters": ["…"], "beats": ["base:beat.plot_twist"], "fanDemand": 78, "scale": "one_film" }
+
+{ "id": "base:universe.lodestar", "name": "The Lodestar Universe", "ownerId": "base:holder.lodestar",
+  "properties": ["…"], "franchises": [], "continuityStrictness": 75,
+  "continuities": [{ "id": "main", "name": "Lodestar canon" }, { "id": "film_1981", "name": "The 1981 film", "startYear": 1981 }],
+  "facts": [{ "subject": "base:character.old_cass", "property": "status", "value": "alive" }] }
+```
+Arc scales: `one_film, two_parter, event`. A fact can name the film that established it (`filmId`) and
+its `continuity` (default `main`).
+
 ### Film (history before the start year)
 
 ```json
@@ -161,6 +227,12 @@ Archetypes: `hero, villain, antihero, sidekick, mentor, love_interest, comic_rel
 }
 ```
 Roles: `lead, supporting, cameo, voice, director`. Ratings: `G, PG, PG-13, R, NC-17, X, NR`.
+
+Films can also carry universe fields (data only in version one): `kind` (`film` by default),
+`propertyId`, `universeId`, `continuity`, `timeline` (a position in the universe's story order),
+`arcIds`, `links` (`[{ "kind": "sequel_of", "filmId": "…" }]`; kinds `sequel_of, prequel_of, spinoff_of, remake_of, reboot_of, crossover_of`), `setups`
+(`[{ "id": "kessler_alive", "kind": "post_credits", "target": "base:character.kessler", "strength": 70 }]`),
+`paysOff` (`["base:film.ironclad#kessler_alive"]`) and `facts` it establishes.
 
 ### Critic
 
@@ -249,11 +321,19 @@ pack's `_readme` key lists every moment and its placeholders.
 - `staff.<kind>` lists the named people who sign memos (`welcome`, `scripts`, `production`, `campaign`,
   `opening`, `results`, `money`, `board`).
 
+### Names (`names.json`)
+
+`names.first.male`, `names.first.female` and `names.last` feed generated people (newcomers during play).
+`names.avoid` lists famous real full names that a generated person must never get; add to it freely.
+The base pack also gives every one of its own people a different surname (checked by a test).
+
 ### Titles (`titles.json`)
 
-Shared lists `titles.pattern`, `titles.adjective`, `titles.noun`, `titles.place`, `titles.name`, plus per
+Shared lists `titles.pattern`, `titles.adjective`, `titles.noun`, `titles.place`, `titles.city`, `titles.name`, plus per
 genre `titles.genre.<genre>.noun`, `.adjective`, `.phrase` (whole ready-made titles) and `.pattern`.
-Patterns use `{adjective}`, `{noun}`, `{place}`, `{name}`, `{name2}` and `{thing}`. Titles on one pitch desk,
+Patterns use `{adjective}`, `{noun}`, `{place}`, `{name}`, `{name2}` and `{thing}`. `{place}` draws from
+both `titles.place` (common places, which get "the": *Escape from the Island*) and `titles.city`
+(proper names, which never do: *Escape from Paris*). Titles on one pitch desk,
 and in one year's rival releases, re-roll to avoid reusing a word, so bigger lists mean fewer odd
 combinations. Keep titles original: no real film titles or close copies.
 

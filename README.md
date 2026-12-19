@@ -4,7 +4,7 @@ A deep, moddable movie studio management sim in the spirit of Total Extreme Wres
 You run a film studio week by week: you pick scripts, cast stars with hidden flaws and plan
 releases, and you live with the results.
 
-> Status: **version one, step 6 of 9.** You run a studio week by week from an office with the trade
+> Status: **version one, step 7 of 9** (full data in; 7c, database views and the economy re-check, next). You run a studio week by week from an office with the trade
 > paper on the desk: greenlight films into a slate, watch them shoot, see your openings go head to head
 > with rival releases as a main event, and read the books when the run ends. Rival films have real casts,
 > so the people you want are often busy. "Sim until something needs me" moves time until it does.

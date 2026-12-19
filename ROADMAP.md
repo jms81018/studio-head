@@ -29,23 +29,28 @@ rough and what's next, then commit and push to `jms81018/studio-head`.
 
 ## Current step: 7, full version one data
 
-Next actions:
-1. Data groundwork from the approved universes proposal ([docs/proposals/universes.md](docs/proposals/universes.md)):
-   schemas and loading for `rights_holders`, `properties`, `arcs`, `universes`, plus extended `characters`
-   and `films`; reference checks; Database browse views. **No new game rules**: the franchise factor reads
-   the property's fanbase with the same numbers.
-2. About 300 actors, 30 directors and 12 studios with careers and film histories before 1985, with
-   character castings (who played whom) in the franchise films.
-3. Lodestar Comics and the other example properties in the base pack.
-4. A realistic star share; check a 2015 start has stars, name actors and unknowns.
-5. Re-check star pricing once the real cast is in. Ask before any economy change.
-6. Confirm the player can run several projects at once.
-7. **Then propose an order** for production as a live process, the gossip column, record histories
+Done:
+- **7a:** schemas and reference checks for `rights_holders`, `properties`, `arcs`, `universes`, extended
+  `characters` and `films` (approved).
+- **7b:** 300 actors, 30 directors, 12 studios, 2,100 films from 1970 to 1984 with ranked casting, and
+  character castings in the franchise films (Ironclad, The Gravedigger's Daughter with its 1983 recast,
+  Hollowmoor, the 1981 Third Rail flop). Lodestar Comics with five series, plus six other properties,
+  five rights holders, seven arcs and two universes. Profiles for the top 40 actors, every director and
+  every studio. Unique surnames, no real-name clashes. The player can run several projects at once
+  (tested).
+
+Next actions (7c):
+1. Database browse views for the new collections: properties (top few sacred elements only), rights
+   holders, arcs, universes, characters with who played them; profiles on people and studios.
+2. Start-year selection with a world builder that sims the years in between, then check a 2015 start
+   has a normal mix of stars, name actors and unknowns.
+3. Re-check the economy and star pricing with the real cast. **Ask before any economy change.**
+4. **Then propose an order** for production as a live process, the gossip column, record histories
    and yearly board goals, to come before ratings and marketing.
 
 ## Then
 
-7. **Full version one data (current):** about 300 actors, 30 directors, 12 studios, with careers and film histories
+7. **Full version one data (current, 7c left):** about 300 actors, 30 directors, 12 studios, with careers and film histories
    before 1985, and a realistic star share (the 20 sample actors are star-heavy). Plus the universes data
    groundwork (see current step).
    - Check a 2015 start has a normal mix of stars, name actors and unknowns.
