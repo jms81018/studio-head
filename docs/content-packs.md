@@ -320,6 +320,10 @@ pack's `_readme` key lists every moment and its placeholders.
 - If every template would repeat, the game adds a sentence from `<key>_tail` or `tail`.
 - `staff.<kind>` lists the named people who sign memos (`welcome`, `scripts`, `production`, `campaign`,
   `opening`, `results`, `money`, `board`).
+- Live production (when switched on): `memo_incident_clash`, `memo_incident_injury`, `memo_incident_walkout`,
+  `memo_incident_overage` and `memo_incident_dailies` are the memos for problems during a shoot, and
+  `leak_<same kinds>` the trade headlines when one reaches the press. `{star}` is the person involved
+  and `{amount}` an overrun's cost.
 
 ### Names (`names.json`)
 

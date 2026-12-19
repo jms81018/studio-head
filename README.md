@@ -85,7 +85,14 @@ game running. Search and sort on the left, a profile form on the right; New, Dup
   when the people you want are free (it isn't charged again). Every film has its own schedule: six
   weeks of prep, then a shoot and post that run longer for action, fantasy, sci-fi and animation and for
   bigger scripts. The earliest release is the week post ends. Actors are booked to the end of the
-  shoot; the director stays to the end of post.
+  shoot, and for at least 20 weeks; the director stays to the end of post.
+- **Problems during the shoot** (built, switched off until the owner approves the measurements:
+  `production.incidents.enabled` in `config/balance.json`): clashes on set, injuries, stars walking
+  off, over-budget days and great dailies arrive as memos with choices. If you don't decide within a
+  week, the line producer takes the default. Overruns and paid fixes draw on a contingency held inside
+  the production budget; what's left comes back at the wrap. Each problem shows you something about
+  the people in it, and some reach the trades. In a development build you can try it with
+  `http://localhost:5173/?set=production.incidents.enabled=true`.
 - **Limits:** a studio can have 3 (indie), 4 (mini-major) or 6 (major) films between greenlight and
   release, and hold 4, 6 or 10 scripts in development. A film frees its slot the week it opens.
 - **The in-tray** has memos from your departments. Some stop "Sim until": new scripts when nothing is

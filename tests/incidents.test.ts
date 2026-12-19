@@ -35,10 +35,10 @@ describe('problems during the shoot', () => {
     expect(production.contingency).toBeUndefined();
   });
 
-  it('trouble keeps the old chance; dailies keep the lightning chance; overruns average the contingency', () => {
+  it('trouble keeps the old chance; dailies keep the lightning chance; overruns follow their formula', () => {
     const rng = new Rng('roll');
     const n = 6000;
-    let trouble = 0, expectTrouble = 0, dailies = 0, overrun = 0, contingency = 0, inShoot = true;
+    let trouble = 0, expectTrouble = 0, dailies = 0, overrun = 0, expectOverrun = 0, contingency = 0, inShoot = true;
     for (let i = 0; i < n; i++) {
       const plan = randomPlan(rng);
       const sc = scheduleFor(on, plan.script, 1000);
@@ -49,6 +49,11 @@ describe('problems during the shoot', () => {
       if (incs.some((x) => x.kind === 'clash' || x.kind === 'injury' || x.kind === 'walkout')) trouble++;
       if (incs.some((x) => x.kind === 'dailies')) dailies++;
       overrun += incs.filter((x) => x.kind === 'overage').reduce((s, x) => s + x.amount!, 0);
+      // What the formula expects for this director: slots x chance x sizeMean x discipline factor x budget.
+      const o = on.cfg.production.incidents.overage;
+      const d = db.directors[plan.directorId]!.hidden.budgetDiscipline ?? o.disciplineMid;
+      const factor = Math.min(o.factorMax, Math.max(o.factorMin, 1 + o.disciplineScale * (o.disciplineMid - d) / 50));
+      expectOverrun += o.slots * o.chance * o.sizeMean * factor * plan.budget;
       contingency += contingencyFor(on, plan.budget);
       inShoot &&= incs.every((x) => x.week >= sc.shootStart && x.week < sc.wrap);
     }
@@ -57,9 +62,12 @@ describe('problems during the shoot', () => {
     expect(Math.abs(trouble / n - e)).toBeLessThan(3 * Math.sqrt((e * (1 - e)) / n)); // within three standard errors
     expect(dailies / n).toBeGreaterThan(0.012);
     expect(dailies / n).toBeLessThan(0.028);
-    // Approving every overrun spends the contingency on average (random directors; within 8%).
-    expect(overrun / contingency).toBeGreaterThan(0.92);
-    expect(overrun / contingency).toBeLessThan(1.08);
+    // Overruns follow the formula (within 6%). The contingency is sized for the directors studios
+    // actually hire, so over a random pool it is not all spent.
+    expect(overrun / expectOverrun).toBeGreaterThan(0.94);
+    expect(overrun / expectOverrun).toBeLessThan(1.06);
+    expect(overrun / contingency).toBeGreaterThan(0.7);
+    expect(overrun / contingency).toBeLessThan(1.1);
   });
 
   it('the default for trouble costs the old troubled penalty; the other choices trade quality for money', () => {

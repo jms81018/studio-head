@@ -355,8 +355,8 @@
       "_contingency": "Held inside each production budget (no extra cash at greenlight). Overruns and paid fixes draw on it; what is left comes back at the wrap; anything past it is paid from cash.",
       "contingencyShare": 0.10,
       "troubleWeights": { "clash": 1.0, "injury": 0.8, "walkout": 0.6 },
-      "_overage": "Over-budget days: up to `slots` chances of `chance` each, sized as a share of the budget (lognormal, mean sizeMean x discipline factor). The defaults are tuned so approving every overrun costs about contingencyShare of the budget on average, making the contingency revenue-neutral for default play. Discipline factor = 1 + disciplineScale x (disciplineMid - the director's budget discipline) / 50, clamped. 'Lean on the director' pays leanShare of the overrun and loses leanQualityPerBudget points per 100% of budget; 'cut' pays nothing and loses cutQualityPerBudget.",
-      "overage": { "slots": 3, "chance": 0.4, "sizeMean": 0.0833, "sizeSigma": 0.6, "disciplineMid": 60, "disciplineScale": 0.6, "factorMin": 0.4, "factorMax": 1.8, "leanShare": 0.5, "leanQualityPerBudget": 15, "cutQualityPerBudget": 50 },
+      "_overage": "Over-budget days: up to `slots` chances of `chance` each, sized as a share of the budget (lognormal, mean sizeMean x discipline factor). The defaults are tuned so approving every overrun costs about contingencyShare of the budget on average for the directors studios actually hire (their budget discipline runs below the pool average), making the contingency revenue-neutral for default play. Discipline factor = 1 + disciplineScale x (disciplineMid - the director's budget discipline) / 50, clamped. 'Lean on the director' pays leanShare of the overrun and loses leanQualityPerBudget points per 100% of budget; 'cut' pays nothing and loses cutQualityPerBudget.",
+      "overage": { "slots": 3, "chance": 0.4, "sizeMean": 0.073, "sizeSigma": 0.6, "disciplineMid": 60, "disciplineScale": 0.6, "factorMin": 0.4, "factorMax": 1.8, "leanShare": 0.5, "leanQualityPerBudget": 15, "cutQualityPerBudget": 50 },
       "choices": {
         "clash": { "director": 0.6, "star": 0.7, "mediator": 0.35, "mediatorCost": 0.02 },
         "injury": { "rewrite": 0.75, "stunt": 0.4, "stuntCost": 0.04 },
@@ -364,8 +364,8 @@
       },
       "_leaks": "Chance a problem reaches the press = leakScale x the highest leak risk (0-100) among the people involved / 100. A mediator halves it.",
       "leakScale": 0.5,
-      "_bots": "Bots weigh a quality point at this share of the production budget when choosing a fix.",
-      "botPointValue": { "competent": 0.008, "expert": 0.012 }
+      "_bots": "Bots weigh a quality point at this share of the production budget when choosing a fix. Measured: one quality point brings in about 3-4% of the production budget in revenue.",
+      "botPointValue": { "competent": 0.035, "expert": 0.04 }
     }
   },
   "pipeline": {

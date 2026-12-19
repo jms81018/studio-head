@@ -150,13 +150,16 @@ Next actions:
    budget, revenue neutral under default play: measure and show the owner before switching it on.
    1. **Done:** stages and schedules. Per-film prep, shoot and post lengths by genre and scope (average
       lead to the earliest release 26.5 weeks, as before), a "ready" stage for finished films waiting
-      for their date, actors booked to wrap and directors to the end of post, the caps (3/4/6 films,
-      4/6/10 scripts held), buy and hold in development, and the production board with schedule strips.
-      Not yet: rewrites, holds on people, scripts going stale (they change quality, so they wait for
-      the owner). Measured: the simple bot's margin rose about 6 points (31% → 37%) with no formula
-      change; the owner decides whether to keep or neutralize it (DECISIONS.md).
-   2. Problems and decisions, with defaults and bot policies, replacing the hidden troubled and
-      lightning rolls; the contingency measured and shown before it's switched on.
+      for their date, actors booked to wrap (at least 20 weeks, the owner's call) and directors to the
+      end of post, the caps (3/4/6 films, 4/6/10 scripts held), buy and hold in development, and the
+      production board with schedule strips. The profit shift is explained in DECISIONS.md (mostly
+      noise; the rest is the release window). The balance report's bots now use these schedules too;
+      their competent numbers moved (77/70/66/66 → 72/59/65/68) and wait for the owner.
+      After step 2: rewrites, holds on people, scripts going stale.
+   2. **Built, switched off:** problems during the shoot (clash, injury, walk-out, over-budget days,
+      great dailies) with choices and a default after a week, the 10% contingency, a production log
+      that leaks to the trades, hidden stats revealed, bot policies, and the measurements showing it
+      revenue neutral under default play. **Waiting for the owner to switch it on.**
    3. Post-production and delays: test screenings, reshoots, slack, moving a release, conflicts.
 
 ## Then
@@ -180,6 +183,8 @@ Next actions:
       release, a cap on films in progress by studio size, schedules with slack and delays, booking
       conflicts, problems during the shoot with choices and defaults, and a production log that the
       gossip column will read. See [docs/proposals/live-production.md](docs/proposals/live-production.md).
+      Also proposed, not built: actors on several films at once (booking by role size, workload caps,
+      overexposure), measured in [docs/proposals/workload.md](docs/proposals/workload.md).
    3. **Gossip column:** rumors with sources you learn to trust; feeds on production trouble, hidden
       stats and leaks.
    4. **Yearly board goals:** a few targets a year, judged in January; sets up board patience, the
