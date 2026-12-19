@@ -22,7 +22,8 @@ export function Premiere() {
     const t = setTimeout(() => setTick((x) => x + 1), tick < shown ? 260 : 380);
     return () => clearTimeout(t);
   }, [tick, total, shown]);
-  if (!ctx || !r || !g.save || !g.before) return null;
+  const p = g.premiere;
+  if (!ctx || !r || !g.save || !g.before || !p) return null;
 
   const skip = () => setTick(total);
   const weeksIn = Math.min(tick, shown);
@@ -30,10 +31,10 @@ export function Premiere() {
   const maxWeek = Math.max(...weekly.slice(0, shown), 1);
   const reviewsIn = Math.max(0, Math.min(r.reviews.length, tick - shown));
   const done = tick >= total;
-  const film = g.save.films[g.save.films.length - 1]!;
+  const film = { release: p.release, genre: p.pitch.script.genre };
   const genre = ctx.db.genres[film.genre]!;
   const studio = ctx.db.studios[g.save.studioId]!;
-  const leads = film.leadIds.map((id) => ctx.db.actors[id]!).filter(Boolean);
+  const leads = p.cast.filter((c) => c.role === 'lead' || c.role === 'voice').map((c) => ctx.db.actors[c.personId]!).filter(Boolean);
   const profitable = r.profit >= 0;
   const videoSaved = r.revenueSplit.theatrical < r.costs.total && profitable;
 
@@ -42,7 +43,7 @@ export function Premiere() {
       <div className="prem-head">
         <Poster title={r.title} genre={genre} names={leads.map((a) => personName(a).toUpperCase())} studio={studio.shortName} size={1.25} />
         <div className="prem-main">
-          <div className="kicker">Opened {dateLabel(film.release)} · {r.competitors.filter((c) => c.record.week === film.release.week).length} other wide releases that weekend</div>
+          <div className="kicker">Opened {dateLabel(film.release)}</div>
           <h1 className="prem-title">{r.title}</h1>
           <div className="prem-figures">
             <div><div className="sub">Opening weekend</div><div className="big-num">{money(r.boxOffice.openingWeekend)}</div></div>
@@ -128,7 +129,7 @@ export function Premiere() {
             </div>
           </div>
           <div className="next">
-            <span>Cash {money(g.before.cash)} → <b className={profitable ? 'good' : 'bad'}>{money(g.save.cash)}</b></span>
+            <span className="sub">Rentals arrive {ctx.cfg.studioSim.theatricalPayoutWeeks} weeks after release, home video and TV after {ctx.cfg.studioSim.ancillaryPayoutWeeks}. Cash now {money(g.save.cash)}.</span>
             <button className="primary big" onClick={g.nextFilm}>Next film →</button>
           </div>
         </div>

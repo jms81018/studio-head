@@ -17,6 +17,7 @@ import { ageAt, personStatsAt } from '../sim/aging';
 import { compactChronicle } from '../world/chronicle';
 import { convertMoney } from '../sim/economy';
 import { simulateFilm, type FilmResult } from '../sim/film';
+import { explainResult } from '../sim/explain';
 import { scriptPrice } from '../sim/pitch';
 import type { SimContext } from '../sim/quality';
 import { actorFee, directorFee } from '../sim/salary';
@@ -332,7 +333,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (f.kind === 'marketing') {
       ledger.marketing -= f.amount;
       const p = play.slate.find((x) => x.id === f.filmId);
-      if (p) inbox(play, date, 'campaign', `The campaign for ‘${p.pitch.script.title}’ starts`, headline(ctx.db, rng, 'memo_campaign', { title: p.pitch.script.title, cash: moneyText(-f.amount) }), false, p.id);
+      if (p) inbox(play, date, 'campaign', `The campaign for ‘${p.pitch.script.title}’ starts`, headline(ctx.db, rng, 'memo_campaign', { title: p.pitch.script.title, cash: moneyText(-f.amount) }), true, p.id);
     } else ledger[f.kind] += f.amount;
     return false;
   });
@@ -380,6 +381,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         cost: res.costs.total, profit: res.profit, roi: res.roi, verdict: res.verdict, legacy: res.legacy,
         weekly: res.boxOffice.weekly, domestic: res.boxOffice.domestic, international: res.boxOffice.international,
         theatrical: Math.round(res.revenueSplit.theatrical), ancillary: Math.round(res.revenueSplit.ancillary),
+        why: explainResult(ctx, res).map((x) => ({ text: x.text, tone: x.tone })),
       };
       play.films.push(made);
       play.slate = play.slate.filter((x) => x.id !== p.id);

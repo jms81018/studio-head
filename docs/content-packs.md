@@ -19,8 +19,10 @@ my-pack/
 ├─ titles.json          word lists (merged across packs): film title patterns and words
 ├─ loglines.json        word lists: logline templates, heroes, goals, threats
 ├─ quotes.json          word lists: review quotes by tier (rave, positive, mixed, pan)
+├─ headlines.json       word lists: trade paper headlines and in-tray memos (see below)
+├─ eras.json            era skins: how the game looks in a span of years (see below)
 ├─ patches.json         field-level changes to records from any pack
-└─ images/              portraits, logos (png, jpg, webp, gif, svg)
+└─ images/              portraits, logos (png, jpg, webp, gif, svg), fonts (woff2, woff, ttf, otf)
 ```
 
 Reserved for later steps (accepted now, not read yet): `content_tags`, `rating_rules`, `events`, `awards`.
@@ -187,6 +189,56 @@ Roles: `lead, supporting, cameo, voice, director`. Ratings: `G, PG, PG-13, R, NC
 }
 ```
 Categories: `twist, death, cameo, villain, post_credits, sequel_setup, romance, ending, other`.
+
+### Era skin (`eras.json`)
+
+The weekly hub, the opening-weekend event and the results screens are drawn by one set of components.
+An era skin decides how they look: fonts, colours, the trade paper's name, what each panel is called,
+the five crowd heat zones, and the pay-per-view card for opening weekends. The skin whose `years`
+contain the current year is used, otherwise the nearest one. The base pack ships one skin, the 1980s
+(`base:era.1980s`); add a skin for another decade, or replace the 1980s one, in your own pack.
+
+```jsonc
+{
+  "id": "my_mod:era.1990s", "name": "Fax and multiplex", "years": [1990, 1999],
+  "fonts": { "masthead": "'My Masthead', Georgia, serif", "headline": "…", "body": "…", "note": "…", "hand": "…" },
+  "fontFiles": [ { "family": "My Masthead", "path": "images/fonts/MyMasthead.woff2", "weight": "400" } ],
+  "palette": { "ground": "#2b2b33", "groundDark": "#16161b", "paper": "#f2efe6", "ink": "#121212",
+               "accent": "#d0302a", "mute": "#6a6357", "good": "#1f6b2b", "bad": "#c8231b",
+               "board": "#9aa3ad", "brass": "#c9a24f" },
+  "texture": "newsprint",            // or "clean"
+  "case": "uppercase",               // heading case: "uppercase" or "none"
+  "trade": { "name": "The Daily Slate", "chartTitle": "Weekend box office", "price": "75¢" },
+  "panels": {
+    "heat":   { "label": "Exhibitor heat", "style": "dial" },     // dial | trend (trend: later)
+    "inbox":  { "label": "Fax tray", "style": "memos" },          // memos | email (email: later)
+    "slate":  { "label": "The slate", "style": "cork" },          // cork | tracker (tracker: later)
+    "ticker": { "label": "Wire" }
+  },
+  "heatZones": [ { "name": "Dead", "color": "#6b6b6b" }, … five, lowest first ],
+  "words": { "homeVideo": "cassette" },
+  "event": {
+    "title": "Opening Weekend",
+    "fonts": { "display": "…", "title": "…", "label": "…", "readout": "…" },
+    "palette": { "bg": "#1a0b2e", "bgDeep": "#07030f", "glow": "#ff3d8b", "glow2": "#29e3ff",
+                 "ink": "#f6f0ff", "home": "#ff3d8b", "away": "#29e3ff" },
+    "grid": true, "scanlines": true,
+    "meterLabel": "Crowd reaction", "feudLabel": "Bad blood"
+  }
+}
+```
+
+Fonts: put the files under `images/fonts/` and list them in `fontFiles`. A family named in `fonts` but not
+listed falls back to the next font in its stack, and a listed file that is missing is reported by the
+checker and dropped. The base pack's fonts are all under the SIL Open Font License (`images/fonts/OFL.txt`).
+Only the 1980s skin exists so far; the `trend`, `email` and `tracker` panel styles are for later decades.
+
+### Headlines (`headlines.json`)
+
+Templates for the trade paper and the in-tray, merged across packs like the other word lists. Each key
+is a moment (`number_one`, `big_opening`, `bomb`, `showdown`, `memo_campaign`, `memo_results`…), and each
+entry is a template with `{placeholders}` such as `{title}`, `{studio}`, `{rival}`, `{gross}`. The base
+pack's `_readme` key lists every moment and its placeholders.
 
 ## Checking a pack
 

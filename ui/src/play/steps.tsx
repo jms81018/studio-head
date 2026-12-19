@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
-  actorOptions, beatOptions, castRoles, directorOptions, draftPlan, releaseWeeks, suggestedMarketing,
-  type ActorOption, type CastSlot, type Studio,
+  actorOptions, beatOptions, castRoles, directorOptions, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
+  type ActorOption, type Booking, type CastSlot, type Studio,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
 import { Poster, RangeBar, Stat } from '../components/bits';
@@ -129,9 +129,9 @@ export function DirectorStep() {
         <thead><tr><th></th><th>Director</th><th>Age</th><th>Vision</th><th>Craft</th><th>Actors</th><th>Commercial</th><th>Handling</th><th>Fee</th><th>What you know</th></tr></thead>
         <tbody>
           {opts.map((o) => (
-            <tr key={o.director.id} className={g.draft.directorId === o.director.id ? 'sel' : ''} onClick={() => g.setDraft({ directorId: o.director.id })}>
+            <tr key={o.director.id} className={g.draft.directorId === o.director.id ? 'sel' : o.busy ? 'dim busy' : ''} onClick={() => !o.busy && g.setDraft({ directorId: o.director.id })}>
               <td><Portrait person={o.director} size={28} /></td>
-              <td><b>{personName(o.director)}</b><div className="sub">{o.director.bio.slice(0, 70)}{o.director.bio.length > 70 ? '…' : ''}</div></td>
+              <td><b>{personName(o.director)}</b>{o.busy ? <Busy b={o.busy} /> : <div className="sub">{o.director.bio.slice(0, 70)}{o.director.bio.length > 70 ? '…' : ''}</div>}</td>
               <td>{o.age}</td>
               <td><Stat v={o.stats.vision!} /></td><td><Stat v={o.stats.craft!} /></td><td><Stat v={o.stats.actorDirection!} /></td><td><Stat v={o.stats.commercial!} /></td>
               <td><Stat v={o.execution} /></td>
@@ -199,9 +199,9 @@ export function CastStep() {
           {opts.map((o) => {
             const taken = cast.findIndex((c) => c?.personId === o.actor.id);
             return (
-              <tr key={o.actor.id} className={taken === slot ? 'sel' : taken >= 0 ? 'dim' : ''} onClick={() => assign(o)}>
+              <tr key={o.actor.id} className={taken === slot ? 'sel' : taken >= 0 || o.busy ? 'dim' : ''} onClick={() => !o.busy && assign(o)}>
                 <td><Portrait person={o.actor} size={24} /></td>
-                <td><b>{personName(o.actor)}</b>{taken >= 0 && <span className="tag">{roleName(roles[taken]!)}</span>}</td>
+                <td><b>{personName(o.actor)}</b>{taken >= 0 && <span className="tag">{roleName(roles[taken]!)}</span>}{o.busy && <Busy b={o.busy} />}</td>
                 <td>{o.age}</td>
                 <td><Stat v={o.fit} /></td><td><Stat v={o.stats.draw!} /></td><td><Stat v={o.stats.charisma!} /></td><td><Stat v={o.stats.range!} /></td>
                 <td><Stat v={o.stats.action!} /></td><td><Stat v={o.stats.comedy!} /></td><td><Stat v={o.stats.drama!} /></td>
@@ -221,6 +221,17 @@ export function CastStep() {
       </div>
     </div>
   );
+}
+
+/** Why someone can't be hired: who has them, and for how long. */
+function Busy({ b }: { b: Booking }) {
+  const g = useGame();
+  const ctx = ctxOf(g);
+  if (!ctx || !g.save) return null;
+  const studio = ctx.db.studios[b.studioId];
+  const mine = b.studioId === g.save.studioId;
+  const weeks = b.to - (g.save.date.year * 52 + g.save.date.week - 1);
+  return <div className="sub busy-note">Busy: {mine ? 'your' : `${studio?.shortName ?? 'a rival'}'s`} ‘{b.title}’, free in {weeks} wk</div>;
 }
 
 // ─── Production: budget and story beats ─────────────────────────────────────
@@ -276,7 +287,7 @@ export function ProductionStep() {
 
 // ─── Release: marketing and date ────────────────────────────────────────────
 
-export function ReleaseStep({ cost }: { cost: number }) {
+export function ReleaseStep({ mode = 'desk' }: { mode?: 'desk' | 'hub' }) {
   const g = useGame();
   const ctx = ctxOf(g);
   const offer = g.draft.offer;
@@ -286,7 +297,12 @@ export function ReleaseStep({ cost }: { cost: number }) {
   const sel = weeks.find((w) => g.draft.release && w.date.year === g.draft.release.year && w.date.week === g.draft.release.week);
   const typical = suggestedMarketing(ctx, genre, offer.pitch.script.scope, (sel ?? weeks[0]!).date.year);
   const marketing = g.draft.marketing ?? typical;
-  const affordable = cost <= g.save.cash;
+  const choices = sel ? {
+    pitch: offer.pitch, directorId: g.draft.directorId ?? '', cast: g.draft.cast.filter((c): c is CastSlot => c !== null),
+    budget: Math.round(offer.budgetNeeded * g.draft.budgetRatio), beatIds: g.draft.beatIds, marketing, release: sel.date,
+  } : null;
+  const problems = choices && g.base ? greenlightProblems(g.base, g.save, choices) : [];
+  const costs = choices ? greenlightCosts(ctx, g.save, choices) : null;
   return (
     <div>
       <h1>Release</h1>
@@ -318,9 +334,13 @@ export function ReleaseStep({ cost }: { cost: number }) {
       </div>
       <div className="next">
         <button onClick={() => g.setPhase('production')}>← Back</button>
-        {!affordable && <span className="bad">Costs {money(cost)}; you have {money(g.save.cash)}.</span>}
-        <button className="primary big" disabled={!sel || !affordable} onClick={() => { if (g.draft.marketing === undefined) g.setDraft({ marketing }); g.release(); }}>
-          Greenlight and release
+        {problems.length > 0 && <span className="bad">{problems.join(' ')}</span>}
+        {costs && !problems.length && <span className="sub">{money(costs.upfront)} now, {money(costs.marketing)} for the campaign {ctx.cfg.studioSim.marketingWeeksBefore} weeks before release.</span>}
+        <button className="primary big" disabled={!sel || problems.length > 0} onClick={() => {
+          if (g.draft.marketing === undefined) g.setDraft({ marketing });
+          if (mode === 'hub') g.greenlightDraft(); else g.release();
+        }}>
+          {mode === 'hub' ? 'Greenlight' : 'Greenlight and play to the opening'}
         </button>
       </div>
     </div>

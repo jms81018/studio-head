@@ -63,6 +63,7 @@ const PlaySaveSchema = z.object({
     cost: z.number(), profit: z.number(), roi: z.number(), verdict: z.string(), legacy: z.number(),
     weekly: z.array(z.number()).optional(), domestic: z.number().optional(), international: z.number().optional(),
     theatrical: z.number().optional(), ancillary: z.number().optional(),
+    why: z.array(z.object({ text: z.string(), tone: z.enum(['good', 'bad']) })).optional(),
   })),
   pitchCounter: z.number().int().min(0),
   slate: z.array(z.lazy(() => ProductionSchema)),

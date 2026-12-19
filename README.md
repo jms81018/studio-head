@@ -4,10 +4,11 @@ A deep, moddable movie studio management sim in the spirit of Total Extreme Wres
 You run a film studio week by week: you pick scripts, cast stars with hidden flaws and plan
 releases, and you live with the results.
 
-> Status: **version one, step 5 of 9.** You can pick a studio and make films one after another in the
-> browser: pitch, director, cast, budget, story beats, release date, marketing, then the premiere and
-> results. Underneath: a headless simulation, bot players that run studios for decades, and a balance
-> report. The game autosaves in your browser after every release. No weekly calendar yet (step 6).
+> Status: **version one, step 6 of 9.** You run a studio week by week from an office with the trade
+> paper on the desk: greenlight films into a slate, watch them shoot, see your openings go head to head
+> with rival releases as a main event, and read the books when the run ends. Rival films have real casts,
+> so the people you want are often busy. "Sim until something needs me" moves time until it does.
+> Underneath: a headless simulation, bot players that run studios for decades, and a balance report.
 
 ## Requirements
 
@@ -33,12 +34,26 @@ npm install
 npm run dev          # opens the game at http://localhost:5173
 ```
 
-**Playing:** the **Studio** tab. Choose a studio, then make a film: hear pitches (the grade is your script
-reader's opinion, not the truth), hire a director, cast three roles, set the budget and story beats,
-pick an opening weekend on the release calendar and a marketing spend, then greenlight it. The premiere
-plays out the box office week by week, the critics weigh in, and the results show where the money went,
-whose draw rose or fell, what you learned about people's hidden stats, and up to three plain reasons
-for the result ("Opened small: nobody knew the lead."). Then the next film.
+**Playing:** the **Studio** tab. Choose a studio. You start in the office, in March 1985:
+- **The trade paper** (The Reel Ledger) leads with your next opening when one is close: a tale of the
+  tape against the strongest rival film that weekend, exhibitor heat (what tracking expects, and why),
+  and your head-to-head record with that studio. Below it: the weekend top 10 and the week's headlines.
+- **The slate** is a corkboard of your films by stage (development, shooting, post and campaign, in
+  theaters). The **+ Greenlight a film** card opens the scripts on the desk; pick one, hire a director
+  and cast (busy people are marked with whose film they're on and when they're free), set the budget,
+  beats, release date and marketing, and greenlight it. The script, budget and fees are paid now; the
+  campaign is paid four weeks before release.
+- **The in-tray** has memos from your departments. Some stop "Sim until": new scripts when nothing is
+  in production, a campaign starting, an opening, final results, an overdrawn account.
+- **Next week** moves one week; **Sim until something needs me** moves until a memo needs you.
+- **Opening weekend** plays as a pay-per-view main event: the two films face off, the crowd meter fills
+  to how the opening did against tracking, a winner is stamped, and the critics weigh in.
+- **The books** open when the run ends (16 weeks at most): weekly grosses, money in and out with home
+  video and TV as its own line, scores, and up to three plain reasons ("Opened small: nobody knew the lead.").
+- **Records** shows the all-time history book, in today's dollars or as they were.
+
+The **Film desk (old)** tab is the step 5 one-film wizard. It plays the same game (a film made there
+shows up in the hub's theaters lane) and stays until the hub has fully replaced it.
 
 **Saves:** the game autosaves in the browser (IndexedDB) when you start a studio and the moment a film
 is released. Reload the page and press **Continue**. There is one save slot for now (more in step 8):
@@ -59,7 +74,10 @@ npm run validate-pack -- packs examples/mods   # check mods against the base pac
 npm run check        # all of the above
 npx tsx tools/dev/career-curves.ts base:actor.cole_brannigan   # print a career over time
 npx tsx tools/dev/one-film.ts 7 agnes_thorley action           # one film, pitch to results, as a report
-npx tsx tools/dev/save-size.ts                                 # size and load time of a 40-year save
+npx tsx tools/dev/save-size.ts                                 # size and load time of a real 40-year save
+npx tsx tools/dev/week-run.ts 12                               # a 12-year weekly game, headless, as a report
+node tools/dev/browser-check.cjs                               # with npm run dev running: plays the hub in a
+                                                               # real browser, screenshots to reports/screens/
 npx tsx tools/dev/quality-scenarios.ts                         # quality spread for named setups
 npx tsx tools/dev/miscast.ts                                   # the against-type gamble and worst cases
 ```
@@ -89,7 +107,8 @@ engine/      pure TypeScript simulation. No UI, DOM or Node imports (engine/tsco
              box office, background releases, results; plus aging, economy, discovery
   world/     history book (permanent), chronicle (compacted weekly logs), generated talent
   ai/        bot players and the multi-year studio runner
-  play/      the film desk: pure functions the UI calls to make a film (pitches, options, greenlight)
+  play/      the weekly game: the week loop, slate, bookings, cash flows, in-tray (week.ts), the trade
+             paper, tracking and rivalries (paper.ts), and the film desk the UI calls (desk.ts)
   save/      save files: format version, migrations, pack list and mismatch warnings, the SaveStore interface
   rng/       seeded random numbers (state lives in the save)
 config/balance.json   every tunable number
@@ -99,6 +118,9 @@ platform/node/        file-system pack source for tools, tests and (later) the d
 tools/                validate-pack, balance report (tools/balance), dev scripts
 tests/                engine tests
 ui/                   React + Vite front end
+  src/hub/            the weekly hub, opening-weekend event, results and records screens
+  src/design/         the design system: theme (era skin to CSS), shared widgets, posters and portraits
+  src/art/            the layered portrait and poster generators (placeholder art until an artist draws parts)
 examples/mods/        two small example mods (they deliberately conflict, to show the mod list)
 docs/                 content pack format, desktop and Steam plan
 ```
@@ -126,8 +148,13 @@ All game content lives in **content packs**: a folder with a `pack.json`, JSON d
 Word lists (`titles.json`, `loglines.json`, `quotes.json`, `names.json`, `headlines.json`) are objects of
 string arrays. They **merge** across packs instead of replacing, so a pack can just add words.
 
-Portraits: put images in `images/actors/` and set `"portrait": "images/actors/jane_doe.png"`. If the
-file is missing, a generated placeholder is shown.
+Portraits: put images in `images/actors/` and set `"portrait": "images/actors/jane_doe.png"`. Without
+one, a layered placeholder face is generated from the person's id, age and the era; pin any part of it
+with `"ext": { "look": { "style": "mullet", "beard": "stubble", "hair": "#4a2f1d" } }`.
+
+Era skins (`eras.json`) set how the game looks in a span of years: fonts (bundled in the pack), colours,
+the trade paper's name, panel names and the opening-weekend card. See
+[docs/content-packs.md](docs/content-packs.md#era-skin-erasjson).
 
 ## Design notes
 
@@ -155,11 +182,10 @@ file is missing, a generated placeholder is shown.
 2. ~~Data model and sample data (20 actors, 3 studios, 3 directors)~~
 3. ~~Headless simulation of one movie from pitch to results, with tests~~
 4. ~~Balance report script, bot players, economy tuning~~
-5. ~~Minimal UI to play one movie end to end~~
+5. ~~Minimal UI to play one movie end to end~~ (plus browser autosave, export and import)
 5b. Electron shell: real mods folder (tested by loading mods from an actual folder on disk), saves on disk, packaged builds
-6. Weekly calendar, inbox, "sim until" button. **Actor availability:** people are booked on other
-   films (rival releases get real casts), so your first choice is often busy and you plan around
-   schedules.
+6. ~~Weekly calendar, inbox, "sim until" button, actor availability~~, built to the design system:
+   trade paper hub (1985 skin as data), pay-per-view opening weekends, infographic results and records
 7. Full version one data (≈300 actors, 30 directors, 12 studios). Keep the star share realistic: the
    20 sample actors are star-heavy, and that alone makes play far easier than the tuned economy.
    Then re-check whether stars need to cost more (draw currently moves money more than script or director).

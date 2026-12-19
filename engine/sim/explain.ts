@@ -15,7 +15,7 @@ export interface Reason {
 
 const ln = Math.log;
 
-export function explainResult(ctx: SimContext, r: FilmResult, max = 3): Reason[] {
+export function explainResult(ctx: SimContext, r: Omit<FilmResult, 'competitors'>, max = 3): Reason[] {
   const f = r.boxOffice.factors;
   const legsNormal = ctx.cfg.boxOffice.legsBase;
   const out: Reason[] = [];

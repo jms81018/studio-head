@@ -8,12 +8,16 @@ Measure it yourself: `npx tsx tools/dev/save-size.ts [years]`.
 A save never copies pack content. It holds:
 
 - **format and version.** Saves are upgraded step by step when loaded (format 1, the step 5 browser
-  autosave, gains an empty world section to become format 2). A save from a newer game is refused with
+  autosave, gains an empty world section to become format 2; format 2 gains an empty slate, bookings,
+  cash flows, in-tray and ledger to become format 3, the weekly game). A save from a newer game is refused with
   a clear message rather than half-loaded.
 - **packs:** the id and version of every pack it was made with. Loading with a pack missing, added or at
   another version still works, with a warning that says which.
 - **play:** the studio, date, cash, the player's films, every permanent stat change (fame, injuries,
-  comebacks), and the hidden-stat ranges the player has discovered.
+  comebacks), and the hidden-stat ranges the player has discovered. Since format 3 it also holds the
+  weekly game: films in production (the slate), who is booked on what and until when, money due on
+  later weeks, the in-tray, the scripts on the desk and the yearly ledger. A save made mid-production
+  resumes exactly where it was.
 - **world:** what didn't come from any pack: people generated during play, every film released since
   the start year (the player's and rivals'), award results, and the news chronicle. Films and awards are
   never trimmed. Weekly news is rolled up into yearly summaries after two years.
@@ -27,22 +31,24 @@ Targets: under 2 MB compressed and under 1 second to load after 40 years. "Load"
 reading the file to the all-time records screen being ready: parse, check, upgrade, rebuild the world,
 build the record tables and filmographies.
 
-Measured on a 40-year save (Silver Harbor run by the competent bot, 1985–2025):
+Measured on a real 40-year weekly game (Silver Harbor, 1985–2025, run week by week by a simple bot
+that keeps up to three films in production):
 
 | | |
 |---|---|
-| Films in the history book | 5,869 (319 the player's) |
-| People generated during play | 800 |
-| Permanent stat changes | 11,934 |
-| File size | 5.9 MB as JSON, **0.64 MB compressed** |
-| Load | **about 80 ms** (130 ms the first time): parse 16, check 36, rebuild 7, records 21 |
-| Save | about 70 ms including compression |
+| Films in the history book | 5,702 (208 the player's) |
+| People generated during play | 440 |
+| Permanent stat changes | 420 |
+| File size | 2.7 MB as JSON, **0.40 MB compressed** |
+| Load | **about 42 ms** (93 ms the first time): parse 8, check 16, rebuild 1, records 17 |
+| Save | about 47 ms including compression |
+| Playing the 40 years headless | 3.7 s (about 1.8 ms a week) |
 
 Measured in Node on the development container. A slow laptop might take three or four times as long,
 still well under a second. The browser stores the save uncompressed in IndexedDB (6 MB at 40 years is
 fine there); the desktop build will write it compressed.
 
-Part of that 40-year save is projected, because the weekly loop doesn't exist until step 6: rival films
-are given casts, their people gain and lose fame as often as the player's do, and the news chronicle
-is filled at six items a week. Those projections are on the generous side. Once step 6 exists, the test
-switches to a real 40-year game.
+Earlier versions of this page quoted 0.64 MB and 80 ms from a projected save, made before the weekly
+loop existed. Those projections were heavier than the real game: rival films' casts rarely change their
+careers, and the chronicle holds fewer headlines than projected. The test (`tests/save40.test.ts`) now
+plays the real weekly game.

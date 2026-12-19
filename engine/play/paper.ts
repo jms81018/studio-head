@@ -237,6 +237,21 @@ export interface MainEvent {
 /** Rival tracking: their opening with some fog on it, fixed per film. */
 const rivalTracking = (r: FilmRecord) => Math.round(r.opening * Math.exp(new Rng(`track:${r.id}`).normal(0, 0.18)));
 
+/** The strongest rival film opening the same weekend as a production (or the week either side). */
+export function rivalFor(ctx: SimContext, play: PlaySave, p: Production): MainEvent['rival'] {
+  const r = absWeek(p.release);
+  const around = (spread: number): BackgroundFilm[] => {
+    const out: BackgroundFilm[] = [];
+    for (const y of [p.release.year - 1, p.release.year, p.release.year + 1]) {
+      for (const f of rivalSlate(ctx, play, y)) if (Math.abs(absWeek({ year: y, week: f.record.week }) - r) <= spread) out.push(f);
+    }
+    return out;
+  };
+  const pool = around(0).length ? around(0) : around(1);
+  const best = pool.reduce<BackgroundFilm | undefined>((a, b) => (!a || b.strength > a.strength ? b : a), undefined);
+  return best ? { film: best.record, strength: best.strength, tracking: rivalTracking(best.record) } : undefined;
+}
+
 /** The opening the paper leads with: the player's next release within a few weeks, or this weekend's. */
 export function mainEvent(ctx: SimContext, game: Game, horizon = 4): MainEvent | undefined {
   const { play } = game;
@@ -249,17 +264,7 @@ export function mainEvent(ctx: SimContext, game: Game, horizon = 4): MainEvent |
   if (!pick) return undefined;
   const p = pick.p;
   const tracking = trackingFor(ctx, play, p);
-  const r = absWeek(p.release);
-  const around = (spread: number): BackgroundFilm[] => {
-    const out: BackgroundFilm[] = [];
-    for (const y of [p.release.year - 1, p.release.year, p.release.year + 1]) {
-      for (const f of rivalSlate(ctx, play, y)) if (Math.abs(absWeek({ year: y, week: f.record.week }) - r) <= spread) out.push(f);
-    }
-    return out;
-  };
-  const pool = around(0).length ? around(0) : around(1);
-  const best = pool.reduce<BackgroundFilm | undefined>((a, b) => (!a || b.strength > a.strength ? b : a), undefined);
-  const rival = best ? { film: best.record, strength: best.strength, tracking: rivalTracking(best.record) } : undefined;
+  const rival = rivalFor(ctx, play, p);
   const feud = rival && rival.film.studioId !== play.studioId ? feudRecord(ctx, game, play.studioId, rival.film.studioId) : undefined;
   return { production: p, weeksAway: pick.d, tracking, rival, feud };
 }

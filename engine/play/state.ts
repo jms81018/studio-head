@@ -32,6 +32,8 @@ export interface MadeFilm {
   international?: number;
   theatrical?: number;
   ancillary?: number;
+  /** Why it did what it did, in plain words (from explainResult). */
+  why?: { text: string; tone: 'good' | 'bad' }[];
 }
 
 /** A script offered to the studio: the pitch, what the writer asks, what it needs to shoot. */
