@@ -30,8 +30,58 @@ export function validateReferences(db: Database): LoadIssue[] {
     if (!db.studios[f.ownerStudioId]) err(f.id, `unknown owner studio "${f.ownerStudioId}"`);
     genre(f.id, f.genre, 'genre');
   }
+  for (const f of Object.values(db.franchises)) {
+    if (f.propertyId && !db.properties[f.propertyId]) err(f.id, `unknown property "${f.propertyId}"`);
+    if (f.universeId && !db.universes[f.universeId]) err(f.id, `unknown universe "${f.universeId}"`);
+  }
   for (const c of Object.values(db.characters)) {
     if (c.franchiseId && !db.franchises[c.franchiseId]) err(c.id, `unknown franchise "${c.franchiseId}"`);
+    if (c.propertyId && !db.properties[c.propertyId]) err(c.id, `unknown property "${c.propertyId}"`);
+    if (c.playingAge && c.playingAge.min > c.playingAge.max) err(c.id, `playingAge min ${c.playingAge.min} is above max ${c.playingAge.max}`);
+    for (const r of c.startState.relationships) {
+      if (!db.characters[r.characterId]) err(c.id, `relationship: unknown character "${r.characterId}"`);
+    }
+  }
+
+  // Source material (step 7 groundwork: checked now so packs are right before version 1.1 reads them).
+  const ownerOk = (id: string) => !!(db.studios[id] || db.rights_holders[id]);
+  const facts = (owner: string, list: { subject: string; continuity?: string }[], continuities?: Set<string>) => {
+    for (const f of list) {
+      if (!db.characters[f.subject] && !db.properties[f.subject] && !db.franchises[f.subject] && !db.actors[f.subject] && !db.studios[f.subject]) {
+        err(owner, `fact: unknown subject "${f.subject}"`, 'warning');
+      }
+      if (continuities && f.continuity && !continuities.has(f.continuity)) err(owner, `fact: unknown continuity "${f.continuity}"`);
+    }
+  };
+  for (const p of Object.values(db.properties)) {
+    if (!ownerOk(p.holderId)) err(p.id, `holder "${p.holderId}" is neither a rights holder nor a studio`);
+    for (const g of Object.keys(p.genres)) genre(p.id, g, 'genres');
+    for (const c of p.characters) if (!db.characters[c]) err(p.id, `unknown character "${c}"`);
+    for (const a of p.arcs) if (!db.arcs[a]) err(p.id, `unknown arc "${a}"`);
+    if (p.sourceFilmId && !db.films[p.sourceFilmId]) err(p.id, `unknown source film "${p.sourceFilmId}"`);
+    if (p.kind === 'film' && !p.sourceFilmId) err(p.id, 'a film property (a remake source) needs sourceFilmId', 'warning');
+    const ids = new Set<string>();
+    for (const e of p.iconic) {
+      if (ids.has(e.id)) err(p.id, `iconic: "${e.id}" listed twice`);
+      ids.add(e.id);
+    }
+    for (const r of p.startingRights) {
+      if (!db.studios[r.studioId]) err(p.id, `startingRights: unknown studio "${r.studioId}"`);
+      if (r.until !== undefined && r.until < r.from) err(p.id, `startingRights: until ${r.until} is before from ${r.from}`);
+    }
+  }
+  for (const a of Object.values(db.arcs)) {
+    if (!db.properties[a.propertyId]) err(a.id, `unknown property "${a.propertyId}"`);
+    for (const c of a.characters) if (!db.characters[c]) err(a.id, `unknown character "${c}"`);
+    for (const b of a.beats) if (!db.story_beats[b]) err(a.id, `unknown story beat "${b}"`);
+  }
+  for (const u of Object.values(db.universes)) {
+    if (!ownerOk(u.ownerId)) err(u.id, `owner "${u.ownerId}" is neither a studio nor a rights holder`);
+    for (const p of u.properties) if (!db.properties[p]) err(u.id, `unknown property "${p}"`);
+    for (const f of u.franchises) if (!db.franchises[f]) err(u.id, `unknown franchise "${f}"`);
+    const cont = new Set(u.continuities.map((c) => c.id));
+    facts(u.id, u.facts, cont);
+    for (const f of u.facts) if (f.filmId && !db.films[f.filmId]) err(u.id, `fact: unknown film "${f.filmId}"`);
   }
   for (const c of Object.values(db.critics)) {
     for (const g of Object.keys(c.genreBias)) genre(c.id, g, 'genreBias');
@@ -53,6 +103,24 @@ export function validateReferences(db: Database): LoadIssue[] {
       else if (film.year < person.debutYear) err(film.id, `credit: ${c.personId} appears in ${film.year}, before their debut (${person.debutYear})`, 'warning');
       if (c.characterId && !db.characters[c.characterId]) err(film.id, `credit: unknown character "${c.characterId}"`);
     }
+    if (film.propertyId && !db.properties[film.propertyId]) err(film.id, `unknown property "${film.propertyId}"`);
+    const universe = film.universeId ? db.universes[film.universeId] : undefined;
+    if (film.universeId && !universe) err(film.id, `unknown universe "${film.universeId}"`);
+    if (film.continuity && universe && !universe.continuities.some((c) => c.id === film.continuity)) err(film.id, `unknown continuity "${film.continuity}" in ${universe.id}`);
+    for (const a of film.arcIds) if (!db.arcs[a]) err(film.id, `unknown arc "${a}"`);
+    for (const l of film.links) {
+      const other = db.films[l.filmId];
+      if (!other) err(film.id, `${l.kind}: unknown film "${l.filmId}"`);
+      else if ((l.kind === 'sequel_of' || l.kind === 'remake_of' || l.kind === 'reboot_of') && other.year > film.year) err(film.id, `${l.kind} "${l.filmId}", which comes out later (${other.year})`);
+    }
+    for (const s of film.setups) if (s.target && !db.characters[s.target] && !db.arcs[s.target] && !db.properties[s.target] && !db.franchises[s.target]) err(film.id, `setup ${s.id}: unknown target "${s.target}"`, 'warning');
+    for (const ref of film.paysOff) {
+      const [fid, sid] = ref.split('#') as [string, string];
+      const src = db.films[fid];
+      if (!src) err(film.id, `paysOff: unknown film "${fid}"`);
+      else if (!src.setups.some((x) => x.id === sid)) err(film.id, `paysOff: "${fid}" has no setup "${sid}"`);
+    }
+    facts(film.id, film.facts, universe ? new Set(universe.continuities.map((c) => c.id)) : undefined);
   }
   return out;
 }

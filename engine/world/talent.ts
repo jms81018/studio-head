@@ -31,13 +31,18 @@ function pickWeighted<K extends string>(rng: Rng, weights: Record<K, number>): K
   return rng.weighted(keys, (k) => weights[k]);
 }
 
-function personName(ctx: SimContext, rng: Rng, gender: 'male' | 'female', n: number) {
+export function personName(ctx: SimContext, rng: Rng, gender: 'male' | 'female', n: number) {
   const firsts = list(ctx.db, `names.first.${gender}`);
   const lasts = list(ctx.db, 'names.last');
-  return {
-    first: firsts.length ? rng.pick(firsts) : gender === 'female' ? 'Jane' : 'John',
-    last: lasts.length ? rng.pick(lasts) : `Doe-${n}`,
-  };
+  const avoid = new Set(list(ctx.db, 'names.avoid'));
+  for (let tries = 0; ; tries++) {
+    const name = {
+      first: firsts.length ? rng.pick(firsts) : gender === 'female' ? 'Jane' : 'John',
+      last: lasts.length ? rng.pick(lasts) : `Doe-${n}`,
+    };
+    // Never a famous real person's name (names.avoid in the packs).
+    if (!avoid.has(`${name.first} ${name.last}`) || tries >= 20) return name;
+  }
 }
 
 function genreIds(ctx: SimContext, slugs: string[]): string[] {

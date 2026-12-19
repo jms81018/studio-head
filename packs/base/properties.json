@@ -1,0 +1,530 @@
+[
+  {
+    "id": "base:property.third_rail",
+    "name": "Third Rail",
+    "kind": "comic_series",
+    "holderId": "base:holder.lodestar",
+    "firstYear": 1963,
+    "popularity": {
+      "1963": 45,
+      "1975": 70,
+      "1985": 62,
+      "1995": 50
+    },
+    "fanbase": {
+      "size": 55,
+      "intensity": 80
+    },
+    "awareness": 60,
+    "prestige": 45,
+    "sourceQuality": 72,
+    "genres": {
+      "base:genre.action": 10,
+      "base:genre.fantasy": 6
+    },
+    "continuityStrictness": 75,
+    "characters": [
+      "base:character.third_rail",
+      "base:character.old_cass"
+    ],
+    "arcs": [
+      "base:arc.first_spark",
+      "base:arc.the_long_dark"
+    ],
+    "iconic": [
+      {
+        "id": "origin",
+        "label": "Charged by the third rail in a Meridian subway storm",
+        "sacredness": 70,
+        "kind": "origin"
+      },
+      {
+        "id": "mentor",
+        "label": "Old Cass, the retired signalman who trains him",
+        "sacredness": 62,
+        "kind": "character"
+      },
+      {
+        "id": "watch",
+        "label": "Old Cass's stopped signalman's watch",
+        "sacredness": 45,
+        "kind": "item"
+      },
+      {
+        "id": "night_shift",
+        "label": "He still works the night shift",
+        "sacredness": 35,
+        "kind": "trait"
+      },
+      {
+        "id": "port_meridian",
+        "label": "Set in Port Meridian",
+        "sacredness": 30,
+        "kind": "setting"
+      }
+    ],
+    "startingRights": [
+      {
+        "studioId": "base:studio.redwood_crown",
+        "kind": "license",
+        "from": 1979,
+        "until": 1987,
+        "useItOrLoseItYears": 6
+      }
+    ],
+    "description": "Lodestar’s flagship since 1963. The 1981 film changed his origin and fans still bring it up."
+  },
+  {
+    "id": "base:property.sixty_four",
+    "name": "Sixty-Four",
+    "kind": "comic_series",
+    "holderId": "base:holder.lodestar",
+    "firstYear": 1979,
+    "popularity": {
+      "1979": 30,
+      "1985": 52,
+      "1992": 60
+    },
+    "fanbase": {
+      "size": 30,
+      "intensity": 85
+    },
+    "awareness": 25,
+    "prestige": 55,
+    "sourceQuality": 76,
+    "genres": {
+      "base:genre.thriller": 10,
+      "base:genre.action": 4
+    },
+    "continuityStrictness": 70,
+    "characters": [
+      "base:character.sixty_four",
+      "base:character.madame_vellum"
+    ],
+    "arcs": [
+      "base:arc.vellum_ledger"
+    ],
+    "iconic": [
+      {
+        "id": "three_moves",
+        "label": "Sees three moves ahead, never four",
+        "sacredness": 65,
+        "kind": "trait"
+      },
+      {
+        "id": "ex_con",
+        "label": "Did six years upstate for a con he didn’t pull",
+        "sacredness": 50,
+        "kind": "origin"
+      },
+      {
+        "id": "vellum",
+        "label": "Madame Vellum as his nemesis",
+        "sacredness": 55,
+        "kind": "character"
+      }
+    ],
+    "description": "A small, fierce readership and the best-reviewed book Lodestar publishes."
+  },
+  {
+    "id": "base:property.nightdial",
+    "name": "Nightdial",
+    "kind": "comic_series",
+    "holderId": "base:holder.lodestar",
+    "firstYear": 1971,
+    "popularity": {
+      "1971": 40,
+      "1980": 55,
+      "1990": 48
+    },
+    "fanbase": {
+      "size": 38,
+      "intensity": 60
+    },
+    "awareness": 32,
+    "prestige": 50,
+    "sourceQuality": 64,
+    "genres": {
+      "base:genre.thriller": 6,
+      "base:genre.drama": 6
+    },
+    "continuityStrictness": 60,
+    "characters": [
+      "base:character.nightdial"
+    ],
+    "arcs": [
+      "base:arc.dead_air"
+    ],
+    "iconic": [
+      {
+        "id": "radio",
+        "label": "Hears thoughts as radio interference",
+        "sacredness": 70,
+        "kind": "origin"
+      },
+      {
+        "id": "late_show",
+        "label": "Hosts the 2 a.m. call-in show",
+        "sacredness": 45,
+        "kind": "trait"
+      }
+    ],
+    "description": "Lodestar’s quiet, talky book. Beloved by insomniacs."
+  },
+  {
+    "id": "base:property.hollowmoor",
+    "name": "Hollowmoor",
+    "kind": "comic_series",
+    "holderId": "base:holder.lodestar",
+    "firstYear": 1958,
+    "popularity": {
+      "1958": 55,
+      "1970": 45,
+      "1980": 50,
+      "1990": 42
+    },
+    "fanbase": {
+      "size": 28,
+      "intensity": 70
+    },
+    "awareness": 35,
+    "prestige": 68,
+    "sourceQuality": 78,
+    "genres": {
+      "base:genre.horror": 14,
+      "base:genre.drama": 4
+    },
+    "continuityStrictness": 40,
+    "characters": [
+      "base:character.agnes_pell"
+    ],
+    "arcs": [
+      "base:arc.tide_ledger"
+    ],
+    "iconic": [
+      {
+        "id": "ledger",
+        "label": "Told as entries in the keeper’s ledger",
+        "sacredness": 60,
+        "kind": "tone"
+      },
+      {
+        "id": "light",
+        "label": "The lighthouse at Hollowmoor",
+        "sacredness": 55,
+        "kind": "setting"
+      }
+    ],
+    "description": "A horror anthology older than the company’s superheroes, and the one critics respect."
+  },
+  {
+    "id": "base:property.late_watch",
+    "name": "The Late Watch",
+    "kind": "comic_series",
+    "holderId": "base:holder.lodestar",
+    "firstYear": 1981,
+    "popularity": {
+      "1981": 50,
+      "1985": 58,
+      "1995": 55
+    },
+    "fanbase": {
+      "size": 50,
+      "intensity": 75
+    },
+    "awareness": 30,
+    "prestige": 40,
+    "sourceQuality": 68,
+    "genres": {
+      "base:genre.action": 10,
+      "base:genre.fantasy": 8
+    },
+    "continuityStrictness": 85,
+    "characters": [
+      "base:character.the_cartographer"
+    ],
+    "arcs": [
+      "base:arc.cartographer_war"
+    ],
+    "iconic": [
+      {
+        "id": "team_up",
+        "label": "Lodestar’s heroes teaming up at night",
+        "sacredness": 60,
+        "kind": "other"
+      },
+      {
+        "id": "cartographer",
+        "label": "The Cartographer redrawing the city",
+        "sacredness": 65,
+        "kind": "character"
+      }
+    ],
+    "description": "The team book. Every Lodestar hero, one villain, and a map that won’t stay still."
+  },
+  {
+    "id": "base:property.ironclad",
+    "name": "Ironclad",
+    "kind": "original",
+    "holderId": "base:studio.ninth_circle",
+    "firstYear": 1979,
+    "popularity": {
+      "1979": 60,
+      "1982": 70,
+      "1985": 66
+    },
+    "fanbase": {
+      "size": 68,
+      "intensity": 55
+    },
+    "awareness": 70,
+    "prestige": 30,
+    "sourceQuality": 55,
+    "genres": {
+      "base:genre.action": 14
+    },
+    "continuityStrictness": 35,
+    "characters": [
+      "base:character.jack_harrow",
+      "base:character.mara_voss",
+      "base:character.general_kessler"
+    ],
+    "arcs": [
+      "base:arc.steel_winter"
+    ],
+    "iconic": [
+      {
+        "id": "armor",
+        "label": "Harrow’s battered red powered armor",
+        "sacredness": 60,
+        "kind": "item"
+      },
+      {
+        "id": "few_words",
+        "label": "Harrow says almost nothing",
+        "sacredness": 40,
+        "kind": "trait"
+      }
+    ],
+    "startingRights": [
+      {
+        "studioId": "base:studio.ninth_circle",
+        "kind": "owned",
+        "from": 1979
+      }
+    ],
+    "description": "Ninth Circle’s own franchise: armored ex-marine versus the private armies of a crumbling near-future America."
+  },
+  {
+    "id": "base:property.gravediggers_daughter",
+    "name": "The Gravedigger's Daughter",
+    "kind": "original",
+    "holderId": "base:studio.midnight_reel",
+    "firstYear": 1977,
+    "popularity": {
+      "1977": 40,
+      "1980": 55,
+      "1984": 45
+    },
+    "fanbase": {
+      "size": 35,
+      "intensity": 65
+    },
+    "awareness": 40,
+    "prestige": 15,
+    "sourceQuality": 45,
+    "genres": {
+      "base:genre.horror": 16
+    },
+    "continuityStrictness": 20,
+    "characters": [
+      "base:character.lottie_graves",
+      "base:character.the_sexton"
+    ],
+    "iconic": [
+      {
+        "id": "bell",
+        "label": "The bell rings before every death",
+        "sacredness": 70,
+        "kind": "item"
+      },
+      {
+        "id": "cemetery",
+        "label": "St. Agatha’s cemetery",
+        "sacredness": 40,
+        "kind": "setting"
+      }
+    ],
+    "startingRights": [
+      {
+        "studioId": "base:studio.midnight_reel",
+        "kind": "owned",
+        "from": 1977
+      }
+    ],
+    "description": "Midnight Reel’s cash cow. Three films, two Lotties and one villain who won’t stay buried."
+  },
+  {
+    "id": "base:property.lantern_fox",
+    "name": "The Lantern Fox",
+    "kind": "novel_series",
+    "holderId": "base:holder.sorensen",
+    "firstYear": 1961,
+    "popularity": {
+      "1961": 50,
+      "1975": 62,
+      "1983": 70,
+      "1995": 60
+    },
+    "fanbase": {
+      "size": 60,
+      "intensity": 45
+    },
+    "awareness": 65,
+    "prestige": 60,
+    "sourceQuality": 74,
+    "genres": {
+      "base:genre.animation": 14,
+      "base:genre.fantasy": 8
+    },
+    "continuityStrictness": 30,
+    "characters": [
+      "base:character.fen",
+      "base:character.owl_magistrate"
+    ],
+    "iconic": [
+      {
+        "id": "lantern",
+        "label": "Fen’s lantern, which never goes out",
+        "sacredness": 65,
+        "kind": "item"
+      },
+      {
+        "id": "wildwood",
+        "label": "The Wildwood",
+        "sacredness": 45,
+        "kind": "setting"
+      }
+    ],
+    "startingRights": [
+      {
+        "studioId": "base:studio.lanternlight",
+        "kind": "license",
+        "from": 1981,
+        "until": 1991,
+        "useItOrLoseItYears": 5
+      }
+    ],
+    "description": "Picture books every child of the sixties grew up with. Lanternlight’s 1983 film was a hit."
+  },
+  {
+    "id": "base:property.salt_orchard",
+    "name": "The Salt Orchard",
+    "kind": "novel",
+    "holderId": "base:holder.calder_estate",
+    "firstYear": 1968,
+    "popularity": {
+      "1968": 55,
+      "1985": 48
+    },
+    "fanbase": {
+      "size": 30,
+      "intensity": 60
+    },
+    "awareness": 45,
+    "prestige": 88,
+    "sourceQuality": 90,
+    "genres": {
+      "base:genre.drama": 16,
+      "base:genre.romance": 6
+    },
+    "continuityStrictness": 10,
+    "iconic": [
+      {
+        "id": "ending",
+        "label": "The orchard burns and nobody is saved",
+        "sacredness": 80,
+        "kind": "ending"
+      },
+      {
+        "id": "voice",
+        "label": "Told by the youngest sister, looking back",
+        "sacredness": 55,
+        "kind": "tone"
+      }
+    ],
+    "description": "A prize-winning novel about three sisters and a failing farm on the coast. Never filmed; the estate keeps saying no."
+  },
+  {
+    "id": "base:property.port_ardent",
+    "name": "The Port Ardent Rescue",
+    "kind": "true_story",
+    "holderId": "base:holder.abernathy_life_rights",
+    "firstYear": 1977,
+    "popularity": {
+      "1977": 70,
+      "1985": 40
+    },
+    "fanbase": {
+      "size": 20,
+      "intensity": 30
+    },
+    "awareness": 50,
+    "prestige": 70,
+    "sourceQuality": 70,
+    "genres": {
+      "base:genre.drama": 12,
+      "base:genre.thriller": 8
+    },
+    "continuityStrictness": 5,
+    "iconic": [
+      {
+        "id": "captain",
+        "label": "Captain Abernathy went back for the last eleven",
+        "sacredness": 75,
+        "kind": "character"
+      },
+      {
+        "id": "storm",
+        "label": "The November storm of 1977",
+        "sacredness": 50,
+        "kind": "setting"
+      }
+    ],
+    "description": "A ferry captain who made four trips into a storm. The kind of story studios option and then forget."
+  },
+  {
+    "id": "base:property.moon_miner",
+    "name": "Moon Miner",
+    "kind": "game",
+    "holderId": "base:holder.quasar",
+    "firstYear": 1981,
+    "popularity": {
+      "1981": 60,
+      "1983": 75,
+      "1986": 45,
+      "1990": 25
+    },
+    "fanbase": {
+      "size": 50,
+      "intensity": 35
+    },
+    "awareness": 70,
+    "prestige": 10,
+    "sourceQuality": 25,
+    "genres": {
+      "base:genre.scifi": 12,
+      "base:genre.comedy": 4
+    },
+    "continuityStrictness": 10,
+    "iconic": [
+      {
+        "id": "drill",
+        "label": "The little drill buggy",
+        "sacredness": 40,
+        "kind": "item"
+      }
+    ],
+    "description": "The arcade cabinet in every pizza parlor. There is no story; that hasn’t stopped anyone pitching one."
+  }
+]

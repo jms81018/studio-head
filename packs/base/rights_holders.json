@@ -1,0 +1,47 @@
+[
+  {
+    "id": "base:holder.lodestar",
+    "name": "Lodestar Comics",
+    "kind": "publisher",
+    "founded": 1952,
+    "temperament": "protective",
+    "fidelityDemand": 70,
+    "description": "Port Meridian's comic house. Still angry about the 1981 Third Rail film."
+  },
+  {
+    "id": "base:holder.sorensen",
+    "name": "Mabel Sorensen",
+    "kind": "author",
+    "founded": 1961,
+    "temperament": "collaborative",
+    "fidelityDemand": 55,
+    "description": "Author of the Lantern Fox picture books. Writes to every studio that adapts her, in green ink."
+  },
+  {
+    "id": "base:holder.calder_estate",
+    "name": "The Ione Calder Estate",
+    "kind": "estate",
+    "founded": 1971,
+    "temperament": "protective",
+    "fidelityDemand": 85,
+    "description": "Guards the late novelist's work fiercely. Has turned down three studios and a famous director."
+  },
+  {
+    "id": "base:holder.abernathy_life_rights",
+    "name": "Captain Ruth Abernathy (life rights)",
+    "kind": "life_rights",
+    "founded": 1977,
+    "temperament": "hands_off",
+    "fidelityDemand": 40,
+    "description": "The ferry captain from the Port Ardent rescue. Wants it told straight; doesn’t want to be played by a pop singer."
+  },
+  {
+    "id": "base:holder.quasar",
+    "name": "Quasar Arcade Works",
+    "kind": "game_company",
+    "founded": 1976,
+    "temperament": "mercenary",
+    "fidelityDemand": 20,
+    "description": "Coin-op makers riding a hit cabinet. Will license anything that keeps quarters coming."
+  }
+]

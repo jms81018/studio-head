@@ -109,5 +109,1029 @@
       "budgetDiscipline": 88,
       "professionalism": 72
     }
+  },
+  {
+    "id": "base:director.selma_reilly",
+    "name": {
+      "first": "Selma",
+      "last": "Reilly"
+    },
+    "gender": "female",
+    "birthYear": 1942,
+    "debutYear": 1974,
+    "nationality": "US",
+    "bio": "A former editor who cuts in camera.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 1095000
+    },
+    "genres": {
+      "base:genre.action": 12,
+      "base:genre.horror": 13
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 62,
+      "craft": 50,
+      "actorDirection": 38,
+      "commercial": 34
+    },
+    "hidden": {
+      "consistency": 60,
+      "ego": 71,
+      "budgetDiscipline": 64,
+      "professionalism": 54
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.pete_hartigan",
+    "name": {
+      "first": "Pete",
+      "last": "Hartigan"
+    },
+    "gender": "male",
+    "birthYear": 1919,
+    "debutYear": 1951,
+    "nationality": "US",
+    "bio": "Shoots on real locations only, whatever the weather.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 1701000
+    },
+    "genres": {
+      "base:genre.thriller": 11
+    },
+    "tags": [
+      "auteur"
+    ],
+    "stats": {
+      "vision": 74,
+      "craft": 54,
+      "actorDirection": 51,
+      "commercial": 50
+    },
+    "hidden": {
+      "consistency": 61,
+      "ego": 60,
+      "budgetDiscipline": 85,
+      "professionalism": 74
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.odette_driscoll",
+    "name": {
+      "first": "Odette",
+      "last": "Driscoll"
+    },
+    "gender": "female",
+    "birthYear": 1929,
+    "debutYear": 1962,
+    "nationality": "US",
+    "bio": "Shoots on real locations only, whatever the weather.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 1543000
+    },
+    "genres": {
+      "base:genre.fantasy": 11,
+      "base:genre.thriller": 11
+    },
+    "tags": [
+      "auteur"
+    ],
+    "stats": {
+      "vision": 89,
+      "craft": 53,
+      "actorDirection": 59,
+      "commercial": 32
+    },
+    "hidden": {
+      "consistency": 62,
+      "ego": 49,
+      "budgetDiscipline": 71,
+      "professionalism": 62
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.ethan_ellsworth",
+    "name": {
+      "first": "Ethan",
+      "last": "Ellsworth"
+    },
+    "gender": "male",
+    "birthYear": 1931,
+    "debutYear": 1958,
+    "nationality": "GB",
+    "bio": "Makes one personal film every three years; critics wait for each one.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 891000
+    },
+    "genres": {
+      "base:genre.comedy": 7,
+      "base:genre.romance": 10
+    },
+    "tags": [
+      "auteur"
+    ],
+    "stats": {
+      "vision": 55,
+      "craft": 27,
+      "actorDirection": 46,
+      "commercial": 64
+    },
+    "hidden": {
+      "consistency": 51,
+      "ego": 76,
+      "budgetDiscipline": 83,
+      "professionalism": 41
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.gordon_crocker",
+    "name": {
+      "first": "Gordon",
+      "last": "Crocker"
+    },
+    "gender": "male",
+    "birthYear": 1922,
+    "debutYear": 1951,
+    "nationality": "US",
+    "bio": "Shoots on real locations only, whatever the weather.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 1047000
+    },
+    "genres": {
+      "base:genre.animation": 13,
+      "base:genre.action": 11
+    },
+    "tags": [
+      "auteur"
+    ],
+    "stats": {
+      "vision": 68,
+      "craft": 49,
+      "actorDirection": 60,
+      "commercial": 56
+    },
+    "hidden": {
+      "consistency": 83,
+      "ego": 57,
+      "budgetDiscipline": 61,
+      "professionalism": 68
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.madeline_tanaka",
+    "name": {
+      "first": "Madeline",
+      "last": "Tanaka"
+    },
+    "gender": "female",
+    "birthYear": 1943,
+    "debutYear": 1969,
+    "nationality": "US",
+    "bio": "Came from commercials and still thinks in thirty seconds.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 1273000
+    },
+    "genres": {
+      "base:genre.drama": 12,
+      "base:genre.romance": 12
+    },
+    "tags": [
+      "commercial"
+    ],
+    "stats": {
+      "vision": 67,
+      "craft": 63,
+      "actorDirection": 46,
+      "commercial": 45
+    },
+    "hidden": {
+      "consistency": 83,
+      "ego": 36,
+      "budgetDiscipline": 28,
+      "professionalism": 74
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.ken_crocker",
+    "name": {
+      "first": "Ken",
+      "last": "Crocker"
+    },
+    "gender": "male",
+    "birthYear": 1938,
+    "debutYear": 1971,
+    "nationality": "US",
+    "bio": "Makes one personal film every three years; critics wait for each one.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 535000
+    },
+    "genres": {
+      "base:genre.horror": 6,
+      "base:genre.scifi": 7
+    },
+    "tags": [
+      "auteur"
+    ],
+    "stats": {
+      "vision": 57,
+      "craft": 61,
+      "actorDirection": 67,
+      "commercial": 23
+    },
+    "hidden": {
+      "consistency": 54,
+      "ego": 84,
+      "budgetDiscipline": 58,
+      "professionalism": 55
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.dudley_bachman",
+    "name": {
+      "first": "Dudley",
+      "last": "Bachman"
+    },
+    "gender": "male",
+    "birthYear": 1949,
+    "debutYear": 1981,
+    "nationality": "US",
+    "bio": "Never met a sequel they didn’t like.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 1201000
+    },
+    "genres": {
+      "base:genre.fantasy": 9,
+      "base:genre.scifi": 15
+    },
+    "tags": [
+      "commercial"
+    ],
+    "stats": {
+      "vision": 45,
+      "craft": 79,
+      "actorDirection": 48,
+      "commercial": 73
+    },
+    "hidden": {
+      "consistency": 74,
+      "ego": 58,
+      "budgetDiscipline": 37,
+      "professionalism": 50
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.denise_ingram",
+    "name": {
+      "first": "Denise",
+      "last": "Ingram"
+    },
+    "gender": "female",
+    "birthYear": 1936,
+    "debutYear": 1969,
+    "nationality": "US",
+    "bio": "A former editor who cuts in camera.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 646000
+    },
+    "genres": {
+      "base:genre.scifi": 11,
+      "base:genre.drama": 8
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 62,
+      "craft": 57,
+      "actorDirection": 59,
+      "commercial": 37
+    },
+    "hidden": {
+      "consistency": 73,
+      "ego": 78,
+      "budgetDiscipline": 65,
+      "professionalism": 57
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.selma_grady",
+    "name": {
+      "first": "Selma",
+      "last": "Grady"
+    },
+    "gender": "female",
+    "birthYear": 1955,
+    "debutYear": 1981,
+    "nationality": "US",
+    "bio": "Has made a film in every genre and a bad one in none.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 2258000
+    },
+    "genres": {
+      "base:genre.romance": 11,
+      "base:genre.fantasy": 11
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 65,
+      "craft": 83,
+      "actorDirection": 64,
+      "commercial": 70
+    },
+    "hidden": {
+      "consistency": 73,
+      "ego": 42,
+      "budgetDiscipline": 63,
+      "professionalism": 54
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.emmett_buckley",
+    "name": {
+      "first": "Emmett",
+      "last": "Buckley"
+    },
+    "gender": "male",
+    "birthYear": 1955,
+    "debutYear": 1983,
+    "nationality": "US",
+    "bio": "A former editor who cuts in camera.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 1141000
+    },
+    "genres": {
+      "base:genre.fantasy": 6
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 62,
+      "craft": 69,
+      "actorDirection": 59,
+      "commercial": 35
+    },
+    "hidden": {
+      "consistency": 74,
+      "ego": 91,
+      "budgetDiscipline": 82,
+      "professionalism": 67
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.otis_yarrow",
+    "name": {
+      "first": "Otis",
+      "last": "Yarrow"
+    },
+    "gender": "male",
+    "birthYear": 1937,
+    "debutYear": 1969,
+    "nationality": "US",
+    "bio": "Knows what audiences want before they do.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 899000
+    },
+    "genres": {
+      "base:genre.thriller": 8,
+      "base:genre.animation": 10
+    },
+    "tags": [
+      "commercial"
+    ],
+    "stats": {
+      "vision": 54,
+      "craft": 37,
+      "actorDirection": 49,
+      "commercial": 40
+    },
+    "hidden": {
+      "consistency": 76,
+      "ego": 66,
+      "budgetDiscipline": 90,
+      "professionalism": 86
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.bert_rocha",
+    "name": {
+      "first": "Bert",
+      "last": "Rocha"
+    },
+    "gender": "male",
+    "birthYear": 1928,
+    "debutYear": 1961,
+    "nationality": "US",
+    "bio": "Has made a film in every genre and a bad one in none.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 1502000
+    },
+    "genres": {
+      "base:genre.animation": 15,
+      "base:genre.action": 7
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 65,
+      "craft": 76,
+      "actorDirection": 41,
+      "commercial": 68
+    },
+    "hidden": {
+      "consistency": 60,
+      "ego": 43,
+      "budgetDiscipline": 65,
+      "professionalism": 72
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.damon_radcliffe",
+    "name": {
+      "first": "Damon",
+      "last": "Radcliffe"
+    },
+    "gender": "male",
+    "birthYear": 1935,
+    "debutYear": 1965,
+    "nationality": "US",
+    "bio": "A former editor who cuts in camera.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 950000
+    },
+    "genres": {
+      "base:genre.horror": 12,
+      "base:genre.animation": 11
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 48,
+      "craft": 55,
+      "actorDirection": 56,
+      "commercial": 47
+    },
+    "hidden": {
+      "consistency": 65,
+      "ego": 74,
+      "budgetDiscipline": 45,
+      "professionalism": 47
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.wilson_crocker",
+    "name": {
+      "first": "Wilson",
+      "last": "Crocker"
+    },
+    "gender": "male",
+    "birthYear": 1926,
+    "debutYear": 1956,
+    "nationality": "GB",
+    "bio": "Knows what audiences want before they do.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 936000
+    },
+    "genres": {
+      "base:genre.scifi": 13,
+      "base:genre.romance": 13
+    },
+    "tags": [
+      "commercial"
+    ],
+    "stats": {
+      "vision": 27,
+      "craft": 26,
+      "actorDirection": 52,
+      "commercial": 97
+    },
+    "hidden": {
+      "consistency": 61,
+      "ego": 14,
+      "budgetDiscipline": 78,
+      "professionalism": 37
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.amos_conley",
+    "name": {
+      "first": "Amos",
+      "last": "Conley"
+    },
+    "gender": "male",
+    "birthYear": 1928,
+    "debutYear": 1959,
+    "nationality": "US",
+    "bio": "The studio’s fixer when a production goes wrong.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 1261000
+    },
+    "genres": {
+      "base:genre.fantasy": 11,
+      "base:genre.thriller": 13
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 42,
+      "craft": 68,
+      "actorDirection": 38,
+      "commercial": 71
+    },
+    "hidden": {
+      "consistency": 58,
+      "ego": 50,
+      "budgetDiscipline": 55,
+      "professionalism": 70
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.boyd_judd",
+    "name": {
+      "first": "Boyd",
+      "last": "Judd"
+    },
+    "gender": "male",
+    "birthYear": 1937,
+    "debutYear": 1961,
+    "nationality": "US",
+    "bio": "Has made a film in every genre and a bad one in none.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 1898000
+    },
+    "genres": {
+      "base:genre.animation": 15,
+      "base:genre.action": 11
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 52,
+      "craft": 88,
+      "actorDirection": 50,
+      "commercial": 46
+    },
+    "hidden": {
+      "consistency": 66,
+      "ego": 55,
+      "budgetDiscipline": 60,
+      "professionalism": 66
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.august_blaine",
+    "name": {
+      "first": "August",
+      "last": "Blaine"
+    },
+    "gender": "male",
+    "birthYear": 1928,
+    "debutYear": 1959,
+    "nationality": "US",
+    "bio": "A former editor who cuts in camera.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 1223000
+    },
+    "genres": {
+      "base:genre.horror": 11,
+      "base:genre.drama": 14
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 38,
+      "craft": 75,
+      "actorDirection": 52,
+      "commercial": 48
+    },
+    "hidden": {
+      "consistency": 58,
+      "ego": 53,
+      "budgetDiscipline": 55,
+      "professionalism": 63
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.clyde_morrow",
+    "name": {
+      "first": "Clyde",
+      "last": "Morrow"
+    },
+    "gender": "male",
+    "birthYear": 1921,
+    "debutYear": 1949,
+    "nationality": "FR",
+    "bio": "Quietly the best-liked director on any lot.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 2647000
+    },
+    "genres": {
+      "base:genre.fantasy": 9,
+      "base:genre.romance": 12
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 73,
+      "craft": 92,
+      "actorDirection": 61,
+      "commercial": 50
+    },
+    "hidden": {
+      "consistency": 41,
+      "ego": 89,
+      "budgetDiscipline": 58,
+      "professionalism": 73
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.duke_kane",
+    "name": {
+      "first": "Duke",
+      "last": "Kane"
+    },
+    "gender": "male",
+    "birthYear": 1934,
+    "debutYear": 1967,
+    "nationality": "US",
+    "bio": "On time, on budget and never in the trades.",
+    "career": {
+      "curve": "steady"
+    },
+    "salary": {
+      "base": 2196000
+    },
+    "genres": {
+      "base:genre.animation": 11,
+      "base:genre.scifi": 8
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 53,
+      "craft": 87,
+      "actorDirection": 38,
+      "commercial": 68
+    },
+    "hidden": {
+      "consistency": 74,
+      "ego": 59,
+      "budgetDiscipline": 59,
+      "professionalism": 80
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.bruno_bailey",
+    "name": {
+      "first": "Bruno",
+      "last": "Bailey"
+    },
+    "gender": "male",
+    "birthYear": 1920,
+    "debutYear": 1947,
+    "nationality": "GB",
+    "bio": "Shoots on real locations only, whatever the weather.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 1302000
+    },
+    "genres": {
+      "base:genre.romance": 8,
+      "base:genre.scifi": 14
+    },
+    "tags": [
+      "auteur"
+    ],
+    "stats": {
+      "vision": 79,
+      "craft": 79,
+      "actorDirection": 60,
+      "commercial": 40
+    },
+    "hidden": {
+      "consistency": 60,
+      "ego": 79,
+      "budgetDiscipline": 26,
+      "professionalism": 70
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.irene_calder",
+    "name": {
+      "first": "Irene",
+      "last": "Calder"
+    },
+    "gender": "female",
+    "birthYear": 1949,
+    "debutYear": 1977,
+    "nationality": "US",
+    "bio": "A former editor who cuts in camera.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 2142000
+    },
+    "genres": {
+      "base:genre.action": 7,
+      "base:genre.drama": 7
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 54,
+      "craft": 88,
+      "actorDirection": 68,
+      "commercial": 52
+    },
+    "hidden": {
+      "consistency": 68,
+      "ego": 46,
+      "budgetDiscipline": 58,
+      "professionalism": 79
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.dino_goodwin",
+    "name": {
+      "first": "Dino",
+      "last": "Goodwin"
+    },
+    "gender": "male",
+    "birthYear": 1940,
+    "debutYear": 1973,
+    "nationality": "US",
+    "bio": "Has made a film in every genre and a bad one in none.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 1537000
+    },
+    "genres": {
+      "base:genre.action": 6,
+      "base:genre.horror": 12
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 69,
+      "craft": 73,
+      "actorDirection": 69,
+      "commercial": 51
+    },
+    "hidden": {
+      "consistency": 55,
+      "ego": 41,
+      "budgetDiscipline": 49,
+      "professionalism": 69
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.bert_sloane",
+    "name": {
+      "first": "Bert",
+      "last": "Sloane"
+    },
+    "gender": "male",
+    "birthYear": 1954,
+    "debutYear": 1980,
+    "nationality": "US",
+    "bio": "A former editor who cuts in camera.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 2118000
+    },
+    "genres": {
+      "base:genre.action": 7,
+      "base:genre.romance": 12
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 61,
+      "craft": 79,
+      "actorDirection": 42,
+      "commercial": 90
+    },
+    "hidden": {
+      "consistency": 65,
+      "ego": 51,
+      "budgetDiscipline": 62,
+      "professionalism": 66
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.nora_haskell",
+    "name": {
+      "first": "Nora",
+      "last": "Haskell"
+    },
+    "gender": "female",
+    "birthYear": 1919,
+    "debutYear": 1946,
+    "nationality": "US",
+    "bio": "Has made a film in every genre and a bad one in none.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 1037000
+    },
+    "genres": {
+      "base:genre.romance": 9,
+      "base:genre.drama": 14
+    },
+    "tags": [
+      "craftsman"
+    ],
+    "stats": {
+      "vision": 44,
+      "craft": 59,
+      "actorDirection": 62,
+      "commercial": 47
+    },
+    "hidden": {
+      "consistency": 60,
+      "ego": 54,
+      "budgetDiscipline": 51,
+      "professionalism": 65
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.mabel_hendricks",
+    "name": {
+      "first": "Mabel",
+      "last": "Hendricks"
+    },
+    "gender": "female",
+    "birthYear": 1960,
+    "debutYear": 1987,
+    "nationality": "US",
+    "bio": "Writes, directs and occasionally edits on a kitchen table.",
+    "career": {
+      "curve": "early_bloomer"
+    },
+    "salary": {
+      "base": 862000
+    },
+    "genres": {
+      "base:genre.thriller": 10,
+      "base:genre.drama": 7
+    },
+    "tags": [
+      "auteur"
+    ],
+    "stats": {
+      "vision": 64,
+      "craft": 44,
+      "actorDirection": 40,
+      "commercial": 41
+    },
+    "hidden": {
+      "consistency": 66,
+      "ego": 47,
+      "budgetDiscipline": 48,
+      "professionalism": 65
+    },
+    "ext": {}
+  },
+  {
+    "id": "base:director.brock_mcgraw",
+    "name": {
+      "first": "Brock",
+      "last": "McGraw"
+    },
+    "gender": "male",
+    "birthYear": 1963,
+    "debutYear": 1988,
+    "nationality": "US",
+    "bio": "Writes, directs and occasionally edits on a kitchen table.",
+    "career": {
+      "curve": "late_bloomer"
+    },
+    "salary": {
+      "base": 1256000
+    },
+    "genres": {
+      "base:genre.animation": 8,
+      "base:genre.romance": 5
+    },
+    "tags": [
+      "auteur"
+    ],
+    "stats": {
+      "vision": 61,
+      "craft": 42,
+      "actorDirection": 77,
+      "commercial": 52
+    },
+    "hidden": {
+      "consistency": 51,
+      "ego": 86,
+      "budgetDiscipline": 68,
+      "professionalism": 100
+    },
+    "ext": {}
   }
 ]

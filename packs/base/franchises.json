@@ -6,6 +6,18 @@
     "genre": "base:genre.action",
     "foundedYear": 1979,
     "fanbase": 68,
-    "description": "Armored ex-marine Jack Harrow against the private armies of a crumbling near-future America."
+    "description": "Armored ex-marine Jack Harrow against the private armies of a crumbling near-future America.",
+    "propertyId": "base:property.ironclad",
+    "universeId": "base:universe.ironclad"
+  },
+  {
+    "id": "base:franchise.gravediggers_daughter",
+    "name": "The Gravedigger's Daughter",
+    "ownerStudioId": "base:studio.midnight_reel",
+    "genre": "base:genre.horror",
+    "foundedYear": 1977,
+    "fanbase": 42,
+    "propertyId": "base:property.gravediggers_daughter",
+    "description": "Midnight Reel’s horror series: a cemetery, a bell and a villain who keeps coming back."
   }
 ]

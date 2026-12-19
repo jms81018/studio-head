@@ -69,8 +69,11 @@ const baseCtx: SimContext = {
   cfg, db: { ...res.db, studios: { ...res.db.studios, [indie.id]: indie } }, currencyYears: { ...res.currencyYears, bal: cfg.economy.baseYear },
 };
 const STUDIOS = targets.studioSize.order as string[];
-// Generated people only: the sample pack's 20 actors are all of an age, which would make 1985 look easier than other eras.
-const TALENT = { actors: 250, directors: 30, newActorsPerYear: 12, newDirectorsPerYear: 2, only: true };
+// Default: generated people only, so eras stay comparable for balancing.
+// --pack-talent: the base pack's own people (300 actors, 30 directors since step 7), plus yearly newcomers.
+const PACK_TALENT = flag('pack-talent');
+const GEN_TALENT = { actors: 250, directors: 30, newActorsPerYear: 12, newDirectorsPerYear: 2, only: true };
+const TALENT = PACK_TALENT ? { actors: 0, directors: 0, newActorsPerYear: 12, newDirectorsPerYear: 2, only: false } : GEN_TALENT;
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
@@ -101,6 +104,7 @@ const started = performance.now();
 log(`# Balance report`);
 log();
 log(`Seed \`${seed}\`, ${careers} careers per studio and skill, ${years} years each, ${marketFilms} market films.`);
+log(PACK_TALENT ? 'Talent: the base pack\'s own people plus yearly newcomers (--pack-talent).' : 'Talent: a generated pool (the default; --pack-talent uses the base pack\'s people).');
 if (configPath) log(`Config: \`${configPath}\``);
 if (sets.length) log(`Config overrides: ${sets.map((s) => `\`${s}\``).join(', ')}`);
 log(`Running costs: ${Object.values(cfg.studioSim.overheadPerYear).some((v) => v > 0) ? JSON.stringify(cfg.studioSim.overheadPerYear) : 'none'}. Talent market: ${cfg.talentMarket.enabled ? `on (max booked ${cfg.talentMarket.maxBooked})` : 'off'}. Fee skill weight: ${cfg.salary.skillWeight}. Script prices: ${Object.values(cfg.pitch.priceShare).some((v) => v > 0) ? 'on' : 'off'}.`);
@@ -305,7 +309,7 @@ const ERAS = [1975, 1985, 1995, 2005, 2015, 2025];
 const eraCtx = new Map<number, SimContext>();
 const mrng = new Rng(`${seed}:market`);
 const genOnly: SimContext = { ...baseCtx, db: { ...baseCtx.db, actors: {}, directors: {} } };
-for (const y of ERAS) eraCtx.set(y, withTalent(genOnly, generateTalent(genOnly, mrng, { year: y, minAge: 18, maxAge: 70, batch: `m${y}`, ...TALENT })));
+for (const y of ERAS) eraCtx.set(y, withTalent(genOnly, generateTalent(genOnly, mrng, { year: y, minAge: 18, maxAge: 70, batch: `m${y}`, ...GEN_TALENT })));
 const DRAW_BANDS = [[0, 40, 'unknown (<40)'], [40, 60, 'working (40–59)'], [60, 80, 'name (60–79)'], [80, 101, 'star (80+)']] as const;
 type MarketRow = { year: number; genre: string; budget85: number; drawBand: string; rating: string; worldwide85: number; critic: number; audience: number; roi: number };
 const market: MarketRow[] = [];

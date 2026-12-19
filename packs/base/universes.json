@@ -1,0 +1,57 @@
+[
+  {
+    "id": "base:universe.lodestar",
+    "name": "The Lodestar Universe",
+    "ownerId": "base:holder.lodestar",
+    "properties": [
+      "base:property.third_rail",
+      "base:property.sixty_four",
+      "base:property.nightdial",
+      "base:property.hollowmoor",
+      "base:property.late_watch"
+    ],
+    "continuityStrictness": 75,
+    "continuities": [
+      {
+        "id": "main",
+        "name": "Lodestar canon"
+      },
+      {
+        "id": "film_1981",
+        "name": "The 1981 film",
+        "startYear": 1981
+      }
+    ],
+    "facts": [
+      {
+        "subject": "base:character.old_cass",
+        "property": "status",
+        "value": "alive"
+      },
+      {
+        "subject": "base:character.third_rail",
+        "property": "secret identity",
+        "value": "Theo Marsh"
+      },
+      {
+        "subject": "base:character.sixty_four",
+        "property": "enemy of",
+        "value": "Madame Vellum"
+      }
+    ],
+    "description": "Port Meridian at night: Lodestar’s heroes share one city and one long continuity."
+  },
+  {
+    "id": "base:universe.ironclad",
+    "name": "Ironclad",
+    "ownerId": "base:studio.ninth_circle",
+    "franchises": [
+      "base:franchise.ironclad"
+    ],
+    "properties": [
+      "base:property.ironclad"
+    ],
+    "continuityStrictness": 35,
+    "description": "Ninth Circle’s armored near-future America."
+  }
+]

@@ -1,10 +1,10 @@
 {
   "id": "base",
   "name": "Studio Head: Base Universe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "formatVersion": 1,
   "author": "Studio Head team",
-  "description": "The fictional base universe: original actors, directors, studios and films. Sample size for step 2.",
+  "description": "The fictional base universe: 300 actors, 30 directors, 12 studios, film history from 1970, and Lodestar Comics.",
   "dependencies": [],
   "loadAfter": [],
   "currencyYear": 1985,

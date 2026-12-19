@@ -151,21 +151,159 @@ export const Franchise = z.object({
   foundedYear: Year,
   /** Size and devotion of the fan base, 0–100. */
   fanbase: Score,
+  /** The source material this series is based on (an "original" property for studio-made series). */
+  propertyId: Id.optional(),
+  universeId: Id.optional(),
   description: z.string().default(''),
   ext: Ext,
 });
 export type Franchise = z.infer<typeof Franchise>;
 
+export const CHARACTER_STATUS = ['alive', 'dead', 'missing', 'imprisoned', 'unknown'] as const;
+export const RELATIONSHIP_KINDS = ['ally', 'enemy', 'romance', 'family', 'mentor', 'rival'] as const;
+
 export const Character = z.object({
   id: Id,
   name: z.string().min(1),
   franchiseId: Id.optional(),
+  /** Source material the character comes from. Characters outlive the actors who play them. */
+  propertyId: Id.optional(),
   archetype: z.enum(['hero', 'villain', 'antihero', 'sidekick', 'mentor', 'love_interest', 'comic_relief', 'other']),
   popularity: Score,
+  /** Canonical traits fans expect (casting fit, version 1.1): e.g. "brooding", "wisecracking", "action". */
+  traits: z.array(z.string()).default([]),
+  /** The character's apparent age; actors far outside it fit worse (version 1.1). */
+  playingAge: z.object({ min: z.number().int().min(0).max(120), max: z.number().int().min(0).max(120) }).optional(),
+  firstAppearance: Year.optional(),
+  /** State at the start of the database; play changes it in the save (version 1.1). */
+  startState: z.object({
+    status: z.enum(CHARACTER_STATUS).default('alive'),
+    relationships: z.array(z.object({
+      characterId: Id,
+      kind: z.enum(RELATIONSHIP_KINDS),
+      strength: Score.default(50),
+    })).default([]),
+  }).prefault({}),
   description: z.string().default(''),
   ext: Ext,
 });
 export type Character = z.infer<typeof Character>;
+
+// ─── Source material: rights holders, properties, arcs, universes ────────────
+// Data groundwork (step 7). No game rule reads these yet; version 1.1 adds rights deals,
+// fidelity and character state. Design: docs/proposals/universes.md.
+
+export const RightsHolder = z.object({
+  id: Id,
+  name: z.string().min(1),
+  kind: z.enum(['publisher', 'author', 'estate', 'game_company', 'studio', 'life_rights', 'public_domain']),
+  founded: Year.optional(),
+  /** protective: cares about fidelity · mercenary: cares about money · hands_off · collaborative: rewards good fidelity records. */
+  temperament: z.enum(['protective', 'mercenary', 'hands_off', 'collaborative']).default('mercenary'),
+  /** How hard the holder pushes back on changes, 0–100. */
+  fidelityDemand: Score.default(50),
+  description: z.string().default(''),
+  ext: Ext,
+});
+export type RightsHolder = z.infer<typeof RightsHolder>;
+
+export const PROPERTY_KINDS = ['comic_series', 'novel', 'novel_series', 'game', 'true_story', 'play', 'film', 'tv_series', 'toy_line', 'original'] as const;
+
+/** One thing fans hold sacred. Changing it in an adaptation costs fan goodwill (version 1.1). */
+export const IconicElement = z.object({
+  id: z.string().regex(/^[a-z0-9_]+$/, 'lowercase letters, digits and underscores'),
+  label: z.string().min(1),
+  sacredness: Score,
+  /** What kind of change this element invites, for the fidelity menu. */
+  kind: z.enum(['origin', 'ending', 'character', 'trait', 'tone', 'setting', 'item', 'other']).default('other'),
+});
+export type IconicElement = z.infer<typeof IconicElement>;
+
+/** A studio's rights at the start of the database (e.g. a rival's license that lapses in 1987). */
+export const StartingRights = z.object({
+  studioId: Id,
+  kind: z.enum(['option', 'license', 'owned']),
+  from: Year,
+  /** Last year the rights hold, unless used; omit for permanent ownership. */
+  until: Year.optional(),
+  /** Rights revert if no film is released for this many years. */
+  useItOrLoseItYears: z.number().int().min(1).max(50).optional(),
+});
+
+export const Property = z.object({
+  id: Id,
+  name: z.string().min(1),
+  kind: z.enum(PROPERTY_KINDS),
+  /** A rights holder, or a studio for its own originals. */
+  holderId: Id,
+  firstYear: Year,
+  /** Popularity over time: year → 0–100, interpolated between years. */
+  popularity: z.record(z.string().regex(/^\d{4}$/, 'a four-digit year'), Score).default({}),
+  /** Fans: how many (size) and how much they care (intensity). */
+  fanbase: z.object({ size: Score, intensity: Score }),
+  /** How well the general public knows the name. */
+  awareness: Score,
+  /** What critics think of the source. */
+  prestige: Score.default(50),
+  /** How good the underlying story is. Hidden, like script quality. */
+  sourceQuality: Score.default(50),
+  genres: GenreBonusMap.default({}),
+  characters: z.array(Id).default([]),
+  arcs: z.array(Id).default([]),
+  /** Sacred elements, most sacred first is not required: the UI sorts and shows the top few. */
+  iconic: z.array(IconicElement).default([]),
+  continuityStrictness: Score.default(50),
+  /** For remakes: the film being remade. */
+  sourceFilmId: Id.optional(),
+  startingRights: z.array(StartingRights).default([]),
+  description: z.string().default(''),
+  ext: Ext,
+});
+export type Property = z.infer<typeof Property>;
+
+export const Arc = z.object({
+  id: Id,
+  name: z.string().min(1),
+  propertyId: Id,
+  characters: z.array(Id).default([]),
+  /** Story beats the arc supplies when adapted. */
+  beats: z.array(Id).default([]),
+  fanDemand: Score.default(50),
+  scale: z.enum(['one_film', 'two_parter', 'event']).default('one_film'),
+  description: z.string().default(''),
+  ext: Ext,
+});
+export type Arc = z.infer<typeof Arc>;
+
+/** A fact in a universe's canon: "Kessler · status · dead", established by a film or by the source. */
+export const CanonFact = z.object({
+  subject: Id,
+  property: z.string().min(1),
+  value: z.union([z.string(), z.number(), z.boolean()]),
+  /** The film that established it (omit for source canon). */
+  filmId: Id.optional(),
+  continuity: z.string().default('main'),
+});
+export type CanonFact = z.infer<typeof CanonFact>;
+
+export const Universe = z.object({
+  id: Id,
+  name: z.string().min(1),
+  /** A studio or a rights holder. */
+  ownerId: Id,
+  properties: z.array(Id).default([]),
+  franchises: z.array(Id).default([]),
+  continuityStrictness: Score.default(50),
+  continuities: z.array(z.object({
+    id: z.string().regex(/^[a-z0-9_]+$/),
+    name: z.string().min(1),
+    startYear: Year.optional(),
+  })).default([{ id: 'main', name: 'Main continuity' }]),
+  facts: z.array(CanonFact).default([]),
+  description: z.string().default(''),
+  ext: Ext,
+});
+export type Universe = z.infer<typeof Universe>;
 
 // ─── Historical films (pre-start-year history) ───────────────────────────────
 
@@ -196,6 +334,30 @@ export const Film = z.object({
   franchiseId: Id.optional(),
   credits: z.array(Credit).default([]),
   tagline: z.string().optional(),
+  // Universe node data (step 7 groundwork; read from version 1.1).
+  /** film now; series seasons and specials arrive with TV (version 3). */
+  kind: z.enum(['film', 'series_season', 'special', 'short']).default('film'),
+  propertyId: Id.optional(),
+  universeId: Id.optional(),
+  continuity: z.string().optional(),
+  /** In-universe time: a year or a label such as "before the war". */
+  timeline: z.union([z.number(), z.string()]).optional(),
+  arcIds: z.array(Id).default([]),
+  links: z.array(z.object({
+    kind: z.enum(['sequel_of', 'prequel_of', 'spinoff_of', 'remake_of', 'reboot_of', 'crossover_of']),
+    filmId: Id,
+  })).default([]),
+  setups: z.array(z.object({
+    id: z.string().regex(/^[a-z0-9_]+$/),
+    kind: z.enum(['post_credits', 'sequel_setup', 'cameo', 'villain_tease', 'mystery']),
+    /** What it points to: a character, arc, property or franchise. */
+    target: Id.optional(),
+    strength: Score.default(50),
+    note: z.string().default(''),
+  })).default([]),
+  /** Setups this film pays off, as "<film id>#<setup id>". */
+  paysOff: z.array(z.string().regex(/^.+#[a-z0-9_]+$/)).default([]),
+  facts: z.array(CanonFact.omit({ filmId: true })).default([]),
   ext: Ext,
 });
 export type Film = z.infer<typeof Film>;

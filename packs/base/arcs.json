@@ -1,0 +1,97 @@
+[
+  {
+    "id": "base:arc.the_long_dark",
+    "name": "The Long Dark",
+    "propertyId": "base:property.third_rail",
+    "characters": [
+      "base:character.third_rail",
+      "base:character.old_cass"
+    ],
+    "beats": [
+      "base:beat.plot_twist"
+    ],
+    "fanDemand": 78,
+    "scale": "one_film",
+    "description": "A citywide blackout drains Theo’s charge. Old Cass has to teach him to work in the dark."
+  },
+  {
+    "id": "base:arc.first_spark",
+    "name": "First Spark",
+    "propertyId": "base:property.third_rail",
+    "characters": [
+      "base:character.third_rail",
+      "base:character.old_cass"
+    ],
+    "fanDemand": 60,
+    "scale": "one_film",
+    "description": "The origin: the storm, the third rail, the signalman who found him."
+  },
+  {
+    "id": "base:arc.vellum_ledger",
+    "name": "The Vellum Ledger",
+    "propertyId": "base:property.sixty_four",
+    "characters": [
+      "base:character.sixty_four",
+      "base:character.madame_vellum"
+    ],
+    "beats": [
+      "base:beat.villain_reveal"
+    ],
+    "fanDemand": 70,
+    "scale": "one_film",
+    "description": "Sixty-Four plays a game of chess against a woman who never loses a contract."
+  },
+  {
+    "id": "base:arc.dead_air",
+    "name": "Dead Air",
+    "propertyId": "base:property.nightdial",
+    "characters": [
+      "base:character.nightdial"
+    ],
+    "fanDemand": 55,
+    "scale": "one_film",
+    "description": "Juno’s station goes silent, and so does every thought in the city but one."
+  },
+  {
+    "id": "base:arc.tide_ledger",
+    "name": "The Tide Ledger",
+    "propertyId": "base:property.hollowmoor",
+    "characters": [
+      "base:character.agnes_pell"
+    ],
+    "fanDemand": 48,
+    "scale": "one_film",
+    "description": "Seven entries from the keeper’s ledger, each worse than the last."
+  },
+  {
+    "id": "base:arc.cartographer_war",
+    "name": "The Cartographer War",
+    "propertyId": "base:property.late_watch",
+    "characters": [
+      "base:character.third_rail",
+      "base:character.sixty_four",
+      "base:character.nightdial",
+      "base:character.agnes_pell",
+      "base:character.the_cartographer",
+      "base:character.old_cass"
+    ],
+    "beats": [
+      "base:beat.major_death"
+    ],
+    "fanDemand": 90,
+    "scale": "event",
+    "description": "The city’s map is redrawn and the four meet for the first time. Old Cass doesn’t make it."
+  },
+  {
+    "id": "base:arc.steel_winter",
+    "name": "Steel Winter",
+    "propertyId": "base:property.ironclad",
+    "characters": [
+      "base:character.jack_harrow",
+      "base:character.general_kessler"
+    ],
+    "fanDemand": 66,
+    "scale": "one_film",
+    "description": "Kessler’s last stand in the frozen Free Zone. The arc fans expected from part three."
+  }
+]

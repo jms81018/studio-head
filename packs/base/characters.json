@@ -5,7 +5,18 @@
     "franchiseId": "base:franchise.ironclad",
     "archetype": "hero",
     "popularity": 82,
-    "description": "Ex-marine in powered armor. Few words, many explosions."
+    "description": "Ex-marine in powered armor. Few words, many explosions.",
+    "propertyId": "base:property.ironclad",
+    "traits": [
+      "stoic",
+      "action",
+      "soldier"
+    ],
+    "playingAge": {
+      "min": 28,
+      "max": 50
+    },
+    "firstAppearance": 1979
   },
   {
     "id": "base:character.mara_voss",
@@ -13,7 +24,27 @@
     "franchiseId": "base:franchise.ironclad",
     "archetype": "antihero",
     "popularity": 64,
-    "description": "Mercenary pilot who has switched sides twice. Fans want her own film."
+    "description": "Mercenary pilot who has switched sides twice. Fans want her own film.",
+    "propertyId": "base:property.ironclad",
+    "traits": [
+      "wisecracking",
+      "pilot"
+    ],
+    "playingAge": {
+      "min": 22,
+      "max": 42
+    },
+    "firstAppearance": 1982,
+    "startState": {
+      "status": "alive",
+      "relationships": [
+        {
+          "characterId": "base:character.jack_harrow",
+          "kind": "ally",
+          "strength": 60
+        }
+      ]
+    }
   },
   {
     "id": "base:character.general_kessler",
@@ -21,6 +52,206 @@
     "franchiseId": "base:franchise.ironclad",
     "archetype": "villain",
     "popularity": 58,
-    "description": "Warlord of the Western Free Zone. Survived the first film, which annoyed critics and delighted fans."
+    "description": "Warlord of the Western Free Zone. Survived the first film, which annoyed critics and delighted fans.",
+    "propertyId": "base:property.ironclad",
+    "traits": [
+      "menacing",
+      "commander"
+    ],
+    "playingAge": {
+      "min": 40,
+      "max": 70
+    },
+    "firstAppearance": 1979,
+    "startState": {
+      "status": "alive",
+      "relationships": [
+        {
+          "characterId": "base:character.jack_harrow",
+          "kind": "enemy",
+          "strength": 85
+        }
+      ]
+    }
+  },
+  {
+    "id": "base:character.third_rail",
+    "name": "Third Rail",
+    "propertyId": "base:property.third_rail",
+    "archetype": "hero",
+    "popularity": 72,
+    "traits": [
+      "brooding",
+      "working_class",
+      "action"
+    ],
+    "playingAge": {
+      "min": 24,
+      "max": 42
+    },
+    "firstAppearance": 1963,
+    "description": "Theo Marsh, night-shift subway engineer, charged by the third rail. Keeps the tunnels under Port Meridian lit."
+  },
+  {
+    "id": "base:character.old_cass",
+    "name": "Old Cass",
+    "propertyId": "base:property.third_rail",
+    "archetype": "mentor",
+    "popularity": 64,
+    "traits": [
+      "gruff",
+      "wise"
+    ],
+    "playingAge": {
+      "min": 60,
+      "max": 80
+    },
+    "firstAppearance": 1963,
+    "description": "Retired signalman who trained Theo. Fans consider him the heart of the book."
+  },
+  {
+    "id": "base:character.madame_vellum",
+    "name": "Madame Vellum",
+    "propertyId": "base:property.sixty_four",
+    "archetype": "villain",
+    "popularity": 61,
+    "traits": [
+      "elegant",
+      "cruel"
+    ],
+    "playingAge": {
+      "min": 38,
+      "max": 65
+    },
+    "firstAppearance": 1979,
+    "description": "Crime boss who folds contracts into weapons. Nobody signs anything in Port Meridian without reading it twice."
+  },
+  {
+    "id": "base:character.sixty_four",
+    "name": "Sixty-Four",
+    "propertyId": "base:property.sixty_four",
+    "archetype": "antihero",
+    "popularity": 58,
+    "traits": [
+      "wisecracking",
+      "cunning"
+    ],
+    "playingAge": {
+      "min": 26,
+      "max": 45
+    },
+    "firstAppearance": 1979,
+    "description": "Tobias Quell, ex-con chess hustler who sees three moves ahead. Named for the squares on the board."
+  },
+  {
+    "id": "base:character.nightdial",
+    "name": "Nightdial",
+    "propertyId": "base:property.nightdial",
+    "archetype": "hero",
+    "popularity": 55,
+    "traits": [
+      "witty",
+      "empathic"
+    ],
+    "playingAge": {
+      "min": 22,
+      "max": 40
+    },
+    "firstAppearance": 1971,
+    "description": "Juno Reyes, late-night radio host who hears the city’s thoughts as interference."
+  },
+  {
+    "id": "base:character.agnes_pell",
+    "name": "Agnes Pell",
+    "propertyId": "base:property.hollowmoor",
+    "archetype": "other",
+    "popularity": 50,
+    "traits": [
+      "haunted",
+      "stoic"
+    ],
+    "playingAge": {
+      "min": 40,
+      "max": 70
+    },
+    "firstAppearance": 1958,
+    "description": "Keeper of the Hollowmoor light, writing down the things the tide brings in."
+  },
+  {
+    "id": "base:character.the_cartographer",
+    "name": "The Cartographer",
+    "propertyId": "base:property.late_watch",
+    "archetype": "villain",
+    "popularity": 66,
+    "traits": [
+      "cerebral",
+      "menacing"
+    ],
+    "playingAge": {
+      "min": 35,
+      "max": 70
+    },
+    "firstAppearance": 1981,
+    "description": "Redraws Port Meridian’s map overnight. Streets vanish; so do the people on them."
+  },
+  {
+    "id": "base:character.lottie_graves",
+    "name": "Lottie Graves",
+    "propertyId": "base:property.gravediggers_daughter",
+    "archetype": "hero",
+    "popularity": 57,
+    "traits": [
+      "resourceful",
+      "final_girl"
+    ],
+    "playingAge": {
+      "min": 17,
+      "max": 32
+    },
+    "firstAppearance": 1977,
+    "description": "The groundskeeper’s daughter who keeps surviving, and keeps getting angrier about it."
+  },
+  {
+    "id": "base:character.the_sexton",
+    "name": "The Sexton",
+    "propertyId": "base:property.gravediggers_daughter",
+    "archetype": "villain",
+    "popularity": 62,
+    "traits": [
+      "silent",
+      "relentless"
+    ],
+    "playingAge": {
+      "min": 30,
+      "max": 70
+    },
+    "firstAppearance": 1977,
+    "description": "He rings the bell before every death. Died in part two. Back in part three."
+  },
+  {
+    "id": "base:character.fen",
+    "name": "Fen",
+    "propertyId": "base:property.lantern_fox",
+    "archetype": "hero",
+    "popularity": 68,
+    "traits": [
+      "curious",
+      "brave"
+    ],
+    "firstAppearance": 1961,
+    "description": "A young fox who carries a lantern through the Wildwood to find her way home."
+  },
+  {
+    "id": "base:character.owl_magistrate",
+    "name": "The Owl Magistrate",
+    "propertyId": "base:property.lantern_fox",
+    "archetype": "mentor",
+    "popularity": 52,
+    "traits": [
+      "pompous",
+      "kind"
+    ],
+    "firstAppearance": 1961,
+    "description": "Judge of the Wildwood, fond of long sentences in both senses."
   }
 ]

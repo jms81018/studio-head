@@ -55,6 +55,29 @@ describe('weekly game: starting out', () => {
   });
 });
 
+describe('weekly game: several projects at once', () => {
+  it('runs three films side by side, in different stages, and releases all of them', () => {
+    let g = startGame(packBase, STUDIO, 1985, 'multi');
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      if (i) g = weeks(g, 6); // stagger them so they sit in different stages
+      const plan = simplePlan(ctxOf(g), g.play)!;
+      expect(plan, `film ${i + 1} has a plan`).toBeTruthy();
+      const r = greenlight(packBase, g, plan);
+      g = r.game;
+      ids.push(r.production.id);
+    }
+    const live = g.play.slate.filter((p) => !p.result);
+    expect(live.length).toBe(3);
+    expect(new Set(live.map((p) => stageOf(ctxOf(g), p, g.play.date))).size).toBeGreaterThan(1);
+    // Nobody is booked on two of them at once.
+    const people = live.flatMap((p) => [p.directorId, ...p.cast.map((c) => c.personId)]);
+    expect(new Set(people).size).toBe(people.length);
+    g = weeks(g, 80);
+    for (const id of ids) expect(g.play.films.some((f) => f.id === id), `film ${id} released and closed its run`).toBe(true);
+  });
+});
+
 describe('weekly game: greenlight', () => {
   it('pays script, budget and fees now, books the people, and schedules the campaign', () => {
     const { g0, plan, game, production } = withFilm();

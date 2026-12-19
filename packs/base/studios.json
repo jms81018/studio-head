@@ -85,5 +85,258 @@
       "base:genre.fantasy": 12,
       "base:genre.comedy": 8
     }
+  },
+  {
+    "id": "base:studio.gilded_mile",
+    "name": "Gilded Mile Pictures",
+    "shortName": "Gilded Mile",
+    "founded": 1919,
+    "tier": "major",
+    "colors": {
+      "primary": "#7a1f2b",
+      "secondary": "#e8c66a"
+    },
+    "bio": "The oldest lot on the boulevard. Family pictures, holiday musicals and a mascot older than most of its executives.",
+    "cash": 210000000,
+    "prestige": 62,
+    "distribution": {
+      "domestic": 88,
+      "international": 80
+    },
+    "brand": {
+      "familyFriendly": 88,
+      "prestige": 55,
+      "edgy": 8,
+      "blockbuster": 70
+    },
+    "genreSpecialties": {
+      "base:genre.comedy": 8,
+      "base:genre.fantasy": 10,
+      "base:genre.animation": 6
+    }
+  },
+  {
+    "id": "base:studio.redwood_crown",
+    "name": "Redwood Crown Studios",
+    "shortName": "Redwood Crown",
+    "founded": 1928,
+    "tier": "major",
+    "colors": {
+      "primary": "#2f4a2c",
+      "secondary": "#d9a441"
+    },
+    "bio": "Big guns, bigger budgets. Still licking its wounds from a 1981 comic book picture nobody asks about.",
+    "cash": 190000000,
+    "prestige": 50,
+    "distribution": {
+      "domestic": 82,
+      "international": 84
+    },
+    "brand": {
+      "familyFriendly": 40,
+      "prestige": 40,
+      "edgy": 45,
+      "blockbuster": 88
+    },
+    "genreSpecialties": {
+      "base:genre.action": 14,
+      "base:genre.scifi": 8,
+      "base:genre.thriller": 5
+    }
+  },
+  {
+    "id": "base:studio.copperline",
+    "name": "Copperline Animation",
+    "shortName": "Copperline",
+    "founded": 1937,
+    "tier": "mini_major",
+    "colors": {
+      "primary": "#b5562b",
+      "secondary": "#f4e1c1"
+    },
+    "bio": "Hand-drawn features from a converted dairy in the valley. Every cel is signed; every deadline is late.",
+    "cash": 70000000,
+    "prestige": 64,
+    "distribution": {
+      "domestic": 62,
+      "international": 58
+    },
+    "brand": {
+      "familyFriendly": 95,
+      "prestige": 60,
+      "edgy": 3,
+      "blockbuster": 45
+    },
+    "genreSpecialties": {
+      "base:genre.animation": 18,
+      "base:genre.fantasy": 6
+    }
+  },
+  {
+    "id": "base:studio.juniper_hill",
+    "name": "Juniper Hill Pictures",
+    "shortName": "Juniper Hill",
+    "founded": 1946,
+    "tier": "mini_major",
+    "colors": {
+      "primary": "#3f6f8f",
+      "secondary": "#f2d0a4"
+    },
+    "bio": "Romantic comedies, small-town weddings and the best craft services in town. Critics call it cozy; accountants call it reliable.",
+    "cash": 75000000,
+    "prestige": 52,
+    "distribution": {
+      "domestic": 66,
+      "international": 48
+    },
+    "brand": {
+      "familyFriendly": 70,
+      "prestige": 45,
+      "edgy": 12,
+      "blockbuster": 30
+    },
+    "genreSpecialties": {
+      "base:genre.comedy": 12,
+      "base:genre.romance": 14
+    }
+  },
+  {
+    "id": "base:studio.orbit_ninety",
+    "name": "Orbit Ninety",
+    "shortName": "Orbit Ninety",
+    "founded": 1968,
+    "tier": "mini_major",
+    "colors": {
+      "primary": "#1b1b3a",
+      "secondary": "#7fd1d8"
+    },
+    "bio": "Founded by two model makers after a moon-landing party. Spaceships, dragons and an effects shop rivals rent by the week.",
+    "cash": 85000000,
+    "prestige": 48,
+    "distribution": {
+      "domestic": 64,
+      "international": 66
+    },
+    "brand": {
+      "familyFriendly": 50,
+      "prestige": 40,
+      "edgy": 35,
+      "blockbuster": 72
+    },
+    "genreSpecialties": {
+      "base:genre.scifi": 16,
+      "base:genre.fantasy": 10
+    }
+  },
+  {
+    "id": "base:studio.kestrel_rock",
+    "name": "Kestrel Rock Entertainment",
+    "shortName": "Kestrel Rock",
+    "founded": 1972,
+    "tier": "mini_major",
+    "colors": {
+      "primary": "#3a3a3a",
+      "secondary": "#e2552d"
+    },
+    "bio": "Lean thrillers shot on location in four countries, financed by presales and nerve.",
+    "cash": 65000000,
+    "prestige": 44,
+    "distribution": {
+      "domestic": 55,
+      "international": 78
+    },
+    "brand": {
+      "familyFriendly": 20,
+      "prestige": 35,
+      "edgy": 65,
+      "blockbuster": 50
+    },
+    "genreSpecialties": {
+      "base:genre.thriller": 14,
+      "base:genre.action": 8
+    }
+  },
+  {
+    "id": "base:studio.sable_finch",
+    "name": "Sable & Finch",
+    "shortName": "Sable & Finch",
+    "founded": 1974,
+    "tier": "indie",
+    "colors": {
+      "primary": "#2b2b2b",
+      "secondary": "#d8cfc0"
+    },
+    "bio": "Two former critics who decided to make the films they kept asking for. Festival darlings, thin margins.",
+    "cash": 28000000,
+    "prestige": 74,
+    "distribution": {
+      "domestic": 38,
+      "international": 34
+    },
+    "brand": {
+      "familyFriendly": 25,
+      "prestige": 90,
+      "edgy": 55,
+      "blockbuster": 5
+    },
+    "genreSpecialties": {
+      "base:genre.drama": 16,
+      "base:genre.romance": 6
+    }
+  },
+  {
+    "id": "base:studio.midnight_reel",
+    "name": "Midnight Reel Pictures",
+    "shortName": "Midnight Reel",
+    "founded": 1966,
+    "tier": "indie",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#b81d24"
+    },
+    "bio": "Drive-in horror on drive-in budgets. Owns a fog machine, a lake and the rights to a very persistent gravedigger.",
+    "cash": 22000000,
+    "prestige": 30,
+    "distribution": {
+      "domestic": 46,
+      "international": 40
+    },
+    "brand": {
+      "familyFriendly": 5,
+      "prestige": 20,
+      "edgy": 85,
+      "blockbuster": 20
+    },
+    "genreSpecialties": {
+      "base:genre.horror": 18,
+      "base:genre.thriller": 5
+    }
+  },
+  {
+    "id": "base:studio.cobblestone",
+    "name": "Cobblestone Films",
+    "shortName": "Cobblestone",
+    "founded": 1977,
+    "tier": "indie",
+    "colors": {
+      "primary": "#5b4636",
+      "secondary": "#f0c419"
+    },
+    "bio": "Scrappy comedies from a former college radio crew. Loud, cheap and occasionally brilliant.",
+    "cash": 18000000,
+    "prestige": 38,
+    "distribution": {
+      "domestic": 42,
+      "international": 26
+    },
+    "brand": {
+      "familyFriendly": 30,
+      "prestige": 30,
+      "edgy": 70,
+      "blockbuster": 15
+    },
+    "genreSpecialties": {
+      "base:genre.comedy": 14
+    }
   }
 ]

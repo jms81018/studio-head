@@ -41,12 +41,19 @@ export function generateTitle(ctx: SimContext, rng: Rng, genre: Genre, avoid?: S
   const mix = (own: string[], shared: string[], p: number, fallback: string) =>
     own.length && (rng.chance(p) || !shared.length) ? rng.pick(own) : pickOr(rng, shared, fallback);
   const make = () => {
-    const pattern = mix(g('.pattern'), list(db, 'titles.pattern'), 0.5, '{noun}');
+    let pattern = mix(g('.pattern'), list(db, 'titles.pattern'), 0.5, '{noun}');
     const names = list(db, 'titles.name');
+    // Proper place names never take "the" (Escape from Paris); common ones need it (Escape from the Island).
+    const cities = list(db, 'titles.city');
+    const places = list(db, 'titles.place');
+    const place = pickOr(rng, [...places, ...cities], 'City');
+    pattern = cities.includes(place)
+      ? pattern.replace(/\bthe \{place\}/gi, '{place}')
+      : pattern.replace(/\b(to|from|in|at|of|under) \{place\}/gi, '$1 the {place}');
     return tidyTitle(fill(pattern, {
       adjective: mix(g('.adjective'), list(db, 'titles.adjective'), 0.55, 'Untitled'),
       noun: mix(g(''), list(db, 'titles.noun'), 0.5, 'Project'),
-      place: pickOr(rng, list(db, 'titles.place'), 'City'),
+      place,
       name: pickOr(rng, names, 'Sam'),
       name2: pickOr(rng, names, 'Max'),
       thing: mix(g('.phrase'), list(db, 'titles.noun'), 1, 'Project'),

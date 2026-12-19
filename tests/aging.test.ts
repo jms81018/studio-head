@@ -98,12 +98,12 @@ describe('permanent stat changes', () => {
 });
 
 describe('base pack people in 1985', () => {
-  it('everyone has sane stats and is working age', async () => {
+  it('everyone has sane stats and is working age when they debut', async () => {
     const { db } = await loadBase();
     for (const person of [...Object.values(db.actors), ...Object.values(db.directors)]) {
-      const age = 1985 - person.birthYear;
-      expect(age).toBeGreaterThanOrEqual(16);
-      expect(age).toBeLessThanOrEqual(80);
+      // Some people debut after 1985 (the next generation); everyone is at least 16 when they do.
+      expect(person.debutYear - person.birthYear).toBeGreaterThanOrEqual(16);
+      if (person.debutYear <= 1985) expect(1985 - person.birthYear).toBeLessThanOrEqual(80);
       const s = personStatsAt(cfg, person, { year: 1985, week: 1 });
       for (const v of Object.values(s.stats)) expect(v).toBeGreaterThanOrEqual(1);
     }
