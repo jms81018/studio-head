@@ -74,24 +74,50 @@ Population and newcomers (done, owner-approved):
 - **Fixes found on the way:** the generator backdated newcomers' debuts by up to 7 years (they arrived
   famous with no films); newcomers now debut the year they arrive. Generated newcomers were added on top
   of the pack's own debuts (about 20 a year until 1990); they now top the year up to 10.
-- **Pool:** 233 working actors in 1985, 301 in 1995, 352 in 2005, 385 in 2015, about 400 by 2024. It
-  levels off but stays about 70% above 1985. Holding it near 1985 needs fewer newcomers or earlier exits
-  for people who never break through; both measured (about 330 to 340 by 2015), neither applied.
+- **Early exits on (owner-approved):** actors debuting from 1985 whose peak draw is under 45 retire
+  around 42. Pool: 233 in 1985, about 300 in 1995, 345 in 2005, 334–336 in 2015, 320–329 by 2024
+  (three seeds); stars 6–8%, names 17–20%.
 
-Economy re-measured after all of the above (not tuned):
-- **2015 is unchanged:** weekly game, simple bot, 10 years: 1985 has 75% profitable years and 35% of
-  films losing money; 2015 has 49% and 55%. Balance report: 2015 profitable years 50%, 15% broke. The
-  target is about 65% profitable years for competent play. Population drift was not the cause.
-- **Real indies are harsh:** competent bots go broke 33% (Sable Finch), 42% (Midnight Reel) and 58%
-  (Cobblestone), mostly in years 2 to 5. Cause: starting cash ($28M, $22M, $18M against the test
-  indie's $50M). With $50M each, they go broke 0–8%.
-- Balance report with the pack cast: 38 of 51 targets; Ninth Circle 1985 losses 31%, profitable years
-  86% (target 70–80%).
+Real indies (done): the competent bots did overspend (first film a median 48–67% of starting cash,
+because the 40% cap only applied to a rough pitch estimate). Making the bot obey the cap, or try a
+leaner film, made it worse: a disciplined bot can't afford a film on $18–28M and sits idle, and
+films trimmed below their needed budget flop. So the bot is unchanged and the three indies start
+with $45M (owner's fallback): competent bots now go broke 1, 3 and 3 times in 24 careers (4–13%).
+
+2015 economy, diagnosed (weekly game, simple bot at Ninth Circle, 8 runs x 10 years; per film,
+1985 dollars by the production-cost index):
+
+| Line | 1985 | 2015 | 2015 / 1985 |
+|---|---:|---:|---:|
+| Script | $1.1M | $0.6M | 0.51 |
+| Production budget | $11.7M | $7.5M | 0.63 |
+| Fees | $5.2M | $4.4M | 0.84 |
+| Marketing | $6.1M | $3.8M | 0.61 |
+| Theatrical (studio share) | $22.4M | $10.0M | 0.45 |
+| Home video and TV | $17.5M | $5.6M | 0.32 |
+| Profit per film | $15.7M | −$0.6M | — |
+| Domestic gross | $26.2M | $9.1M | 0.35 |
+| International gross | $23.2M | $13.7M | 0.59 |
+| Lead draw | 58 | 40 | |
+
+Per studio-year: spent $98M vs $34M, marketing $30M vs $10M, running costs $2.9M in both,
+theatrical $104M vs $26M, home video and TV $75M vs $14M, profit $48M vs −$6M.
+Revenue per dollar of film cost: theatrical 0.92 → 0.62, home video and TV 0.72 → 0.35.
+
+Why: tickets (price x market size) grow 3.1x from 1985 to 2015 while production costs grow 5.2x, so
+domestic grosses shrink in real terms; and home video and TV are paid on the domestic gross only, so
+they shrink with it even though 2015 grosses are mostly international. Fees take a bigger share (27%
+against 21%) and the bot hires less famous leads.
+
+Proposed fix, not applied: home video and TV also earn on part of the international gross, by era
+(0 in 1985, 0.1 in 1995, 0.2 in 2005, 0.35 in 2015, 0.45 in 2025; switch
+`boxOffice.ancillaryInternationalWeight`, absent = off). Measured: 2015 profitable years 48% → 65%,
+films losing money 54% → 45%; 2005 profitable years 49% → 64%; 1985 unchanged. (Weight 0.5 by 2015
+overshoots to 70%. Raising 2015 market size from 1.3 to 1.6 instead gives 63%.)
 
 Next actions (7c):
-1. The owner's call on the real indies (starting cash or another fix) and on the 2015 economy.
-2. The owner's call on the pool size (leave at about 400, or hold nearer 1985).
-3. Then step 7½ in the approved order below.
+1. The owner's call on the 2015 fix.
+2. Step 7½ in the approved order below, starting with record histories.
 
 ## Then
 

@@ -266,7 +266,7 @@
     "keepWeeklyYears": 2
   },
   "retirement": {
-    "_readme": "When people stop taking work. An actor without a retireAge in their data gets one drawn once from their id: normal(actorMeanAge, actorSd), clamped to actorMinAge..actorMaxAge, plus starExtraYears if their peak draw is starDraw or more (stars keep working). exemptProfiled keeps hand-written (ext.profile) actors working to actorMaxAge unless their data says otherwise. Directors work to directorMaxAge.",
+    "_readme": "When people stop taking work (see also _low). An actor without a retireAge in their data gets one drawn once from their id: normal(actorMeanAge, actorSd), clamped to actorMinAge..actorMaxAge, plus starExtraYears if their peak draw is starDraw or more (stars keep working). exemptProfiled keeps hand-written (ext.profile) actors working to actorMaxAge unless their data says otherwise. Directors work to directorMaxAge.",
     "actorMeanAge": 60,
     "actorSd": 6,
     "actorMinAge": 50,
@@ -274,7 +274,11 @@
     "starDraw": 80,
     "starExtraYears": 6,
     "exemptProfiled": true,
-    "directorMaxAge": 80
+    "directorMaxAge": 80,
+    "_low": "People who never break through drift out early: an actor debuting in lowFromDebutYear or later whose peak draw is below lowDraw retires around lowMeanAge instead (sd actorSd, never before 30). Keeps the working pool near 330-340 from 2005 on. Set lowDraw to null to turn it off.",
+    "lowDraw": 45,
+    "lowMeanAge": 42,
+    "lowFromDebutYear": 1985
   },
 
   "talent": {

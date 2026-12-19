@@ -125,6 +125,7 @@ export const BalanceConfig = z.object({
     internationalDistributionWeight: z.number(), internationalStarWeight: z.number(), internationalSigma: z.number().min(0),
     studioShareDomestic: z.number().min(0).max(1), studioShareInternational: z.number().min(0).max(1),
     ancillaryShare: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)),
+    ancillaryInternationalWeight: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)).optional(),
     backgroundQualityMean: z.number(), backgroundQualitySd: z.number().min(0), backgroundDrawMean: z.number(), backgroundDrawSd: z.number().min(0),
   }),
   results: z.object({
@@ -141,7 +142,7 @@ export const BalanceConfig = z.object({
   retirement: z.object({
     actorMeanAge: z.number(), actorSd: z.number().min(0), actorMinAge: z.number(), actorMaxAge: z.number(),
     starDraw: z.number(), starExtraYears: z.number(), exemptProfiled: z.boolean(), directorMaxAge: z.number(),
-    lowDraw: z.number().nullable().optional(), lowMeanAge: z.number().optional(),
+    lowDraw: z.number().nullable().optional(), lowMeanAge: z.number().optional(), lowFromDebutYear: z.number().int().optional(),
   }),
   history: z.object({ keepWeeklyYears: z.number().int().min(0).max(50) }),
   talent: z.object({

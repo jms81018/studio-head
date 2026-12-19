@@ -120,8 +120,8 @@ export function retireAge(cfg: BalanceConfig, person: Person): number {
   let age = byId.get(person.id);
   if (age === undefined) {
     const rng = new Rng(`retire:${person.id}`);
-    // Trial switch (off unless lowDraw is set): people without star potential drift out earlier.
-    const low = r.lowDraw != null && ((person.stats as Record<string, number>).draw ?? 0) < r.lowDraw;
+    // People who never break through (peak draw below lowDraw) drift out earlier, from lowFromDebutYear's debuts on.
+    const low = r.lowDraw != null && person.debutYear >= (r.lowFromDebutYear ?? 0) && ((person.stats as Record<string, number>).draw ?? 0) < r.lowDraw;
     const mean = low ? (r.lowMeanAge ?? r.actorMeanAge) : r.actorMeanAge;
     age = Math.round(Math.min(r.actorMaxAge, Math.max(low ? 30 : r.actorMinAge, rng.normal(mean, r.actorSd))));
     if (((person.stats as Record<string, number>).draw ?? 0) >= r.starDraw) age = Math.min(r.actorMaxAge, age + r.starExtraYears);

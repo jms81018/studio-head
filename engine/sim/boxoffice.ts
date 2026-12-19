@@ -159,7 +159,9 @@ export interface StudioRevenue {
 export function studioRevenue(ctx: SimContext, domestic: number, international: number, year: number): StudioRevenue {
   const b = ctx.cfg.boxOffice;
   const theatrical = domestic * b.studioShareDomestic + international * b.studioShareInternational;
-  const ancillary = domestic * keyframes(b.ancillaryShare, year);
+  // Trial switch (absent = off): home video and TV also earn on part of the international gross.
+  const intl = b.ancillaryInternationalWeight ? keyframes(b.ancillaryInternationalWeight, year) : 0;
+  const ancillary = (domestic + intl * international) * keyframes(b.ancillaryShare, year);
   return { theatrical, ancillary, total: theatrical + ancillary };
 }
 

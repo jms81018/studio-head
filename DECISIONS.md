@@ -84,7 +84,9 @@ ones; where a later decision changed an earlier one, the entry says so. The game
 | **Newcomers earn their fame:** debut at 30% of peak draw, full over 6 years (`aging.fameRise`, from 1985 debuts), and rival hits and flops move draw at 30% strength (`results.rivalCareers`). | Owner-approved: A on; B kept only because stars stayed near 6% and names near 13–17%. Pack careers before 1985 keep the fame their history gives them. |
 | **Actors retire** at an age drawn once per person (mean 60, 50–75, stars later); data can set `career.retireAge`. | Owner asked for realistic retirement so the pool stays stable. |
 | **Newcomers debut the year they arrive, and top up the pack's own debuts** to the yearly intake. | Fixes found while checking drift: backdated debuts made famous newcomers with no films, and the pack's 1985–90 debuts were being doubled. |
-| **The real indies and the 2015 economy are not tuned yet.** | Measured and reported; the owner decides (ask before any economy change). |
+| **Early exits:** actors debuting from 1985 whose peak draw is under 45 retire around 42. | Owner-approved, to hold the working pool near 330–340 by 2015. Only later debuts, so the 1985 world is as written. |
+| **The three real indies start with $45M** (Sable Finch $28M, Midnight Reel $22M, Cobblestone $18M before). | The bots did overspend, but a bot that obeys its cap can't afford films on that cash at all; the owner's fallback was more cash. |
+| **The 2015 economy fix is proposed, not applied** (home video and TV on part of the international gross). | Ask before any economy change. |
 | **Order before ratings and marketing:** record histories, then production as a live process, then the gossip column, then yearly board goals. | The owner's order. |
 | **Don't change star pricing yet.** Draw moves money more than script or director, but the 20 sample actors are star-heavy. | Re-check after step 7's full data with a realistic star share. |
 
