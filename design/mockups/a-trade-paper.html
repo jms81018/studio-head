@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub mockup A: trade paper</title>
+<meta name="claude:search" content="Mockup of the weekly hub for the STUDIO HEAD game in a trade paper and studio office style: a newsprint front page with an opening weekend showdown, applause meter and rivalry box, a weekend box office top ten, a corkboard slate of films in development and an in-tray of memos and phone slips.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Oswald:wght@300;400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Courier+Prime:wght@400;700&family=Permanent+Marker&family=Anton&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Audiowide&family=Cinzel:wght@900&family=Bungee&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#16130f;--paper:#ebe6d8;--red:#c8231b;--wood:#3b2416;--cork:#b4844f;--brass:#c9a24f}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--wood)}
+body{margin:0;color:var(--ink);font:16px/1.45 'Source Serif 4',Georgia,serif;overflow-x:clip;
+  background:
+    repeating-linear-gradient(92deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),
+    repeating-linear-gradient(88deg,rgba(255,220,170,.05) 0 1px,transparent 1px 23px),
+    linear-gradient(180deg,#4a2d1b,#2e1b10)}
+.noise{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sample{font:13px 'Courier Prime',monospace;color:#d8c4a6;margin:0;padding:8px max(16px,2vw) 0}
+a{color:inherit}
+
+/* ── Desk top strip ───────────────────────────── */
+.top{display:flex;flex-wrap:wrap;align-items:stretch;gap:14px;padding:12px max(16px,2vw)}
+.plate{background:linear-gradient(180deg,#e6c879,#a8832f 55%,#d7b762);color:#2a1c08;padding:10px 18px;border-radius:3px;box-shadow:inset 0 1px 0 #fff6,0 3px 6px #0008;font:700 13px 'Oswald',sans-serif;letter-spacing:.06em}
+.plate b{display:block;font:400 26px/1 'Abril Fatface',serif;letter-spacing:.02em}
+.cal{background:#f7f3ea;width:92px;text-align:center;box-shadow:0 3px 6px #0008;font-family:'Oswald',sans-serif;line-height:1}
+.cal .m{background:var(--red);color:#fff;font-size:13px;padding:4px 0;letter-spacing:.1em}
+.cal .d{font-size:40px;font-weight:700;padding:4px 0 0}
+.cal .y{font-size:12px;padding:2px 0 6px;color:#555}
+.ledger{background:#f2efe2;box-shadow:0 3px 6px #0008;padding:8px 14px;font:14px 'Courier Prime',monospace;background-image:repeating-linear-gradient(180deg,transparent 0 21px,#9cb7d4 21px 22px);display:grid;grid-template-columns:auto auto;gap:0 18px;align-content:center}
+.ledger b{font-weight:700}
+.go{margin-left:auto;display:flex;gap:10px;align-items:center}
+.btn{font:700 15px 'Oswald',sans-serif;letter-spacing:.04em;border:0;cursor:pointer;min-height:44px;padding:0 18px;border-radius:4px}
+.btn.week{background:#efe8d6;color:var(--ink);box-shadow:0 3px 0 #8f8268,0 5px 8px #0007}
+.btn.sim{background:radial-gradient(circle at 35% 30%,#ff5a4a,#a3120c);color:#fff;box-shadow:0 4px 0 #5c0905,0 6px 10px #0009;padding:0 22px}
+.btn:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+
+/* ── Layout ───────────────────────────── */
+.desk{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;padding:6px max(16px,2vw) 24px;align-items:start}
+@media(max-width:1100px){.desk{grid-template-columns:minmax(0,1fr)}}
+
+/* ── The trade paper ───────────────────────────── */
+.paper{background-color:var(--paper);padding:18px 22px 26px;box-shadow:0 2px 0 #cfc8b6,0 14px 30px #000a;transform:rotate(-.5deg)}
+.mast{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;border-bottom:3px double var(--ink);padding-bottom:6px}
+.ear{font:12px/1.3 'Oswald',sans-serif;border:1px solid var(--ink);padding:5px 7px;max-width:180px}
+.ear b{font-size:15px;display:block}
+.ear.r{justify-self:end;text-align:right}
+.mast h1{margin:0;font:400 clamp(40px,6vw,74px)/.9 'Abril Fatface',serif;text-align:center;letter-spacing:-.01em}
+.dateline{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font:500 13px 'Oswald',sans-serif;letter-spacing:.05em;border-bottom:1px solid var(--ink);padding:4px 0;margin-bottom:12px}
+.banner{font:700 clamp(30px,4.6vw,58px)/.95 'Oswald',sans-serif;text-transform:uppercase;margin:4px 0 6px;letter-spacing:-.01em}
+.banner em{font-style:normal;color:var(--red)}
+.deck{font-style:italic;font-size:18px;margin:0 0 12px;max-width:62ch}
+
+/* Main event: tale of the tape */
+.bout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:14px;border:3px solid var(--ink);padding:12px;background:#f3eee1;position:relative}
+.bout::before{content:'MAIN EVENT';position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font:700 14px 'Oswald',sans-serif;letter-spacing:.2em;padding:2px 14px}
+.corner{text-align:center}
+.corner .poster{width:100%;max-width:210px;margin:0 auto;box-shadow:0 6px 12px #0006;transform:rotate(-1.5deg)}
+.corner.away .poster{transform:rotate(1.5deg)}
+.corner .who{font:700 15px 'Oswald',sans-serif;margin-top:10px;text-transform:uppercase}
+.corner .stu{font:13px 'Oswald',sans-serif;color:#555}
+.corner.home .who{color:var(--red)}
+.tape{display:flex;flex-direction:column}
+.vs{font:400 52px/1 'Abril Fatface',serif;text-align:center;margin:2px 0 6px}
+.tape table{width:100%;border-collapse:collapse;font:14px 'Oswald',sans-serif}
+.tape td{padding:5px 4px;border-bottom:1px solid #0002;text-align:center}
+.tape td:first-child{text-align:left;font-weight:700}
+.tape td:last-child{text-align:right;font-weight:700}
+.tape td.k{font:500 11px 'Oswald',sans-serif;letter-spacing:.12em;color:#666;width:30%}
+.tape tr.edge td:first-child{color:var(--red)}
+.heat{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;align-items:center;border-top:2px solid var(--ink);padding-top:10px}
+.dial svg{width:100%;display:block}
+.parts{font:13px 'Oswald',sans-serif}
+.parts div{display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:8px;align-items:center;margin:3px 0}
+.parts i{display:block;height:9px;background:var(--ink)}
+.parts i.neg{background:var(--red)}
+.parts span:last-child{text-align:right}
+.split{font:italic 15px 'Source Serif 4',serif;margin-top:6px}
+.feud{margin-top:14px;border:2px solid var(--red);padding:10px 12px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;background:repeating-linear-gradient(135deg,#f3eee1 0 10px,#efe5d6 10px 20px)}
+.feud h3{margin:0;font:700 22px 'Oswald',sans-serif;text-transform:uppercase;color:var(--red)}
+.feud p{margin:4px 0}
+.feud blockquote{margin:6px 0 0;font:italic 18px 'Source Serif 4',serif}
+.feud cite{display:block;font:13px 'Oswald',sans-serif;font-style:normal}
+.bouts{font:13px 'Oswald',sans-serif;border-collapse:collapse;width:100%}
+.bouts td{padding:3px 4px;border-bottom:1px dotted #0004}
+.bouts .w{color:#1f6b2b;font-weight:700}.bouts .l{color:var(--red);font-weight:700}
+
+/* Below the fold */
+.fold{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:18px;border-top:3px double var(--ink);padding-top:10px}
+@media(max-width:760px){.ear{display:none}.mast{grid-template-columns:minmax(0,1fr)}.bout,.heat,.feud,.fold{grid-template-columns:minmax(0,1fr)}.corner .poster{max-width:180px}}
+.kicker{font:700 13px 'Oswald',sans-serif;letter-spacing:.16em;border-bottom:2px solid var(--ink);margin:0 0 6px;padding-bottom:2px}
+.wrap{overflow-x:auto}
+.chart{width:100%;border-collapse:collapse;font:14px 'Oswald',sans-serif}
+.chart th{font:500 11px 'Oswald',sans-serif;letter-spacing:.06em;text-align:right;border-bottom:1px solid var(--ink);padding:3px 5px;white-space:nowrap}
+.chart td{padding:4px 5px;text-align:right;border-bottom:1px solid #0002;white-space:nowrap}
+.chart td.t,.chart th.t{text-align:left;white-space:normal}
+.chart td.t b{font-weight:500}
+.chart td.rk{font-weight:700;font-size:18px}
+.chart tr.you{background:#c8231b18}
+.chart tr.you td.t b{font-weight:700}
+.chart .neu{color:var(--red);font-weight:700}
+.chart .bar{display:block;height:4px;background:var(--ink);margin-top:2px}
+.stories article{border-bottom:1px solid #0003;padding:6px 0 8px}
+.stories h4{margin:0;font:700 20px/1.1 'Oswald',sans-serif}
+.stories p{margin:3px 0 0;font-size:15px}
+.stories article:first-child h4{font-size:24px}
+
+/* ── The wall: corkboard slate ───────────────────────────── */
+.wall{display:flex;flex-direction:column;gap:22px}
+.cork{background-color:var(--cork);border:12px solid #6b4628;border-image:linear-gradient(135deg,#7a5232,#4d301b) 12;padding:16px 14px 18px;box-shadow:0 10px 24px #000a;background-image:radial-gradient(#0002 1px,transparent 1.5px),radial-gradient(#fff2 1px,transparent 1.5px);background-size:7px 7px,11px 11px}
+.cork h2{margin:0 0 10px;font:400 24px 'Permanent Marker',cursive;color:#fff;text-shadow:0 2px 0 #0006}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.lane .lbl{display:inline-block;background:#e9dfb4;font:700 12px 'Courier Prime',monospace;padding:2px 8px;transform:rotate(-2deg);box-shadow:0 1px 2px #0005;margin-bottom:6px}
+.card{background:#fbf8ef;padding:12px 10px 10px;margin:0 0 10px;box-shadow:0 3px 6px #0006;position:relative;background-image:linear-gradient(transparent 26px,#e05a5a 26px 27px,transparent 27px),repeating-linear-gradient(transparent 0 17px,#9bb9d855 17px 18px);background-position:0 0,0 30px}
+.card::before{content:'';position:absolute;top:-6px;left:50%;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#b5160d);box-shadow:0 2px 2px #0007}
+.card .tt{font:400 18px/1.05 'Permanent Marker',cursive;margin-bottom:8px}
+.card .g{font:700 11px 'Courier Prime',monospace;letter-spacing:.06em}
+.card .n{font:13px/1.3 'Courier Prime',monospace}
+.card .grade{position:absolute;right:-6px;top:10px;width:34px;height:34px;border-radius:50%;background:#f5d63d;display:grid;place-items:center;font:700 14px 'Oswald',sans-serif;transform:rotate(10deg);box-shadow:0 2px 3px #0005}
+.card .prog{height:6px;background:#0001;margin-top:6px}.card .prog i{display:block;height:100%;background:#2a2a2a}
+.card.warn{background-color:#fff4c9}
+.card.hot{background-color:#ffe1dc;outline:3px solid var(--red)}
+.card.offer{background-color:#e8f1ff}
+
+/* ── In-tray ───────────────────────────── */
+.tray{background:linear-gradient(180deg,#252a2e,#14181b);padding:14px;border-radius:4px;box-shadow:0 10px 24px #000a;position:relative}
+.tray h2{margin:0 0 10px;font:700 14px 'Oswald',sans-serif;letter-spacing:.3em;color:#c9cdd2}
+.tray h2 b{background:var(--red);color:#fff;padding:1px 8px;margin-left:6px;letter-spacing:.05em;border-radius:2px}
+.memo{background:#f7f4ec;padding:12px 14px;margin:0 0 12px;box-shadow:0 3px 6px #0007;font:14px/1.4 'Courier Prime',monospace;position:relative}
+.memo:nth-child(odd){transform:rotate(-.6deg)}.memo:nth-child(even){transform:rotate(.5deg)}
+.memo .hd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.memo .ph{width:54px;border:4px solid #fff;box-shadow:0 2px 3px #0005;transform:rotate(-4deg);background:#ddd}
+.memo .subj{font:700 18px/1.1 'Oswald',sans-serif;text-transform:uppercase}
+.memo .from{font-size:13px;color:#555}
+.memo p{margin:8px 0}
+.memo.slip{background:#ffd6dc}
+.memo.slip::before{content:'WHILE YOU WERE OUT';display:block;font:700 13px 'Oswald',sans-serif;letter-spacing:.18em;color:#a3122a;border-bottom:1px solid #a3122a;margin-bottom:8px}
+.memo.wire{background:#f9e9a8}
+.memo.wire::before{content:'TELEGRAM · LEAK';display:block;font:700 13px 'Oswald',sans-serif;letter-spacing:.18em;margin-bottom:6px}
+.memo .due{color:var(--red);font-weight:700}
+.stamps{display:flex;flex-wrap:wrap;gap:8px}
+.stamp{font:700 13px 'Oswald',sans-serif;letter-spacing:.1em;text-transform:uppercase;background:transparent;border:2px solid currentColor;color:#1d3f8a;padding:0 12px;min-height:44px;cursor:pointer;transform:rotate(-2deg);border-radius:3px}
+.stamp:nth-child(2){color:#555;transform:rotate(1deg)}.stamp:nth-child(3){color:var(--red);transform:rotate(-1deg)}
+.stamp:focus-visible{outline:3px solid var(--brass)}
+.meter{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font:700 13px 'Oswald',sans-serif}
+.meter i{display:block;height:10px;background:linear-gradient(90deg,var(--red),#e0a53b 50%,#2f7a3a)}
+.meter s{display:block;height:10px;background:#0002;position:relative}
+.memo.mini{background:#e4ecdf}
+
+/* ── Wire ticker ───────────────────────────── */
+.wire-strip{position:sticky;bottom:0;display:flex;align-items:center;background:#f4f0e4;border-top:3px solid var(--ink);font:700 14px 'Courier Prime',monospace;overflow:hidden;white-space:nowrap}
+.wire-strip b{background:var(--ink);color:#f4f0e4;padding:10px 14px;font-family:'Oswald',sans-serif;letter-spacing:.2em;flex:none}
+.wire-strip .run{display:inline-block;padding-left:100%;animation:run 60s linear infinite}
+.wire-strip .run span{margin-right:48px}
+.wire-strip .run span::before{content:'▪ ';color:var(--red)}
+@keyframes run{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.wire-strip .run{animation:none;padding-left:16px}}
+</style>
+</head>
+<body>
+<p class="sample">Mockup A · Trade paper and studio office · Sample content</p>
+<header class="top">
+  <div class="plate"><b id="studio"></b>Office of the President</div>
+  <div class="cal"><div class="m">MAY</div><div class="d">24</div><div class="y">FRIDAY 1985</div></div>
+  <div class="ledger noise" id="ledger"></div>
+  <div class="go"><button class="btn week">Next week</button><button class="btn sim">Sim until something needs me</button></div>
+</header>
+
+<main class="desk">
+  <article class="paper noise">
+    <div class="mast">
+      <div class="ear" id="earL"></div>
+      <h1 id="trade"></h1>
+      <div class="ear r" id="earR"></div>
+    </div>
+    <div class="dateline" id="dateline"></div>
+    <h2 class="banner" id="banner"></h2>
+    <p class="deck" id="deck"></p>
+
+    <section class="bout" aria-label="Opening weekend main event">
+      <div class="corner home" id="home"></div>
+      <div class="tape">
+        <div class="vs">vs.</div>
+        <table><tbody id="tape"></tbody></table>
+      </div>
+      <div class="corner away" id="away"></div>
+      <div class="heat">
+        <div class="dial" id="dial"></div>
+        <div><div class="parts" id="parts"></div><p class="split" id="split"></p></div>
+      </div>
+    </section>
+    <section class="feud" id="feud"></section>
+
+    <div class="fold">
+      <section>
+        <h3 class="kicker" id="chartTitle"></h3>
+        <div class="wrap"><table class="chart"><thead><tr><th>TW</th><th>LW</th><th class="t">Title · studio</th><th>Weekend</th><th>Chg</th><th>Screens</th><th>Total</th><th>Wks</th></tr></thead><tbody id="chart"></tbody></table></div>
+      </section>
+      <section class="stories" id="stories"></section>
+    </div>
+  </article>
+
+  <aside class="wall">
+    <section class="cork">
+      <h2>The slate</h2>
+      <div class="lanes" id="lanes"></div>
+    </section>
+    <section class="tray">
+      <h2>IN-TRAY <b id="count"></b></h2>
+      <div id="inbox"></div>
+    </section>
+  </aside>
+</main>
+<div class="wire-strip"><b>WIRE</b><div><span class="run" id="ticker"></span></div></div>
+
+<script src="shared/portrait.js"></script>
+<script src="shared/poster.js"></script>
+<script src="shared/week.js"></script>
+<script>
+{
+  const W = WEEK.w1985, E = W.event, $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  $('studio').textContent = W.studio.name;
+  $('ledger').innerHTML = [['Cash', W.studio.cash], ['Prestige', W.studio.prestige], ['Board', W.studio.board + '%'], ['Share', W.studio.rank]].map(([k, v]) => `<span>${k}</span><b>${esc(v)}</b>`).join('');
+  $('trade').textContent = W.trade.name;
+  $('earL').innerHTML = `<b>Tracking</b>Redline ${E.home.tracking} · Starfall ${E.away.tracking}`;
+  $('earR').innerHTML = `<b>Exhibitor heat</b>${E.heat} — ${E.heatWord}`;
+  $('dateline').innerHTML = `<span>${W.trade.issue}</span><span>${W.dateLong}</span><span>Hollywood · ${W.trade.price}</span>`;
+  $('banner').innerHTML = 'Harbor moves ‘Starfall’ into <em>Ninth Circle’s</em> path';
+  $('deck').textContent = W.headlines[0].d;
+
+  const film = (f) => ({ ...f, year: W.year, studio: { name: f.studio } });
+  const corner = (f, side) => `<div class="poster">${Poster.svg(film(f))}</div><div class="who">${esc(f.title)}</div><div class="stu">${esc(f.studio)} · ${esc(f.director)}</div>`;
+  $('home').innerHTML = corner(E.home, 'home');
+  $('away').innerHTML = corner(E.away, 'away');
+  const rows = [['Star', E.home.star, E.away.star], ['Draw', E.home.starDraw, E.away.starDraw], ['Budget', E.home.budget, E.away.budget], ['Screens', E.home.screens, E.away.screens], ['Rating', E.home.rating, E.away.rating], ['Hype', E.home.hype, E.away.hype], ['Tracking', E.home.tracking, E.away.tracking]];
+  $('tape').innerHTML = rows.map(([k, a, b]) => `<tr><td>${esc(a)}</td><td class="k">${k.toUpperCase()}</td><td>${esc(b)}</td></tr>`).join('');
+
+  // Applause-o-meter: five zones of crowd heat, like a wrestling crowd.
+  const zones = [['DEAD', '#6b6b6b'], ['POLITE', '#9a8d63'], ['BUZZING', '#d9a13a'], ['HOT', '#d8601f'], ['RIOT', '#c8231b']];
+  const arc = (a0, a1, r) => { const p = (a) => [100 + r * Math.cos(Math.PI * (1 - a)), 100 - r * Math.sin(Math.PI * (1 - a))]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; };
+  const needle = Math.PI * (1 - E.heat / 100);
+  $('dial').innerHTML = `<svg viewBox="0 0 200 120" role="img" aria-label="Crowd heat ${E.heat} of 100, ${E.heatWord}">
+    ${zones.map(([n, c], i) => `<path d="${arc(i / 5 + 0.004, (i + 1) / 5 - 0.004, 80)}" stroke="${c}" stroke-width="22" fill="none"/>`).join('')}
+    ${zones.map(([n], i) => { const a = Math.PI * (1 - (i + 0.5) / 5); return `<text x="${100 + 80 * Math.cos(a)}" y="${100 - 80 * Math.sin(a) + 3}" font-family="Oswald" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">${n}</text>`; }).join('')}
+    <line x1="100" y1="100" x2="${100 + 70 * Math.cos(needle)}" y2="${100 - 70 * Math.sin(needle)}" stroke="#16130f" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="8" fill="#16130f"/>
+    <text x="100" y="118" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="13" fill="#16130f">CROWD HEAT ${E.heat}</text></svg>`;
+  const max = Math.max(...E.heatParts.map((p) => Math.abs(p[1])));
+  $('parts').innerHTML = E.heatParts.map(([k, v]) => `<div><span>${esc(k)}</span><i class="${v < 0 ? 'neg' : ''}" style="width:${(Math.abs(v) / max) * 100}%"></i><span>${v > 0 ? '+' : ''}${v}</span></div>`).join('');
+  $('split').textContent = E.split;
+
+  const F = E.feud;
+  $('feud').innerHTML = `<div><h3>${esc(F.title)} · ${esc(F.record)}</h3><p>${esc(F.line)}</p><blockquote>${esc(F.quote[0])}<cite>— ${esc(F.quote[1])}</cite></blockquote></div>
+    <table class="bouts"><tbody>${F.bouts.map(([d, a, ga, b, gb, r]) => `<tr><td>${d}</td><td>${esc(a)} <b>${ga}</b></td><td>vs ${esc(b)} <b>${gb}</b></td><td class="${r[0]}">${r === 'win' ? 'W' : 'L'}</td></tr>`).join('')}</tbody></table>`;
+
+  $('chartTitle').textContent = W.chartTitle.toUpperCase();
+  const top = W.chart[0][4];
+  $('chart').innerHTML = W.chart.map(([rk, lw, t, s, wk, ch, sc, tot, wks, you]) => `<tr class="${you ? 'you' : ''}"><td class="rk">${rk}</td><td>${lw === 'new' ? '<span class="neu">NEW</span>' : lw}</td>
+    <td class="t"><b>${esc(t)}</b> · ${esc(s)}<span class="bar" style="width:${(wk / top) * 100}%"></span></td><td>${W.money(wk)}</td><td>${ch === null ? '—' : ch + '%'}</td><td>${sc.toLocaleString('en-US')}</td><td>${W.money(tot)}</td><td>${wks}</td></tr>`).join('');
+  $('stories').innerHTML = W.headlines.slice(1).map((s) => `<article><h4>${esc(s.h)}</h4><p>${esc(s.d)}</p></article>`).join('');
+
+  const stages = [...new Set(W.slate.map((s) => s.stage))];
+  $('lanes').innerHTML = stages.map((st) => `<div class="lane"><span class="lbl">${st.toUpperCase()}</span>${W.slate.filter((s) => s.stage === st).map((s, i) => `
+    <div class="card ${s.warn ? 'warn' : ''} ${s.hot ? 'hot' : ''} ${s.offer ? 'offer' : ''}" style="transform:rotate(${((s.title.length * 7) % 5) - 2}deg)">
+      ${s.grade ? `<span class="grade">${s.grade}</span>` : ''}<div class="tt">${esc(s.title)}</div><div class="g">${esc(s.genre.toUpperCase())}</div><div class="n">${esc(s.note)}</div>
+      ${s.progress ? `<div class="prog"><i style="width:${s.progress * 100}%"></i></div>` : ''}</div>`).join('')}</div>`).join('');
+
+  $('count').textContent = W.inbox.length;
+  const cls = { demand: 'slip', leak: 'wire', board: '', offer: '', fans: 'mini' };
+  $('inbox').innerHTML = W.inbox.map((m) => `<div class="memo ${cls[m.kind]}">
+    <div class="hd">${m.from ? `<div class="ph">${Portrait.svg(m.from, { year: W.year })}</div>` : '<div></div>'}<div><div class="subj">${esc(m.subject)}</div><div class="from">${m.from ? esc(m.from.name) + ', ' : ''}${esc(m.role)}</div></div></div>
+    <p>${esc(m.body)}${m.due ? ` <span class="due">${esc(m.due)}.</span>` : ''}</p>
+    ${m.meter ? `<div class="meter"><span>${m.meter[0]}</span><s><i style="width:${m.meter[1]}%"></i></s><span>${m.meter[1]}%</span></div>` : ''}
+    ${m.actions ? `<div class="stamps">${m.actions.map((a) => `<button class="stamp">${esc(a)}</button>`).join('')}</div>` : ''}</div>`).join('');
+  $('ticker').innerHTML = W.ticker.map((t) => `<span>${esc(t)}</span>`).join('');
+}
+</script>
+</body>
+</html>

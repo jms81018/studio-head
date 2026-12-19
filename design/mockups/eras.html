@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Era skins 1985 vs 2015</title>
+<meta name="claude:search" content="Comparison of the STUDIO HEAD weekly hub in 1985 and 2015, both drawn by the same code from two era skin data files: newsprint, phone slips and a corkboard against a news site, email and a tracker, with the skin JSON a modder would edit and a table of what changes by decade.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Oswald:wght@300;400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Courier+Prime:wght@400;700&family=Permanent+Marker&family=Barlow:wght@400;600;800&family=Barlow+Condensed:wght@500;700;800&family=Anton&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Audiowide&family=Cinzel:wght@900&family=Bungee&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ground:#2a2420;--ink:#f3eee6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 'Source Serif 4',Georgia,serif;overflow-x:clip}
+.g{padding-left:max(16px,3vw);padding-right:max(16px,3vw)}
+.sample{font:13px 'Courier Prime',monospace;color:#bfb2a2;margin:0;padding-top:8px}
+.intro{padding-top:18px;padding-bottom:18px;max-width:1240px}
+.intro h1{margin:0;font:400 clamp(34px,4.6vw,56px)/1.05 'Abril Fatface',serif}
+.intro p{max-width:70ch;margin:10px 0 0;color:#e2d8ca}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding-bottom:28px}
+@media(max-width:1100px){.panes{grid-template-columns:minmax(0,1fr)}}
+.era-tag{font:700 16px 'Oswald',sans-serif;letter-spacing:.06em;margin:0 0 8px;color:#e9c46a}
+
+/* One hub, styled only through the skin's variables and variant classes. */
+.hub{background:var(--s-ground);color:var(--s-ink);font:15px/1.4 var(--s-body);padding:14px;border-radius:4px;box-shadow:0 12px 30px #0009}
+.hub .paper{background:var(--s-paper);padding:14px 16px}
+.hub.newsprint .paper{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");box-shadow:0 8px 18px #0007;transform:rotate(-.4deg)}
+.hub.screen .paper{border-radius:10px;box-shadow:0 0 0 1px #0001,0 8px 24px #0003}
+.mast{display:flex;justify-content:space-between;align-items:end;gap:10px;border-bottom:var(--s-rule);padding-bottom:4px}
+.mast b{font:var(--s-mast)}
+.mast span{font:500 12px var(--s-head);text-align:right}
+.screen .mast{border-bottom:0}
+.screen .mast b{color:var(--s-accent)}
+.nav{display:none}
+.screen .nav{display:flex;gap:16px;font:700 13px var(--s-head);border-bottom:1px solid #0002;padding:6px 0;margin-bottom:6px}
+.screen .nav i{font-style:normal;color:#fff;background:var(--s-accent);padding:0 6px;border-radius:3px}
+.banner{font:var(--s-banner);text-transform:var(--s-case);margin:8px 0 6px}
+.banner em{font-style:normal;color:var(--s-accent)}
+.bout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.bout .po svg{width:100%;display:block;box-shadow:0 4px 10px #0005}
+.mid{text-align:center;font:500 13px var(--s-head)}
+.mid .vs{font:var(--s-mast);font-size:34px;line-height:1}
+.mid table{width:100%;border-collapse:collapse;margin-top:4px}
+.mid td{padding:2px 0;border-bottom:1px solid #0002}
+.mid td:nth-child(2){font-size:10px;letter-spacing:.1em;color:var(--s-mute)}
+.heat{margin-top:10px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;border-top:var(--s-rule);padding-top:8px}
+.heat svg{width:100%;display:block}
+.heat .lbl{font:700 13px var(--s-head)}
+.heat .lbl b{color:var(--s-accent);font-size:20px}
+.heat p{margin:2px 0 0;font-size:13px;font-style:italic}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:620px){.cols,.bout,.heat{grid-template-columns:minmax(0,1fr)}.bout .po{max-width:160px;margin:0 auto}}
+.k{font:700 12px var(--s-head);letter-spacing:.12em;border-bottom:2px solid currentColor;margin-bottom:4px;text-transform:uppercase}
+.chart{width:100%;border-collapse:collapse;font:13px var(--s-head)}
+.chart td{padding:3px 2px;border-bottom:1px solid #0002;text-align:right}
+.chart td:nth-child(2){text-align:left}
+.chart tr.you{background:color-mix(in srgb,var(--s-accent) 14%,transparent)}
+/* Inbox variants */
+.msg{margin-bottom:8px;font:13px/1.35 var(--s-note)}
+.memos .msg{background:#f7f4ec;color:#1a1a1a;padding:8px 10px;box-shadow:0 2px 4px #0005}
+.memos .msg.demand{background:#ffd6dc}
+.memos .msg.leak{background:#f9e9a8}
+.memos .msg b{display:block;font:700 15px 'Oswald',sans-serif;text-transform:uppercase}
+.email .msg{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid #0001}
+.email .msg .av{width:34px;height:34px;border-radius:50%;overflow:hidden;background:#ddd}
+.email .msg b{display:block;font:800 14px 'Barlow',sans-serif}
+.email .msg .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--s-accent);margin-right:6px}
+.memos .msg .av{display:none}
+/* Slate variants */
+.slate{margin-top:12px}
+.cork .lanes{background:#b4844f;padding:10px;display:flex;flex-wrap:wrap;gap:8px;background-image:radial-gradient(#0002 1px,transparent 1.5px);background-size:7px 7px}
+.cork .it{background:#fbf8ef;color:#1a1a1a;padding:6px 8px;box-shadow:0 2px 4px #0006;width:calc(33% - 6px);min-width:120px;font:12px 'Courier Prime',monospace}
+.cork .it b{display:block;font:400 15px/1.05 'Permanent Marker',cursive}
+.cork .it:nth-child(odd){transform:rotate(-1.5deg)}.cork .it:nth-child(even){transform:rotate(1.2deg)}
+.tracker .lanes{display:grid;gap:4px}
+.tracker .it{display:grid;grid-template-columns:minmax(0,1.4fr) 92px minmax(0,1fr);gap:8px;align-items:center;font:13px 'Barlow',sans-serif;padding:5px 0;border-bottom:1px solid #0001}
+.tracker .it b{font-weight:800}
+.tracker .it .st{font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#0000000f;padding:2px 6px;border-radius:3px;text-align:center}
+.tracker .it .bar{height:6px;border-radius:3px;background:#0000000f;overflow:hidden}.tracker .it .bar i{display:block;height:100%;background:var(--s-accent)}
+.cork .it .st,.cork .it .bar{display:none}
+.ticker{margin-top:12px;font:700 12px var(--s-note);padding:6px 8px;background:var(--s-ink);color:var(--s-paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── Skin file + tables ───────────────────────────── */
+.files{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding-bottom:28px}
+@media(max-width:1000px){.files{grid-template-columns:minmax(0,1fr)}}
+h2{font:400 clamp(28px,3vw,40px)/1.1 'Abril Fatface',serif;margin:10px 0 6px}
+pre{background:#171310;color:#e9dfcf;padding:14px;border-radius:4px;font:13px/1.45 'Courier Prime',monospace;overflow-x:auto;margin:0}
+pre .c{color:#9c8f7d}
+.note{color:#e2d8ca;max-width:70ch}
+.wrap{overflow-x:auto}
+.ladder{width:100%;border-collapse:collapse;font:15px 'Source Serif 4',serif;background:#f3eee6;color:#1a1a1a}
+.ladder th{font:700 14px 'Oswald',sans-serif;text-align:left;padding:8px;border-bottom:2px solid #1a1a1a;background:#e8dfcf}
+.ladder td{padding:8px;border-bottom:1px solid #0002;vertical-align:top}
+.ladder td:first-child{font:700 14px 'Oswald',sans-serif;white-space:nowrap}
+.sw{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:2px;box-shadow:0 0 0 1px #0003}
+.bottom{padding-bottom:40px}
+</style>
+</head>
+<body>
+<p class="sample g">Era skins · Sample content · Shown in direction A; B and C get the same treatment</p>
+<section class="intro g">
+  <h1>Same Friday, thirty years apart</h1>
+  <p>Both screens below are drawn by the same code. The only difference is the era skin file it reads: fonts, colours, textures, which version of each panel to show, and the words the headline writer uses. A mod can replace any of it, or add a skin for an era the base game doesn’t cover.</p>
+</section>
+
+<div class="panes g">
+  <div><p class="era-tag">1985 · skin “base:era.1980s”</p><div id="p1985"></div></div>
+  <div><p class="era-tag">2015 · skin “base:era.2010s”</p><div id="p2015"></div></div>
+</div>
+
+<section class="files g">
+  <div>
+    <h2>The skin is a data file</h2>
+    <p class="note">It lives in a pack at <code>eras/1980s.json</code>, beside an <code>images/eras/</code> folder for textures. The engine picks the skin whose years cover the game date; a mod with the same id replaces it, and the mod list shows the conflict like any other record.</p>
+    <pre id="json"></pre>
+  </div>
+  <div>
+    <h2>What changes by decade</h2>
+    <p class="note">The base game would ship five skins. The business changes underneath them too (home video, marketing channels, international share), and the skin gives each change a face.</p>
+    <div class="wrap"><table class="ladder"><thead><tr><th>Era</th><th>Look</th><th>Hype instrument</th><th>Inbox</th><th>Posters</th></tr></thead><tbody id="ladder"></tbody></table></div>
+  </div>
+</section>
+
+<script src="shared/portrait.js"></script>
+<script src="shared/poster.js"></script>
+<script src="shared/week.js"></script>
+<script>
+{
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // The two skin files, exactly as a pack would ship them.
+  const SKINS = {
+    1985: {
+      id: 'base:era.1980s', years: [1980, 1989], name: 'Newsprint and phone slips',
+      fonts: { mast: "400 44px/.9 'Abril Fatface', serif", banner: "700 30px/.95 'Oswald', sans-serif", head: "'Oswald', sans-serif", body: "'Source Serif 4', serif", note: "'Courier Prime', monospace" },
+      palette: { ground: '#3b2416', paper: '#ebe6d8', ink: '#16130f', accent: '#c8231b', mute: '#666' },
+      texture: 'newsprint', rule: '3px double #16130f', case: 'uppercase',
+      trade: { name: 'The Reel Ledger', format: 'broadsheet', price: '50¢' },
+      panels: { heat: { label: 'Exhibitor heat', style: 'dial' }, inbox: 'memos', slate: 'cork' },
+      words: { homeVideo: 'cassette', buzz: ['trailer in theaters', 'TV spots', 'talk shows'], money: 2 },
+    },
+    2015: {
+      id: 'base:era.2010s', years: [2010, 2019], name: 'News site and email',
+      fonts: { mast: "800 30px/1 'Barlow', sans-serif", banner: "800 28px/1.02 'Barlow', sans-serif", head: "'Barlow Condensed', sans-serif", body: "'Barlow', sans-serif", note: "'Barlow', sans-serif" },
+      palette: { ground: '#e9edf1', paper: '#ffffff', ink: '#14181c', accent: '#d7192d', mute: '#6a737d' },
+      texture: 'screen', rule: '1px solid #0002', case: 'none',
+      trade: { name: 'Ledger', format: 'website', price: '' },
+      panels: { heat: { label: 'Social heat', style: 'trend' }, inbox: 'email', slate: 'tracker' },
+      words: { homeVideo: 'streaming', buzz: ['trailer views', 'social mentions', 'fan events'], money: 1 },
+    },
+  };
+
+  function hub(W, S) {
+    const E = W.event, F = (f) => ({ ...f, year: W.year, studio: { name: f.studio } });
+    const vars = Object.entries({ ground: S.palette.ground, paper: S.palette.paper, ink: S.palette.ink, accent: S.palette.accent, mute: S.palette.mute, mast: S.fonts.mast, banner: S.fonts.banner, head: S.fonts.head, body: S.fonts.body, note: S.fonts.note, rule: S.rule, case: S.case }).map(([k, v]) => `--s-${k}:${v}`).join(';');
+    const heat = S.panels.heat.style === 'dial'
+      ? `<svg viewBox="0 0 200 110"><path d="M20,100 A80,80 0 0 1 180,100" stroke="#0002" stroke-width="20" fill="none"/><path d="M20,100 A80,80 0 0 1 ${100 + 80 * Math.cos(Math.PI * (1 - E.heat / 100))},${100 - 80 * Math.sin(Math.PI * (1 - E.heat / 100))}" stroke="${S.palette.accent}" stroke-width="20" fill="none"/>
+         <line x1="100" y1="100" x2="${100 + 66 * Math.cos(Math.PI * (1 - E.heat / 100))}" y2="${100 - 66 * Math.sin(Math.PI * (1 - E.heat / 100))}" stroke="${S.palette.ink}" stroke-width="4"/><circle cx="100" cy="100" r="7" fill="${S.palette.ink}"/></svg>`
+      : `<svg viewBox="0 0 200 110"><polyline points="0,100 20,96 40,92 60,90 80,80 100,74 120,60 140,52 160,38 180,30 200,18" fill="none" stroke="${S.palette.accent}" stroke-width="4"/><polyline points="0,100 20,96 40,92 60,90 80,80 100,74 120,60 140,52 160,38 180,30 200,18 200,110 0,110" fill="${S.palette.accent}" opacity=".12"/></svg>`;
+    const chart = W.chart.slice(0, 5).map(([rk, lw, t, s, wk, , , , , you]) => `<tr class="${you ? 'you' : ''}"><td>${rk}</td><td>${esc(t)}</td><td>${W.money(wk)}</td></tr>`).join('');
+    const inbox = W.inbox.slice(0, 3).map((m) => `<div class="msg ${m.kind}">${m.from ? `<div class="av">${Portrait.svg(m.from, { year: W.year, treatment: false })}</div>` : '<div class="av"></div>'}<div><b>${S.panels.inbox === 'email' ? '<span class="dot"></span>' : ''}${esc(m.subject)}</b>${esc(m.body)}</div></div>`).join('');
+    const prog = { Development: 0.1, 'Pre-production': 0.3, Shooting: 0.55, Post: 0.8, Opening: 1 };
+    const slate = W.slate.map((s) => `<div class="it"><b>${esc(s.title)}</b><span class="st">${esc(s.stage)}</span><span class="bar"><i style="width:${(s.progress ?? prog[s.stage]) * 100}%"></i></span><span class="nn">${S.panels.slate === 'cork' ? esc(s.note) : ''}</span></div>`).join('');
+    const banner = W.year >= 2000 ? `Redline vs Starfall, <em>round 37</em>` : `Harbor moves ‘Starfall’ into <em>Ninth Circle’s</em> path`;
+    return `<div class="hub ${S.texture} ${S.panels.inbox} " style="${vars}"><div class="paper">
+      <div class="mast"><b>${esc(S.trade.name)}</b><span>${esc(W.dateLong)}${S.trade.price ? ' · ' + S.trade.price : ''}</span></div>
+      <div class="nav"><i>LIVE</i><span>Box office</span><span>Film</span><span>Deals</span><span>Video</span></div>
+      <div class="banner">${banner}</div>
+      <div class="bout"><div class="po">${Poster.svg(F(E.home))}</div>
+        <div class="mid"><div class="vs">vs</div><table>${[['Star', E.home.star, E.away.star], ['Budget', E.home.budget, E.away.budget], ['Screens', E.home.screens, E.away.screens], ['Tracking', E.home.tracking, E.away.tracking]].map(([k, a, b]) => `<tr><td>${esc(a)}</td><td>${k.toUpperCase()}</td><td>${esc(b)}</td></tr>`).join('')}</table></div>
+        <div class="po">${Poster.svg(F(E.away))}</div></div>
+      <div class="heat">${heat}<div><div class="lbl">${esc(S.panels.heat.label)} <b>${E.heat}</b> ${esc(E.heatWord)}</div><p>${E.heatParts.slice(0, 3).map(([k, v]) => `${esc(k)} ${v > 0 ? '+' : ''}${v}`).join(' · ')}</p></div></div>
+      <div class="cols"><div><div class="k">${esc(W.chartTitle)}</div><table class="chart">${chart}</table></div><div class="${S.panels.inbox}"><div class="k">${S.panels.inbox === 'email' ? 'Inbox' : 'In-tray'}</div>${inbox}</div></div>
+      <div class="slate ${S.panels.slate}"><div class="k">The slate</div><div class="lanes">${slate}</div></div>
+      <div class="ticker">${W.ticker.map(esc).join('   ·   ')}</div></div></div>`;
+  }
+  document.getElementById('p1985').innerHTML = hub(WEEK.w1985, SKINS[1985]);
+  document.getElementById('p2015').innerHTML = hub(WEEK.w2015, SKINS[2015]);
+
+  const show = { ...SKINS[1985] };
+  // Short arrays and small objects on one line, so the whole file fits on screen.
+  const pretty = JSON.stringify(show, null, 2).replace(/\[\s+([^\[\]{}]*?)\s+\]/g, (m, x) => '[' + x.replace(/\s*\n\s*/g, ' ') + ']').replace(/\{\s+("label"[^{}]*?)\s+\}/g, (m, x) => '{ ' + x.replace(/\s*\n\s*/g, ' ') + ' }');
+  document.getElementById('json').textContent = pretty;
+
+  const ladder = [
+    ['1970s', ['#d9c9a1', '#4a3b2a', '#c0632b'], 'Typewriter and broadsheet, sepia photos', 'Exhibitor bookings, word of mouth', 'Carbon-copy memos, telegrams', 'Painted illustration, big credit blocks'],
+    ['1980s', ['#ebe6d8', '#16130f', '#c8231b'], 'Newsprint, phone slips, corkboard', 'Applause dial: trailers in theaters, TV spots', 'Phone slips, typed memos', 'Airbrush and chrome, sunset skies'],
+    ['1990s', ['#f1f1ee', '#1d2240', '#e0a526'], 'Fax paper, glossy trades, Rolodex', 'Tracking polls and junket heat', 'Faxes, pager pages', 'Photo collage, floating heads'],
+    ['2000s', ['#f3f5f7', '#1c2a35', '#ff7a1a'], 'Early web, BlackBerry inbox', 'Message-board buzz, opening tracking', 'Email with attachments', 'Orange and teal, big heads'],
+    ['2010s', ['#ffffff', '#14181c', '#d7192d'], 'News site, email, trackers', 'Social heat: trailer views, mentions', 'Email, DMs from agents', 'Minimal teasers, character posters'],
+  ];
+  document.getElementById('ladder').innerHTML = ladder.map(([e, sw, a, b, c, d]) => `<tr><td>${e}<br>${sw.map((x) => `<span class="sw" style="background:${x}"></span>`).join('')}</td><td>${a}</td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

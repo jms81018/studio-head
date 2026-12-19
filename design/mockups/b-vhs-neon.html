@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub mockup B: VHS neon</title>
+<meta name="claude:search" content="Mockup of the weekly hub for the STUDIO HEAD game in an 80s VHS and neon style: VCR controls for the week, a pay-per-view style main event poster with a crowd heat VU meter and feud record, the box office top ten as video cassette spines on a shelf, a tabloid front page, a tape-label production slate and an answering machine inbox.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Monoton&family=VT323&family=Barlow+Condensed:ital,wght@0,400;0,600;0,800;1,600&family=Permanent+Marker&family=Anton&family=Oswald:wght@300;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Audiowide&family=Cinzel:wght@900&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0a2a;--deep:#0f0619;--mag:#ff3d8b;--cyan:#33e3ff;--yel:#ffd23f;--ink:#f6eefe;--mute:#b9a6cf}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--deep)}
+body{margin:0;color:var(--ink);font:17px/1.4 'Barlow Condensed',sans-serif;overflow-x:clip;
+  background:radial-gradient(1200px 600px at 20% -10%,#4a1660 0,transparent 60%),radial-gradient(900px 500px at 100% 20%,#123a5c 0,transparent 60%),var(--bg)}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,#0000 0 2px,#0000001f 2px 3px);z-index:9}
+.sample{font:15px 'VT323',monospace;color:var(--mute);margin:0;padding:8px max(16px,2vw) 0}
+.band{padding:14px max(16px,2vw)}
+
+/* ── VCR deck header ───────────────────────────── */
+.vcr{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:linear-gradient(180deg,#2b2b33,#15151a);border-top:1px solid #555;border-bottom:3px solid #000;padding:12px max(16px,2vw)}
+.logo{font:400 30px/1 'Bungee',sans-serif;background:linear-gradient(180deg,#fff 0,#c8d4ff 45%,#3b3f8f 50%,#e8ecff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px #ffffff40}
+.logo small{display:block;font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.3em;-webkit-text-fill-color:var(--mag);color:var(--mag)}
+.vfd{flex:1 1 420px;background:#06120f;border:2px solid #000;box-shadow:inset 0 0 12px #000;padding:6px 14px;display:flex;flex-wrap:wrap;gap:4px 22px;font:28px/1 'VT323',monospace;color:#5dffc8;text-shadow:0 0 8px #3dffb0aa}
+.vfd span{white-space:nowrap}.vfd em{font-style:normal;color:#ff7aa8;text-shadow:0 0 8px #ff3d8baa}
+.keys{display:flex;gap:8px}
+.key{min-height:48px;padding:0 16px;border:0;border-radius:3px;background:linear-gradient(180deg,#3a3a44,#202027);color:#e9e9f2;font:800 16px 'Barlow Condensed',sans-serif;letter-spacing:.06em;box-shadow:0 3px 0 #000,inset 0 1px 0 #ffffff22;cursor:pointer}
+.key b{font-family:'VT323',monospace;font-size:24px;margin-right:6px;color:var(--cyan)}
+.key.ff{background:linear-gradient(180deg,#ff5a9c,#b5135a);color:#fff}
+.key.ff b{color:#fff}
+.key:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+
+/* ── Main event: pay-per-view poster ───────────────────────────── */
+.ppv{position:relative;margin:16px max(16px,2vw) 0;border:3px solid var(--mag);box-shadow:0 0 0 3px #000,0 0 28px #ff3d8b66;background:
+  radial-gradient(400px 300px at 25% 40%,#c8102e66,transparent 70%),radial-gradient(400px 300px at 75% 40%,#2a63c466,transparent 70%),
+  linear-gradient(180deg,#14051f,#2a0b3e 60%,#120318);overflow:hidden}
+.ppv .grid{position:absolute;inset:auto 0 0 0;height:42%;background:linear-gradient(transparent,#ff3d8b22),repeating-linear-gradient(90deg,#ff3d8b44 0 1px,transparent 1px 60px),repeating-linear-gradient(180deg,#ff3d8b44 0 1px,transparent 1px 26px);transform:perspective(300px) rotateX(55deg);transform-origin:bottom}
+.ppv-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);align-items:end;gap:10px;padding:18px 18px 0}
+.fighter{position:relative;text-align:center}
+.fighter .face{width:min(100%,280px);margin:0 auto;filter:drop-shadow(0 0 18px #000)}
+.fighter.l .face{transform:scaleX(-1)}
+.fighter .nm{position:relative;margin-top:-22px;font:400 clamp(22px,2.6vw,34px)/1 'Bungee',sans-serif;text-shadow:3px 3px 0 #000}
+.fighter.l .nm{color:#ff5a6e}.fighter.r .nm{color:#8fb6ff}
+.fighter .film{font:600 16px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding-bottom:14px}
+.card-c{text-align:center;padding-bottom:16px}
+.ev{font:400 clamp(24px,3.4vw,44px)/.95 'Bungee Shade',sans-serif;color:var(--yel);text-shadow:0 0 18px #ffd23f88}
+.vs{font:400 clamp(44px,6vw,86px)/1 'Monoton',sans-serif;color:var(--mag);text-shadow:0 0 6px #fff,0 0 22px var(--mag);margin:6px 0}
+.when{font:800 18px 'Barlow Condensed',sans-serif;letter-spacing:.2em;color:var(--cyan);text-shadow:0 0 10px #33e3ff88}
+.tale{margin:14px auto 0;max-width:420px;font:600 16px 'Barlow Condensed',sans-serif}
+.tale div{display:grid;grid-template-columns:52px minmax(0,1fr) 74px minmax(0,1fr) 52px;align-items:center;gap:6px;margin:5px 0}
+.tale i{display:block;height:10px}.tale .a{justify-self:end;background:linear-gradient(90deg,#ff3d8b00,#ff3d8b)}.tale .b{background:linear-gradient(90deg,#33e3ff,#33e3ff00)}
+.tale span{font-size:13px;letter-spacing:.14em;color:var(--mute);text-align:center}
+.tale b:first-child{text-align:left}.tale b:last-child{text-align:right}
+.under{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0;border-top:3px solid var(--mag);background:#0d0414e6}
+@media(max-width:900px){.ppv-in,.under{grid-template-columns:minmax(0,1fr)}.fighter .face{width:200px}}
+.crowd{padding:14px 18px}
+.crowd h3,.feud h3{margin:0 0 8px;font:400 20px 'Bungee',sans-serif;color:var(--yel)}
+.crowd h3 b{color:var(--mag)}
+.vu{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;height:34px}
+.vu i{display:block;border-radius:2px;background:#2a1838}
+.vu i.on{box-shadow:0 0 8px currentColor}
+.vu-l{display:flex;justify-content:space-between;font:15px 'VT323',monospace;color:var(--mute);margin-top:3px}
+.mix{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font:600 15px 'Barlow Condensed',sans-serif}
+.mix span b{color:var(--cyan)}.mix span.neg b{color:var(--mag)}
+.mix p{flex-basis:100%;margin:2px 0 0;font-style:italic;color:var(--mute)}
+.feud{padding:14px 18px;border-left:3px solid var(--mag);background:repeating-linear-gradient(135deg,#ff3d8b14 0 12px,transparent 12px 24px)}
+.feud p{margin:2px 0 8px}
+.feud q{display:block;font:italic 600 19px 'Barlow Condensed',sans-serif;color:var(--yel)}
+.feud q+small{display:block;color:var(--mute);margin-bottom:8px}
+.bout{display:grid;grid-template-columns:70px minmax(0,1fr) 28px;gap:8px;font:600 15px 'Barlow Condensed',sans-serif;border-top:1px solid #ffffff1f;padding:4px 0}
+.bout em{font-style:normal;font-family:'VT323',monospace;font-size:20px;color:var(--mute)}
+.bout .w{color:#5dffc8;font:400 18px 'Bungee',sans-serif}.bout .l{color:var(--mag);font:400 18px 'Bungee',sans-serif}
+
+/* ── Top 10 as video shelf ───────────────────────────── */
+h2.sec{margin:26px max(16px,2vw) 10px;font:400 26px 'Bungee',sans-serif;color:var(--cyan);text-shadow:0 0 14px #33e3ff66}
+h2.sec small{font:600 16px 'Barlow Condensed',sans-serif;letter-spacing:.14em;color:var(--mute);margin-left:10px}
+.shelf{margin:0 max(16px,2vw);padding:18px 18px 0;background:linear-gradient(180deg,#2a0f3a,#1a0a26);border:2px solid #000;box-shadow:inset 0 10px 30px #000a;overflow-x:auto}
+.spines{display:grid;grid-template-columns:repeat(10,minmax(86px,1fr));gap:8px;min-width:900px}
+.spine{position:relative;height:330px;border-radius:2px 2px 0 0;padding:44px 0 66px;color:#fff;box-shadow:inset -6px 0 10px #0006,inset 4px 0 6px #ffffff18,0 0 0 1px #000}
+.spine .stripes{position:absolute;left:0;right:0;top:0;height:30px}
+.spine .tt{writing-mode:vertical-rl;transform:rotate(180deg);margin:0 auto;font:400 22px/1 'Bungee',sans-serif;text-shadow:2px 2px 0 #0008;max-height:220px;overflow:hidden}
+.spine .rk{position:absolute;top:6px;left:6px;width:34px;height:34px;border-radius:50%;background:var(--yel);color:#1a0a2a;display:grid;place-items:center;font:400 17px 'Bungee',sans-serif;box-shadow:0 2px 0 #0007;z-index:1}
+.spine .new{position:absolute;top:8px;right:4px;background:var(--mag);font:800 12px 'Barlow Condensed',sans-serif;letter-spacing:.1em;padding:1px 5px;transform:rotate(8deg);z-index:1}
+.spine .tag{position:absolute;bottom:8px;left:6px;right:6px;background:#fff;color:#1a0a2a;text-align:center;padding:4px 0;font:400 22px/1 'VT323',monospace;box-shadow:0 2px 0 #0006}
+.spine .tag small{display:block;font:600 11px 'Barlow Condensed',sans-serif;letter-spacing:.08em}
+.spine .stu{position:absolute;bottom:52px;left:0;right:0;text-align:center;font:800 11px 'Barlow Condensed',sans-serif;letter-spacing:.08em;opacity:.85}
+.spine.you{box-shadow:0 0 0 3px var(--yel),0 0 26px #ffd23f99,inset -6px 0 10px #0006}
+.plank{height:18px;margin:0 -18px;background:linear-gradient(180deg,#7a4a2a,#3a2010);box-shadow:0 6px 12px #000}
+
+/* ── Lower row ───────────────────────────── */
+.row{align-items:start;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:18px;padding:22px max(16px,2vw) 90px}
+@media(max-width:1100px){.row{grid-template-columns:minmax(0,1fr)}}
+.tab{background:#f4eef6;color:#160a1e;padding:14px 16px;transform:rotate(-1deg);box-shadow:8px 8px 0 #000,0 0 30px #ff3d8b44;background-image:radial-gradient(#0000001a 1px,transparent 1.2px);background-size:5px 5px}
+.tab .mh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:4px solid #160a1e;padding-bottom:4px}
+.tab .mh b{font:400 40px/1 'Bungee',sans-serif;color:var(--mag);-webkit-text-stroke:1px #160a1e}
+.tab .mh span{font:600 14px 'Barlow Condensed',sans-serif}
+.tab .lead{font:800 34px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:10px 0 4px}
+.tab .lead em{font-style:normal;background:var(--yel);padding:0 4px}
+.tab p{margin:0 0 8px;font-size:16px}
+.tab .more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;border-top:2px solid #160a1e;padding-top:8px}
+.tab h4{margin:0;font:800 19px/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.tab .more p{font-size:14px;margin-top:2px}
+.panel{background:#120719;border:2px solid #000;box-shadow:0 0 0 1px #ff3d8b55}
+.panel h3{margin:0;padding:10px 14px;font:400 19px 'Bungee',sans-serif;color:var(--yel);border-bottom:2px solid #000;display:flex;justify-content:space-between;align-items:center;background:#1e0b2a}
+.led{width:12px;height:12px;border-radius:50%;background:#ff3030;box-shadow:0 0 10px #ff3030;display:inline-block;animation:blink 1.2s steps(2) infinite;margin-right:8px}
+@keyframes blink{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.led,.lower .run{animation:none}}
+.tape{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #ffffff14}
+.reels{height:36px;background:#0a0a0d;border-radius:4px;display:flex;justify-content:space-around;align-items:center;box-shadow:inset 0 0 0 2px #333}
+.reels i{display:block;border-radius:50%;background:#5a4a3a;border:3px solid #0a0a0d;box-shadow:0 0 0 2px #888}
+.label{background:#f7f2e6;color:#1a1a1a;padding:5px 8px;border-top:6px solid var(--c,#ff3d8b)}
+.label .t{font:400 17px/1.05 'Permanent Marker',cursive}
+.label .n{font:600 14px 'Barlow Condensed',sans-serif;color:#444}
+.label .st{float:right;font:800 11px 'Barlow Condensed',sans-serif;letter-spacing:.12em;background:#1a1a1a;color:#fff;padding:1px 5px;margin-left:6px}
+.label.warn{background:#fff1b8}.label.hot{background:#ffd3e4}
+.msg{padding:10px 14px;border-bottom:1px solid #ffffff14}
+.msg .top{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
+.msg .ph{width:44px;border-radius:4px;overflow:hidden;box-shadow:0 0 0 2px #000,0 0 0 3px #ff3d8b55}
+.msg .s{font:800 18px/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.msg .f{font:15px 'VT323',monospace;color:var(--mute)}
+.msg .tm{font:20px 'VT323',monospace;color:#5dffc8}
+.msg p{margin:6px 0;color:#e8dcf2}
+.msg .due{color:var(--mag);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{min-height:44px;padding:0 12px;border:2px solid var(--cyan);background:transparent;color:var(--cyan);font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;cursor:pointer}
+.btns button:last-child{border-color:var(--mag);color:var(--mag)}
+.btns button:focus-visible{outline:3px solid var(--yel)}
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font:15px 'VT323',monospace}
+.bar s{height:10px;background:#2a1838;display:block}.bar s i{display:block;height:100%;background:linear-gradient(90deg,var(--mag),var(--yel),#5dffc8)}
+
+/* ── Cable news lower third ───────────────────────────── */
+.lower{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:stretch;z-index:5;font:800 18px 'Barlow Condensed',sans-serif;box-shadow:0 -4px 18px #000}
+.lower b{flex:none;background:var(--mag);color:#fff;padding:10px 16px;font:400 16px 'Bungee',sans-serif;display:flex;align-items:center}
+.lower div{flex:1;overflow:hidden;white-space:nowrap;background:linear-gradient(180deg,#1f3a8a,#0d1d4f);display:flex;align-items:center}
+.lower .run{display:inline-block;padding-left:100%;animation:run 55s linear infinite}
+.lower .run span{margin-right:50px;letter-spacing:.04em}
+.lower .run span::before{content:'★ ';color:var(--yel)}
+@keyframes run{to{transform:translateX(-100%)}}
+</style>
+</head>
+<body>
+<p class="sample">MOCKUP B · VHS AND NEON · SAMPLE CONTENT</p>
+<header class="vcr">
+  <div class="logo">STUDIO HEAD<small id="studio"></small></div>
+  <div class="vfd" id="vfd"></div>
+  <div class="keys"><button class="key"><b>▶</b>PLAY WEEK</button><button class="key ff"><b>▶▶</b>FAST FORWARD TO THE NEXT DECISION</button></div>
+</header>
+
+<section class="ppv" aria-label="Opening weekend main event">
+  <div class="grid"></div>
+  <div class="ppv-in">
+    <div class="fighter l" id="home"></div>
+    <div class="card-c">
+      <div class="ev" id="ev"></div>
+      <div class="vs">VS</div>
+      <div class="when" id="when"></div>
+      <div class="tale" id="tale"></div>
+    </div>
+    <div class="fighter r" id="away"></div>
+  </div>
+  <div class="under">
+    <div class="crowd"><h3>CROWD HEAT <b id="heatw"></b></h3><div class="vu" id="vu"></div><div class="vu-l"><span>DEAD</span><span>POLITE</span><span>BUZZING</span><span>HOT</span><span>RIOT</span></div><div class="mix" id="mix"></div></div>
+    <div class="feud" id="feud"></div>
+  </div>
+</section>
+
+<h2 class="sec">NEW RELEASES WALL <small id="chartTitle"></small></h2>
+<div class="shelf"><div class="spines" id="spines"></div><div class="plank"></div></div>
+
+<div class="row">
+  <article class="tab" id="tab"></article>
+  <section class="panel"><h3>PRODUCTION TAPES <span id="slcount" style="font:20px VT323,monospace;color:#5dffc8"></span></h3><div id="slate"></div></section>
+  <section class="panel"><h3><span><span class="led"></span>MESSAGES</span><span id="count" style="font:20px VT323,monospace;color:#ff7aa8"></span></h3><div id="inbox"></div></section>
+</div>
+<div class="lower"><b>SHOWBIZ TONIGHT</b><div><span class="run" id="ticker"></span></div></div>
+
+<script src="shared/portrait.js"></script>
+<script src="shared/poster.js"></script>
+<script src="shared/week.js"></script>
+<script>
+{
+  const W = WEEK.w1985, E = W.event, $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  $('studio').textContent = W.studio.name.toUpperCase();
+  $('vfd').innerHTML = `<span>${W.dateShort.toUpperCase()}</span><span>WK ${W.week}</span><span>CASH <em>${W.studio.cash}</em></span><span>PRESTIGE ${W.studio.prestige}</span><span>BOARD ${W.studio.board}%</span>`;
+
+  const fighter = (f) => `<div class="face">${Portrait.svg(f.cast[0], { year: W.year, backdrop: false, treatment: false, expression: 'smirk' })}</div><div class="nm">${esc(f.star.toUpperCase())}</div><div class="film">${esc(f.title)} · ${esc(f.studio)}</div>`;
+  $('home').innerHTML = fighter(E.home);
+  $('away').innerHTML = fighter(E.away);
+  $('ev').textContent = E.name.toUpperCase();
+  $('when').textContent = `${E.date.toUpperCase()} · LIVE ON ${E.home.screens} VS ${E.away.screens} SCREENS`;
+  const num = (s) => parseFloat(String(s).replace(/[$,M]/g, ''));
+  const rows = [['DRAW', E.home.starDraw, E.away.starDraw], ['HYPE', E.home.hype, E.away.hype], ['BUDGET', E.home.budget, E.away.budget], ['TRACKING', E.home.tracking, E.away.tracking]];
+  $('tale').innerHTML = rows.map(([k, a, b]) => { const m = Math.max(num(a), num(b)); return `<div><b>${esc(a)}</b><i class="a" style="width:${(num(a) / m) * 100}%"></i><span>${k}</span><i class="b" style="width:${(num(b) / m) * 100}%"></i><b>${esc(b)}</b></div>`; }).join('');
+
+  $('heatw').textContent = `· ${E.heat} ${E.heatWord.toUpperCase()}`;
+  const colors = (i) => (i < 6 ? '#5dffc8' : i < 12 ? '#ffd23f' : i < 16 ? '#ff8a3d' : '#ff3d6e');
+  $('vu').innerHTML = [...Array(20)].map((_, i) => i < Math.round(E.heat / 5) ? `<i class="on" style="background:${colors(i)};color:${colors(i)}"></i>` : '<i></i>').join('');
+  $('mix').innerHTML = E.heatParts.map(([k, v]) => `<span class="${v < 0 ? 'neg' : ''}">${esc(k)} <b>${v > 0 ? '+' : ''}${v}</b></span>`).join('') + `<p>${esc(E.split)}</p>`;
+  const F = E.feud;
+  $('feud').innerHTML = `<h3>THE FEUD · ${esc(F.record.toUpperCase())}</h3><p>${esc(F.line)}</p><q>${esc(F.quote[0].replace(/[“”]/g, ''))}</q><small>${esc(F.quote[1])}</small>
+    ${F.bouts.map(([d, a, ga, b, gb, r]) => `<div class="bout"><em>${d.toUpperCase()}</em><span>${esc(a)} ${ga} · ${esc(b)} ${gb}</span><span class="${r[0]}">${r === 'win' ? 'W' : 'L'}</span></div>`).join('')}`;
+
+  $('chartTitle').textContent = W.chartTitle.toUpperCase();
+  const spineColor = ['#c8102e', '#e0a526', '#2a5d9f', '#1d2b4f', '#7b2d8b', '#e0a526', '#2e6b4e', '#b5532a', '#444a5e', '#1d2b4f'];
+  const stripes = (i) => `linear-gradient(90deg,${['#ff3d8b', '#ffd23f', '#33e3ff', '#7b5cff'].map((c, k) => `${c} ${k * 25}% ${(k + 1) * 25}%`).join(',')})`;
+  $('spines').innerHTML = W.chart.map(([rk, lw, t, s, wk, ch, sc, tot, wks, you], i) => `<div class="spine ${you ? 'you' : ''}" style="background:linear-gradient(90deg,${spineColor[i]},${Portrait.mix(spineColor[i], '#000000', 0.35)})">
+    <div class="stripes" style="background:${stripes(i)};opacity:${0.5 + (i % 3) * 0.2}"></div><div class="rk">${rk}</div>${lw === 'new' ? '<div class="new">NEW</div>' : ''}
+    <div class="tt">${esc(t)}</div><div class="stu">${esc(s.toUpperCase())}</div><div class="tag">${W.money(wk)}<small>${wks} WK · ${W.money(tot)}</small></div></div>`).join('');
+
+  const H = W.headlines;
+  $('tab').innerHTML = `<div class="mh"><b>SCREEN SCENE</b><span>${W.dateLong} · 75¢</span></div>
+    <div class="lead">Harbor jumps <em>Starfall</em> into Ninth Circle’s weekend!</div><p>${esc(H[0].d)}</p>
+    <div class="more">${H.slice(1, 5).map((x) => `<div><h4>${esc(x.h)}</h4><p>${esc(x.d)}</p></div>`).join('')}</div>`;
+
+  const sc = { Development: '#7b5cff', 'Pre-production': '#33e3ff', Shooting: '#ffd23f', Post: '#ff8a3d', Opening: '#ff3d8b' };
+  $('slcount').textContent = `${W.slate.length} TAPES`;
+  $('slate').innerHTML = W.slate.map((s) => { const p = s.progress ?? { Development: 0.08, 'Pre-production': 0.25, Shooting: 0.5, Post: 0.8, Opening: 1 }[s.stage];
+    return `<div class="tape"><div class="reels"><i style="width:${12 + (1 - p) * 18}px;height:${12 + (1 - p) * 18}px"></i><i style="width:${12 + p * 18}px;height:${12 + p * 18}px"></i></div>
+    <div class="label ${s.warn ? 'warn' : ''} ${s.hot ? 'hot' : ''}" style="--c:${sc[s.stage]}"><span class="st">${esc(s.stage.toUpperCase())}</span><div class="t">${esc(s.title)}</div><div class="n">${esc(s.genre)} · ${esc(s.note)}</div></div></div>`; }).join('');
+
+  $('count').textContent = `${W.inbox.length} NEW`;
+  const times = ['9:02A', '10:47A', '11:15A', '2:30P', '4:55P'];
+  $('inbox').innerHTML = W.inbox.map((m, i) => `<div class="msg"><div class="top">${m.from ? `<div class="ph">${Portrait.svg(m.from, { year: W.year })}</div>` : '<div></div>'}<div><div class="s">${esc(m.subject)}</div><div class="f">${m.from ? esc(m.from.name.toUpperCase()) + ' · ' : ''}${esc(m.role.toUpperCase())}</div></div><div class="tm">${times[i]}</div></div>
+    <p>${esc(m.body)}${m.due ? ` <span class="due">${esc(m.due)}.</span>` : ''}</p>${m.meter ? `<div class="bar"><span>BOARD</span><s><i style="width:${m.meter[1]}%"></i></s><span>${m.meter[1]}%</span></div>` : ''}
+    ${m.actions ? `<div class="btns">${m.actions.map((a) => `<button>${esc(a.toUpperCase())}</button>`).join('')}</div>` : ''}</div>`).join('');
+  $('ticker').innerHTML = W.ticker.map((t) => `<span>${esc(t)}</span>`).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portrait and poster plan</title>
+<meta name="claude:search" content="Plan for STUDIO HEAD's procedural portraits and posters, with working demos: a portrait built layer by layer, the base cast drawn from seeds, one actor aged across four decades with each era's photo treatment, posters for six genres in 1985 and 2015 styles, the data formats a modder edits, and the list of parts to commission from an artist.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Oswald:wght@300;400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Courier+Prime:wght@400;700&family=Anton&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Audiowide&family=Cinzel:wght@900&family=Bungee&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ground:#efe9dd;--ink:#1a1612;--red:#c8231b;--dark:#211c18}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.55 'Source Serif 4',Georgia,serif;overflow-x:clip}
+.g{padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+.in{max-width:1240px;margin:0 auto}
+.sample{font:13px 'Courier Prime',monospace;color:#7a6e60;margin:0;padding-top:8px}
+h1{margin:0;font:400 clamp(36px,5vw,60px)/1.03 'Abril Fatface',serif}
+h2{margin:0 0 6px;font:400 clamp(28px,3.2vw,42px)/1.08 'Abril Fatface',serif}
+h3{margin:18px 0 4px;font:700 20px 'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.02em}
+p{max-width:70ch}
+.band{padding-top:clamp(26px,4vw,52px);padding-bottom:clamp(26px,4vw,52px)}
+.dark{background:var(--dark);color:#f2ebe0}
+.dark p{color:#ddd2c3}
+code{font:14px 'Courier Prime',monospace;background:#0000000f;padding:1px 4px;border-radius:3px}
+.dark code{background:#ffffff14}
+pre{background:#171310;color:#e9dfcf;padding:14px;border-radius:4px;font:13px/1.45 'Courier Prime',monospace;overflow-x:auto;margin:10px 0}
+.wrap{overflow-x:auto}
+
+/* Layer build */
+.build{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;margin-top:18px}
+.build figure{margin:0;text-align:center}
+.build svg{width:100%;display:block;background:repeating-conic-gradient(#ffffff10 0 25%,#ffffff06 0 50%) 0 0/12px 12px;border-radius:3px}
+.build figcaption{font:500 12px/1.2 'Oswald',sans-serif;margin-top:4px;color:#cbbfae}
+.build figure:last-child svg{box-shadow:0 0 0 3px #e9c46a}
+@media(max-width:900px){.build{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px;align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero .big{max-width:380px;justify-self:center;width:100%;box-shadow:0 18px 40px #0009;border:8px solid #fff}
+.hero .big svg{display:block;width:100%}
+
+/* Cast sheet: a contact sheet, not a card grid */
+.sheet{background:#151210;padding:14px;margin-top:16px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px 8px;border-radius:3px}
+@media(max-width:900px){.sheet{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.sheet figure{margin:0}
+.sheet svg{width:100%;display:block}
+.sheet figcaption{font:400 11px/1.2 'Courier Prime',monospace;color:#d8cbb8;margin-top:3px}
+.sheet figcaption b{color:#e9c46a;font-weight:700}
+
+.ages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:700px){.ages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ages figure{margin:0;background:#fff;padding:8px 8px 12px;box-shadow:0 6px 14px #0003}
+.ages figure:nth-child(odd){transform:rotate(-1.2deg)}.ages figure:nth-child(even){transform:rotate(1deg)}
+.ages svg{width:100%;display:block}
+.ages figcaption{font:700 15px 'Oswald',sans-serif;margin-top:6px}
+.ages figcaption span{display:block;font:400 13px 'Courier Prime',monospace;color:#6b6157}
+
+table.plan{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.plan th{font:700 14px 'Oswald',sans-serif;text-align:left;border-bottom:2px solid currentColor;padding:6px 8px}
+.plan td{padding:7px 8px;border-bottom:1px solid #0002;vertical-align:top}
+.plan td:nth-child(2){font:700 16px 'Oswald',sans-serif;text-align:right;white-space:nowrap}
+.plan tfoot td{font-weight:700;border-top:2px solid currentColor}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+
+/* Posters: a lobby wall */
+.lobby{background:linear-gradient(180deg,#3a0d12,#1c0608);padding:22px 18px 30px;margin-top:16px;border-radius:3px}
+.rowlbl{font:700 15px 'Oswald',sans-serif;letter-spacing:.08em;color:#f0c86a;margin:6px 0 10px}
+.frames{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:18px}
+@media(max-width:900px){.frames{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.frames figure{margin:0;padding:6px;background:linear-gradient(135deg,#d7b25a,#8a6a24);box-shadow:0 10px 20px #000a}
+.frames svg{display:block;width:100%}
+.frames figcaption{font:500 12px 'Oswald',sans-serif;color:#2a1a08;text-align:center;padding-top:4px}
+.life{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:800px){.life{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.life div{border-top:3px solid var(--red);padding-top:6px;font-size:15px}
+.life b{display:block;font:700 16px 'Oswald',sans-serif}
+ul.vary{padding-left:20px;margin:6px 0}
+ul.vary li{margin:4px 0}
+</style>
+</head>
+<body>
+<p class="sample g">Portraits and posters · Working prototypes · Sample content</p>
+
+<section class="band dark g"><div class="in hero">
+  <div>
+    <h1>Every face is built from parts</h1>
+    <p>A portrait is a stack of layers. Each layer is a part picked by a seed from the actor’s id, so the same actor always gets the same face and the save doesn’t store any images. Then the engine ages the face to the date on screen and gives it the photography of the era.</p>
+    <p>Everything below is drawn live by about 300 lines of placeholder code. In the game the parts would be SVG files from a pack, drawn by an artist, so a mod can add hairstyles, outfits or an entirely different art style.</p>
+  </div>
+  <div class="big" id="big"></div>
+</div>
+<div class="in"><div class="build" id="build"></div></div></section>
+
+<section class="band g"><div class="in">
+  <h2>The base cast, from seeds</h2>
+  <p>All twenty base pack actors in 1985. None of them was designed by hand except Cole Brannigan and Sterling Ashby, whose pack entries pin a few parts (hair, stubble) because they headline the opening weekend. Everything else came from the seed.</p>
+  <div class="sheet" id="sheet"></div>
+
+  <h2 style="margin-top:34px">One actor, four decades</h2>
+  <p>Cole Brannigan’s publicity photo in each era. Age is computed, not drawn: hair greys and recedes, lines deepen. The photo treatment is the era’s: warm and grainy in the 70s and 80s, cooler and cleaner later.</p>
+  <div class="ages" id="ages"></div>
+</div></section>
+
+<section class="band g" style="background:#e6dfd1"><div class="in cols">
+  <div>
+    <h2>How it works in the game</h2>
+    <h3>Layers, bottom to top</h3>
+    <p>Backdrop, hair behind the head, wardrobe and neck, head and ears, age lines, eyes, brows, nose, mouth, facial hair, hair in front, accessories, era photo treatment. Each part has named colour regions (skin, skin shadow, hair, cloth, iris) that the engine fills, so 40 hairstyles cover every hair colour.</p>
+    <h3>Parts are pack files</h3>
+    <pre>packs/base/portraits/parts.json
+packs/base/images/portraits/hair_front/feather_02.svg
+{
+  "id": "base:part.hair_front.feather_02",
+  "layer": "hair_front",
+  "pairsWith": "base:part.hair_back.feather_02",
+  "tags": { "presentation": "any", "decades": [1975, 1995], "minAge": 16 },
+  "weight": 3
+}</pre>
+    <p>The picker filters parts by tags (decade, age, presentation) and weights them, so 1985 newcomers get 80s hair and nobody gets a mullet in 2015 unless their record pins one.</p>
+    <h3>Actors can pin parts or use a real image</h3>
+    <pre>"portrait": { "look": { "hairFront": "base:part.hair_front.mullet_01", "beard": "stubble", "hair": "#4a2f1d" } }
+"portrait": { "image": "images/actors/cole_brannigan.png" }</pre>
+    <p>A supplied image replaces the generated face entirely, which is the hook for player-made actors and for modders who want photos or paintings. The initials placeholder stays as the last fallback.</p>
+    <h3>Speed</h3>
+    <p>Portraits are rendered once per actor per five-year age band and cached as small bitmaps, so a 300-row database screen never re-draws faces.</p>
+  </div>
+  <div>
+    <h2>What to commission</h2>
+    <p>One artist, one consistent flat-illustrated style, drawn to a template head so parts line up. This is roughly what the base game needs.</p>
+    <div class="wrap"><table class="plan"><thead><tr><th>Part</th><th>Count</th><th>Notes</th></tr></thead><tbody id="plan"></tbody><tfoot><tr><td>Total</td><td id="total"></td><td>Plus 3 finished sample characters to check the system</td></tr></tfoot></table></div>
+    <h3>The brief</h3>
+    <ul class="vary">
+      <li>Flat illustration with one shadow plane and one highlight, light from the upper left. Readable at 48 pixels, characterful at 400.</li>
+      <li>SVG, 512 by 640 artboard, one file per part, colour regions marked by fill class, anchor points from a supplied template.</li>
+      <li>Caricature, not photorealism: it ages well, stays consistent across 300 parts, and avoids faces that look like real people.</li>
+      <li>Hair and wardrobe tagged by decade, so each era looks like itself.</li>
+    </ul>
+    <h3>Optional extras</h3>
+    <ul class="vary">
+      <li>Bespoke painted portraits for the 20 biggest base stars, using the image hook.</li>
+      <li>Logos for the 12 studios.</li>
+      <li>About 40 poster motifs (skylines, planets, a house on a hill, monsters, cars) for the poster system below.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band dark g"><div class="in">
+  <h2>Posters vary by genre and era</h2>
+  <p>A poster is a template filled from the film’s data: key art (the billed cast’s portraits and genre motifs), a title treatment, a tagline, a billing block, the rating box and the studio name. Templates are data files keyed by genre and years, so a mod can add a 70s grindhouse look or a Korean-thriller style.</p>
+  <div class="lobby" id="lobby"></div>
+  <div class="cols">
+    <div>
+      <h3>A template file</h3>
+      <pre>{
+  "id": "base:poster.action.1980s",
+  "genres": ["action", "thriller"],
+  "years": [1978, 1992],
+  "background": { "gradient": ["#2a1a4a", "#c2412b", "#f3a541"] },
+  "keyArt": [{ "slot": "lead", "size": 0.66, "y": 0.08 }],
+  "motifs": ["skyline", "sun"],
+  "title": { "font": "Anton", "effect": "chrome", "at": "lower-third" },
+  "tagline": { "at": "top", "font": "Playfair Display", "italic": true },
+  "billing": "classic",
+  "grain": 0.16
+}</pre>
+    </div>
+    <div>
+      <h3>What else changes a poster</h3>
+      <ul class="vary">
+        <li><b>Star power:</b> a lead with draw over 75 gets their name above the title.</li>
+        <li><b>Scale:</b> big-budget films crowd more faces onto the poster; small ones get one image.</li>
+        <li><b>Sequels:</b> a number lockup and the franchise’s title treatment carried over.</li>
+        <li><b>Studio brand:</b> a family-friendly studio’s palette is brighter and its posters never show blood.</li>
+        <li><b>Rating:</b> the rating box, and the R-rated version of a template can be darker.</li>
+        <li><b>Reviews:</b> after release, critics’ quotes appear on the poster, attributed to the named in-game critics.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>A poster over a film’s life</h3>
+  <div class="life">
+    <div><b>Teaser</b>Title and date only, while you’re still shooting.</div>
+    <div><b>Main poster</b>The full template when marketing starts.</div>
+    <div><b>Quote poster</b>Review quotes and stars once the critics speak.</div>
+    <div><b>Video sleeve</b>A VHS box in the 80s, a DVD case in the 2000s, a streaming tile in the 2010s.</div>
+  </div>
+  <p style="margin-top:18px">The opening-weekend main event uses the two films’ main posters, so a matchup automatically looks like its era.</p>
+</div></section>
+
+<script src="shared/portrait.js"></script>
+<script src="shared/poster.js"></script>
+<script src="shared/week.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id), P = WEEK.people;
+  const cole = P.cole;
+  $('big').innerHTML = Portrait.svg(cole, { year: 1985 });
+  const names = { backdrop: 'Backdrop', hairBack: 'Hair, back', body: 'Wardrobe and neck', head: 'Head and ears', age: 'Age lines', eyes: 'Eyes', brows: 'Brows', nose: 'Nose', mouth: 'Mouth', facialHair: 'Facial hair', hairFront: 'Hair, front', accessories: 'Accessories', treatment: 'Era photo' };
+  $('build').innerHTML = Portrait.ORDER.map((n, i) => `<figure>${Portrait.svg({ ...cole, look: { ...cole.look, glasses: 'aviator' } }, { year: 1990, only: Portrait.ORDER.slice(0, i + 1) })}<figcaption>+ ${names[n]}</figcaption></figure>`).join('');
+
+  const cast = [['Dana Whitlock', 'female', 1952], ['Cole Brannigan', 'male', 1948, P.cole.look], ['Marisol Vega-Hart', 'female', 1959], ['Theo Lindqvist', 'male', 1961], ['Agnes Thorley', 'female', 1931], ['Rex Calloway', 'male', 1940], ['June Okafor', 'female', 1963], ['Buck Stoddard', 'male', 1944], ['Priya Ramaswamy', 'female', 1957], ['Sterling Ashby', 'male', 1950, P.sterling.look],
+    ['Lou Pellegrino', 'male', 1946], ['Nadia Kowalczyk', 'female', 1960], ['Hollis Reed', 'male', 1935], ['Tamsin Greer', 'female', 1955], ['Desmond Achterberg', 'male', 1958], ['Wendell Crane', 'male', 1964], ['Rosalind Adeyemi', 'female', 1949], ['Gus Halvorsen', 'male', 1953], ['Celeste Duvall', 'female', 1966], ['Mickey Szabo', 'male', 1962]];
+  $('sheet').innerHTML = cast.map(([name, gender, birthYear, look]) => `<figure>${Portrait.svg({ name, gender, birthYear, look }, { year: 1985 })}<figcaption>${name}${look ? ' <b>pinned</b>' : ''}<br>${1985 - birthYear}</figcaption></figure>`).join('');
+  $('ages').innerHTML = [[1973, 'First lead role'], [1985, 'Kowalski’s Redline'], [1998, 'Character parts'], [2015, 'Redline: Legacy']].map(([y, t]) => `<figure>${Portrait.svg(cole, { year: y })}<figcaption>${y} · age ${y - cole.birthYear}<span>${t}</span></figcaption></figure>`).join('');
+
+  const plan = [['Head shapes', 10, 'Jaw and cheek variants on one template'], ['Ears', 4, ''], ['Eyes', 16, 'Each in neutral, narrowed and wide'], ['Brows', 12, 'Each in three expressions'], ['Noses', 14, ''], ['Mouths', 14, 'Neutral, smile, grin, scowl'],
+    ['Hairstyles', 48, 'Front and back pieces; about 8 per decade plus timeless ones'], ['Facial hair', 14, 'Moustaches, stubble, beards'], ['Age overlays', 5, 'One per age band'], ['Glasses and jewellery', 22, 'Tagged by decade'], ['Wardrobe', 30, 'Six per decade, two cuts'], ['Backdrops', 6, 'One per era’s studio photography']];
+  $('plan').innerHTML = plan.map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join('');
+  $('total').textContent = plan.reduce((s, r) => s + r[1], 0) + ' parts';
+
+  const p = WEEK.people;
+  const films = [['action', "Kowalski's Redline", 'One cop. One city. No brakes.', [p.cole, p.tamsin, p.mickey], 'R'], ['sci-fi', 'Starfall Protocol', 'The sky is not the limit.', [p.sterling, p.june], 'PG'], ['horror', 'Thornwood', 'Some doors should stay shut.', [p.nadia], 'R'],
+    ['comedy', 'Spring Break Sabotage', 'Class is out. Chaos is in.', [p.mickey, p.june, p.tamsin], 'PG-13'], ['romance', 'Honeymoon Hotel', 'Check in. Fall hard.', [p.sterling, p.tamsin], 'PG'], ['drama', 'The Long Quiet', 'Every family has a silence.', [p.rex], 'PG']];
+  const row = (year, label) => `<div class="rowlbl">${label}</div><div class="frames">${films.map(([genre, title, tagline, castList, rating]) => `<figure>${Poster.svg({ genre, title, tagline, year, cast: castList, rating, director: 'Viktor Allard', studio: { name: 'Ninth Circle Films' }, quote: 'Devastating and true', quoteBy: 'Harriet Vance' })}<figcaption>${genre} · ${year}</figcaption></figure>`).join('')}</div>`;
+  $('lobby').innerHTML = row(1985, '1985 · PAINTED, AIRBRUSHED AND CHROME') + row(2015, '2015 · PHOTO-LED, DUOTONE AND MINIMAL');
+}
+</script>
+</body>
+</html>

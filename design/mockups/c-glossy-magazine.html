@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub mockup C: glossy magazine</title>
+<meta name="claude:search" content="Mockup of the weekly hub for the STUDIO HEAD game as a glossy entertainment magazine: a split face-off cover for the opening weekend with a crowd heat scale and feud sticker, the box office top ten as a ranked bar infographic, a production pipeline timeline, front page headlines and a letters-style inbox.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;0,6..96,900;1,6..96,400;1,6..96,700&family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@500;700&family=Anton&family=Oswald:wght@300;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Audiowide&family=Cinzel:wght@900&family=Bungee&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#111;--paper:#fff;--red:#e4002b;--navy:#1d2b4f;--yel:#ffe14a;--grey:#6b6b6b;--rule:#e2e2e2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 'Archivo',system-ui,sans-serif;overflow-x:clip}
+.g{padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+.sample{font:13px 'Archivo Narrow',sans-serif;color:var(--grey);margin:0;padding-top:8px}
+
+/* ── Header ───────────────────────────── */
+.hdr{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-top:10px;padding-bottom:10px;border-bottom:1px solid var(--ink)}
+.mast{font:900 clamp(34px,4.4vw,56px)/1 'Bodoni Moda',serif;letter-spacing:-.02em;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font:600 15px 'Archivo Narrow',sans-serif}
+.meta b{font-weight:700}
+.meta span{color:var(--grey)}
+.acts{margin-left:auto;display:flex;gap:8px}
+.pill{min-height:44px;border-radius:999px;padding:0 20px;font:800 15px 'Archivo',sans-serif;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.pill.hot{background:var(--red);border-color:var(--red);color:#fff}
+.pill:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.breaking{display:flex;align-items:center;background:var(--red);color:#fff;font:700 15px 'Archivo Narrow',sans-serif;overflow:hidden;white-space:nowrap}
+.breaking b{background:#000;padding:8px 14px;font:900 15px 'Bodoni Moda',serif;font-style:italic;flex:none}
+.breaking div{overflow:hidden}
+.breaking .run{display:inline-block;padding-left:100%;animation:run 50s linear infinite}
+.breaking .run span{margin-right:44px}
+@keyframes run{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.breaking .run{animation:none;padding-left:14px}}
+
+/* ── The cover: face-off ───────────────────────────── */
+.cover{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:620px;overflow:hidden;color:#fff}
+.half{position:relative;padding:28px 28px 120px}
+.half.l{background:linear-gradient(160deg,#1a1a1a 0,#111 45%,#7a0a1c 100%)}
+.half.r{background:linear-gradient(200deg,#2b3d6b 0,#1d2b4f 50%,#0e1730 100%);text-align:right}
+.half .face{position:absolute;bottom:90px;width:min(78%,440px)}
+.half.l .face{right:-4%}.half.r .face{left:-4%}
+.half.r .face svg{transform:scaleX(-1)}
+.line{position:relative;z-index:2;max-width:250px}
+.half.r .line{margin-left:auto}
+.line small{display:block;font:700 13px 'Archivo Narrow',sans-serif;letter-spacing:.08em;color:#ffffffb0}
+.line b{display:block;font:700 clamp(22px,2.2vw,30px)/1.05 'Bodoni Moda',serif;margin:4px 0 2px}
+.line span{font:16px/1.35 'Archivo',sans-serif;color:#ffffffd8}
+.line+.line{margin-top:22px}
+.title{position:absolute;z-index:3;left:0;right:0;top:44%;text-align:center;pointer-events:none}
+.title i{display:block;font:italic 400 clamp(26px,3vw,40px)/1 'Bodoni Moda',serif}
+.title b{display:block;font:900 clamp(70px,12vw,176px)/.82 'Bodoni Moda',serif;letter-spacing:-.04em;text-shadow:0 6px 30px #0007}
+.sticker{position:absolute;z-index:4;top:22px;left:50%;transform:translateX(-50%) rotate(-6deg);background:var(--yel);color:#111;border-radius:50%;width:138px;height:138px;display:grid;place-items:center;text-align:center;font:800 14px/1.1 'Archivo',sans-serif;box-shadow:0 8px 20px #0006;padding:14px}
+.sticker b{display:block;font:900 30px/1 'Bodoni Moda',serif}
+.tape{position:absolute;z-index:4;left:0;right:0;bottom:0;background:#fffffff2;color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:16px;padding:14px max(16px,3vw)}
+.side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.side div{font:12px 'Archivo Narrow',sans-serif;color:var(--grey)}
+.side b{display:block;font:700 26px/1 'Bodoni Moda',serif;color:var(--ink)}
+.side.l b{color:var(--red)}.side.r b{color:var(--navy)}
+.heat small{display:flex;justify-content:space-between;font:700 12px 'Archivo Narrow',sans-serif;color:var(--grey);margin-top:4px}
+.scale{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#c9c9c9,#e8c55a 40%,#f08a2b 70%,var(--red))}
+.scale i{position:absolute;top:-8px;width:4px;height:30px;background:var(--ink);border-radius:2px}
+.heat p{margin:6px 0 0;font:700 15px 'Archivo',sans-serif;text-align:center}
+.heat p b{font:900 22px 'Bodoni Moda',serif;color:var(--red)}
+@media(max-width:900px){.cover{grid-template-columns:minmax(0,1fr);min-height:0}.half{padding-bottom:300px;min-height:440px}.half .face{bottom:0}.title{top:410px}.tape{position:relative;grid-template-columns:minmax(0,1fr)}.sticker{top:auto;bottom:8px;left:auto;right:12px;transform:rotate(-6deg)}}
+
+/* ── Feud strip ───────────────────────────── */
+.feud{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;padding-top:26px;padding-bottom:26px;border-bottom:1px solid var(--ink)}
+.feud h2{margin:0;font:900 clamp(30px,3.4vw,44px)/1.02 'Bodoni Moda',serif}
+.feud h2 i{font-weight:400}
+.feud p{margin:8px 0;max-width:58ch}
+.feud blockquote{margin:10px 0 0;font:italic 400 24px/1.2 'Bodoni Moda',serif;border-left:4px solid var(--red);padding-left:14px}
+.feud cite{display:block;font:600 14px 'Archivo Narrow',sans-serif;font-style:normal;color:var(--grey);margin-top:4px}
+.rounds{list-style:none;margin:0;padding:0}
+.rounds li{display:grid;grid-template-columns:76px minmax(0,1fr) 40px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--rule)}
+.rounds li em{font:700 13px 'Archivo Narrow',sans-serif;font-style:normal;color:var(--grey)}
+.rounds li span{font:600 16px 'Archivo',sans-serif}
+.rounds li span s{text-decoration:none;color:var(--grey);font-weight:400}
+.rounds li b{justify-self:end;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 16px 'Bodoni Moda',serif}
+.rounds li b.w{background:var(--ink)}.rounds li b.l{background:var(--red)}
+
+/* ── Sections ───────────────────────────── */
+.sec{padding-top:30px;padding-bottom:30px;border-bottom:1px solid var(--ink)}
+.sec h2{margin:0 0 4px;font:900 clamp(30px,3.4vw,44px)/1 'Bodoni Moda',serif}
+.sec .dek{margin:0 0 18px;color:var(--grey);font-size:16px}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px}
+@media(max-width:1000px){.two,.feud{grid-template-columns:minmax(0,1fr)}}
+
+.chart .r{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--rule)}
+.chart .n{font:900 30px/1 'Bodoni Moda',serif}
+.chart .t{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.chart .t b{font:700 18px 'Archivo Narrow',sans-serif}
+.chart .t span{font:13px 'Archivo Narrow',sans-serif;color:var(--grey)}
+.chart .t em{font:700 20px 'Bodoni Moda',serif;font-style:normal;margin-left:auto}
+.chart .bar{height:12px;background:#111;margin-top:5px}
+.chart .r.you .bar{background:var(--red)}
+.chart .r.you .n,.chart .r.you em{color:var(--red)}
+.chart .r:first-child .n{font-size:64px}
+.chart .r:first-child em{font-size:40px}
+.chart .r:first-child b{font-size:24px}
+.chart .new{background:var(--yel);color:#111;font:800 11px 'Archivo',sans-serif;padding:1px 6px;margin-left:6px}
+
+.front .lead h3{margin:0;font:700 34px/1.05 'Bodoni Moda',serif}
+.front .lead p{font-size:18px}
+.front .lead p::first-letter{float:left;font:900 64px/.8 'Bodoni Moda',serif;padding:6px 8px 0 0;color:var(--red)}
+.front .also div{padding:12px 0;border-top:1px solid var(--rule)}
+.front .also b{display:block;font:700 21px/1.15 'Bodoni Moda',serif}
+.front .also span{font-size:15px;color:#333}
+
+/* Pipeline timeline */
+.wrapx{overflow-x:auto}
+.pipe{min-width:820px;position:relative}
+.months{display:grid;grid-template-columns:200px repeat(12,minmax(0,1fr));font:700 13px 'Archivo Narrow',sans-serif;color:var(--grey);border-bottom:1px solid var(--ink);padding-bottom:4px}
+.lane{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;border-bottom:1px solid var(--rule);min-height:60px}
+.lane .nm b{display:block;font:700 18px/1.1 'Bodoni Moda',serif}
+.lane .nm span{font:13px 'Archivo Narrow',sans-serif;color:var(--grey)}
+.track{position:relative;height:60px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/12 - 1px),var(--rule) calc(100%/12 - 1px) calc(100%/12))}
+.seg{position:absolute;top:50%;transform:translateY(-50%);border-radius:3px;color:#fff;font:700 12px 'Archivo Narrow',sans-serif;padding:3px 7px;white-space:nowrap;overflow:hidden}
+.seg.Development{background:#9a9a9a}.seg.Pre-production{background:#4a5a7a}.seg.Shooting{background:#111}.seg.Post{background:#7a3b8a}.seg.Opening{background:var(--red)}
+.seg.ahead{background:repeating-linear-gradient(135deg,#ddd 0 6px,#eee 6px 12px);color:#555}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:2}
+.lane~.lane .today::before{content:none}
+.today::before{content:'This week';position:absolute;top:-22px;left:-30px;font:800 12px 'Archivo',sans-serif;color:var(--red)}
+.flag{font:700 12px 'Archivo Narrow',sans-serif;color:var(--red)}
+
+/* Letters inbox */
+.letters{columns:2 360px;column-gap:40px}
+.letter{break-inside:avoid;padding:14px 0 16px;border-top:1px solid var(--ink)}
+.letter .hd{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}
+.letter .ph{width:64px;height:64px;border-radius:50%;overflow:hidden;background:#eee}
+.letter .ph svg{width:100%;margin-top:-6px}
+.letter .k{font:800 12px 'Archivo',sans-serif;color:var(--red)}
+.letter h3{margin:0;font:700 24px/1.1 'Bodoni Moda',serif}
+.letter .by{font:13px 'Archivo Narrow',sans-serif;color:var(--grey)}
+.letter p{margin:10px 0}
+.letter .due{font-weight:800;color:var(--red)}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choices button{min-height:44px;border-radius:999px;padding:0 16px;border:2px solid var(--ink);background:#fff;font:700 14px 'Archivo',sans-serif;cursor:pointer}
+.choices button:first-child{background:var(--ink);color:#fff}
+.choices button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.pat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font:700 14px 'Archivo Narrow',sans-serif}
+.pat s{display:block;height:10px;background:var(--rule);border-radius:5px;overflow:hidden}.pat s i{display:block;height:100%;background:var(--ink)}
+.foot{padding-top:18px;padding-bottom:40px;color:var(--grey);font-size:14px}
+</style>
+</head>
+<body>
+<p class="sample g">Mockup C · Glossy magazine · Sample content</p>
+<header class="hdr g">
+  <h1 class="mast">Marquee</h1>
+  <div class="meta" id="meta"></div>
+  <div class="acts"><button class="pill">Next week</button><button class="pill hot">Sim until something needs me</button></div>
+</header>
+<div class="breaking"><b>Breaking</b><div><span class="run" id="ticker"></span></div></div>
+
+<section class="cover" aria-label="Opening weekend main event">
+  <div class="half l" id="L"></div>
+  <div class="half r" id="R"></div>
+  <div class="title"><i id="evname"></i><b>Showdown</b></div>
+  <div class="sticker" id="sticker"></div>
+  <div class="tape">
+    <div class="side l" id="sideL"></div>
+    <div class="heat"><div class="scale"><i id="needle"></i></div><small><span>Dead</span><span>Polite</span><span>Buzzing</span><span>Hot</span><span>Riot</span></small><p id="heatp"></p></div>
+    <div class="side r" id="sideR"></div>
+  </div>
+</section>
+
+<section class="feud g" id="feud"></section>
+
+<section class="sec g two">
+  <div>
+    <h2>The numbers</h2><p class="dek" id="chartTitle"></p>
+    <div class="chart" id="chart"></div>
+  </div>
+  <div class="front">
+    <h2>Front page</h2><p class="dek" id="dateline"></p>
+    <div class="lead" id="lead"></div>
+    <div class="also" id="also"></div>
+  </div>
+</section>
+
+<section class="sec g">
+  <h2>The pipeline</h2><p class="dek">Your slate, from development to opening night. Striped bars are the plan; solid bars are done.</p>
+  <div class="wrapx"><div class="pipe" id="pipe"></div></div>
+</section>
+
+<section class="sec g">
+  <h2>On your desk</h2><p class="dek" id="deskdek"></p>
+  <div class="letters" id="inbox"></div>
+</section>
+<p class="foot g">Marquee is the in-game trade magazine. Its name, look and voice come from the era skin.</p>
+
+<script src="shared/portrait.js"></script>
+<script src="shared/poster.js"></script>
+<script src="shared/week.js"></script>
+<script>
+{
+  const W = WEEK.w1985, E = W.event, $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  $('meta').innerHTML = `<b>${esc(W.studio.name)}</b><span>${W.dateLong}</span><span>Cash <b>${W.studio.cash}</b></span><span>Prestige <b>${W.studio.prestige}</b></span><span>Board <b>${W.studio.board}%</b></span>`;
+  $('ticker').innerHTML = W.ticker.map((t) => `<span>${esc(t)}</span>`).join('');
+
+  const face = (f) => `<div class="face">${Portrait.svg(f.cast[0], { year: W.year, backdrop: false, treatment: false, expression: 'smirk' })}</div>`;
+  $('L').innerHTML = `<div class="line"><small>${esc(E.home.studio.toUpperCase())}</small><b>${esc(E.home.title)}</b><span>Cole Brannigan bets the summer on a $14M car chase.</span></div>
+    <div class="line"><small>ON THE BOARD’S MIND</small><b>“Redline has to open.”</b></div>${face(E.home)}`;
+  $('R').innerHTML = `<div class="line"><small>${esc(E.away.studio.toUpperCase())}</small><b>${esc(E.away.title)}</b><span>Can Sterling Ashby open a space movie?</span></div>
+    <div class="line"><small>HARRIET VANCE</small><b>“The year’s shiniest toy.”</b></div>${face(E.away)}`;
+  $('evname').textContent = `${E.name}: the`;
+  $('sticker').innerHTML = `<div>The feud<b>${E.feud.record.replace('Silver Harbor leads ', '')}</b>to Harbor</div>`;
+  const side = (f) => [['Draw', f.starDraw], ['Screens', f.screens], ['Tracking', f.tracking]].map(([k, v]) => `<div><b>${esc(v)}</b>${k}</div>`).join('');
+  $('sideL').innerHTML = side(E.home);
+  $('sideR').innerHTML = side(E.away);
+  $('needle').style.left = `calc(${E.heat}% - 2px)`;
+  $('heatp').innerHTML = `Crowd heat <b>${E.heat}</b> · ${esc(E.heatWord)}. ${esc(E.split)}`;
+
+  const F = E.feud;
+  $('feud').innerHTML = `<div><h2>Round four <i>of the Harbor feud</i></h2><p>${esc(F.line)} ${esc(F.record)} in head-to-head openings.</p><blockquote>${esc(F.quote[0])}<cite>${esc(F.quote[1])}</cite></blockquote></div>
+    <ul class="rounds">${F.bouts.map(([d, a, ga, b, gb, r]) => `<li><em>${d}</em><span>${esc(a)} ${ga} <s>vs ${esc(b)} ${gb}</s></span><b class="${r[0]}">${r === 'win' ? 'W' : 'L'}</b></li>`).join('')}</ul>`;
+
+  $('chartTitle').textContent = W.chartTitle + '. Your film in red.';
+  const top = W.chart[0][4];
+  $('chart').innerHTML = W.chart.map(([rk, lw, t, s, wk, ch, sc, tot, wks, you]) => `<div class="r ${you ? 'you' : ''}"><div class="n">${rk}</div><div>
+    <div class="t"><b>${esc(t)}${lw === 'new' ? '<span class="new">NEW</span>' : ''}</b><span>${esc(s)} · ${wks} wk · ${W.money(tot)} total${ch !== null ? ` · ${ch}%` : ''}</span><em>${W.money(wk)}</em></div>
+    <div class="bar" style="width:${(wk / top) * 100}%"></div></div></div>`).join('');
+
+  $('dateline').textContent = W.dateLong;
+  const H = W.headlines;
+  $('lead').innerHTML = `<h3>${esc(H[0].h)}</h3><p>${esc(H[0].d)} Exhibitors have promised both pictures more than 1,400 screens, and the trade expects one of them to bleed.</p>`;
+  $('also').innerHTML = H.slice(1).map((x) => `<div><b>${esc(x.h)}</b><span>${esc(x.d)}</span></div>`).join('');
+
+  // Pipeline: months from April 1985 to March 1986; done parts solid, the plan striped.
+  const M = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+  const now = 1.75; // late May
+  const plan = { 'Thornwood: Second Night': [[0.5, now, 'Development'], [now, 6, 'ahead', 'Needs a director']], 'Ice Station Omega': [[now - 0.1, now + 0.4, 'Development', 'Offer'], [now + 0.4, 5, 'ahead']],
+    'Deadline at Dawn': [[-0.5, 1, 'Development'], [1, now, 'Pre-production'], [now, 5.2, 'ahead', 'Lead busy until Sept']], 'Brass Knuckle Sunday': [[-2, 0, 'Pre-production'], [0, now, 'Shooting'], [now, 6.5, 'ahead', 'Opens Oct']],
+    'Glass Harbor': [[-3, 0.6, 'Shooting'], [0.6, now, 'Post'], [now, 3.4, 'ahead', 'Opens Jul 12']], "Kowalski's Redline": [[-1, now - 0.05, 'Post'], [now - 0.05, now + 0.6, 'Opening', 'In theaters']] };
+  const pct = (m) => (Math.max(0, m) / 12) * 100;
+  $('pipe').innerHTML = `<div class="months"><span></span>${M.map((m) => `<span>${m}</span>`).join('')}</div>` + W.slate.map((s) => `<div class="lane"><div class="nm"><b>${esc(s.title)}</b><span>${esc(s.genre)} · ${esc(s.stage)}</span></div>
+    <div class="track">${(plan[s.title] || []).map(([a, b, cls, label]) => `<div class="seg ${cls}" style="left:${pct(a)}%;width:${pct(b) - pct(a)}%">${esc(label || (cls === 'ahead' ? '' : cls))}</div>`).join('')}<div class="today" style="left:${pct(now)}%"></div></div></div>`).join('');
+
+  $('deskdek').textContent = `${W.inbox.length} items. One needs an answer by Monday.`;
+  const kind = { demand: 'Demand', leak: 'Leak', board: 'From the board', offer: 'Offer', fans: 'Fan mail' };
+  $('inbox').innerHTML = W.inbox.map((m) => `<article class="letter"><div class="hd"><div class="ph">${m.from ? Portrait.svg(m.from, { year: W.year, treatment: false }) : ''}</div><div><div class="k">${kind[m.kind]}</div><h3>${esc(m.subject)}</h3><div class="by">${m.from ? esc(m.from.name) + ', ' : ''}${esc(m.role)}</div></div></div>
+    <p>${esc(m.body)}${m.due ? ` <span class="due">${esc(m.due)}.</span>` : ''}</p>${m.meter ? `<div class="pat"><span>${m.meter[0]}</span><s><i style="width:${m.meter[1]}%"></i></s><span>${m.meter[1]}%</span></div>` : ''}
+    ${m.actions ? `<div class="choices">${m.actions.map((a) => `<button>${esc(a)}</button>`).join('')}</div>` : ''}</article>`).join('');
+}
+</script>
+</body>
+</html>
