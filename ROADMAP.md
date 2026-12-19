@@ -186,6 +186,9 @@ Next actions:
       gossip column will read. See [docs/proposals/live-production.md](docs/proposals/live-production.md).
       Also proposed, not built: actors on several films at once (booking by role size, workload caps,
       overexposure), measured in [docs/proposals/workload.md](docs/proposals/workload.md).
+      Also proposed, not built: script supply (submissions follow the studio's genre focus and
+      pack-defined themes, commissioning a script, scripts from properties later, a setting to turn
+      random submissions off), in [docs/proposals/script-supply.md](docs/proposals/script-supply.md).
    3. **Gossip column:** rumors with sources you learn to trust; feeds on production trouble, hidden
       stats and leaks.
    4. **Yearly board goals:** a few targets a year, judged in January; sets up board patience, the
