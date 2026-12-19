@@ -21,6 +21,8 @@ export interface StudioHeadBridge {
     remove(slot: string): Promise<void>;
   };
   openFolder(kind: 'saves' | 'mods' | 'root'): Promise<void>;
+  /** Close the app (the main menu's Quit). */
+  quit(): Promise<void>;
 }
 
 /** URL of a file in a mod folder, for an asset key like "mods:my-mod/images/actors/x.png". */

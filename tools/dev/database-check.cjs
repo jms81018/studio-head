@@ -11,7 +11,7 @@ require('fs').mkdirSync(out, { recursive: true });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   await page.goto(url);
-  await page.getByRole('button', { name: 'Database' }).click();
+  await page.getByRole('button', { name: 'Database editor' }).click();
   for (const v of ['Actors', 'Directors', 'Studios', 'Source material', 'Universes', 'Characters']) {
     await page.locator('.subnav button', { hasText: v }).click();
     await page.waitForTimeout(300);

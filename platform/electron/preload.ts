@@ -19,6 +19,7 @@ const bridge: StudioHeadBridge = {
     remove: (slot) => call('sh:saves:remove', slot),
   },
   openFolder: (kind) => call('sh:open', kind),
+  quit: () => call('sh:quit'),
 };
 
 contextBridge.exposeInMainWorld('studioHead', bridge);

@@ -72,6 +72,7 @@ app.whenReady().then(async () => {
   ipcMain.handle('sh:saves:read', (_e, slot: string) => api.saves.read(slot));
   ipcMain.handle('sh:saves:write', (_e, slot: string, save) => api.saves.write(slot, save));
   ipcMain.handle('sh:saves:remove', (_e, slot: string) => api.saves.remove(slot));
+  ipcMain.handle('sh:quit', () => { app.quit(); });
   ipcMain.handle('sh:open', async (_e, kind: string) => {
     const err = await shell.openPath(api.folderFor(kind));
     if (err) throw new Error(err);

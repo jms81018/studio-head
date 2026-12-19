@@ -132,10 +132,13 @@ and falls smoothly, but leaves the simple bot below 59% in the weekly game (not 
 the 35% curve is dropped. Weekly game, simple bot, 30 careers on the smaller curve: profitable years 69% (1985), 55% (1995), 50% (2005), 49% (2015); median margin 23%, 7%, −2%, −6%; overdrawn at some point in 3–4 of 30 careers in each era. The simple bot plays plainer than the competent bot, so it's closer to a beginner.
 
 Next actions:
-1. **Main menu, saves and database editor** (owner-requested before live production): proposal in
-   [docs/proposals/main-menu.md](docs/proposals/main-menu.md), waiting for the owner's OK. Three steps:
-   menu, Options, Credits and the in-game menu; multiple save slots and the Load screen (moved up from
-   step 8); the database editor writing to a mod.
+1. **Main menu, saves and database editor** (approved, [docs/proposals/main-menu.md](docs/proposals/main-menu.md)):
+   1. **Done:** main menu, New Game screen, Options (sim-until stops, autosave, text size, folders),
+      Credits, the in-game menu (Esc), Quit on desktop. The old film desk is gone; its extras now on the
+      hub's results screen (cost lines, legs, every review, behind the scenes) and an Our films list.
+   2. Save slots: the last three autosaves per game plus named saves; the Load screen with studio, year,
+      week and cash.
+   3. The database editor writing to a mod, with a "changed from base" marker and reset on each field.
 2. **Production as a live process** (approved, [docs/proposals/live-production.md](docs/proposals/live-production.md)),
    in three steps: stages and schedules; problems and decisions; post-production and delays. Hard
    limit on films at once (3, 4, 6 by studio size). A contingency of about 10% inside each production

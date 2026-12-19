@@ -17,7 +17,7 @@ import { ageAt, isWorking, personStatsAt } from '../sim/aging';
 import { compactChronicle } from '../world/chronicle';
 import { convertMoney } from '../sim/economy';
 import { simulateFilm, type FilmResult } from '../sim/film';
-import { explainResult } from '../sim/explain';
+import { behindTheScenes, explainResult } from '../sim/explain';
 import { drawChanges } from '../sim/results';
 import { scriptPrice } from '../sim/pitch';
 import type { SimContext } from '../sim/quality';
@@ -461,6 +461,10 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         weekly: res.boxOffice.weekly, domestic: res.boxOffice.domestic, international: res.boxOffice.international,
         theatrical: Math.round(res.revenueSplit.theatrical), ancillary: Math.round(res.revenueSplit.ancillary),
         why: explainResult(ctx, res).map((x) => ({ text: x.text, tone: x.tone })),
+        costs: { script: res.costs.script, production: res.costs.production, fees: res.costs.feesTotal, marketing: res.costs.marketing },
+        legs: Math.round(res.boxOffice.legs * 100) / 100,
+        reviews: res.reviews.map((v) => ({ criticId: v.criticId, score: v.score, quote: v.quote })),
+        notes: behindTheScenes(ctx, res),
       };
       play.films.push(made);
       play.slate = play.slate.filter((x) => x.id !== p.id);
@@ -615,7 +619,11 @@ export interface SimReport extends WeekReport {
 }
 
 /** Play weeks until something needs the player (or the cap). Reports everything that happened. */
-export function simUntil(base: SimContext, game: Game, maxWeeks = base.cfg.pipeline.simUntilMaxWeeks): SimReport {
+/**
+ * Play weeks until something needs the player: an inbox item marked for attention. `stopOn`, when
+ * given, narrows which kinds of item stop the sim (the player's Options); it never adds stops.
+ */
+export function simUntil(base: SimContext, game: Game, maxWeeks = base.cfg.pipeline.simUntilMaxWeeks, stopOn?: ReadonlySet<InboxKind>): SimReport {
   let g = game;
   const events: InboxItem[] = [];
   const opened: string[] = [];
@@ -626,7 +634,7 @@ export function simUntil(base: SimContext, game: Game, maxWeeks = base.cfg.pipel
     events.push(...r.events);
     opened.push(...r.opened);
     finished.push(...r.finished);
-    const stop = r.events.find((e) => e.attention);
+    const stop = r.events.find((e) => e.attention && (!stopOn || stopOn.has(e.kind)));
     if (stop) return { game: g, events, opened, finished, weeks: w, reason: stop.title };
   }
   return { game: g, events, opened, finished, weeks: maxWeeks, reason: `${maxWeeks} weeks passed` };

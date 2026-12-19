@@ -1,103 +1,15 @@
 import { useMemo, useState } from 'react';
-import { FolderButtons } from '../components/FolderButtons';
-import { isDesktop } from '../platform/desktop';
 import {
   actorOptions, beatOptions, castRoles, directorOptions, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
-  convertMoney, FIRST_START_YEAR, LAST_START_YEAR,
-  type ActorOption, type Booking, type CastSlot, type Studio,
+  type ActorOption, type Booking, type CastSlot,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
-import { Poster, RangeBar, Stat } from '../components/bits';
+import { RangeBar, Stat } from '../components/bits';
 import { dateLabel, money, personName, seasonLabel } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
-import { downloadText, pickTextFile } from '../platform/download';
 
 const scopeLabel = (s: number) => (s < 0.75 ? 'Small' : s < 1.25 ? 'Standard' : s < 1.75 ? 'Big' : 'Epic');
 const gradeClass = (g: string) => (g.startsWith('A') ? 'hi' : g.startsWith('B') ? 'mid' : g.startsWith('C') ? 'lo' : 'vlo');
-
-// ─── Studio ─────────────────────────────────────────────────────────────────
-
-export function StudioStep() {
-  const { base, startStudio, autosave, continueSave, saveNotes, importSave, building } = useGame();
-  const [year, setYear] = useState(FIRST_START_YEAR);
-  if (!base) return null;
-  const start = (s: Studio) => {
-    if (autosave && !confirm(`Start a new game as ${s.name} in ${year}?\n\nThis replaces your saved game:\n${autosave.label}\n\nExport it first if you want to keep it.`)) return;
-    void startStudio(s.id, year);
-  };
-  if (building) {
-    return (
-      <div className="building">
-        <h1>Writing the history books</h1>
-        <p className="lede">Playing {FIRST_START_YEAR} to {building.target - 1} so your {building.target} has a past: every rival release, every casting, every newcomer.</p>
-        <div className="build-bar"><div style={{ width: `${Math.round(building.progress * 100)}%` }} /></div>
-        <p className="sub">Now in {building.year} · {Math.round(building.progress * 100)}%</p>
-      </div>
-    );
-  }
-  const cashIn = (s: Studio) => convertMoney(base.cfg, s.cash, base.currencyYears[s.id.split(':')[0]!] ?? base.cfg.economy.baseYear, year, 'productionCost');
-  const doImport = async () => {
-    const text = await pickTextFile();
-    if (text === null) return;
-    if (autosave && !confirm(`Load this file?\n\nIt replaces your saved game:\n${autosave.label}`)) return;
-    await importSave(text);
-  };
-  const studios = Object.values(base.db.studios);
-  return (
-    <div>
-      {autosave && (
-        <div className="continue">
-          <div>
-            <div className="sub">Saved game</div>
-            <b>{autosave.label}</b>
-            {autosave.savedAt && <span className="sub"> · saved {new Date(autosave.savedAt).toLocaleString()}</span>}
-          </div>
-          <div className="continue-actions">
-            <ExportButton />
-            <button className="primary" onClick={() => void continueSave()}>Continue</button>
-          </div>
-        </div>
-      )}
-      {saveNotes.length > 0 && <ul className="save-notes">{saveNotes.map((n) => <li key={n}>{n}</li>)}</ul>}
-      <h1>{autosave ? 'Or start a new studio' : 'Choose your studio'}</h1>
-      <p className="lede">
-        It's March{' '}
-        <select className="year-pick" value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Start year">
-          {Array.from({ length: LAST_START_YEAR - FIRST_START_YEAR + 1 }, (_, i) => FIRST_START_YEAR + i).map((y) => <option key={y} value={y}>{y}</option>)}
-        </select>. Pick the lot you'll run. Each has its own cash, reach and reputation.
-        {year > FIRST_START_YEAR && <> The years since 1985 are played out first, so the business has a history (a few seconds).</>}
-      </p>
-      <div className="studios">
-        {studios.map((s: Studio) => (
-          <div key={s.id} className="studio pickable" style={{ borderColor: s.colors.primary === '#111111' ? s.colors.secondary : s.colors.primary }}>
-            <div className="studio-name" style={{ background: s.colors.primary, color: s.colors.secondary }}>{s.name}</div>
-            <div className="sub">{s.tier.replace('_', '-')} · est. {s.founded}</div>
-            <p className="bio">{s.bio}</p>
-            <table className="kv"><tbody>
-              <tr><td>Cash</td><td><b>{money(cashIn(s))}</b></td></tr>
-              <tr><td>Prestige</td><td><Stat v={s.prestige} /></td></tr>
-              <tr><td>Distribution</td><td>home <Stat v={s.distribution.domestic} /> abroad <Stat v={s.distribution.international} /></td></tr>
-              <tr><td>Known for</td><td>{Object.keys(s.genreSpecialties).map((g) => base.db.genres[g]?.name).join(', ') || '—'}</td></tr>
-            </tbody></table>
-            <button className="primary" onClick={() => start(s)}>Run {s.shortName ?? s.name}</button>
-          </div>
-        ))}
-      </div>
-      <p className="sub">The game autosaves {isDesktop ? 'to your Saves folder' : 'in this browser'} after every release{autosave ? '; starting a new studio replaces the saved one' : ''}.
-        {' '}<button className="link" onClick={() => void doImport()}>Load a save file…</button>
-        {' '}<FolderButtons className="link" /></p>
-    </div>
-  );
-}
-
-/** Download the current game, or the autosave when no game is running. */
-export function ExportButton({ className }: { className?: string }) {
-  const exportSave = useGame((g) => g.exportSave);
-  return (
-    <button className={className} title="Download this save as a file, to back it up or move it to another computer"
-      onClick={() => void exportSave().then((f) => f && downloadText(f.name, f.text))}>Export save</button>
-  );
-}
 
 // ─── Pitch ──────────────────────────────────────────────────────────────────
 
@@ -308,7 +220,7 @@ export function ProductionStep() {
 
 // ─── Release: marketing and date ────────────────────────────────────────────
 
-export function ReleaseStep({ mode = 'desk' }: { mode?: 'desk' | 'hub' }) {
+export function ReleaseStep() {
   const g = useGame();
   const ctx = ctxOf(g);
   const offer = g.draft.offer;
@@ -359,22 +271,11 @@ export function ReleaseStep({ mode = 'desk' }: { mode?: 'desk' | 'hub' }) {
         {costs && !problems.length && <span className="sub">{money(costs.upfront)} now, {money(costs.marketing)} for the campaign {ctx.cfg.studioSim.marketingWeeksBefore} weeks before release.</span>}
         <button className="primary big" disabled={!sel || problems.length > 0} onClick={() => {
           if (g.draft.marketing === undefined) g.setDraft({ marketing });
-          if (mode === 'hub') g.greenlightDraft(); else g.release();
+          g.greenlightDraft();
         }}>
-          {mode === 'hub' ? 'Greenlight' : 'Greenlight and play to the opening'}
+          Greenlight
         </button>
       </div>
     </div>
   );
-}
-
-export function PosterPreview() {
-  const g = useGame();
-  const ctx = ctxOf(g);
-  const offer = g.draft.offer;
-  if (!ctx || !offer || !g.save) return null;
-  const genre = ctx.db.genres[offer.pitch.script.genre]!;
-  const names = g.draft.cast.filter((c) => c && (c.role === 'lead' || c.role === 'voice')).map((c) => personName(ctx.db.actors[c!.personId]!).toUpperCase());
-  const studio = ctx.db.studios[g.save.studioId]!;
-  return <Poster title={offer.pitch.script.title} genre={genre} names={names} studio={studio.shortName ?? studio.name} />;
 }

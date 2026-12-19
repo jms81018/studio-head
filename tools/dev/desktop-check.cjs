@@ -58,12 +58,12 @@ const fail = (msg) => { console.error('FAIL:', msg); process.exitCode = 1; };
   if (!isDesktop) fail('window.studioHead missing');
 
   // The alert names the broken mod; the game still loaded.
-  const alert = await win.locator('.mod-alert').textContent().catch(() => '');
+  const alert = await win.locator('.mod-alert, .mm-alert').first().textContent().catch(() => '');
   console.log('alert:', (alert || '').trim());
   if (!/broken-mod/.test(alert || '')) fail('no alert naming the broken mod');
 
   // Mods screen
-  await win.click('nav >> text=Mods');
+  await win.click('.mm-btn >> text=Mods');
   await win.waitForSelector('text=Load order');
   const modsText = await win.locator('main').innerText();
   const loaded = /Director's Cut \(example mod\)/.test(modsText) && /Mods\/director-cut/.test(modsText);
@@ -74,6 +74,7 @@ const fail = (msg) => { console.error('FAIL:', msg); process.exitCode = 1; };
   if (!brokenShown) fail('broken mod error not shown');
   if (!folderShown) fail('mods folder path not shown');
   if (shots) await win.screenshot({ path: path.join(shots, 'desktop-mods.png') });
+  await win.click('text=Back to the menu');
 
   // The mod's portrait is served from disk through the studio-mod:// protocol.
   const img = await win.evaluate(async () => {
@@ -86,22 +87,33 @@ const fail = (msg) => { console.error('FAIL:', msg); process.exitCode = 1; };
   if (img.escape === 200) fail('protocol served a path outside the mods folder');
 
   // Database: the mod's actor is there.
-  await win.click('nav >> text=Database');
+  await win.click('.mm-btn >> text=Database editor');
   const hasVera = await win.locator('text=Lindgren').count();
   console.log('mod actor in database:', hasVera > 0);
   if (!hasVera) fail('mod actor missing from database');
 
-  // Start a studio; the autosave should land in Saves/.
-  await win.click('nav >> text=Studio');
+  await win.click('text=Back to the menu');
+
+  // Folder buttons on the Load screen.
+  await win.click('.mm-btn >> text=Load Game');
+  const folderButtons = await win.locator('button', { hasText: /^(Saves|Mods) folder$/ }).count();
+  console.log('folder buttons on the Load screen:', folderButtons);
+  if (folderButtons !== 2) fail('folder buttons missing');
+  await win.click('text=Back to the menu');
+
+  // Start a studio from New Game; the autosave should land in Saves/.
+  await win.click('.mm-btn >> text=New Game');
+  await win.locator('.studio.pickable').first().click();
   const run = win.locator('button', { hasText: /^Run / }).first();
   await run.waitFor({ timeout: 15000 });
-  const folderButtons = await win.locator('button', { hasText: /^(Saves|Mods) folder$/ }).count();
   win.on('dialog', (d) => d.accept());
   await run.click();
   await win.waitForSelector('text=Sim until something needs me', { timeout: 30000 });
-  const hubFolderButtons = await win.locator('.h-go button', { hasText: /folder$/ }).allInnerTexts();
-  console.log('folder buttons on studio screen:', folderButtons, '| in hub:', hubFolderButtons.join(', '));
-  if (folderButtons !== 2 || hubFolderButtons.length !== 2) fail('folder buttons missing');
+  await win.click('nav >> text=Menu');
+  const menuItems = await win.locator('.game-menu .mm-btn').allInnerTexts();
+  console.log('in-game menu:', menuItems.join(', '));
+  if (!menuItems.includes('Quit')) fail('in-game menu has no Quit on desktop');
+  await win.keyboard.press('Escape');
   let saveFile = '';
   for (let i = 0; i < 40 && !saveFile; i++) {
     await win.waitForTimeout(250);

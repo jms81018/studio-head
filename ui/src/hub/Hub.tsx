@@ -1,14 +1,11 @@
 import { useMemo } from 'react';
-import { FolderButtons } from '../components/FolderButtons';
 import {
   absWeek, committedSpend, fromAbsWeek, frontPage, headline, isWorking, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
   type ChartRow, type EraSkin, type FrontPage as Paper, type InboxItem, type MainEvent, type PlaySave, type Production, type SimContext,
 } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, gameOf, useGame } from '../game/store';
-import { downloadText } from '../platform/download';
-import { DeskFlow } from '../play/PlayScreen';
-import { StudioStep } from '../play/steps';
+import { GreenlightFlow } from './Greenlight';
 import { FilmPoster, RecordPoster } from '../design/art';
 import { SkinScope, useSkin } from '../design/theme';
 import { HeatDial, HeatParts } from '../design/widgets';
@@ -19,7 +16,7 @@ import { FilmResults, Records } from './Results';
 export function Hub() {
   const g = useGame();
   if (!g.base) return <div className="panel">Loading…</div>;
-  if (!g.save) return <StudioStep />;
+  if (!g.save) return null;
   return (
     <SkinScope>
       <OfficeStrip />
@@ -27,11 +24,11 @@ export function Hub() {
       {g.view.kind === 'greenlight' && (
         <div className="h-greenlight">
           <div className="h-sheet-head"><h1>Greenlight a film</h1><button className="h-btn ghost" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button></div>
-          <DeskFlow mode="hub" />
+          <GreenlightFlow />
         </div>
       )}
       {g.view.kind === 'results' && <FilmResults filmId={g.view.filmId} />}
-      {g.view.kind === 'records' && <Records />}
+      {g.view.kind === 'records' && <Records initialTab={g.view.tab} />}
       {g.view.kind === 'event' && <OpeningEvent productionId={g.view.productionId} />}
       <Wire />
     </SkinScope>
@@ -48,7 +45,6 @@ function OfficeStrip() {
   const [mon, rest] = dateLabel(save.date).split(' ');
   const day = rest!.replace(',', '');
   const year = save.ledger.find((l) => l.year === save.date.year);
-  const exportSave = () => void g.exportSave().then((f) => f && downloadText(f.name, f.text));
   return (
     <>
       <header className="h-top">
@@ -62,9 +58,6 @@ function OfficeStrip() {
         </div>
         <div className="h-go">
           <button className="h-btn ghost" onClick={() => g.setView({ kind: g.view.kind === 'records' ? 'hub' : 'records' })}>Records</button>
-          <button className="h-btn ghost" onClick={exportSave} title="Download this save as a file">Export save</button>
-          <FolderButtons />
-          <button className="h-btn ghost" onClick={() => { if (confirm('Leave this studio? It stays saved and Continue brings you back.')) g.quit(); }}>Quit</button>
           <button className="h-btn week" onClick={g.nextWeek}>Next week</button>
           <button className="h-btn sim" onClick={g.simUntil}>Sim until something needs me</button>
         </div>
@@ -407,6 +400,7 @@ function SlateBoard({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin
                 {f.title} · {money(f.profit)}
               </button>
             ))}
+            <button className="h-stamp" onClick={() => g.setView({ kind: 'records', tab: 'ours' })}>All {save.films.length} films →</button>
           </div>
         </div>
       )}

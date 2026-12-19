@@ -55,3 +55,36 @@ export function explainResult(ctx: SimContext, r: Omit<FilmResult, 'competitors'
   const wanted: Reason['tone'] = r.profit < 0 ? 'bad' : 'good';
   return out.sort((a, b) => (a.tone === wanted ? 0 : 1) - (b.tone === wanted ? 0 : 1) || b.weight - a.weight).slice(0, max);
 }
+
+export interface SceneNote { text: string; tone: 'good' | 'bad' | 'learn' | 'plain' }
+
+const STAT_WORD: Record<string, string> = { consistency: 'consistency', professionalism: 'professionalism', ego: 'ego', leakRisk: 'leak risk' };
+
+/**
+ * "Behind the scenes": what happened on the shoot and what the studio learned, in plain words,
+ * for the results screen. Kept on the studio's own record of the film.
+ */
+export function behindTheScenes(ctx: SimContext, r: Omit<FilmResult, 'competitors'>): SceneNote[] {
+  const name = (id: string) => {
+    const p = ctx.db.actors[id] ?? ctx.db.directors[id];
+    return p ? `${p.name.first} ${p.name.last}` : id.split('.').pop()!;
+  };
+  const out: SceneNote[] = [];
+  if (r.quality.event === 'troubled') out.push({ text: 'A troubled shoot: fights on set cost the film.', tone: 'bad' });
+  if (r.quality.event === 'magic') out.push({ text: 'Lightning in a bottle: everything clicked on set.', tone: 'good' });
+  for (const p of r.quality.performances) {
+    if (p.inspired) out.push({ text: `${name(p.personId)}'s against-type turn was inspired.`, tone: 'good' });
+    else if (p.againstType) out.push({ text: `${name(p.personId)} was miscast.`, tone: 'bad' });
+  }
+  for (const b of r.beats.beats) {
+    out.push({ text: `${b.name} ${b.quality >= 1 ? 'landed' : b.quality < 0 ? 'fell flat' : 'did its job'}.`, tone: b.quality >= 1 ? 'good' : b.quality < 0 ? 'bad' : 'plain' });
+  }
+  for (const c of r.statChanges.filter((x) => x.stat === 'draw')) {
+    out.push({ text: `${name(c.personId)}'s draw ${c.delta > 0 ? 'rose' : 'fell'} ${Math.abs(c.delta)}.`, tone: c.delta > 0 ? 'good' : 'bad' });
+  }
+  for (const id of [...new Set(r.discoveries.map((d) => d.personId))]) {
+    const ds = r.discoveries.filter((d) => d.personId === id);
+    out.push({ text: `Learned about ${name(id)}: ${ds.map((d) => `${STAT_WORD[d.stat] ?? d.stat} ${d.range.lo}–${d.range.hi}`).join(', ')}.`, tone: 'learn' });
+  }
+  return out;
+}

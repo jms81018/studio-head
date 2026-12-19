@@ -34,6 +34,11 @@ export interface MadeFilm {
   ancillary?: number;
   /** Why it did what it did, in plain words (from explainResult). */
   why?: { text: string; tone: 'good' | 'bad' }[];
+  /** Cost lines, legs, the critics' reviews and what happened behind the scenes (weekly game only). */
+  costs?: { script: number; production: number; fees: number; marketing: number };
+  legs?: number;
+  reviews?: { criticId: string; score: number; quote: string }[];
+  notes?: { text: string; tone: 'good' | 'bad' | 'learn' | 'plain' }[];
 }
 
 /** A script offered to the studio: the pitch, what the writer asks, what it needs to shoot. */

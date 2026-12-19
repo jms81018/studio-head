@@ -1,19 +1,23 @@
 import { create } from 'zustand';
 import {
-  advanceWeek, AUTOSAVE_SLOT, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, quickRelease, readSaveFile,
+  absWeek, advanceWeek, AUTOSAVE_SLOT, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, FIRST_START_YEAR, saveToText, simUntil, startGame, studioOf, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
-  type PlaySave, type Production, type SaveFile, type SaveWorld, type SimContext, type StoredResult,
+  type PlaySave, type SaveFile, type SaveWorld, type SimContext,
 } from '../../../engine';
 import { saveStore } from '../platform/desktop';
 import { dateLabel } from './format';
+import { stopSet, useOptions } from './options';
 
 /**
  * UI state. It holds a snapshot of the game (play + world) and the player's draft choices;
- * every rule lives in the engine (engine/play). The weekly hub and the step 5 film desk are
- * two front ends on the same game.
+ * every rule lives in the engine (engine/play).
  */
-export type Phase = 'studio' | 'pitch' | 'director' | 'cast' | 'production' | 'release' | 'premiere';
+/** The greenlight sheet's step. */
+export type Phase = 'pitch' | 'director' | 'cast' | 'production' | 'release';
+
+/** Which screen the app shows: the main menu and its screens, or the running game. */
+export type Screen = 'menu' | 'new' | 'load' | 'editor' | 'mods' | 'options' | 'credits' | 'game';
 
 /** What the hub is showing. */
 export type HubView =
@@ -21,7 +25,7 @@ export type HubView =
   | { kind: 'greenlight' }
   | { kind: 'event'; productionId: string }
   | { kind: 'results'; filmId: string }
-  | { kind: 'records' };
+  | { kind: 'records'; tab?: 'ours' };
 
 export interface Draft {
   offer?: PitchOffer;
@@ -52,16 +56,15 @@ interface GameState {
   autosave: SaveInfo | null;
   saveNotes: string[];
   save: PlaySave | null;
-  /** The film desk (step 5) wizard's step. */
+  screen: Screen;
+  /** The greenlight sheet's step. */
   phase: Phase;
   /** Scripts on the desk (the save's desk). */
   offers: PitchOffer[];
   draft: Draft;
-  /** The premiere the film desk is showing. */
-  result: StoredResult | null;
-  premiere: Production | null;
-  before: PlaySave | null;
   view: HubView;
+  /** Absolute week of the last autosave, for the "every 4 weeks" option. */
+  savedWeek: number;
   last: LastAdvance | null;
   init: (res: LoadResult) => void;
   continueSave: () => Promise<void>;
@@ -76,15 +79,19 @@ interface GameState {
   newPitches: () => void;
   /** The draft as engine choices, if complete. */
   choices: () => FilmChoices | null;
-  /** Film desk: greenlight and play straight to the opening. */
-  release: () => void;
-  nextFilm: () => void;
-  /** Hub: greenlight the draft into the slate. */
+  /** Greenlight the draft into the slate. */
   greenlightDraft: () => void;
   nextWeek: () => void;
   simUntil: () => void;
   setView: (v: HubView) => void;
-  quit: () => void;
+  setScreen: (s: Screen) => void;
+  /** The in-game menu overlay, or Options opened from it. */
+  overlay: 'menu' | 'options' | null;
+  setOverlay: (o: 'menu' | 'options' | null) => void;
+  /** Save now (the in-game menu's Save). */
+  saveNow: () => void;
+  /** Leave the game for the main menu; the game stays saved. Resolves once the save is written. */
+  quit: () => Promise<void>;
 }
 
 /** The current engine context for the save (with its stat changes applied). */
@@ -108,6 +115,7 @@ let saving: Promise<void> = Promise.resolve();
 function autosave(get: () => GameState, set: (p: Partial<GameState>) => void) {
   const file = currentFile(get());
   if (!file) return;
+  set({ savedWeek: absWeek(file.play.date) });
   saving = saving.then(async () => {
     try {
       await saveStore.write(AUTOSAVE_SLOT, file);
@@ -138,7 +146,7 @@ function load(get: () => GameState, set: (p: Partial<GameState>) => void, raw: u
   }
   set({
     ...gameState(packBase, { play, world: file.world }), phase: 'pitch', view: { kind: 'hub' }, last: null,
-    draft: emptyDraft(), result: null, premiere: null, before: null, saveNotes: warnings,
+    draft: emptyDraft(), saveNotes: warnings, screen: 'game', savedWeek: absWeek(play.date),
   });
 }
 
@@ -154,7 +162,11 @@ export const useGame = create<GameState>((set, get) => {
       last: { weeks: r.weeks ?? 1, reason: r.reason, events: r.events },
       ...(opened ? { view: { kind: 'event', productionId: opened } as HubView } : {}),
     });
-    autosave(get, set);
+    // Key moments (an opening, final results, a new year) always save; otherwise as the Options say.
+    const every = useOptions.getState().autosave;
+    const key = r.opened.length > 0 || r.events.some((e) => e.kind === 'results' || e.kind === 'board');
+    const due = every === 'week' || (every === 'month' && absWeek(r.game.play.date) - get().savedWeek >= 4);
+    if (key || due) autosave(get, set);
   };
 
   return {
@@ -165,15 +177,14 @@ export const useGame = create<GameState>((set, get) => {
     autosave: null,
     saveNotes: [],
     save: null,
+    screen: 'menu',
     building: null,
-    phase: 'studio',
+    phase: 'pitch',
     offers: [],
     draft: emptyDraft(),
-    result: null,
-    premiere: null,
-    before: null,
     view: { kind: 'hub' },
     last: null,
+    savedWeek: 0,
 
     init: (res) => {
       const packBase = { cfg: defaultBalance, db: res.db, currencyYears: res.currencyYears };
@@ -239,7 +250,7 @@ export const useGame = create<GameState>((set, get) => {
         past = builder.result();
       }
       const game = startGame(packBase, studioId, startYear, seed, past);
-      set({ ...gameState(packBase, game), building: null, phase: 'pitch', view: { kind: 'hub' }, last: null, draft: emptyDraft(), result: null, premiere: null, saveNotes: [] });
+      set({ ...gameState(packBase, game), building: null, phase: 'pitch', view: { kind: 'hub' }, last: null, draft: emptyDraft(), saveNotes: [], screen: 'game' });
       autosave(get, set);
     },
 
@@ -264,23 +275,6 @@ export const useGame = create<GameState>((set, get) => {
       };
     },
 
-    release: () => {
-      const { packBase, base, save, world } = get();
-      const c = get().choices();
-      if (!packBase || !base || !save || !c) return;
-      const out = quickRelease(base, { play: save, world }, c);
-      set({ ...gameState(packBase, out.game), before: save, result: out.result, premiere: out.production, phase: 'premiere' });
-      // Saved the moment the film is released, so a refresh during the premiere can't undo a flop.
-      autosave(get, set);
-    },
-
-    nextFilm: () => {
-      const { save } = get();
-      if (!save) return;
-      if (!save.desk.offers.length) get().newPitches();
-      set({ draft: emptyDraft(), result: null, premiere: null, phase: 'pitch', offers: get().save!.desk.offers });
-    },
-
     greenlightDraft: () => {
       const { packBase, base, save, world } = get();
       const c = get().choices();
@@ -291,12 +285,21 @@ export const useGame = create<GameState>((set, get) => {
     },
 
     nextWeek: () => advance((base, game) => advanceWeek(base, game)),
-    simUntil: () => advance((base, game) => simUntil(base, game)),
+    simUntil: () => advance((base, game) => simUntil(base, game, undefined, stopSet(useOptions.getState()))),
     setView: (view) => set({ view }),
+    setScreen: (screen) => set({ screen }),
+    overlay: null,
+    setOverlay: (overlay) => set({ overlay }),
+    saveNow: () => autosave(get, set),
 
-    quit: () => set({
-      save: null, base: get().packBase, world: emptyWorld(), phase: 'studio', view: { kind: 'hub' }, last: null,
-      draft: emptyDraft(), result: null, premiere: null, offers: [],
-    }),
+    quit: () => {
+      // Leaving always saves first, whatever the autosave option.
+      if (get().save) autosave(get, set);
+      set({
+        save: null, base: get().packBase, world: emptyWorld(), phase: 'pitch', view: { kind: 'hub' }, last: null,
+        draft: emptyDraft(), offers: [], screen: 'menu', overlay: null,
+      });
+      return saving;
+    },
   };
 });

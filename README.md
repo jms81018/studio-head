@@ -50,11 +50,16 @@ The desktop app keeps your files in **Documents/Studio Head**:
 - **Mods/** holds one folder per mod (see [Adding data](#adding-data)). After adding or changing a mod,
   press **Reload mods** on the Mods screen or restart.
 
-**Saves folder** and **Mods folder** buttons in the studio bar (and on the studio screen) open them.
+**Saves folder** and **Mods folder** buttons on the Load screen and in Options open them.
 A broken mod never stops the game: a banner names it, the Mods screen lists each error with the file,
 and everything else loads. Steam isn't wired in yet (after version one).
 
-**Playing:** the **Studio** tab. Choose a studio. You start in the office, in March 1985:
+**The main menu** comes first: **Continue** (the most recent save), **New Game** (start year, studio,
+then the world is built), **Load Game**, **Database editor**, **Mods**, **Options** (which memos stop
+"Sim until", how often to autosave, text size), **Credits** and, on desktop, **Quit**. In a game, **Menu**
+(top bar, or Esc) offers Save, Export save, Load Game, Options, Main menu and Quit; leaving always saves.
+
+**Playing:** the **Studio** tab. You start in the office, in March of the year you chose:
 - **The trade paper** (The Reel Ledger) leads with your next opening when one is close: a tale of the
   tape against the strongest rival film that weekend, exhibitor heat (what tracking expects, and why),
   and your head-to-head record with that studio. Below it: the weekend top 10 and the week's headlines.
@@ -68,17 +73,18 @@ and everything else loads. Steam isn't wired in yet (after version one).
 - **Next week** moves one week; **Sim until something needs me** moves until a memo needs you.
 - **Opening weekend** plays as a pay-per-view main event: the two films face off, the crowd meter fills
   to how the opening did against tracking, a winner is stamped, and the critics weigh in.
-- **The books** open when the run ends (16 weeks at most): weekly grosses, money in and out with home
-  video and TV as its own line, scores, and up to three plain reasons ("Opened small: nobody knew the lead.").
-- **Records** shows the all-time history book, in today's dollars or as they were.
+- **The books** open when the run ends (16 weeks at most): weekly grosses, legs, money in and out line
+  by line with home video and TV as its own line, scores, every critic's review, up to three plain
+  reasons ("Opened small: nobody knew the lead.") and what happened behind the scenes (a troubled shoot,
+  inspired or miscast performances, how each story beat landed, draw changes, hidden stats learned).
+- **Records** shows the all-time history book, in today's dollars or as they were, record lineages, and
+  **Our films**: every film the studio has released.
 
-The **Film desk (old)** tab is the step 5 one-film wizard. It plays the same game (a film made there
-shows up in the hub's theaters lane) and stays until the hub has fully replaced it.
-
-**Saves:** the game autosaves (in the browser's IndexedDB, or as a file in the desktop app) when you start a studio and the moment a film
-is released. Reload the page and press **Continue**. There is one save slot for now (more in step 8):
-starting a new studio asks before it replaces the saved game. **Export save** (in the studio bar, or
-next to Continue) downloads the game as a file; **Load a save file…** on the studio screen brings one
+**Saves:** the game autosaves (in the browser's IndexedDB, or as a file in the desktop app) every week by
+default (Options can make it every 4 weeks or key moments only), and always at a new game, a greenlight,
+an opening, final results, a new year and when you leave. Reload the page and press **Continue**. There is one save slot for now (more in step 8):
+starting a new studio asks before it replaces the saved game. **Export save** (in the in-game menu, or
+on the Load screen) downloads the game as a file; **Load a save file…** on the Load screen brings one
 back. A film you were halfway through planning isn't kept; you come back to a fresh set of pitches.
 Browser saves live in that browser only, and clearing site data deletes them, so export anything you
 care about. The desktop app keeps saves as files instead (see above). Format and size: [docs/saves.md](docs/saves.md).

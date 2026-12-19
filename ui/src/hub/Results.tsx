@@ -25,6 +25,12 @@ export function FilmResults({ filmId }: { filmId: string }) {
     { label: 'International gross', sub: 'tickets sold abroad', value: f.international ?? 0, display: money(f.international ?? 0), tone: 'soft' },
     { label: 'Theatrical rentals', sub: "the studio's share of tickets", value: theatrical, display: money(theatrical) },
     { label: 'Home video & TV', sub: 'arrives after the run', value: ancillary, display: money(ancillary), tone: 'hi' },
+    ...(f.costs ? ([
+      { label: 'Script', value: f.costs.script, display: `−${money(f.costs.script)}`, tone: 'neg' },
+      { label: 'Production', sub: 'the shoot', value: f.costs.production, display: `−${money(f.costs.production)}`, tone: 'neg' },
+      { label: 'Talent fees', sub: 'director and cast', value: f.costs.fees, display: `−${money(f.costs.fees)}`, tone: 'neg' },
+      { label: 'Marketing', value: f.costs.marketing, display: `−${money(f.costs.marketing)}`, tone: 'neg' },
+    ] as BarRow[]) : []),
     { label: 'Total cost', sub: 'script, shoot, fees, marketing', value: f.cost, display: money(f.cost), tone: 'neg' },
     { label: f.profit >= 0 ? 'Profit' : 'Loss', value: f.profit, display: money(f.profit), tone: f.profit >= 0 ? 'hi' : 'neg', big: true },
   ];
@@ -63,6 +69,20 @@ export function FilmResults({ filmId }: { filmId: string }) {
           <h3>Week by week, domestic</h3>
           {f.weekly?.length ? <WeekColumns values={f.weekly.slice(0, 16)} /> : <p className="sub">No weekly figures for this film.</p>}
           {f.weekly && f.weekly.length > 1 && <p className="sub">Second weekend held {pct((f.weekly[1] ?? 0) / Math.max(1, f.weekly[0]!))} of the first.</p>}
+          {f.legs !== undefined && (
+            <p className="sub">Legs {f.legs.toFixed(1)}× the opening weekend{f.legs < 2.5 ? ': word of mouth killed it.' : f.legs > 4 ? ': word of mouth carried it.' : '.'}</p>
+          )}
+          {f.reviews && f.reviews.length > 0 && (
+            <>
+              <h3 style={{ marginTop: 14 }}>The critics</h3>
+              <ul className="ig-reviews">
+                {f.reviews.map((v) => {
+                  const c = ctx.db.critics[v.criticId];
+                  return <li key={v.criticId} className={v.score >= 70 ? 'good' : v.score < 45 ? 'bad' : ''}><b>{v.score}</b> “{v.quote}” <span className="sub">— {c ? `${c.name}, ${c.outlet}` : 'a critic'}</span></li>;
+                })}
+              </ul>
+            </>
+          )}
         </section>
         <section>
           <h3>Money in, money out</h3>
@@ -78,31 +98,37 @@ export function FilmResults({ filmId }: { filmId: string }) {
               <ul className="ig-why">{f.why.map((w, i) => <li key={i} style={{ color: w.tone === 'bad' ? 'var(--bad)' : 'var(--good)' }}>{w.text}</li>)}</ul>
             </>
           )}
+          {f.notes && f.notes.length > 0 && (
+            <>
+              <h3 style={{ marginTop: 14 }}>Behind the scenes</h3>
+              <ul className="ig-notes">{f.notes.map((n, i) => <li key={i} className={n.tone}>{n.text}</li>)}</ul>
+            </>
+          )}
         </section>
       </div>
     </div>
   );
 }
 
-type Tab = 'topWorldwide' | 'topOpening' | 'topCritic' | 'topAudience' | 'biggestFlops' | 'numberOnes' | 'lineage';
+type Tab = 'topWorldwide' | 'topOpening' | 'topCritic' | 'topAudience' | 'biggestFlops' | 'numberOnes' | 'lineage' | 'ours';
 const TABS: [Tab, string][] = [
   ['topWorldwide', 'Worldwide'], ['topOpening', 'Openings'], ['topCritic', 'Critics'], ['topAudience', 'Audiences'], ['biggestFlops', 'Flops'], ['numberOnes', 'No. 1 by year'],
-  ['lineage', 'Record lineage'],
+  ['lineage', 'Record lineage'], ['ours', 'Our films'],
 ];
 
 /** All-time records: the history book, as infographic bars. Your films are highlighted. */
-export function Records() {
+export function Records({ initialTab = 'topWorldwide' }: { initialTab?: Tab }) {
   const g = useGame();
   const ctx = ctxOf(g)!;
   const save = g.save!;
-  const [tab, setTab] = useState<Tab>('topWorldwide');
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [adjusted, setAdjusted] = useState(true);
   const recs = useMemo(() => {
     const book = seedHistoryFromPacks(ctx.db, save.startYear);
     book.films.push(...g.world.films);
     return allTimeRecords(ctx.cfg, book, { limit: 15, adjustToYear: adjusted ? save.date.year : undefined });
   }, [ctx, g.world.films, save.startYear, save.date.year, adjusted]);
-  const rows: RecordRow[] = tab === 'lineage' ? [] : tab === 'numberOnes' ? [...recs.numberOnes].reverse().slice(0, 15) : recs[tab];
+  const rows: RecordRow[] = tab === 'lineage' || tab === 'ours' ? [] : tab === 'numberOnes' ? [...recs.numberOnes].reverse().slice(0, 15) : recs[tab];
   const isScore = tab === 'topCritic' || tab === 'topAudience';
   const name = (r: FilmRecord) => ctx.db.studios[r.studioId]?.shortName ?? 'Indie';
   const bars: BarRow[] = rows.map((r) => ({
@@ -120,9 +146,9 @@ export function Records() {
       </div>
       <div className="ig-tabs">
         {TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
-        {tab !== 'lineage' && <label style={{ marginLeft: 'auto', fontFamily: 'var(--f-head)' }}><input type="checkbox" checked={adjusted} onChange={(e) => setAdjusted(e.target.checked)} /> In {save.date.year} dollars</label>}
+        {tab !== 'lineage' && tab !== 'ours' && <label style={{ marginLeft: 'auto', fontFamily: 'var(--f-head)' }}><input type="checkbox" checked={adjusted} onChange={(e) => setAdjusted(e.target.checked)} /> In {save.date.year} dollars</label>}
       </div>
-      {tab === 'lineage' ? <Lineage /> : <Bars key={tab + adjusted} rows={bars} wide />}
+      {tab === 'lineage' ? <Lineage /> : tab === 'ours' ? <OurFilms /> : <Bars key={tab + adjusted} rows={bars} wide />}
       <p className="sub" style={{ marginTop: 10 }}>★ and red bars are your studio's films. {g.world.films.length + Object.values(ctx.db.films).filter((f) => f.year < save.startYear).length} films in the book.</p>
     </div>
   );
@@ -173,5 +199,29 @@ function Lineage() {
         })}
       </ol>
     </div>
+  );
+}
+
+/** Every film the studio has released, newest first; each opens its books. */
+function OurFilms() {
+  const g = useGame();
+  const ctx = ctxOf(g)!;
+  const films = [...g.save!.films].reverse();
+  if (!films.length) return <p className="sub">No films released yet.</p>;
+  const total = films.reduce((s, f) => s + f.profit, 0);
+  return (
+    <table className="ig-films">
+      <thead><tr><th>Film</th><th>Opened</th><th>Critics</th><th>Audiences</th><th>Worldwide</th><th>Profit</th></tr></thead>
+      <tbody>
+        {films.map((f, i) => (
+          <tr key={f.id ?? `${f.title}-${i}`} className={f.id ? 'link' : ''} onClick={() => f.id && g.setView({ kind: 'results', filmId: f.id })}>
+            <td><b>{f.title}</b><div className="sub">{ctx.db.genres[f.genre]?.name} · {f.verdict}</div></td>
+            <td>{dateLabel(f.release)}</td><td>{f.criticScore}</td><td>{f.audienceScore}</td><td>{money(f.worldwide)}</td>
+            <td className={f.profit >= 0 ? 'good' : 'bad'}>{money(f.profit)}</td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot><tr><td colSpan={5}>{films.length} film{films.length === 1 ? '' : 's'}, lifetime</td><td className={total >= 0 ? 'good' : 'bad'}>{money(total)}</td></tr></tfoot>
+    </table>
   );
 }
