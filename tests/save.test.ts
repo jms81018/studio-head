@@ -71,10 +71,12 @@ describe('save files', () => {
 
   it('upgrades a format 1 save (the step 5 browser autosave) to the current format', () => {
     const play = playN(2);
-    const v1 = { format: 'studio-head-save', version: 1, savedAt: 'x', label: 'old', packs: packList(res.packs), play: JSON.parse(JSON.stringify(play)) };
+    // A step 5 save had none of the weekly game's fields.
+    const { slate: _s, bookings: _b, flows: _f, inbox: _i, desk: _d, ledger: _l, nextId: _n, ...old } = JSON.parse(JSON.stringify(play)) as typeof play;
+    const v1 = { format: 'studio-head-save', version: 1, savedAt: 'x', label: 'old', packs: packList(res.packs), play: old };
     const { save } = readSaveFile(v1, res.packs);
     expect(save.version).toBe(SAVE_VERSION);
-    expect(save.play).toEqual(play);
+    expect(save.play).toEqual({ ...play, slate: [], bookings: [], flows: [], inbox: [], desk: { offers: [], arrived: play.date }, ledger: [], nextId: 1 });
     expect(save.world).toEqual(emptyWorld());
   });
 

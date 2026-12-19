@@ -316,6 +316,30 @@
       "indie": 500000
     }
   },
+  "pipeline": {
+    "_readme": "The weekly game (step 6). Timing and presentation only: costs and revenue are the studioSim rules above. A film is in pre-production for preProductionWeeks after greenlight, shooting until studioSim.personBusyWeeks, then in post until release.",
+    "preProductionWeeks": 6,
+    "_maxRunWeeks": "Weeks of grosses shown before a film's final results; anything left is counted then.",
+    "maxRunWeeks": 16,
+    "pitchDeskEveryWeeks": 6,
+    "chartSize": 10,
+    "inboxKeep": 80,
+    "simUntilMaxWeeks": 52,
+    "_newcomers": "New faces entering the business each January (generated people, kept in the save).",
+    "newActorsPerYear": 10,
+    "newDirectorsPerYear": 1,
+    "_heat": "Exhibitor heat before release = 50 + heatScale x log2(tracked opening / a neutral film's opening). Tracking uses only what the trade can see: star draw, marketing, season, competition, genre, budget.",
+    "heatScale": 22,
+    "_crowd": "Crowd reaction on opening weekend = 50 + crowdScale x log2(actual opening / tracking).",
+    "crowdScale": 30
+  },
+  "rivalCasting": {
+    "_readme": "Rival films hire real people, so they are busy. A rival film books its cast when its shoot starts (studioSim.leadTimeWeeks before release) for studioSim.personBusyWeeks. Rivals keep about this share of active actors and directors busy, preferring people whose draw suits the film; stars are in demand.",
+    "actorBusyShare": 0.3,
+    "directorBusyShare": 0.3,
+    "supportingChance": 0.5,
+    "drawSpread": 18
+  },
   "talentMarket": {
     "_readme": "EXPERIMENT, off by default: in-demand people are sometimes booked by other studios when you try to hire them. Chance = maxBooked x how far their reputation is above reputationFrom.",
     "enabled": false,

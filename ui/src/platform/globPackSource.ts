@@ -6,7 +6,7 @@ import type { PackSource } from '../../../engine';
  */
 const PREFIX = '../../../packs/';
 const json = import.meta.glob('../../../packs/**/*.json', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
-const images = import.meta.glob('../../../packs/**/images/**/*.{png,jpg,jpeg,webp,gif,svg}', {
+const images = import.meta.glob('../../../packs/**/images/**/*.{png,jpg,jpeg,webp,gif,svg,woff2,woff,ttf,otf}', {
   query: '?url', import: 'default', eager: true,
 }) as Record<string, string>;
 

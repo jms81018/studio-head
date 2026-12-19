@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Ext, Id, Year } from './common';
 import { Actor, Character, Critic, Director, Film, Franchise, Genre, StoryBeat, Studio } from './entities';
+import { EraSkin } from './skin';
 
 export const PACK_FORMAT_VERSION = 1;
 
@@ -56,6 +57,7 @@ export const COLLECTIONS = {
   films: { idType: 'film', schema: Film },
   critics: { idType: 'critic', schema: Critic },
   story_beats: { idType: 'beat', schema: StoryBeat },
+  eras: { idType: 'era', schema: EraSkin },
 } as const;
 
 export type CollectionName = keyof typeof COLLECTIONS;
@@ -83,6 +85,8 @@ export interface Database {
   films: Record<string, Film>;
   critics: Record<string, Critic>;
   story_beats: Record<string, StoryBeat>;
+  /** Era skins (presentation only). */
+  eras: Record<string, EraSkin>;
   /** Merged word lists: "<file>.<key>" → words. */
   lists: Record<string, string[]>;
 }
@@ -95,5 +99,5 @@ export function list(db: Database, key: string): string[] {
 }
 
 export function emptyDatabase(): Database {
-  return { actors: {}, directors: {}, studios: {}, genres: {}, franchises: {}, characters: {}, films: {}, critics: {}, story_beats: {}, lists: {} };
+  return { actors: {}, directors: {}, studios: {}, genres: {}, franchises: {}, characters: {}, films: {}, critics: {}, story_beats: {}, eras: {}, lists: {} };
 }

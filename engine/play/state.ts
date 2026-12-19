@@ -1,0 +1,127 @@
+/**
+ * The play section of a save: everything about the player's studio that changes week to week.
+ * Pack content is never copied in; people and films are referred to by id.
+ */
+import type { CreditRole } from '../model/entities';
+import type { CastSlot } from '../model/production';
+import type { DiscoveredStats, GameDate, StatChange } from '../model/world';
+import type { FilmResult } from '../sim/film';
+import type { Pitch } from '../sim/pitch';
+
+/** One finished film, as the studio's own record of it. */
+export interface MadeFilm {
+  /** The production it came from (weekly game only). */
+  id?: string;
+  title: string;
+  genre: string;
+  release: GameDate;
+  leadIds: string[];
+  directorId: string;
+  criticScore: number;
+  audienceScore: number;
+  openingWeekend: number;
+  worldwide: number;
+  cost: number;
+  profit: number;
+  roi: number;
+  verdict: string;
+  legacy: number;
+  /** Weekly game only: the run and where the money came from, for the results screen. */
+  weekly?: number[];
+  domestic?: number;
+  international?: number;
+  theatrical?: number;
+  ancillary?: number;
+}
+
+/** A script offered to the studio: the pitch, what the writer asks, what it needs to shoot. */
+export interface PitchOffer {
+  pitch: Pitch;
+  price: number;
+  budgetNeeded: number;
+}
+
+/** A person committed to a film for a span of weeks (absolute weeks, from inclusive, to exclusive). */
+export interface Booking {
+  personId: string;
+  from: number;
+  to: number;
+  filmId: string;
+  title: string;
+  studioId: string;
+  role: CreditRole;
+}
+
+/** Money that moves on a later week: marketing goes out before release, rentals come in after. */
+export interface CashFlow {
+  week: number;
+  amount: number;
+  kind: 'marketing' | 'theatrical' | 'ancillary';
+  filmId: string;
+}
+
+export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board';
+
+export interface InboxItem {
+  id: number;
+  date: GameDate;
+  kind: InboxKind;
+  title: string;
+  body: string;
+  filmId?: string;
+  /** Stops "sim until something needs me". */
+  attention: boolean;
+}
+
+/** A film's results as kept while it plays in theaters (the full result minus the competitor list). */
+export type StoredResult = Omit<FilmResult, 'competitors'>;
+
+/** A greenlit film, from pre-production to the end of its theatrical run. */
+export interface Production {
+  id: string;
+  pitch: Pitch;
+  directorId: string;
+  cast: CastSlot[];
+  budget: number;
+  beatIds: string[];
+  marketing: number;
+  greenlit: GameDate;
+  release: GameDate;
+  costs: { script: number; production: number; fees: number; marketing: number };
+  /** Set on release week. */
+  result?: StoredResult;
+}
+
+/** Money by calendar year, as it actually moved. */
+export interface LedgerYear {
+  year: number;
+  /** Scripts, production budgets and fees, paid at greenlight. */
+  spent: number;
+  marketing: number;
+  overhead: number;
+  theatrical: number;
+  ancillary: number;
+}
+
+export interface PlaySave {
+  saveSeed: string;
+  studioId: string;
+  startYear: number;
+  /** The current week. */
+  date: GameDate;
+  cash: number;
+  statChanges: StatChange[];
+  discovered: DiscoveredStats;
+  films: MadeFilm[];
+  /** Counts pitch desks offered, so every offer is new but reproducible from the seed. */
+  pitchCounter: number;
+  // ─── Weekly game (save format 3) ───
+  slate: Production[];
+  bookings: Booking[];
+  flows: CashFlow[];
+  inbox: InboxItem[];
+  desk: { offers: PitchOffer[]; arrived: GameDate };
+  ledger: LedgerYear[];
+  /** Next id for productions and inbox items. */
+  nextId: number;
+}

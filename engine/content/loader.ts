@@ -79,7 +79,8 @@ export interface LoadOptions {
   enabled?: string[];
 }
 
-const IMAGE_RE = /^images\/.+\.(png|jpe?g|webp|gif|svg)$/i;
+/** Media files: images, plus fonts that era skins bring (images/fonts/). */
+const IMAGE_RE = /^images\/.+\.(png|jpe?g|webp|gif|svg|woff2?|ttf|otf)$/i;
 
 /** Load, validate and merge every pack the source offers. Never throws for bad content: it reports. */
 export async function loadPacks(source: PackSource, options: LoadOptions = {}): Promise<LoadResult> {
@@ -198,6 +199,7 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
           issues.push({ severity: 'warning', pack: pid, file, path: `${at}.id`, message: `new record "${rec.id}" uses pack prefix "${idParts.pack}"; new records should use "${pid}:"` });
         }
         resolvePortrait(rec, pack.dir, fileSet, pid, file, issues);
+        if (collection === 'eras') resolveFontFiles(rec as unknown as { fontFiles: { path: string }[] }, pack.dir, fileSet, pid, file, issues);
         const table = db[collection] as Record<string, unknown>;
         if (existing) {
           if (existing.collection !== collection) {
@@ -371,6 +373,19 @@ function resolvePortrait(rec: { portrait?: string }, dir: string, fileSet: Set<s
     return;
   }
   rec.portrait = `${dir}/${rec.portrait}`;
+}
+
+/** Era skins' font files: pack-relative paths become asset keys; missing files are dropped with a warning. */
+function resolveFontFiles(rec: { fontFiles: { path: string }[] }, dir: string, fileSet: Set<string>, pid: string, file: string, issues: LoadIssue[]) {
+  rec.fontFiles = rec.fontFiles.filter((f) => {
+    if (f.path.startsWith(dir + '/')) return true;
+    if (!fileSet.has(f.path)) {
+      issues.push({ severity: 'warning', pack: pid, file, message: `font "${f.path}" not found; the next font in the stack will be used` });
+      return false;
+    }
+    f.path = `${dir}/${f.path}`;
+    return true;
+  });
 }
 
 async function readJson(source: PackSource, dir: string, file: string, pid: string, issues: LoadIssue[]): Promise<unknown> {

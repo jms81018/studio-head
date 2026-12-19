@@ -1,0 +1,255 @@
+[
+  {
+    "id": "base:era.1980s",
+    "name": "Newsprint and phone slips",
+    "years": [
+      1980,
+      1989
+    ],
+    "fonts": {
+      "masthead": "'Abril Fatface', Georgia, serif",
+      "headline": "'Oswald', 'Arial Narrow', sans-serif",
+      "body": "'Source Serif 4', Georgia, serif",
+      "note": "'Courier Prime', 'Courier New', monospace",
+      "hand": "'Permanent Marker', 'Comic Sans MS', cursive"
+    },
+    "fontFiles": [
+      {
+        "family": "Abril Fatface",
+        "path": "images/fonts/abril-fatface-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "Oswald",
+        "path": "images/fonts/oswald-latin-300-normal.woff2",
+        "weight": "300",
+        "style": "normal"
+      },
+      {
+        "family": "Oswald",
+        "path": "images/fonts/oswald-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "Oswald",
+        "path": "images/fonts/oswald-latin-500-normal.woff2",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "Oswald",
+        "path": "images/fonts/oswald-latin-700-normal.woff2",
+        "weight": "700",
+        "style": "normal"
+      },
+      {
+        "family": "Source Serif 4",
+        "path": "images/fonts/source-serif-4-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "Source Serif 4",
+        "path": "images/fonts/source-serif-4-latin-600-normal.woff2",
+        "weight": "600",
+        "style": "normal"
+      },
+      {
+        "family": "Source Serif 4",
+        "path": "images/fonts/source-serif-4-latin-400-italic.woff2",
+        "weight": "400",
+        "style": "italic"
+      },
+      {
+        "family": "Courier Prime",
+        "path": "images/fonts/courier-prime-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "Courier Prime",
+        "path": "images/fonts/courier-prime-latin-700-normal.woff2",
+        "weight": "700",
+        "style": "normal"
+      },
+      {
+        "family": "Permanent Marker",
+        "path": "images/fonts/permanent-marker-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "Anton",
+        "path": "images/fonts/anton-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "Playfair Display",
+        "path": "images/fonts/playfair-display-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "Playfair Display",
+        "path": "images/fonts/playfair-display-latin-700-normal.woff2",
+        "weight": "700",
+        "style": "normal"
+      },
+      {
+        "family": "Playfair Display",
+        "path": "images/fonts/playfair-display-latin-400-italic.woff2",
+        "weight": "400",
+        "style": "italic"
+      },
+      {
+        "family": "Audiowide",
+        "path": "images/fonts/audiowide-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "Cinzel",
+        "path": "images/fonts/cinzel-latin-900-normal.woff2",
+        "weight": "900",
+        "style": "normal"
+      },
+      {
+        "family": "Bungee",
+        "path": "images/fonts/bungee-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "Pacifico",
+        "path": "images/fonts/pacifico-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "Monoton",
+        "path": "images/fonts/monoton-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "VT323",
+        "path": "images/fonts/vt323-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "Barlow Condensed",
+        "path": "images/fonts/barlow-condensed-latin-500-normal.woff2",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "Barlow Condensed",
+        "path": "images/fonts/barlow-condensed-latin-700-normal.woff2",
+        "weight": "700",
+        "style": "normal"
+      },
+      {
+        "family": "Barlow Condensed",
+        "path": "images/fonts/barlow-condensed-latin-800-normal.woff2",
+        "weight": "800",
+        "style": "normal"
+      },
+      {
+        "family": "Barlow Condensed",
+        "path": "images/fonts/barlow-condensed-latin-600-italic.woff2",
+        "weight": "600",
+        "style": "italic"
+      }
+    ],
+    "palette": {
+      "ground": "#4a2d1b",
+      "groundDark": "#2e1b10",
+      "paper": "#ebe6d8",
+      "ink": "#16130f",
+      "accent": "#c8231b",
+      "mute": "#6a6357",
+      "good": "#1f6b2b",
+      "bad": "#c8231b",
+      "board": "#b4844f",
+      "brass": "#c9a24f"
+    },
+    "texture": "newsprint",
+    "case": "uppercase",
+    "trade": {
+      "name": "The Reel Ledger",
+      "chartTitle": "Weekend box office",
+      "price": "50¢"
+    },
+    "panels": {
+      "heat": {
+        "label": "Exhibitor heat",
+        "style": "dial"
+      },
+      "inbox": {
+        "label": "In-tray",
+        "style": "memos"
+      },
+      "slate": {
+        "label": "The slate",
+        "style": "cork"
+      },
+      "ticker": {
+        "label": "Wire"
+      }
+    },
+    "heatZones": [
+      {
+        "name": "Dead",
+        "color": "#6b6b6b"
+      },
+      {
+        "name": "Polite",
+        "color": "#9a8d63"
+      },
+      {
+        "name": "Buzzing",
+        "color": "#d9a13a"
+      },
+      {
+        "name": "Hot",
+        "color": "#d8601f"
+      },
+      {
+        "name": "Riot",
+        "color": "#c8231b"
+      }
+    ],
+    "words": {
+      "homeVideo": "cassette",
+      "homeVideoPlural": "cassettes",
+      "phone": "phone slip",
+      "press": "talk shows"
+    },
+    "event": {
+      "title": "Opening Weekend",
+      "fonts": {
+        "display": "'Bungee', 'Arial Black', sans-serif",
+        "title": "'Monoton', 'Bungee', sans-serif",
+        "label": "'Barlow Condensed', 'Arial Narrow', sans-serif",
+        "readout": "'VT323', 'Courier New', monospace"
+      },
+      "palette": {
+        "bg": "#1a0b2e",
+        "bgDeep": "#07030f",
+        "glow": "#ff3d8b",
+        "glow2": "#29e3ff",
+        "ink": "#f6f0ff",
+        "home": "#ff3d8b",
+        "away": "#29e3ff"
+      },
+      "grid": true,
+      "scanlines": true,
+      "meterLabel": "Crowd reaction",
+      "feudLabel": "Bad blood"
+    }
+  }
+]

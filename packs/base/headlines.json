@@ -1,0 +1,87 @@
+{
+  "_readme": [
+    "Headline and memo templates for the weekly hub. Each key is a list of variants; one is picked at random.",
+    "Placeholders: {title} {studio} {gross} {total} {weekend} {rank} {weeks} {rival} {rivalStudio} {star} {director} {genre} {date} {cash} {profit} {count} {year}.",
+    "Packs add variants to any key; they are merged, never replaced."
+  ],
+  "number_one": [
+    "‘{title}’ holds the top spot with {weekend}",
+    "{studio}’s ‘{title}’ rules the weekend at {weekend}",
+    "Nothing can touch ‘{title}’: {weekend} and counting",
+    "‘{title}’ is No. 1 again; {total} so far"
+  ],
+  "number_one_new": [
+    "‘{title}’ storms in at No. 1 with {weekend}",
+    "{studio} takes the weekend: ‘{title}’ opens to {weekend}",
+    "Lines round the block for ‘{title}’, a {weekend} debut"
+  ],
+  "big_opening": [
+    "‘{title}’ bows strong at {weekend}",
+    "Exhibitors cheer as ‘{title}’ opens to {weekend}"
+  ],
+  "bomb": [
+    "‘{title}’ fizzles with {weekend} on its first weekend",
+    "Empty seats for {studio}’s ‘{title}’: just {weekend}",
+    "‘{title}’ bombs; {studio} brass decline comment"
+  ],
+  "legs": [
+    "‘{title}’ refuses to fade: {total} after {weeks} weeks",
+    "Word of mouth keeps ‘{title}’ in the top ten, week {weeks}"
+  ],
+  "showdown": [
+    "{studio} and {rivalStudio} square off: ‘{title}’ vs ‘{rival}’",
+    "Weekend war: ‘{title}’ takes on ‘{rival}’ head to head",
+    "{rivalStudio} moves ‘{rival}’ into {studio}’s path"
+  ],
+  "showdown_deck": [
+    "Two studios, one weekend, and only so many screens. Exhibitors are already picking sides.",
+    "The trade expects a dogfight for the holiday crowd, and neither studio is blinking.",
+    "Both camps say they welcome the competition. Neither means it."
+  ],
+  "cameras_roll": [
+    "Cameras roll on {studio}’s ‘{title}’",
+    "{director} starts shooting ‘{title}’ with {star}"
+  ],
+  "wrap": [
+    "‘{title}’ wraps; {studio} eyes a {date} release",
+    "That’s a wrap on ‘{title}’"
+  ],
+  "slow_week": [
+    "Quiet weekend at the box office as studios hold their fire",
+    "Exhibitors wait out a soft week",
+    "Box office takes a breather"
+  ],
+  "memo_scripts": [
+    "{count} new scripts came in from the agencies. Coverage is attached; the writers want answers before the next batch."
+  ],
+  "memo_cameras": [
+    "Day one on ‘{title}’ went fine. {director} is on schedule, {star} is in the trailer and not complaining yet."
+  ],
+  "memo_wrap": [
+    "‘{title}’ has wrapped. Post-production now; the release is set for {date}."
+  ],
+  "memo_campaign": [
+    "The campaign for ‘{title}’ starts this week: trailers in theaters, TV spots, posters on the boulevards. {cash} goes out the door."
+  ],
+  "memo_opening_hit": [
+    "We opened at No. {rank} with {weekend}. Exhibitors are asking for more prints."
+  ],
+  "memo_opening_ok": [
+    "‘{title}’ opened at No. {rank} with {weekend}. Solid, not spectacular."
+  ],
+  "memo_opening_soft": [
+    "‘{title}’ came in at No. {rank} with {weekend}. Softer than tracking. Word of mouth has to carry it now."
+  ],
+  "memo_results": [
+    "‘{title}’ has finished its run: {total} domestic. The books on it: {profit}."
+  ],
+  "memo_broke": [
+    "Accounting says we are {cash} in the red. Nothing more can be greenlit until money comes in."
+  ],
+  "memo_year": [
+    "{year} is in the books: {count} releases, {profit} for the year. The board will read this closely."
+  ],
+  "memo_welcome": [
+    "The keys to the lot are yours. Scripts are on the desk, the trade paper is on the blotter, and the board meets at year end. Greenlight something, then let the weeks roll: we'll stop you when something needs you."
+  ]
+}

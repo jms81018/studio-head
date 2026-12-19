@@ -11,17 +11,40 @@ import type { LoadedPack } from '../content/loader';
 import { Rating } from '../model/common';
 import { Actor, CreditRole, Director } from '../model/entities';
 import type { Chronicle, FilmRecord, HistoryBook } from '../model/world';
-import type { PlaySave } from '../play/desk';
+import type { PlaySave } from '../play/state';
 import type { SimContext } from '../sim/quality';
 import { addFilms, seedHistoryFromPacks } from '../world/history';
 import { withTalent } from '../world/talent';
 
 export const SAVE_FORMAT = 'studio-head-save';
 /** Bump when the save shape changes, and add a migration from the previous version. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 const GameDate = z.object({ year: z.number().int(), week: z.number().int().min(1).max(52) });
 const Range = z.object({ lo: z.number(), hi: z.number() });
+
+const PitchSchema = z.object({
+  script: z.object({ id: z.string(), title: z.string(), genre: z.string(), logline: z.string(), quality: z.number(), scope: z.number() }),
+  coverage: z.string(),
+});
+const OfferSchema = z.object({ pitch: PitchSchema, price: z.number(), budgetNeeded: z.number() });
+/** A film's results while it plays. The parts the game reads are checked; the rest is kept as is. */
+const ResultSchema = z.looseObject({
+  title: z.string(), criticScore: z.number(), audienceScore: z.number(), worldwide: z.number(), profit: z.number(), roi: z.number(),
+  verdict: z.string(), legacy: z.number(), finalQuality: z.number(),
+  boxOffice: z.looseObject({ openingWeekend: z.number(), weekly: z.array(z.number()), domestic: z.number(), international: z.number() }),
+  costs: z.looseObject({ total: z.number() }),
+  revenueSplit: z.object({ theatrical: z.number(), ancillary: z.number() }),
+  reviews: z.array(z.looseObject({ score: z.number() })),
+  record: z.lazy(() => FilmRecordSchema),
+});
+const ProductionSchema = z.object({
+  id: z.string(), pitch: PitchSchema, directorId: z.string(),
+  cast: z.array(z.object({ personId: z.string(), role: z.enum(['lead', 'supporting', 'cameo', 'voice']), characterId: z.string().optional() })),
+  budget: z.number(), beatIds: z.array(z.string()), marketing: z.number(), greenlit: GameDate, release: GameDate,
+  costs: z.object({ script: z.number(), production: z.number(), fees: z.number(), marketing: z.number() }),
+  result: ResultSchema.optional(),
+});
 
 const PlaySaveSchema = z.object({
   saveSeed: z.string().min(1),
@@ -34,11 +57,26 @@ const PlaySaveSchema = z.object({
   })),
   discovered: z.record(z.string(), z.record(z.string(), Range)),
   films: z.array(z.object({
+    id: z.string().optional(),
     title: z.string(), genre: z.string(), release: GameDate, leadIds: z.array(z.string()), directorId: z.string(),
     criticScore: z.number(), audienceScore: z.number(), openingWeekend: z.number(), worldwide: z.number(),
     cost: z.number(), profit: z.number(), roi: z.number(), verdict: z.string(), legacy: z.number(),
+    weekly: z.array(z.number()).optional(), domestic: z.number().optional(), international: z.number().optional(),
+    theatrical: z.number().optional(), ancillary: z.number().optional(),
   })),
   pitchCounter: z.number().int().min(0),
+  slate: z.array(z.lazy(() => ProductionSchema)),
+  bookings: z.array(z.object({
+    personId: z.string(), from: z.number().int(), to: z.number().int(), filmId: z.string(), title: z.string(), studioId: z.string(), role: CreditRole,
+  })),
+  flows: z.array(z.object({ week: z.number().int(), amount: z.number(), kind: z.enum(['marketing', 'theatrical', 'ancillary']), filmId: z.string() })),
+  inbox: z.array(z.object({
+    id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board']),
+    title: z.string(), body: z.string(), filmId: z.string().optional(), attention: z.boolean(),
+  })),
+  desk: z.object({ offers: z.array(z.lazy(() => OfferSchema)), arrived: GameDate }),
+  ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number() })),
+  nextId: z.number().int().min(1),
 });
 
 const FilmRecordSchema = z.object({
@@ -81,12 +119,21 @@ const SaveFileSchema = z.object({
   world: WorldSchema,
 });
 
-export type SaveFile = z.infer<typeof SaveFileSchema>;
+/** A save file. The schema checks it; the play section is typed as the engine's own PlaySave. */
+export type SaveFile = Omit<z.infer<typeof SaveFileSchema>, 'play'> & { play: PlaySave };
 
 /** version n → n+1. Each takes the raw object of version n and returns version n+1. */
 const MIGRATIONS: Record<number, (raw: Record<string, unknown>) => Record<string, unknown>> = {
   // Format 1 (browser autosave, step 5) had no world section.
   1: (raw) => ({ ...raw, version: 2, world: emptyWorld() }),
+  // Format 2 (step 5 desk) had no weekly game: nothing in production, nothing owed, an empty desk.
+  2: (raw) => {
+    const play = raw.play as Record<string, unknown>;
+    return {
+      ...raw, version: 3,
+      play: { ...play, slate: [], bookings: [], flows: [], inbox: [], desk: { offers: [], arrived: play.date }, ledger: [], nextId: 1 },
+    };
+  },
 };
 
 export class SaveError extends Error {}
@@ -135,7 +182,7 @@ export function readSaveFile(raw: unknown, loadedPacks: readonly LoadedPack[]): 
     else if (cur !== p.version) warnings.push(`Made with "${p.id}" ${p.version}; you have ${cur}. Some details may differ.`);
   }
   for (const id of now.keys()) if (!parsed.data.packs.some((p) => p.id === id)) warnings.push(`The pack "${id}" wasn't part of this save; its content joins the world now.`);
-  return { save: parsed.data as SaveFile, warnings };
+  return { save: parsed.data as unknown as SaveFile, warnings };
 }
 
 /** Where saves live. The browser build uses IndexedDB; the desktop build will use files. */

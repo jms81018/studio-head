@@ -105,7 +105,30 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
   const breakout = Math.exp(x.genre.breakout * b.breakoutWeight * (x.audienceScore - b.breakoutCenter) / 20);
   const domestic = openingWeekend * legs * breakout;
 
-  // Weekly run: week 1 includes the opening weekend; the rest decays geometrically to the total.
+  const weekly = weeklyRun(ctx, openingWeekend, domestic);
+
+  const intlRatio = keyframes(b.internationalRatio, x.year) * x.genre.internationalAppeal
+    * (1 + b.internationalDistributionWeight * (x.distribution.international - b.distributionReference) / 100)
+    * Math.exp(b.internationalStarWeight * (x.leadDraw - 50) / 50)
+    * Math.exp(rng.normal(0, b.internationalSigma));
+  const international = domestic * Math.max(0, intlRatio);
+
+  return {
+    openingWeekend: Math.round(openingWeekend),
+    weekly,
+    domestic: Math.round(domestic),
+    international: Math.round(international),
+    legs,
+    factors: { market, season, genre: x.genre.audienceSize, breakout, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, legs, internationalRatio: intlRatio, ticketPrice: tix },
+  };
+}
+
+/**
+ * A film's domestic run week by week (rounded): week 1 includes the opening weekend, the rest
+ * decays geometrically to the total. Used for every film, so rival releases chart the same way.
+ */
+export function weeklyRun(ctx: SimContext, openingWeekend: number, domestic: number): number[] {
+  const b = ctx.cfg.boxOffice;
   const week1 = Math.min(domestic, openingWeekend / b.openingWeekendShareOfWeek);
   const weekly = [week1];
   const rest = domestic - week1;
@@ -121,21 +144,7 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
     }
     if (left > 0) weekly[weekly.length - 1]! += left;
   }
-
-  const intlRatio = keyframes(b.internationalRatio, x.year) * x.genre.internationalAppeal
-    * (1 + b.internationalDistributionWeight * (x.distribution.international - b.distributionReference) / 100)
-    * Math.exp(b.internationalStarWeight * (x.leadDraw - 50) / 50)
-    * Math.exp(rng.normal(0, b.internationalSigma));
-  const international = domestic * Math.max(0, intlRatio);
-
-  return {
-    openingWeekend: Math.round(openingWeekend),
-    weekly: weekly.map(Math.round),
-    domestic: Math.round(domestic),
-    international: Math.round(international),
-    legs,
-    factors: { market, season, genre: x.genre.audienceSize, breakout, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, legs, internationalRatio: intlRatio, ticketPrice: tix },
-  };
+  return weekly.map(Math.round);
 }
 
 export interface StudioRevenue {

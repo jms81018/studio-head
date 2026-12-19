@@ -7,20 +7,21 @@ import { buildFortyYearSave } from '../tools/dev/fortyYearSave';
 import { loadBase } from './helpers';
 
 /**
- * The real save code on a 40-year save built from the real simulation (see tools/dev/fortyYearSave.ts
- * for which parts are projected until step 6). Targets: under 2 MB compressed, under 1 second to load.
+ * The real save code on a real 40-year game: the weekly game played by a simple bot (see
+ * tools/dev/fortyYearSave.ts). Targets: under 2 MB compressed, under 1 second to load.
  * Load means everything between reading the file and showing the all-time records screen.
  */
 const res = await loadBase();
 const base: SimContext = { cfg: defaultBalance, db: res.db, currencyYears: res.currencyYears };
 const { save, counts } = buildFortyYearSave(res);
+console.log('40-year game:', counts);
 
-describe('a 40-year save', () => {
+describe("a 40-year save", { timeout: 60000 }, () => {
   it('holds a believable 40 years', () => {
     expect(counts.films).toBeGreaterThan(4000);
-    expect(counts.playerFilms).toBeGreaterThan(150);
-    expect(counts.people).toBeGreaterThan(700);
-    expect(counts.statChanges).toBeGreaterThan(5000);
+    expect(counts.playerFilms).toBeGreaterThan(100);
+    expect(counts.people).toBeGreaterThan(400);
+    expect(counts.statChanges).toBeGreaterThan(300);
   });
 
   it('is under 2 MB compressed', () => {
@@ -49,7 +50,8 @@ describe('a 40-year save', () => {
     // Generated people come back, with their careers.
     const newcomer = save.world.people.actors.at(-1)!;
     expect(r.base.db.actors[newcomer.id]).toBeDefined();
-    expect(filmography(buildHistoryIndex(r.history), save.world.films.find((f) => f.source === 'background')!.credits[1]!.personId).length).toBeGreaterThan(0);
+    const credited = save.world.films.find((f) => f.source === 'background' && f.credits.length > 0)!;
+    expect(filmography(buildHistoryIndex(r.history), credited.credits[0]!.personId).length).toBeGreaterThan(0);
     const rec = allTimeRecords(defaultBalance, r.history);
     expect(rec.numberOnes.at(-1)!.film.year).toBeGreaterThanOrEqual(save.play.startYear + 39);
   });

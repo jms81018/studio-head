@@ -21,37 +21,7 @@ import { budgetNeeded, castFit, directorExecution, type SimContext } from '../si
 import { actorFee, directorFee } from '../sim/salary';
 import { Rng } from '../rng/rng';
 
-/** One finished film, as the studio's own record of it. */
-export interface MadeFilm {
-  title: string;
-  genre: string;
-  release: GameDate;
-  leadIds: string[];
-  directorId: string;
-  criticScore: number;
-  audienceScore: number;
-  openingWeekend: number;
-  worldwide: number;
-  cost: number;
-  profit: number;
-  roi: number;
-  verdict: string;
-  legacy: number;
-}
-
-export interface PlaySave {
-  saveSeed: string;
-  studioId: string;
-  startYear: number;
-  /** Today: the next film is greenlit now. */
-  date: GameDate;
-  cash: number;
-  statChanges: StatChange[];
-  discovered: DiscoveredStats;
-  films: MadeFilm[];
-  /** Counts pitches offered, so every offer is new but reproducible from the seed. */
-  pitchCounter: number;
-}
+import type { Booking, MadeFilm, PitchOffer, PlaySave } from './state';
 
 export function newPlaySave(ctx: SimContext, studioId: string, startYear: number, saveSeed: string): PlaySave {
   const studio = ctx.db.studios[studioId];
@@ -62,6 +32,7 @@ export function newPlaySave(ctx: SimContext, studioId: string, startYear: number
     date: { year: startYear, week: 10 },
     cash: Math.round(convertMoney(ctx.cfg, studio.cash, fromYear, startYear, 'productionCost')),
     statChanges: [], discovered: {}, films: [], pitchCounter: 0,
+    slate: [], bookings: [], flows: [], inbox: [], desk: { offers: [], arrived: { year: startYear, week: 10 } }, ledger: [], nextId: 1,
   };
 }
 
@@ -73,14 +44,6 @@ export function playContext(base: SimContext, save: PlaySave): SimContext {
 export const releaseLeadWeeks = (ctx: SimContext) => ctx.cfg.studioSim.leadTimeWeeks;
 
 // ─── Pitches ────────────────────────────────────────────────────────────────
-
-export interface PitchOffer {
-  pitch: Pitch;
-  /** What the writer asks for the script. */
-  price: number;
-  /** The production budget this script needs to look right. */
-  budgetNeeded: number;
-}
 
 /** How much better (or worse) the scripts that reach this studio are: prestige draws good writers. */
 export function deskQualityShift(ctx: SimContext, save: PlaySave): number {
@@ -115,6 +78,21 @@ export function offerPitches(ctx: SimContext, save: PlaySave, n = ctx.cfg.pitch.
 
 // ─── People ─────────────────────────────────────────────────────────────────
 
+/** The booking that keeps someone from starting a job over [from, to), if any. */
+export function bookingClash(play: PlaySave, personId: string, from: number, to: number): Booking | undefined {
+  return play.bookings.find((b) => b.personId === personId && b.from < to && b.to > from);
+}
+
+/** Who can't take a job starting this week, and why: personId → the booking in the way. */
+export function unavailable(ctx: SimContext, play: PlaySave): Map<string, Booking> {
+  const now = absWeek(play.date);
+  const to = now + ctx.cfg.studioSim.personBusyWeeks;
+  const out = new Map<string, Booking>();
+  for (const b of play.bookings) if (b.from < to && b.to > now && !out.has(b.personId)) out.set(b.personId, b);
+  return out;
+}
+
+
 /** A plan with only the script and date filled in, for scoring people before the cast exists. */
 export function draftPlan(save: PlaySave, pitch: Pitch, budget: number): FilmPlan {
   return { script: pitch.script, studioId: save.studioId, directorId: '', cast: [], budget, shootDate: save.date };
@@ -138,10 +116,13 @@ export interface DirectorOption {
   fee: number;
   stats: Record<string, number>;
   hidden: Record<string, KnownRange>;
+  /** Booked on another film through the shoot, so they can't take this one. */
+  busy?: Booking;
 }
 
 export function directorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): DirectorOption[] {
   const genre = ctx.db.genres[plan.script.genre]!;
+  const busy = unavailable(ctx, save);
   return Object.values(ctx.db.directors)
     .filter((d) => d.debutYear <= save.date.year && ageAt(d, save.date.year) <= 82)
     .map((d) => ({
@@ -150,6 +131,7 @@ export function directorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan)
       fee: directorFee(ctx, d, save.date),
       stats: personStatsAt(ctx.cfg, d, save.date, ctx.statChanges).stats as Record<string, number>,
       hidden: hiddenRanges(ctx, save, d),
+      ...(busy.has(d.id) ? { busy: busy.get(d.id)! } : {}),
     }))
     .sort((a, b) => b.execution - a.execution);
 }
@@ -168,10 +150,12 @@ export interface ActorOption {
   fees: Record<CastSlot['role'], number>;
   stats: Record<string, number>;
   hidden: Record<string, KnownRange>;
+  busy?: Booking;
 }
 
 export function actorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): ActorOption[] {
   const genre = ctx.db.genres[plan.script.genre]!;
+  const busy = unavailable(ctx, save);
   return Object.values(ctx.db.actors)
     .filter((a) => a.debutYear <= save.date.year && ageAt(a, save.date.year) >= 8 && ageAt(a, save.date.year) <= 90)
     .map((a) => ({
@@ -183,6 +167,7 @@ export function actorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): A
       },
       stats: personStatsAt(ctx.cfg, a, save.date, ctx.statChanges).stats as Record<string, number>,
       hidden: hiddenRanges(ctx, save, a),
+      ...(busy.has(a.id) ? { busy: busy.get(a.id)! } : {}),
     }))
     .sort((a, b) => b.fit - a.fit);
 }
@@ -218,7 +203,7 @@ export interface ReleaseWeek {
   crowding: number;
 }
 
-function competitorsAround(ctx: SimContext, save: PlaySave, date: GameDate): BackgroundFilm[] {
+export function competitorsAround(ctx: SimContext, save: PlaySave, date: GameDate): BackgroundFilm[] {
   const n = absWeek(date);
   const out: BackgroundFilm[] = [];
   for (const y of [date.year - 1, date.year, date.year + 1]) {

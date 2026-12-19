@@ -153,6 +153,17 @@ export const BalanceConfig = z.object({
     theatricalPayoutWeeks: z.number().int().min(0), ancillaryPayoutWeeks: z.number().int().min(0), personBusyWeeks: z.number().int().min(1),
     overheadPerYear: z.object({ major: z.number().min(0), mini_major: z.number().min(0), indie: z.number().min(0) }),
   }),
+  pipeline: z.object({
+    preProductionWeeks: z.number().int().min(1).max(30), maxRunWeeks: z.number().int().min(4).max(60),
+    pitchDeskEveryWeeks: z.number().int().min(1).max(26), chartSize: z.number().int().min(5).max(20),
+    inboxKeep: z.number().int().min(10).max(500), simUntilMaxWeeks: z.number().int().min(1).max(260),
+    newActorsPerYear: z.number().int().min(0).max(200), newDirectorsPerYear: z.number().int().min(0).max(50),
+    heatScale: z.number().min(1).max(60), crowdScale: z.number().min(1).max(60),
+  }),
+  rivalCasting: z.object({
+    actorBusyShare: z.number().min(0).max(0.9), directorBusyShare: z.number().min(0).max(0.9),
+    supportingChance: z.number().min(0).max(1), drawSpread: z.number().min(1).max(60),
+  }),
   talentMarket: z.object({ enabled: z.boolean(), reputationFrom: z.number().min(0).max(99), maxBooked: z.number().min(0).max(1) }),
   bots: z.object({
     random: z.object({ budgetMin: z.number().positive(), budgetMax: z.number().positive(), marketingMin: z.number().min(0), marketingMax: z.number().min(0), beatsMax: z.number().int().min(0) }),
