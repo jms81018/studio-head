@@ -168,6 +168,12 @@
       "ego": 78,
       "leakRisk": 74,
       "professionalism": 50
+    },
+    "ext": {
+      "profile": {
+        "signature": "The cocky pilot with a heart of gold.",
+        "reputation": "Every magazine's cover boy, and every publicist's problem."
+      }
     }
   },
   {
@@ -570,6 +576,12 @@
       "ego": 88,
       "leakRisk": 55,
       "professionalism": 48
+    },
+    "ext": {
+      "profile": {
+        "signature": "The femme fatale who turns out to be the only honest one.",
+        "reputation": "Gorgeous on screen, exhausting off it."
+      }
     }
   },
   {
@@ -984,7 +996,7 @@
     "birthYear": 1925,
     "debutYear": 1947,
     "nationality": "US",
-    "bio": "Former nightclub magician. A movie star in the old sense.",
+    "bio": "A former nightclub magician who has worked since 1947 in everything from musicals to murder mysteries, and does his own voices in cartoons.",
     "career": {
       "curve": "steady"
     },
@@ -1018,7 +1030,12 @@
       "leakRisk": 21,
       "professionalism": 63
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The kindly uncle with a trick up his sleeve.",
+        "reputation": "An old pro with old-pro opinions about billing."
+      }
+    }
   },
   {
     "id": "base:actor.pauline_sutter",
@@ -2155,7 +2172,7 @@
     "birthYear": 1949,
     "debutYear": 1971,
     "nationality": "US",
-    "bio": "Former fashion model who wanted to be taken seriously. Two great performances and a reputation for being difficult.",
+    "bio": "A former model who traded catalogues for character parts and became the go-to man for decent people in terrible trouble.",
     "career": {
       "curve": "steady"
     },
@@ -2184,7 +2201,12 @@
       "leakRisk": 11,
       "professionalism": 69
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The ordinary man pushed one step too far.",
+        "reputation": "Serious about the work, and serious about his trailer."
+      }
+    }
   },
   {
     "id": "base:actor.wilson_baxter",
@@ -2639,7 +2661,7 @@
     "birthYear": 1928,
     "debutYear": 1952,
     "nationality": "GB",
-    "bio": "A preacher’s daughter from Georgia. The funny best friend in every romantic comedy of the decade.",
+    "bio": "A Liverpool music-hall veteran who became the warm voice of a dozen animated grandmothers.",
     "career": {
       "curve": "steady"
     },
@@ -2667,7 +2689,12 @@
       "leakRisk": 83,
       "professionalism": 58
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The grandmother who tells the story.",
+        "reputation": "Beloved by crews; repeats every rumour she hears."
+      }
+    }
   },
   {
     "id": "base:actor.sonny_osborne",
@@ -3328,7 +3355,7 @@
     "birthYear": 1952,
     "debutYear": 1976,
     "nationality": "US",
-    "bio": "Daughter of a Kentucky horse trainer. Headlines the smaller action pictures and steals scenes in the big ones.",
+    "bio": "A Kentucky horse trainer's daughter who rides, fences and does her own falls in fantasy adventures.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -3356,7 +3383,12 @@
       "leakRisk": 10,
       "professionalism": 33
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The warrior princess on horseback.",
+        "reputation": "Fearless in the saddle, unreliable on the schedule."
+      }
+    }
   },
   {
     "id": "base:actor.pat_cardenas",
@@ -3810,7 +3842,7 @@
     "birthYear": 1959,
     "debutYear": 1982,
     "nationality": "US",
-    "bio": "Former session guitarist. A strong jaw and a growing fan club.",
+    "bio": "A session guitarist who got cast as a biker in a low-budget action film and kept getting the call.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -3836,7 +3868,12 @@
       "leakRisk": 45,
       "professionalism": 51
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The biker who rides off alone.",
+        "reputation": "Still working out what kind of star she is."
+      }
+    }
   },
   {
     "id": "base:actor.nina_echeverria",
@@ -5002,7 +5039,7 @@
     "birthYear": 1936,
     "debutYear": 1962,
     "nationality": "CA",
-    "bio": "Started out writing jokes for a late-night host. Plays the hero’s best friend so well people forget the hero.",
+    "bio": "A Vancouver comedy writer who switched sides of the camera and became the best second lead in action pictures.",
     "career": {
       "curve": "steady"
     },
@@ -5030,7 +5067,12 @@
       "leakRisk": 17,
       "professionalism": 83
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The partner who gets the last laugh and the last shot.",
+        "reputation": "Total professional; studios trust her with nervous leads."
+      }
+    }
   },
   {
     "id": "base:actor.merle_wyndham",
@@ -5162,7 +5204,7 @@
     "birthYear": 1941,
     "debutYear": 1960,
     "nationality": "US",
-    "bio": "Once sold encyclopaedias door to door. Reliable second lead in war pictures and car chases.",
+    "bio": "Sold encyclopaedias door to door until a director spotted him in a diner. The most versatile tough guy in town.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -5192,7 +5234,12 @@
       "leakRisk": 24,
       "professionalism": 77
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The quiet mercenary who turns out to have read Tolstoy.",
+        "reputation": "Never has an off day. Directors call him the metronome."
+      }
+    }
   },
   {
     "id": "base:actor.vivian_eastman",
@@ -5495,7 +5542,7 @@
     "birthYear": 1943,
     "debutYear": 1965,
     "nationality": "US",
-    "bio": "Former fencing hopeful. The tough guy with a soft spot, in every picture.",
+    "bio": "Former fencing hopeful. The tough customer with a soft spot, in every picture.",
     "career": {
       "curve": "steady"
     },
@@ -5743,7 +5790,7 @@
     "birthYear": 1939,
     "debutYear": 1963,
     "nationality": "CA",
-    "bio": "Studied architecture and never finished. Wins notices even when the picture loses money.",
+    "bio": "A Toronto architecture student who walked onto a stage and never walked off. Specialises in men with secrets.",
     "career": {
       "curve": "steady"
     },
@@ -5771,7 +5818,12 @@
       "leakRisk": 5,
       "professionalism": 55
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The husband with a second life.",
+        "reputation": "Thoughtful, low-key and very good at keeping quiet."
+      }
+    }
   },
   {
     "id": "base:actor.joyce_dabney",
@@ -6195,7 +6247,7 @@
     "birthYear": 1963,
     "debutYear": 1985,
     "nationality": "US",
-    "bio": "Discovered doing dinner theatre in Phoenix. Still waiting tables between stunt calls.",
+    "bio": "A Phoenix dinner-theatre discovery with her first film shooting this year and an opinion about every line in it.",
     "career": {
       "curve": "steady"
     },
@@ -6223,7 +6275,12 @@
       "leakRisk": 32,
       "professionalism": 70
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The prom queen with a switchblade, on her audition tape at least.",
+        "reputation": "Talked about before anyone has seen her act."
+      }
+    }
   },
   {
     "id": "base:actor.edie_dowling",
@@ -6529,7 +6586,7 @@
     "birthYear": 1954,
     "debutYear": 1975,
     "nationality": "US",
-    "bio": "Grew up on a Montana cattle ranch. Known for a catchphrase they now refuse to say.",
+    "bio": "Grew up on a Montana cattle ranch and became a screwball comedy lead with a catchphrase she now refuses to say.",
     "career": {
       "curve": "steady"
     },
@@ -6557,7 +6614,12 @@
       "leakRisk": 29,
       "professionalism": 68
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The fast-talking reporter who gets the scoop.",
+        "reputation": "Quick, funny and tired of being asked for the catchphrase."
+      }
+    }
   },
   {
     "id": "base:actor.nancy_bloom",
@@ -7674,7 +7736,7 @@
     "birthYear": 1934,
     "debutYear": 1958,
     "nationality": "US",
-    "bio": "A former cheerleading coach from Ohio. A scene-stealer studios love and leads dread.",
+    "bio": "A former cheerleading coach from Ohio who became the busiest comic character actress of the sixties.",
     "career": {
       "curve": "steady"
     },
@@ -7703,7 +7765,12 @@
       "leakRisk": 54,
       "professionalism": 55
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The nosy neighbour who knows everything.",
+        "reputation": "Warm, funny and a terrible keeper of secrets."
+      }
+    }
   },
   {
     "id": "base:actor.lana_grimes",
@@ -9213,7 +9280,7 @@
     "birthYear": 1963,
     "debutYear": 1985,
     "nationality": "MX",
-    "bio": "Ex-minor-league catcher. Funny in rooms, untested on screen.",
+    "bio": "Grew up in Monterrey and played minor-league baseball in Texas before a comedy audition on a dare. His first film opens this year.",
     "career": {
       "curve": "steady"
     },
@@ -9241,7 +9308,12 @@
       "leakRisk": 20,
       "professionalism": 80
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "Deadpan reactions that make bigger names look slow.",
+        "reputation": "Agents say he never blows a take."
+      }
+    }
   },
   {
     "id": "base:actor.joe_lozano",
@@ -9540,7 +9612,7 @@
     "birthYear": 1941,
     "debutYear": 1959,
     "nationality": "US",
-    "bio": "Discovered doing dinner theatre in Phoenix. The name studios call when a picture needs to open.",
+    "bio": "A Phoenix dinner-theatre ham who found his calling in war pictures. Twenty-five years of square jaws and bad attitudes.",
     "career": {
       "curve": "steady"
     },
@@ -9568,7 +9640,12 @@
       "leakRisk": 28,
       "professionalism": 67
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The sergeant who won't leave anyone behind.",
+        "reputation": "Delivers every time, and expects the poster to say so."
+      }
+    }
   },
   {
     "id": "base:actor.ida_farrell",
@@ -9660,7 +9737,7 @@
     "birthYear": 1945,
     "debutYear": 1964,
     "nationality": "US",
-    "bio": "Started in commercials for a mattress company. The tough guy with a soft spot, in every picture.",
+    "bio": "Started in mattress commercials and ended up as the screen's most convincing woman with a gun.",
     "career": {
       "curve": "steady"
     },
@@ -9689,7 +9766,12 @@
       "leakRisk": 1,
       "professionalism": 69
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The cop who figures it out first and gets no credit.",
+        "reputation": "Tough, guarded and ruthless about her privacy."
+      }
+    }
   },
   {
     "id": "base:actor.bo_salcedo",
@@ -10315,7 +10397,7 @@
     "birthYear": 1967,
     "debutYear": 1985,
     "nationality": "US",
-    "bio": "A drama-conservatory dropout. Did one fight scene everyone talked about.",
+    "bio": "Eighteen, a conservatory dropout and the star of one fight scene that every casting director has watched.",
     "career": {
       "curve": "steady"
     },
@@ -10344,7 +10426,12 @@
       "leakRisk": 14,
       "professionalism": 67
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "One fight scene, shot in a single take.",
+        "reputation": "A serious young talent with a mean right hook."
+      }
+    }
   },
   {
     "id": "base:actor.iris_vandermeer",
@@ -10397,7 +10484,7 @@
     "birthYear": 1945,
     "debutYear": 1968,
     "nationality": "US",
-    "bio": "A cab driver for six years before the first part. Reliable second lead in war pictures and car chases.",
+    "bio": "Drove a cab for six years before his first part. Now he flies spaceships in other people's pictures.",
     "career": {
       "curve": "steady"
     },
@@ -10425,7 +10512,12 @@
       "leakRisk": 27,
       "professionalism": 55
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The co-pilot who doesn't make it.",
+        "reputation": "Dependable, unflashy and always available."
+      }
+    }
   },
   {
     "id": "base:actor.grace_yardley",
@@ -10756,7 +10848,7 @@
     "birthYear": 1916,
     "debutYear": 1938,
     "nationality": "US",
-    "bio": "Trained at a drama academy in London. The tough guy with a soft spot, in every picture.",
+    "bio": "Trained at a drama academy in London. The tough customer with a soft spot, in every picture.",
     "career": {
       "curve": "steady"
     },
@@ -11403,7 +11495,7 @@
     "birthYear": 1939,
     "debutYear": 1963,
     "nationality": "US",
-    "bio": "A former photographer’s assistant. A sitcom favourite trying to make it in features.",
+    "bio": "A photographer's assistant who became a sitcom favourite and the voice of a beloved cartoon bear.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -11431,7 +11523,12 @@
       "leakRisk": 32,
       "professionalism": 60
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The bumbling dad who saves the day by accident.",
+        "reputation": "Reliable, likeable and a little stuck in his TV past."
+      }
+    }
   },
   {
     "id": "base:actor.willa_dorsey",
@@ -11890,7 +11987,7 @@
     "birthYear": 1931,
     "debutYear": 1951,
     "nationality": "US",
-    "bio": "A Chicago improv regular. Second banana who keeps threatening to become first.",
+    "bio": "A Chicago improv original who has spent thirty years stealing comedies from their leads.",
     "career": {
       "curve": "steady"
     },
@@ -11919,7 +12016,12 @@
       "leakRisk": 30,
       "professionalism": 56
     },
-    "ext": {}
+    "ext": {
+      "profile": {
+        "signature": "The landlady with the best lines.",
+        "reputation": "Rock-solid, and funnier at 54 than at 24."
+      }
+    }
   },
   {
     "id": "base:actor.thelma_ormsby",
