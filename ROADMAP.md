@@ -39,12 +39,23 @@ Done:
   every studio. Unique surnames, no real-name clashes. The player can run several projects at once
   (tested).
 
+- **7c so far:** Database browse views for every collection (properties show their top three sacred
+  elements). Economy re-check measured (below); waiting on the owner's decision.
+
+Economy re-check with the real cast (quick report, `--pack-talent`, competent bot at Ninth Circle from
+1985): 25 of 36 targets met, against 28 with the generated pool the economy was tuned on. Films losing
+money 24% (target 31–39%), big hits 18% (6–12%), profitable years 93% (70–80%), 1985 margin 106%. The
+pack has more stars than the generated pool (9% of working actors against 6%), and they are a little
+cheaper (median lead fee $3.15M against $3.83M); some hand-made stars sit at the fee floor. Measured
+options, not applied: fee floor `salary.clampMin` 0.6 → 0.85 gives 29% losses and a 78% margin;
+`salary.maxFee` $7M → $9M gives 28% losses and a 91% margin. The 2015 figures are not meaningful until
+start-year selection sims the years in between.
+
 Next actions (7c):
-1. Database browse views for the new collections: properties (top few sacred elements only), rights
-   holders, arcs, universes, characters with who played them; profiles on people and studios.
+1. The owner's call on the economy with the real cast (and on the skipped random-films test).
 2. Start-year selection with a world builder that sims the years in between, then check a 2015 start
    has a normal mix of stars, name actors and unknowns.
-3. Re-check the economy and star pricing with the real cast. **Ask before any economy change.**
+3. Apply whatever economy change is approved, then re-measure. **Ask before any economy change.**
 4. **Then propose an order** for production as a live process, the gossip column, record histories
    and yearly board goals, to come before ratings and marketing.
 
