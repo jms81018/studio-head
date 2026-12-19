@@ -1,0 +1,112 @@
+# Decisions
+
+Every design, economy and process decision made so far, with the reason. Newest decisions extend older
+ones; where a later decision changed an earlier one, the entry says so. The game's vision and scope are in
+[DESIGN.md](DESIGN.md); the order of work is in [ROADMAP.md](ROADMAP.md).
+
+## Process
+
+| Decision | Reason |
+|---|---|
+| Build version one only, in small steps; run the code after each step; keep the project always runnable. | Catch problems early; there is always something playable. |
+| Ask before any big design decision, one or two questions at a time. | The owner decides the game's feel. |
+| **Ask before changing the economy.** | The economy decides how the whole game feels. (Raised after home video revenue was added without asking; it was kept.) |
+| After each step, report what works, what is rough and what to do next. | Keeps the owner in control of direction. |
+| Commit after every finished step and push to the private GitHub repo `jms81018/studio-head`. | The cloud container is temporary; nothing should live only there. |
+| Write tests for the engine; keep the README current. | The engine is balanced headless, so it must be trustworthy. |
+| **Stop tuning with bots; play it.** Numbers were declared close enough after step 4. | Bots can't tell you if it's fun. The owner's and the developer's own sense of "too easy" or "that flop was unfair" is the tuning input now. Real players play a bit smarter than bots, so don't over-tune to them. |
+| Be exact about claims. | The first 40-year save test measured projected data, not a real save. It was rerun on the real save system and the docs now say so. |
+| Write decisions into the repo (this file, DESIGN.md, ROADMAP.md). | No session should depend on chat memory. |
+
+## Stack and architecture
+
+| Decision | Reason |
+|---|---|
+| TypeScript (strict), React and Vite for the UI, Zustand for UI state, Zod schemas, Vitest. | One language for engine, UI and tools; fast iteration. |
+| Pure TypeScript engine with no UI, DOM or Node imports (enforced by `engine/tsconfig.json`), seeded RNG, no `Date.now` or `Math.random`. | Headless testing and balancing; deterministic, reproducible saves. |
+| Content packs: a folder of JSON plus `images/`. The base game is a pack. Ids are `pack:type.slug`. | Moddability from day one; base and mods load the same way. |
+| Word lists (titles, loglines, quotes, names, headlines) merge across packs; records replace. | A pack can simply add words. |
+| **Mod conflicts are logged and shown** in a Mods screen. | If two packs replace the same record, the later one wins; players need to see why something changed. |
+| All tunable numbers in `config/balance.json`; balance targets separately in `config/balance-targets.json`. | One place to tune; targets are checks, not inputs. |
+| **Careers are a curve type plus a change log.** Each person has peak stats, a curve type (early bloomer, steady, late bloomer, optional peak age) and the save keeps a list of permanent stat changes. | Peak plus birth year alone can't express injuries, scandals or late comebacks. |
+| Craft and charisma can't start fading before a minimum age. | The first curves made actors collapse too early (one lead's range halved by 47). |
+| **Money in each year's dollars**, with ticket-price and production-cost indices in `balance.json`. Legacy and records can compare in adjusted dollars. | Feels right across eras (a 1985 blockbuster costs $30M, a 2015 one far more). |
+| **Hidden stats are shown as ranges that sit off centre by a random amount**, and narrow with results (faster after a troubled shoot). | A range centred on the true value leaks it; discovery is core to the TEW feel. |
+| Background releases from rival studios (generated films with genre, budget band, date, and since step 6 real casts). | Openings feel hollow without competition; full rival studio AI is version two. |
+| A later start year sims the years in between during world creation. | Every start year gets a believable history. |
+
+## Saves
+
+| Decision | Reason |
+|---|---|
+| **Targets: under 2 MB compressed and under 1 second to load after 40 years.** "Load" means everything up to the records screen being ready. | 30+ year saves must stay fast. Measured on a real 40-year weekly game: 0.40 MB compressed, about 42 ms to load (93 ms cold). |
+| Saves store pack ids and versions, the seed and only changed data; never pack content. | Small saves; content updates reach old saves. |
+| **The history book is never compacted:** films, awards, box office records, filmographies. Weekly detail (inbox, ticker, hype) is rolled into yearly summaries after two years. A test checks the all-time records after 40 years. | Players' history is the game's memory; weekly noise isn't. |
+| Saves carry a format version and migrations (now format 3), and are schema-checked on load. | Old saves keep loading; a damaged save is refused clearly. |
+| Browser autosave in IndexedDB until the desktop build; one slot for now. | Saves were needed as soon as the game was playable. |
+| **Confirm before overwriting the slot; Export save and Load a save file.** | One slot that silently starts over is dangerous. Multiple slots come in step 8. |
+
+## Quality model and casting
+
+| Decision | Reason |
+|---|---|
+| Quality is built from script, director, cast and budget, with every weight in `balance.json`; explained in [docs/quality-model.md](docs/quality-model.md). | The owner approved the model and the spread (about 37 to 95 across set-ups). |
+| A bad director wastes a great script faster than a great director rescues a bad one. | Approved as the right feel. |
+| **Stars sell tickets, not quality.** A star barely lifts a bad script's quality but buys a big opening; bad word of mouth then collapses the run. | Matches TEW's popularity versus match quality split and makes casting a real choice. |
+| **Star salaries scale with draw.** | If big names are cheap, everyone casts one. |
+| **Draw falls after flops and rises less after hits.** Leads take the full change, supporting players part of it, cameos none. Changes are permanent and change future fees. | Fame follows results. |
+| **Miscasting is asymmetric:** about 0.35 quality per point of bad fit below typical versus 0.2 per point above. A 54-year-old dramatic actress as an action lead lands 10 to 15 points down. | A poor fit should hurt more than a good fit helps. |
+| **Casting against type has more variance, not only a lower average,** driven by the actor's range. Usually a flop, occasionally an inspired turn fans love. The stacked worst case with the director's handling was checked and capped. | It should be a gamble, not a sure loss. |
+
+## Economy and balance
+
+| Decision | Reason |
+|---|---|
+| **Home video and TV revenue as an era-based line** (small in the 70s, huge in the VHS and DVD years, shrinking after), shown separately on the results screen. | Realistic, creates era change on its own, sets up streaming later, and explains why a theatrical bomb can still profit. Added without asking first; approved afterwards. |
+| **Judge balance by the whole studio, not single films.** Reference: competent player, mid-sized studio. | That's how a player experiences it. |
+| **Film mix:** about 35% loss, 30% modest (1 to 1.5x), 20% solid (1.5 to 2.5x), 9% big (2.5 to 4x), 6% smash (4x+). | The owner's corrected targets: the original ones didn't add up. Modest and solid running 2 to 3 points off is accepted. |
+| **Smash is a per-film rate of about 6%;** studio size sets how often: a major about every 2 years, mid-sized about every 3, an indie rarely. | A smash every 2 to 3 years per studio is the feel; it follows from the rate and slate size. |
+| **Profitable in about 75% of years** (70 to 80%); a rough stretch of 2 to 3 bad years can happen without ending the save. Competent bots go broke at most 5% of the time. | A bad run should sting, not end the game. |
+| Smaller studios swing harder; bigger studios are steadier. Hard difficulty tightens everything. | Studio choice should matter. |
+| **Bots at four skill levels:** random (goes broke), beginner (safe mistakes; must survive and make a modest profit on Easy), competent (does fine), expert (clearly better, hits smashes more often). | Tests that skill matters, and is the best test for difficulty settings. |
+| **Measure skill by average yearly profit**, not end cash. | End-cash ratios swing wildly when a competent bot barely profits. |
+| **Accept a large expert gap** (about 3 to 4x competent yearly profit; target band widened to 1.3 to 5x). | Skill mattering a lot is a feature in a sandbox. Rival studios in version two are the brake on snowballing. |
+| **Quality costs money:** scripts priced by coverage grade, pricier top stars and directors, actors paid partly for skill, yearly running costs by studio size. | Fixes an economy that was too easy. |
+| **Cheap skill stays possible:** some young or overlooked people are better than their fee (unproven talent is priced on fame). | If everything is priced fairly there is no skill in shopping; ties into scouting later. |
+| **Blockbuster genres are high risk, high reward:** costly, volatile, a fat top end when quality is high. Small dramas and horror are the safe, low-ceiling choice. | Big-budget spectacle was losing money almost every time. |
+| **Animation trimmed** to sit with the other genres (it returned 2.23x with only 23% losses). | Too good. |
+| **Era slope, gentle not flat:** margin about 60% in 1975 down to about 40% in 2015. | The owner asked for about 25% in 2015, but every set-up tried showed thinner margins sinking 15 to 35% of competent bots. The owner chose to keep about 40% with about 5% going broke, not to push thinner. `config/balance-targets.json` was updated to match (2015 margin 32 to 48%, at most 6% broke) so the report doesn't flag the decision as a miss. |
+| **Safety net in step 8, tied to difficulty:** bank loans or a board bailout tied to board patience on Easy and Normal; none on Hard. Thin margins become a Hard setting. | Lets margins be harsh without ending saves for most players. |
+| Distribution reach, the DVD peak and starting cash were adjusted during tuning; kept. Starting cash becomes a difficulty slider in step 8. | Approved after the fact. |
+| The balance report uses generated talent only. | The hand-made sample actors are old by 2015 and made late starts look broken. The real game still needs a believable 2015 star pool (checked; to be re-checked with the full data). |
+| **Don't change star pricing yet.** Draw moves money more than script or director, but the 20 sample actors are star-heavy. | Re-check after step 7's full data with a realistic star share. |
+
+## Pitch desk, availability and results
+
+| Decision | Reason |
+|---|---|
+| Most pitch desks have at least one decent script; studio prestige shifts the odds (relationships later). | Three of four scripts graded D or F felt punishing. |
+| **Actor availability:** rival films book real casts for their shoots, so your first choice is often busy. Busy shares self-regulate to about 30%. | "Nobody is ever busy" was a real gap; planning around schedules is part of booking. |
+| **Results explain themselves** with up to three plain reasons ("Opened small: nobody knew the lead."). | A flop with good reviews felt unfair until the screen said why. |
+| The campaign memo (four weeks before an opening) stops "Sim until". | Otherwise the player never sees the main event matchup on the front page. Made without asking in step 6; easy to undo. |
+
+## Interface and art
+
+| Decision | Reason |
+|---|---|
+| **Design direction is a mix:** A (trade paper and studio office) as the base for the weekly hub; B's pay-per-view treatment as an event layer for opening weekends and premieres; C's infographic bars for results and records. One design system with shared typography and colour logic. | The trade paper suits TEW's news-heavy depth and changes most convincingly across eras; the PPV layer makes openings a main event; the bars make results readable. |
+| Avoid grids of identical cards, default fonts and the default dark theme. | Dense like TEW, but with typography, texture and personality. |
+| **Era skins are data** (`eras.json`): fonts, palette, trade paper name, panel names, heat zones and the event card. The event layer draws on the active skin. | Moddable; the same screen can look like 1985 or 2015. |
+| **Build only the 1985 skin first.** | Prove the system with one era before adding more. |
+| Fonts are bundled in the base pack (all SIL Open Font License) and loaded through the skin, the same way a mod would. | Works offline and on desktop; mods can bring fonts. |
+| **Placeholder portraits and posters from the layered procedural generators.** Packs can pin parts of a face (`ext.look`) or supply an image, which always wins. | Every person and film has art now; real art can replace it part by part. |
+| **No artist commission yet.** The commission list (about 195 parts in one flat caricature style) and the brief are in the design pass, for later. | Don't spend on art before the game is proven. |
+| Keep the step 5 film desk working until the hub replaces it. | Nothing playable is lost during the move. |
+
+## Desktop and Steam
+
+| Decision | Reason |
+|---|---|
+| **Electron, not Tauri.** | Checked before choosing: Electron's Steamworks bindings (steamworks.js, steamworks-ffi-node) are more proven, including Workshop; the only Tauri Steam plugin found targets Tauri 1.x. Details: [docs/desktop-and-steam.md](docs/desktop-and-steam.md). |
+| **The Electron shell comes right after step 5** (as step 5b), and must test loading mods from a real folder. | A browser can't freely read mod folders from a player's drive; that's the point of the desktop build. |
+| Steamworks itself comes after version one. | Achievements, cloud saves and Workshop need the desktop app first. |

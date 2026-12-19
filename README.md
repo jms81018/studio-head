@@ -176,23 +176,8 @@ the trade paper's name, panel names and the opening-weekend card. See
   cost more than good ones earn, and casting against type is a gamble driven by the actor's range.
 - **Desktop:** Electron, chosen for its more proven Steam path. See [docs/desktop-and-steam.md](docs/desktop-and-steam.md).
 
-## Roadmap (version one)
+## Design, decisions and roadmap
 
-1. ~~Stack, folder structure, content pack format~~
-2. ~~Data model and sample data (20 actors, 3 studios, 3 directors)~~
-3. ~~Headless simulation of one movie from pitch to results, with tests~~
-4. ~~Balance report script, bot players, economy tuning~~
-5. ~~Minimal UI to play one movie end to end~~ (plus browser autosave, export and import)
-5b. Electron shell: real mods folder (tested by loading mods from an actual folder on disk), saves on disk, packaged builds
-6. ~~Weekly calendar, inbox, "sim until" button, actor availability~~, built to the design system:
-   trade paper hub (1985 skin as data), pay-per-view opening weekends, infographic results and records
-7. Full version one data (≈300 actors, 30 directors, 12 studios). Keep the star share realistic: the
-   20 sample actors are star-heavy, and that alone makes play far easier than the tuned economy.
-   Then re-check whether stars need to cost more (draw currently moves money more than script or director).
-8. Ratings, marketing, press tours, difficulty settings. Easy and Normal get a safety net (bank loans or
-   a board bailout tied to board patience); Hard doesn't, and thin margins are a Hard setting. The
-   beginner bot should survive and make a modest profit on Easy.
-9. Creation tools, tutorial, polish
-
-Noted for later: writer relationships that improve your pitch desk (writers you've worked with bring
-you better scripts). Today only studio prestige shifts the odds.
+- [DESIGN.md](DESIGN.md): the vision, version one scope and what is deferred to later versions.
+- [DECISIONS.md](DECISIONS.md): every design and economy decision so far, with the reason.
+- [ROADMAP.md](ROADMAP.md): the remaining steps, the current step and its next actions.

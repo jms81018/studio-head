@@ -32,8 +32,9 @@
   "eras": {
     "_readme": "Competent bot at the reference studio, 10 years from each start year. A gentle slope: generous in the 70s, tighter after the DVD boom, never hopeless.",
     "margin1975": [0.5, 0.7],
-    "margin2015": [0.18, 0.32],
-    "broke2015Max": 0.03,
+    "_2015": "Normal difficulty keeps about a 40% margin with about 5% of competent bots going broke (owner decision after tuning showed thinner margins sinking 15-35% of competent bots). Thin margins become a Hard setting in step 8.",
+    "margin2015": [0.32, 0.48],
+    "broke2015Max": 0.06,
     "profitableYears2015": [0.58, 0.72]
   },
   "genres": {
