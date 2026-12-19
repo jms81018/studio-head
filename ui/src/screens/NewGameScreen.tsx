@@ -3,15 +3,13 @@ import { convertMoney, FIRST_START_YEAR, LAST_START_YEAR, type Studio } from '..
 import { Stat } from '../components/bits';
 import { money } from '../game/format';
 import { useGame } from '../game/store';
-import { useOptions } from '../game/options';
 
 /**
  * New Game: start year, studio, difficulty (Normal until step 8), the mods this game will use,
  * then the world build with its progress bar.
  */
 export function NewGameScreen() {
-  const { base, packs, startStudio, building, setScreen, autosave } = useGame();
-  const confirmOverwrite = useOptions((o) => o.confirmOverwrite);
+  const { base, packs, startStudio, building, setScreen } = useGame();
   const [year, setYear] = useState(FIRST_START_YEAR);
   const [studioId, setStudioId] = useState<string | null>(null);
   if (!base) return null;
@@ -82,11 +80,7 @@ export function NewGameScreen() {
       </section>
 
       <div className="next">
-        <button className="primary big" disabled={!chosen} onClick={() => {
-          if (!chosen) return;
-          if (autosave && confirmOverwrite && !confirm(`Start a new game as ${chosen.name} in ${year}?\n\nThis replaces your saved game:\n${autosave.label}\n\nExport it first if you want to keep it.`)) return;
-          void startStudio(chosen.id, year);
-        }}>
+        <button className="primary big" disabled={!chosen} onClick={() => chosen && void startStudio(chosen.id, year)}>
           {chosen ? `Run ${chosen.shortName ?? chosen.name} from ${year}` : 'Pick a studio'}
         </button>
       </div>

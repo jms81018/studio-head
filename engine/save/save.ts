@@ -112,6 +112,26 @@ export type SaveWorld = z.infer<typeof WorldSchema>;
 
 export const emptyWorld = (): SaveWorld => ({ people: { actors: [], directors: [] }, films: [], awards: [], chronicle: { weekly: [], years: [] } });
 
+/**
+ * What a save list needs to show, without opening the save: written beside each save by the
+ * platform's save store. Optional, so older saves still load (they're listed by reading them once).
+ */
+const SummarySchema = z.object({
+  /** One id per game (its save seed): a game's autosaves and named saves share it. */
+  gameId: z.string(),
+  studioId: z.string(),
+  studioName: z.string(),
+  year: z.number().int(),
+  week: z.number().int(),
+  cash: z.number(),
+  films: z.number().int(),
+  headline: z.string().optional(),
+  kind: z.enum(['auto', 'named', 'imported']),
+  /** The player's name for a named save. */
+  name: z.string().optional(),
+});
+export type SaveSummary = z.infer<typeof SummarySchema>;
+
 const SaveFileSchema = z.object({
   format: z.literal(SAVE_FORMAT),
   version: z.number().int().min(1),
@@ -120,6 +140,7 @@ const SaveFileSchema = z.object({
   /** Shown in save lists, e.g. "Ninth Circle Films, Nov 1987". */
   label: z.string(),
   packs: z.array(z.object({ id: z.string(), version: z.string() })),
+  summary: SummarySchema.optional(),
   play: PlaySaveSchema,
   world: WorldSchema,
 });
@@ -148,11 +169,20 @@ export function packList(packs: readonly LoadedPack[]): SaveFile['packs'] {
 }
 
 export function toSaveFile(
-  play: PlaySave, packs: readonly LoadedPack[], savedAt: string, label: string, world: SaveWorld = emptyWorld(),
+  play: PlaySave, packs: readonly LoadedPack[], savedAt: string, label: string, world: SaveWorld = emptyWorld(), summary?: SaveSummary,
 ): SaveFile {
   // A deep copy, so later play can't change a save that is waiting to be written.
   const copy = JSON.parse(JSON.stringify({ play, world })) as { play: PlaySave; world: SaveWorld };
-  return { format: SAVE_FORMAT, version: SAVE_VERSION, savedAt, label, packs: packList(packs), ...copy };
+  return { format: SAVE_FORMAT, version: SAVE_VERSION, savedAt, label, packs: packList(packs), ...(summary ? { summary } : {}), ...copy };
+}
+
+/** A summary for a save made from this game state (for saves that were written without one). */
+export function summarize(play: PlaySave, world: SaveWorld, studioName: string, kind: SaveSummary['kind'], name?: string): SaveSummary {
+  const headline = [...world.chronicle.weekly].reverse().find((e) => e.kind === 'headline')?.text;
+  return {
+    gameId: play.saveSeed, studioId: play.studioId, studioName, year: play.date.year, week: play.date.week, cash: Math.round(play.cash),
+    films: play.films.length, ...(headline ? { headline } : {}), kind, ...(name ? { name } : {}),
+  };
 }
 
 /** Save text: compact JSON. Files and exports are this text, gzipped where the platform can. */
@@ -190,9 +220,37 @@ export function readSaveFile(raw: unknown, loadedPacks: readonly LoadedPack[]): 
   return { save: parsed.data as unknown as SaveFile, warnings };
 }
 
-/** Where saves live. The browser build uses IndexedDB; the desktop build will use files. */
+/** One row of a save list: what the store keeps beside the save. */
+export interface SaveListing {
+  slot: string;
+  label: string;
+  savedAt: string;
+  summary?: SaveSummary;
+}
+
+/**
+ * A listing read from a whole save (one written before listings existed, or dropped into the folder).
+ * Builds the summary from the save itself when it has none.
+ */
+export function listingFromSave(slot: string, raw: unknown): SaveListing {
+  const s = (raw ?? {}) as Partial<SaveFile> & { play?: Partial<PlaySave> };
+  const label = s.label ?? slot;
+  const p = s.play;
+  const summary: SaveSummary | undefined = s.summary ?? (p?.date && p.studioId && p.saveSeed ? {
+    gameId: p.saveSeed, studioId: p.studioId, studioName: label.split(',')[0]!, year: p.date.year, week: p.date.week,
+    cash: Math.round(p.cash ?? 0), films: p.films?.length ?? 0, kind: 'auto',
+  } : undefined);
+  return { slot, label, savedAt: s.savedAt ?? '', ...(summary ? { summary } : {}) };
+}
+
+/** The listing a store writes beside a save (a summary is built from the save if it has none). */
+export const listingOf = (slot: string, save: SaveFile): SaveListing =>
+  save.summary ? { slot, label: save.label, savedAt: save.savedAt, summary: save.summary } : listingFromSave(slot, save);
+
+/** Where saves live. The browser build uses IndexedDB; the desktop build uses files. */
 export interface SaveStore {
-  list(): Promise<{ slot: string; label: string; savedAt: string }[]>;
+  /** Every save, read from the listings stored beside them (older saves without one are read in full). */
+  list(): Promise<SaveListing[]>;
   read(slot: string): Promise<unknown | undefined>;
   write(slot: string, save: SaveFile): Promise<void>;
   remove(slot: string): Promise<void>;

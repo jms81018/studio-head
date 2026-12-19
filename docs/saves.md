@@ -46,8 +46,21 @@ that keeps up to three films in production):
 
 Measured in Node on the development container. A slow laptop might take three or four times as long,
 still well under a second. The browser stores the save uncompressed in IndexedDB (6 MB at 40 years is
-fine there); the desktop app writes it gzipped to `Documents/Studio Head/Saves/autosave.shsave`,
+fine there); the desktop app writes it gzipped to `Documents/Studio Head/Saves/<slot>.shsave`,
 through a temporary file so a crash mid-write never leaves a broken save.
+
+## Slots and listings
+
+Each game (one save seed) keeps three rolling autosaves, `<game>-auto-1` to `-3`: a new autosave
+replaces the oldest. Named saves are `<game>-n-<stamp>`, imported files `<game>-imp-<stamp>`. Saves made
+before slots (`autosave`) still list and load; that game's next autosaves go to its new slots.
+
+Beside each save the store keeps a **listing** of a few hundred bytes (`<slot>.shmeta` on desktop, a
+second IndexedDB store in the browser): label, time saved and a summary (game, studio, year, week,
+cash, films released, the last headline, and whether it's an autosave, a named save or an import).
+The Load screen reads only the listings. A save without one is read once in full and summarized from
+its contents. The summary also travels inside the save file (`summary`, optional), so an exported save
+keeps it.
 
 Earlier versions of this page quoted 0.64 MB and 80 ms from a projected save, made before the weekly
 loop existed. Those projections were heavier than the real game: rival films' casts rarely change their

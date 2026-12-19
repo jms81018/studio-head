@@ -45,8 +45,8 @@ npm run desktop:dist  # installers for this computer in release/ (Windows: insta
 ```
 
 The desktop app keeps your files in **Documents/Studio Head**:
-- **Saves/** holds the autosave (`autosave.shsave`, compressed). An exported save (`.json`) copied in
-  here is read too.
+- **Saves/** holds every save as `<slot>.shsave` (compressed), each with a small `<slot>.shmeta`
+  listing beside it. An exported save (`.json`) copied in here is read too.
 - **Mods/** holds one folder per mod (see [Adding data](#adding-data)). After adding or changing a mod,
   press **Reload mods** on the Mods screen or restart.
 
@@ -82,10 +82,12 @@ then the world is built), **Load Game**, **Database editor**, **Mods**, **Option
 
 **Saves:** the game autosaves (in the browser's IndexedDB, or as a file in the desktop app) every week by
 default (Options can make it every 4 weeks or key moments only), and always at a new game, a greenlight,
-an opening, final results, a new year and when you leave. Reload the page and press **Continue**. There is one save slot for now (more in step 8):
-starting a new studio asks before it replaces the saved game. **Export save** (in the in-game menu, or
-on the Load screen) downloads the game as a file; **Load a save file…** on the Load screen brings one
-back. A film you were halfway through planning isn't kept; you come back to a fresh set of pitches.
+an opening, final results, a new year and when you leave. Each game keeps its **last three autosaves**
+(the newest replaces the oldest), so a bad week can be undone; **Save as…** in the in-game menu makes a
+named save (the same name replaces it). **Continue** loads the newest save of any game. **Load Game**
+lists every save grouped by game, with studio, year, week, cash and films released, and **Load**,
+**Export** and **Delete** on each (delete asks first). **Load a save file…** adds an exported file as its
+own save and loads it. A film you were halfway through planning isn't kept; you come back to a fresh set of pitches.
 Browser saves live in that browser only, and clearing site data deletes them, so export anything you
 care about. The desktop app keeps saves as files instead (see above). Format and size: [docs/saves.md](docs/saves.md).
 **Database** browses everything loaded: actors and directors (stats as of any year, profiles, hidden-stat

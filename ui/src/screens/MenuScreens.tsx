@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import type { LoadResult } from '../../../engine';
+import { useEffect, useState } from 'react';
+import type { LoadResult, SaveListing } from '../../../engine';
+import { money } from '../game/format';
 import { FolderButtons, useFolders } from '../components/FolderButtons';
 import { DEFAULT_OPTIONS, STOP_KINDS, useOptions, type AutosaveEvery, type TextSize } from '../game/options';
 import { useGame } from '../game/store';
@@ -34,10 +35,9 @@ export function MainMenu({ res, brokenMods }: { res: LoadResult; brokenMods: str
       </nav>
       <aside className="mm-side">
         {g.autosave ? (
-          <div className="mm-card">
-            <div className="h-kicker">Continue</div>
-            <h2>{g.autosave.label}</h2>
-            {g.autosave.savedAt && <p className="sub">Saved {new Date(g.autosave.savedAt).toLocaleString()}</p>}
+          <div className="mm-continue">
+            <div className="h-kicker mm-kicker">Continue loads</div>
+            <SaveCard save={g.autosave} />
           </div>
         ) : (
           <div className="mm-card">
@@ -57,30 +57,88 @@ export function MainMenu({ res, brokenMods }: { res: LoadResult; brokenMods: str
   );
 }
 
-/** Load Game (step 1 of the menu: the one save slot; save slots arrive in step 2). */
+/** Load Game: every save, grouped by game, newest first. */
 export function LoadScreen() {
   const g = useGame();
+  const confirmDelete = useOptions((o) => o.confirmOverwrite);
+  const [sel, setSel] = useState<string | null>(null);
+  useEffect(() => { void g.refreshSaves(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const doImport = async () => {
     const text = await pickTextFile();
-    if (text === null) return;
-    if (g.autosave && !confirm(`Load this file?\n\nIt replaces your saved game:\n${g.autosave.label}`)) return;
-    await g.importSave(text);
+    if (text !== null) await g.importSave(text);
   };
+  // Group by game, games ordered by their newest save.
+  const games = new Map<string, SaveListing[]>();
+  for (const s of g.saves) {
+    const id = s.summary?.gameId ?? s.slot;
+    (games.get(id) ?? games.set(id, []).get(id)!).push(s);
+  }
+  const chosen = g.saves.find((s) => s.slot === sel);
   return (
-    <div className="menu-page">
+    <div className="menu-page load">
       <div className="menu-head"><h1>Load game</h1><button className="h-btn ghost" onClick={() => g.setScreen('menu')}>Back to the menu</button></div>
-      {g.autosave ? (
-        <div className="continue">
-          <div><b>{g.autosave.label}</b>{g.autosave.savedAt && <span className="sub"> · saved {new Date(g.autosave.savedAt).toLocaleString()}</span>}</div>
-          <div className="continue-actions">
-            <button onClick={() => void g.exportSave().then((f) => f && downloadText(f.name, f.text))}>Export</button>
-            <button className="primary" onClick={() => void g.continueSave()}>Load</button>
-          </div>
-        </div>
-      ) : <p className="sub">No saved games yet.</p>}
       {g.saveNotes.length > 0 && <ul className="save-notes">{g.saveNotes.map((n) => <li key={n}>{n}</li>)}</ul>}
+      {!g.saves.length && <p className="sub">No saved games yet.</p>}
+      <div className="load-grid">
+        <div>
+          {[...games.entries()].map(([id, saves]) => {
+            const top = saves[0]!.summary;
+            return (
+              <section key={id} className="load-game">
+                <h2>{top?.studioName ?? saves[0]!.label}</h2>
+                <table className="ig-films">
+                  <thead><tr><th>Save</th><th>Year</th><th>Week</th><th>Cash</th><th>Films</th><th>Saved</th><th /></tr></thead>
+                  <tbody>
+                    {saves.map((s) => (
+                      <tr key={s.slot} className={`link ${sel === s.slot ? 'on' : ''}`} onClick={() => setSel(s.slot)}>
+                        <td><b>{saveName(s)}</b></td>
+                        <td>{s.summary?.year ?? '—'}</td>
+                        <td>{s.summary?.week ?? '—'}</td>
+                        <td className={(s.summary?.cash ?? 0) < 0 ? 'bad' : ''}>{s.summary ? money(s.summary.cash) : '—'}</td>
+                        <td>{s.summary?.films ?? '—'}</td>
+                        <td className="sub">{s.savedAt ? new Date(s.savedAt).toLocaleString() : '—'}</td>
+                        <td className="load-actions" onClick={(e) => e.stopPropagation()}>
+                          <button className="primary" onClick={() => void g.loadSlot(s.slot)}>Load</button>
+                          <button onClick={() => void g.exportSave(s.slot).then((f) => f && downloadText(f.name, f.text))}>Export</button>
+                          <button onClick={() => {
+                            if (confirmDelete && !confirm(`Delete this save?\n\n${s.summary?.studioName ?? ''} · ${saveName(s)} · ${s.label}\n\nThis can't be undone.`)) return;
+                            void g.deleteSlot(s.slot);
+                          }}>Delete</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
+            );
+          })}
+        </div>
+        {chosen && <SaveCard save={chosen} />}
+      </div>
       <p><button className="link" onClick={() => void doImport()}>Load a save file…</button> <FolderButtons className="link" /></p>
     </div>
+  );
+}
+
+/** What the player called a save, or which autosave it is. */
+export function saveName(s: SaveListing): string {
+  const k = s.summary?.kind;
+  if (k === 'named') return s.summary!.name ?? s.label;
+  if (k === 'imported') return 'Imported file';
+  return 'Autosave';
+}
+
+/** The full card for a save: what Continue or Load will bring back. */
+function SaveCard({ save }: { save: SaveListing }) {
+  const s = save.summary;
+  return (
+    <aside className="mm-card load-card">
+      <div className="h-kicker">{saveName(save)}</div>
+      <h2>{s?.studioName ?? save.label}</h2>
+      {s && <p><b>Week {s.week}, {s.year}</b> · cash <b className={s.cash < 0 ? 'bad' : ''}>{money(s.cash)}</b> · {s.films} film{s.films === 1 ? '' : 's'} released</p>}
+      {s?.headline && <p className="load-headline">“{s.headline}”</p>}
+      <p className="sub">{save.label}{save.savedAt && ` · saved ${new Date(save.savedAt).toLocaleString()}`}</p>
+    </aside>
   );
 }
 
@@ -115,7 +173,7 @@ export function OptionsScreen({ onClose }: { onClose: () => void }) {
             <label key={v} style={{ marginLeft: 12 }}><input type="radio" name="text" checked={o.textSize === v} onChange={() => o.set({ textSize: v })} /> {l}</label>
           ))}
         </div>
-        <label className="opt-row"><input type="checkbox" checked={o.confirmOverwrite} onChange={(e) => o.set({ confirmOverwrite: e.target.checked })} /> Ask before replacing a saved game</label>
+        <label className="opt-row"><input type="checkbox" checked={o.confirmOverwrite} onChange={(e) => o.set({ confirmOverwrite: e.target.checked })} /> Ask before deleting or replacing a save</label>
       </section>
       {folders && (
         <section>
@@ -177,6 +235,13 @@ export function GameMenu() {
       <div className="game-menu" onClick={(e) => e.stopPropagation()}>
         <h2>Menu</h2>
         <button className="mm-btn" onClick={() => { g.saveNow(); g.setOverlay(null); }}>Save</button>
+        <button className="mm-btn" onClick={() => {
+          const name = prompt('Name this save:', `${g.save ? `Week ${g.save.date.week}, ${g.save.date.year}` : ''}`);
+          if (!name || !name.trim()) return;
+          const clash = g.saves.some((s) => s.summary?.gameId === g.save?.saveSeed && s.summary?.kind === 'named' && s.summary.name === name.trim());
+          if (clash && !confirm(`Replace your save called "${name.trim()}"?`)) return;
+          void g.saveAs(name).then(() => g.setOverlay(null));
+        }}>Save as…</button>
         <button className="mm-btn" onClick={() => void g.exportSave().then((f) => f && downloadText(f.name, f.text))}>Export save</button>
         <button className="mm-btn" onClick={() => leave(() => g.setScreen('load'))}>Load Game</button>
         <button className="mm-btn" onClick={() => g.setOverlay('options')}>Options</button>

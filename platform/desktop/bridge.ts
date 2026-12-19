@@ -2,6 +2,8 @@
  * The shape of window.studioHead, shared by the preload script (which builds it) and the UI
  * (which uses it when present). Types plus small pure helpers, so the UI can import it.
  */
+import type { SaveListing } from '../../engine';
+
 export const MOD_SCHEME = 'studio-mod';
 /** Pack folders from the mods folder get this prefix in the game, so they never clash with bundled packs. */
 export const MOD_DIR_PREFIX = 'mods:';
@@ -15,7 +17,7 @@ export interface StudioHeadBridge {
     readText(dir: string, path: string): Promise<string>;
   };
   saves: {
-    list(): Promise<{ slot: string; label: string; savedAt: string }[]>;
+    list(): Promise<SaveListing[]>;
     read(slot: string): Promise<unknown | undefined>;
     write(slot: string, save: unknown): Promise<void>;
     remove(slot: string): Promise<void>;

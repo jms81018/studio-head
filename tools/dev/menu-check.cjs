@@ -42,7 +42,45 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.waitForSelector('.h-paper');
   const after = await page.locator('.h-ledger').innerText();
   console.log('same ledger after Main menu → Continue:', ledger === after);
+  // Save slots: several weeks of play keep three autosaves; a named save; a second game.
+  for (let i = 0; i < 5; i++) { await page.getByRole('button', { name: 'Next week' }).click(); await page.waitForTimeout(250); }
+  page.removeAllListeners('dialog');
+  page.once('dialog', (d) => d.accept('Before the big one'));
+  await page.keyboard.press('Escape');
+  await page.click('.game-menu >> text=Save as…');
+  await page.waitForTimeout(600);
+  await page.keyboard.press('Escape');
+  await page.click('.game-menu >> text=Main menu');
+  await page.click('.mm-btn >> text=New Game');
+  await page.locator('.studio.pickable').nth(4).click();
+  await page.getByRole('button', { name: /^Run / }).click();
+  await page.waitForSelector('.h-paper');
+  await page.keyboard.press('Escape');
+  await page.click('.game-menu >> text=Load Game');
+  await page.waitForSelector('.load-game');
+  await page.waitForTimeout(400);
+  const groups = await page.locator('.load-game').evaluateAll((els) => els.map((e) => ({
+    game: e.querySelector('h2').innerText, rows: [...e.querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].slice(0, 5).map((c) => c.innerText).join(' | ')),
+  })));
+  for (const gr of groups) console.log(gr.game + ':\n  ' + gr.rows.join('\n  '));
+  const first = groups.find((x) => /Lanternlight/i.test(x.game));
+  const autos = first ? first.rows.filter((r) => r.startsWith('Autosave')).length : 0;
+  const named = first ? first.rows.some((r) => r.startsWith('Before the big one')) : false;
+  console.log('games listed:', groups.length, '| autosaves kept for the first game:', autos, '| named save:', named);
+  await page.locator('.load-game tbody tr').first().click();
+  await page.screenshot({ path: out + 'menu-8-load.png' });
+  // Delete the named save.
+  page.once('dialog', (d) => d.accept());
+  await page.locator('.load-game tr', { hasText: 'Before the big one' }).getByRole('button', { name: 'Delete' }).click();
+  await page.waitForTimeout(300);
+  const stillThere = await page.locator('.load-game tr', { hasText: 'Before the big one' }).count();
+  console.log('named save deleted:', stillThere === 0);
+  // Load the first game's newest autosave.
+  await page.locator('.load-game', { hasText: 'Lanternlight' }).getByRole('button', { name: 'Load' }).first().click();
+  await page.waitForSelector('.h-paper');
+  console.log('loaded back into:', (await page.locator('.h-plate b').innerText()));
+  const ok = groups.length === 2 && autos === 3 && named && stillThere === 0;
   console.log(errors.length ? errors.join('\n') : 'no errors');
-  if (errors.length || ledger !== after) process.exitCode = 1;
+  if (errors.length || ledger !== after || !ok) process.exitCode = 1;
   await browser.close();
 })();

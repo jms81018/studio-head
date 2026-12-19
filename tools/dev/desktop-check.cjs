@@ -112,7 +112,7 @@ const fail = (msg) => { console.error('FAIL:', msg); process.exitCode = 1; };
   await win.click('nav >> text=Menu');
   const menuItems = await win.locator('.game-menu .mm-btn').allInnerTexts();
   console.log('in-game menu:', menuItems.join(', '));
-  if (!menuItems.includes('Quit')) fail('in-game menu has no Quit on desktop');
+  if (!menuItems.some((t) => /^quit$/i.test(t))) fail('in-game menu has no Quit on desktop');
   await win.keyboard.press('Escape');
   let saveFile = '';
   for (let i = 0; i < 40 && !saveFile; i++) {

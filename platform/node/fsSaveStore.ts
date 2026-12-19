@@ -1,16 +1,19 @@
 import { readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import type { SaveFile, SaveStore } from '../../engine';
+import { listingFromSave, listingOf, type SaveListing, type SaveStore } from '../../engine';
 
 /**
  * Saves as files in a folder.
  *  - The game writes "<slot>.shsave": the save's JSON, gzipped.
+ *  - Beside it, "<slot>.shmeta": the save's listing (label, time, studio, date, cash) as plain JSON,
+ *    so the Load screen reads a few hundred bytes per save instead of every save.
  *  - It also reads "<slot>.json" (an exported save dropped into the folder), gzipped or plain.
  * Writes go to a temporary file first, then replace the old file, so a crash mid-write
  * never leaves a half-written save.
  */
 export const SAVE_EXT = '.shsave';
+export const META_EXT = '.shmeta';
 
 const SLOT_RE = /^[A-Za-z0-9 _.-]{1,80}$/;
 
@@ -47,15 +50,18 @@ export function fsSaveStore(dir: string): SaveStore {
 
   return {
     async list() {
-      const out: { slot: string; label: string; savedAt: string }[] = [];
+      const out: SaveListing[] = [];
       const seen = new Set<string>();
       for (const name of (await files()).sort()) {
         const slot = slotOf(name);
         if (seen.has(slot)) continue;
         seen.add(slot);
         try {
-          const s = decode(await readFile(join(dir, name))) as Partial<SaveFile>;
-          out.push({ slot, label: s.label ?? slot, savedAt: s.savedAt ?? '' });
+          const meta = JSON.parse(await readFile(join(dir, slot + META_EXT), 'utf8')) as SaveListing;
+          if (name.endsWith(SAVE_EXT) && meta.label) { out.push({ ...meta, slot }); continue; }
+        } catch { /* no listing: read the save itself */ }
+        try {
+          out.push(listingFromSave(slot, decode(await readFile(join(dir, name)))));
         } catch {
           out.push({ slot, label: `${slot} (unreadable)`, savedAt: '' });
         }
@@ -72,10 +78,12 @@ export function fsSaveStore(dir: string): SaveStore {
       const tmp = `${p}.tmp`;
       await writeFile(tmp, gzipSync(Buffer.from(JSON.stringify(save), 'utf8')));
       await rename(tmp, p);
+      // The listing goes second: a listing without its save is never shown (list() needs the save file).
+      await writeFile(join(dir, slot + META_EXT), JSON.stringify(listingOf(slot, save)));
     },
     async remove(slot) {
       checkSlot(slot);
-      for (const ext of [SAVE_EXT, '.json']) await rm(join(dir, slot + ext), { force: true });
+      for (const ext of [SAVE_EXT, '.json', META_EXT]) await rm(join(dir, slot + ext), { force: true });
     },
   };
 }

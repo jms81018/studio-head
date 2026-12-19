@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { combinePackSources, defaultBalance, loadPacks, prefixedPackSource, startGame, toSaveFile, readSaveFile } from '../engine';
+import { combinePackSources, defaultBalance, loadPacks, prefixedPackSource, startGame, summarize, toSaveFile, readSaveFile } from '../engine';
 import { desktopApi } from '../platform/desktop/api';
 import { MOD_DIR_PREFIX, modAssetUrl } from '../platform/desktop/bridge';
 import { desktopFolders, ensureFolders } from '../platform/desktop/folders';
@@ -170,7 +170,11 @@ describe('saves on disk', () => {
 
     const back = await api.saves.read('autosave');
     expect(readSaveFile(back, res.packs).save.play.studioId).toBe(studioId);
-    expect(await api.saves.list()).toEqual([{ slot: 'autosave', label: 'Test studio', savedAt: '2026-12-19T00:00:00.000Z' }]);
+    // Saves written without a summary are listed with one built from the save itself.
+    expect(await api.saves.list()).toEqual([{
+      slot: 'autosave', label: 'Test studio', savedAt: '2026-12-19T00:00:00.000Z',
+      summary: { gameId: 'saves', studioId, studioName: 'Test studio', year: 1985, week: game.play.date.week, cash: Math.round(game.play.cash), films: 0, kind: 'auto' },
+    }]);
 
     // An exported save (plain JSON) dropped into the folder is listed and readable too.
     await writeFile(join(folders().saves, 'backup.json'), JSON.stringify({ ...file, label: 'Backup' }));
@@ -180,6 +184,27 @@ describe('saves on disk', () => {
     await api.saves.remove('autosave');
     expect(await api.saves.read('autosave')).toBeUndefined();
     expect(await api.saves.read('nothing-here')).toBeUndefined();
+  });
+
+  it('writes a small listing beside each save, so the Load screen reads only that', async () => {
+    const res = await loadPacks(fsPackSource('packs'));
+    const studioId = Object.keys(res.db.studios)[0]!;
+    const game = startGame({ cfg: defaultBalance, db: res.db, currencyYears: res.currencyYears }, studioId, 1985, 'g1');
+    const summary = summarize(game.play, game.world, 'Some Studio', 'named', 'Before the big one');
+    const file = toSaveFile(game.play, res.packs, '2026-12-19T01:00:00.000Z', 'Before the big one', game.world, summary);
+    const api = desktopApi(folders());
+    await api.saves.write('g1-n-1', file);
+    const meta = JSON.parse(await readFile(join(folders().saves, 'g1-n-1.shmeta'), 'utf8'));
+    expect(meta).toEqual({ slot: 'g1-n-1', label: 'Before the big one', savedAt: '2026-12-19T01:00:00.000Z', summary });
+    expect(JSON.stringify(meta).length).toBeLessThan(600);
+    // The list comes from the listing: change the save under it and the list doesn't open it.
+    await writeFile(join(folders().saves, 'g1-n-1.shsave'), 'not even a save');
+    expect(await api.saves.list()).toEqual([meta]);
+    // A listing whose save is gone isn't shown; removing a save removes its listing.
+    await writeFile(join(folders().saves, 'orphan.shmeta'), JSON.stringify({ ...meta, slot: 'orphan' }));
+    expect((await api.saves.list()).map((x) => x.slot)).toEqual(['g1-n-1']);
+    await api.saves.remove('g1-n-1');
+    expect((await readdir(folders().saves)).filter((n) => n.startsWith('g1-n-1'))).toEqual([]);
   });
 
   it('lists an unreadable save instead of failing', async () => {

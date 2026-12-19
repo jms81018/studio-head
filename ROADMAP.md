@@ -136,8 +136,9 @@ Next actions:
    1. **Done:** main menu, New Game screen, Options (sim-until stops, autosave, text size, folders),
       Credits, the in-game menu (Esc), Quit on desktop. The old film desk is gone; its extras now on the
       hub's results screen (cost lines, legs, every review, behind the scenes) and an Our films list.
-   2. Save slots: the last three autosaves per game plus named saves; the Load screen with studio, year,
-      week and cash.
+   2. **Done:** save slots: the last three autosaves per game plus named saves; the Load screen grouped
+      by game with studio, year, week, cash and films, and Load, Export and Delete; Continue loads the
+      newest; listings beside each save so the list never opens the saves.
    3. The database editor writing to a mod, with a "changed from base" marker and reset on each field.
 2. **Production as a live process** (approved, [docs/proposals/live-production.md](docs/proposals/live-production.md)),
    in three steps: stages and schedules; problems and decisions; post-production and delays. Hard

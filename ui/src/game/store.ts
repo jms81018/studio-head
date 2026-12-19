@@ -1,9 +1,9 @@
 import { create } from 'zustand';
 import {
-  absWeek, advanceWeek, AUTOSAVE_SLOT, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
-  restoreSave, SaveError, createWorldBuilder, FIRST_START_YEAR, saveToText, simUntil, startGame, studioOf, toSaveFile,
+  absWeek, advanceWeek, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
+  restoreSave, SaveError, createWorldBuilder, FIRST_START_YEAR, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
-  type PlaySave, type SaveFile, type SaveWorld, type SimContext,
+  type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
 } from '../../../engine';
 import { saveStore } from '../platform/desktop';
 import { dateLabel } from './format';
@@ -40,8 +40,11 @@ export interface Draft {
 
 const emptyDraft = (): Draft => ({ cast: [], budgetRatio: 1, beatIds: [] });
 
-/** What the studio screen shows about the autosave. */
-export interface SaveInfo { label: string; savedAt: string }
+/** Autosaves kept per game: the newest replaces the oldest. */
+export const AUTOSAVES_PER_GAME = 3;
+
+/** Newest first. */
+export const byNewest = (a: SaveListing, b: SaveListing) => b.savedAt.localeCompare(a.savedAt);
 
 /** What happened the last time time moved, for the hub to show. */
 export interface LastAdvance { weeks: number; reason?: string; events: InboxItem[] }
@@ -53,7 +56,10 @@ interface GameState {
   base: SimContext | null;
   packs: LoadedPack[];
   world: SaveWorld;
-  autosave: SaveInfo | null;
+  /** Every save on this computer, newest first. */
+  saves: SaveListing[];
+  /** The newest save: what Continue loads. */
+  autosave: SaveListing | null;
   saveNotes: string[];
   save: PlaySave | null;
   screen: Screen;
@@ -65,10 +71,21 @@ interface GameState {
   view: HubView;
   /** Absolute week of the last autosave, for the "every 4 weeks" option. */
   savedWeek: number;
+  /** The game changed since it was last saved. */
+  dirty: boolean;
   last: LastAdvance | null;
   init: (res: LoadResult) => void;
+  /** Re-read the save list. */
+  refreshSaves: () => Promise<void>;
+  /** Load the newest save. */
   continueSave: () => Promise<void>;
-  exportSave: () => Promise<{ name: string; text: string } | null>;
+  loadSlot: (slot: string) => Promise<void>;
+  deleteSlot: (slot: string) => Promise<void>;
+  /** Save the running game under a name (a named save; the same name replaces). */
+  saveAs: (name: string) => Promise<void>;
+  /** The running game, or a stored save, as a file to download. */
+  exportSave: (slot?: string) => Promise<{ name: string; text: string } | null>;
+  /** A save file from disk joins the list as its own save, then loads. */
   importSave: (text: string) => Promise<void>;
   /** Starts a new game. A start after 1985 first plays the years in between (see `building`). */
   startStudio: (studioId: string, startYear: number) => Promise<void>;
@@ -101,25 +118,40 @@ export const ctxOf = (s: { base: SimContext | null; save: PlaySave | null }): Si
 /** The running game, if any. */
 export const gameOf = (s: { save: PlaySave | null; world: SaveWorld }): Game | null => (s.save ? { play: s.save, world: s.world } : null);
 
-function currentFile(g: GameState): SaveFile | null {
+function currentFile(g: GameState, kind: SaveSummary['kind'] = 'auto', name?: string): SaveFile | null {
   const { base, save, packs, world } = g;
   if (!base || !save) return null;
   const studio = studioOf(base, save);
   const n = save.films.length;
-  const label = `${studio?.shortName ?? studio?.name ?? save.studioId}, ${dateLabel(save.date)} · ${n} film${n === 1 ? '' : 's'}`;
-  return toSaveFile(save, packs, new Date().toISOString(), label, world);
+  const studioName = studio?.name ?? save.studioId;
+  const label = name ?? `${studio?.shortName ?? studioName}, ${dateLabel(save.date)} · ${n} film${n === 1 ? '' : 's'}`;
+  return toSaveFile(save, packs, new Date().toISOString(), label, world, summarize(save, world, studioName, kind, name));
+}
+
+/** Slot names: "<game>-auto-<1..3>" for autosaves, "<game>-n-<stamp>" for named, "<game>-imp-<stamp>" for imports. */
+const stamp = () => Date.now().toString(36);
+function nextAutoSlot(saves: readonly SaveListing[], gameId: string): string {
+  const slots = Array.from({ length: AUTOSAVES_PER_GAME }, (_, i) => `${gameId}-auto-${i + 1}`);
+  const have = new Map(saves.map((s) => [s.slot, s.savedAt]));
+  return slots.find((s) => !have.has(s)) ?? [...slots].sort((a, b) => have.get(a)!.localeCompare(have.get(b)!))[0]!;
+}
+
+function withListing(saves: readonly SaveListing[], l: SaveListing): SaveListing[] {
+  return [l, ...saves.filter((s) => s.slot !== l.slot)].sort(byNewest);
 }
 
 let saving: Promise<void> = Promise.resolve();
-/** Write the autosave. Failures never interrupt play; they are reported on the studio screen. Writes queue up in order. */
+/** Write an autosave (the oldest of the game's three gives way). Failures never interrupt play; they are reported. Writes queue up in order. */
 function autosave(get: () => GameState, set: (p: Partial<GameState>) => void) {
   const file = currentFile(get());
   if (!file) return;
-  set({ savedWeek: absWeek(file.play.date) });
+  set({ savedWeek: absWeek(file.play.date), dirty: false });
   saving = saving.then(async () => {
+    const slot = nextAutoSlot(get().saves, file.play.saveSeed);
     try {
-      await saveStore.write(AUTOSAVE_SLOT, file);
-      set({ autosave: { label: file.label, savedAt: file.savedAt } });
+      await saveStore.write(slot, file);
+      const saves = withListing(get().saves, { slot, label: file.label, savedAt: file.savedAt, summary: file.summary });
+      set({ saves, autosave: saves[0] ?? null });
     } catch (e) {
       set({ saveNotes: [`Autosave failed: ${(e as Error).message}`] });
     }
@@ -146,7 +178,7 @@ function load(get: () => GameState, set: (p: Partial<GameState>) => void, raw: u
   }
   set({
     ...gameState(packBase, { play, world: file.world }), phase: 'pitch', view: { kind: 'hub' }, last: null,
-    draft: emptyDraft(), saveNotes: warnings, screen: 'game', savedWeek: absWeek(play.date),
+    draft: emptyDraft(), saveNotes: warnings, screen: 'game', savedWeek: absWeek(play.date), dirty: false,
   });
 }
 
@@ -161,6 +193,7 @@ export const useGame = create<GameState>((set, get) => {
       ...gameState(packBase, r.game),
       last: { weeks: r.weeks ?? 1, reason: r.reason, events: r.events },
       ...(opened ? { view: { kind: 'event', productionId: opened } as HubView } : {}),
+      dirty: true,
     });
     // Key moments (an opening, final results, a new year) always save; otherwise as the Options say.
     const every = useOptions.getState().autosave;
@@ -174,6 +207,7 @@ export const useGame = create<GameState>((set, get) => {
     base: null,
     packs: [],
     world: emptyWorld(),
+    saves: [],
     autosave: null,
     saveNotes: [],
     save: null,
@@ -185,37 +219,72 @@ export const useGame = create<GameState>((set, get) => {
     view: { kind: 'hub' },
     last: null,
     savedWeek: 0,
+    dirty: false,
 
     init: (res) => {
       const packBase = { cfg: defaultBalance, db: res.db, currencyYears: res.currencyYears };
       set({ packBase, base: packBase, packs: res.packs });
-      saveStore.read(AUTOSAVE_SLOT)
-        .then((raw) => {
-          const f = raw as { label?: string; savedAt?: string } | undefined;
-          if (f?.label) set({ autosave: { label: f.label, savedAt: f.savedAt ?? '' } });
-        })
-        .catch(() => set({ saveNotes: ['This browser is not letting the game store saves (private window?). Play works, but nothing is kept.'] }));
+      void get().refreshSaves();
+    },
+
+    refreshSaves: async () => {
+      try {
+        const saves = [...(await saveStore.list())].sort(byNewest);
+        set({ saves, autosave: saves[0] ?? null });
+      } catch {
+        set({ saveNotes: ['This browser is not letting the game store saves (private window?). Play works, but nothing is kept.'] });
+      }
     },
 
     continueSave: async () => {
+      const newest = get().autosave;
+      if (newest) await get().loadSlot(newest.slot);
+    },
+
+    loadSlot: async (slot) => {
       try {
-        const raw = await saveStore.read(AUTOSAVE_SLOT);
-        if (!raw) { set({ autosave: null }); return; }
+        const raw = await saveStore.read(slot);
+        if (!raw) { await get().refreshSaves(); set({ saveNotes: ['That save is gone.'] }); return; }
         load(get, set, raw);
       } catch (e) {
         set({ saveNotes: [e instanceof SaveError ? e.message : `Couldn't load the save: ${(e as Error).message}`] });
       }
     },
 
-    exportSave: async () => {
+    deleteSlot: async (slot) => {
+      await saveStore.remove(slot);
+      const saves = get().saves.filter((s) => s.slot !== slot);
+      set({ saves, autosave: saves[0] ?? null });
+    },
+
+    saveAs: async (name) => {
       const g = get();
-      let file = currentFile(g);
+      const file = currentFile(g, 'named', name.trim());
+      if (!file) return;
+      const same = g.saves.find((s) => s.summary?.gameId === file.play.saveSeed && s.summary.kind === 'named' && s.summary.name === name.trim());
+      const slot = same?.slot ?? `${file.play.saveSeed}-n-${stamp()}`;
+      set({ dirty: false });
+      saving = saving.then(async () => {
+        try {
+          await saveStore.write(slot, file);
+          const saves = withListing(get().saves, { slot, label: file.label, savedAt: file.savedAt, summary: file.summary });
+          set({ saves, autosave: saves[0] ?? null });
+        } catch (e) {
+          set({ saveNotes: [`Couldn't save: ${(e as Error).message}`] });
+        }
+      });
+      return saving;
+    },
+
+    exportSave: async (slot) => {
+      const g = get();
+      let file = slot ? null : currentFile(g);
       if (!file) {
-        const raw = await saveStore.read(AUTOSAVE_SLOT);
+        const raw = await saveStore.read(slot ?? g.autosave?.slot ?? '');
         if (!raw) return null;
         file = readSaveFile(raw, g.packs).save;
       }
-      const slug = file.label.split(',')[0]!.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const slug = file.label.split(',')[0]!.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const d = file.play.date;
       return { name: `studio-head-${slug}-${d.year}-w${String(d.week).padStart(2, '0')}.json`, text: saveToText(file) };
     },
@@ -225,9 +294,14 @@ export const useGame = create<GameState>((set, get) => {
         let raw: unknown;
         try { raw = JSON.parse(text); } catch { throw new SaveError('That file is not a STUDIO HEAD save.'); }
         const { save: file } = readSaveFile(raw, get().packs);
-        load(get, set, file);
-        await saveStore.write(AUTOSAVE_SLOT, file);
-        set({ autosave: { label: file.label, savedAt: file.savedAt } });
+        const studio = get().packBase?.db.studios[file.play.studioId];
+        const summary = file.summary ? { ...file.summary, kind: 'imported' as const } : summarize(file.play, file.world, studio?.name ?? file.play.studioId, 'imported');
+        const stored: SaveFile = { ...file, summary };
+        const slot = `${file.play.saveSeed}-imp-${stamp()}`;
+        await saveStore.write(slot, stored);
+        const saves = withListing(get().saves, { slot, label: stored.label, savedAt: stored.savedAt, summary });
+        set({ saves, autosave: saves[0] ?? null });
+        load(get, set, stored);
       } catch (e) {
         set({ saveNotes: [e instanceof SaveError ? e.message : `Couldn't import the save: ${(e as Error).message}`] });
       }
@@ -262,7 +336,7 @@ export const useGame = create<GameState>((set, get) => {
       if (!base || !save) return;
       const o = offerPitches(playContext(base, save), save);
       const play = { ...o.save, desk: { offers: o.offers, arrived: save.date } };
-      set({ save: play, offers: o.offers, draft: emptyDraft() });
+      set({ save: play, offers: o.offers, draft: emptyDraft(), dirty: true });
     },
 
     choices: () => {
@@ -293,8 +367,8 @@ export const useGame = create<GameState>((set, get) => {
     saveNow: () => autosave(get, set),
 
     quit: () => {
-      // Leaving always saves first, whatever the autosave option.
-      if (get().save) autosave(get, set);
+      // Leaving always saves first, whatever the autosave option, unless nothing changed since the last save.
+      if (get().save && get().dirty) autosave(get, set);
       set({
         save: null, base: get().packBase, world: emptyWorld(), phase: 'pitch', view: { kind: 'hub' }, last: null,
         draft: emptyDraft(), offers: [], screen: 'menu', overlay: null,

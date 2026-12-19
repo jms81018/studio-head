@@ -421,3 +421,14 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .overlay-page .menu-page { margin: 0; }
 .sh.menu-scope { display: flow-root; }
 .menu-page > .next { position: sticky; bottom: 0; background: var(--paper); padding: 10px 0 2px; border-top: 1px solid var(--mute); display: flex; justify-content: flex-end; }
+/* Load screen (menu step 2) */
+.load-grid { display: grid; grid-template-columns: 1fr minmax(260px, 360px); gap: 22px; align-items: start; }
+.load-game h2 { margin-top: 10px; }
+.load .ig-films tr.on td { background: rgba(200,35,27,.08); }
+.load-actions { white-space: nowrap; text-align: right; }
+.load-actions button { font: 700 12px var(--f-head); text-transform: var(--case); margin-left: 4px; padding: 3px 8px; border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+.load-actions button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.load-card { position: sticky; top: 12px; }
+.load-headline { font: italic 15px var(--f-body); }
+.mm-kicker { color: #e9dcc4; margin-bottom: 6px; }
+.mm-continue .mm-card { max-width: 560px; }
