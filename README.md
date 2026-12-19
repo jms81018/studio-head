@@ -82,7 +82,10 @@ next to Continue) downloads the game as a file; **Load a save file…** on the s
 back. A film you were halfway through planning isn't kept; you come back to a fresh set of pitches.
 Browser saves live in that browser only, and clearing site data deletes them, so export anything you
 care about. The desktop app keeps saves as files instead (see above). Format and size: [docs/saves.md](docs/saves.md).
-**Database** and **Mods** are developer views of the loaded content.
+**Database** browses everything loaded: actors and directors (stats as of any year, profiles, hidden-stat
+ranges a new studio head would see, filmographies), studios, source material (properties with their top
+sacred elements, rights holders, storylines, who played each character), universes and characters.
+**Mods** shows the load order and conflicts.
 
 ## Test and check
 
@@ -100,6 +103,9 @@ npx tsx tools/dev/text-variety.ts 6                            # repeats in memo
 npm run test:desktop                                           # drives the real desktop app: mods, broken mod, saves
 node tools/dev/browser-check.cjs                               # with npm run dev running: plays the hub in a
                                                                # real browser, screenshots to reports/screens/
+node tools/dev/database-check.cjs                              # with npm run dev running: every Database view
+npx tsx tools/data/roster.ts actors 1985 1 40                  # the base pack's people ranked by draw in a year
+npx tsx tools/data/rebuild-history.ts                          # regenerate the 1970-84 background films
 npx tsx tools/dev/quality-scenarios.ts                         # quality spread for named setups
 npx tsx tools/dev/miscast.ts                                   # the against-type gamble and worst cases
 ```
