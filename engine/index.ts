@@ -12,6 +12,7 @@ export * from './config';
 export * from './content/source';
 export * from './content/loader';
 export * from './content/references';
+export * from './content/editMod';
 export * from './sim/aging';
 export * from './sim/economy';
 export * from './sim/discovery';

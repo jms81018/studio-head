@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { askText } from '../components/AskDialog';
 import type { LoadResult, SaveListing } from '../../../engine';
 import { money } from '../game/format';
 import { FolderButtons, useFolders } from '../components/FolderButtons';
@@ -235,11 +236,11 @@ export function GameMenu() {
       <div className="game-menu" onClick={(e) => e.stopPropagation()}>
         <h2>Menu</h2>
         <button className="mm-btn" onClick={() => { g.saveNow(); g.setOverlay(null); }}>Save</button>
-        <button className="mm-btn" onClick={() => {
-          const name = prompt('Name this save:', `${g.save ? `Week ${g.save.date.week}, ${g.save.date.year}` : ''}`);
-          if (!name || !name.trim()) return;
-          const clash = g.saves.some((s) => s.summary?.gameId === g.save?.saveSeed && s.summary?.kind === 'named' && s.summary.name === name.trim());
-          if (clash && !confirm(`Replace your save called "${name.trim()}"?`)) return;
+        <button className="mm-btn" onClick={async () => {
+          const name = await askText('Name this save:', `${g.save ? `Week ${g.save.date.week}, ${g.save.date.year}` : ''}`, 'Save');
+          if (!name) return;
+          const clash = g.saves.some((s) => s.summary?.gameId === g.save?.saveSeed && s.summary?.kind === 'named' && s.summary.name === name);
+          if (clash && !confirm(`Replace your save called "${name}"?`)) return;
           void g.saveAs(name).then(() => g.setOverlay(null));
         }}>Save as…</button>
         <button className="mm-btn" onClick={() => void g.exportSave().then((f) => f && downloadText(f.name, f.text))}>Export save</button>

@@ -7,7 +7,7 @@ import { isDesktop } from '../platform/desktop';
 function ModsFolder() {
   const folders = useFolders();
   if (!isDesktop) {
-    return <p className="sub">The browser build only loads the packs bundled with the game. Mods from a folder need the desktop build.</p>;
+    return <p className="sub">The browser build loads the packs bundled with the game, plus mods made with the database editor (kept in this browser). Mods from a folder need the desktop build.</p>;
   }
   return (
     <div className="mods-folder">

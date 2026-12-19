@@ -44,10 +44,10 @@ require('fs').mkdirSync(out, { recursive: true });
   console.log('same ledger after Main menu → Continue:', ledger === after);
   // Save slots: several weeks of play keep three autosaves; a named save; a second game.
   for (let i = 0; i < 5; i++) { await page.getByRole('button', { name: 'Next week' }).click(); await page.waitForTimeout(250); }
-  page.removeAllListeners('dialog');
-  page.once('dialog', (d) => d.accept('Before the big one'));
   await page.keyboard.press('Escape');
   await page.click('.game-menu >> text=Save as…');
+  await page.fill('.ask input', 'Before the big one');
+  await page.click('.ask button[type=submit]');
   await page.waitForTimeout(600);
   await page.keyboard.press('Escape');
   await page.click('.game-menu >> text=Main menu');
@@ -70,7 +70,6 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.locator('.load-game tbody tr').first().click();
   await page.screenshot({ path: out + 'menu-8-load.png' });
   // Delete the named save.
-  page.once('dialog', (d) => d.accept());
   await page.locator('.load-game tr', { hasText: 'Before the big one' }).getByRole('button', { name: 'Delete' }).click();
   await page.waitForTimeout(300);
   const stillThere = await page.locator('.load-game tr', { hasText: 'Before the big one' }).count();

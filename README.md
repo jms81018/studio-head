@@ -57,7 +57,19 @@ and everything else loads. Steam isn't wired in yet (after version one).
 **The main menu** comes first: **Continue** (the most recent save), **New Game** (start year, studio,
 then the world is built), **Load Game**, **Database editor**, **Mods**, **Options** (which memos stop
 "Sim until", how often to autosave, text size), **Credits** and, on desktop, **Quit**. In a game, **Menu**
-(top bar, or Esc) offers Save, Export save, Load Game, Options, Main menu and Quit; leaving always saves.
+(top bar, or Esc) offers Save, Save as…, Export save, Load Game, Options, Main menu and Quit; leaving always saves.
+
+**The database editor** (main menu) edits actors, directors, studios and source material without a
+game running. Search and sort on the left, a profile form on the right; New, Duplicate and Revert.
+- **The game's own packs are never changed.** Edits are saved as a mod: a folder in
+  `Documents/Studio Head/Mods` on desktop, or kept in the browser (with **Download as zip**, to unzip
+  into a desktop build's Mods folder). The first save asks for the mod's name; you can keep several.
+- A change to an existing record stores **only the fields you changed** (a patch), so updates to the
+  base pack still reach everything you didn't touch. New records belong to the mod.
+- Every field you changed is marked **changed**, with **reset to base (old value)** beside it.
+- Records can't be deleted: set **retires at** to retire someone. Hidden stats stay folded until you
+  ask to see them. A record with an invalid value can't be saved; the problem shows under the field.
+- New games use the mod straight away. A running game keeps the packs it was started with.
 
 **Playing:** the **Studio** tab. You start in the office, in March of the year you chose:
 - **The trade paper** (The Reel Ledger) leads with your next opening when one is close: a tale of the

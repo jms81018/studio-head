@@ -11,7 +11,14 @@ require('fs').mkdirSync(out, { recursive: true });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   await page.goto(url);
-  await page.getByRole('button', { name: 'Database editor' }).click();
+  // The browse views are in the game's Database tab (the main menu's entry is the editor).
+  page.on('dialog', (d) => d.accept());
+  await page.click('.mm-btn >> text=New Game');
+  await page.locator('.studio.pickable').first().click();
+  await page.getByRole('button', { name: /^Run / }).click();
+  await page.waitForSelector('.h-paper');
+  await page.click('.topbar >> text=Database');
+  await page.waitForSelector('.dbwrap');
   for (const v of ['Actors', 'Directors', 'Studios', 'Source material', 'Universes', 'Characters']) {
     await page.locator('.subnav button', { hasText: v }).click();
     await page.waitForTimeout(300);

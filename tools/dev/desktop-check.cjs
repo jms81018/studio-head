@@ -38,6 +38,19 @@ function setupMods() {
   fs.writeFileSync(path.join(mods, 'broken-mod', 'pack.json'), '{ "id": "broken_mod", "name": ');
 }
 
+/** One hash over every file (and its modification time) under a folder. */
+function fingerprint(root) {
+  const h = require('crypto').createHash('sha256');
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const full = path.join(d, e.name);
+      if (e.isDirectory()) walk(full);
+      else h.update(full).update(fs.readFileSync(full)).update(String(fs.statSync(full).mtimeMs));
+    }
+  };
+  walk(root);
+  return h.digest('hex');
+}
 const fail = (msg) => { console.error('FAIL:', msg); process.exitCode = 1; };
 
 (async () => {
@@ -51,6 +64,7 @@ const fail = (msg) => { console.error('FAIL:', msg); process.exitCode = 1; };
   // The 403 is the escape attempt below, refused on purpose.
   win.on('console', (m) => { if (m.type() === 'error' && !/status of 403/.test(m.text())) errors.push(m.text()); });
   await win.setViewportSize({ width: 1440, height: 900 }).catch(() => {});
+  win.on('dialog', (d) => d.accept());
   await win.waitForSelector('text=Mods', { timeout: 30000 });
 
   const isDesktop = await win.evaluate(() => !!window.studioHead && window.studioHead.desktop);
@@ -88,9 +102,32 @@ const fail = (msg) => { console.error('FAIL:', msg); process.exitCode = 1; };
 
   // Database: the mod's actor is there.
   await win.click('.mm-btn >> text=Database editor');
+  await win.waitForSelector('.editor .ed-list', { timeout: 30000 });
+  await win.fill('.ed-list input[type=search]', 'Lindgren');
   const hasVera = await win.locator('text=Lindgren').count();
   console.log('mod actor in database:', hasVera > 0);
   if (!hasVera) fail('mod actor missing from database');
+
+  // Edit a base actor and save: the edit mod is written into the real Mods folder, and the
+  // game's own packs are not touched.
+  const baseBefore = fingerprint(path.join(repo, 'packs', 'base'));
+  await win.fill('.ed-list input[type=search]', 'Cole');
+  await win.click('.ed-list li button >> text=Cole Brannigan');
+  const charisma = win.locator('.ed-field', { has: win.locator('.ed-label', { hasText: /^charisma/ }) }).locator('input');
+  await charisma.fill('96');
+  await win.click('button:has-text("Save mod")');
+  await win.fill('.ask input', 'Desk Edits');
+  await win.click('.ask button[type=submit]');
+  await win.waitForSelector('.ed-note');
+  console.log('editor:', await win.locator('.ed-note').innerText());
+  const patchFile = path.join(mods, 'desk-edits', 'patches.json');
+  const patches = fs.existsSync(patchFile) ? JSON.parse(fs.readFileSync(patchFile, 'utf8')) : [];
+  console.log('edit mod on disk:', fs.existsSync(patchFile) ? fs.readdirSync(path.join(mods, 'desk-edits')).join(', ') : 'missing', '|', JSON.stringify(patches));
+  if (patches[0]?.set?.['stats.charisma'] !== 96) fail('edit mod not written to the Mods folder');
+  const baseAfter = fingerprint(path.join(repo, 'packs', 'base'));
+  console.log('base pack untouched:', baseBefore === baseAfter);
+  if (baseBefore !== baseAfter) fail('base pack changed');
+  if (shots) await win.screenshot({ path: path.join(shots, 'desktop-editor.png') });
 
   await win.click('text=Back to the menu');
 
@@ -106,14 +143,25 @@ const fail = (msg) => { console.error('FAIL:', msg); process.exitCode = 1; };
   await win.locator('.studio.pickable').first().click();
   const run = win.locator('button', { hasText: /^Run / }).first();
   await run.waitFor({ timeout: 15000 });
-  win.on('dialog', (d) => d.accept());
   await run.click();
   await win.waitForSelector('text=Sim until something needs me', { timeout: 30000 });
   await win.click('nav >> text=Menu');
   const menuItems = await win.locator('.game-menu .mm-btn').allInnerTexts();
   console.log('in-game menu:', menuItems.join(', '));
   if (!menuItems.some((t) => /^quit$/i.test(t))) fail('in-game menu has no Quit on desktop');
-  await win.keyboard.press('Escape');
+  // Save as… asks for a name in the game's own dialog (Electron has no window.prompt).
+  await win.click('.game-menu >> text=Save as…');
+  await win.fill('.ask input', 'Desk named');
+  await win.click('.ask button[type=submit]');
+  let named = '';
+  for (let i = 0; i < 40 && !named; i++) {
+    await win.waitForTimeout(250);
+    named = (fs.existsSync(saves) ? fs.readdirSync(saves) : []).find((n) => /-n-.*\.shsave$/.test(n)) || '';
+  }
+  console.log('named save on desktop:', named || 'missing');
+  if (!named) fail('Save as… wrote no file');
+  // Saving closes the menu.
+  if (await win.locator('.game-menu').count()) await win.keyboard.press('Escape');
   let saveFile = '';
   for (let i = 0; i < 40 && !saveFile; i++) {
     await win.waitForTimeout(250);

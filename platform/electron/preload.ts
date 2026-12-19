@@ -11,6 +11,7 @@ const bridge: StudioHeadBridge = {
     listPackDirs: () => call('sh:mods:dirs'),
     listFiles: (dir) => call('sh:mods:files', dir),
     readText: (dir, path) => call('sh:mods:read', dir, path),
+    writeEditMod: (dir, files, images) => call('sh:mods:write-edit', dir, files, images),
   },
   saves: {
     list: () => call('sh:saves:list'),

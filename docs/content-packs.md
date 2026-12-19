@@ -343,7 +343,25 @@ In the desktop app, put each mod in its own folder in **Documents/Studio Head/Mo
 button opens it), then press **Reload mods** on the Mods screen. Inside the game a mod's folder shows as
 `mods:<folder>`, so it never clashes with a bundled pack, and image paths in it work the same as in the
 base pack. A folder without `pack.json`, bad JSON, or a bad record is reported on the Mods screen with the
-file and path; the rest loads. The browser build only loads the bundled `packs/` folder.
+file and path; the rest loads. The browser build loads the bundled `packs/` folder plus mods made with
+the database editor, which it keeps in the browser's storage.
+
+## Mods made by the database editor
+
+The in-game database editor (main menu) saves ordinary packs, marked as its own in `pack.json`:
+
+```json
+{ "id": "my_edits", "name": "My edits", "version": "1.0.0", "formatVersion": 1, "author": "me",
+  "dependencies": ["base"], "currencyYear": 1985, "ext": { "editor": true } }
+```
+
+- Changes to records from other packs go in `patches.json`, one patch per record with only the changed
+  fields (`{ "target": "base:actor.cole_brannigan", "set": { "stats.charisma": 91 } }`).
+- New records go in `actors.json`, `directors.json`, `studios.json` or `properties.json`, with the
+  mod's id prefix (`my_edits:actor.juniper_okafor`). Portraits go in `images/actors/` and so on.
+- You can edit these files by hand too; the editor keeps patches it doesn't manage (for example a
+  `remove` patch) as they are. It only ever writes into a new folder or one marked `"editor": true`,
+  so it never overwrites a mod you wrote yourself.
 
 ## Checking a pack
 

@@ -15,6 +15,8 @@ export interface StudioHeadBridge {
     listPackDirs(): Promise<string[]>;
     listFiles(dir: string): Promise<string[]>;
     readText(dir: string, path: string): Promise<string>;
+    /** The database editor's mod: only into a new folder or one the editor made (see editModWriter.ts). */
+    writeEditMod(dir: string, files: Record<string, string>, images: Record<string, Uint8Array>): Promise<void>;
   };
   saves: {
     list(): Promise<SaveListing[]>;

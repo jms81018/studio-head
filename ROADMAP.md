@@ -139,7 +139,11 @@ Next actions:
    2. **Done:** save slots: the last three autosaves per game plus named saves; the Load screen grouped
       by game with studio, year, week, cash and films, and Load, Export and Delete; Continue loads the
       newest; listings beside each save so the list never opens the saves.
-   3. The database editor writing to a mod, with a "changed from base" marker and reset on each field.
+   3. **Done:** the database editor (actors, directors, studios, source material) writing to an edit
+      mod, with a "changed" marker and reset-to-base on each field; New, Duplicate, Revert; portraits;
+      several edit mods; desktop writes only into Mods (never over a hand-made mod), the browser keeps
+      edit mods in its storage with a zip download. Not yet in the form: a property's characters, arcs
+      and popularity curve (JSON for now), and franchises, characters, rights holders, arcs.
 2. **Production as a live process** (approved, [docs/proposals/live-production.md](docs/proposals/live-production.md)),
    in three steps: stages and schedules; problems and decisions; post-production and delays. Hard
    limit on films at once (3, 4, 6 by studio size). A contingency of about 10% inside each production

@@ -432,3 +432,61 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .load-headline { font: italic 15px var(--f-body); }
 .mm-kicker { color: #e9dcc4; margin-bottom: 6px; }
 .mm-continue .mm-card { max-width: 560px; }
+/* Database editor (menu step 3) */
+.editor .ed-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.editor .ed-bar label { font: 700 13px var(--f-head); text-transform: var(--case); display: flex; gap: 8px; align-items: center; }
+.editor .ed-bar select { font: 14px var(--f-body); padding: 3px 6px; }
+.editor .ed-bar-actions { margin-left: auto; display: flex; gap: 8px; }
+.editor .ed-explain { margin: 6px 0; }
+.editor .ed-note { background: #fff8d8; border-left: 4px solid var(--accent); padding: 4px 10px; margin: 6px 0; }
+.editor .ed-err { color: var(--accent); font-style: normal; font-size: 12px; }
+.editor .ed-tabs { margin: 8px 0; }
+.editor .ed-tabs button { font: 700 13px var(--f-head); text-transform: var(--case); background: none; border: 0; border-bottom: 3px solid transparent; padding: 4px 10px; cursor: pointer; color: var(--ink); }
+.editor .ed-tabs button.on { border-bottom-color: var(--accent); }
+.editor .ed-grid { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 16px; align-items: start; }
+.editor .ed-list { position: sticky; top: 8px; border: 1px solid var(--ink); background: #fbf8ef; display: flex; flex-direction: column; max-height: calc(100vh - 40px); }
+.editor .ed-list-tools { display: flex; gap: 6px; align-items: center; padding: 6px; border-bottom: 1px solid var(--ink); }
+.editor .ed-list-tools input[type=search] { flex: 1; min-width: 0; font: 13px var(--f-body); padding: 3px 5px; }
+.editor .ed-list ul { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; }
+.editor .ed-list li button { display: flex; justify-content: space-between; gap: 6px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid #d8cfb8; padding: 3px 8px; font: 13px var(--f-body); cursor: pointer; color: var(--ink); }
+.editor .ed-list li button.on { background: var(--ink); color: var(--paper); }
+.editor .ed-tags { display: flex; gap: 6px; align-items: center; }
+.editor .ed-tags i { font: 700 10px var(--f-head); text-transform: uppercase; color: #fff; background: #8a6a2a; padding: 0 4px; font-style: normal; }
+.editor .ed-tags i.new { background: #2b6a3a; }
+.editor .ed-tags small { color: var(--mute); min-width: 20px; text-align: right; }
+.editor li button.on .ed-tags small { color: inherit; }
+.editor .ed-list-actions { display: flex; gap: 6px; padding: 6px; border-top: 1px solid var(--ink); }
+.editor .ed-list-actions .h-btn, .editor .ed-form-head .h-btn { min-height: 28px; }
+.editor .ed-form-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
+.editor .ed-form-head h2 { margin: 0; font: 400 28px/1 var(--f-mast); text-transform: none; letter-spacing: 0; }
+.editor .ed-form-head .h-btn { margin-left: auto; }
+.editor .ed-badge { font: 700 11px var(--f-head); text-transform: uppercase; background: #2b6a3a; color: #fff; padding: 1px 6px; }
+.editor .ed-section { border: 0; border-top: 1px solid var(--ink); margin: 10px 0 0; padding: 4px 0 0; }
+.editor .ed-section legend { font: 700 12px var(--f-head); letter-spacing: .14em; text-transform: uppercase; padding-right: 8px; }
+.editor .ed-section.hidden-stats legend { color: var(--accent); }
+.editor .ed-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 14px; }
+.editor .ed-field { display: flex; flex-direction: column; gap: 1px; padding: 2px 4px; border-left: 3px solid transparent; }
+.editor .ed-field.wide { grid-column: 1 / -1; }
+.editor .ed-field.changed { border-left-color: var(--accent); background: rgba(200,35,27,.05); }
+.editor .ed-field.bad input, .editor .ed-field.bad select, .editor .ed-field.bad textarea { outline: 2px solid var(--accent); }
+.editor .ed-field input:not([type=checkbox]):not([type=color]), .editor .ed-field select, .editor .ed-field textarea { font: 14px var(--f-body); padding: 2px 5px; border: 1px solid #a89f8a; background: #fffdf6; color: var(--ink); width: 100%; box-sizing: border-box; }
+.editor .ed-field em { font-size: 11.5px; }
+.editor .ed-label { font: 600 11.5px var(--f-head); text-transform: uppercase; letter-spacing: .05em; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.editor .ed-mark { display: inline-flex; gap: 6px; align-items: baseline; text-transform: none; letter-spacing: 0; }
+.editor .ed-dot { color: var(--accent); font: 700 10.5px var(--f-head); text-transform: uppercase; }
+.editor .ed-dot::before { content: '● '; }
+.editor .ed-reset { background: none; border: 0; padding: 0; font: 11.5px var(--f-body); color: var(--ink); text-decoration: underline; cursor: pointer; }
+.editor .ed-genres { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 4px 10px; }
+.editor .ed-portrait { display: flex; gap: 10px; align-items: center; margin: 4px 0; }
+.editor .ed-portrait img { width: 72px; height: 72px; object-fit: cover; box-shadow: 0 2px 4px #0006; }
+.editor .ed-noportrait { font-size: 12px; color: var(--mute); }
+.editor .ed-color { display: flex; gap: 6px; align-items: center; }
+.editor .ed-iconic input, .editor .ed-iconic select { font: 13px var(--f-body); width: 100%; box-sizing: border-box; }
+.editor .ed-iconic td:nth-child(2) { width: 90px; }
+/* Text question (replaces window.prompt, which the desktop build doesn't have) */
+.ask-overlay { z-index: 80; }
+.ask { background: var(--paper); padding: 16px 20px; width: min(460px, 92vw); box-shadow: 0 20px 40px #000; display: flex; flex-direction: column; gap: 12px; }
+.ask label { display: flex; flex-direction: column; gap: 8px; font: 700 15px var(--f-head); color: var(--ink); }
+.ask input { font: 16px var(--f-body); padding: 6px 8px; border: 1px solid var(--ink); background: #fffdf6; color: var(--ink); }
+.ask-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.ask .h-btn.ghost { color: var(--ink); border-color: var(--ink); }

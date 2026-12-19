@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { loadPacks, type LoadResult } from '../../engine';
-import { packSource } from './platform/desktop';
+import { freshPackSource, packSource } from './platform/desktop';
 import { ModListScreen } from './screens/ModListScreen';
 import { DatabaseScreen } from './screens/DatabaseScreen';
+import { EditorScreen } from './screens/EditorScreen';
 import { NewGameScreen } from './screens/NewGameScreen';
 import { CreditsScreen, GameMenu, LoadScreen, MainMenu, OptionsScreen } from './screens/MenuScreens';
 import { Hub } from './hub/Hub';
 import { useGame } from './game/store';
 import { SkinScope } from './design/theme';
+import { AskHost } from './components/AskDialog';
 
 type Tab = 'hub' | 'database' | 'mods';
 
@@ -48,6 +50,12 @@ export function App() {
   const contested = res.conflicts.filter((c) => c.contested).length;
   const errors = res.issues.filter((i) => i.severity === 'error').length;
   const back = () => setScreen('menu');
+  /** Load every pack again (after the editor saves a mod), so menus and new games see it. */
+  const reload = async () => {
+    const r = await loadPacks(freshPackSource());
+    setRes(r);
+    useGame.getState().init(r);
+  };
 
   if (screen !== 'game') {
     return (
@@ -61,10 +69,8 @@ export function App() {
           {screen === 'mods' && (
             <div className="menu-page"><div className="menu-head"><h1>Mods</h1><button className="h-btn ghost" onClick={back}>Back to the menu</button></div><ModListScreen res={res} /></div>
           )}
-          {screen === 'editor' && (
-            <div className="menu-page"><div className="menu-head"><h1>Database editor</h1><button className="h-btn ghost" onClick={back}>Back to the menu</button></div>
-              <p className="sub">The editor arrives in the next step. For now the database can be browsed.</p><DatabaseScreen res={res} /></div>
-          )}
+          {screen === 'editor' && <EditorScreen res={res} onBack={back} onSaved={reload} />}
+          <AskHost />
         </SkinScope></main>
       </div>
     );
@@ -96,6 +102,7 @@ export function App() {
         {tab === 'mods' && <ModListScreen res={res} />}
       </main>
       {overlay && <SkinScope className="overlay-scope">{overlay === 'menu' ? <GameMenu /> : <div className="overlay"><div className="overlay-page"><OptionsScreen onClose={() => setOverlay('menu')} /></div></div>}</SkinScope>}
+      <SkinScope className="overlay-scope"><AskHost /></SkinScope>
     </div>
   );
 }
