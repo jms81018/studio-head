@@ -22,6 +22,8 @@ export interface TalentOptions {
   maxAge: number;
   /** Prefix for ids, so several batches don't collide. */
   batch: string;
+  /** Newcomers: everyone debuts in `year` (otherwise debuts are spread back over their careers). */
+  debutNow?: boolean;
 }
 
 const stat = (v: number) => Math.round(clamp(v, 1, 100));
@@ -90,7 +92,7 @@ export function generateActor(ctx: SimContext, rng: Rng, opts: TalentOptions, n:
     name: personName(ctx, rng, gender, n),
     gender,
     birthYear,
-    debutYear: birthYear + debutAge,
+    debutYear: opts.debutNow ? opts.year : birthYear + debutAge,
     nationality: 'US',
     bio: '',
     career: { curve: pickWeighted(rng, t.curves) as CareerCurve },
@@ -128,7 +130,7 @@ export function generateDirector(ctx: SimContext, rng: Rng, opts: TalentOptions,
     name: personName(ctx, rng, gender, n),
     gender,
     birthYear,
-    debutYear: birthYear + Math.min(age, rng.int(24, 34)),
+    debutYear: opts.debutNow ? opts.year : birthYear + Math.min(age, rng.int(24, 34)),
     nationality: 'US',
     bio: '',
     career: { curve: pickWeighted(rng, t.curves) as CareerCurve },

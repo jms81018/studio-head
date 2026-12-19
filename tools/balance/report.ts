@@ -68,7 +68,9 @@ const indie: Studio = {
 const baseCtx: SimContext = {
   cfg, db: { ...res.db, studios: { ...res.db.studios, [indie.id]: indie } }, currencyYears: { ...res.currencyYears, bal: cfg.economy.baseYear },
 };
-const STUDIOS = targets.studioSize.order as string[];
+const SIZE_ORDER = targets.studioSize.order as string[];
+// --studios a,b,c: also run the bots at these studios (e.g. the base pack's real indies).
+const STUDIOS = [...SIZE_ORDER, ...opt('studios', '').split(',').filter((s) => s && !SIZE_ORDER.includes(s))];
 // Default: generated people only, so eras stay comparable for balancing.
 // --pack-talent: the base pack's own people (300 actors, 30 directors since step 7), plus yearly newcomers.
 const PACK_TALENT = flag('pack-talent');
@@ -206,8 +208,8 @@ for (const studio of STUDIOS) {
   const rp = quantile(r.yearlyProfit, 0.5); const bp = quantile(b.yearlyProfit, 0.5);
   check('Skill', `${short(studio)}: beginner between random and competent`, 'random < beginner < competent', `${money(rp)} < ${money(bp)} < ${money(cp)} (beginner broke ${pct(b.broke)})`, rp < bp && bp < cp);
 }
-const swings = STUDIOS.map((s) => get(s, 'competent').swing);
-check('Studio size', 'Smaller studios swing harder (competent)', STUDIOS.map(short).join(' > '), swings.map((x) => num(x, 2)).join(' > '), swings.every((x, i) => i === 0 || x <= swings[i - 1]!));
+const swings = SIZE_ORDER.map((s) => get(s, 'competent').swing);
+check('Studio size', 'Smaller studios swing harder (competent)', SIZE_ORDER.map(short).join(' > '), swings.map((x) => num(x, 2)).join(' > '), swings.every((x, i) => i === 0 || x <= swings[i - 1]!));
 summary.careers = Object.fromEntries(cells.map((c) => {
   const st = get(c.studio, c.skill);
   return [`${short(c.studio)}|${c.skill}`, { broke: st.broke, yearlyProfit: quantile(st.yearlyProfit, 0.5), profitableYears: st.profitableYears, buckets: st.buckets, yearsBetweenSmashes: st.yearsBetweenSmashes, quality: st.quality, critic: st.critic, streakP90: st.streakP90 }];

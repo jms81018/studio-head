@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { FolderButtons } from '../components/FolderButtons';
 import {
-  absWeek, committedSpend, fromAbsWeek, frontPage, headline, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
+  absWeek, committedSpend, fromAbsWeek, frontPage, headline, isWorking, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
   type ChartRow, type EraSkin, type FrontPage as Paper, type InboxItem, type MainEvent, type PlaySave, type Production, type SimContext,
 } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
@@ -292,7 +292,7 @@ function ChartTable({ ctx, rows }: { ctx: SimContext; rows: ChartRow[] }) {
 function HottestNames({ ctx, save, rows }: { ctx: SimContext; save: PlaySave; rows: number }) {
   const now = absWeek(save.date);
   const list = useMemo(() => Object.values(ctx.db.actors)
-    .filter((a) => a.debutYear <= save.date.year && save.date.year - a.birthYear <= 80)
+    .filter((a) => isWorking(ctx.cfg, a, save.date.year))
     .map((a) => ({ a, draw: Math.round(personStatsAt(ctx.cfg, a, save.date, ctx.statChanges).stats.draw ?? 0) }))
     .sort((x, y) => y.draw - x.draw).slice(0, rows), [ctx, save.date, save.statChanges, rows]);
   return (

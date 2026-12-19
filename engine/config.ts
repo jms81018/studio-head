@@ -30,7 +30,7 @@ export const BalanceConfig = z.object({
     declineAcceleration: z.number().min(0).max(0.1),
     physicalPeakAgeCap: z.number().min(10).max(90),
     floor: z.number().min(0).max(1),
-    fameRise: z.object({ start: z.number().min(0).max(1).nullable(), years: z.number().min(1).max(20) }).optional(),
+    fameRise: z.object({ start: z.number().min(0).max(1).nullable(), years: z.number().min(1).max(20), fromDebutYear: z.number().int().optional() }).optional(),
   }),
   economy: z.object({
     baseYear: z.number().int(),
@@ -135,9 +135,14 @@ export const BalanceConfig = z.object({
     legacyCritic: z.number(), legacyAudience: z.number(), legacyBoxOffice: z.number(), eraTypicalOpenings: z.number().positive(),
     legacyInspired: z.number(), legacyMagic: z.number(),
     revealConsistency: z.number().min(0).max(1), revealProfessionalism: z.number().min(0).max(1), revealTroubled: z.number().min(0).max(1),
-    rivalCareers: z.object({ enabled: z.boolean(), roiPerGross: z.number().positive() }).optional(),
+    rivalCareers: z.object({ enabled: z.boolean(), roiPerGross: z.number().positive(), strength: z.number().min(0).max(1).default(1) }).optional(),
   }),
   discovery: z.object({ initialRangeWidth: z.number().min(0).max(100) }),
+  retirement: z.object({
+    actorMeanAge: z.number(), actorSd: z.number().min(0), actorMinAge: z.number(), actorMaxAge: z.number(),
+    starDraw: z.number(), starExtraYears: z.number(), exemptProfiled: z.boolean(), directorMaxAge: z.number(),
+    lowDraw: z.number().nullable().optional(), lowMeanAge: z.number().optional(),
+  }),
   history: z.object({ keepWeeklyYears: z.number().int().min(0).max(50) }),
   talent: z.object({
     archetypes: z.object({ action: z.number().min(0), comedy: z.number().min(0), drama: z.number().min(0), allround: z.number().min(0) }),

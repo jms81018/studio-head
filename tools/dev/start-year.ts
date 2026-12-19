@@ -4,7 +4,7 @@
  *   npx tsx tools/dev/start-year.ts [year=2015] [runs=6] [studio=base:studio.ninth_circle]
  */
 import {
-  absWeek, advanceWeek, ageAt, buildWorld, defaultBalance, gameContext, greenlight, indexStatChanges, ledgerProfit, loadPacks,
+  absWeek, advanceWeek, buildWorld, isWorking, defaultBalance, gameContext, greenlight, indexStatChanges, ledgerProfit, loadPacks,
   personStatsAt, playContext, simplePlan, startGame, type SimContext,
 } from '../../engine';
 import { fsPackSource } from '../../platform/node/fsPackSource';
@@ -21,7 +21,7 @@ function mix(start: number) {
   const ctx = built ? { ...gameContext(packBase, built.world), statChanges: indexStatChanges(built.statChanges) } : packBase;
   const t = { stars: 0, names: 0, others: 0 };
   for (const a of Object.values(ctx.db.actors)) {
-    if (a.debutYear > start || ageAt(a, start) < 18 || ageAt(a, start) > 75) continue;
+    if (!isWorking(ctx.cfg, a, start)) continue;
     const d = personStatsAt(ctx.cfg, a, { year: start, week: 10 }, ctx.statChanges).stats.draw ?? 0;
     t[d >= 75 ? 'stars' : d >= 55 ? 'names' : 'others']++;
   }

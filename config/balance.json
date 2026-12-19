@@ -33,8 +33,8 @@
     },
     "_physicalPeakAgeCap": "Physical stats (action) never peak later than this, even for late bloomers.",
     "physicalPeakAgeCap": 32,
-    "_fameRise": "TRIAL SWITCH, off (start null). When start is set, fame (draw) shows only start x peak at debut and reaches the normal curve over `years`, whatever the career curve.",
-    "fameRise": { "start": null, "years": 6 },
+    "_fameRise": "Approved in step 7c (start 0.3). Set start to null to turn it off. When start is set, fame (draw) shows only start x peak at debut and reaches the normal curve over `years`, whatever the career curve. Applies to people who debut in fromDebutYear or later: earlier pack careers keep the fame their written history gives them.",
+    "fameRise": { "start": 0.3, "years": 6, "fromDebutYear": 1985 },
     "floor": 0.30
   },
 
@@ -252,8 +252,8 @@
     "revealConsistency": 0.75,
     "revealProfessionalism": 0.85,
     "revealTroubled": 0.55,
-    "_rivalCareers": "TRIAL SWITCH, off. When enabled, rival films change their credited actors' draw by the same hit and flop rules as player films, with ROI estimated as worldwide gross / budget x roiPerGross.",
-    "rivalCareers": { "enabled": false, "roiPerGross": 0.9 }
+    "_rivalCareers": "On since step 7c at strength 0.3 (kept because stars stayed near 6% and names near 13-17%). When enabled, rival films change their credited actors' draw by the same hit and flop rules as player films, with ROI estimated as worldwide gross / budget x roiPerGross, and each change scaled by strength.",
+    "rivalCareers": { "enabled": true, "roiPerGross": 0.9, "strength": 0.3 }
   },
 
   "discovery": {
@@ -265,6 +265,18 @@
     "_readme": "Weekly logs (inbox, ticker, hype curves) older than this many years are rolled into yearly summaries. Films, awards, records and filmographies are never compacted.",
     "keepWeeklyYears": 2
   },
+  "retirement": {
+    "_readme": "When people stop taking work. An actor without a retireAge in their data gets one drawn once from their id: normal(actorMeanAge, actorSd), clamped to actorMinAge..actorMaxAge, plus starExtraYears if their peak draw is starDraw or more (stars keep working). exemptProfiled keeps hand-written (ext.profile) actors working to actorMaxAge unless their data says otherwise. Directors work to directorMaxAge.",
+    "actorMeanAge": 60,
+    "actorSd": 6,
+    "actorMinAge": 50,
+    "actorMaxAge": 75,
+    "starDraw": 80,
+    "starExtraYears": 6,
+    "exemptProfiled": true,
+    "directorMaxAge": 80
+  },
+
   "talent": {
     "_readme": "Generated people: the balance report's synthetic talent pool now, newcomers entering the industry later. Stats are peak values (0-100).",
     "archetypes": {

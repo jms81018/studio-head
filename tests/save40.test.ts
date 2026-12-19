@@ -20,7 +20,7 @@ describe("a 40-year save", { timeout: 60000 }, () => {
   it('holds a believable 40 years', () => {
     expect(counts.films).toBeGreaterThan(4000);
     expect(counts.playerFilms).toBeGreaterThan(100);
-    expect(counts.people).toBeGreaterThan(400);
+    expect(counts.people).toBeGreaterThan(350); // newcomers top up the pack's own debuts to about 10 a year
     expect(counts.statChanges).toBeGreaterThan(300);
   });
 

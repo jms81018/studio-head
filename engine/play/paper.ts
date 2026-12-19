@@ -57,12 +57,33 @@ const curveOf = (ctx: SimContext, r: FilmRecord) => {
   return c;
 };
 
+/** Releases of a year before the start, from the history book: the built world, else the packs. */
+const pastCache = new WeakMap<object, Map<string, { record: FilmRecord }[]>>();
+function pastReleases(ctx: SimContext, game: Game, year: number): { record: FilmRecord }[] {
+  let byKey = pastCache.get(ctx.db);
+  if (!byKey) pastCache.set(ctx.db, (byKey = new Map()));
+  const key = `${game.play.saveSeed}|${year}`;
+  let out = byKey.get(key);
+  if (!out) {
+    const built = game.world.films.filter((f) => f.year === year && f.opening > 0);
+    const pack = built.length ? [] : Object.values(ctx.db.films).filter((f) => f.year === year && f.week);
+    out = [
+      ...built.map((record) => ({ record })),
+      ...pack.map((f) => ({ record: filmRecordFromPack(f) })),
+    ];
+    byKey.set(key, out);
+  }
+  return out;
+}
+
 function running(ctx: SimContext, game: Game, now: number): Running[] {
   const { play } = game;
   const date = fromAbsWeek(now);
   const out: Running[] = [];
   for (const y of [date.year - 1, date.year]) {
-    for (const f of rivalSlate(ctx, play, y)) {
+    // Before the game began, the chart shows what the history book says was released.
+    const films = y < play.startYear ? pastReleases(ctx, game, y) : rivalSlate(ctx, play, y);
+    for (const f of films) {
       const rel = absWeek({ year: y, week: f.record.week });
       if (rel > now) continue;
       const weekly = curveOf(ctx, f.record);

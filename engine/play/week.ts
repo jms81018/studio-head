@@ -13,7 +13,7 @@ import type { Actor, Director } from '../model/entities';
 import type { CastSlot, FilmPlan } from '../model/production';
 import type { DiscoveredStats, FilmRecord, GameDate, StatChange } from '../model/world';
 import { absWeek, fromAbsWeek } from '../ai/bots';
-import { ageAt, personStatsAt } from '../sim/aging';
+import { ageAt, isWorking, personStatsAt } from '../sim/aging';
 import { compactChronicle } from '../world/chronicle';
 import { convertMoney } from '../sim/economy';
 import { simulateFilm, type FilmResult } from '../sim/film';
@@ -111,8 +111,8 @@ function castRivals(ctx: SimContext, play: PlaySave, now: number): Booking[] {
   const taken = (id: string) => out.some((b) => b.personId === id) || !!bookingClash(play, id, from, to);
   const busyNow = (id: string) => out.some((b) => b.personId === id) || play.bookings.some((b) => b.personId === id && b.from <= now && b.to > now);
 
-  const actors = Object.values(ctx.db.actors).filter((a) => a.debutYear <= rel.year && ageAt(a, rel.year) >= 18 && ageAt(a, rel.year) <= 75);
-  const directors = Object.values(ctx.db.directors).filter((d) => d.debutYear <= rel.year && ageAt(d, rel.year) <= 80);
+  const actors = Object.values(ctx.db.actors).filter((a) => isWorking(ctx.cfg, a, rel.year));
+  const directors = Object.values(ctx.db.directors).filter((d) => isWorking(ctx.cfg, d, rel.year, 0));
   const draw = new Map(actors.map((a) => [a.id, personStatsAt(ctx.cfg, a, date, ctx.statChanges).stats.draw ?? 40]));
 
   const hire = <P extends Actor | Director>(pool: P[], share: number, weight: (p: P) => number, film: (typeof films)[number], role: Booking['role']) => {
@@ -168,7 +168,7 @@ export function startGame(
   packBase: SimContext, studioId: string, startYear: number, saveSeed: string,
   past: { world: SaveWorld; statChanges: StatChange[] } = { world: emptyGameWorld(), statChanges: [] },
 ): Game {
-  const world = past.world;
+  let world = past.world;
   const base = gameContext(packBase, world);
   let play = newPlaySave(base, studioId, startYear, saveSeed);
   play.statChanges = [...past.statChanges];
@@ -178,6 +178,9 @@ export function startGame(
   // Rival shoots that started before day one are already under way.
   const now = absWeek(play.date);
   for (let w = now - ctx.cfg.studioSim.personBusyWeeks; w <= now; w++) play.bookings.push(...castRivals(ctx, play, w));
+  // The start year's releases up to day one go into the history book, so the first chart matches it.
+  const early = rivalSlate(ctx, play, startYear).filter((f) => f.record.week <= play.date.week).map((f) => f.record);
+  if (early.length) world = { ...world, films: [...world.films, ...(early as SaveWorld['films'])] };
   const studio = ctx.db.studios[studioId]!;
   const best = [...offered.offers].sort((a, b) => a.pitch.coverage.localeCompare(b.pitch.coverage))[0];
   inbox(play, play.date, 'welcome', `Welcome to ${studio.name}`, freshHeadline(ctx.db, new Rng(`${saveSeed}:welcome`), 'memo_welcome', {
@@ -343,8 +346,15 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     }
     compactChronicle(cfg, world.chronicle, date.year);
     // New faces arrive.
+    // Newcomers top up the year's intake: people the packs already debut this year count toward it.
+    const packDebuts = (people: Record<string, { debutYear: number }>, made: readonly { id: string }[]) => {
+      const generated = new Set(made.map((p) => p.id));
+      return Object.entries(people).filter(([id, p]) => p.debutYear === date.year && !generated.has(id)).length;
+    };
     const fresh = generateTalent(ctx, new Rng(`${play.saveSeed}:talent:${date.year}`), {
-      year: date.year, minAge: 18, maxAge: 26, batch: `y${date.year}`, actors: cfg.pipeline.newActorsPerYear, directors: cfg.pipeline.newDirectorsPerYear,
+      year: date.year, minAge: 18, maxAge: 26, batch: `y${date.year}`, debutNow: true,
+      actors: Math.max(0, cfg.pipeline.newActorsPerYear - packDebuts(ctx.db.actors, world.people.actors)),
+      directors: Math.max(0, cfg.pipeline.newDirectorsPerYear - packDebuts(ctx.db.directors, world.people.directors)),
     });
     if (fresh.actors.length || fresh.directors.length) {
       world.people = { actors: [...world.people.actors, ...fresh.actors], directors: [...world.people.directors, ...fresh.directors] };
@@ -473,7 +483,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (rcar?.enabled && credits.length && f.record.budget > 0) {
       const roi = ((f.record.domestic + f.record.international) / f.record.budget) * rcar.roiPerGross;
       const cast = credits.filter((c) => c.role === 'lead' || c.role === 'supporting').map((c) => ({ personId: c.personId, role: c.role as 'lead' | 'supporting' }));
-      const changes = drawChanges(ctx, cast as unknown as CastSlot[], [], roi, date, f.record.id, f.record.title);
+      const changes = drawChanges(ctx, cast as unknown as CastSlot[], [], roi, date, f.record.id, f.record.title)
+        .map((c) => ({ ...c, delta: Math.round(c.delta * (rcar.strength ?? 1)) })).filter((c) => c.delta !== 0);
       if (changes.length) {
         play.statChanges = [...play.statChanges, ...changes];
         rivalCareerChanged = true;

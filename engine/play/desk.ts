@@ -9,7 +9,7 @@ import type { Actor, Director, Genre, Studio } from '../model/entities';
 import type { CastSlot, FilmPlan } from '../model/production';
 import type { DiscoveredStats, GameDate, KnownRange, StatChange } from '../model/world';
 import { absWeek, fromAbsWeek } from '../ai/bots';
-import { ageAt, indexStatChanges, personStatsAt } from '../sim/aging';
+import { ageAt, indexStatChanges, isWorking, personStatsAt } from '../sim/aging';
 import { beatAllowed } from '../sim/beats';
 import { crowding, normalCrowding, seasonFactor, typicalMarketing } from '../sim/boxoffice';
 import { generateBackgroundSlate, type BackgroundFilm } from '../sim/background';
@@ -126,7 +126,7 @@ export function directorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan)
   const genre = ctx.db.genres[plan.script.genre]!;
   const busy = unavailable(ctx, save);
   return Object.values(ctx.db.directors)
-    .filter((d) => d.debutYear <= save.date.year && ageAt(d, save.date.year) <= 82)
+    .filter((d) => isWorking(ctx.cfg, d, save.date.year, 0))
     .map((d) => ({
       director: d, age: ageAt(d, save.date.year),
       execution: Math.round(directorExecution(ctx, d, genre, plan)),
@@ -159,7 +159,7 @@ export function actorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): A
   const genre = ctx.db.genres[plan.script.genre]!;
   const busy = unavailable(ctx, save);
   return Object.values(ctx.db.actors)
-    .filter((a) => a.debutYear <= save.date.year && ageAt(a, save.date.year) >= 8 && ageAt(a, save.date.year) <= 90)
+    .filter((a) => isWorking(ctx.cfg, a, save.date.year, 8))
     .map((a) => ({
       actor: a, age: ageAt(a, save.date.year),
       fit: Math.round(castFit(ctx, a, genre, plan)),

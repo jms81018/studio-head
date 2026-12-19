@@ -2,6 +2,7 @@ import type { BalanceConfig, StatClass } from '../config';
 import type { CareerCurve } from '../model/common';
 import type { Actor, Director } from '../model/entities';
 import { dateKey, type GameDate, type StatChange } from '../model/world';
+import { Rng } from '../rng/rng';
 
 type Person = Actor | Director;
 
@@ -26,6 +27,7 @@ export function indexStatChanges(changes: readonly StatChange[]): StatChangeInde
  */
 export function curveFactor(
   cfg: BalanceConfig, curve: CareerCurve, statClass: StatClass, age: number, debutAge: number, peakAgeOverride?: number,
+  fameRamp = true,
 ): number {
   const a = cfg.aging;
   const preset = a.curves[curve];
@@ -34,8 +36,8 @@ export function curveFactor(
   const start = peak - preset.plateauYears / 2;
   const end = Math.max(peak + preset.plateauYears / 2, a.declineStartAge[statClass] ?? 0);
 
-  // Trial switch (off unless aging.fameRise.start is set): fame starts low at debut whatever the curve.
-  const fr = statClass === 'fame' ? a.fameRise : undefined;
+  // aging.fameRise: fame starts low at debut whatever the curve (for people debuting from fromDebutYear).
+  const fr = statClass === 'fame' && fameRamp ? a.fameRise : undefined;
   const fameCap = fr && fr.start !== null
     ? (() => { const t = clamp((age - debutAge) / fr.years, 0, 1); return fr.start + (1 - fr.start) * t * t * (3 - 2 * t); })()
     : 1;
@@ -86,7 +88,7 @@ function computeStatsAt(
   const stats: Record<string, number> = {};
   for (const [key, peakValue] of Object.entries(person.stats)) {
     const cls = cfg.aging.statClass[key] ?? 'craft';
-    stats[key] = peakValue * curveFactor(cfg, person.career.curve, cls, age, debutAge, person.career.peakAge);
+    stats[key] = peakValue * curveFactor(cfg, person.career.curve, cls, age, debutAge, person.career.peakAge, person.debutYear >= (cfg.aging.fameRise?.fromDebutYear ?? 0));
   }
   const hidden: Record<string, number> = { ...person.hidden };
 
@@ -104,6 +106,34 @@ function computeStatsAt(
 
 export function ageAt(person: Person, year: number): number {
   return year - person.birthYear;
+}
+
+const retireCache = new WeakMap<BalanceConfig, Map<string, number>>();
+/** The age at which a person stops taking work (see balance.json retirement). */
+export function retireAge(cfg: BalanceConfig, person: Person): number {
+  const r = cfg.retirement;
+  if (person.career.retireAge !== undefined) return person.career.retireAge;
+  if (!('range' in person.stats)) return r.directorMaxAge;
+  if (r.exemptProfiled && person.ext?.profile) return r.actorMaxAge;
+  let byId = retireCache.get(cfg);
+  if (!byId) retireCache.set(cfg, (byId = new Map()));
+  let age = byId.get(person.id);
+  if (age === undefined) {
+    const rng = new Rng(`retire:${person.id}`);
+    // Trial switch (off unless lowDraw is set): people without star potential drift out earlier.
+    const low = r.lowDraw != null && ((person.stats as Record<string, number>).draw ?? 0) < r.lowDraw;
+    const mean = low ? (r.lowMeanAge ?? r.actorMeanAge) : r.actorMeanAge;
+    age = Math.round(Math.min(r.actorMaxAge, Math.max(low ? 30 : r.actorMinAge, rng.normal(mean, r.actorSd))));
+    if (((person.stats as Record<string, number>).draw ?? 0) >= r.starDraw) age = Math.min(r.actorMaxAge, age + r.starExtraYears);
+    byId.set(person.id, age);
+  }
+  return age;
+}
+
+/** Working in a given year: debuted, old enough, not yet retired. */
+export function isWorking(cfg: BalanceConfig, person: Person, year: number, minAge = 18): boolean {
+  const age = ageAt(person, year);
+  return person.debutYear <= year && age >= minAge && age < retireAge(cfg, person);
 }
 
 function clampStat(v: number) {

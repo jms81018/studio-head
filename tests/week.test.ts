@@ -215,7 +215,10 @@ describe('weekly game: the world around you', () => {
 
   it('brings new faces into the business every January', () => {
     const g = weeks(startGame(packBase, STUDIO, 1985, 'new'), 45);
-    expect(g.world.people.actors.length).toBe(defaultBalance.pipeline.newActorsPerYear);
+    // The yearly intake counts the pack's own debuts that year; generated newcomers top it up.
+    const packDebuts = Object.values(packBase.db.actors).filter((a) => a.debutYear === 1986).length;
+    expect(g.world.people.actors.length).toBe(Math.max(0, defaultBalance.pipeline.newActorsPerYear - packDebuts));
+    expect(g.world.people.actors.length).toBeGreaterThan(0);
     expect(gameContext(packBase, g.world).db.actors[g.world.people.actors[0]!.id]).toBeDefined();
   });
 

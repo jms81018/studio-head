@@ -34,6 +34,8 @@ const PersonName = z.object({
 const Career = z.object({
   curve: CareerCurve,
   peakAge: z.number().int().min(10).max(90).optional(),
+  /** Age at which they stop taking work. Leave it out and the engine picks one (balance.json retirement). */
+  retireAge: z.number().int().min(15).max(100).optional(),
 });
 
 const personBase = {
