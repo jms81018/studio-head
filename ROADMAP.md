@@ -128,10 +128,18 @@ three era targets and the "late start is tighter" test, with 1995 as the dip. Th
 and falls smoothly, but leaves the simple bot below 59% in the weekly game (not re-measured).
 2005 shows 17–20% of competent bots going broke with or without the fix.
 
+**Owner's call:** the smaller curve is on, { 1985: 0, 1995: 0.03, 2005: 0.06, 2015: 0.1, 2025: 0.13 };
+the 35% curve is dropped. Weekly game, simple bot, 30 careers on the smaller curve: profitable years 69% (1985), 55% (1995), 50% (2005), 49% (2015); median margin 23%, 7%, −2%, −6%; overdrawn at some point in 3–4 of 30 careers in each era. The simple bot plays plainer than the competent bot, so it's closer to a beginner.
+
 Next actions:
-1. The owner's call on the 2015 fix curve.
-2. The owner's answers on the live production proposal ([docs/proposals/live-production.md](docs/proposals/live-production.md)),
-   then step 7½.2.
+1. **Main menu, saves and database editor** (owner-requested before live production): proposal in
+   [docs/proposals/main-menu.md](docs/proposals/main-menu.md), waiting for the owner's OK. Three steps:
+   menu, Options, Credits and the in-game menu; multiple save slots and the Load screen (moved up from
+   step 8); the database editor writing to a mod.
+2. **Production as a live process** (approved, [docs/proposals/live-production.md](docs/proposals/live-production.md)),
+   in three steps: stages and schedules; problems and decisions; post-production and delays. Hard
+   limit on films at once (3, 4, 6 by studio size). A contingency of about 10% inside each production
+   budget, revenue neutral under default play: measure and show the owner before switching it on.
 
 ## Then
 
@@ -150,7 +158,7 @@ Next actions:
       capped by `boxOffice.backgroundCriticMax`) so the critics' record can fall; "this week in
       history" only remembers notable films (record setters, a year's top 5, critics' 90+, your own)
       and leaves the box out otherwise (12 of 52 weeks in 1985).
-   2. **Production as a live process (proposed, waiting for answers):** stages from development to
+   2. **Production as a live process (approved, after the main menu):** stages from development to
       release, a cap on films in progress by studio size, schedules with slack and delays, booking
       conflicts, problems during the shoot with choices and defaults, and a production log that the
       gossip column will read. See [docs/proposals/live-production.md](docs/proposals/live-production.md).
@@ -167,7 +175,9 @@ Next actions:
      events, deaths and scandals, board patience, hidden-stat visibility. Free Play mode.
    - Safety net on Easy and Normal only (bank loans or a board bailout tied to board patience); thin
      margins as a Hard setting. The beginner bot must survive and make a modest profit on Easy.
-   - Multiple save slots.
+   - Rerun the indies ($45M start) with more careers once difficulty settings exist.
+   - 2005: 17 to 20% of competent bots go broke, with or without the 2015 fix. Look at it with
+     difficulty; not fixed now (owner's call).
 9. **Creation tools, tutorial and polish:**
    - Create an actor, director, studio and franchise in game, saved in the content pack format, with
      portrait images.
