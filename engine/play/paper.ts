@@ -12,6 +12,8 @@ import { budgetNeeded, type SimContext } from '../sim/quality';
 import { clamp, mean } from '../sim/util';
 import { Rng } from '../rng/rng';
 import { filmRecordFromPack } from '../world/history';
+import { historyFilms, thisWeekInHistory, type RecordKind } from '../world/records';
+import { freshHeadline, moneyText } from './text';
 import { competitorsAround, rivalSlate } from './desk';
 import type { PlaySave, Production } from './state';
 import type { Game } from './week';
@@ -300,7 +302,19 @@ export interface FrontPage {
   headlines: string[];
   /** Recent headlines for the wire ticker, newest first. */
   wire: string[];
+  /** A film from this week in an earlier year. */
+  history?: { text: string; filmId: string; yearsAgo: number };
 }
+
+const personName = (ctx: SimContext, id: string) => {
+  const p = ctx.db.actors[id] ?? ctx.db.directors[id];
+  return p ? (p.name.billing ?? `${p.name.first} ${p.name.last}`) : 'someone';
+};
+
+const RECORD_PHRASE: Record<RecordKind, string> = {
+  opening: 'the opening-weekend record', domestic: 'the domestic box office record', worldwide: 'the worldwide box office record',
+  critic: 'the critics’ record', audience: 'the audience-score record',
+};
 
 export function frontPage(ctx: SimContext, game: Game): FrontPage {
   const { play, world } = game;
@@ -308,5 +322,17 @@ export function frontPage(ctx: SimContext, game: Game): FrontPage {
   const weekly = world.chronicle.weekly.filter((e) => e.kind === 'headline');
   const thisWeek = weekly.filter((e) => absWeek(e.date) === now).map((e) => e.text);
   const wire = weekly.filter((e) => now - absWeek(e.date) < 4).reverse().map((e) => e.text);
-  return { date: play.date, chart: weekendChart(ctx, game), main: mainEvent(ctx, game), headlines: thisWeek, wire };
+  const page: FrontPage = { date: play.date, chart: weekendChart(ctx, game), main: mainEvent(ctx, game), headlines: thisWeek, wire };
+  const past = thisWeekInHistory(historyFilms(ctx.db, world, play.startYear), play.date, play.studioId);
+  if (past) {
+    const f = past.film;
+    const lead = f.credits.find((c) => c.role === 'lead' || c.role === 'voice');
+    const text = freshHeadline(ctx.db, new Rng(`${play.saveSeed}:history:${now}`), past.record ? 'history_week_record' : 'history_week', {
+      years: past.yearsAgo, title: f.title, studio: ctx.db.studios[f.studioId]?.name ?? 'an independent', year: f.year,
+      opening: moneyText(f.opening), total: moneyText(f.domestic + f.international), star: lead ? personName(ctx, lead.personId) : 'an unknown cast',
+      genre: (ctx.db.genres[f.genre]?.name ?? 'picture').toLowerCase(), record: past.record ? RECORD_PHRASE[past.record] : '',
+    }, new Set(thisWeek));
+    if (text) page.history = { text, filmId: f.id, yearsAgo: past.yearsAgo };
+  }
+  return page;
 }

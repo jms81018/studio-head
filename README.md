@@ -106,6 +106,7 @@ node tools/dev/browser-check.cjs                               # with npm run de
                                                                # real browser, screenshots to reports/screens/
 node tools/dev/database-check.cjs                              # with npm run dev running: every Database view
 node tools/dev/start-year-check.cjs                            # with npm run dev running: start in 2005, reload, continue
+node tools/dev/records-check.cjs                               # with npm run dev running: this week in history, every record lineage
 npx tsx tools/data/roster.ts actors 1985 1 40                  # the base pack's people ranked by draw in a year
 npx tsx tools/data/rebuild-history.ts                          # regenerate the 1970-84 background films
 npx tsx tools/dev/quality-scenarios.ts                         # quality spread for named setups

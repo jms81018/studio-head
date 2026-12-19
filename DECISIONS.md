@@ -88,6 +88,7 @@ ones; where a later decision changed an earlier one, the entry says so. The game
 | **The three real indies start with $45M** (Sable Finch $28M, Midnight Reel $22M, Cobblestone $18M before). | The bots did overspend, but a bot that obeys its cap can't afford films on that cash at all; the owner's fallback was more cash. |
 | **The 2015 economy fix is proposed, not applied** (home video and TV on part of the international gross). | Ask before any economy change. |
 | **Order before ratings and marketing:** record histories, then production as a live process, then the gossip column, then yearly board goals. | The owner's order. |
+| **Records are kept in the dollars of the day,** the way the trades keep them; the top-15 lists can still show adjusted dollars. A lineage starts with the best film of the book's first year. | Money records keep falling as prices rise, which gives the paper news to report. Before 1970 the book knows nothing, so first-year churn would be noise. |
 | **Don't change star pricing yet.** Draw moves money more than script or director, but the 20 sample actors are star-heavy. | Re-check after step 7's full data with a realistic star share. |
 
 ## Pitch desk, availability and results

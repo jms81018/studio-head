@@ -27,6 +27,7 @@ export * from './sim/film';
 export * from './sim/explain';
 export * from './sim/util';
 export * from './world/history';
+export * from './world/records';
 export * from './world/chronicle';
 export * from './rng/rng';
 export * from './world/talent';

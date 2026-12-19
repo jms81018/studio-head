@@ -11,7 +11,9 @@
     "memo_results_profit, memo_results_loss: {title} {total} {worldwide} {profit} {loss} {verdict} {roi} {weeks} {star} {video} {critic} {audience}.",
     "memo_scripts: {count} {titles} {best} {grade} {bestGenre} {worst} {worstGrade} {price}. memo_welcome: {studio} {year} {cash} {count} {best} {grade}.",
     "memo_year_good, memo_year_bad: {year} {count} {profit} {loss} {cash} {best} {bestGross} {worst} {top} {topStudio}. memo_broke: {cash} {owed}.",
-    "tail: extra sentences used only when every variant of a key would repeat. staff.<kind>: who signs memos of that kind."
+    "tail: extra sentences used only when every variant of a key would repeat. staff.<kind>: who signs memos of that kind.",
+    "record_opening, record_critic: {title} {studio} {value} {star} {old} {oldStudio} {oldValue} {oldYear} {years}. record_domestic: as milestone, plus {old} {oldStudio} {oldValue} {oldYear} {years}.",
+    "history_week, history_week_record: {years} {title} {studio} {year} {opening} {total} {star} {genre}; history_week_record also {record} (e.g. 'the opening-weekend record')."
   ],
   "number_one": [
     "‘{title}’ holds the top spot with {weekend}",
@@ -355,5 +357,44 @@
   "staff.board": [
     "Chairman of the board",
     "Chairman R. H. Vance"
+  ],
+  "record_opening": [
+    "Record! ‘{title}’ opens to {value}, the biggest weekend in history",
+    "‘{title}’ smashes the opening record with {value}",
+    "{studio} makes history: ‘{title}’ debuts to {value}",
+    "Move over, ‘{old}’: ‘{title}’ takes the opening record with {value}",
+    "The {oldValue} opening record set by ‘{old}’ in {oldYear} falls to ‘{title}’",
+    "{star} and ‘{title}’ rewrite the record book: {value} in three days",
+    "Biggest opening ever: ‘{title}’ ({studio}) beats ‘{old}’",
+    "After {years} years, ‘{old}’ loses the opening record to ‘{title}’"
+  ],
+  "record_critic": [
+    "The best-reviewed picture ever made? Critics hand ‘{title}’ a {value}",
+    "‘{title}’ earns a {value} from critics, topping ‘{old}’ ({oldYear})",
+    "Raves all round: ‘{title}’ is the best-reviewed film on record",
+    "{studio}’s ‘{title}’ beats the critics’ record held by ‘{old}’",
+    "A critics’ record: ‘{title}’ scores {value}"
+  ],
+  "record_domestic": [
+    "‘{title}’ becomes the biggest domestic hit of all time at {total}",
+    "‘{title}’ passes ‘{old}’ to take the all-time domestic crown",
+    "New box office king: {studio}’s ‘{title}’ tops ‘{old}’ ({oldValue})",
+    "The {oldYear} record falls: ‘{title}’ out-grosses ‘{old}’",
+    "{star}’s ‘{title}’ is now the highest-grossing film in history",
+    "After {years} years on top, ‘{old}’ is overtaken by ‘{title}’"
+  ],
+  "history_week": [
+    "{years} years ago this week, {studio} opened ‘{title}’ to {opening}. It went on to {total} worldwide.",
+    "This week in {year}: ‘{title}’ ({studio}) arrived in theaters, {opening} on opening weekend and {total} in the end.",
+    "From the files, {year}: {star} led ‘{title}’ to a {opening} opening for {studio}.",
+    "{years} years ago: the {genre} ‘{title}’ opened. Final tally: {total} worldwide.",
+    "Remember ‘{title}’? {studio} released it this week in {year}; it made {total}.",
+    "On this week in {year}, ‘{title}’ opened to {opening}. {star} has been asked about it ever since."
+  ],
+  "history_week_record": [
+    "{years} years ago this week, ‘{title}’ set {record}. {studio} still has the poster in the lobby.",
+    "This week in {year}: ‘{title}’ ({studio}) took {record}, with {star} above the title.",
+    "From the files, {year}: ‘{title}’ opened and set {record}. It finished at {total} worldwide.",
+    "{years} years ago: ‘{title}’ and {record}. The trade’s headline that week ran in red."
   ]
 }

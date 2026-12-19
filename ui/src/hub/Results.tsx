@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { allTimeRecords, seedHistoryFromPacks, type FilmRecord, type RecordRow } from '../../../engine';
+import {
+  allTimeRecords, historyFilms, recordLineage, RECORD_KINDS, seedHistoryFromPacks, yearsBetween, type FilmRecord, type RecordKind, type RecordRow,
+} from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { FilmPoster } from '../design/art';
@@ -82,9 +84,10 @@ export function FilmResults({ filmId }: { filmId: string }) {
   );
 }
 
-type Tab = 'topWorldwide' | 'topOpening' | 'topCritic' | 'topAudience' | 'biggestFlops' | 'numberOnes';
+type Tab = 'topWorldwide' | 'topOpening' | 'topCritic' | 'topAudience' | 'biggestFlops' | 'numberOnes' | 'lineage';
 const TABS: [Tab, string][] = [
   ['topWorldwide', 'Worldwide'], ['topOpening', 'Openings'], ['topCritic', 'Critics'], ['topAudience', 'Audiences'], ['biggestFlops', 'Flops'], ['numberOnes', 'No. 1 by year'],
+  ['lineage', 'Record lineage'],
 ];
 
 /** All-time records: the history book, as infographic bars. Your films are highlighted. */
@@ -99,7 +102,7 @@ export function Records() {
     book.films.push(...g.world.films);
     return allTimeRecords(ctx.cfg, book, { limit: 15, adjustToYear: adjusted ? save.date.year : undefined });
   }, [ctx, g.world.films, save.startYear, save.date.year, adjusted]);
-  const rows: RecordRow[] = tab === 'numberOnes' ? [...recs.numberOnes].reverse().slice(0, 15) : recs[tab];
+  const rows: RecordRow[] = tab === 'lineage' ? [] : tab === 'numberOnes' ? [...recs.numberOnes].reverse().slice(0, 15) : recs[tab];
   const isScore = tab === 'topCritic' || tab === 'topAudience';
   const name = (r: FilmRecord) => ctx.db.studios[r.studioId]?.shortName ?? 'Indie';
   const bars: BarRow[] = rows.map((r) => ({
@@ -117,10 +120,58 @@ export function Records() {
       </div>
       <div className="ig-tabs">
         {TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
-        <label style={{ marginLeft: 'auto', fontFamily: 'var(--f-head)' }}><input type="checkbox" checked={adjusted} onChange={(e) => setAdjusted(e.target.checked)} /> In {save.date.year} dollars</label>
+        {tab !== 'lineage' && <label style={{ marginLeft: 'auto', fontFamily: 'var(--f-head)' }}><input type="checkbox" checked={adjusted} onChange={(e) => setAdjusted(e.target.checked)} /> In {save.date.year} dollars</label>}
       </div>
-      <Bars key={tab + adjusted} rows={bars} wide />
+      {tab === 'lineage' ? <Lineage /> : <Bars key={tab + adjusted} rows={bars} wide />}
       <p className="sub" style={{ marginTop: 10 }}>★ and red bars are your studio's films. {g.world.films.length + Object.values(ctx.db.films).filter((f) => f.year < save.startYear).length} films in the book.</p>
+    </div>
+  );
+}
+
+/** Who held each record, from when, and for how long. Records are kept in the dollars of the day. */
+function Lineage() {
+  const g = useGame();
+  const ctx = ctxOf(g)!;
+  const save = g.save!;
+  const [kind, setKind] = useState<RecordKind>('opening');
+  const [genre, setGenre] = useState('');
+  const films = historyFilms(ctx.db, g.world, save.startYear);
+  const reigns = useMemo(() => recordLineage(films, kind, genre ? (f) => f.genre === genre : undefined), [films, kind, genre]);
+  const meta = RECORD_KINDS.find((k) => k.kind === kind)!;
+  const max = Math.max(1, ...reigns.map((r) => r.value));
+  const studio = (f: FilmRecord) => ctx.db.studios[f.studioId]?.shortName ?? 'Indie';
+  const lead = (f: FilmRecord) => {
+    const c = f.credits.find((x) => x.role === 'lead' || x.role === 'voice');
+    const p = c ? ctx.db.actors[c.personId] : undefined;
+    return p ? personName(p) : '';
+  };
+  return (
+    <div className="lineage">
+      <div className="lineage-pick">
+        <select value={kind} onChange={(e) => setKind(e.target.value as RecordKind)} aria-label="Record">
+          {RECORD_KINDS.map((k) => <option key={k.kind} value={k.kind}>{k.label}</option>)}
+        </select>
+        <select value={genre} onChange={(e) => setGenre(e.target.value)} aria-label="Genre">
+          <option value="">All genres</option>
+          {Object.values(ctx.db.genres).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+        </select>
+        <span className="sub">{reigns.length} holders since {reigns[0]?.film.year ?? '—'}. Money in the dollars of the day, as the trades kept it.</span>
+      </div>
+      <ol className="lineage-list">
+        {[...reigns].reverse().map((r) => {
+          const held = yearsBetween(r.from, r.until ?? save.date);
+          const mine = r.film.studioId === save.studioId;
+          return (
+            <li key={r.film.id} className={`${mine ? 'mine' : ''} ${r.until ? '' : 'standing'}`}>
+              <span className="yr">{r.film.year}</span>
+              <span className="who"><b>{r.film.title}</b>{mine && ' ★'}<br /><span className="sub">{studio(r.film)}{lead(r.film) && ` · ${lead(r.film)}`}{r.previous && ` · took it from ${r.previous.title}`}</span></span>
+              <span className="bar"><i style={{ width: `${Math.max(4, (r.value / max) * 100)}%` }} /></span>
+              <span className="val">{meta.money ? money(r.value) : r.value}</span>
+              <span className="held">{r.until ? `held ${held < 1 ? 'under a year' : `${held} yr${held > 1 ? 's' : ''}`}` : `standing · ${held < 1 ? 'new' : `${held} yr${held > 1 ? 's' : ''}`}`}</span>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

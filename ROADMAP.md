@@ -115,9 +115,9 @@ Proposed fix, not applied: home video and TV also earn on part of the internatio
 films losing money 54% → 45%; 2005 profitable years 49% → 64%; 1985 unchanged. (Weight 0.5 by 2015
 overshoots to 70%. Raising 2015 market size from 1.3 to 1.6 instead gives 63%.)
 
-Next actions (7c):
+Next actions:
 1. The owner's call on the 2015 fix.
-2. Step 7½ in the approved order below, starting with record histories.
+2. Step 7½.2, production as a live process (record histories are done).
 
 ## Then
 
@@ -128,8 +128,10 @@ Next actions (7c):
    - **Then re-check star pricing:** draw currently moves money more than script or director.
    - Ask before any economy change.
 7½. **Before ratings and marketing, in the owner's order:**
-   1. **Record histories:** all-time records and when each fell, record lineages, "this week in
-      history" in the paper.
+   1. **Record histories (done):** record lineages on the records screen (opening, domestic,
+      worldwide, critics, audiences; any genre), news when a record falls (opening and critics on
+      opening weekend, domestic when a run passes the standing record), "this week in history" in
+      the paper. All computed from the history book; nothing new in saves.
    2. **Production as a live process:** weekly decisions per film in production (overruns, reshoots,
       on-set trouble), across several films at once.
    3. **Gossip column:** rumors with sources you learn to trust; feeds on production trouble, hidden

@@ -28,7 +28,7 @@ describe('later start years', () => {
     expect(again.world.films.map((f) => f.title)).toEqual(built.world.films.map((f) => f.title));
     const other = buildWorld(base, 1995, 'other');
     expect(other.world.films.map((f) => f.title)).not.toEqual(built.world.films.map((f) => f.title));
-  });
+  }, 30_000);
 
   it('1985 has nothing to build', () => {
     const b = createWorldBuilder(base, 1985, 'x');

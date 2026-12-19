@@ -147,7 +147,13 @@ function FrontPage({ ctx, save, page, skin }: { ctx: SimContext; save: PlaySave;
             return stories.length ? stories.map((h, i) => <article key={i}><h4>{h}</h4></article>)
               : <p className="h-empty">Press "Next week" and the trade will have something to say.</p>;
           })()}
-          <HottestNames ctx={ctx} save={save} rows={m ? 5 : 7} />
+          {page.history && (
+            <div className="h-history">
+              <h3 className="h-kicker">This week in history</h3>
+              <p>{page.history.text}</p>
+            </div>
+          )}
+          <HottestNames ctx={ctx} save={save} rows={m ? 4 : 6} />
         </section>
       </div>
     </article>

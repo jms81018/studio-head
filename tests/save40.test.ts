@@ -1,7 +1,8 @@
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import {
-  allTimeRecords, buildHistoryIndex, defaultBalance, filmography, playContext, readSaveFile, restoreSave, saveToText, type SimContext,
+  allTimeRecords, buildHistoryIndex, defaultBalance, filmography, historyFilms, playContext, readSaveFile, RECORD_KINDS, recordLineage, restoreSave,
+  saveToText, type SimContext,
 } from '../engine';
 import { buildFortyYearSave } from '../tools/dev/fortyYearSave';
 import { loadBase } from './helpers';
@@ -13,7 +14,8 @@ import { loadBase } from './helpers';
  */
 const res = await loadBase();
 const base: SimContext = { cfg: defaultBalance, db: res.db, currencyYears: res.currencyYears };
-const { save, counts } = buildFortyYearSave(res);
+const longGame = buildFortyYearSave(res);
+const { save, counts } = longGame;
 console.log('40-year game:', counts);
 
 describe("a 40-year save", { timeout: 60000 }, () => {
@@ -37,6 +39,17 @@ describe("a 40-year save", { timeout: 60000 }, () => {
     allTimeRecords(defaultBalance, r.history);
     buildHistoryIndex(r.history);
     expect(performance.now() - t0).toBeLessThan(1000);
+  });
+
+  it('record lineages run from the pack history into the game years', () => {
+    const { game } = longGame;
+    const films = historyFilms(res.db, game.world, 1985);
+    for (const { kind } of RECORD_KINDS.filter((k) => k.money)) {
+      const reigns = recordLineage(films, kind);
+      expect(reigns[0]!.film.year).toBeLessThan(1985);
+      // In the dollars of the day, money records keep falling as prices rise.
+      expect(reigns.some((r) => r.film.year >= 1995)).toBe(true);
+    }
   });
 
   it('keeps the whole history book through save and load', () => {

@@ -30,6 +30,7 @@ import { freshHeadline, listTitles, moneyText } from './text';
 import type { Booking, InboxItem, InboxKind, LedgerYear, MadeFilm, PlaySave, Production, StoredResult } from './state';
 import { rivalFor, trackingFor, weekendChart } from './paper';
 import { generateTalent, withTalent } from '../world/talent';
+import { historyFilms, recordValue, standingRecord, yearsBetween } from '../world/records';
 
 /** A running game: the play section and the world section of a save. */
 export interface Game {
@@ -323,6 +324,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const opened: string[] = [];
   const finished: string[] = [];
   const newRecords: FilmRecord[] = [];
+  // The history book as it stood before this week, for record-breaking news.
+  const pastFilms = historyFilms(ctx.db, game.world, play.startYear);
   const headlines: string[] = [];
   const say = (text: string, refs?: string[]) => {
     headlines.push(text);
@@ -493,6 +496,17 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   }
   if (rivalCareerChanged) ctx = playContext(ctx, play);
   if (newRecords.length) world.films = [...world.films, ...(newRecords as SaveWorld['films'])];
+  // Records that fall on opening weekend: the opening itself, and the reviews.
+  const recordNews = (kind: 'opening' | 'critic', key: string, show: (v: number) => string | number) => {
+    const best = [...newRecords].sort((a, b) => recordValue(b, kind) - recordValue(a, kind))[0];
+    const old = standingRecord(pastFilms, kind);
+    if (!best || !old || recordValue(best, kind) <= old.value) return;
+    say(news(key, {
+      title: best.title, studio: studioOf(best.studioId), value: show(recordValue(best, kind)), star: leadOf(best.id),
+      old: old.film.title, oldStudio: studioOf(old.film.studioId), oldValue: show(old.value), oldYear: old.film.year,
+      years: Math.max(1, yearsBetween({ year: old.film.year, week: old.film.week }, date)),
+    }), [best.id, old.film.id]);
+  };
 
   // 6. The chart, and what the trade writes about it.
   const next: Game = { play, world };
@@ -521,6 +535,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     const loud = res.criticScore >= 50 ? rave : pan;
     if (loud) say(news(res.criticScore >= 50 ? 'review_rave' : 'review_pan', { ...vars, critic: loud.name, outlet: loud.outlet, quote: loud.quote, score: loud.score }), [id]);
   }
+  recordNews('opening', 'record_opening', moneyText);
+  recordNews('critic', 'record_critic', (v) => v);
   const top = chart[0];
   if (top) {
     const rowVars = (row: (typeof chart)[number]) => {
@@ -541,6 +557,17 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     }
     // Milestones: a film's running total crosses a round number this weekend.
     const marks = [50e6, 100e6, 150e6, 200e6, 300e6, 400e6, 500e6].map((m) => convertMoney(cfg, m, 1985, date.year, 'ticketPrice'));
+    // The domestic record, against films whose runs are over (a film still in release has no final total yet).
+    const settled = historyFilms(ctx.db, world, play.startYear).filter((f) => absWeek({ year: f.year, week: f.week }) + cfg.pipeline.maxRunWeeks <= now);
+    for (const row of chart) {
+      const old = standingRecord(settled, 'domestic', row.filmId);
+      if (old && row.total >= old.value && row.total - row.weekend < old.value) {
+        say(news('record_domestic', {
+          ...rowVars(row), old: old.film.title, oldStudio: studioOf(old.film.studioId), oldValue: moneyText(old.value), oldYear: old.film.year,
+          years: Math.max(1, yearsBetween({ year: old.film.year, week: old.film.week }, date)),
+        }), [row.filmId, old.film.id]);
+      }
+    }
     for (const row of chart) {
       const crossed = marks.filter((m) => row.total >= m && row.total - row.weekend < m).at(-1);
       if (crossed) say(news('milestone', { ...rowVars(row), mark: moneyText(Math.round(crossed / 1e6) * 1e6) }), [row.filmId]);

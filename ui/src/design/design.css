@@ -356,3 +356,18 @@
 .h-tray { max-height: 640px; overflow-y: auto; scrollbar-width: thin; }
 .h-greenlight .h-btn.ghost { color: var(--ink); border: 2px solid var(--ink); background: transparent; }
 .h-greenlight .h-btn.ghost:hover { background: var(--ink); color: var(--paper); }
+
+/* Record lineage */
+.lineage-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.lineage-pick select { font: 700 13px var(--f-head); border: 2px solid var(--ink); background: var(--paper); color: var(--ink); padding: 2px 6px; }
+.lineage-list { list-style: none; margin: 0; padding: 0; }
+.lineage-list li { display: grid; grid-template-columns: 46px minmax(180px, 1.3fr) 1fr 84px 110px; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); }
+.lineage-list .yr { font: 700 15px var(--f-head); }
+.lineage-list .bar { height: 10px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.lineage-list .bar i { display: block; height: 100%; background: var(--ink); }
+.lineage-list li.mine .bar i { background: var(--accent, #c8102e); }
+.lineage-list li.standing .yr, .lineage-list li.standing .val { color: var(--accent, #c8102e); }
+.lineage-list .val { font: 700 14px var(--f-head); text-align: right; }
+.lineage-list .held { font-size: 12px; text-align: right; }
+.h-history { margin: 6px 0 4px; padding: 6px 8px; border: 1px dashed var(--ink); }
+.h-history p { margin: 2px 0 0; font-style: italic; }
