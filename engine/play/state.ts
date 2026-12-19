@@ -1,3 +1,4 @@
+import type { Schedule } from './schedule';
 /**
  * The play section of a save: everything about the player's studio that changes week to week.
  * Pack content is never copied in; people and films are referred to by id.
@@ -94,9 +95,16 @@ export interface Production {
   marketing: number;
   greenlit: GameDate;
   release: GameDate;
+  /** Shoot, wrap and end of post, in absolute weeks (engine/play/schedule.ts). */
+  schedule: Schedule;
   costs: { script: number; production: number; fees: number; marketing: number };
   /** Set on release week. */
   result?: StoredResult;
+}
+
+/** A script the studio bought and is holding in development (paid for; greenlit later or never). */
+export interface HeldScript extends PitchOffer {
+  bought: GameDate;
 }
 
 /** Money by calendar year, as it actually moved. */
@@ -128,6 +136,8 @@ export interface PlaySave {
   flows: CashFlow[];
   inbox: InboxItem[];
   desk: { offers: PitchOffer[]; arrived: GameDate };
+  /** Scripts bought and held (save format 4). */
+  development: HeldScript[];
   ledger: LedgerYear[];
   /** Next id for productions and inbox items. */
   nextId: number;

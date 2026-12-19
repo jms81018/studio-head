@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  actorOptions, beatOptions, castRoles, directorOptions, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
+  actorOptions, beatOptions, buyProblems, castRoles, developmentCap, directorOptions, filmCap, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
   type ActorOption, type Booking, type CastSlot,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
@@ -16,31 +16,53 @@ const gradeClass = (g: string) => (g.startsWith('A') ? 'hi' : g.startsWith('B') 
 export function PitchStep() {
   const g = useGame();
   const ctx = ctxOf(g);
-  if (!ctx || !g.save) return null;
+  if (!ctx || !g.save || !g.base) return null;
+  const studio = ctx.db.studios[g.save.studioId];
+  const slots = { used: filmsInProgress(g.save.slate), cap: filmCap(ctx, studio) };
+  const held = g.save.development;
+  const devCap = developmentCap(ctx, studio);
+  const sel = g.draft.offer;
+  const selHeld = sel ? !!heldScript(g.save, sel.pitch.script.id) : false;
+  const buyBlock = sel && !selHeld ? buyProblems(g.base, g.save, sel.pitch.script.id) : [];
+  const full = slots.used >= slots.cap;
+  const card = (o: PitchOffer, bought?: string) => {
+    const genre = ctx.db.genres[o.pitch.script.genre]!;
+    const on = sel?.pitch.script.id === o.pitch.script.id;
+    const w = plannedWeeks(ctx, o.pitch.script);
+    return (
+      <div key={o.pitch.script.id} className={`pitch ${on ? 'sel' : ''} ${bought ? 'held' : ''}`} onClick={() => g.setDraft({ offer: o, directorId: undefined, cast: [], beatIds: [], release: undefined })}>
+        <div className="pitch-strip" style={{ background: genre.color }}>{genre.name} · {scopeLabel(o.pitch.script.scope)}{bought ? ' · in development' : ''}</div>
+        <div className="pitch-body">
+          <div className="row">
+            <h3 className="pitch-title" style={{ fontFamily: `${genre.posterFont}, Georgia, serif` }}>{o.pitch.script.title}</h3>
+            <span className={`grade stat ${gradeClass(o.pitch.coverage)}`}>{o.pitch.coverage}</span>
+          </div>
+          <p className="logline">{o.pitch.script.logline}</p>
+          <div className="sub">{bought ? `Bought ${bought} for ${money(o.price)}` : `Script ${money(o.price)}`} · needs about {money(o.budgetNeeded)} to shoot</div>
+          <div className="sub">Schedule: {w.pre} wk prep, {w.shoot} wk shoot, {w.post} wk post</div>
+        </div>
+      </div>
+    );
+  };
   return (
     <div>
       <div className="row"><h1>The pitch meeting</h1><button onClick={g.newPitches}>Hear other pitches</button></div>
-      <p className="lede">Writers are pitching. The grade is your script reader's coverage: a hint, not the truth.</p>
-      <div className="pitches">
-        {g.offers.map((o) => {
-          const genre = ctx.db.genres[o.pitch.script.genre]!;
-          const sel = g.draft.offer?.pitch.script.id === o.pitch.script.id;
-          return (
-            <div key={o.pitch.script.id} className={`pitch ${sel ? 'sel' : ''}`} onClick={() => g.setDraft({ offer: o, directorId: undefined, cast: [], beatIds: [] })}>
-              <div className="pitch-strip" style={{ background: genre.color }}>{genre.name} · {scopeLabel(o.pitch.script.scope)}</div>
-              <div className="pitch-body">
-                <div className="row">
-                  <h3 className="pitch-title" style={{ fontFamily: `${genre.posterFont}, Georgia, serif` }}>{o.pitch.script.title}</h3>
-                  <span className={`grade stat ${gradeClass(o.pitch.coverage)}`}>{o.pitch.coverage}</span>
-                </div>
-                <p className="logline">{o.pitch.script.logline}</p>
-                <div className="sub">Script {money(o.price)} · needs about {money(o.budgetNeeded)} to shoot</div>
-              </div>
-            </div>
-          );
-        })}
+      <p className="lede">Writers are pitching. The grade is your script reader's coverage: a hint, not the truth.
+        {' '}Buy a script to hold it in development and greenlight it later, or take it straight to a director.</p>
+      <p className={`pitch-slots ${full ? 'bad' : ''}`}>
+        <b>{slots.used} of {slots.cap}</b> production slots in use{full ? ': a film must open before another can be greenlit' : ''} · <b>{held.length} of {devCap}</b> scripts held in development
+      </p>
+      {held.length > 0 && (<>
+        <h2 className="pitch-group">In development</h2>
+        <div className="pitches">{held.map((h) => card(h, dateLabel(h.bought)))}</div>
+        <h2 className="pitch-group">On the desk</h2>
+      </>)}
+      <div className="pitches">{g.offers.map((o) => card(o))}</div>
+      <div className="next">
+        {sel && !selHeld && <span className="sub">{buyBlock.join(' ')}</span>}
+        {sel && !selHeld && <button disabled={buyBlock.length > 0} onClick={g.buyDraftScript} title="Pay for the script now and keep it in development">Buy and hold</button>}
+        <button className="primary" disabled={!sel || full} onClick={() => g.setPhase('director')}>{selHeld ? 'Develop it →' : 'Buy the script →'}</button>
       </div>
-      <div className="next"><button className="primary" disabled={!g.draft.offer} onClick={() => g.setPhase('director')}>Buy the script →</button></div>
     </div>
   );
 }
@@ -224,7 +246,7 @@ export function ReleaseStep() {
   const g = useGame();
   const ctx = ctxOf(g);
   const offer = g.draft.offer;
-  const weeks = useMemo(() => (ctx && g.save ? releaseWeeks(ctx, g.save) : []), [ctx?.db, g.save]);
+  const weeks = useMemo(() => (ctx && g.save ? releaseWeeks(ctx, g.save, g.draft.offer?.pitch.script) : []), [ctx?.db, g.save, g.draft.offer]);
   if (!ctx || !offer || !g.save) return null;
   const genre = ctx.db.genres[offer.pitch.script.genre]!;
   const sel = weeks.find((w) => g.draft.release && w.date.year === g.draft.release.year && w.date.week === g.draft.release.week);

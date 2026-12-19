@@ -490,3 +490,18 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .ask input { font: 16px var(--f-body); padding: 6px 8px; border: 1px solid var(--ink); background: #fffdf6; color: var(--ink); }
 .ask-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .ask .h-btn.ghost { color: var(--ink); border-color: var(--ink); }
+/* Production board (live production step 1) */
+.h-card.held { background-color: #fff3d6; }
+.h-sched { position: relative; display: flex; height: 6px; margin-top: 6px; background: #0001; }
+.h-sched i { display: block; height: 100%; }
+.h-sched .prep { background: #9a8f78; }
+.h-sched .shoot { background: var(--accent); }
+.h-sched .post { background: #2a2a2a; }
+.h-sched .spare { background: repeating-linear-gradient(45deg, #5a8a4a 0 3px, transparent 3px 6px); }
+.h-sched b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #1d3f8a; }
+.desk .pitch-slots { display: block; margin: 4px 0 8px; font-size: 13px; }
+.desk .pitch-slots b { display: inline; margin: 0; }
+.desk .pitch-slots.bad { color: var(--accent, #c8231b); }
+.desk .pitch-group { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin: 10px 0 4px; }
+.desk .pitch.held { outline: 2px dashed #b08a2a; }
+.desk .next { display: flex; gap: 10px; align-items: center; justify-content: flex-end; }

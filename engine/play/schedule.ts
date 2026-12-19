@@ -1,0 +1,55 @@
+/**
+ * Live production, step 1: every film has its own schedule. Timing only: nothing here changes what
+ * a film costs or earns. See docs/proposals/live-production.md and config/balance.json → production.
+ *
+ *   greenlit ──pre-production── shootStart ──shooting── wrap ──post── ready ··slack·· release
+ *
+ * Actors are booked from greenlight to wrap; the director stays to the end of post.
+ */
+import { parseId } from '../model/common';
+import type { Script } from '../model/production';
+import type { Studio } from '../model/entities';
+import type { SimContext } from '../sim/quality';
+import { clamp } from '../sim/util';
+import type { Production } from './state';
+
+/** Absolute weeks (see absWeek). */
+export interface Schedule {
+  shootStart: number;
+  wrap: number;
+  /** Post-production ends: the earliest the film can open. */
+  ready: number;
+}
+
+/** The shoot and post lengths a script needs, in weeks. */
+export function plannedWeeks(ctx: SimContext, script: Pick<Script, 'genre' | 'scope'>): { pre: number; shoot: number; post: number } {
+  const c = ctx.cfg.production;
+  const key = parseId(script.genre)?.slug ?? 'default';
+  const scale = Math.pow(Math.max(0.1, script.scope), c.scopeExponent);
+  const shoot = clamp(Math.round((c.shootWeeks[key] ?? c.shootWeeks.default ?? 9) * scale), c.shootMin, c.shootMax);
+  const post = clamp(Math.round((c.postWeeks[key] ?? c.postWeeks.default ?? 10) * scale), c.postMin, c.postMax);
+  return { pre: ctx.cfg.pipeline.preProductionWeeks, shoot, post };
+}
+
+/** The schedule for a film greenlit on absolute week `greenlit`. */
+export function scheduleFor(ctx: SimContext, script: Pick<Script, 'genre' | 'scope'>, greenlit: number): Schedule {
+  const w = plannedWeeks(ctx, script);
+  const shootStart = greenlit + w.pre;
+  const wrap = shootStart + w.shoot;
+  return { shootStart, wrap, ready: wrap + w.post };
+}
+
+/** Weeks between the film being finished and its release (negative: it can't make the date). */
+export const slackWeeks = (p: Pick<Production, 'schedule' | 'release'>, releaseWeek: number) => releaseWeek - p.schedule.ready;
+
+// ─── Caps ───────────────────────────────────────────────────────────────────
+
+export const tierOf = (studio: Pick<Studio, 'tier'> | undefined) => studio?.tier ?? 'mini_major';
+
+/** Films a studio can have between greenlight and release. */
+export const filmCap = (ctx: SimContext, studio: Pick<Studio, 'tier'> | undefined) => ctx.cfg.production.maxInProgress[tierOf(studio)];
+/** Scripts a studio can hold in development. */
+export const developmentCap = (ctx: SimContext, studio: Pick<Studio, 'tier'> | undefined) => ctx.cfg.production.maxInDevelopment[tierOf(studio)];
+
+/** Films that hold a slot: greenlit and not yet opened. */
+export const filmsInProgress = (slate: readonly Production[]) => slate.filter((p) => !p.result).length;

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import {
-  absWeek, committedSpend, fromAbsWeek, frontPage, headline, isWorking, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
-  type ChartRow, type EraSkin, type FrontPage as Paper, type InboxItem, type MainEvent, type PlaySave, type Production, type SimContext,
+  absWeek, committedSpend, developmentCap, filmCap, filmsInProgress, fromAbsWeek, frontPage, headline, isWorking, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
+  type ChartRow, type EraSkin, type FrontPage as Paper, type InboxItem, type MainEvent, type PitchOffer, type PlaySave, type Production, type SimContext,
 } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, gameOf, useGame } from '../game/store';
@@ -320,46 +320,80 @@ function HottestNames({ ctx, save, rows }: { ctx: SimContext; save: PlaySave; ro
 // ─── The slate board ────────────────────────────────────────────────────────
 
 const LANES: { label: string; stages: string[] }[] = [
-  { label: 'Shooting', stages: ['pre-production', 'shooting'] },
-  { label: 'Post & campaign', stages: ['post-production', 'campaign'] },
+  { label: 'Prep & shooting', stages: ['pre-production', 'shooting'] },
+  { label: 'Post & campaign', stages: ['post-production', 'ready', 'campaign'] },
   { label: 'In theaters', stages: ['in release'] },
 ];
 
+const STAGE_LABEL: Record<string, string> = {
+  'pre-production': 'pre-production', shooting: 'shooting', 'post-production': 'post-production', ready: 'in the can', campaign: 'campaign', 'in release': 'in theaters',
+};
+
 function cardNote(ctx: SimContext, save: PlaySave, p: Production): string {
   const now = absWeek(save.date);
-  const stage = stageOf(ctx, p, save.date);
-  const g = absWeek(p.greenlit);
-  switch (stage) {
-    case 'pre-production': return `Cameras roll in ${g + ctx.cfg.pipeline.preProductionWeeks - now} wk`;
-    case 'shooting': return `Wraps in ${g + ctx.cfg.studioSim.personBusyWeeks - now} wk`;
-    case 'post-production': return `Opens ${dateLabel(p.release)}`;
-    case 'campaign': return `Campaign on. Opens in ${absWeek(p.release) - now} wk`;
+  const sc = p.schedule;
+  const r = absWeek(p.release);
+  switch (stageOf(ctx, p, save.date)) {
+    case 'pre-production': return `Cameras roll in ${sc.shootStart - now} wk`;
+    case 'shooting': return `Wraps in ${sc.wrap - now} wk`;
+    case 'post-production': return `Post ends in ${sc.ready - now} wk · opens ${dateLabel(p.release)}`;
+    case 'ready': return `Finished, ${r - sc.ready} wk to spare · opens ${dateLabel(p.release)}`;
+    case 'campaign': return `Campaign on. Opens in ${r - now} wk`;
     default: {
-      const r = p.result;
-      if (!r) return 'Opening';
-      const k = Math.min(r.boxOffice.weekly.length, now - absWeek(p.release) + 1);
-      return `Wk ${k}: ${money(r.boxOffice.weekly.slice(0, k).reduce((s, x) => s + x, 0))}`;
+      const res = p.result;
+      if (!res) return 'Opening';
+      const k = Math.min(res.boxOffice.weekly.length, now - r + 1);
+      return `Wk ${k}: ${money(res.boxOffice.weekly.slice(0, k).reduce((a, x) => a + x, 0))}`;
     }
   }
+}
+
+/** Prep, shoot, post and spare weeks as one strip, with today marked. */
+function ScheduleStrip({ p, now }: { p: Production; now: number }) {
+  const g = absWeek(p.greenlit);
+  const r = absWeek(p.release);
+  const sc = p.schedule;
+  const span = Math.max(1, r - g);
+  const pct = (a: number, b: number) => `${(Math.max(0, b - a) / span) * 100}%`;
+  return (
+    <div className="h-sched" title={`Prep ${sc.shootStart - g} wk · shoot ${sc.wrap - sc.shootStart} wk · post ${sc.ready - sc.wrap} wk · ${Math.max(0, r - sc.ready)} wk to spare`}>
+      <i className="prep" style={{ width: pct(g, sc.shootStart) }} />
+      <i className="shoot" style={{ width: pct(sc.shootStart, sc.wrap) }} />
+      <i className="post" style={{ width: pct(sc.wrap, Math.min(sc.ready, r)) }} />
+      <i className="spare" style={{ width: pct(sc.ready, r) }} />
+      {now >= g && now < r && <b style={{ left: `${((now - g) / span) * 100}%` }} />}
+    </div>
+  );
 }
 
 function SlateBoard({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin: EraSkin }) {
   const g = useGame();
   const tilt = (s: string) => ((s.length * 7) % 5) - 2;
   const now = absWeek(save.date);
+  const studio = ctx.db.studios[save.studioId];
+  const used = filmsInProgress(save.slate);
+  const cap = filmCap(ctx, studio);
+  const open = (o: PitchOffer) => { g.setDraft({ offer: o, directorId: undefined, cast: [], beatIds: [], budgetRatio: 1, marketing: undefined, release: undefined }); g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); };
   return (
     <section className="h-cork">
-      <h2>{skin.panels.slate.label}<span style={{ fontSize: 14 }}>{save.slate.length} film{save.slate.length === 1 ? '' : 's'}</span></h2>
+      <h2>{skin.panels.slate.label}<span style={{ fontSize: 14 }}>{used} of {cap} production slots · {save.development.length} of {developmentCap(ctx, studio)} scripts held</span></h2>
       <div className="h-lanes">
         <div>
           <span className="h-lbl">Development</span>
           <button className="h-card add" onClick={() => { g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); }}>
-            <div className="tt">+ Greenlight a film</div>
-            <div className="n">{save.desk.offers.length} scripts on the desk</div>
+            <div className="tt">{used >= cap ? 'Scripts on the desk' : '+ Greenlight a film'}</div>
+            <div className="n">{save.desk.offers.length} scripts on the desk{used >= cap ? ' · every slot is full' : ''}</div>
           </button>
-          {save.desk.offers.slice(0, 2).map((o) => (
-            <button key={o.pitch.script.id} className="h-card new" style={{ transform: `rotate(${tilt(o.pitch.script.title)}deg)` }}
-              onClick={() => { g.setDraft({ offer: o, directorId: undefined, cast: [], beatIds: [], budgetRatio: 1, marketing: undefined, release: undefined }); g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); }}>
+          {save.development.map((h) => (
+            <button key={h.pitch.script.id} className="h-card held" style={{ transform: `rotate(${tilt(h.pitch.script.title)}deg)` }} onClick={() => open(h)}>
+              <span className="grade">{h.pitch.coverage}</span>
+              <div className="tt">{h.pitch.script.title}</div>
+              <div className="g">{ctx.db.genres[h.pitch.script.genre]?.name} · in development</div>
+              <div className="n">Bought {dateLabel(h.bought)} · needs {money(h.budgetNeeded)}</div>
+            </button>
+          ))}
+          {save.desk.offers.slice(0, Math.max(0, 2 - save.development.length)).map((o) => (
+            <button key={o.pitch.script.id} className="h-card new" style={{ transform: `rotate(${tilt(o.pitch.script.title)}deg)` }} onClick={() => open(o)}>
               <span className="grade">{o.pitch.coverage}</span>
               <div className="tt">{o.pitch.script.title}</div>
               <div className="g">{ctx.db.genres[o.pitch.script.genre]?.name}</div>
@@ -374,14 +408,15 @@ function SlateBoard({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin
               <span className="h-lbl">{lane.label}</span>
               {films.map((p) => {
                 const hot = absWeek(p.release) - now >= 0 && absWeek(p.release) - now <= 2;
+                const stage = stageOf(ctx, p, save.date);
                 return (
                   <button key={p.id} className={`h-card ${hot ? 'hot' : ''}`} style={{ transform: `rotate(${tilt(p.pitch.script.title)}deg)` }}
-                    onClick={() => p.result && g.setView({ kind: 'event', productionId: p.id })} title={p.result ? 'Replay the opening weekend' : stageOf(ctx, p, save.date)}>
+                    onClick={() => p.result && g.setView({ kind: 'event', productionId: p.id })} title={p.result ? 'Replay the opening weekend' : STAGE_LABEL[stage]}>
                     <span className="grade">{p.pitch.coverage}</span>
                     <div className="tt">{p.pitch.script.title}</div>
-                    <div className="g">{ctx.db.genres[p.pitch.script.genre]?.name} · {stageOf(ctx, p, save.date)}</div>
+                    <div className="g">{ctx.db.genres[p.pitch.script.genre]?.name} · {STAGE_LABEL[stage]}</div>
                     <div className="n">{cardNote(ctx, save, p)}</div>
-                    <div className="prog"><i style={{ width: `${stageProgress(ctx, p, save.date) * 100}%` }} /></div>
+                    {p.result ? <div className="prog"><i style={{ width: `${stageProgress(ctx, p, save.date) * 100}%` }} /></div> : <ScheduleStrip p={p} now={now} />}
                   </button>
                 );
               })}

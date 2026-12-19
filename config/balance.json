@@ -340,8 +340,18 @@
       "indie": 500000
     }
   },
+  "production": {
+    "_readme": "Live production, step 1: timing only. A greenlit film has pre-production (pipeline.preProductionWeeks), a shoot and post-production whose lengths depend on genre and scope (weeks x scope^scopeExponent, clamped). The earliest release is the week post ends; the average is about studioSim.leadTimeWeeks - 4, as before. Actors are booked from greenlight to wrap, directors to the end of post.",
+    "shootWeeks": { "action": 12, "fantasy": 12, "scifi": 11, "thriller": 9, "drama": 9, "romance": 8, "comedy": 8, "horror": 7, "animation": 8, "default": 9 },
+    "postWeeks": { "action": 11, "fantasy": 14, "scifi": 14, "thriller": 9, "drama": 8, "romance": 8, "comedy": 8, "horror": 9, "animation": 18, "default": 10 },
+    "scopeExponent": 0.4,
+    "shootMin": 6, "shootMax": 16, "postMin": 6, "postMax": 20,
+    "_caps": "Films between greenlight and release (a film frees its slot the week it opens), and scripts bought and held in development, by studio size.",
+    "maxInProgress": { "indie": 3, "mini_major": 4, "major": 6 },
+    "maxInDevelopment": { "indie": 4, "mini_major": 6, "major": 10 }
+  },
   "pipeline": {
-    "_readme": "The weekly game (step 6). Timing and presentation only: costs and revenue are the studioSim rules above. A film is in pre-production for preProductionWeeks after greenlight, shooting until studioSim.personBusyWeeks, then in post until release.",
+    "_readme": "The weekly game (step 6). Timing and presentation only: costs and revenue are the studioSim rules above. A film is in pre-production for preProductionWeeks after greenlight; its shoot and post lengths are in production below. studioSim.leadTimeWeeks and personBusyWeeks still time rival films and the headless studio runner.",
     "preProductionWeeks": 6,
     "_maxRunWeeks": "Weeks of grosses shown before a film's final results; anything left is counted then.",
     "maxRunWeeks": 16,

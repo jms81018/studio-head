@@ -10,7 +10,7 @@
  * simUntil and renders what comes back.
  */
 import type { Actor, Director } from '../model/entities';
-import type { CastSlot, FilmPlan } from '../model/production';
+import type { CastSlot, FilmPlan, Script } from '../model/production';
 import type { DiscoveredStats, FilmRecord, GameDate, StatChange } from '../model/world';
 import { absWeek, fromAbsWeek } from '../ai/bots';
 import { ageAt, isWorking, personStatsAt } from '../sim/aging';
@@ -28,6 +28,7 @@ import type { SaveWorld } from '../save/save';
 import { bookingClash, competitorsAround, newPlaySave, offerPitches, playContext, rivalSlate, type FilmChoices } from './desk';
 import { freshHeadline, listTitles, moneyText } from './text';
 import type { Booking, InboxItem, InboxKind, LedgerYear, MadeFilm, PlaySave, Production, StoredResult } from './state';
+import { developmentCap, filmCap, filmsInProgress, scheduleFor } from './schedule';
 import { rivalFor, trackingFor, weekendChart } from './paper';
 import { generateTalent, withTalent } from '../world/talent';
 import { historyFilms, recordValue, standingRecord, yearsBetween } from '../world/records';
@@ -58,17 +59,17 @@ export function gameContext(packBase: SimContext, world: SaveWorld): SimContext 
 
 // ─── Stages ─────────────────────────────────────────────────────────────────
 
-export type Stage = 'pre-production' | 'shooting' | 'post-production' | 'campaign' | 'in release';
+export type Stage = 'pre-production' | 'shooting' | 'post-production' | 'ready' | 'campaign' | 'in release';
 
 export function stageOf(ctx: SimContext, p: Production, now: GameDate): Stage {
   const n = absWeek(now);
-  const g = absWeek(p.greenlit);
   const r = absWeek(p.release);
+  const sc = p.schedule;
   if (p.result || n >= r) return 'in release';
-  if (n < g + ctx.cfg.pipeline.preProductionWeeks) return 'pre-production';
-  if (n < g + ctx.cfg.studioSim.personBusyWeeks) return 'shooting';
-  if (n < r - ctx.cfg.studioSim.marketingWeeksBefore) return 'post-production';
-  return 'campaign';
+  if (n < sc.shootStart) return 'pre-production';
+  if (n < sc.wrap) return 'shooting';
+  if (n < sc.ready) return 'post-production';
+  return n >= r - ctx.cfg.studioSim.marketingWeeksBefore ? 'campaign' : 'ready';
 }
 
 /** How far along the current stage is, 0–1, for progress bars. */
@@ -76,15 +77,15 @@ export function stageProgress(ctx: SimContext, p: Production, now: GameDate): nu
   const n = absWeek(now);
   const g = absWeek(p.greenlit);
   const r = absWeek(p.release);
-  const pre = g + ctx.cfg.pipeline.preProductionWeeks;
-  const wrap = g + ctx.cfg.studioSim.personBusyWeeks;
+  const sc = p.schedule;
   const camp = r - ctx.cfg.studioSim.marketingWeeksBefore;
   const span = (a: number, b: number) => clamp((n - a) / Math.max(1, b - a), 0, 1);
   switch (stageOf(ctx, p, now)) {
-    case 'pre-production': return span(g, pre);
-    case 'shooting': return span(pre, wrap);
-    case 'post-production': return span(wrap, camp);
-    case 'campaign': return span(camp, r);
+    case 'pre-production': return span(g, sc.shootStart);
+    case 'shooting': return span(sc.shootStart, sc.wrap);
+    case 'post-production': return span(sc.wrap, sc.ready);
+    case 'ready': return span(sc.ready, camp);
+    case 'campaign': return span(Math.max(camp, sc.ready), r);
     default: return p.result ? clamp((n - r) / Math.max(1, runWeeks(ctx, p.result)), 0, 1) : 0;
   }
 }
@@ -195,6 +196,8 @@ export function startGame(
 
 export interface GreenlightCosts {
   script: number;
+  /** The script was bought earlier (held in development), so it isn't due again. */
+  scriptPaid: boolean;
   production: number;
   fees: number;
   marketing: number;
@@ -204,15 +207,28 @@ export interface GreenlightCosts {
 }
 
 export function greenlightCosts(ctx: SimContext, play: PlaySave, c: Pick<FilmChoices, 'pitch' | 'directorId' | 'cast' | 'budget' | 'marketing'>): GreenlightCosts {
-  const script = scriptPrice(ctx, c.pitch.script, c.pitch.coverage, play.date.year);
+  const held = heldScript(play, c.pitch.script.id);
+  const script = held ? held.price : scriptPrice(ctx, c.pitch.script, c.pitch.coverage, play.date.year);
   const d = ctx.db.directors[c.directorId];
   const fees = Math.round(c.cast.reduce((s, x) => s + actorFee(ctx, ctx.db.actors[x.personId]!, x.role, play.date), 0) + (d ? directorFee(ctx, d, play.date) : 0));
   const production = Math.round(c.budget);
-  return { script, production, fees, marketing: c.marketing, upfront: script + production + fees, total: script + production + fees + c.marketing };
+  const dueScript = held ? 0 : script;
+  return { script, scriptPaid: !!held, production, fees, marketing: c.marketing, upfront: dueScript + production + fees, total: script + production + fees + c.marketing };
 }
 
-/** The earliest week this film could open if greenlit today. */
-export const earliestRelease = (ctx: SimContext, play: PlaySave) => fromAbsWeek(absWeek(play.date) + ctx.cfg.studioSim.leadTimeWeeks - 4);
+/** The earliest week this film could open if greenlit today: the week its post-production ends. */
+export const earliestRelease = (ctx: SimContext, play: PlaySave, script: Pick<Script, 'genre' | 'scope'>) =>
+  fromAbsWeek(scheduleFor(ctx, script, absWeek(play.date)).ready);
+
+/** How long each person on a film greenlit today is booked: actors to wrap, the director to the end of post. */
+export function bookingSpans(ctx: SimContext, play: PlaySave, script: Pick<Script, 'genre' | 'scope'>): { actors: [number, number]; director: [number, number] } {
+  const now = absWeek(play.date);
+  const sc = scheduleFor(ctx, script, now);
+  return { actors: [now, sc.wrap], director: [now, sc.ready] };
+}
+
+/** Is this script held in development (already paid for)? */
+export const heldScript = (play: PlaySave, scriptId: string) => play.development.find((h) => h.pitch.script.id === scriptId);
 
 /** Reasons the film can't be greenlit as planned (empty = it can). */
 export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoices): string[] {
@@ -220,15 +236,17 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   const out: string[] = [];
   const costs = greenlightCosts(ctx, play, c);
   if (costs.upfront > play.cash) out.push(`Not enough cash: ${moneyText(costs.upfront)} is due now and you have ${moneyText(play.cash)}.`);
-  if (absWeek(c.release) < absWeek(earliestRelease(ctx, play))) out.push('That release date is too soon to finish the film.');
+  if (absWeek(c.release) < absWeek(earliestRelease(ctx, play, c.pitch.script))) out.push('That release date is too soon to finish the film.');
+  const studio = ctx.db.studios[play.studioId];
+  if (filmsInProgress(play.slate) >= filmCap(ctx, studio)) out.push(`The studio already has ${filmCap(ctx, studio)} films between greenlight and release, its limit; one must open first.`);
   if (!ctx.db.directors[c.directorId]) out.push('No director.');
   if (!c.cast.length) out.push('No cast.');
-  const now = absWeek(play.date);
-  const to = now + ctx.cfg.studioSim.personBusyWeeks;
+  const spans = bookingSpans(ctx, play, c.pitch.script);
   const people = [c.directorId, ...c.cast.map((x) => x.personId)];
   if (new Set(people).size !== people.length) out.push('Someone is booked twice.');
   for (const id of people) {
-    const b = bookingClash(play, id, now, to);
+    const [from, to] = id === c.directorId ? spans.director : spans.actors;
+    const b = bookingClash(play, id, from, to);
     if (!b) continue;
     const p = ctx.db.actors[id] ?? ctx.db.directors[id];
     out.push(`${p ? `${p.name.first} ${p.name.last}` : id} is busy on ‘${b.title}’.`);
@@ -246,21 +264,50 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   const id = `p${play.nextId++}`;
   const production: Production = {
     id, pitch: c.pitch, directorId: c.directorId, cast: c.cast, budget: costs.production, beatIds: c.beatIds, marketing: c.marketing,
-    greenlit: play.date, release: c.release,
+    greenlit: play.date, release: c.release, schedule: scheduleFor(ctx, c.pitch.script, absWeek(play.date)),
     costs: { script: costs.script, production: costs.production, fees: costs.fees, marketing: costs.marketing },
   };
   play.slate.push(production);
   const now = absWeek(play.date);
   const s = ctx.cfg.studioSim;
-  const people: { personId: string; role: Booking['role'] }[] = [{ personId: c.directorId, role: 'director' }, ...c.cast.map((x) => ({ personId: x.personId, role: x.role }))];
-  for (const p of people) play.bookings.push({ ...p, from: now, to: now + s.personBusyWeeks, filmId: id, title: c.pitch.script.title, studioId: play.studioId });
+  const sc = production.schedule;
+  // Actors are needed through the shoot; the director stays through post.
+  play.bookings.push({ personId: c.directorId, role: 'director', from: now, to: sc.ready, filmId: id, title: c.pitch.script.title, studioId: play.studioId });
+  for (const x of c.cast) play.bookings.push({ personId: x.personId, role: x.role, from: now, to: sc.wrap, filmId: id, title: c.pitch.script.title, studioId: play.studioId });
   play.cash -= costs.upfront;
   ledgerYear(play, play.date.year).spent += costs.upfront;
+  play.development = play.development.filter((h) => h.pitch.script.id !== c.pitch.script.id);
   const r = absWeek(c.release);
   play.flows.push({ week: Math.max(now + 1, r - s.marketingWeeksBefore), amount: -c.marketing, kind: 'marketing', filmId: id });
   // The script leaves the desk.
   play.desk = { ...play.desk, offers: play.desk.offers.filter((o) => o.pitch.script.id !== c.pitch.script.id) };
   return { game: { ...game, play }, production };
+}
+
+/** Why the studio can't buy this script now (empty = it can). */
+export function buyProblems(base: SimContext, play: PlaySave, scriptId: string): string[] {
+  const ctx = playContext(base, play);
+  const offer = play.desk.offers.find((o) => o.pitch.script.id === scriptId);
+  if (!offer) return ['That script is no longer on the desk.'];
+  const out: string[] = [];
+  const cap = developmentCap(ctx, ctx.db.studios[play.studioId]);
+  if (play.development.length >= cap) out.push(`The studio already holds ${cap} scripts in development, its limit.`);
+  if (offer.price > play.cash) out.push(`Not enough cash: the script costs ${moneyText(offer.price)} and you have ${moneyText(play.cash)}.`);
+  return out;
+}
+
+/** Buy a script off the desk and hold it in development. It's paid now and not again at greenlight. */
+export function buyScript(base: SimContext, game: Game, scriptId: string): Game {
+  const problems = buyProblems(base, game.play, scriptId);
+  if (problems.length) throw new Error(problems.join(' '));
+  const offer = game.play.desk.offers.find((o) => o.pitch.script.id === scriptId)!;
+  const play: PlaySave = {
+    ...game.play, cash: game.play.cash - offer.price, ledger: game.play.ledger.map((l) => ({ ...l })),
+    desk: { ...game.play.desk, offers: game.play.desk.offers.filter((o) => o !== offer) },
+    development: [...game.play.development, { ...offer, bought: game.play.date }],
+  };
+  ledgerYear(play, play.date.year).spent += offer.price;
+  return { ...game, play };
 }
 
 /** Money already promised to future weeks (marketing not yet spent). */
@@ -393,7 +440,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   });
 
   // 3. Rivals hire for the shoots starting now; old bookings fall away once their film is out.
-  play.bookings = play.bookings.filter((b) => now <= b.from + s.leadTimeWeeks);
+  // Rival credits are read from bookings on release day (from + leadTimeWeeks); ours from the production.
+  play.bookings = play.bookings.filter((b) => now < b.to || now <= b.from + s.leadTimeWeeks);
   const hired = castRivals(ctx, play, now);
   play.bookings.push(...hired);
   {
@@ -422,13 +470,13 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     const vars = {
       title, studio: studio.name, director: personName(ctx, p.directorId), star: lead, date: monthOf(p.release),
       costar: support ? personName(ctx, support.personId) : lead, genre: (ctx.db.genres[p.pitch.script.genre]?.name ?? 'picture').toLowerCase(),
-      budget: moneyText(p.budget), wrap: monthOf(fromAbsWeek(g + s.personBusyWeeks)), weeks: s.personBusyWeeks - cfg.pipeline.preProductionWeeks,
+      budget: moneyText(p.budget), wrap: monthOf(fromAbsWeek(p.schedule.wrap)), weeks: p.schedule.wrap - p.schedule.shootStart,
     };
-    if (now === g + cfg.pipeline.preProductionWeeks) {
+    if (now === p.schedule.shootStart) {
       inbox(play, date, 'production', `Cameras roll on ‘${title}’`, memo('memo_cameras', vars), false, p.id);
       say(news('cameras_roll', vars), [p.id]);
     }
-    if (now === g + s.personBusyWeeks) {
+    if (now === p.schedule.wrap) {
       inbox(play, date, 'production', `‘${title}’ wraps`, memo('memo_wrap', vars), false, p.id);
       say(news('wrap', vars), [p.id]);
     }

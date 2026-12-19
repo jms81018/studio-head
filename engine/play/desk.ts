@@ -6,7 +6,7 @@
  * wrap this; the save shape here is the part of the real save that a single film touches.
  */
 import type { Actor, Director, Genre, Studio } from '../model/entities';
-import type { CastSlot, FilmPlan } from '../model/production';
+import type { CastSlot, FilmPlan, Script } from '../model/production';
 import type { DiscoveredStats, GameDate, KnownRange, StatChange } from '../model/world';
 import { absWeek, fromAbsWeek } from '../ai/bots';
 import { ageAt, indexStatChanges, isWorking, personStatsAt } from '../sim/aging';
@@ -22,6 +22,7 @@ import { actorFee, directorFee } from '../sim/salary';
 import { Rng } from '../rng/rng';
 
 import type { Booking, MadeFilm, PitchOffer, PlaySave } from './state';
+import { scheduleFor } from './schedule';
 
 export function newPlaySave(ctx: SimContext, studioId: string, startYear: number, saveSeed: string): PlaySave {
   const studio = ctx.db.studios[studioId];
@@ -32,7 +33,7 @@ export function newPlaySave(ctx: SimContext, studioId: string, startYear: number
     date: { year: startYear, week: 10 },
     cash: Math.round(convertMoney(ctx.cfg, studio.cash, fromYear, startYear, 'productionCost')),
     statChanges: [], discovered: {}, films: [], pitchCounter: 0,
-    slate: [], bookings: [], flows: [], inbox: [], desk: { offers: [], arrived: { year: startYear, week: 10 } }, ledger: [], nextId: 1,
+    slate: [], bookings: [], flows: [], inbox: [], desk: { offers: [], arrived: { year: startYear, week: 10 } }, development: [], ledger: [], nextId: 1,
   };
 }
 
@@ -86,9 +87,8 @@ export function bookingClash(play: PlaySave, personId: string, from: number, to:
 }
 
 /** Who can't take a job starting this week, and why: personId → the booking in the way. */
-export function unavailable(ctx: SimContext, play: PlaySave): Map<string, Booking> {
+export function unavailable(ctx: SimContext, play: PlaySave, to = absWeek(play.date) + ctx.cfg.studioSim.personBusyWeeks): Map<string, Booking> {
   const now = absWeek(play.date);
-  const to = now + ctx.cfg.studioSim.personBusyWeeks;
   const out = new Map<string, Booking>();
   for (const b of play.bookings) if (b.from < to && b.to > now && !out.has(b.personId)) out.set(b.personId, b);
   return out;
@@ -124,7 +124,7 @@ export interface DirectorOption {
 
 export function directorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): DirectorOption[] {
   const genre = ctx.db.genres[plan.script.genre]!;
-  const busy = unavailable(ctx, save);
+  const busy = unavailable(ctx, save, scheduleFor(ctx, plan.script, absWeek(save.date)).ready);
   return Object.values(ctx.db.directors)
     .filter((d) => isWorking(ctx.cfg, d, save.date.year, 0))
     .map((d) => ({
@@ -157,7 +157,7 @@ export interface ActorOption {
 
 export function actorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): ActorOption[] {
   const genre = ctx.db.genres[plan.script.genre]!;
-  const busy = unavailable(ctx, save);
+  const busy = unavailable(ctx, save, scheduleFor(ctx, plan.script, absWeek(save.date)).wrap);
   return Object.values(ctx.db.actors)
     .filter((a) => isWorking(ctx.cfg, a, save.date.year, 8))
     .map((a) => ({
@@ -217,9 +217,9 @@ export function competitorsAround(ctx: SimContext, save: PlaySave, date: GameDat
   return out;
 }
 
-/** The weeks this film could open in: from about the earliest the shoot allows, for four months. */
-export function releaseWeeks(ctx: SimContext, save: PlaySave): ReleaseWeek[] {
-  const first = absWeek(save.date) + releaseLeadWeeks(ctx) - 4;
+/** The weeks this film could open in: from the week its post-production would end, for four months. */
+export function releaseWeeks(ctx: SimContext, save: PlaySave, script?: Pick<Script, 'genre' | 'scope'>): ReleaseWeek[] {
+  const first = script ? scheduleFor(ctx, script, absWeek(save.date)).ready : absWeek(save.date) + releaseLeadWeeks(ctx) - 4;
   const out: ReleaseWeek[] = [];
   for (let n = first; n < first + 18; n++) {
     const date = fromAbsWeek(n);

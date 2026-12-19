@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   absWeek, actorOptions, advanceWeek, bookingClash, defaultBalance, draftPlan, earliestRelease, fromAbsWeek, frontPage, gameContext,
-  greenlight, greenlightCosts, greenlightProblems, ledgerProfit, playContext, quickRelease, readSaveFile, restoreSave, simplePlan,
+  greenlight, greenlightCosts, scheduleFor, greenlightProblems, ledgerProfit, playContext, quickRelease, readSaveFile, restoreSave, simplePlan,
   simUntil, stageOf, startGame, tidyTitle, titleWords, freshHeadline, Rng, toSaveFile, trackingFor, unavailable, weekendChart, type Game, type SimContext,
 } from '../engine';
 import { loadBase } from './helpers';
@@ -103,7 +103,7 @@ describe('weekly game: greenlight', () => {
     const early = { ...plan, release: fromAbsWeek(absWeek(game.play.date) + 5) };
     expect(greenlightProblems(packBase, { ...game.play, bookings: [] }, early).join(' ')).toMatch(/too soon/);
     expect(greenlightProblems(packBase, { ...game.play, bookings: [], cash: 1000 }, plan).join(' ')).toMatch(/Not enough cash/);
-    expect(absWeek(earliestRelease(ctx, game.play))).toBe(absWeek(game.play.date) + defaultBalance.studioSim.leadTimeWeeks - 4);
+    expect(absWeek(earliestRelease(ctx, game.play, plan.pitch.script))).toBe(scheduleFor(ctx, plan.pitch.script, absWeek(game.play.date)).ready);
   });
 
   it('marks people booked elsewhere as unavailable on the desk', () => {
@@ -137,7 +137,9 @@ describe('weekly game: a film from greenlight to final results', () => {
       }
       expect(absWeek(g.play.date)).toBeLessThan(r + 70);
     }
-    expect([...seen]).toEqual(['pre-production', 'shooting', 'post-production', 'campaign', 'in release']);
+    // A film finished before its date sits "ready" until the campaign starts.
+    const ready = production.schedule.ready < r - defaultBalance.studioSim.marketingWeeksBefore;
+    expect([...seen]).toEqual(['pre-production', 'shooting', 'post-production', ...(ready ? ['ready'] : []), 'campaign', 'in release']);
     expect(opening).toContain(production.pitch.script.title);
     expect(results).toContain(production.pitch.script.title);
     const made = g.play.films[0]!;

@@ -39,6 +39,7 @@ export * from './play/state';
 export * from './play/desk';
 export * from './play/text';
 export * from './play/week';
+export * from './play/schedule';
 export * from './play/paper';
 export * from './play/worldBuild';
 export * from './save/save';

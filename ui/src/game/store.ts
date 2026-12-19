@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import {
-  absWeek, advanceWeek, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
+  absWeek, advanceWeek, buyScript, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, FIRST_START_YEAR, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
   type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
@@ -94,6 +94,8 @@ interface GameState {
   setPhase: (p: Phase) => void;
   setDraft: (patch: Partial<Draft>) => void;
   newPitches: () => void;
+  /** Buy the drafted script and hold it in development. */
+  buyDraftScript: () => void;
   /** The draft as engine choices, if complete. */
   choices: () => FilmChoices | null;
   /** Greenlight the draft into the slate. */
@@ -337,6 +339,14 @@ export const useGame = create<GameState>((set, get) => {
       const o = offerPitches(playContext(base, save), save);
       const play = { ...o.save, desk: { offers: o.offers, arrived: save.date } };
       set({ save: play, offers: o.offers, draft: emptyDraft(), dirty: true });
+    },
+
+    buyDraftScript: () => {
+      const { packBase, base, save, world, draft } = get();
+      if (!packBase || !base || !save || !draft.offer) return;
+      const out = buyScript(base, { play: save, world }, draft.offer.pitch.script.id);
+      set({ ...gameState(packBase, out), dirty: true });
+      autosave(get, set);
     },
 
     choices: () => {

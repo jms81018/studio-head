@@ -148,6 +148,16 @@ Next actions:
    in three steps: stages and schedules; problems and decisions; post-production and delays. Hard
    limit on films at once (3, 4, 6 by studio size). A contingency of about 10% inside each production
    budget, revenue neutral under default play: measure and show the owner before switching it on.
+   1. **Done:** stages and schedules. Per-film prep, shoot and post lengths by genre and scope (average
+      lead to the earliest release 26.5 weeks, as before), a "ready" stage for finished films waiting
+      for their date, actors booked to wrap and directors to the end of post, the caps (3/4/6 films,
+      4/6/10 scripts held), buy and hold in development, and the production board with schedule strips.
+      Not yet: rewrites, holds on people, scripts going stale (they change quality, so they wait for
+      the owner). Measured: the simple bot's margin rose about 6 points (31% → 37%) with no formula
+      change; the owner decides whether to keep or neutralize it (DECISIONS.md).
+   2. Problems and decisions, with defaults and bot policies, replacing the hidden troubled and
+      lightning rolls; the contingency measured and shown before it's switched on.
+   3. Post-production and delays: test screenings, reshoots, slack, moving a release, conflicts.
 
 ## Then
 

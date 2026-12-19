@@ -75,11 +75,19 @@ game running. Search and sort on the left, a profile form on the right; New, Dup
 - **The trade paper** (The Reel Ledger) leads with your next opening when one is close: a tale of the
   tape against the strongest rival film that weekend, exhibitor heat (what tracking expects, and why),
   and your head-to-head record with that studio. Below it: the weekend top 10 and the week's headlines.
-- **The slate** is a corkboard of your films by stage (development, shooting, post and campaign, in
-  theaters). The **+ Greenlight a film** card opens the scripts on the desk; pick one, hire a director
-  and cast (busy people are marked with whose film they're on and when they're free), set the budget,
-  beats, release date and marketing, and greenlight it. The script, budget and fees are paid now; the
-  campaign is paid four weeks before release.
+- **The slate** is a production board: Development, Prep & shooting, Post & campaign, In theaters.
+  Each film shows a schedule strip (prep, shoot, post, weeks to spare) with today marked. The
+  **+ Greenlight a film** card opens the scripts on the desk; pick one, hire a director and cast (busy
+  people are marked with whose film they're on and when they're free), set the budget, beats, release
+  date and marketing, and greenlight it. The budget and fees are paid at greenlight; the campaign four
+  weeks before release.
+- **Development:** **Buy and hold** pays for a script now and keeps it on the board, to greenlight later
+  when the people you want are free (it isn't charged again). Every film has its own schedule: six
+  weeks of prep, then a shoot and post that run longer for action, fantasy, sci-fi and animation and for
+  bigger scripts. The earliest release is the week post ends. Actors are booked to the end of the
+  shoot; the director stays to the end of post.
+- **Limits:** a studio can have 3 (indie), 4 (mini-major) or 6 (major) films between greenlight and
+  release, and hold 4, 6 or 10 scripts in development. A film frees its slot the week it opens.
 - **The in-tray** has memos from your departments. Some stop "Sim until": new scripts when nothing is
   in production, a campaign starting, an opening, final results, an overdrawn account.
 - **Next week** moves one week; **Sim until something needs me** moves until a memo needs you.

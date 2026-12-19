@@ -2,6 +2,7 @@ import { actorOptions, castRoles, directorOptions, draftPlan, releaseWeeks, sugg
 import type { PlaySave } from '../play/state';
 import type { SimContext } from '../sim/quality';
 import { greenlightCosts } from '../play/week';
+import { filmCap, filmsInProgress } from '../play/schedule';
 
 const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
 
@@ -12,6 +13,7 @@ const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
  * Used by tests and headless runs of the weekly game. Returns undefined if nothing is affordable.
  */
 export function simplePlan(ctx: SimContext, play: PlaySave, maxShareOfCash = 0.6): FilmChoices | undefined {
+  if (filmsInProgress(play.slate) >= filmCap(ctx, ctx.db.studios[play.studioId])) return undefined;
   const offers = [...play.desk.offers].sort((a, b) => GRADES.indexOf(a.pitch.coverage) - GRADES.indexOf(b.pitch.coverage));
   for (const offer of offers) {
     if (GRADES.indexOf(offer.pitch.coverage) > GRADES.indexOf('C')) continue;
@@ -23,7 +25,7 @@ export function simplePlan(ctx: SimContext, play: PlaySave, maxShareOfCash = 0.6
     const roles = castRoles(genre);
     if (free.length < roles.length) continue;
     const cast = roles.map((role, i) => ({ personId: free[i]!.actor.id, role }));
-    const weeks = releaseWeeks(ctx, play).slice(0, 8);
+    const weeks = releaseWeeks(ctx, play, offer.pitch.script).slice(0, 8);
     const week = weeks.reduce((best, w) => (w.season / w.crowding > best.season / best.crowding ? w : best));
     const choices: FilmChoices = {
       pitch: offer.pitch, directorId: director.director.id, cast, budget: offer.budgetNeeded, beatIds: [],

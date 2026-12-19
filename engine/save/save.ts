@@ -10,7 +10,7 @@ import { z } from 'zod';
 import type { LoadedPack } from '../content/loader';
 import { Rating } from '../model/common';
 import { Actor, CreditRole, Director } from '../model/entities';
-import type { Chronicle, FilmRecord, HistoryBook } from '../model/world';
+import type { Chronicle, FilmRecord, GameDate as GameDateT, HistoryBook } from '../model/world';
 import type { PlaySave } from '../play/state';
 import type { SimContext } from '../sim/quality';
 import { addFilms, seedHistoryFromPacks } from '../world/history';
@@ -18,7 +18,7 @@ import { withTalent } from '../world/talent';
 
 export const SAVE_FORMAT = 'studio-head-save';
 /** Bump when the save shape changes, and add a migration from the previous version. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 const GameDate = z.object({ year: z.number().int(), week: z.number().int().min(1).max(52) });
 const Range = z.object({ lo: z.number(), hi: z.number() });
@@ -42,6 +42,7 @@ const ProductionSchema = z.object({
   id: z.string(), pitch: PitchSchema, directorId: z.string(),
   cast: z.array(z.object({ personId: z.string(), role: z.enum(['lead', 'supporting', 'cameo', 'voice']), characterId: z.string().optional() })),
   budget: z.number(), beatIds: z.array(z.string()), marketing: z.number(), greenlit: GameDate, release: GameDate,
+  schedule: z.object({ shootStart: z.number().int(), wrap: z.number().int(), ready: z.number().int() }),
   costs: z.object({ script: z.number(), production: z.number(), fees: z.number(), marketing: z.number() }),
   result: ResultSchema.optional(),
 });
@@ -80,6 +81,7 @@ const PlaySaveSchema = z.object({
     title: z.string(), body: z.string(), filmId: z.string().optional(), attention: z.boolean(),
   })),
   desk: z.object({ offers: z.array(z.lazy(() => OfferSchema)), arrived: GameDate }),
+  development: z.array(z.lazy(() => OfferSchema.extend({ bought: GameDate }))),
   ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number() })),
   nextId: z.number().int().min(1),
 });
@@ -159,6 +161,18 @@ const MIGRATIONS: Record<number, (raw: Record<string, unknown>) => Record<string
       ...raw, version: 3,
       play: { ...play, slate: [], bookings: [], flows: [], inbox: [], desk: { offers: [], arrived: play.date }, ledger: [], nextId: 1 },
     };
+  },
+  // Format 3 (step 6) had one timing for every film: pre-production 6 weeks, shooting to week 20,
+  // post until 4 weeks before release. Films under way keep that timing; nothing is in development.
+  3: (raw) => {
+    const absWeek = (d: GameDateT) => d.year * 52 + (d.week - 1);
+    const play = raw.play as Record<string, unknown> & { slate?: { greenlit: GameDateT; release: GameDateT }[] };
+    const slate = (play.slate ?? []).map((p) => {
+      const g = absWeek(p.greenlit);
+      const wrap = g + 20;
+      return { ...p, schedule: { shootStart: g + 6, wrap, ready: Math.max(wrap, absWeek(p.release) - 4) } };
+    });
+    return { ...raw, version: 4, play: { ...play, slate, development: [] } };
   },
 };
 

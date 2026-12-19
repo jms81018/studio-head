@@ -162,6 +162,13 @@ export const BalanceConfig = z.object({
     theatricalPayoutWeeks: z.number().int().min(0), ancillaryPayoutWeeks: z.number().int().min(0), personBusyWeeks: z.number().int().min(1),
     overheadPerYear: z.object({ major: z.number().min(0), mini_major: z.number().min(0), indie: z.number().min(0) }),
   }),
+  production: z.object({
+    shootWeeks: z.record(z.string(), z.number().min(1).max(52)), postWeeks: z.record(z.string(), z.number().min(1).max(60)),
+    scopeExponent: z.number().min(0).max(2),
+    shootMin: z.number().int().min(1), shootMax: z.number().int().min(1), postMin: z.number().int().min(1), postMax: z.number().int().min(1),
+    maxInProgress: z.object({ major: z.number().int().min(1), mini_major: z.number().int().min(1), indie: z.number().int().min(1) }),
+    maxInDevelopment: z.object({ major: z.number().int().min(0), mini_major: z.number().int().min(0), indie: z.number().int().min(0) }),
+  }),
   pipeline: z.object({
     preProductionWeeks: z.number().int().min(1).max(30), maxRunWeeks: z.number().int().min(4).max(60),
     pitchDeskEveryWeeks: z.number().int().min(1).max(26), chartSize: z.number().int().min(5).max(20),

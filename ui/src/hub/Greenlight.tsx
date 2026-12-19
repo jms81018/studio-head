@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { greenlightCosts, type CastSlot } from '../../../engine';
+import { absWeek, fromAbsWeek, greenlightCosts, scheduleFor, type CastSlot } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame, type Phase } from '../game/store';
 import { FilmPoster } from '../design/art';
@@ -54,7 +54,12 @@ export function GreenlightFlow() {
             <tr><td>Director</td><td>{d.directorId ? personName(ctx.db.directors[d.directorId]!) : '—'}</td></tr>
             {d.cast.filter(Boolean).map((c) => <tr key={c!.personId}><td>{c!.role}</td><td>{personName(ctx.db.actors[c!.personId]!)}</td></tr>)}
             <tr><td>Beats</td><td>{d.beatIds.map((b) => ctx.db.story_beats[b]?.name).join(', ') || '—'}</td></tr>
+            <tr><td>Schedule</td><td>{(() => {
+              const sc = scheduleFor(ctx, d.offer.pitch.script, absWeek(g.save.date));
+              return <>shoot {sc.wrap - sc.shootStart} wk, post {sc.ready - sc.wrap} wk; ready {dateLabel(fromAbsWeek(sc.ready))}{d.release ? `, ${absWeek(d.release) - sc.ready} wk to spare` : ''}</>;
+            })()}</td></tr>
             <tr><td>Release</td><td>{d.release ? dateLabel(d.release) : '—'}</td></tr>
+            {costs.scriptPaid && <tr><td>Script</td><td>{money(costs.script)}, already paid</td></tr>}
             <tr><td>Due now</td><td className={costs.upfront > g.save.cash ? 'bad' : ''}>{money(costs.upfront)}</td></tr>
             <tr className="total"><td>Total cost</td><td>{money(costs.total)}</td></tr>
             <tr><td>Cash after greenlight</td><td>{money(g.save.cash - costs.upfront)}</td></tr>
