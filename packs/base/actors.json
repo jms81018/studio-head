@@ -956,7 +956,7 @@
     "birthYear": 1970,
     "debutYear": 1989,
     "nationality": "US",
-    "bio": "Spent the sixties in experimental theatre. Funny in rooms, untested on screen.",
+    "bio": "Toured as a stand-up for a decade before the first film. Does impressions that agents keep repeating at lunch.",
     "career": {
       "curve": "steady"
     },
@@ -1047,7 +1047,7 @@
     "birthYear": 1932,
     "debutYear": 1959,
     "nationality": "US",
-    "bio": "Once sold encyclopaedias door to door. Has played a cowboy, a cosmonaut and a cook in one year.",
+    "bio": "A summer-stock lifer. A different job every month and a good word from every crew.",
     "career": {
       "curve": "steady"
     },
@@ -1091,7 +1091,7 @@
     "birthYear": 1955,
     "debutYear": 1974,
     "nationality": "US",
-    "bio": "Grew up in a Bronx housing project. A different job every month and a good word from every crew.",
+    "bio": "Grew up in a fishing town in Maine. Better than the parts they get.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -1180,7 +1180,7 @@
     "birthYear": 1930,
     "debutYear": 1956,
     "nationality": "MX",
-    "bio": "Grew up on army bases on three continents. Has a pratfall for every occasion.",
+    "bio": "Once sold encyclopaedias door to door. Plays every flustered hotel clerk in town.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -1263,9 +1263,9 @@
     },
     "gender": "male",
     "birthYear": 1963,
-    "debutYear": 1985,
+    "debutYear": 1983,
     "nationality": "US",
-    "bio": "Grew up in a fishing town in Maine. Fresh from a celebrated off-Broadway run.",
+    "bio": "Son of a small-town preacher. A serious young talent still learning the camera.",
     "career": {
       "curve": "steady"
     },
@@ -1307,7 +1307,7 @@
     "birthYear": 1959,
     "debutYear": 1977,
     "nationality": "US",
-    "bio": "Once a backup singer for a touring gospel group. The person casting directors call when the lead needs a sister or a boss.",
+    "bio": "Former lounge singer in Reno. A face audiences know and a name they don’t.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -1345,9 +1345,9 @@
     },
     "gender": "male",
     "birthYear": 1962,
-    "debutYear": 1985,
+    "debutYear": 1988,
     "nationality": "US",
-    "bio": "Studied architecture and never finished. Did one fight scene everyone talked about.",
+    "bio": "Former schoolteacher from Duluth. Fearless in a fight scene, still green with dialogue.",
     "career": {
       "curve": "steady"
     },
@@ -1389,7 +1389,7 @@
     "birthYear": 1948,
     "debutYear": 1975,
     "nationality": "US",
-    "bio": "Former kindergarten teacher. Works constantly, in everything.",
+    "bio": "Started on radio dramas as a teenager. Never bad, never quite famous.",
     "career": {
       "curve": "steady"
     },
@@ -1479,7 +1479,7 @@
     "birthYear": 1953,
     "debutYear": 1977,
     "nationality": "US",
-    "bio": "A Texas oilman’s youngest son. A dependable utility player for every studio.",
+    "bio": "Former nightclub magician. A dependable utility player for every studio.",
     "career": {
       "curve": "steady"
     },
@@ -1569,7 +1569,7 @@
     "birthYear": 1942,
     "debutYear": 1960,
     "nationality": "US",
-    "bio": "Learned English from movie matinees. Steady work in TV movies of the week.",
+    "bio": "A drama-conservatory dropout. The person casting directors call when the lead needs a sister or a boss.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -1610,7 +1610,7 @@
     "birthYear": 1923,
     "debutYear": 1947,
     "nationality": "US",
-    "bio": "A one-time child star of TV westerns. Reliable bit player in other people’s comedies.",
+    "bio": "Former radio DJ in Memphis. Gets the laugh, rarely the credit.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -1649,9 +1649,9 @@
     },
     "gender": "female",
     "birthYear": 1960,
-    "debutYear": 1985,
+    "debutYear": 1982,
     "nationality": "US",
-    "bio": "A Chicago improv regular. Shows up, hits marks, never complains.",
+    "bio": "Former kindergarten teacher. Plays the hero’s best friend so well people forget the hero.",
     "career": {
       "curve": "steady"
     },
@@ -1692,7 +1692,7 @@
     "birthYear": 1948,
     "debutYear": 1967,
     "nationality": "MX",
-    "bio": "Spent three years crewing fishing boats in Alaska. Quietly excellent in small parts.",
+    "bio": "Daughter of a Kentucky horse trainer. Quietly excellent in small parts.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -1732,7 +1732,7 @@
     "birthYear": 1971,
     "debutYear": 1993,
     "nationality": "US",
-    "bio": "Grew up in a travelling circus family. Agents argue over what to cast them in.",
+    "bio": "A Texas oilman’s youngest son. An all-rounder from repertory theatre.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -1776,7 +1776,7 @@
     "birthYear": 1956,
     "debutYear": 1978,
     "nationality": "US",
-    "bio": "Trained as a mime in Paris. A face audiences know and a name they don’t.",
+    "bio": "Daughter of a jazz pianist. Steady work in TV movies of the week.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -1816,7 +1816,7 @@
     "birthYear": 1936,
     "debutYear": 1955,
     "nationality": "US",
-    "bio": "Son of a small-town preacher. The person casting directors call when the lead needs a sister or a boss.",
+    "bio": "Ex-carnival barker. Steady work in TV movies of the week.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -1854,7 +1854,7 @@
     "birthYear": 1934,
     "debutYear": 1958,
     "nationality": "US",
-    "bio": "A drama-conservatory dropout. Steady work in TV movies of the week.",
+    "bio": "Former fashion model who wanted to be taken seriously. A face audiences know and a name they don’t.",
     "career": {
       "curve": "steady"
     },
@@ -1892,7 +1892,7 @@
     "birthYear": 1921,
     "debutYear": 1946,
     "nationality": "US",
-    "bio": "Played college football until an injury. Has been shot in more films than anyone can count.",
+    "bio": "Raised on a citrus farm outside Riverside. Shows up, hits marks, never complains.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -1932,7 +1932,7 @@
     "birthYear": 1912,
     "debutYear": 1935,
     "nationality": "US",
-    "bio": "A Golden Gloves finalist. Henchman number two in a dozen action films.",
+    "bio": "Raised by two university professors. Has been shot in more films than anyone can count.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -1970,7 +1970,7 @@
     "birthYear": 1931,
     "debutYear": 1956,
     "nationality": "CA",
-    "bio": "Ex-carnival barker. The first face through the door in every bar fight.",
+    "bio": "Studied architecture and never finished. Every studio’s favourite cop on the other end of the radio.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -2012,7 +2012,7 @@
     "birthYear": 1951,
     "debutYear": 1969,
     "nationality": "US",
-    "bio": "Left law school after one semester. The face of a long-running soda commercial.",
+    "bio": "Trained as a mime in Paris. Has a pratfall for every occasion.",
     "career": {
       "curve": "steady"
     },
@@ -2052,7 +2052,7 @@
     "birthYear": 1935,
     "debutYear": 1962,
     "nationality": "US",
-    "bio": "A former cheerleading coach from Ohio. A face audiences know and a name they don’t.",
+    "bio": "A former cheerleading coach from Ohio. Quietly excellent in small parts.",
     "career": {
       "curve": "steady"
     },
@@ -2092,7 +2092,7 @@
     "birthYear": 1943,
     "debutYear": 1961,
     "nationality": "US",
-    "bio": "Grew up in a Chicago steel family. Quietly excellent in small parts.",
+    "bio": "Former rodeo clown. The person casting directors call when the lead needs a sister or a boss.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -2132,7 +2132,7 @@
     "birthYear": 1950,
     "debutYear": 1973,
     "nationality": "US",
-    "bio": "A former child model. Character actor of the decade, never a lead for long.",
+    "bio": "Grew up on a Montana cattle ranch. Respected on stage, still finding the right film.",
     "career": {
       "curve": "steady"
     },
@@ -2218,7 +2218,7 @@
     "birthYear": 1941,
     "debutYear": 1961,
     "nationality": "US",
-    "bio": "Discovered doing dinner theatre in Phoenix. Plays doctors, lawyers and grieving widowers on demand.",
+    "bio": "A Golden Gloves finalist. Plays doctors, lawyers and grieving widowers on demand.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -2258,7 +2258,7 @@
     "birthYear": 1944,
     "debutYear": 1966,
     "nationality": "US",
-    "bio": "Worked the night shift at a newspaper. Plays doctors, lawyers and grieving widowers on demand.",
+    "bio": "Grew up in New Orleans, in a family of musicians. Steady work in TV movies of the week.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -2298,7 +2298,7 @@
     "birthYear": 1939,
     "debutYear": 1966,
     "nationality": "US",
-    "bio": "Former figure skater. Steady work in TV movies of the week.",
+    "bio": "Left law school after one semester. Quietly excellent in small parts.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -2339,7 +2339,7 @@
     "birthYear": 1972,
     "debutYear": 1995,
     "nationality": "IT",
-    "bio": "Former airline steward. Booked a sitcom pilot that never aired.",
+    "bio": "Ran away to join a repertory company at sixteen. A sketch comic from the clubs with one great short film.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -2380,7 +2380,7 @@
     "birthYear": 1971,
     "debutYear": 1992,
     "nationality": "US",
-    "bio": "Former high-school wrestling champ from Tulsa. Does impressions that agents keep repeating at lunch.",
+    "bio": "A former child model. Funny in rooms, untested on screen.",
     "career": {
       "curve": "steady"
     },
@@ -2419,9 +2419,9 @@
     },
     "gender": "female",
     "birthYear": 1963,
-    "debutYear": 1985,
+    "debutYear": 1983,
     "nationality": "US",
-    "bio": "Former competitive swimmer. One festival film and a lot of buzz.",
+    "bio": "Grew up in a Chicago steel family. One festival film and a lot of buzz.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -2463,7 +2463,7 @@
     "birthYear": 1969,
     "debutYear": 1987,
     "nationality": "US",
-    "bio": "Grew up above the family diner in Baltimore. A sketch comic from the clubs with one great short film.",
+    "bio": "Started in commercials for a mattress company. Booked a sitcom pilot that never aired.",
     "career": {
       "curve": "steady"
     },
@@ -2501,7 +2501,7 @@
     "birthYear": 1944,
     "debutYear": 1965,
     "nationality": "US",
-    "bio": "Paid for drama school by tending bar. A face audiences know and a name they don’t.",
+    "bio": "Discovered doing dinner theatre in Phoenix. The person casting directors call when the lead needs a sister or a boss.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -2539,7 +2539,7 @@
     "birthYear": 1912,
     "debutYear": 1938,
     "nationality": "IE",
-    "bio": "A former photographer’s assistant. Every studio’s favourite cop on the other end of the radio.",
+    "bio": "Former competitive swimmer. Henchman number two in a dozen action films.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -2579,9 +2579,9 @@
     },
     "gender": "female",
     "birthYear": 1962,
-    "debutYear": 1985,
+    "debutYear": 1982,
     "nationality": "US",
-    "bio": "Started as a puppeteer on a children’s show. Does impressions that agents keep repeating at lunch.",
+    "bio": "Ex-Marine who found the stage in a base talent show. Does impressions that agents keep repeating at lunch.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -2621,7 +2621,7 @@
     "birthYear": 1953,
     "debutYear": 1978,
     "nationality": "US",
-    "bio": "Got the first part by accident, delivering lunch to an audition. Shows up, hits marks, never complains.",
+    "bio": "Former airline steward. The first face through the door in every bar fight.",
     "career": {
       "curve": "steady"
     },
@@ -2697,16 +2697,16 @@
     }
   },
   {
-    "id": "base:actor.sonny_osborne",
+    "id": "base:actor.sonny_kettering",
     "name": {
       "first": "Sonny",
-      "last": "Osborne"
+      "last": "Kettering"
     },
     "gender": "male",
     "birthYear": 1965,
     "debutYear": 1985,
     "nationality": "US",
-    "bio": "Grew up in New Orleans, in a family of musicians. Funny in rooms, untested on screen.",
+    "bio": "Former high-school wrestling champ from Tulsa. Funny in rooms, untested on screen.",
     "career": {
       "curve": "steady"
     },
@@ -2746,7 +2746,7 @@
     "birthYear": 1949,
     "debutYear": 1969,
     "nationality": "US",
-    "bio": "Ex-Navy radio operator. Better than the parts they get.",
+    "bio": "Son of a Greek restaurant owner in Chicago. Has played a cowboy, a cosmonaut and a cook in one year.",
     "career": {
       "curve": "steady"
     },
@@ -2789,7 +2789,7 @@
     "birthYear": 1942,
     "debutYear": 1962,
     "nationality": "US",
-    "bio": "Came to town on a bus with forty dollars. Fills whatever part the picture needs.",
+    "bio": "Grew up above the family diner in Baltimore. Better than the parts they get.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -2830,7 +2830,7 @@
     "birthYear": 1943,
     "debutYear": 1961,
     "nationality": "US",
-    "bio": "Spent five years on a daytime soap. A different job every month and a good word from every crew.",
+    "bio": "Grew up in a travelling circus family. A dependable utility player for every studio.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -2871,7 +2871,7 @@
     "birthYear": 1948,
     "debutYear": 1966,
     "nationality": "GB",
-    "bio": "Started out writing jokes for a late-night host. Quietly excellent in small parts.",
+    "bio": "A former photographer’s assistant. Plays doctors, lawyers and grieving widowers on demand.",
     "career": {
       "curve": "steady"
     },
@@ -2911,7 +2911,7 @@
     "birthYear": 1942,
     "debutYear": 1964,
     "nationality": "US",
-    "bio": "Ex-minor-league catcher. Henchman number two in a dozen action films.",
+    "bio": "Left the seminary for the stage. The first face through the door in every bar fight.",
     "career": {
       "curve": "steady"
     },
@@ -2951,7 +2951,7 @@
     "birthYear": 1941,
     "debutYear": 1962,
     "nationality": "US",
-    "bio": "Former junior tennis champion. Gets the laugh, rarely the credit.",
+    "bio": "Got the first part by accident, delivering lunch to an audition. Reliable bit player in other people’s comedies.",
     "career": {
       "curve": "steady"
     },
@@ -2992,7 +2992,7 @@
     "birthYear": 1945,
     "debutYear": 1969,
     "nationality": "US",
-    "bio": "Came out of a famous acting workshop in New York. Plays every flustered hotel clerk in town.",
+    "bio": "Played college football until an injury. The face of a long-running soda commercial.",
     "career": {
       "curve": "steady"
     },
@@ -3032,7 +3032,7 @@
     "birthYear": 1971,
     "debutYear": 1990,
     "nationality": "US",
-    "bio": "Ex-Marine who found the stage in a base talent show. A broad-shouldered newcomer agents are circling.",
+    "bio": "Learned English from movie matinees. Still waiting tables between stunt calls.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -3072,7 +3072,7 @@
     "birthYear": 1920,
     "debutYear": 1942,
     "nationality": "US",
-    "bio": "Ex-cop from Newark. The first face through the door in every bar fight.",
+    "bio": "Ex-Navy radio operator. Henchman number two in a dozen action films.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -3110,7 +3110,7 @@
     "birthYear": 1926,
     "debutYear": 1952,
     "nationality": "US",
-    "bio": "Started as a stunt double. Has been shot in more films than anyone can count.",
+    "bio": "Spent the sixties in experimental theatre. Shows up, hits marks, never complains.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -3150,7 +3150,7 @@
     "birthYear": 1941,
     "debutYear": 1967,
     "nationality": "GB",
-    "bio": "Former dance-hall instructor. Has a pratfall for every occasion.",
+    "bio": "Spent five years on a daytime soap. The face of a long-running soda commercial.",
     "career": {
       "curve": "steady"
     },
@@ -3190,7 +3190,7 @@
     "birthYear": 1936,
     "debutYear": 1956,
     "nationality": "US",
-    "bio": "Ex-boxer with a nose broken three times. The person casting directors call when the lead needs a sister or a boss.",
+    "bio": "Ex-minor-league catcher. A face audiences know and a name they don’t.",
     "career": {
       "curve": "steady"
     },
@@ -3231,7 +3231,7 @@
     "birthYear": 1951,
     "debutYear": 1969,
     "nationality": "US",
-    "bio": "Raised by two university professors. A face audiences know and a name they don’t.",
+    "bio": "Worked as a park ranger in the Sierras. A face audiences know and a name they don’t.",
     "career": {
       "curve": "steady"
     },
@@ -3269,7 +3269,7 @@
     "birthYear": 1965,
     "debutYear": 1983,
     "nationality": "US",
-    "bio": "Was a dental hygienist until a friend’s audition went better for them. A serious young talent still learning the camera.",
+    "bio": "Former junior tennis champion. Drama-school prize winner with a thick folder of auditions.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -3400,7 +3400,7 @@
     "birthYear": 1951,
     "debutYear": 1978,
     "nationality": "US",
-    "bio": "Came up through regional Shakespeare. Second banana who keeps threatening to become first.",
+    "bio": "Came out of a famous acting workshop in New York. The funny best friend in every romantic comedy of the decade.",
     "career": {
       "curve": "steady"
     },
@@ -3440,7 +3440,7 @@
     "birthYear": 1947,
     "debutYear": 1969,
     "nationality": "US",
-    "bio": "Daughter of a Puerto Rican bandleader. Plays doctors, lawyers and grieving widowers on demand.",
+    "bio": "Grew up in a Bronx housing project. Plays doctors, lawyers and grieving widowers on demand.",
     "career": {
       "curve": "steady"
     },
@@ -3481,7 +3481,7 @@
     "birthYear": 1950,
     "debutYear": 1977,
     "nationality": "US",
-    "bio": "Former rodeo clown. Steady work in TV movies of the week.",
+    "bio": "Came up through regional Shakespeare. Steady work in TV movies of the week.",
     "career": {
       "curve": "steady"
     },
@@ -3519,9 +3519,9 @@
     },
     "gender": "female",
     "birthYear": 1963,
-    "debutYear": 1985,
+    "debutYear": 1982,
     "nationality": "US",
-    "bio": "Former fencing hopeful. A sketch comic from the clubs with one great short film.",
+    "bio": "Grew up on army bases on three continents. Booked a sitcom pilot that never aired.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -3559,7 +3559,7 @@
     "birthYear": 1940,
     "debutYear": 1964,
     "nationality": "US",
-    "bio": "Raised in a Scottish seaside town. Every studio’s favourite cop on the other end of the radio.",
+    "bio": "Former dance-hall instructor. Has been shot in more films than anyone can count.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -3598,9 +3598,9 @@
     },
     "gender": "female",
     "birthYear": 1966,
-    "debutYear": 1985,
+    "debutYear": 1989,
     "nationality": "US",
-    "bio": "Former schoolteacher from Duluth. Drama-school prize winner with a thick folder of auditions.",
+    "bio": "Trained as a ballet dancer until a knee gave out. Fresh from a celebrated off-Broadway run.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -3640,7 +3640,7 @@
     "birthYear": 1960,
     "debutYear": 1980,
     "nationality": "US",
-    "bio": "Former parking attendant at a studio lot. Reliable bit player in other people’s comedies.",
+    "bio": "Spent three years crewing fishing boats in Alaska. Reliable bit player in other people’s comedies.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -3680,7 +3680,7 @@
     "birthYear": 1954,
     "debutYear": 1981,
     "nationality": "US",
-    "bio": "Trained as a classical pianist. Gets the laugh, rarely the credit.",
+    "bio": "Was a dental hygienist until a friend’s audition went better for them. Plays every flustered hotel clerk in town.",
     "career": {
       "curve": "steady"
     },
@@ -3720,7 +3720,7 @@
     "birthYear": 1942,
     "debutYear": 1961,
     "nationality": "US",
-    "bio": "Trained as a ballet dancer until a knee gave out. A dependable utility player for every studio.",
+    "bio": "Son of a Detroit autoworker. Has played a cowboy, a cosmonaut and a cook in one year.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -3761,7 +3761,7 @@
     "birthYear": 1953,
     "debutYear": 1977,
     "nationality": "US",
-    "bio": "Raised on a citrus farm outside Riverside. The face of a long-running soda commercial.",
+    "bio": "Started as a puppeteer on a children’s show. Has a pratfall for every occasion.",
     "career": {
       "curve": "steady"
     },
@@ -3801,7 +3801,7 @@
     "birthYear": 1970,
     "debutYear": 1992,
     "nationality": "US",
-    "bio": "Grew up in a lighthouse keeper’s family. Booked a sitcom pilot that never aired.",
+    "bio": "Ex-cop from Newark. A sketch comic from the clubs with one great short film.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -3885,7 +3885,7 @@
     "birthYear": 1922,
     "debutYear": 1947,
     "nationality": "US",
-    "bio": "Grew up on a Montana cattle ranch. The person casting directors call when the lead needs a sister or a boss.",
+    "bio": "Grew up in a Quebec mill town. Quietly excellent in small parts.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -3925,7 +3925,7 @@
     "birthYear": 1970,
     "debutYear": 1990,
     "nationality": "US",
-    "bio": "A cab driver for six years before the first part. Booked a sitcom pilot that never aired.",
+    "bio": "Once a backup singer for a touring gospel group. Funny in rooms, untested on screen.",
     "career": {
       "curve": "steady"
     },
@@ -3966,7 +3966,7 @@
     "birthYear": 1968,
     "debutYear": 1988,
     "nationality": "US",
-    "bio": "Ran away to join a repertory company at sixteen. Drama-school prize winner with a thick folder of auditions.",
+    "bio": "Came to town on a bus with forty dollars. Fresh from a celebrated off-Broadway run.",
     "career": {
       "curve": "steady"
     },
@@ -4008,7 +4008,7 @@
     "birthYear": 1930,
     "debutYear": 1956,
     "nationality": "US",
-    "bio": "A summer-stock lifer. Quietly excellent in small parts.",
+    "bio": "Raised in a Scottish seaside town. The person casting directors call when the lead needs a sister or a boss.",
     "career": {
       "curve": "steady"
     },
@@ -4049,7 +4049,7 @@
     "birthYear": 1916,
     "debutYear": 1935,
     "nationality": "US",
-    "bio": "Former lounge singer in Reno. The person casting directors call when the lead needs a sister or a boss.",
+    "bio": "Started as a stunt double. The person casting directors call when the lead needs a sister or a boss.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -4090,7 +4090,7 @@
     "birthYear": 1931,
     "debutYear": 1956,
     "nationality": "US",
-    "bio": "Trained at a drama academy in London. Shows up, hits marks, never complains.",
+    "bio": "Trained as a classical pianist. Every studio’s favourite cop on the other end of the radio.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -4130,7 +4130,7 @@
     "birthYear": 1944,
     "debutYear": 1964,
     "nationality": "US",
-    "bio": "Started in commercials for a mattress company. The first face through the door in every bar fight.",
+    "bio": "Was a teenage pageant winner. Shows up, hits marks, never complains.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -4172,7 +4172,7 @@
     "birthYear": 1941,
     "debutYear": 1961,
     "nationality": "US",
-    "bio": "Grew up in a Quebec mill town. A face audiences know and a name they don’t.",
+    "bio": "A one-time child star of TV westerns. A face audiences know and a name they don’t.",
     "career": {
       "curve": "steady"
     },
@@ -4210,9 +4210,9 @@
     },
     "gender": "male",
     "birthYear": 1963,
-    "debutYear": 1985,
+    "debutYear": 1984,
     "nationality": "CA",
-    "bio": "Left the seminary for the stage. Does impressions that agents keep repeating at lunch.",
+    "bio": "Ex-boxer with a nose broken three times. Does impressions that agents keep repeating at lunch.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -4250,9 +4250,9 @@
     },
     "gender": "male",
     "birthYear": 1960,
-    "debutYear": 1985,
+    "debutYear": 1984,
     "nationality": "CA",
-    "bio": "Worked as a park ranger in the Sierras. Has been shot in more films than anyone can count.",
+    "bio": "Grew up in a lighthouse keeper’s family. Henchman number two in a dozen action films.",
     "career": {
       "curve": "steady"
     },
@@ -4292,7 +4292,7 @@
     "birthYear": 1922,
     "debutYear": 1940,
     "nationality": "US",
-    "bio": "Daughter of a jazz pianist. Quietly excellent in small parts.",
+    "bio": "Grew up in Brooklyn speaking three languages. Steady work in TV movies of the week.",
     "career": {
       "curve": "steady"
     },
@@ -4334,7 +4334,7 @@
     "birthYear": 1934,
     "debutYear": 1958,
     "nationality": "US",
-    "bio": "Raised by a grandmother who ran a movie palace. Henchman number two in a dozen action films.",
+    "bio": "Former parking attendant at a studio lot. The first face through the door in every bar fight.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -4375,7 +4375,7 @@
     "birthYear": 1951,
     "debutYear": 1975,
     "nationality": "US",
-    "bio": "Former local TV weather presenter. Every studio’s favourite cop on the other end of the radio.",
+    "bio": "A cab driver for six years before the first part. Every studio’s favourite cop on the other end of the radio.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -4415,7 +4415,7 @@
     "birthYear": 1940,
     "debutYear": 1965,
     "nationality": "US",
-    "bio": "Son of a Greek restaurant owner in Chicago. Plays doctors, lawyers and grieving widowers on demand.",
+    "bio": "Former session guitarist. Quietly excellent in small parts.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -4455,7 +4455,7 @@
     "birthYear": 1966,
     "debutYear": 1985,
     "nationality": "GB",
-    "bio": "Was a teenage pageant winner. A sketch comic from the clubs with one great short film.",
+    "bio": "Started out writing jokes for a late-night host. Booked a sitcom pilot that never aired.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -4538,7 +4538,7 @@
     "birthYear": 1950,
     "debutYear": 1970,
     "nationality": "US",
-    "bio": "Trained as a ballet dancer until a knee gave out. Plays every flustered hotel clerk in town.",
+    "bio": "Former figure skater. Gets the laugh, rarely the credit.",
     "career": {
       "curve": "steady"
     },
@@ -4624,7 +4624,7 @@
     "birthYear": 1930,
     "debutYear": 1951,
     "nationality": "US",
-    "bio": "Former fashion model who wanted to be taken seriously. Gets the laugh, rarely the credit.",
+    "bio": "Trained at a drama academy in London. Gets the laugh, rarely the credit.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -4664,7 +4664,7 @@
     "birthYear": 1933,
     "debutYear": 1958,
     "nationality": "US",
-    "bio": "Grew up in a Chicago steel family. Has been shot in more films than anyone can count.",
+    "bio": "Paid for drama school by tending bar. Has been shot in more films than anyone can count.",
     "career": {
       "curve": "steady"
     },
@@ -4704,7 +4704,7 @@
     "birthYear": 1947,
     "debutYear": 1966,
     "nationality": "MX",
-    "bio": "Came up through regional Shakespeare. A sitcom favourite trying to make it in features.",
+    "bio": "Worked the night shift at a newspaper. A scene-stealer studios love and leads dread.",
     "career": {
       "curve": "steady"
     },
@@ -4745,7 +4745,7 @@
     "birthYear": 1912,
     "debutYear": 1932,
     "nationality": "US",
-    "bio": "Grew up in a fishing town in Maine. Steady work in TV movies of the week.",
+    "bio": "Daughter of a Puerto Rican bandleader. Plays doctors, lawyers and grieving widowers on demand.",
     "career": {
       "curve": "steady"
     },
@@ -4787,7 +4787,7 @@
     "birthYear": 1943,
     "debutYear": 1965,
     "nationality": "US",
-    "bio": "A former photographer’s assistant. Quietly excellent in small parts.",
+    "bio": "A Chicago improv regular. The person casting directors call when the lead needs a sister or a boss.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -4829,7 +4829,7 @@
     "birthYear": 1932,
     "debutYear": 1959,
     "nationality": "US",
-    "bio": "Grew up in New Orleans, in a family of musicians. Better than the parts they get.",
+    "bio": "Raised by a grandmother who ran a movie palace. Fills whatever part the picture needs.",
     "career": {
       "curve": "steady"
     },
@@ -4872,7 +4872,7 @@
     "birthYear": 1969,
     "debutYear": 1988,
     "nationality": "US",
-    "bio": "Grew up above the family diner in Baltimore. Range to burn and no film credits yet.",
+    "bio": "Former fencing hopeful. Range to burn and no film credits yet.",
     "career": {
       "curve": "steady"
     },
@@ -4913,9 +4913,9 @@
     },
     "gender": "female",
     "birthYear": 1967,
-    "debutYear": 1985,
+    "debutYear": 1986,
     "nationality": "US",
-    "bio": "Started as a stunt double. Funny in rooms, untested on screen.",
+    "bio": "A former debutante who shocked her family. A sketch comic from the clubs with one great short film.",
     "career": {
       "curve": "steady"
     },
@@ -4956,7 +4956,7 @@
     "birthYear": 1961,
     "debutYear": 1982,
     "nationality": "US",
-    "bio": "Was a dental hygienist until a friend’s audition went better for them. The first face through the door in every bar fight.",
+    "bio": "Former local TV weather presenter. Every studio’s favourite cop on the other end of the radio.",
     "career": {
       "curve": "steady"
     },
@@ -4995,9 +4995,9 @@
     },
     "gender": "male",
     "birthYear": 1960,
-    "debutYear": 1985,
+    "debutYear": 1983,
     "nationality": "US",
-    "bio": "Former nurse who took an acting class on a dare. Has played a cowboy, a cosmonaut and a cook in one year.",
+    "bio": "Started out writing jokes for a late-night host. A different job every month and a good word from every crew.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -5082,9 +5082,9 @@
     },
     "gender": "male",
     "birthYear": 1967,
-    "debutYear": 1985,
+    "debutYear": 1988,
     "nationality": "US",
-    "bio": "Former kindergarten teacher. One festival film and a lot of buzz.",
+    "bio": "Trained as a classical pianist. One student film and a lot of buzz.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -5124,7 +5124,7 @@
     "birthYear": 1972,
     "debutYear": 1990,
     "nationality": "US",
-    "bio": "Former session guitarist. A quick study with one TV guest spot.",
+    "bio": "A preacher’s daughter from Georgia. Agents argue over what to cast them in.",
     "career": {
       "curve": "steady"
     },
@@ -5164,7 +5164,7 @@
     "birthYear": 1939,
     "debutYear": 1964,
     "nationality": "US",
-    "bio": "Spent three years crewing fishing boats in Alaska. Plays every flustered hotel clerk in town.",
+    "bio": "Raised in a Scottish seaside town. Reliable bit player in other people’s comedies.",
     "career": {
       "curve": "steady"
     },
@@ -5242,16 +5242,16 @@
     }
   },
   {
-    "id": "base:actor.vivian_eastman",
+    "id": "base:actor.vivian_thurlow",
     "name": {
       "first": "Vivian",
-      "last": "Eastman"
+      "last": "Thurlow"
     },
     "gender": "female",
     "birthYear": 1956,
     "debutYear": 1983,
     "nationality": "US",
-    "bio": "A cab driver for six years before the first part. Reliable bit player in other people’s comedies.",
+    "bio": "Started in commercials for a mattress company. The face of a long-running soda commercial.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -5291,7 +5291,7 @@
     "birthYear": 1969,
     "debutYear": 1988,
     "nationality": "US",
-    "bio": "Former airline steward. Fearless in a fight scene, still green with dialogue.",
+    "bio": "Former airline steward. Did one fight scene everyone talked about.",
     "career": {
       "curve": "steady"
     },
@@ -5331,7 +5331,7 @@
     "birthYear": 1943,
     "debutYear": 1962,
     "nationality": "US",
-    "bio": "Learned English from movie matinees. A face audiences know and a name they don’t.",
+    "bio": "Former schoolteacher from Duluth. Steady work in TV movies of the week.",
     "career": {
       "curve": "steady"
     },
@@ -5373,7 +5373,7 @@
     "birthYear": 1928,
     "debutYear": 1953,
     "nationality": "US",
-    "bio": "Ran away to join a repertory company at sixteen. A different job every month and a good word from every crew.",
+    "bio": "Ex-minor-league catcher. A different job every month and a good word from every crew.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -5419,7 +5419,7 @@
     "birthYear": 1931,
     "debutYear": 1950,
     "nationality": "US",
-    "bio": "Paid for drama school by tending bar. Has played a cowboy, a cosmonaut and a cook in one year.",
+    "bio": "A former photographer’s assistant. Has played a cowboy, a cosmonaut and a cook in one year.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -5463,7 +5463,7 @@
     "birthYear": 1968,
     "debutYear": 1989,
     "nationality": "US",
-    "bio": "Grew up in a lighthouse keeper’s family. Funny in rooms, untested on screen.",
+    "bio": "Grew up in New Orleans, in a family of musicians. Funny in rooms, untested on screen.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -5501,7 +5501,7 @@
     "birthYear": 1957,
     "debutYear": 1984,
     "nationality": "US",
-    "bio": "A Chicago improv regular. The person casting directors call when the lead needs a sister or a boss.",
+    "bio": "Grew up above the family diner in Baltimore. A face audiences know and a name they don’t.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -5542,7 +5542,7 @@
     "birthYear": 1943,
     "debutYear": 1965,
     "nationality": "US",
-    "bio": "Former fencing hopeful. The tough customer with a soft spot, in every picture.",
+    "bio": "Trained as a ballet dancer until a knee gave out. Reliable second lead in war pictures and car chases.",
     "career": {
       "curve": "steady"
     },
@@ -5583,7 +5583,7 @@
     "birthYear": 1960,
     "debutYear": 1985,
     "nationality": "US",
-    "bio": "A summer-stock lifer. A dependable utility player for every studio.",
+    "bio": "Was a dental hygienist until a friend’s audition went better for them. Better than the parts they get.",
     "career": {
       "curve": "steady"
     },
@@ -5670,7 +5670,7 @@
     "birthYear": 1930,
     "debutYear": 1957,
     "nationality": "US",
-    "bio": "Former radio DJ in Memphis. Plays doctors, lawyers and grieving widowers on demand.",
+    "bio": "Former nurse who took an acting class on a dare. Quietly excellent in small parts.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -5710,7 +5710,7 @@
     "birthYear": 1954,
     "debutYear": 1979,
     "nationality": "FR",
-    "bio": "A drama-conservatory dropout. Steady work in TV movies of the week.",
+    "bio": "Grew up in a fishing town in Maine. Plays doctors, lawyers and grieving widowers on demand.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -5748,9 +5748,9 @@
     },
     "gender": "female",
     "birthYear": 1965,
-    "debutYear": 1985,
+    "debutYear": 1988,
     "nationality": "US",
-    "bio": "Left law school after one semester. Does impressions that agents keep repeating at lunch.",
+    "bio": "Former kindergarten teacher. Booked a sitcom pilot that never aired.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -5835,7 +5835,7 @@
     "birthYear": 1970,
     "debutYear": 1991,
     "nationality": "US",
-    "bio": "Once a backup singer for a touring gospel group. Still waiting tables between stunt calls.",
+    "bio": "Former session guitarist. A broad-shouldered newcomer agents are circling.",
     "career": {
       "curve": "steady"
     },
@@ -5875,7 +5875,7 @@
     "birthYear": 1963,
     "debutYear": 1982,
     "nationality": "US",
-    "bio": "Ex-boxer with a nose broken three times. Did one fight scene everyone talked about.",
+    "bio": "Spent three years crewing fishing boats in Alaska. Did one fight scene everyone talked about.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -5916,7 +5916,7 @@
     "birthYear": 1966,
     "debutYear": 1985,
     "nationality": "US",
-    "bio": "Former schoolteacher from Duluth. Fearless in a fight scene, still green with dialogue.",
+    "bio": "Trained at a drama academy in London. A broad-shouldered newcomer agents are circling.",
     "career": {
       "curve": "steady"
     },
@@ -5958,7 +5958,7 @@
     "birthYear": 1953,
     "debutYear": 1980,
     "nationality": "GB",
-    "bio": "Started on radio dramas as a teenager. The person casting directors call when the lead needs a sister or a boss.",
+    "bio": "Former junior tennis champion. A face audiences know and a name they don’t.",
     "career": {
       "curve": "steady"
     },
@@ -5999,9 +5999,9 @@
     },
     "gender": "female",
     "birthYear": 1962,
-    "debutYear": 1985,
+    "debutYear": 1982,
     "nationality": "US",
-    "bio": "Raised by a grandmother who ran a movie palace. An all-rounder from repertory theatre.",
+    "bio": "Grew up in a Chicago steel family. A quick study with one TV guest spot.",
     "career": {
       "curve": "steady"
     },
@@ -6043,7 +6043,7 @@
     "birthYear": 1925,
     "debutYear": 1948,
     "nationality": "US",
-    "bio": "Former figure skater. Quietly excellent in small parts.",
+    "bio": "Learned English from movie matinees. Plays doctors, lawyers and grieving widowers on demand.",
     "career": {
       "curve": "steady"
     },
@@ -6081,7 +6081,7 @@
     "birthYear": 1931,
     "debutYear": 1953,
     "nationality": "US",
-    "bio": "Started as a puppeteer on a children’s show. A face audiences know and a name they don’t.",
+    "bio": "Former lounge singer in Reno. The person casting directors call when the lead needs a sister or a boss.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -6120,9 +6120,9 @@
     },
     "gender": "male",
     "birthYear": 1965,
-    "debutYear": 1985,
+    "debutYear": 1988,
     "nationality": "US",
-    "bio": "A Texas oilman’s youngest son. An all-rounder from repertory theatre.",
+    "bio": "A one-time child star of TV westerns. Agents argue over what to cast them in.",
     "career": {
       "curve": "steady"
     },
@@ -6163,7 +6163,7 @@
     "birthYear": 1956,
     "debutYear": 1977,
     "nationality": "US",
-    "bio": "A one-time child star of TV westerns. Better than the parts they get.",
+    "bio": "Grew up in a lighthouse keeper’s family. Fills whatever part the picture needs.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -6204,7 +6204,7 @@
     "birthYear": 1938,
     "debutYear": 1959,
     "nationality": "US",
-    "bio": "Former rodeo clown. Fills whatever part the picture needs.",
+    "bio": "Started as a stunt double. A dependable utility player for every studio.",
     "career": {
       "curve": "steady"
     },
@@ -6292,7 +6292,7 @@
     "birthYear": 1941,
     "debutYear": 1960,
     "nationality": "US",
-    "bio": "Started in commercials for a mattress company. Every studio’s favourite cop on the other end of the radio.",
+    "bio": "Former fencing hopeful. Has been shot in more films than anyone can count.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -6330,7 +6330,7 @@
     "birthYear": 1950,
     "debutYear": 1976,
     "nationality": "GB",
-    "bio": "Former competitive swimmer. Henchman number two in a dozen action films.",
+    "bio": "A summer-stock lifer. Henchman number two in a dozen action films.",
     "career": {
       "curve": "steady"
     },
@@ -6370,7 +6370,7 @@
     "birthYear": 1962,
     "debutYear": 1984,
     "nationality": "GB",
-    "bio": "Toured as a stand-up for a decade before the first film. A broad-shouldered newcomer agents are circling.",
+    "bio": "Son of a Detroit autoworker. Fearless in a fight scene, still green with dialogue.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -6457,9 +6457,9 @@
     },
     "gender": "female",
     "birthYear": 1967,
-    "debutYear": 1985,
+    "debutYear": 1989,
     "nationality": "US",
-    "bio": "Ex-Marine who found the stage in a base talent show. Agents argue over what to cast them in.",
+    "bio": "Former radio DJ in Memphis. Range to burn and no film credits yet.",
     "career": {
       "curve": "steady"
     },
@@ -6500,7 +6500,7 @@
     "birthYear": 1943,
     "debutYear": 1961,
     "nationality": "US",
-    "bio": "Trained at a drama academy in London. A different job every month and a good word from every crew.",
+    "bio": "Spent five years on a daytime soap. A different job every month and a good word from every crew.",
     "career": {
       "curve": "steady"
     },
@@ -6631,7 +6631,7 @@
     "birthYear": 1942,
     "debutYear": 1963,
     "nationality": "US",
-    "bio": "A former child model. The face of a long-running soda commercial.",
+    "bio": "Left law school after one semester. Has a pratfall for every occasion.",
     "career": {
       "curve": "steady"
     },
@@ -6671,7 +6671,7 @@
     "birthYear": 1958,
     "debutYear": 1979,
     "nationality": "US",
-    "bio": "Got the first part by accident, delivering lunch to an audition. Has a pratfall for every occasion.",
+    "bio": "Studied architecture and never finished. Plays every flustered hotel clerk in town.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -6707,9 +6707,9 @@
     },
     "gender": "male",
     "birthYear": 1967,
-    "debutYear": 1985,
+    "debutYear": 1988,
     "nationality": "US",
-    "bio": "Ex-minor-league catcher. Still waiting tables between stunt calls.",
+    "bio": "Once a backup singer for a touring gospel group. Still waiting tables between stunt calls.",
     "career": {
       "curve": "steady"
     },
@@ -6747,9 +6747,9 @@
     },
     "gender": "female",
     "birthYear": 1966,
-    "debutYear": 1985,
+    "debutYear": 1987,
     "nationality": "US",
-    "bio": "Grew up in a Quebec mill town. A serious young talent still learning the camera.",
+    "bio": "A Chicago improv regular. A serious young talent still learning the camera.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -6789,7 +6789,7 @@
     "birthYear": 1945,
     "debutYear": 1971,
     "nationality": "US",
-    "bio": "Grew up in a travelling circus family. Shows up, hits marks, never complains.",
+    "bio": "Ex-boxer with a nose broken three times. The first face through the door in every bar fight.",
     "career": {
       "curve": "steady"
     },
@@ -6830,7 +6830,7 @@
     "birthYear": 1963,
     "debutYear": 1984,
     "nationality": "US",
-    "bio": "Raised on a citrus farm outside Riverside. A quick study with one TV guest spot.",
+    "bio": "Started on radio dramas as a teenager. A quick study with one TV guest spot.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -6873,7 +6873,7 @@
     "birthYear": 1968,
     "debutYear": 1986,
     "nationality": "US",
-    "bio": "Former dance-hall instructor. Booked a sitcom pilot that never aired.",
+    "bio": "Former nightclub magician. A sketch comic from the clubs with one great short film.",
     "career": {
       "curve": "steady"
     },
@@ -6913,7 +6913,7 @@
     "birthYear": 1941,
     "debutYear": 1964,
     "nationality": "US",
-    "bio": "Former high-school wrestling champ from Tulsa. Has been shot in more films than anyone can count.",
+    "bio": "Grew up in a Bronx housing project. Shows up, hits marks, never complains.",
     "career": {
       "curve": "steady"
     },
@@ -6953,7 +6953,7 @@
     "birthYear": 1950,
     "debutYear": 1971,
     "nationality": "US",
-    "bio": "Ex-cop from Newark. Steady work in TV movies of the week.",
+    "bio": "Grew up in Brooklyn speaking three languages. Quietly excellent in small parts.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -7040,7 +7040,7 @@
     "birthYear": 1949,
     "debutYear": 1974,
     "nationality": "US",
-    "bio": "Spent the sixties in experimental theatre. Equally at home in a chase or a heartbreak.",
+    "bio": "Grew up in a travelling circus family. Works constantly, in everything.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -7083,7 +7083,7 @@
     "birthYear": 1963,
     "debutYear": 1985,
     "nationality": "US",
-    "bio": "Worked the night shift at a newspaper. Fresh from a celebrated off-Broadway run.",
+    "bio": "Former fashion model who wanted to be taken seriously. Drama-school prize winner with a thick folder of auditions.",
     "career": {
       "curve": "steady"
     },
@@ -7121,7 +7121,7 @@
     "birthYear": 1942,
     "debutYear": 1962,
     "nationality": "US",
-    "bio": "Grew up on army bases on three continents. The face of a long-running soda commercial.",
+    "bio": "Former rodeo clown. Reliable bit player in other people’s comedies.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -7208,7 +7208,7 @@
     "birthYear": 1957,
     "debutYear": 1983,
     "nationality": "US",
-    "bio": "Grew up in Brooklyn speaking three languages. Better than the parts they get.",
+    "bio": "Discovered doing dinner theatre in Phoenix. Better than the parts they get.",
     "career": {
       "curve": "steady"
     },
@@ -7246,9 +7246,9 @@
     },
     "gender": "male",
     "birthYear": 1964,
-    "debutYear": 1985,
+    "debutYear": 1989,
     "nationality": "US",
-    "bio": "Son of a Detroit autoworker. A sketch comic from the clubs with one great short film.",
+    "bio": "Came up through regional Shakespeare. Does impressions that agents keep repeating at lunch.",
     "career": {
       "curve": "steady"
     },
@@ -7288,7 +7288,7 @@
     "birthYear": 1945,
     "debutYear": 1965,
     "nationality": "US",
-    "bio": "Former nightclub magician. Every studio’s favourite cop on the other end of the radio.",
+    "bio": "Former competitive swimmer. Henchman number two in a dozen action films.",
     "career": {
       "curve": "steady"
     },
@@ -7327,9 +7327,9 @@
     },
     "gender": "male",
     "birthYear": 1964,
-    "debutYear": 1985,
+    "debutYear": 1987,
     "nationality": "US",
-    "bio": "A Golden Gloves finalist. A serious young talent still learning the camera.",
+    "bio": "Toured as a stand-up for a decade before the first film. A serious young talent still learning the camera.",
     "career": {
       "curve": "steady"
     },
@@ -7369,7 +7369,7 @@
     "birthYear": 1937,
     "debutYear": 1960,
     "nationality": "US",
-    "bio": "Daughter of a Kentucky horse trainer. Reliable bit player in other people’s comedies.",
+    "bio": "A former debutante who shocked her family. Gets the laugh, rarely the credit.",
     "career": {
       "curve": "steady"
     },
@@ -7407,7 +7407,7 @@
     "birthYear": 1941,
     "debutYear": 1960,
     "nationality": "GB",
-    "bio": "Former local TV weather presenter. Plays doctors, lawyers and grieving widowers on demand.",
+    "bio": "Former figure skater. Steady work in TV movies of the week.",
     "career": {
       "curve": "steady"
     },
@@ -7449,7 +7449,7 @@
     "birthYear": 1953,
     "debutYear": 1976,
     "nationality": "US",
-    "bio": "Trained as a mime in Paris. Respected on stage, still finding the right film.",
+    "bio": "Ex-Marine who found the stage in a base talent show. Wins notices even when the picture loses money.",
     "career": {
       "curve": "steady"
     },
@@ -7535,7 +7535,7 @@
     "birthYear": 1952,
     "debutYear": 1970,
     "nationality": "US",
-    "bio": "Spent five years on a daytime soap. Has a pratfall for every occasion.",
+    "bio": "Ex-Navy radio operator. The face of a long-running soda commercial.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -7576,7 +7576,7 @@
     "birthYear": 1919,
     "debutYear": 1939,
     "nationality": "US",
-    "bio": "Left the seminary for the stage. Has played a cowboy, a cosmonaut and a cook in one year.",
+    "bio": "Former parking attendant at a studio lot. Has played a cowboy, a cosmonaut and a cook in one year.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -7618,7 +7618,7 @@
     "birthYear": 1941,
     "debutYear": 1959,
     "nationality": "US",
-    "bio": "Worked as a park ranger in the Sierras. Quietly excellent in small parts.",
+    "bio": "A former child model. Plays doctors, lawyers and grieving widowers on demand.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -7660,7 +7660,7 @@
     "birthYear": 1935,
     "debutYear": 1956,
     "nationality": "US",
-    "bio": "Former junior tennis champion. Brings gravity to every courtroom and kitchen table.",
+    "bio": "A drama-conservatory dropout. Brings gravity to every courtroom and kitchen table.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -7698,7 +7698,7 @@
     "birthYear": 1963,
     "debutYear": 1981,
     "nationality": "US",
-    "bio": "Ex-carnival barker. Fresh from a celebrated off-Broadway run.",
+    "bio": "Worked as a park ranger in the Sierras. Drama-school prize winner with a thick folder of auditions.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -7782,7 +7782,7 @@
     "birthYear": 1948,
     "debutYear": 1972,
     "nationality": "US",
-    "bio": "Former parking attendant at a studio lot. Character actor of the decade, never a lead for long.",
+    "bio": "Grew up in a Quebec mill town. Two great performances and a reputation for being difficult.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -7823,7 +7823,7 @@
     "birthYear": 1950,
     "debutYear": 1970,
     "nationality": "GB",
-    "bio": "Former lounge singer in Reno. Plays every flustered hotel clerk in town.",
+    "bio": "A Texas oilman’s youngest son. Plays every flustered hotel clerk in town.",
     "career": {
       "curve": "steady"
     },
@@ -7864,7 +7864,7 @@
     "birthYear": 1947,
     "debutYear": 1971,
     "nationality": "US",
-    "bio": "Grew up in a Bronx housing project. The person casting directors call when the lead needs a sister or a boss.",
+    "bio": "Former local TV weather presenter. Steady work in TV movies of the week.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -7902,7 +7902,7 @@
     "birthYear": 1944,
     "debutYear": 1964,
     "nationality": "US",
-    "bio": "Came out of a famous acting workshop in New York. Shows up, hits marks, never complains.",
+    "bio": "Former dance-hall instructor. The first face through the door in every bar fight.",
     "career": {
       "curve": "steady"
     },
@@ -7942,7 +7942,7 @@
     "birthYear": 1950,
     "debutYear": 1974,
     "nationality": "US",
-    "bio": "Son of a Greek restaurant owner in Chicago. Reliable second lead in war pictures and car chases.",
+    "bio": "Former high-school wrestling champ from Tulsa. A strong jaw and a growing fan club.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -7980,9 +7980,9 @@
     },
     "gender": "female",
     "birthYear": 1963,
-    "debutYear": 1985,
+    "debutYear": 1984,
     "nationality": "US",
-    "bio": "Came to town on a bus with forty dollars. Booked a sitcom pilot that never aired.",
+    "bio": "Grew up on army bases on three continents. Does impressions that agents keep repeating at lunch.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -8022,7 +8022,7 @@
     "birthYear": 1955,
     "debutYear": 1976,
     "nationality": "US",
-    "bio": "Son of a small-town preacher. Steady work in TV movies of the week.",
+    "bio": "Raised by two university professors. The person casting directors call when the lead needs a sister or a boss.",
     "career": {
       "curve": "steady"
     },
@@ -8060,9 +8060,9 @@
     },
     "gender": "male",
     "birthYear": 1967,
-    "debutYear": 1985,
+    "debutYear": 1986,
     "nationality": "US",
-    "bio": "Played college football until an injury. Drama-school prize winner with a thick folder of auditions.",
+    "bio": "Came to town on a bus with forty dollars. Fresh from a celebrated off-Broadway run.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -8103,7 +8103,7 @@
     "birthYear": 1961,
     "debutYear": 1984,
     "nationality": "AU",
-    "bio": "Was a teenage pageant winner. Gets the laugh, rarely the credit.",
+    "bio": "Worked the night shift at a newspaper. Has a pratfall for every occasion.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -8141,7 +8141,7 @@
     "birthYear": 1947,
     "debutYear": 1966,
     "nationality": "US",
-    "bio": "A preacher’s daughter from Georgia. Fills whatever part the picture needs.",
+    "bio": "Paid for drama school by tending bar. Fills whatever part the picture needs.",
     "career": {
       "curve": "steady"
     },
@@ -8184,7 +8184,7 @@
     "birthYear": 1950,
     "debutYear": 1974,
     "nationality": "US",
-    "bio": "A Chicago improv regular. The first face through the door in every bar fight.",
+    "bio": "Raised on a citrus farm outside Riverside. Shows up, hits marks, never complains.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -8224,7 +8224,7 @@
     "birthYear": 1968,
     "debutYear": 1991,
     "nationality": "US",
-    "bio": "Raised in a Scottish seaside town. Fearless in a fight scene, still green with dialogue.",
+    "bio": "Once sold encyclopaedias door to door. Fearless in a fight scene, still green with dialogue.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -8260,9 +8260,9 @@
     },
     "gender": "female",
     "birthYear": 1967,
-    "debutYear": 1985,
+    "debutYear": 1989,
     "nationality": "US",
-    "bio": "Former competitive swimmer. Does impressions that agents keep repeating at lunch.",
+    "bio": "Daughter of a stage lighting designer. Funny in rooms, untested on screen.",
     "career": {
       "curve": "steady"
     },
@@ -8300,7 +8300,7 @@
     "birthYear": 1951,
     "debutYear": 1978,
     "nationality": "US",
-    "bio": "Grew up in a lighthouse keeper’s family. Headlines the smaller action pictures and steals scenes in the big ones.",
+    "bio": "Raised by a grandmother who ran a movie palace. The tough customer with a soft spot, in every picture.",
     "career": {
       "curve": "steady"
     },
@@ -8340,7 +8340,7 @@
     "birthYear": 1944,
     "debutYear": 1969,
     "nationality": "US",
-    "bio": "Ex-boxer with a nose broken three times. A face audiences know and a name they don’t.",
+    "bio": "A Golden Gloves finalist. Quietly excellent in small parts.",
     "career": {
       "curve": "steady"
     },
@@ -8381,7 +8381,7 @@
     "birthYear": 1935,
     "debutYear": 1958,
     "nationality": "US",
-    "bio": "Son of a small-town preacher. A dependable utility player for every studio.",
+    "bio": "Started as a puppeteer on a children’s show. A dependable utility player for every studio.",
     "career": {
       "curve": "steady"
     },
@@ -8422,7 +8422,7 @@
     "birthYear": 1957,
     "debutYear": 1984,
     "nationality": "AU",
-    "bio": "Ex-Navy radio operator. Plays every flustered hotel clerk in town.",
+    "bio": "Ex-cop from Newark. Gets the laugh, rarely the credit.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -8463,7 +8463,7 @@
     "birthYear": 1962,
     "debutYear": 1981,
     "nationality": "US",
-    "bio": "Raised on a citrus farm outside Riverside. A sketch comic from the clubs with one great short film.",
+    "bio": "Trained as a mime in Paris. Booked a sitcom pilot that never aired.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -8503,7 +8503,7 @@
     "birthYear": 1957,
     "debutYear": 1975,
     "nationality": "US",
-    "bio": "Came out of a famous acting workshop in New York. Gets the laugh, rarely the credit.",
+    "bio": "Daughter of a Puerto Rican bandleader. Has a pratfall for every occasion.",
     "career": {
       "curve": "steady"
     },
@@ -8590,7 +8590,7 @@
     "birthYear": 1953,
     "debutYear": 1977,
     "nationality": "US",
-    "bio": "Once sold encyclopaedias door to door. Has a pratfall for every occasion.",
+    "bio": "Got the first part by accident, delivering lunch to an audition. The face of a long-running soda commercial.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -8630,7 +8630,7 @@
     "birthYear": 1970,
     "debutYear": 1993,
     "nationality": "US",
-    "bio": "Started out writing jokes for a late-night host. Funny in rooms, untested on screen.",
+    "bio": "Left the seminary for the stage. A sketch comic from the clubs with one great short film.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -8671,7 +8671,7 @@
     "birthYear": 1962,
     "debutYear": 1981,
     "nationality": "US",
-    "bio": "Came up through regional Shakespeare. Range to burn and no film credits yet.",
+    "bio": "Daughter of a jazz pianist. An all-rounder from repertory theatre.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -8714,7 +8714,7 @@
     "birthYear": 1911,
     "debutYear": 1932,
     "nationality": "US",
-    "bio": "Toured as a stand-up for a decade before the first film. Plays doctors, lawyers and grieving widowers on demand.",
+    "bio": "A cab driver for six years before the first part. A face audiences know and a name they don’t.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -8746,16 +8746,16 @@
     "ext": {}
   },
   {
-    "id": "base:actor.milo_shea",
+    "id": "base:actor.milo_pendry",
     "name": {
       "first": "Milo",
-      "last": "Shea"
+      "last": "Pendry"
     },
     "gender": "male",
     "birthYear": 1928,
     "debutYear": 1952,
     "nationality": "US",
-    "bio": "Trained as a ballet dancer until a knee gave out. The person casting directors call when the lead needs a sister or a boss.",
+    "bio": "Ex-carnival barker. Plays doctors, lawyers and grieving widowers on demand.",
     "career": {
       "curve": "steady"
     },
@@ -8793,9 +8793,9 @@
     },
     "gender": "female",
     "birthYear": 1959,
-    "debutYear": 1985,
+    "debutYear": 1987,
     "nationality": "US",
-    "bio": "Former dance-hall instructor. A strong jaw and a growing fan club.",
+    "bio": "A former cheerleading coach from Ohio. Still waiting tables between stunt calls.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -8835,7 +8835,7 @@
     "birthYear": 1958,
     "debutYear": 1976,
     "nationality": "US",
-    "bio": "A former cheerleading coach from Ohio. Henchman number two in a dozen action films.",
+    "bio": "Grew up on a Montana cattle ranch. Every studio’s favourite cop on the other end of the radio.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -8873,7 +8873,7 @@
     "birthYear": 1946,
     "debutYear": 1973,
     "nationality": "US",
-    "bio": "Son of a Detroit autoworker. Quietly excellent in small parts.",
+    "bio": "Ran away to join a repertory company at sixteen. Quietly excellent in small parts.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -8912,9 +8912,9 @@
     },
     "gender": "male",
     "birthYear": 1967,
-    "debutYear": 1985,
+    "debutYear": 1987,
     "nationality": "FR",
-    "bio": "A summer-stock lifer. A quick study with one TV guest spot.",
+    "bio": "Son of a small-town preacher. Agents argue over what to cast them in.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -8958,7 +8958,7 @@
     "birthYear": 1943,
     "debutYear": 1970,
     "nationality": "US",
-    "bio": "Former junior tennis champion. Wins notices even when the picture loses money.",
+    "bio": "Came out of a famous acting workshop in New York. Character actor of the decade, never a lead for long.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -8998,7 +8998,7 @@
     "birthYear": 1911,
     "debutYear": 1933,
     "nationality": "US",
-    "bio": "Left law school after one semester. Has played a cowboy, a cosmonaut and a cook in one year.",
+    "bio": "Was a teenage pageant winner. A dependable utility player for every studio.",
     "career": {
       "curve": "steady"
     },
@@ -9040,7 +9040,7 @@
     "birthYear": 1933,
     "debutYear": 1956,
     "nationality": "US",
-    "bio": "Played college football until an injury. The face of a long-running soda commercial.",
+    "bio": "Spent the sixties in experimental theatre. Reliable bit player in other people’s comedies.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -9080,7 +9080,7 @@
     "birthYear": 1948,
     "debutYear": 1969,
     "nationality": "AU",
-    "bio": "Was a dental hygienist until a friend’s audition went better for them. A different job every month and a good word from every crew.",
+    "bio": "Son of a Greek restaurant owner in Chicago. Better than the parts they get.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -9121,7 +9121,7 @@
     "birthYear": 1943,
     "debutYear": 1963,
     "nationality": "US",
-    "bio": "Started as a puppeteer on a children’s show. Reliable bit player in other people’s comedies.",
+    "bio": "Played college football until an injury. Plays every flustered hotel clerk in town.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -9157,9 +9157,9 @@
     },
     "gender": "male",
     "birthYear": 1960,
-    "debutYear": 1985,
+    "debutYear": 1983,
     "nationality": "US",
-    "bio": "Worked as a park ranger in the Sierras. Plays doctors, lawyers and grieving widowers on demand.",
+    "bio": "Got the first part by accident, delivering lunch to an audition. Steady work in TV movies of the week.",
     "career": {
       "curve": "steady"
     },
@@ -9199,7 +9199,7 @@
     "birthYear": 1952,
     "debutYear": 1970,
     "nationality": "US",
-    "bio": "Grew up on army bases on three continents. A face audiences know and a name they don’t.",
+    "bio": "Trained as a ballet dancer until a knee gave out. The person casting directors call when the lead needs a sister or a boss.",
     "career": {
       "curve": "steady"
     },
@@ -9239,7 +9239,7 @@
     "birthYear": 1935,
     "debutYear": 1956,
     "nationality": "US",
-    "bio": "Came to town on a bus with forty dollars. Reliable bit player in other people’s comedies.",
+    "bio": "Daughter of a Kentucky horse trainer. Has a pratfall for every occasion.",
     "career": {
       "curve": "steady"
     },
@@ -9325,7 +9325,7 @@
     "birthYear": 1958,
     "debutYear": 1981,
     "nationality": "US",
-    "bio": "Former high-school wrestling champ from Tulsa. Steady work in TV movies of the week.",
+    "bio": "Raised in a Scottish seaside town. A face audiences know and a name they don’t.",
     "career": {
       "curve": "steady"
     },
@@ -9363,7 +9363,7 @@
     "birthYear": 1949,
     "debutYear": 1970,
     "nationality": "US",
-    "bio": "Ex-Marine who found the stage in a base talent show. Plays the hero’s best friend so well people forget the hero.",
+    "bio": "A preacher’s daughter from Georgia. Headlines the smaller action pictures and steals scenes in the big ones.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -9403,7 +9403,7 @@
     "birthYear": 1935,
     "debutYear": 1954,
     "nationality": "US",
-    "bio": "Grew up in a Bronx housing project. The face of a long-running soda commercial.",
+    "bio": "Grew up in a lighthouse keeper’s family. Gets the laugh, rarely the credit.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -9444,7 +9444,7 @@
     "birthYear": 1928,
     "debutYear": 1952,
     "nationality": "US",
-    "bio": "Grew up in a Chicago steel family. The person casting directors call when the lead needs a sister or a boss.",
+    "bio": "Started as a stunt double. A face audiences know and a name they don’t.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -9483,9 +9483,9 @@
     },
     "gender": "male",
     "birthYear": 1963,
-    "debutYear": 1985,
+    "debutYear": 1989,
     "nationality": "US",
-    "bio": "Grew up in a Quebec mill town. Did one fight scene everyone talked about.",
+    "bio": "Former figure skater. Did one fight scene everyone talked about.",
     "career": {
       "curve": "steady"
     },
@@ -9571,7 +9571,7 @@
     "birthYear": 1944,
     "debutYear": 1969,
     "nationality": "CA",
-    "bio": "Grew up above the family diner in Baltimore. Gets the laugh, rarely the credit.",
+    "bio": "Ex-Navy radio operator. Plays every flustered hotel clerk in town.",
     "career": {
       "curve": "steady"
     },
@@ -9657,7 +9657,7 @@
     "birthYear": 1931,
     "debutYear": 1950,
     "nationality": "IT",
-    "bio": "Raised by a grandmother who ran a movie palace. Respected on stage, still finding the right film.",
+    "bio": "A Chicago improv regular. Character actor of the decade, never a lead for long.",
     "career": {
       "curve": "steady"
     },
@@ -9695,7 +9695,7 @@
     "birthYear": 1943,
     "debutYear": 1965,
     "nationality": "IE",
-    "bio": "Studied architecture and never finished. A dependable utility player for every studio.",
+    "bio": "Came out of a famous acting workshop in New York. Fills whatever part the picture needs.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -9781,9 +9781,9 @@
     },
     "gender": "male",
     "birthYear": 1967,
-    "debutYear": 1985,
+    "debutYear": 1988,
     "nationality": "US",
-    "bio": "Raised by two university professors. Range to burn and no film credits yet.",
+    "bio": "Former radio DJ in Memphis. A quick study with one TV guest spot.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -9825,7 +9825,7 @@
     "birthYear": 1971,
     "debutYear": 1989,
     "nationality": "US",
-    "bio": "Spent the sixties in experimental theatre. Agents argue over what to cast them in.",
+    "bio": "Left the seminary for the stage. An all-rounder from repertory theatre.",
     "career": {
       "curve": "steady"
     },
@@ -9867,7 +9867,7 @@
     "birthYear": 1964,
     "debutYear": 1984,
     "nationality": "US",
-    "bio": "Paid for drama school by tending bar. One festival film and a lot of buzz.",
+    "bio": "A summer-stock lifer. One festival film and a lot of buzz.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -9907,7 +9907,7 @@
     "birthYear": 1965,
     "debutYear": 1983,
     "nationality": "US",
-    "bio": "Grew up in Brooklyn speaking three languages. A sketch comic from the clubs with one great short film.",
+    "bio": "Started in commercials for a mattress company. Booked a sitcom pilot that never aired.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -9948,7 +9948,7 @@
     "birthYear": 1969,
     "debutYear": 1989,
     "nationality": "US",
-    "bio": "Grew up on a Montana cattle ranch. One student film and a lot of buzz.",
+    "bio": "Grew up in a travelling circus family. A serious young talent still learning the camera.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -9986,9 +9986,9 @@
     },
     "gender": "male",
     "birthYear": 1965,
-    "debutYear": 1985,
+    "debutYear": 1986,
     "nationality": "US",
-    "bio": "Former nightclub magician. A broad-shouldered newcomer agents are circling.",
+    "bio": "Former schoolteacher from Duluth. A broad-shouldered newcomer agents are circling.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -10030,7 +10030,7 @@
     "birthYear": 1914,
     "debutYear": 1939,
     "nationality": "US",
-    "bio": "Former airline steward. Steady work in TV movies of the week.",
+    "bio": "Former dance-hall instructor. Steady work in TV movies of the week.",
     "career": {
       "curve": "steady"
     },
@@ -10068,7 +10068,7 @@
     "birthYear": 1953,
     "debutYear": 1979,
     "nationality": "US",
-    "bio": "A preacher’s daughter from Georgia. Plays doctors, lawyers and grieving widowers on demand.",
+    "bio": "Ran away to join a repertory company at sixteen. The person casting directors call when the lead needs a sister or a boss.",
     "career": {
       "curve": "steady"
     },
@@ -10109,7 +10109,7 @@
     "birthYear": 1969,
     "debutYear": 1987,
     "nationality": "US",
-    "bio": "Former fashion model who wanted to be taken seriously. An all-rounder from repertory theatre.",
+    "bio": "Daughter of a stage lighting designer. Range to burn and no film credits yet.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -10153,7 +10153,7 @@
     "birthYear": 1918,
     "debutYear": 1945,
     "nationality": "US",
-    "bio": "Ran away to join a repertory company at sixteen. Quietly excellent in small parts.",
+    "bio": "Former nurse who took an acting class on a dare. Quietly excellent in small parts.",
     "career": {
       "curve": "steady"
     },
@@ -10194,7 +10194,7 @@
     "birthYear": 1950,
     "debutYear": 1968,
     "nationality": "US",
-    "bio": "Former nurse who took an acting class on a dare. A face audiences know and a name they don’t.",
+    "bio": "Former junior tennis champion. Plays doctors, lawyers and grieving widowers on demand.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -10234,7 +10234,7 @@
     "birthYear": 1959,
     "debutYear": 1981,
     "nationality": "GB",
-    "bio": "Former parking attendant at a studio lot. Fills whatever part the picture needs.",
+    "bio": "Discovered doing dinner theatre in Phoenix. A different job every month and a good word from every crew.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -10276,9 +10276,9 @@
     },
     "gender": "female",
     "birthYear": 1967,
-    "debutYear": 1985,
+    "debutYear": 1988,
     "nationality": "US",
-    "bio": "Learned English from movie matinees. A serious young talent still learning the camera.",
+    "bio": "A former photographer’s assistant. Drama-school prize winner with a thick folder of auditions.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -10318,7 +10318,7 @@
     "birthYear": 1961,
     "debutYear": 1981,
     "nationality": "US",
-    "bio": "Former local TV weather presenter. Has a pratfall for every occasion.",
+    "bio": "Was a dental hygienist until a friend’s audition went better for them. The face of a long-running soda commercial.",
     "career": {
       "curve": "steady"
     },
@@ -10356,7 +10356,7 @@
     "birthYear": 1920,
     "debutYear": 1946,
     "nationality": "US",
-    "bio": "Once a backup singer for a touring gospel group. Better than the parts they get.",
+    "bio": "Started as a puppeteer on a children’s show. Has played a cowboy, a cosmonaut and a cook in one year.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -10441,9 +10441,9 @@
     },
     "gender": "female",
     "birthYear": 1965,
-    "debutYear": 1985,
+    "debutYear": 1986,
     "nationality": "IE",
-    "bio": "Ex-cop from Newark. Drama-school prize winner with a thick folder of auditions.",
+    "bio": "Former nightclub magician. One student film and a lot of buzz.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -10529,7 +10529,7 @@
     "birthYear": 1918,
     "debutYear": 1945,
     "nationality": "FR",
-    "bio": "Trained as a classical pianist. Plays every flustered hotel clerk in town.",
+    "bio": "A one-time child star of TV westerns. Reliable bit player in other people’s comedies.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -10561,16 +10561,16 @@
     "ext": {}
   },
   {
-    "id": "base:actor.emma_wolcott",
+    "id": "base:actor.emma_sterne",
     "name": {
       "first": "Emma",
-      "last": "Wolcott"
+      "last": "Sterne"
     },
     "gender": "female",
     "birthYear": 1964,
-    "debutYear": 1985,
+    "debutYear": 1989,
     "nationality": "US",
-    "bio": "Former rodeo clown. A broad-shouldered newcomer agents are circling.",
+    "bio": "Once sold encyclopaedias door to door. A broad-shouldered newcomer agents are circling.",
     "career": {
       "curve": "steady"
     },
@@ -10610,7 +10610,7 @@
     "birthYear": 1934,
     "debutYear": 1954,
     "nationality": "US",
-    "bio": "A one-time child star of TV westerns. Henchman number two in a dozen action films.",
+    "bio": "Worked as a park ranger in the Sierras. Has been shot in more films than anyone can count.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -10650,7 +10650,7 @@
     "birthYear": 1957,
     "debutYear": 1983,
     "nationality": "US",
-    "bio": "Daughter of a Kentucky horse trainer. Plays every flustered hotel clerk in town.",
+    "bio": "Former high-school wrestling champ from Tulsa. Reliable bit player in other people’s comedies.",
     "career": {
       "curve": "steady"
     },
@@ -10688,7 +10688,7 @@
     "birthYear": 1929,
     "debutYear": 1948,
     "nationality": "US",
-    "bio": "Grew up in New Orleans, in a family of musicians. Better than the parts they get.",
+    "bio": "Son of a small-town preacher. Has played a cowboy, a cosmonaut and a cook in one year.",
     "career": {
       "curve": "steady"
     },
@@ -10726,7 +10726,7 @@
     "birthYear": 1971,
     "debutYear": 1994,
     "nationality": "US",
-    "bio": "Grew up in a fishing town in Maine. Fresh from a celebrated off-Broadway run.",
+    "bio": "Trained at a drama academy in London. Fresh from a celebrated off-Broadway run.",
     "career": {
       "curve": "steady"
     },
@@ -10766,7 +10766,7 @@
     "birthYear": 1956,
     "debutYear": 1982,
     "nationality": "US",
-    "bio": "Daughter of a stage lighting designer. Quietly excellent in small parts.",
+    "bio": "Grew up in a Chicago steel family. The person casting directors call when the lead needs a sister or a boss.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -10808,7 +10808,7 @@
     "birthYear": 1933,
     "debutYear": 1955,
     "nationality": "US",
-    "bio": "Former lounge singer in Reno. The face of a long-running soda commercial.",
+    "bio": "Former competitive swimmer. The face of a long-running soda commercial.",
     "career": {
       "curve": "steady"
     },
@@ -10848,7 +10848,7 @@
     "birthYear": 1916,
     "debutYear": 1938,
     "nationality": "US",
-    "bio": "Trained at a drama academy in London. The tough customer with a soft spot, in every picture.",
+    "bio": "Grew up in Brooklyn speaking three languages. Headlines the smaller action pictures and steals scenes in the big ones.",
     "career": {
       "curve": "steady"
     },
@@ -10886,7 +10886,7 @@
     "birthYear": 1930,
     "debutYear": 1956,
     "nationality": "US",
-    "bio": "Trained as a mime in Paris. Brings gravity to every courtroom and kitchen table.",
+    "bio": "Grew up above the family diner in Baltimore. Respected on stage, still finding the right film.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -10926,7 +10926,7 @@
     "birthYear": 1955,
     "debutYear": 1979,
     "nationality": "US",
-    "bio": "Former figure skater. Two great performances and a reputation for being difficult.",
+    "bio": "Left law school after one semester. Wins notices even when the picture loses money.",
     "career": {
       "curve": "steady"
     },
@@ -10966,7 +10966,7 @@
     "birthYear": 1926,
     "debutYear": 1950,
     "nationality": "US",
-    "bio": "Former schoolteacher from Duluth. Reliable bit player in other people’s comedies.",
+    "bio": "Former session guitarist. Has a pratfall for every occasion.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -11007,7 +11007,7 @@
     "birthYear": 1957,
     "debutYear": 1976,
     "nationality": "US",
-    "bio": "Ex-carnival barker. A face audiences know and a name they don’t.",
+    "bio": "Studied architecture and never finished. Plays doctors, lawyers and grieving widowers on demand.",
     "career": {
       "curve": "steady"
     },
@@ -11047,7 +11047,7 @@
     "birthYear": 1962,
     "debutYear": 1984,
     "nationality": "US",
-    "bio": "Spent five years on a daytime soap. Booked a sitcom pilot that never aired.",
+    "bio": "Former fashion model who wanted to be taken seriously. Funny in rooms, untested on screen.",
     "career": {
       "curve": "steady"
     },
@@ -11087,7 +11087,7 @@
     "birthYear": 1952,
     "debutYear": 1976,
     "nationality": "US",
-    "bio": "A Texas oilman’s youngest son. Has played a cowboy, a cosmonaut and a cook in one year.",
+    "bio": "Raised by two university professors. Fills whatever part the picture needs.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -11128,7 +11128,7 @@
     "birthYear": 1958,
     "debutYear": 1980,
     "nationality": "US",
-    "bio": "A former child model. Gets the laugh, rarely the credit.",
+    "bio": "Spent the sixties in experimental theatre. Gets the laugh, rarely the credit.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -11167,9 +11167,9 @@
     },
     "gender": "female",
     "birthYear": 1961,
-    "debutYear": 1985,
+    "debutYear": 1984,
     "nationality": "US",
-    "bio": "Daughter of a Puerto Rican bandleader. Known for a catchphrase they now refuse to say.",
+    "bio": "Ex-cop from Newark. A sitcom favourite trying to make it in features.",
     "career": {
       "curve": "steady"
     },
@@ -11209,7 +11209,7 @@
     "birthYear": 1948,
     "debutYear": 1967,
     "nationality": "GB",
-    "bio": "Daughter of a jazz pianist. Plays doctors, lawyers and grieving widowers on demand.",
+    "bio": "Ex-Marine who found the stage in a base talent show. A face audiences know and a name they don’t.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -11249,7 +11249,7 @@
     "birthYear": 1958,
     "debutYear": 1982,
     "nationality": "US",
-    "bio": "Started on radio dramas as a teenager. Every studio’s favourite cop on the other end of the radio.",
+    "bio": "Grew up on a Montana cattle ranch. Every studio’s favourite cop on the other end of the radio.",
     "career": {
       "curve": "steady"
     },
@@ -11287,7 +11287,7 @@
     "birthYear": 1945,
     "debutYear": 1969,
     "nationality": "US",
-    "bio": "Worked the night shift at a newspaper. Shows up, hits marks, never complains.",
+    "bio": "Started out writing jokes for a late-night host. The first face through the door in every bar fight.",
     "career": {
       "curve": "steady"
     },
@@ -11327,9 +11327,9 @@
     },
     "gender": "male",
     "birthYear": 1960,
-    "debutYear": 1985,
+    "debutYear": 1984,
     "nationality": "US",
-    "bio": "Former kindergarten teacher. Plays the hero’s best friend so well people forget the hero.",
+    "bio": "Former airline steward. A strong jaw and a growing fan club.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -11367,7 +11367,7 @@
     "birthYear": 1942,
     "debutYear": 1966,
     "nationality": "US",
-    "bio": "A Golden Gloves finalist. The first face through the door in every bar fight.",
+    "bio": "Former kindergarten teacher. Shows up, hits marks, never complains.",
     "career": {
       "curve": "steady"
     },
@@ -11454,7 +11454,7 @@
     "birthYear": 1936,
     "debutYear": 1956,
     "nationality": "US",
-    "bio": "Son of a Greek restaurant owner in Chicago. Has been shot in more films than anyone can count.",
+    "bio": "Came up through regional Shakespeare. Henchman number two in a dozen action films.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -11540,7 +11540,7 @@
     "birthYear": 1944,
     "debutYear": 1968,
     "nationality": "US",
-    "bio": "Started as a stunt double. A scene-stealer studios love and leads dread.",
+    "bio": "Spent three years crewing fishing boats in Alaska. Second banana who keeps threatening to become first.",
     "career": {
       "curve": "steady"
     },
@@ -11578,9 +11578,9 @@
     },
     "gender": "female",
     "birthYear": 1965,
-    "debutYear": 1985,
+    "debutYear": 1987,
     "nationality": "US",
-    "bio": "A former debutante who shocked her family. Fresh from a celebrated off-Broadway run.",
+    "bio": "Former fencing hopeful. A serious young talent still learning the camera.",
     "career": {
       "curve": "steady"
     },
@@ -11620,7 +11620,7 @@
     "birthYear": 1949,
     "debutYear": 1973,
     "nationality": "US",
-    "bio": "Former radio DJ in Memphis. Shows up, hits marks, never complains.",
+    "bio": "Former parking attendant at a studio lot. Has been shot in more films than anyone can count.",
     "career": {
       "curve": "steady"
     },
@@ -11658,7 +11658,7 @@
     "birthYear": 1945,
     "debutYear": 1971,
     "nationality": "US",
-    "bio": "Left the seminary for the stage. Fills whatever part the picture needs.",
+    "bio": "A former child model. A different job every month and a good word from every crew.",
     "career": {
       "curve": "steady"
     },
@@ -11700,7 +11700,7 @@
     "birthYear": 1910,
     "debutYear": 1936,
     "nationality": "MX",
-    "bio": "Former fencing hopeful. Has a pratfall for every occasion.",
+    "bio": "Raised on a citrus farm outside Riverside. Plays every flustered hotel clerk in town.",
     "career": {
       "curve": "steady"
     },
@@ -11729,16 +11729,16 @@
     "ext": {}
   },
   {
-    "id": "base:actor.gina_rowland",
+    "id": "base:actor.gina_faraday",
     "name": {
       "first": "Gina",
-      "last": "Rowland"
+      "last": "Faraday"
     },
     "gender": "female",
     "birthYear": 1943,
     "debutYear": 1968,
     "nationality": "US",
-    "bio": "Was a teenage pageant winner. A dependable utility player for every studio.",
+    "bio": "Once a backup singer for a touring gospel group. Better than the parts they get.",
     "career": {
       "curve": "steady"
     },
@@ -11781,7 +11781,7 @@
     "birthYear": 1972,
     "debutYear": 1990,
     "nationality": "US",
-    "bio": "Spent three years crewing fishing boats in Alaska. One student film and a lot of buzz.",
+    "bio": "Spent five years on a daytime soap. One student film and a lot of buzz.",
     "career": {
       "curve": "steady"
     },
@@ -11821,7 +11821,7 @@
     "birthYear": 1923,
     "debutYear": 1942,
     "nationality": "US",
-    "bio": "Ex-carnival barker. A different job every month and a good word from every crew.",
+    "bio": "Paid for drama school by tending bar. A dependable utility player for every studio.",
     "career": {
       "curve": "steady"
     },
@@ -11862,7 +11862,7 @@
     "birthYear": 1913,
     "debutYear": 1937,
     "nationality": "US",
-    "bio": "Grew up on a Montana cattle ranch. Has been shot in more films than anyone can count.",
+    "bio": "A cab driver for six years before the first part. Henchman number two in a dozen action films.",
     "career": {
       "curve": "early_bloomer"
     },
@@ -11902,7 +11902,7 @@
     "birthYear": 1962,
     "debutYear": 1985,
     "nationality": "US",
-    "bio": "A former debutante who shocked her family. A quick study with one TV guest spot.",
+    "bio": "Trained as a classical pianist. An all-rounder from repertory theatre.",
     "career": {
       "curve": "steady"
     },
@@ -11947,7 +11947,7 @@
     "birthYear": 1944,
     "debutYear": 1971,
     "nationality": "IE",
-    "bio": "Grew up in New Orleans, in a family of musicians. The first face through the door in every bar fight.",
+    "bio": "Former rodeo clown. Shows up, hits marks, never complains.",
     "career": {
       "curve": "steady"
     },
@@ -12033,7 +12033,7 @@
     "birthYear": 1969,
     "debutYear": 1989,
     "nationality": "US",
-    "bio": "Former competitive swimmer. Does impressions that agents keep repeating at lunch.",
+    "bio": "Daughter of a jazz pianist. A sketch comic from the clubs with one great short film.",
     "career": {
       "curve": "steady"
     },
@@ -12074,7 +12074,7 @@
     "birthYear": 1937,
     "debutYear": 1955,
     "nationality": "US",
-    "bio": "Spent five years on a daytime soap. Steady work in TV movies of the week.",
+    "bio": "Came to town on a bus with forty dollars. Quietly excellent in small parts.",
     "career": {
       "curve": "steady"
     },
@@ -12117,7 +12117,7 @@
     "birthYear": 1947,
     "debutYear": 1973,
     "nationality": "US",
-    "bio": "Ex-Marine who found the stage in a base talent show. Two great performances and a reputation for being difficult.",
+    "bio": "Grew up in New Orleans, in a family of musicians. Two great performances and a reputation for being difficult.",
     "career": {
       "curve": "steady"
     },
@@ -12158,7 +12158,7 @@
     "birthYear": 1966,
     "debutYear": 1985,
     "nationality": "CA",
-    "bio": "Former dance-hall instructor. Still waiting tables between stunt calls.",
+    "bio": "Raised by a grandmother who ran a movie palace. Did one fight scene everyone talked about.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -12198,7 +12198,7 @@
     "birthYear": 1949,
     "debutYear": 1976,
     "nationality": "GB",
-    "bio": "Former figure skater. Henchman number two in a dozen action films.",
+    "bio": "Son of a Detroit autoworker. Has been shot in more films than anyone can count.",
     "career": {
       "curve": "steady"
     },
@@ -12239,7 +12239,7 @@
     "birthYear": 1970,
     "debutYear": 1990,
     "nationality": "US",
-    "bio": "Ex-boxer with a nose broken three times. Fearless in a fight scene, still green with dialogue.",
+    "bio": "Former lounge singer in Reno. Fearless in a fight scene, still green with dialogue.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -12279,7 +12279,7 @@
     "birthYear": 1969,
     "debutYear": 1991,
     "nationality": "US",
-    "bio": "Worked as a park ranger in the Sierras. A broad-shouldered newcomer agents are circling.",
+    "bio": "Ex-minor-league catcher. Still waiting tables between stunt calls.",
     "career": {
       "curve": "late_bloomer"
     },
@@ -12320,7 +12320,7 @@
     "birthYear": 1937,
     "debutYear": 1963,
     "nationality": "US",
-    "bio": "A preacher’s daughter from Georgia. Every studio’s favourite cop on the other end of the radio.",
+    "bio": "Trained as a mime in Paris. Every studio’s favourite cop on the other end of the radio.",
     "career": {
       "curve": "late_bloomer"
     },
