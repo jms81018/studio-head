@@ -1,6 +1,6 @@
 /**
  * Live production, step 2: problems during the shoot, their choices and defaults, and the contingency.
- * The switch (production.incidents.enabled) is off in balance.json; these tests turn it on.
+ * On in balance.json (production.incidents.enabled); `off` turns it off to check the switch.
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -11,9 +11,9 @@ import {
 import { loadBase } from './helpers';
 
 const { db, currencyYears } = await loadBase();
-const off: SimContext = { cfg: defaultBalance, db, currencyYears };
-const on: SimContext = {
-  ...off, cfg: { ...defaultBalance, production: { ...defaultBalance.production, incidents: { ...defaultBalance.production.incidents, enabled: true } } },
+const on: SimContext = { cfg: defaultBalance, db, currencyYears };
+const off: SimContext = {
+  ...on, cfg: { ...defaultBalance, production: { ...defaultBalance.production, incidents: { ...defaultBalance.production.incidents, enabled: false } } },
 };
 const MID = 'base:studio.ninth_circle';
 const ctxOf = (base: SimContext, g: Game) => playContext(gameContext(base, g.world), g.play);
@@ -28,7 +28,8 @@ function randomPlan(rng: Rng): FilmPlan {
 }
 
 describe('problems during the shoot', () => {
-  it('stay off unless switched on: no incidents, no contingency', () => {
+  it('are on in balance.json, and switching them off leaves no incidents or contingency', () => {
+    expect(defaultBalance.production.incidents.enabled).toBe(true);
     const g0 = startGame(off, MID, 1985, 'inc-off');
     const { production } = greenlight(off, g0, simplePlan(ctxOf(off, g0), g0.play)!);
     expect(production.incidents).toBeUndefined();

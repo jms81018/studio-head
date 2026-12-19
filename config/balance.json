@@ -350,8 +350,8 @@
     "maxInProgress": { "indie": 3, "mini_major": 4, "major": 6 },
     "maxInDevelopment": { "indie": 4, "mini_major": 6, "major": 10 },
     "incidents": {
-      "_readme": "Live production, step 2: problems during the shoot (engine/play/incidents.ts). OFF until the owner has seen the measurements. When on, they replace the hidden troubled and lightning rolls: trouble keeps its old chance and shows up as a clash, an injury or a walk-out whose default costs quality.events.troubledPenalty; great dailies keep the lightning chance and bonus. Choices are shares of troubledPenalty (lower = less quality lost).",
-      "enabled": false,
+      "_readme": "Live production, step 2: problems during the shoot (engine/play/incidents.ts). On since the owner approved the measurements (DECISIONS.md). They replace the hidden troubled and lightning rolls: trouble keeps its old chance and shows up as a clash, an injury or a walk-out whose default costs quality.events.troubledPenalty; great dailies keep the lightning chance and bonus. Choices are shares of troubledPenalty (lower = less quality lost).",
+      "enabled": true,
       "_contingency": "Held inside each production budget (no extra cash at greenlight). Overruns and paid fixes draw on it; what is left comes back at the wrap; anything past it is paid from cash.",
       "contingencyShare": 0.10,
       "troubleWeights": { "clash": 1.0, "injury": 0.8, "walkout": 0.6 },

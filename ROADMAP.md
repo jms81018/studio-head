@@ -156,10 +156,10 @@ Next actions:
       noise; the rest is the release window). The balance report's bots now use these schedules too;
       their competent numbers moved (77/70/66/66 → 72/59/65/68) and wait for the owner.
       After step 2: rewrites, holds on people, scripts going stale.
-   2. **Built, switched off:** problems during the shoot (clash, injury, walk-out, over-budget days,
+   2. **Done (switched on):** problems during the shoot (clash, injury, walk-out, over-budget days,
       great dailies) with choices and a default after a week, the 10% contingency, a production log
       that leaks to the trades, hidden stats revealed, bot policies, and the measurements showing it
-      revenue neutral under default play. **Waiting for the owner to switch it on.**
+      revenue neutral under default play.
    3. Post-production and delays: test screenings, reshoots, slack, moving a release, conflicts.
 
 ## Then
