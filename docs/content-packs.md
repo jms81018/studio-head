@@ -15,6 +15,7 @@ my-pack/
 ├─ characters.json
 ├─ films.json           historical films (careers and records before the start year)
 ├─ critics.json         named critics with biases, tastes and signature quotes
+├─ gossip_sources.json  columnists and tipsters for the gossip column
 ├─ story_beats.json     bookable story moments (twists, deaths, cameos…)
 ├─ titles.json          word lists (merged across packs): film title patterns and words
 ├─ loglines.json        word lists: logline templates, heroes, goals, threats
@@ -248,6 +249,35 @@ Films can also carry universe fields (data only in version one): `kind` (`film` 
   "quotes": { "rave": ["{title} is the rare film that trusts its audience."], "pan": ["…"] }
 }
 ```
+
+### Gossip source
+
+```json
+{
+  "id": "mypack:source.velvet_rope",
+  "name": "The Velvet Rope", "outlet": "a nightclub newsletter", "bio": "Hears everything after midnight.",
+  "activeFrom": 1980, "activeUntil": 1999,
+  "reliability": 50, "fixed": false,
+  "beats": ["sets", "rivals", "casting"],
+  "leanings": { "base:studio.gilded_mile": 1, "base:studio.ninth_circle": -1 },
+  "intros": ["The Velvet Rope hears that", "After hours:"]
+}
+```
+
+- `reliability` (20–90 in the shipped config) is the chance a rumor is true. Players never see it, only
+  the source's track record. It drifts a little each year (`gossip.driftSd`, bounded by
+  `gossip.minReliability`/`maxReliability`) unless `fixed` is true.
+- `beats` are the kinds of story the source covers: `sets` (trouble on your productions), `rivals`
+  (rival films' quality), `casting` (rival casting). `behaviour` and `dates` arrive with step 2.
+- `leanings` (−1 to 1 per studio): a source talks its favourites up and its targets down, sometimes at
+  the expense of the truth (`gossip.leanTilt`).
+- `intros` set the voice. An intro ending in a word ("hears that") runs into the sentence; one ending
+  in `:` or `!` starts a new one. Leaks, which are written as headlines, only use the second kind.
+
+Rumor bodies come from `headlines.json` keys `gossip_set_trouble`, `gossip_rival_bad`,
+`gossip_rival_good` and `gossip_casting`; notes when a rumor settles use `gossip_called` and
+`gossip_missed` (`{source}`, `{what}`). True and false rumors use the same templates. The column's
+title is `trade.gossipTitle` in the era skin.
 
 ### Story beat
 

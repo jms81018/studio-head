@@ -1,7 +1,8 @@
 # Proposal: the gossip column
 
-> **Status: proposal, not approved.** Nothing here is built. No money, hype or box office effect: the
-> economy is unchanged.
+> **Status: approved; step 1 built** (sources, set/rival/casting rumors, track records, drift, leaks in
+> the column). Step 2 (behaviour and date rumors, source cards, confirmed-rumor narrowing) is next.
+> No money, hype or box office effect: the economy is unchanged.
 
 ## What it is
 

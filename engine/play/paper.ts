@@ -1,3 +1,4 @@
+import { gossipColumn, type ColumnItem } from './gossip';
 /**
  * What the trade paper prints each week: the weekend chart, the main event (your next opening
  * against the biggest rival opening the same weekend), exhibitor heat from tracking, the rivalry
@@ -304,6 +305,8 @@ export interface FrontPage {
   wire: string[];
   /** A film from this week in an earlier year. */
   history?: { text: string; filmId: string; yearsAgo: number };
+  /** The gossip column: this week's rumors and notes on rumors that settled. */
+  gossip: ColumnItem[];
 }
 
 const personName = (ctx: SimContext, id: string) => {
@@ -322,7 +325,7 @@ export function frontPage(ctx: SimContext, game: Game): FrontPage {
   const weekly = world.chronicle.weekly.filter((e) => e.kind === 'headline');
   const thisWeek = weekly.filter((e) => absWeek(e.date) === now).map((e) => e.text);
   const wire = weekly.filter((e) => now - absWeek(e.date) < 4).reverse().map((e) => e.text);
-  const page: FrontPage = { date: play.date, chart: weekendChart(ctx, game), main: mainEvent(ctx, game), headlines: thisWeek, wire };
+  const page: FrontPage = { date: play.date, chart: weekendChart(ctx, game), main: mainEvent(ctx, game), headlines: thisWeek, wire, gossip: gossipColumn(ctx, play) };
   const past = thisWeekInHistory(historyFilms(ctx.db, world, play.startYear), play.date, play.studioId);
   if (past) {
     const f = past.film;

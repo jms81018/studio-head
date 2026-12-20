@@ -146,8 +146,19 @@ function FrontPage({ ctx, save, page, skin }: { ctx: SimContext; save: PlaySave;
               <p>{page.history.text}</p>
             </div>
           )}
+          {page.gossip.length > 0 && (
+            <div className="h-gossip">
+              <h3 className="h-kicker">{skin.trade.gossipTitle}</h3>
+              {page.gossip.slice(0, 5).map((g, i) => (
+                <p key={i} className={g.settled ? `settled ${g.settled}` : undefined}
+                  title={g.record.settled ? `${g.source}: called ${g.record.called} of ${g.record.settled} in the last year` : `${g.source}: no track record yet this year`}>
+                  {g.text}{!g.settled && <span className="h-gossip-src"> — {g.source}{g.record.settled > 0 && <> ({g.record.called} of {g.record.settled})</>}</span>}
+                </p>
+              ))}
+            </div>
+          )}
           {/* Weeks with no notable anniversary give the space to the names list. */}
-          <HottestNames ctx={ctx} save={save} rows={(m ? 4 : 6) + (page.history ? 0 : 2)} />
+          <HottestNames ctx={ctx} save={save} rows={Math.max(2, (m ? 4 : 6) + (page.history ? 0 : 2) - Math.min(4, page.gossip.length))} />
         </section>
       </div>
     </article>

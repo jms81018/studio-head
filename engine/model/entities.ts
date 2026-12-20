@@ -374,6 +374,28 @@ const QuoteTiers = z.object({
 });
 
 /**
+ * A gossip source for the trade paper's column. Reliability is the chance a rumor they run is true;
+ * the player never sees it, only the source's track record. It drifts slowly unless `fixed`.
+ * Leanings tilt rumors about a studio's films: +1 talks them up, -1 runs them down.
+ */
+export const GossipSource = z.object({
+  id: Id,
+  name: z.string().min(1),
+  outlet: z.string().min(1),
+  bio: z.string().default(''),
+  activeFrom: Year,
+  activeUntil: Year.optional(),
+  reliability: Score,
+  fixed: z.boolean().default(false),
+  beats: z.array(z.enum(['sets', 'rivals', 'casting', 'behaviour', 'dates'])).min(1),
+  leanings: z.record(z.string(), z.number().int().min(-1).max(1)).default({}),
+  /** How they open an item, in their voice ("Lindqvist hears that"). One is picked per rumor. */
+  intros: z.array(z.string()).default([]),
+  ext: Ext,
+});
+export type GossipSource = z.infer<typeof GossipSource>;
+
+/**
  * A named critic. Their score for a film starts from its quality and bends with
  * their biases. Quote templates may use {title}, {lead}, {director}, {genre}.
  */

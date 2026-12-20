@@ -182,7 +182,8 @@
     "trade": {
       "name": "The Reel Ledger",
       "chartTitle": "Weekend box office",
-      "price": "50¢"
+      "price": "50¢",
+      "gossipTitle": "The Whisper"
     },
     "panels": {
       "heat": {

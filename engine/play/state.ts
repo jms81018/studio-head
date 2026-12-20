@@ -1,3 +1,4 @@
+import type { GossipState } from './gossip';
 import type { Schedule } from './schedule';
 import type { Incident } from './incidents';
 /**
@@ -162,4 +163,6 @@ export interface PlaySave {
   ledger: LedgerYear[];
   /** Next id for productions and inbox items. */
   nextId: number;
+  /** The gossip column: sources' standing and recent rumors. Absent in older saves until their first week. */
+  gossip?: GossipState;
 }

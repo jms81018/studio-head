@@ -37,6 +37,7 @@ import { knownRange, reveal } from '../sim/discovery';
 import { rivalFor, trackingFor, weekendChart } from './paper';
 import { generateTalent, withTalent } from '../world/talent';
 import { historyFilms, recordValue, standingRecord, yearsBetween } from '../world/records';
+import { compactGossip, copyGossip, driftReliability, gossipEnabled, leakRumor, makeRumors, newGossip, settleRumors, type RumorContext } from './gossip';
 
 /** A running game: the play section and the world section of a save. */
 export interface Game {
@@ -104,7 +105,7 @@ export const runWeeks = (ctx: SimContext, r: Pick<FilmResult, 'boxOffice'>) => M
  * Rival films whose shoots start this week hire their cast and director. Each rival keeps roughly
  * rivalCasting.*BusyShare of the active pool busy, preferring people whose draw suits the film.
  */
-function castRivals(ctx: SimContext, play: PlaySave, now: number): Booking[] {
+export function castRivals(ctx: SimContext, play: PlaySave, now: number): Booking[] {
   const s = ctx.cfg.studioSim;
   const rc = ctx.cfg.rivalCasting;
   const rel = fromAbsWeek(now + s.leadTimeWeeks);
@@ -583,8 +584,29 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     world.chronicle.weekly.push({ date, kind: 'headline', text, ...(refs ? { refs } : {}) });
   };
 
+  // The gossip column (information only). Old saves start one on their first week.
+  const gossip = gossipEnabled(ctx) ? (src.gossip ? copyGossip(src.gossip) : newGossip(ctx)) : undefined;
+  if (gossip) play.gossip = gossip;
+  const usedGossip = new Set(gossip?.rumors.filter((r) => now - r.week < 26).map((r) => r.text) ?? []);
+  const rumorCtx = (): RumorContext => ({
+    ctx, play, now, rng: new Rng(`${play.saveSeed}:gossip:${now}`), used: usedGossip,
+    // Project rival hiring week by week, as the loop will run it, so a true tip names who really signs
+    // (unless the player's own greenlight takes that person first).
+    predictCast: (w) => {
+      let bookings = play.bookings;
+      let hired: Booking[] = [];
+      for (let x = now + 1; x <= w; x++) {
+        bookings = bookings.filter((b) => x < b.to || x <= b.from + s.leadTimeWeeks);
+        hired = castRivals(ctx, { ...play, bookings }, x);
+        bookings = [...bookings, ...hired];
+      }
+      return hired;
+    },
+  });
+
   // 1. The year turns: the board reads the books.
   if (date.week === 1) {
+    if (gossip) driftReliability(ctx, gossip, date.year, play.saveSeed);
     const last = play.ledger.find((l) => l.year === date.year - 1);
     if (last) {
       const releases = play.films.filter((f) => f.release.year === date.year - 1).length + play.slate.filter((p) => p.release.year === date.year - 1 && p.result).length;
@@ -655,11 +677,11 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (top && top.draw >= 45 && rng.chance(0.7)) {
       const dir = hired.find((b) => b.filmId === top.b.filmId && b.role === 'director');
       const film = rivalSlate(ctx, play, fromAbsWeek(now + s.leadTimeWeeks).year).find((f) => f.record.id === top.b.filmId);
-      news(top.draw >= 65 ? 'rival_cast_star' : 'rival_cast', {
+      say(news(top.draw >= 65 ? 'rival_cast_star' : 'rival_cast', {
         star: personName(ctx, top.b.personId), studio: studioOf(top.b.studioId), title: top.b.title,
         director: dir ? personName(ctx, dir.personId) : 'a director to be named',
         genre: film ? (ctx.db.genres[film.record.genre]?.name ?? 'picture').toLowerCase() : 'picture', date: monthOf(fromAbsWeek(now + s.leadTimeWeeks)),
-      });
+      }), [top.b.filmId]);
     }
   }
 
@@ -713,7 +735,11 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         item.incidentId = inc.id;
         revealFromIncident(ctx, play, inc);
         const line = logLine(ctx, play, p, inc, story.log, true);
-        if (line.known === 'press') say(news(`leak_${inc.kind}`, v), [p.id]);
+        if (line.known === 'press') {
+          // Leaks go to the gossip column when it runs, credited to a source who covers sets.
+          const leaked = gossip ? leakRumor(rumorCtx(), gossip, p, inc, news(`leak_${inc.kind}`, v)) : undefined;
+          if (!leaked) say(news(`leak_${inc.kind}`, v), [p.id]);
+        }
         if (inc.kind === 'dailies') {
           // Nothing to decide: the good news is simply noted.
           p.incidents[k] = resolveIncident(ctx, inc, 'noted', incidentFilm(p), now);
@@ -896,6 +922,13 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (rec.opening < rec.budget * 0.06 && rec.budget > convertMoney(cfg, 10e6, 1985, date.year, 'productionCost')) {
       say(news('bomb', { title: rec.title, studio: studioOf(rec.studioId), weekend: moneyText(rec.opening), budget: moneyText(rec.budget), star: leadOf(rec.id) }), [rec.id]);
     }
+  }
+
+  // 6½. The column: settle what the week proved, then print this week's whispers.
+  if (gossip) {
+    settleRumors(ctx, play, gossip, now);
+    makeRumors(rumorCtx(), gossip);
+    compactGossip(ctx, gossip, now);
   }
 
   // 7. The desk: a fresh batch of scripts every few weeks.

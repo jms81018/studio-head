@@ -94,6 +94,16 @@ const PlaySaveSchema = z.object({
   development: z.array(z.lazy(() => OfferSchema.extend({ bought: GameDate }))),
   ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number() })),
   nextId: z.number().int().min(1),
+  gossip: z.object({
+    reliability: z.record(z.string(), z.number()),
+    record: z.record(z.string(), z.array(z.object({ year: z.number().int(), called: z.number().int(), missed: z.number().int() }))),
+    rumors: z.array(z.object({
+      id: z.string(), week: z.number().int(), sourceId: z.string(), kind: z.enum(['set', 'rival', 'casting', 'behaviour', 'date']),
+      claim: z.string(), subject: z.string(), about: z.string().optional(), what: z.string(), text: z.string(), settleBy: z.number().int(),
+      settled: z.enum(['called', 'missed']).optional(), settledWeek: z.number().int().optional(), leak: z.boolean().optional(), truth: z.boolean().optional(),
+    })),
+    next: z.number().int().min(1),
+  }).optional(),
 });
 
 const FilmRecordSchema = z.object({

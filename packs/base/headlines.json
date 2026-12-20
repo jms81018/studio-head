@@ -513,5 +513,51 @@
   "leak_conflict": [
     "Scheduling tug-of-war over {star} as ‘{title}’ runs long",
     "{star} caught between ‘{title}’ and their next picture"
+  ],
+  "gossip_set_trouble": [
+    "all is not well on the set of {studio}'s ‘{title}’. Raised voices, closed doors, a crew counting the days.",
+    "word from the ‘{title}’ shoot is that {director} and {star} have stopped speaking between takes.",
+    "the ‘{title}’ schedule is said to be slipping, and {studio} is pretending not to notice.",
+    "a little bird says {star} has been seen leaving the ‘{title}’ set early. More than once.",
+    "which {genre} at {studio} has the crew whispering about overtime? Hint: it stars {star}.",
+    "expect delays on ‘{title}’. Somebody on that set is very unhappy, and it isn't the caterer.",
+    "{director} is said to be ‘at the end of a very short rope’ on ‘{title}’.",
+    "the dailies on ‘{title}’ are reportedly fine. It's everything between them that isn't."
+  ],
+  "gossip_rival_bad": [
+    "the early screenings of {studio}'s ‘{title}’ did not go well. One guest left at the halfway mark and kept walking.",
+    "{studio} is quietly trimming the campaign for ‘{title}’. Draw your own conclusions.",
+    "the word on ‘{title}’ is ‘long’, and in this town that is never a compliment.",
+    "insiders at {studio} are calling ‘{title}’ ‘a problem we'll fix in the trailer’.",
+    "the critics who've seen ‘{title}’ are being suspiciously polite about it.",
+    "{studio} has a {genre} coming that its own people won't sit through twice. It's called ‘{title}’."
+  ],
+  "gossip_rival_good": [
+    "the test cards on {studio}'s ‘{title}’ came back glowing. Someone over there is smiling for the first time all year.",
+    "people who've seen ‘{title}’ won't stop talking about it. Watch that one.",
+    "{studio} just added screens for ‘{title}’, and studios don't do that for duds.",
+    "a critic who hates every {genre} told friends ‘{title}’ is ‘the real thing’.",
+    "the buzz on ‘{title}’ is the good kind. {studio} may have a sleeper.",
+    "‘{title}’ is the picture everyone at {studio} suddenly wants their name on."
+  ],
+  "gossip_casting": [
+    "{star} is said to be close to signing for {studio}'s ‘{title}’.",
+    "pencil in {star} for the lead in ‘{title}’. {studio} is reportedly finalising terms.",
+    "{studio} has found its lead for ‘{title}’, and the name is {star}.",
+    "{star} was spotted lunching with the {studio} brass. The subject? ‘{title}’.",
+    "the ‘{title}’ role everyone wanted is going to {star}, if {studio} gets its way.",
+    "{star}'s people are ‘in talks’ about ‘{title}’, which in this town means the ink is drying."
+  ],
+  "gossip_called": [
+    "{source} called it: {what}.",
+    "Score one for {source}, who said {what}.",
+    "{source} had it first: {what}.",
+    "As {source} told you weeks ago: {what}."
+  ],
+  "gossip_missed": [
+    "{source} said {what}. {source} was wrong.",
+    "Remember when {source} said {what}? Neither does anyone else.",
+    "{source} swore {what}. It didn't pan out.",
+    "Not {source}'s finest hour: the claim that {what} fell flat."
   ]
 }

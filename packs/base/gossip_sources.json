@@ -1,0 +1,122 @@
+[
+  {
+    "id": "base:source.mae_lindqvist",
+    "name": "Mae Lindqvist",
+    "outlet": "The Reel Ledger",
+    "bio": "Thirty years on the beat. Checks twice, prints once, and never forgives a liar.",
+    "activeFrom": 1958,
+    "reliability": 80,
+    "beats": [
+      "sets",
+      "rivals",
+      "casting",
+      "behaviour"
+    ],
+    "intros": [
+      "Lindqvist hears that",
+      "A careful friend tells Lindqvist that",
+      "From a source Lindqvist has trusted for years:"
+    ]
+  },
+  {
+    "id": "base:source.back_lot",
+    "name": "The Back Lot",
+    "outlet": "The Reel Ledger",
+    "bio": "An unsigned column said to be written by someone inside a major studio's front office.",
+    "activeFrom": 1979,
+    "reliability": 70,
+    "beats": [
+      "sets",
+      "dates",
+      "casting"
+    ],
+    "intros": [
+      "Overheard in a front office:",
+      "The Back Lot hears",
+      "Word from inside the gates:"
+    ]
+  },
+  {
+    "id": "base:source.rory_kettering",
+    "name": "Rory Kettering",
+    "outlet": "Kettering's Corner",
+    "bio": "A talent agent turned columnist who still takes his old clients to lunch. Very fond of Gilded Mile.",
+    "activeFrom": 1976,
+    "reliability": 55,
+    "beats": [
+      "casting",
+      "behaviour",
+      "rivals"
+    ],
+    "leanings": {
+      "base:studio.gilded_mile": 1
+    },
+    "intros": [
+      "Rory hears, over lunch, that",
+      "Between you and Rory:",
+      "An agent pal swears to Rory that"
+    ]
+  },
+  {
+    "id": "base:source.grip_talk",
+    "name": "Grip Talk",
+    "outlet": "The Crew Sheet",
+    "bio": "Notes from the crew room: who's late, who's kind to the extras, whose set is falling apart.",
+    "activeFrom": 1971,
+    "reliability": 62,
+    "beats": [
+      "sets",
+      "behaviour",
+      "dates"
+    ],
+    "intros": [
+      "The crew room says",
+      "Grips are grumbling that",
+      "Ask anyone holding a cable:"
+    ]
+  },
+  {
+    "id": "base:source.starlight_bulletin",
+    "name": "Starlight Bulletin",
+    "outlet": "Starlight Fan Club Bulletin",
+    "bio": "A mimeographed fan newsletter with enthusiastic friends at the studios and a soft spot for Silver Harbor.",
+    "activeFrom": 1974,
+    "reliability": 45,
+    "beats": [
+      "rivals",
+      "casting"
+    ],
+    "leanings": {
+      "base:studio.silver_harbor": 1
+    },
+    "intros": [
+      "Our fan-club friends are SO excited:",
+      "Starlight's spies report",
+      "Fans, you heard it here first:"
+    ]
+  },
+  {
+    "id": "base:source.midnight_wire",
+    "name": "The Midnight Wire",
+    "outlet": "The Midnight Wire",
+    "bio": "A supermarket tabloid. Big type, bigger exclamation marks, and a correction page nobody reads.",
+    "activeFrom": 1966,
+    "reliability": 30,
+    "beats": [
+      "sets",
+      "rivals",
+      "casting",
+      "behaviour",
+      "dates"
+    ],
+    "leanings": {
+      "base:studio.ninth_circle": -1
+    },
+    "intros": [
+      "SHOCKER!",
+      "Tongues are wagging:",
+      "You won't BELIEVE it:",
+      "Exclusive!"
+    ]
+  }
+]

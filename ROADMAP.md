@@ -198,7 +198,16 @@ Next actions:
       pack-defined themes, commissioning a script, scripts from properties later, a setting to turn
       random submissions off), in [docs/proposals/script-supply.md](docs/proposals/script-supply.md).
    3. **Gossip column:** rumors with sources you learn to trust; feeds on production trouble, hidden
-      stats and leaks.
+      stats and leaks. Approved design in [docs/proposals/gossip.md](docs/proposals/gossip.md).
+      - **Step 1, done:** six sources in the base pack (`gossip_sources.json`, moddable), two to four
+        rumors a week in the front-page column ("The Whisper"), about your own sets, rival films'
+        quality and rival casting; every rumor settles against what happens and builds the source's
+        track record (shown as "called N of M"); reliability drifts yearly inside 20–90, and a pack can
+        fix it; leaks from your sets now run in the column instead of the trade headlines.
+        Information only: money, hype and box office are byte-identical with it on or off.
+      - **Step 2, next:** behaviour rumors (hidden stats) and release-date rumors, source cards, then
+        the confirmed-rumor narrowing (`gossip.confirmNarrowing`, off) measured on and off for the
+        owner before it is switched on.
    4. **Yearly board goals:** a few targets a year, judged in January; sets up board patience, the
       step 8 safety net and difficulty.
    5. **Script supply** (approved; see above).

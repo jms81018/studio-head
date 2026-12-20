@@ -42,5 +42,6 @@ export * from './play/week';
 export * from './play/schedule';
 export * from './play/incidents';
 export * from './play/paper';
+export * from './play/gossip';
 export * from './play/worldBuild';
 export * from './save/save';

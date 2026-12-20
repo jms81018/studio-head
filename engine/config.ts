@@ -199,6 +199,13 @@ export const BalanceConfig = z.object({
       conflict: z.object({ leadQuality: z.number().min(0), supportingQuality: z.number().min(0), buyoutFeeShare: z.number().min(0) }),
     }),
   }),
+  gossip: z.object({
+    enabled: z.boolean(), perWeekMin: z.number().int().min(0), perWeekMax: z.number().int().min(0), leanTilt: z.number().min(0).max(1),
+    driftSd: z.number().min(0), minReliability: z.number().min(0).max(100), maxReliability: z.number().min(0).max(100),
+    keepSettledWeeks: z.number().int().min(1), rivalBadMax: z.number(), rivalGoodMin: z.number(), splitScore: z.number(),
+    rivalLookaheadWeeks: z.tuple([z.number().int(), z.number().int()]), castingLookaheadWeeks: z.tuple([z.number().int(), z.number().int()]),
+    behaviourHorizonWeeks: z.number().int().min(1), confirmNarrowing: z.boolean(), confirmNarrowShare: z.number().min(0).max(0.5),
+  }),
   pipeline: z.object({
     preProductionWeeks: z.number().int().min(1).max(30), maxRunWeeks: z.number().int().min(4).max(60),
     pitchDeskEveryWeeks: z.number().int().min(1).max(26), chartSize: z.number().int().min(5).max(20),

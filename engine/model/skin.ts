@@ -62,6 +62,8 @@ export const EraSkin = z.object({
     /** "Weekend box office" chart heading. */
     chartTitle: z.string().default('Weekend box office'),
     price: z.string().default(''),
+    /** The gossip column's name. */
+    gossipTitle: z.string().default('The Whisper'),
   }),
   panels: z.object({
     heat: z.object({ label: z.string(), style: z.enum(['dial', 'trend']) }),

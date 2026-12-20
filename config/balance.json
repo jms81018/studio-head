@@ -382,6 +382,26 @@
       "conflict": { "leadQuality": 3, "supportingQuality": 1, "buyoutFeeShare": 0.25 }
     }
   },
+  "gossip": {
+    "_readme": "The gossip column (presentation and information only: no money, hype or box office). Each week perWeekMin to perWeekMax rumors from the sources in gossip_sources.json, plus any leaks from your sets. A rumor is true with the source's reliability; a leaning (+1/-1) flips leanTilt of the contrary rumors about that studio's films. Reliability drifts by a normal step of driftSd a year, clamped to [minReliability, maxReliability], unless the source is fixed. Settled rumors are kept keepSettledWeeks, then folded into each source's yearly record. Rival-quality rumors only cover films whose critic score is at most rivalBadMax or at least rivalGoodMin, settled against splitScore.",
+    "enabled": true,
+    "perWeekMin": 2,
+    "perWeekMax": 4,
+    "leanTilt": 0.5,
+    "driftSd": 4,
+    "minReliability": 20,
+    "maxReliability": 90,
+    "keepSettledWeeks": 52,
+    "rivalBadMax": 45,
+    "rivalGoodMin": 70,
+    "splitScore": 58,
+    "rivalLookaheadWeeks": [2, 10],
+    "castingLookaheadWeeks": [1, 4],
+    "behaviourHorizonWeeks": 104,
+    "_confirm": "OFF until the owner has seen the measurements: when a behaviour rumor is confirmed by an event, the stat's range narrows further by confirmNarrowShare of the narrowing the event itself gave (owner: at most half).",
+    "confirmNarrowing": false,
+    "confirmNarrowShare": 0.5
+  },
   "pipeline": {
     "_readme": "The weekly game (step 6). Timing and presentation only: costs and revenue are the studioSim rules above. A film is in pre-production for preProductionWeeks after greenlight; its shoot and post lengths are in production below. studioSim.leadTimeWeeks and personBusyWeeks still time rival films and the headless studio runner.",
     "preProductionWeeks": 6,
