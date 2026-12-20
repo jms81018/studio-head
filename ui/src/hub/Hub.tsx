@@ -474,7 +474,7 @@ function InTray({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin: Er
           <div className="h-choices">
             {incidentChoices(ctx, inc, film).map((c, k) => (
               <button key={c.id} className="h-stamp" title={c.detail} onClick={() => g.decide(p.id, inc.id, c.id)}>
-                {c.label}{c.cost ? ` · ${money(c.cost)}` : ''}{k === 0 ? ' (default)' : ''}
+                {c.label}{c.cost ? ` · ${money(c.cost)}` : ''}{c.weeks ? ` · +${c.weeks} wk` : ''}{c.waste ? ` · ${money(c.waste)} wasted` : ''}{k === 0 ? ' (default)' : ''}
               </button>
             ))}
             <span className="h-contingency">Contingency left: {money(left)}. If you don't decide this week, the line producer takes the default.</span>

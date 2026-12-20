@@ -26,7 +26,9 @@ import { clamp } from '../sim/util';
 import { Rng } from '../rng/rng';
 import type { Schedule } from './schedule';
 
-export type IncidentKind = 'clash' | 'injury' | 'walkout' | 'overage' | 'dailies';
+export type IncidentKind = 'clash' | 'injury' | 'walkout' | 'overage' | 'dailies'
+  // Live production, step 3 (production.post): delays, the test screening, a missed date, a booking conflict.
+  | 'overrun' | 'postdelay' | 'screening' | 'late' | 'conflict';
 /** How a quality effect is reported in the results: trouble and dailies keep their old labels. */
 const TROUBLE: readonly IncidentKind[] = ['clash', 'injury', 'walkout'];
 
@@ -49,6 +51,15 @@ export interface Incident {
   quality?: number;
   cost?: number;
   outcome?: string;
+  /** Step 3. Delays: weeks added. A missed date: weeks short. */
+  weeks?: number;
+  /** Test screening: the reading shown (true quality plus noise) and the points pickups and reshoots can win back. */
+  reading?: number;
+  gap?: number;
+  /** A missed date: marketing wasted if the release moves after the campaign has started. */
+  waste?: number;
+  /** A missed date: quality lost by rushing post. */
+  rush?: number;
 }
 
 export interface IncidentChoice {
@@ -60,6 +71,10 @@ export interface IncidentChoice {
   quality: number;
   /** Money (positive = spent). */
   cost: number;
+  /** Weeks it adds to post-production. */
+  weeks?: number;
+  /** Money already spent that it wastes (a campaign run for the wrong date). */
+  waste?: number;
 }
 
 /** What a film needs from its production to price choices. */
@@ -133,7 +148,7 @@ export function rollIncidents(ctx: SimContext, plan: FilmPlan, sc: Schedule, rng
   return out.sort((a, b) => a.week - b.week);
 }
 
-const DEFAULTS: Record<IncidentKind, string> = { clash: 'ride', injury: 'double', walkout: 'writeout', overage: 'approve', dailies: 'noted' };
+const DEFAULTS: Record<IncidentKind, string> = { clash: 'ride', injury: 'double', walkout: 'writeout', overage: 'approve', dailies: 'noted', overrun: 'noted', postdelay: 'noted', screening: 'release', late: 'move', conflict: 'around' };
 
 const name = (ctx: SimContext, id: string | undefined) => {
   const p = id ? ctx.db.actors[id] ?? ctx.db.directors[id] : undefined;
@@ -183,7 +198,89 @@ export function incidentChoices(ctx: SimContext, inc: Incident, film: IncidentFi
     case 'dailies': return [
       { id: 'noted', label: 'Keep it quiet', detail: 'Let the film speak for itself.', quality: ctx.cfg.quality.events.magicBonus, cost: 0 },
     ];
+    case 'overrun': return [{ id: 'noted', label: 'Absorb it', detail: `The shoot runs ${inc.weeks ?? 0} week(s) long.`, quality: 0, cost: 0 }];
+    case 'postdelay': return [{ id: 'noted', label: 'Absorb it', detail: `Post-production runs ${inc.weeks ?? 0} week(s) long.`, quality: 0, cost: 0 }];
+    case 'screening': {
+      const sc = ctx.cfg.production.post.screening;
+      const gap = inc.gap ?? 0;
+      return [
+        { id: 'release', label: 'Release it as it is', detail: 'Lock the cut.', quality: 0, cost: 0 },
+        { id: 'pickups', label: 'Targeted pickups', detail: 'A few days with the cast to patch the scenes that lost the room.', quality: Math.round(sc.pickups.recover * gap * 10) / 10, cost: pct(sc.pickups.cost), weeks: sc.pickups.weeks },
+        { id: 'reshoot', label: 'Full reshoots', detail: 'Bring everyone back and rebuild the weak half of the film.', quality: Math.round(sc.reshoot.recover * gap * 10) / 10, cost: pct(sc.reshoot.cost), weeks: sc.reshoot.weeks },
+      ];
+    }
+    case 'late': {
+      const l = ctx.cfg.production.post.late;
+      const w = inc.weeks ?? 0;
+      const moved = inc.waste
+        ? `Open when it's ready, ${w} week(s) later. The campaign has started, so ${moneyShort(inc.waste)} of it is wasted.`
+        : `Open when it's ready, ${w} week(s) later. The campaign hasn't started, so nothing is lost but the date.`;
+      return [
+        { id: 'move', label: 'Move the release', detail: moved, quality: 0, cost: 0, ...(inc.waste ? { waste: inc.waste } : {}) },
+        { id: 'rush', label: 'Rush post', detail: 'Keep the date; the editors cut corners.', quality: -(inc.rush ?? 0), cost: 0 },
+        { id: 'overtime', label: 'Pay for overtime', detail: 'Keep the date and the quality: extra crews around the clock.', quality: 0, cost: Math.round(l.overtimeShare * film.budget * w) },
+      ];
+    }
+    case 'conflict': {
+      const k2 = ctx.cfg.production.post.conflict;
+      const slot = film.cast.find((x) => x.personId === a);
+      const lead = slot?.role === 'lead' || slot?.role === 'voice';
+      return [
+        { id: 'around', label: 'Shoot around them', detail: `Finish ${name(ctx, a)}'s scenes with doubles and rewrites.`, quality: -(lead ? k2.leadQuality : k2.supportingQuality), cost: 0 },
+        { id: 'buyout', label: 'Buy them out', detail: `Pay their next producer to wait for ${name(ctx, a)}.`, quality: 0, cost: inc.amount ?? 0 },
+      ];
+    }
   }
+}
+
+const moneyShort = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}K`);
+
+// ─── Step 3: delays, the test screening, missed dates, conflicts ────────────
+
+export const postEnabled = (ctx: SimContext) => ctx.cfg.production.post.enabled;
+
+/**
+ * Roll a film's delays at greenlight (in its own stream): maybe an overrun during the shoot, maybe a
+ * delay in post, and always a test screening near the end of post. Readings are set when they surface.
+ */
+export function rollPostEvents(ctx: SimContext, plan: FilmPlan, sc: Schedule, rng: Rng, filmId: string): Incident[] {
+  const c = ctx.cfg.production.post;
+  const out: Incident[] = [];
+  const director = ctx.db.directors[plan.directorId];
+  const pro = director ? personStatsAt(ctx.cfg, director, plan.shootDate, ctx.statChanges).hidden.professionalism ?? 50 : 50;
+  const spectacle = ctx.db.genres[plan.script.genre]?.spectacle ?? 0.3;
+  const shoot = Math.max(1, sc.wrap - sc.shootStart);
+  const post = Math.max(1, sc.ready - sc.wrap);
+  if (rng.chance(c.overrun.base + c.overrun.professionalismScale * (100 - pro) / 100)) {
+    const week = sc.shootStart + Math.min(shoot - 1, Math.floor(shoot * (0.4 + 0.6 * rng.next())));
+    out.push({ id: `${filmId}-d1`, kind: 'overrun', week, people: [plan.directorId], weeks: rng.int(c.overrun.weeksMin, c.overrun.weeksMax), defaultChoice: 'noted' });
+  }
+  if (rng.chance(c.postDelay.base + c.postDelay.spectacleScale * spectacle)) {
+    const week = sc.wrap + Math.floor(post * 0.5 * rng.next());
+    out.push({ id: `${filmId}-d2`, kind: 'postdelay', week, people: [plan.directorId], weeks: rng.int(c.postDelay.weeksMin, c.postDelay.weeksMax), defaultChoice: 'noted' });
+  }
+  out.push({ id: `${filmId}-d3`, kind: 'screening', week: Math.max(sc.wrap, sc.ready - c.screening.weeksBeforeReady), people: [plan.directorId], defaultChoice: 'release' });
+  return out;
+}
+
+/** The points pickups and reshoots can win back: the base gap plus what the shoot's problems cost so far. */
+export function screeningGap(ctx: SimContext, incidents: readonly Incident[]): number {
+  const lost = incidents.filter((i) => i.choice && i.kind !== 'screening').reduce((t, i) => t + (i.quality ?? 0), 0);
+  return Math.round((ctx.cfg.production.post.screening.baseGap + Math.max(0, -lost)) * 10) / 10;
+}
+
+/** A missed date, ready to surface: weeks short, the rush penalty, and the campaign money at risk. */
+export function lateIncident(
+  ctx: SimContext, filmId: string, n: number, week: number, weeksShort: number, genreId: string,
+  campaignStarted: boolean, marketing: number, directorId: string,
+): Incident {
+  const l = ctx.cfg.production.post.late;
+  const spectacle = ctx.db.genres[genreId]?.spectacle ?? 0.3;
+  return {
+    id: `${filmId}-l${n}`, kind: 'late', week, people: [directorId], weeks: weeksShort, defaultChoice: 'move',
+    rush: Math.round(l.rushQualityPerWeek * weeksShort * (1 + l.rushSpectacle * spectacle) * 10) / 10,
+    ...(campaignStarted ? { waste: Math.round(l.campaignLostShare * marketing) } : {}),
+  };
 }
 
 /** Decide an incident. A gamble (talking a star down) is resolved from the incident id, so it replays the same. */
@@ -224,5 +321,6 @@ export function botIncidentChoice(ctx: SimContext, inc: Incident, film: Incident
   if (policy === 'default') return inc.defaultChoice;
   const worth = cfgOf(ctx).botPointValue[policy] * film.budget;
   const options = incidentChoices(ctx, inc, film);
-  return options.reduce((best, x) => (x.quality * worth - x.cost > best.quality * worth - best.cost ? x : best)).id;
+  const value = (x: IncidentChoice) => x.quality * worth - x.cost - (x.waste ?? 0);
+  return options.reduce((best, x) => (value(x) > value(best) ? x : best)).id;
 }

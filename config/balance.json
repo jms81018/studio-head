@@ -366,6 +366,20 @@
       "leakScale": 0.5,
       "_bots": "Bots weigh a quality point at this share of the production budget when choosing a fix. Measured: one quality point brings in about 3-4% of the production budget in revenue.",
       "botPointValue": { "competent": 0.035, "expert": 0.04 }
+    },
+    "post": {
+      "_readme": "Live production, step 3, OFF until the owner has seen the measurements. Shoots and post-production can run long; slack (weeks between the film being ready and its release) absorbs delays; when it runs out you move the release, rush post or pay for overtime. A test screening near the end of post offers pickups or reshoots. Delays that push a shoot into an actor's next job cause a booking conflict. With it on, the contingency stays open until post ends (instead of the wrap), so overtime and reshoots draw on what is left of it.",
+      "enabled": false,
+      "_overrun": "Chance a shoot runs long = base + professionalismScale x (100 - director's professionalism) / 100; it adds weeksMin to weeksMax weeks.",
+      "overrun": { "base": 0.1, "professionalismScale": 0.25, "weeksMin": 1, "weeksMax": 3 },
+      "_postDelay": "Chance post-production runs long = base + spectacleScale x the genre's spectacle (effects work); adds weeksMin to weeksMax weeks.",
+      "postDelay": { "base": 0.08, "spectacleScale": 0.25, "weeksMin": 1, "weeksMax": 4 },
+      "_screening": "A test screening weeksBeforeReady weeks before post ends shows a reading of the film's quality (true quality + normal noise, readingSd). Pickups and reshoots recover a share of the gap: baseGap (what a reshoot can always tighten) plus whatever the shoot's problems cost. They cost a share of the production budget and add weeks to post.",
+      "screening": { "weeksBeforeReady": 4, "readingSd": 5, "baseGap": 4, "pickups": { "recover": 0.4, "cost": 0.04, "weeks": 2 }, "reshoot": { "recover": 0.75, "cost": 0.12, "weeks": 5 } },
+      "_late": "When a film won't be ready for its date. Move: the new date is the week it's ready; if the campaign has started, campaignLostShare of the marketing is wasted. Rush: keep the date, lose rushQualityPerWeek per week short, times (1 + rushSpectacle x the genre's spectacle). Overtime: keep the date and the quality, pay overtimeShare of the production budget per week short.",
+      "late": { "campaignLostShare": 0.3, "rushQualityPerWeek": 1.5, "rushSpectacle": 1, "overtimeShare": 0.02 },
+      "_conflict": "A delayed shoot runs into a cast member's next job. Shoot around them (default): lose leadQuality (lead or voice) or supportingQuality points. Buy them out: pay buyoutFeeShare of their fee to their next producer.",
+      "conflict": { "leadQuality": 3, "supportingQuality": 1, "buyoutFeeShare": 0.25 }
     }
   },
   "pipeline": {

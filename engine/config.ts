@@ -186,6 +186,18 @@ export const BalanceConfig = z.object({
       leakScale: z.number().min(0).max(1),
       botPointValue: z.object({ competent: z.number().min(0), expert: z.number().min(0) }),
     }),
+    post: z.object({
+      enabled: z.boolean(),
+      overrun: z.object({ base: z.number().min(0).max(1), professionalismScale: z.number().min(0).max(1), weeksMin: z.number().int().min(0), weeksMax: z.number().int().min(0) }),
+      postDelay: z.object({ base: z.number().min(0).max(1), spectacleScale: z.number().min(0).max(1), weeksMin: z.number().int().min(0), weeksMax: z.number().int().min(0) }),
+      screening: z.object({
+        weeksBeforeReady: z.number().int().min(1), readingSd: z.number().min(0), baseGap: z.number().min(0),
+        pickups: z.object({ recover: z.number().min(0).max(1), cost: z.number().min(0), weeks: z.number().int().min(0) }),
+        reshoot: z.object({ recover: z.number().min(0).max(1), cost: z.number().min(0), weeks: z.number().int().min(0) }),
+      }),
+      late: z.object({ campaignLostShare: z.number().min(0).max(1), rushQualityPerWeek: z.number().min(0), rushSpectacle: z.number().min(0), overtimeShare: z.number().min(0) }),
+      conflict: z.object({ leadQuality: z.number().min(0), supportingQuality: z.number().min(0), buyoutFeeShare: z.number().min(0) }),
+    }),
   }),
   pipeline: z.object({
     preProductionWeeks: z.number().int().min(1).max(30), maxRunWeeks: z.number().int().min(4).max(60),

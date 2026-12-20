@@ -45,11 +45,13 @@ const ProductionSchema = z.object({
   schedule: z.object({ shootStart: z.number().int(), wrap: z.number().int(), ready: z.number().int() }),
   costs: z.object({ script: z.number(), production: z.number(), fees: z.number(), marketing: z.number() }),
   incidents: z.array(z.object({
-    id: z.string(), kind: z.enum(['clash', 'injury', 'walkout', 'overage', 'dailies']), week: z.number().int(), people: z.array(z.string()),
+    id: z.string(), kind: z.enum(['clash', 'injury', 'walkout', 'overage', 'dailies', 'overrun', 'postdelay', 'screening', 'late', 'conflict']), week: z.number().int(), people: z.array(z.string()),
     amount: z.number().optional(), defaultChoice: z.string(), choice: z.string().optional(), decidedWeek: z.number().int().optional(),
     byDefault: z.boolean().optional(), quality: z.number().optional(), cost: z.number().optional(), outcome: z.string().optional(),
+    weeks: z.number().optional(), reading: z.number().optional(), gap: z.number().optional(), waste: z.number().optional(), rush: z.number().optional(),
   })).optional(),
   contingency: z.object({ held: z.number(), used: z.number(), refunded: z.number().optional() }).optional(),
+  marketingWaste: z.number().optional(),
   log: z.array(z.object({ week: z.number().int(), text: z.string(), people: z.array(z.string()), known: z.enum(['studio', 'press']) })).optional(),
   result: ResultSchema.optional(),
 });

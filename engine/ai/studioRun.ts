@@ -9,7 +9,10 @@ import type { SimContext } from '../sim/quality';
 import { generateTalent, withTalent } from '../world/talent';
 import { absWeek, fromAbsWeek, planFilm, type BotPlan, type BotSkill } from './bots';
 import { actorsFreeAt, filmCap, scheduleFor } from '../play/schedule';
-import { botIncidentChoice, contingencyFor, incidentsEnabled, productionEffect, resolveIncident, rollIncidents, type IncidentPolicy } from '../play/incidents';
+import {
+  botIncidentChoice, contingencyFor, incidentChoices, incidentsEnabled, lateIncident, postEnabled, productionEffect, resolveIncident, rollIncidents,
+  rollPostEvents, screeningGap, type Incident, type IncidentPolicy,
+} from '../play/incidents';
 
 /**
  * Runs one studio for many years with a bot making every decision.
@@ -167,23 +170,51 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
 
   /** Greenlight a planned film on absolute week `now` and simulate it to its results. */
   const greenlight = (plan: BotPlan, now: number, year: number, week: number) => {
-    const rel = plan.input.release.date;
-    const competitors = calendar(rel.year).filter((c) => Math.abs(c.record.week - rel.week) <= 3);
+    let rel = plan.input.release.date;
     let production;
-    if (incidentsEnabled(ctx)) {
-      // The shoot's problems, decided on the spot by the bot's policy. Their own stream, so the rest of the run is unchanged.
+    let marketingWaste = 0;
+    let readyAt = scheduleFor(ctx, plan.input.plan.script, now).ready;
+    if (incidentsEnabled(ctx) || postEnabled(ctx)) {
+      // The shoot's problems (and, with step 3, its delays and test screening), decided on the spot by the
+      // bot's policy. Their own streams, so the rest of the run is unchanged.
       const p = plan.input.plan;
       const film = { budget: p.budget, directorId: p.directorId, cast: p.cast, greenlit: { year, week } };
       const policy: IncidentPolicy = opts.incidentPolicy ?? (opts.skill === 'competent' || opts.skill === 'expert' ? opts.skill : 'default');
-      const incidents = rollIncidents(ctx, p, scheduleFor(ctx, p.script, now), new Rng(`${JSON.stringify(rng.state())}:incidents`), `run.${films.length}`)
-        .map((i) => resolveIncident(ctx, i, botIncidentChoice(ctx, i, film, policy), film, i.week));
-      const used = incidents.reduce((s, i) => s + (i.cost ?? 0), 0);
-      production = { ...productionEffect(incidents), costAdjust: used - contingencyFor(ctx, p.budget) };
+      const sc = scheduleFor(ctx, p.script, now);
+      const state = JSON.stringify(rng.state());
+      const id = `run.${films.length}`;
+      const incidents: Incident[] = incidentsEnabled(ctx)
+        ? rollIncidents(ctx, p, sc, new Rng(`${state}:incidents`), id).map((i) => resolveIncident(ctx, i, botIncidentChoice(ctx, i, film, policy), film, i.week))
+        : [];
+      if (postEnabled(ctx)) {
+        const post = rollPostEvents(ctx, p, sc, new Rng(`${state}:post`), id);
+        for (const e of post) if (e.kind !== 'screening') { readyAt += e.weeks ?? 0; incidents.push(resolveIncident(ctx, e, 'noted', film, e.week)); }
+        const scr = post.find((e) => e.kind === 'screening')!;
+        const screening = { ...scr, gap: screeningGap(ctx, incidents) };
+        const done = resolveIncident(ctx, screening, botIncidentChoice(ctx, screening, film, policy), film, scr.week);
+        incidents.push(done);
+        readyAt += incidentChoices(ctx, done, film).find((x) => x.id === done.choice)?.weeks ?? 0;
+        const relW = absWeek(rel);
+        if (readyAt > relW) {
+          // Decided when the screening's fixes are known, near the end of post.
+          const decided = Math.max(now, readyAt - ctx.cfg.production.post.screening.weeksBeforeReady);
+          const late = lateIncident(ctx, id, 1, decided, readyAt - relW, p.script.genre, decided >= relW - s.marketingWeeksBefore, plan.input.release.marketing, p.directorId);
+          const d = resolveIncident(ctx, late, botIncidentChoice(ctx, late, film, policy), film, decided);
+          incidents.push(d);
+          if (d.choice === 'move') { rel = fromAbsWeek(readyAt); marketingWaste = late.waste ?? 0; }
+          else readyAt = relW;
+        }
+      }
+      const used = incidents.reduce((t, i) => t + (i.cost ?? 0), 0);
+      const held = incidentsEnabled(ctx) ? contingencyFor(ctx, p.budget) : 0;
+      production = { ...productionEffect(incidents), costAdjust: used - held + marketingWaste };
     }
-    const r = simulateFilm(ctx, { ...plan.input, competitors, ...(production ? { production } : {}) }, rng);
+    const competitors = calendar(rel.year).filter((c) => Math.abs(c.record.week - rel.week) <= 3);
+    const input = { ...plan.input, release: { date: rel, marketing: plan.input.release.marketing - marketingWaste } };
+    const r = simulateFilm(ctx, { ...input, competitors, ...(production ? { production } : {}) }, rng);
     const sc = scheduleFor(ctx, plan.input.plan.script, now);
     for (const c of plan.input.plan.cast) busyUntil.set(c.personId, actorsFreeAt(ctx, sc, now));
-    busyUntil.set(plan.input.plan.directorId, sc.ready);
+    busyUntil.set(plan.input.plan.directorId, Math.max(sc.ready, readyAt));
     changes.push(...r.statChanges);
     released.push(r.record);
 

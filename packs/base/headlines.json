@@ -459,5 +459,59 @@
     "Buzz building on {studio}’s ‘{title}’: insiders rave about early footage",
     "Early word on ‘{title}’: {star} ‘never better’",
     "The talk of the lot: whatever {director} is shooting on ‘{title}’"
+  ],
+  "memo_incident_overrun": [
+    "‘{title}’ is running long: {director} needs {weeks} more week(s) on the stages. Our slack should cover it unless something else slips.",
+    "The schedule on ‘{title}’ has slipped {weeks} week(s). {director} blames the weather; the line producer blames {director}.",
+    "Production report: ‘{title}’ won't wrap on time. Add {weeks} week(s) to the shoot and everything after it.",
+    "{director} is still shooting ‘{title}’ and wants {weeks} more week(s). The cast is staying put, for now.",
+    "Night shoots on ‘{title}’ went badly: we're {weeks} week(s) behind and the release date has less room than it did."
+  ],
+  "memo_incident_postdelay": [
+    "The cutting room says ‘{title}’ needs {weeks} more week(s). The effects house is behind on the big sequences.",
+    "Post on ‘{title}’ has slipped {weeks} week(s): {director} has recut the third act twice.",
+    "The score for ‘{title}’ is late and so is the sound mix. Add {weeks} week(s) to post.",
+    "Editors' report: ‘{title}’ is {weeks} week(s) behind. The first assembly ran long and {director} won't lose a scene without a fight."
+  ],
+  "memo_incident_screening": [
+    "The test screening of ‘{title}’ is in. The cards put it at about {reading} out of 100. Lock the cut, or bring people back?",
+    "We showed ‘{title}’ to a mall audience last night. Scores came back around {reading}. {director} has ideas; they cost money and time.",
+    "Research on ‘{title}’: the recruited audience rated it about {reading}. The second act lost the room. Pickups could help; reshoots more.",
+    "‘{title}’ played to a test crowd: roughly {reading}. The ending tested worst. Your call before we lock picture."
+  ],
+  "memo_incident_late": [
+    "‘{title}’ won't be ready for {date}: post is {weeks} week(s) short. Move the date, rush the edit or pay for overtime?",
+    "Bad news on ‘{title}’: we're {weeks} week(s) from finished and the release is set. Something has to give.",
+    "The lab says ‘{title}’ misses its date by {weeks} week(s). Distribution wants an answer this week.",
+    "We can't deliver ‘{title}’ on time: {weeks} week(s) short. Move it, cut corners, or throw money at it."
+  ],
+  "memo_incident_conflict": [
+    "{star} is due on another picture before ‘{title}’ wraps. Shoot around them, or pay their next producer to wait?",
+    "The longer shoot on ‘{title}’ runs into {star}'s next job. Their agent wants an answer this week.",
+    "{star} has a start date elsewhere that ‘{title}’ now overlaps. We can buy them out, or finish their scenes without them."
+  ],
+  "leak_overrun": [
+    "‘{title}’ behind schedule as {director} keeps shooting",
+    "{studio}’s ‘{title}’ falls behind; crew says weeks, not days",
+    "Overtime and overruns on the set of ‘{title}’"
+  ],
+  "leak_postdelay": [
+    "Effects troubles slow {studio}’s ‘{title}’",
+    "‘{title}’ stuck in the cutting room, say insiders",
+    "{director} still recutting ‘{title}’"
+  ],
+  "leak_screening": [
+    "Word from a test screening of {studio}’s ‘{title}’: mixed",
+    "Recruited audiences get a first look at ‘{title}’",
+    "‘{title}’ tested this week; {studio} is keeping the scores close"
+  ],
+  "leak_late": [
+    "Is ‘{title}’ in trouble? {studio} said to be weighing a new date",
+    "‘{title}’ may miss its {date} opening",
+    "Release date for {studio}’s ‘{title}’ in doubt"
+  ],
+  "leak_conflict": [
+    "Scheduling tug-of-war over {star} as ‘{title}’ runs long",
+    "{star} caught between ‘{title}’ and their next picture"
   ]
 }

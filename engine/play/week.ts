@@ -16,7 +16,7 @@ import { absWeek, fromAbsWeek } from '../ai/bots';
 import { ageAt, isWorking, personStatsAt } from '../sim/aging';
 import { compactChronicle } from '../world/chronicle';
 import { convertMoney } from '../sim/economy';
-import { simulateFilm, type FilmResult } from '../sim/film';
+import { previewQuality, simulateFilm, type FilmResult } from '../sim/film';
 import { behindTheScenes, explainResult } from '../sim/explain';
 import { drawChanges } from '../sim/results';
 import { scriptPrice } from '../sim/pitch';
@@ -30,8 +30,8 @@ import { freshHeadline, listTitles, moneyText } from './text';
 import type { Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult } from './state';
 import { actorsFreeAt, developmentCap, filmCap, filmsInProgress, scheduleFor } from './schedule';
 import {
-  contingencyFor, incidentChoices, incidentsEnabled, productionEffect, resolveIncident, rollIncidents,
-  type Incident, type IncidentFilm,
+  contingencyFor, incidentChoices, incidentsEnabled, lateIncident, postEnabled, productionEffect, resolveIncident, rollIncidents,
+  rollPostEvents, screeningGap, type Incident, type IncidentFilm,
 } from './incidents';
 import { knownRange, reveal } from '../sim/discovery';
 import { rivalFor, trackingFor, weekendChart } from './paper';
@@ -278,6 +278,14 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
     production.contingency = { held: contingencyFor(ctx, production.budget), used: 0 };
     production.log = [];
   }
+  if (postEnabled(ctx)) {
+    // Step 3: delays and the test screening, in their own stream so the shoot's problems roll as before.
+    const plan: FilmPlan = { script: c.pitch.script, studioId: play.studioId, directorId: c.directorId, cast: c.cast, budget: production.budget, shootDate: play.date };
+    const post = rollPostEvents(ctx, plan, production.schedule, new Rng(`${play.saveSeed}:post:${id}`), `${play.saveSeed}.${id}`);
+    production.incidents = [...(production.incidents ?? []), ...post].sort((a, b) => a.week - b.week);
+    production.contingency ??= { held: 0, used: 0 };
+    production.log ??= [];
+  }
   play.slate.push(production);
   const now = absWeek(play.date);
   const s = ctx.cfg.studioSim;
@@ -360,7 +368,10 @@ function logLine(ctx: SimContext, play: PlaySave, p: Production, inc: Incident, 
 
 /** Choose how to handle a problem on one of the studio's films. */
 export function decideIncident(base: SimContext, game: Game, filmId: string, incidentId: string, choiceId: string): Game {
-  const play: PlaySave = { ...game.play, ledger: game.play.ledger.map((l) => ({ ...l })), slate: game.play.slate.map((x) => (x.id === filmId ? { ...x, incidents: x.incidents?.map((i) => ({ ...i })), contingency: x.contingency && { ...x.contingency }, log: [...(x.log ?? [])] } : x)) };
+  const play: PlaySave = {
+    ...game.play, ledger: game.play.ledger.map((l) => ({ ...l })), bookings: [...game.play.bookings], flows: [...game.play.flows], inbox: [...game.play.inbox],
+    slate: game.play.slate.map((x) => (x.id === filmId ? { ...x, schedule: { ...x.schedule }, incidents: x.incidents?.map((i) => ({ ...i })), contingency: x.contingency && { ...x.contingency }, log: [...(x.log ?? [])] } : x)),
+  };
   const ctx = playContext(gameContext(base, game.world), play);
   const p = play.slate.find((x) => x.id === filmId);
   const at = p?.incidents?.findIndex((i) => i.id === incidentId) ?? -1;
@@ -374,24 +385,40 @@ export function decideIncident(base: SimContext, game: Game, filmId: string, inc
   settleIncident(play, p, done);
   logLine(ctx, play, p, done, decisionText(ctx, p, done), done.choice !== 'mediator');
   play.inbox = play.inbox.map((m) => (m.incidentId === incidentId ? { ...m, attention: false } : m));
+  const before = new Set((p.incidents ?? []).map((i) => i.id));
+  applyDecision(ctx, play, p, done, absWeek(play.date));
+  // A reshoot can make the film miss its date: that decision lands in the in-tray now.
+  for (const inc of (p.incidents ?? []).filter((i) => !before.has(i.id))) {
+    const v = memoVars(ctx, play, p, inc);
+    const used = new Set(play.inbox.map((m) => m.body));
+    const item = inbox(play, play.date, 'production', incidentStory(inc.kind, v).title,
+      freshHeadline(ctx.db, new Rng(`${play.saveSeed}:memo:${inc.id}`), `memo_incident_${inc.kind}`, v, used, '', monthOf(play.date)), true, p.id);
+    item.incidentId = inc.id;
+    logLine(ctx, play, p, inc, incidentStory(inc.kind, v).log, false);
+  }
   return { ...game, play };
 }
 
 /** Memo title and log line for a problem as it surfaces. */
-function incidentStory(kind: Incident['kind'], v: { title: string; star: string; director: string; amount: string }): { title: string; log: string } {
+function incidentStory(kind: Incident['kind'], v: { title: string; star: string; director: string; amount: string; weeks: number; reading: number }): { title: string; log: string } {
   switch (kind) {
     case 'clash': return { title: `Trouble on the set of ‘${v.title}’`, log: `${v.director} and ${v.star} clashed on set.` };
     case 'injury': return { title: `${v.star} hurt on ‘${v.title}’`, log: `${v.star} was injured during a stunt.` };
     case 'walkout': return { title: `${v.star} walks off ‘${v.title}’`, log: `${v.star} walked off the set.` };
     case 'overage': return { title: `‘${v.title}’ is running over`, log: `The shoot fell behind: ${v.amount} over.` };
     case 'dailies': return { title: `The dailies on ‘${v.title}’ are special`, log: 'The dailies came back better than anyone hoped.' };
+    case 'overrun': return { title: `‘${v.title}’ is running long`, log: `The shoot ran ${v.weeks} week(s) long.` };
+    case 'postdelay': return { title: `Post on ‘${v.title}’ is behind`, log: `Post-production fell ${v.weeks} week(s) behind.` };
+    case 'screening': return { title: `Test screening: ‘${v.title}’`, log: `The test audience scored it about ${v.reading}.` };
+    case 'late': return { title: `‘${v.title}’ won't make its date`, log: `The film won't be ready for its date: ${v.weeks} week(s) short.` };
+    case 'conflict': return { title: `${v.star} has another job waiting`, log: `${v.star}'s next job clashes with the longer shoot.` };
   }
 }
 
 /** A problem shows the player something about the people in it. */
 function revealFromIncident(ctx: SimContext, play: PlaySave, inc: Incident) {
   const r = ctx.cfg.results;
-  const stat = inc.kind === 'overage' ? 'budgetDiscipline' : inc.kind === 'injury' ? 'professionalism' : inc.kind === 'dailies' ? 'consistency' : 'ego';
+  const stat = inc.kind === 'overage' ? 'budgetDiscipline' : inc.kind === 'injury' || inc.kind === 'overrun' ? 'professionalism' : inc.kind === 'dailies' ? 'consistency' : 'ego';
   const factor = inc.kind === 'clash' || inc.kind === 'walkout' ? r.revealTroubled : r.revealProfessionalism;
   const rng = new Rng(`${play.saveSeed}:reveal:${inc.id}`);
   for (const id of inc.people) {
@@ -409,6 +436,82 @@ function decisionText(ctx: SimContext, p: Production, inc: Incident): string {
   const how = inc.byDefault ? 'The line producer\'s call' : 'Decision';
   const money = inc.cost ? `, ${moneyText(inc.cost)}` : '';
   return `${how}: ${label}${money}.${inc.outcome && inc.outcome !== label ? ` ${inc.outcome}` : ''}`;
+}
+
+// ─── Live production, step 3: delays, the screening, missed dates, conflicts ──
+
+/** Push a film's schedule back: a shoot delay moves the wrap and the end of post, a post delay only the end of post. */
+function delaySchedule(ctx: SimContext, play: PlaySave, p: Production, weeks: number, part: 'shoot' | 'post', now: number) {
+  p.schedule = { ...p.schedule, wrap: part === 'shoot' ? p.schedule.wrap + weeks : p.schedule.wrap, ready: p.schedule.ready + weeks };
+  // Later problems and the screening move with the schedule.
+  p.incidents = (p.incidents ?? []).map((i) => (!i.choice && i.week > now ? { ...i, week: i.week + weeks } : i));
+  const wrap = p.schedule.wrap;
+  const n0 = p.incidents.filter((i) => i.kind === 'conflict').length;
+  const conflicts: Incident[] = [];
+  play.bookings = play.bookings.map((b) => {
+    if (b.filmId !== p.id) return b;
+    if (b.role === 'director') return { ...b, to: Math.max(b.to, p.schedule.ready) };
+    if (part !== 'shoot' || b.to >= wrap) return b;
+    // The actor was booked to the old wrap: extend, unless their next job starts before the new one.
+    const next = play.bookings.find((x) => x.personId === b.personId && x.filmId !== p.id && x.from < wrap && x.to > b.to);
+    if (!next) return { ...b, to: wrap };
+    const actor = ctx.db.actors[b.personId];
+    const slot = p.cast.find((x) => x.personId === b.personId);
+    const fee = actor && slot ? actorFee(ctx, actor, slot.role, p.greenlit) : 0;
+    conflicts.push({
+      id: `${play.saveSeed}.${p.id}-c${n0 + conflicts.length + 1}`, kind: 'conflict', week: now, people: [b.personId],
+      amount: Math.round(ctx.cfg.production.post.conflict.buyoutFeeShare * fee), defaultChoice: 'around',
+    });
+    return b;
+  });
+  p.incidents.push(...conflicts);
+}
+
+/** If the film can no longer make its date, raise that as a decision (once). */
+function checkLate(ctx: SimContext, play: PlaySave, p: Production, now: number) {
+  const r = absWeek(p.release);
+  if (p.schedule.ready <= r) return;
+  if ((p.incidents ?? []).some((i) => i.kind === 'late' && !i.choice)) return;
+  const n = (p.incidents ?? []).filter((i) => i.kind === 'late').length + 1;
+  const campaignStarted = !play.flows.some((f) => f.kind === 'marketing' && f.filmId === p.id);
+  (p.incidents ??= []).push(lateIncident(ctx, `${play.saveSeed}.${p.id}`, n, now, p.schedule.ready - r, p.pitch.script.genre, campaignStarted, p.marketing, p.directorId));
+}
+
+/** What a decided step 3 problem does to the schedule, the release and the bookings. */
+function applyDecision(ctx: SimContext, play: PlaySave, p: Production, inc: Incident, now: number) {
+  const s = ctx.cfg.studioSim;
+  if (inc.kind === 'screening') {
+    const weeks = incidentChoices(ctx, inc, incidentFilm(p)).find((x) => x.id === inc.choice)?.weeks ?? 0;
+    if (weeks > 0) {
+      delaySchedule(ctx, play, p, weeks, 'post', now);
+      checkLate(ctx, play, p, now);
+    }
+  } else if (inc.kind === 'late') {
+    if (inc.choice === 'move') {
+      const r = p.schedule.ready;
+      p.release = fromAbsWeek(r);
+      play.flows = play.flows.map((f) => (f.kind === 'marketing' && f.filmId === p.id ? { ...f, week: Math.max(now + 1, r - s.marketingWeeksBefore) } : f));
+      if (inc.waste) p.marketingWaste = (p.marketingWaste ?? 0) + inc.waste;
+    } else {
+      // Rushed or paid for: the film is ready on its date.
+      p.schedule = { ...p.schedule, ready: absWeek(p.release) };
+    }
+  } else if (inc.kind === 'conflict' && inc.choice === 'buyout') {
+    const who = inc.people[0];
+    play.bookings = play.bookings.map((b) => (b.filmId === p.id && b.personId === who ? { ...b, to: Math.max(b.to, p.schedule.wrap) } : b));
+  }
+}
+
+/** Template values for a film's memos. */
+function memoVars(ctx: SimContext, play: PlaySave, p: Production, inc: Incident) {
+  const studio = ctx.db.studios[play.studioId];
+  const lead = p.cast[0] ? personName(ctx, p.cast[0].personId) : 'the cast';
+  const who = inc.people.find((x) => x !== p.directorId) ?? inc.people[0];
+  return {
+    title: p.pitch.script.title, studio: studio?.name ?? '', director: personName(ctx, p.directorId), star: who && who !== p.directorId ? personName(ctx, who) : lead,
+    date: monthOf(p.release), amount: moneyText(inc.amount ?? 0), weeks: inc.weeks ?? 0, reading: inc.reading ?? 0,
+    genre: (ctx.db.genres[p.pitch.script.genre]?.name ?? 'picture').toLowerCase(),
+  };
 }
 
 /** Money already promised to future weeks (marketing not yet spent). */
@@ -564,7 +667,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const tracked = new Map<string, number>();
   for (const p of [...play.slate]) {
     const g = absWeek(p.greenlit);
-    const r = absWeek(p.release);
+    let r = absWeek(p.release);
     const title = p.pitch.script.title;
     const lead = p.cast[0] ? personName(ctx, p.cast[0].personId) : 'the cast';
     const support = p.cast.find((c, i) => i > 0 && c.role !== 'cameo');
@@ -591,12 +694,22 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
           logLine(ctx, play, p, inc, decisionText(ctx, p, inc), true);
           const done = inc.id;
           play.inbox = play.inbox.map((m) => (m.incidentId === done ? { ...m, attention: false } : m));
+          applyDecision(ctx, play, p, inc, now);
         }
         if (inc.week !== now) continue;
+        if (inc.kind === 'screening' && inc.reading === undefined) {
+          // The test audience sees the film as it stands now (exact, from the film's own stream), read with noise.
+          const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit };
+          const truth = previewQuality(ctx, { plan, beatIds: p.beatIds, production: { ...productionEffect(p.incidents.filter((i) => i.choice)), costAdjust: 0 } }, new Rng(`${play.saveSeed}:film:${p.id}`));
+          const reading = Math.round(clamp(truth + new Rng(`${play.saveSeed}:screening:${inc.id}`).normal(0, ctx.cfg.production.post.screening.readingSd), 1, 100));
+          inc = { ...inc, reading, gap: screeningGap(ctx, p.incidents) };
+          p.incidents[k] = inc;
+        }
         const who = inc.people.find((x) => x !== p.directorId) ?? inc.people[0];
-        const v = { ...vars, star: who ? personName(ctx, who) : lead, amount: moneyText(inc.amount ?? 0) };
+        const v = { ...vars, star: who ? personName(ctx, who) : lead, amount: moneyText(inc.amount ?? 0), weeks: inc.weeks ?? 0, reading: inc.reading ?? 0 };
         const story = incidentStory(inc.kind, v);
-        const item = inbox(play, date, 'production', story.title, memo(`memo_incident_${inc.kind}`, v), inc.kind !== 'dailies', p.id);
+        const noted = inc.kind === 'dailies' || inc.kind === 'overrun' || inc.kind === 'postdelay';
+        const item = inbox(play, date, 'production', story.title, memo(`memo_incident_${inc.kind}`, v), !noted, p.id);
         item.incidentId = inc.id;
         revealFromIncident(ctx, play, inc);
         const line = logLine(ctx, play, p, inc, story.log, true);
@@ -606,17 +719,24 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
           p.incidents[k] = resolveIncident(ctx, inc, 'noted', incidentFilm(p), now);
           item.attention = false;
         }
+        if (inc.kind === 'overrun' || inc.kind === 'postdelay') {
+          // Nothing to decide yet: slack absorbs it, or a missed-date decision follows.
+          p.incidents[k] = resolveIncident(ctx, inc, 'noted', incidentFilm(p), now);
+          delaySchedule(ctx, play, p, inc.weeks ?? 0, inc.kind === 'overrun' ? 'shoot' : 'post', now);
+          checkLate(ctx, play, p, now);
+        }
       }
+      r = absWeek(p.release);
     }
-    if (now === p.schedule.wrap && p.contingency && p.contingency.refunded === undefined) {
+    if (now === (postEnabled(ctx) ? p.schedule.ready : p.schedule.wrap) && p.contingency && p.contingency.refunded === undefined) {
       const refund = Math.max(0, p.contingency.held - p.contingency.used);
       p.contingency = { ...p.contingency, refunded: refund };
       if (refund > 0) {
         play.cash += refund;
         ledgerYear(play, play.date.year).spent -= refund;
-        (p.log ??= []).push({ week: now, text: `Wrapped with ${moneyText(refund)} of the contingency unspent; it comes back to the studio.`, people: [], known: 'studio' });
+        (p.log ??= []).push({ week: now, text: `${postEnabled(ctx) ? 'Finished' : 'Wrapped'} with ${moneyText(refund)} of the contingency unspent; it comes back to the studio.`, people: [], known: 'studio' });
       } else if (p.contingency.used > p.contingency.held) {
-        (p.log ??= []).push({ week: now, text: `Wrapped ${moneyText(p.contingency.used - p.contingency.held)} over budget, past the contingency.`, people: [], known: 'studio' });
+        (p.log ??= []).push({ week: now, text: `${postEnabled(ctx) ? 'Finished' : 'Wrapped'} ${moneyText(p.contingency.used - p.contingency.held)} over budget, past the contingency.`, people: [], known: 'studio' });
       }
     }
     if (now === p.schedule.wrap) {
@@ -627,9 +747,10 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (now === r && !p.result) {
       tracked.set(p.id, trackingFor(ctx, play, p).opening);
       const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit };
-      const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: p.contingency ? p.contingency.used - p.contingency.held : 0 } : undefined;
+      const waste = p.marketingWaste ?? 0;
+      const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: (p.contingency ? p.contingency.used - p.contingency.held : 0) + waste } : undefined;
       const result = simulateFilm(ctx, {
-        plan, beatIds: p.beatIds, release: { date: p.release, marketing: p.marketing }, ...(live ? { production: live } : {}),
+        plan, beatIds: p.beatIds, release: { date: p.release, marketing: p.marketing - waste }, ...(live ? { production: live } : {}),
         saveSeed: play.saveSeed, discovered: play.discovered, scriptCost: p.costs.script,
         competitors: competitorsAround(ctx, play, p.release), filmId: `${studioPack(play.studioId)}:film.${play.saveSeed}-${p.id}`,
       }, new Rng(`${play.saveSeed}:film:${p.id}`));

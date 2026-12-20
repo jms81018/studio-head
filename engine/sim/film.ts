@@ -79,6 +79,18 @@ export interface FilmResult {
  * One film from a developed script to final results. Pure: reads the context,
  * draws from the rng, returns everything; the caller applies changes to the save.
  */
+/**
+ * The quality a film will come out with, before it opens: the same first draws simulateFilm makes, so with
+ * the film's own stream it is exact (a test screening reads it with noise on top).
+ */
+export function previewQuality(ctx: SimContext, input: Pick<SimulateFilmInput, 'plan' | 'beatIds' | 'production' | 'franchiseId'>, rng: Rng): number {
+  const genre = ctx.db.genres[input.plan.script.genre];
+  if (!genre) throw new Error(`unknown genre ${input.plan.script.genre}`);
+  const quality = computeQuality(ctx, input.plan, rng, input.production);
+  const beats = applyBeats(ctx, input.beatIds, genre.id, !!(input.franchiseId && ctx.db.franchises[input.franchiseId]), quality.directorExecution, rng);
+  return Math.round(clamp(quality.quality + beats.qualityTotal, 1, 100));
+}
+
 export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng): FilmResult {
   const { plan, release } = input;
   const db = ctx.db;

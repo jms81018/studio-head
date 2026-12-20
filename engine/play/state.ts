@@ -115,6 +115,8 @@ export interface Production {
   incidents?: Incident[];
   /** Held inside the production budget; `used` grows with every overrun or paid fix. Refunded at the wrap. */
   contingency?: { held: number; used: number; refunded?: number };
+  /** Step 3: marketing spent on a campaign for a date the film then missed. Counts as a cost, buys nothing. */
+  marketingWaste?: number;
   /** What happened on set, for the results screen and (later) the gossip column. */
   log?: LogLine[];
   /** Set on release week. */
