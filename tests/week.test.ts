@@ -7,7 +7,8 @@ import {
 import { loadBase } from './helpers';
 
 const { db, currencyYears } = await loadBase();
-const packBase: SimContext = { cfg: defaultBalance, db, currencyYears };
+// Step 3's delays are tested in post.test.ts; here the film keeps the schedule it was greenlit with.
+const packBase: SimContext = { cfg: { ...defaultBalance, production: { ...defaultBalance.production, post: { ...defaultBalance.production.post, enabled: false } } }, db, currencyYears };
 const STUDIO = 'base:studio.ninth_circle';
 const ctxOf = (g: Game) => playContext(gameContext(packBase, g.world), g.play);
 

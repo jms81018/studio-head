@@ -368,8 +368,8 @@
       "botPointValue": { "competent": 0.035, "expert": 0.04 }
     },
     "post": {
-      "_readme": "Live production, step 3, OFF until the owner has seen the measurements. Shoots and post-production can run long; slack (weeks between the film being ready and its release) absorbs delays; when it runs out you move the release, rush post or pay for overtime. A test screening near the end of post offers pickups or reshoots. Delays that push a shoot into an actor's next job cause a booking conflict. With it on, the contingency stays open until post ends (instead of the wrap), so overtime and reshoots draw on what is left of it.",
-      "enabled": false,
+      "_readme": "Live production, step 3 (on: the owner approved the measurements). Shoots and post-production can run long; slack (weeks between the film being ready and its release) absorbs delays; when it runs out you move the release, rush post or pay for overtime. A test screening near the end of post offers pickups or reshoots. Delays that push a shoot into an actor's next job cause a booking conflict. With it on, the contingency stays open until post ends (instead of the wrap), so overtime and reshoots draw on what is left of it.",
+      "enabled": true,
       "_overrun": "Chance a shoot runs long = base + professionalismScale x (100 - director's professionalism) / 100; it adds weeksMin to weeksMax weeks.",
       "overrun": { "base": 0.1, "professionalismScale": 0.25, "weeksMin": 1, "weeksMax": 3 },
       "_postDelay": "Chance post-production runs long = base + spectacleScale x the genre's spectacle (effects work); adds weeksMin to weeksMax weeks.",

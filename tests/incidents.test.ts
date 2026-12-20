@@ -11,9 +11,11 @@ import {
 import { loadBase } from './helpers';
 
 const { db, currencyYears } = await loadBase();
-const on: SimContext = { cfg: defaultBalance, db, currencyYears };
+// Step 3's delays and screening are tested in post.test.ts; here only the shoot's problems.
+const noPost = { ...defaultBalance, production: { ...defaultBalance.production, post: { ...defaultBalance.production.post, enabled: false } } };
+const on: SimContext = { cfg: noPost, db, currencyYears };
 const off: SimContext = {
-  ...on, cfg: { ...defaultBalance, production: { ...defaultBalance.production, incidents: { ...defaultBalance.production.incidents, enabled: false } } },
+  ...on, cfg: { ...noPost, production: { ...noPost.production, incidents: { ...noPost.production.incidents, enabled: false } } },
 };
 const MID = 'base:studio.ninth_circle';
 const ctxOf = (base: SimContext, g: Game) => playContext(gameContext(base, g.world), g.play);

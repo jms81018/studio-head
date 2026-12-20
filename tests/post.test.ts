@@ -1,7 +1,6 @@
 /**
  * Live production, step 3: delays, slack, the test screening, missed dates and booking conflicts.
- * Off in balance.json (production.post.enabled) until the owner has seen the measurements; these
- * tests switch it on.
+ * On in balance.json (production.post.enabled); the first test switches it off to check the switch.
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -46,9 +45,12 @@ function greenlightTight(c: SimContext, seed: string): { g: Game; id: string } {
 }
 
 describe('live production step 3', () => {
-  it('is off in balance.json; with it off nothing new is rolled', () => {
-    expect(postEnabled(base)).toBe(false);
-    const { g, id } = greenlightTight(base, 'post-off');
+  it('is on in balance.json; with it off nothing new is rolled', () => {
+    expect(postEnabled(base)).toBe(true);
+    const offCfg = structuredClone(defaultBalance);
+    offCfg.production.post.enabled = false;
+    const off: SimContext = { ...base, cfg: offCfg };
+    const { g, id } = greenlightTight(off, 'post-off');
     const p = g.play.slate.find((x) => x.id === id)!;
     expect((p.incidents ?? []).some((i) => ['overrun', 'postdelay', 'screening', 'late', 'conflict'].includes(i.kind))).toBe(false);
   });

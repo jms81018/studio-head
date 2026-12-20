@@ -1,6 +1,6 @@
 # Proposal: where scripts come from
 
-> **Status: proposal, not approved.** Nothing here is in the game. The script quality distribution
+> **Status: approved** by the owner (70% of submissions follow the focus; commissioning by genre and director; writers wait for talent scouting). Not built yet. The script quality distribution
 > stays exactly as it is (normal, mean 50, sd 17, clamped 5–97, shifted by prestige on the desk);
 > anything that would change it is marked as a formula question for the owner.
 

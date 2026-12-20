@@ -161,9 +161,10 @@ Next actions:
       great dailies) with choices and a default after a week, the 10% contingency, a production log
       that leaks to the trades, hidden stats revealed, bot policies, and the measurements showing it
       revenue neutral under default play.
-   3. **Built, switched off, measured:** delays in the shoot and post, slack, a missed date (move the
-      release, rush post or pay overtime), the test screening (pickups or reshoots) and booking conflicts.
-      Neutral within the noise under default play (DECISIONS.md); waiting for the owner to switch it on.
+   3. **Done (switched on):** delays in the shoot and post, slack, a missed date (move the release, rush
+      post or pay overtime), the test screening (pickups or reshoots) and booking conflicts. Neutral within
+      the noise under default play (DECISIONS.md). Conflicts are untested in real play until actors can
+      work on several films at once.
 
 ## Then
 
@@ -186,15 +187,25 @@ Next actions:
       release, a cap on films in progress by studio size, schedules with slack and delays, booking
       conflicts, problems during the shoot with choices and defaults, and a production log that the
       gossip column will read. See [docs/proposals/live-production.md](docs/proposals/live-production.md).
-      Also proposed, not built: actors on several films at once (booking by role size, workload caps,
-      overexposure), measured in [docs/proposals/workload.md](docs/proposals/workload.md).
-      Also proposed, not built: script supply (submissions follow the studio's genre focus and
+      Actors on several films at once: **shelved** after two measured rounds
+      ([docs/proposals/workload.md](docs/proposals/workload.md)). Narrower version for later, after
+      the features below: stars stay on one lead at a time, supporting parts and cameos can overlap
+      freely, star scarcity unchanged.
+      Script supply (**approved**, built after board goals): submissions follow the studio's focus (70%; a
+      pack can set a hard focus) and pack-defined themes, commissioning by genre and director (writers
+      wait for talent scouting), a setting to turn random submissions off, script quality distribution
+      unchanged. Earlier proposal text: script supply (submissions follow the studio's genre focus and
       pack-defined themes, commissioning a script, scripts from properties later, a setting to turn
       random submissions off), in [docs/proposals/script-supply.md](docs/proposals/script-supply.md).
    3. **Gossip column:** rumors with sources you learn to trust; feeds on production trouble, hidden
       stats and leaks.
    4. **Yearly board goals:** a few targets a year, judged in January; sets up board patience, the
       step 8 safety net and difficulty.
+   5. **Script supply** (approved; see above).
+
+   **Build order (owner, now):** gossip column (design summary to the owner first), then yearly board
+   goals, then script supply, then step 8 (including the safety net, the 2005 broke rate and the indie
+   rerun with more careers).
 8. **Ratings, marketing, press tours, difficulty:**
    - Content tags on beats and ratings (G to NC-17) with real-world style rules, affecting audience,
      merchandise potential and critics.
