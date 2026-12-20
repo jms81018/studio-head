@@ -88,7 +88,7 @@ const PlaySaveSchema = z.object({
   flows: z.array(z.object({ week: z.number().int(), amount: z.number(), kind: z.enum(['marketing', 'theatrical', 'ancillary']), filmId: z.string() })),
   inbox: z.array(z.object({
     id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board']),
-    title: z.string(), body: z.string(), filmId: z.string().optional(), incidentId: z.string().optional(), attention: z.boolean(),
+    title: z.string(), body: z.string(), filmId: z.string().optional(), incidentId: z.string().optional(), attention: z.boolean(), boardStrike: z.boolean().optional(),
   })),
   desk: z.object({ offers: z.array(z.lazy(() => OfferSchema)), arrived: GameDate }),
   development: z.array(z.lazy(() => OfferSchema.extend({ bought: GameDate }))),
@@ -103,6 +103,14 @@ const PlaySaveSchema = z.object({
       settled: z.enum(['called', 'missed']).optional(), settledWeek: z.number().int().optional(), leak: z.boolean().optional(), truth: z.boolean().optional(),
     })),
     next: z.number().int().min(1),
+  }).optional(),
+  board: z.object({
+    confidence: z.number(), ratchet: z.number(), year: z.number().int(),
+    opened: z.number().int().optional(), proposed: z.array(z.object({ id: z.string(), kind: z.enum(['profit', 'cash', 'slate', 'hit', 'prestige', 'genre_profit', 'genre_hit', 'rival']), group: z.enum(['money', 'output', 'brand']), weight: z.number(), target: z.number(), genres: z.array(z.string()), rival: z.string().optional(), text: z.string() })), goals: z.array(z.object({ id: z.string(), kind: z.enum(['profit', 'cash', 'slate', 'hit', 'prestige', 'genre_profit', 'genre_hit', 'rival']), group: z.enum(['money', 'output', 'brand']), weight: z.number(), target: z.number(), genres: z.array(z.string()), rival: z.string().optional(), text: z.string() })), struck: z.string().optional(), cashLow: z.number(),
+    history: z.array(z.object({
+      year: z.number().int(), confidence: z.number(), struck: z.string().optional(),
+      goals: z.array(z.object({ id: z.string(), kind: z.string(), target: z.number(), met: z.boolean(), actual: z.number() })),
+    })),
   }).optional(),
 });
 

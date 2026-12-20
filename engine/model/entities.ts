@@ -378,6 +378,24 @@ const QuoteTiers = z.object({
  * the player never sees it, only the source's track record. It drifts slowly unless `fixed`.
  * Leanings tilt rumors about a studio's films: +1 talks them up, -1 runs them down.
  */
+/** A goal the board can set for a year (board goals). Targets by studio tier; money in 1985 dollars. */
+export const BoardGoalTemplate = z.object({
+  id: Id,
+  kind: z.enum(['profit', 'cash', 'slate', 'hit', 'prestige', 'genre_profit', 'genre_hit', 'rival']),
+  /** money (profit, cash), output (slate, hit, prestige) or brand (genre goals, rival). One of each is proposed first. */
+  group: z.enum(['money', 'output', 'brand']),
+  weight: z.number().min(0).max(30),
+  target: z.object({ indie: z.number(), mini_major: z.number(), major: z.number() }),
+  /** Only proposed to studios whose brand scores at least 60 on this axis. */
+  brand: z.enum(['familyFriendly', 'prestige', 'edgy', 'blockbuster']).optional(),
+  /** Genre goals: which genres count. */
+  genres: z.array(z.string()).default([]),
+  /** The board's words. {target} is filled in; {rival} for rival goals; {genres} for genre goals. */
+  text: z.string().min(1),
+  ext: Ext,
+});
+export type BoardGoalTemplate = z.infer<typeof BoardGoalTemplate>;
+
 export const GossipSource = z.object({
   id: Id,
   name: z.string().min(1),

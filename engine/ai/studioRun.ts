@@ -8,6 +8,7 @@ import { simulateFilm } from '../sim/film';
 import type { SimContext } from '../sim/quality';
 import { generateTalent, withTalent } from '../world/talent';
 import { absWeek, fromAbsWeek, planFilm, type BotPlan, type BotSkill } from './bots';
+import { judgeYear, newBoard, typicalOpenings, openYear, strikeOne, type BoardYear } from '../sim/board';
 import { actorsFreeAt, filmCap, scheduleFor } from '../play/schedule';
 import {
   botIncidentChoice, contingencyFor, incidentChoices, incidentsEnabled, lateIncident, postEnabled, productionEffect, resolveIncident, rollIncidents,
@@ -88,6 +89,8 @@ export interface RunYear {
   /** Cash at year end, in that year's dollars and in start-year dollars. */
   cash: number;
   cashReal: number;
+  /** Lowest cash during the year. */
+  cashLow: number;
 }
 
 export interface StudioRun {
@@ -95,6 +98,8 @@ export interface StudioRun {
   startCash: number;
   films: RunFilm[];
   years: RunYear[];
+  /** Board goals and verdicts per year (the bots don't read them; for calibration). */
+  board: BoardYear[];
   /** Out of business: cash could not fund a single film for a whole year. */
   broke: boolean;
   brokeYear?: number;
@@ -162,6 +167,8 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
   const releasesByYear = new Map<number, number>();
   const years: RunYear[] = [];
   let cash = startCash;
+  const board = newBoard(ctx, opts.startYear);
+  let cashLow = cash;
   let broke = false;
   let brokeYear: number | undefined;
   let yearsWithoutFilm = 0;
@@ -254,6 +261,12 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
     ctx = { ...ctx, statChanges: indexStatChanges(changes) };
     const greenlightWeeks = year < endYear ? Array.from({ length: slots }, (_, i) => 1 + Math.floor((i * 52) / slots)) : [];
     let greenlit = 0;
+    if (year < endYear) {
+      openYear(ctx, board, studio, year, `${opts.studioId}:${opts.startYear}:${opts.skill}:${JSON.stringify(rng.state())}`, cash);
+      // The bots don't strike: the board drops its least important goal itself.
+      Object.assign(board, strikeOne(board.proposed));
+    }
+    cashLow = cash;
     const overhead = year < endYear ? convertMoney(cfg, s.overheadPerYear[studio.tier], cfg.economy.baseYear, year, 'productionCost') : 0;
     bump(profitByYear, year, -overhead);
     bump(costByYear, year, overhead);
@@ -262,6 +275,7 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
       cash -= overhead / 52;
       cash += flows.get(now) ?? 0;
       flows.delete(now);
+      cashLow = Math.min(cashLow, cash);
       committed -= commitments.get(now) ?? 0;
       commitments.delete(now);
 
@@ -295,7 +309,13 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
       years.push({
         year, releases: releasesByYear.get(year) ?? 0, profit: profitByYear.get(year) ?? 0,
         cost: costByYear.get(year) ?? 0, revenue: revenueByYear.get(year) ?? 0,
-        cash: Math.round(cash), cashReal: Math.round(real(cash, year)),
+        cash: Math.round(cash), cashReal: Math.round(real(cash, year)), cashLow: Math.round(cashLow),
+      });
+      const rivalBest = typicalOpenings(slate(year).map((f) => f.record), studio.id);
+      judgeYear(ctx, board, {
+        profit: profitByYear.get(year) ?? 0, releases: releasesByYear.get(year) ?? 0, cashLow,
+        films: films.filter((f) => f.year === year).map((f) => ({ genre: f.genre, profit: f.profit, domestic: f.domestic, opening: f.opening, critic: f.criticScore })),
+        rivalBest,
       });
       if (yearsWithoutFilm >= 1) {
         broke = true;
@@ -306,10 +326,10 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
   // Money still owed after the last year (late releases' revenue) counts toward the final cash.
   for (const [, amount] of flows) cash += amount;
   const lastYear = years.at(-1)?.year ?? opts.startYear;
-  if (!opts.keepWorld) return { options: opts, startCash, films, years, broke, brokeYear, endCashReal: Math.round(real(cash, lastYear)) };
+  if (!opts.keepWorld) return { options: opts, startCash, films, years, board: board.history, broke, brokeYear, endCashReal: Math.round(real(cash, lastYear)) };
   const rivals = [...slates.entries()].filter(([y]) => y >= opts.startYear && y <= lastYear).flatMap(([, x]) => x.map((c) => c.record));
   return {
-    options: opts, startCash, films, years, broke, brokeYear, endCashReal: Math.round(real(cash, lastYear)),
+    options: opts, startCash, films, years, board: board.history, broke, brokeYear, endCashReal: Math.round(real(cash, lastYear)),
     world: { ...generated, statChanges: changes, films: [...released, ...rivals] },
   };
 }

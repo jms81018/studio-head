@@ -37,6 +37,8 @@ import { knownRange, reveal } from '../sim/discovery';
 import { rivalFor, trackingFor, weekendChart } from './paper';
 import { generateTalent, withTalent } from '../world/talent';
 import { historyFilms, recordValue, standingRecord, yearsBetween } from '../world/records';
+import { boardEnabled, boardWeek, openBoardYear, type BoardStep } from './board';
+import { newBoard } from '../sim/board';
 import { compactGossip, copyGossip, driftReliability, gossipEnabled, leakRumor, makeRumors, newGossip, settleRumors, type RumorContext } from './gossip';
 
 /** A running game: the play section and the world section of a save. */
@@ -162,6 +164,20 @@ const ledgerYear = (play: PlaySave, year: number): LedgerYear => {
 
 export const ledgerProfit = (l: LedgerYear) => l.theatrical + l.ancillary - l.spent - l.marketing - l.overhead;
 
+/**
+ * Board memos take ids from their own range so they never shift the shared counter that also names
+ * productions (and so seeds each film): the board is information only.
+ */
+const BOARD_IDS = 1_000_000_000;
+function boardInbox(play: PlaySave, date: GameDate, title: string, body: string, attention: boolean, strike?: boolean): InboxItem {
+  const base = BOARD_IDS + absWeek(date) * 10;
+  let id = base;
+  while (play.inbox.some((i) => i.id === id)) id++;
+  const item: InboxItem = { id, date, kind: 'board', title, body, attention, ...(strike ? { boardStrike: true } : {}) };
+  play.inbox.push(item);
+  return item;
+}
+
 function inbox(play: PlaySave, date: GameDate, kind: InboxKind, title: string, body: string, attention: boolean, filmId?: string): InboxItem {
   const item: InboxItem = { id: play.nextId++, date, kind, title, body, attention, ...(filmId ? { filmId } : {}) };
   play.inbox.push(item);
@@ -195,6 +211,15 @@ export function startGame(
     studio: studio.name, year: startYear, cash: moneyText(play.cash), count: offered.offers.length,
     best: best?.pitch.script.title ?? 'nothing yet', grade: best?.pitch.coverage ?? '—',
   }, new Set()), false);
+  // The board's first goals: for the start year if it is early enough, else from next January.
+  if (boardEnabled(ctx)) {
+    play.board = newBoard(ctx, startYear);
+    if (play.date.week <= 26) {
+      const step: BoardStep = { memos: [] };
+      openBoardYear(ctx, play, play.board, play.date, step);
+      for (const m of step.memos) boardInbox(play, play.date, m.title, m.body, m.attention, m.strike);
+    } else play.board.year = startYear;
+  }
   return { play, world };
 }
 
@@ -931,6 +956,19 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     compactGossip(ctx, gossip, now);
   }
 
+  // 6¾. The board: goals, the midyear check, the January verdict (information only until step 8).
+  if (boardEnabled(ctx)) {
+    const board = src.board ? { ...src.board, history: [...src.board.history] } : newBoard(ctx, date.week <= 26 ? date.year - 1 : date.year);
+    if (!src.board && date.week > 1 && date.week <= 26) {
+      const step: BoardStep = { memos: [] };
+      openBoardYear(ctx, play, board, date, step);
+      for (const m of step.memos) boardInbox(play, date, m.title, m.body, m.attention, m.strike);
+    }
+    const step = boardWeek(ctx, play, world, board, date);
+    for (const m of step.memos) boardInbox(play, date, m.title, m.body, m.attention, m.strike);
+    play.board = board;
+  }
+
   // 7. The desk: a fresh batch of scripts every few weeks.
   if (now - absWeek(play.desk.arrived) >= cfg.pipeline.pitchDeskEveryWeeks) {
     const offered = offerPitches(ctx, play);
@@ -954,7 +992,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   }
 
   if (play.inbox.length > cfg.pipeline.inboxKeep) play.inbox = play.inbox.slice(-cfg.pipeline.inboxKeep);
-  const events = play.inbox.filter((i) => i.id >= firstItem);
+  const events = play.inbox.filter((i) => (i.id >= BOARD_IDS ? absWeek(i.date) === now : i.id >= firstItem));
   void headlines;
   return { game: next, events, opened, finished };
 }

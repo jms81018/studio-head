@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import {
-  absWeek, advanceWeek, buyScript, decideIncident, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
+  absWeek, advanceWeek, buyScript, decideIncident, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, FIRST_START_YEAR, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
   type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
@@ -120,6 +120,7 @@ interface GameState {
   buyDraftScript: () => void;
   /** Choose how to handle a problem on a film in production. */
   decide: (filmId: string, incidentId: string, choiceId: string) => void;
+  strike: (goalId: string) => void;
   /** The draft as engine choices, if complete. */
   choices: () => FilmChoices | null;
   /** Greenlight the draft into the slate. */
@@ -377,6 +378,14 @@ export const useGame = create<GameState>((set, get) => {
       const { packBase, base, save, world } = get();
       if (!packBase || !base || !save) return;
       const out = decideIncident(base, { play: save, world }, filmId, incidentId, choiceId);
+      set({ ...gameState(packBase, out), dirty: true });
+      autosave(get, set);
+    },
+
+    strike: (goalId) => {
+      const { packBase, base, save, world } = get();
+      if (!packBase || !base || !save) return;
+      const out = strikeGoal(base, { play: save, world }, goalId);
       set({ ...gameState(packBase, out), dirty: true });
       autosave(get, set);
     },

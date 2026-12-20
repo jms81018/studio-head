@@ -67,7 +67,8 @@ describe('gossip column', () => {
     const settled = G.play.gossip!.rumors.filter((r) => r.settled && (r.kind === 'rival' || r.kind === 'set'));
     expect(settled.length).toBeGreaterThan(10);
     for (const r of settled.filter((x) => x.kind === 'rival')) expect(r.settled === 'called').toBe(r.truth);
-    for (const r of settled.filter((x) => x.kind === 'set' && x.truth)) expect(r.settled).toBe('called');
+    // A set rumor names a kind of trouble; only that kind makes it true, and a false one can't come true by luck.
+    for (const r of settled.filter((x) => x.kind === 'set')) expect(r.settled === 'called').toBe(!!r.truth);
     // A real casting tip never counts against a source: if the deal falls through it is dropped.
     for (const r of G.play.gossip!.rumors.filter((x) => x.kind === 'casting' && x.truth && x.settled)) expect(r.settled).toBe('called');
   });
@@ -160,16 +161,16 @@ describe('gossip column', () => {
     for (const r of dates) expect(r.settled === 'called').toBe(!!r.truth);
   });
 
-  it('confirmed-rumor narrowing is off by default, and when on adds at most half the event', () => {
-    expect(defaultBalance.gossip.confirmNarrowing).toBe(false);
+  it('confirmed-rumor narrowing is on, adds at most half the event, and moves no money', () => {
+    expect(defaultBalance.gossip.confirmNarrowing).toBe(true);
     expect(defaultBalance.gossip.confirmNarrowShare).toBeLessThanOrEqual(0.5);
     const cfg = structuredClone(defaultBalance);
-    cfg.gossip.confirmNarrowing = true;
-    const ctx: SimContext = { ...on, cfg };
-    const a = play(on, 'narrow-test', 104);
-    const b = play(ctx, 'narrow-test', 104);
-    // Money and films don't move; ranges can only get narrower.
+    cfg.gossip.confirmNarrowing = false;
+    const ctxOff: SimContext = { ...on, cfg };
+    const a = play(ctxOff, 'narrow-test', 104);
+    const b = play(on, 'narrow-test', 104);
     expect(b.play.cash).toBe(a.play.cash);
+    expect(b.play.films.map((f) => f.worldwide)).toEqual(a.play.films.map((f) => f.worldwide));
     let narrower = 0;
     for (const [id, stats] of Object.entries(b.play.discovered)) {
       for (const [stat, r] of Object.entries(stats)) {
@@ -181,7 +182,7 @@ describe('gossip column', () => {
     }
     const called = b.play.gossip!.rumors.filter((r) => r.kind === 'behaviour' && r.settled === 'called').length;
     if (called) expect(narrower).toBeGreaterThan(0);
-  });
+  }, 30_000);
 
   it('source cards show beats, leanings and track record, never reliability', () => {
     const cards = sourceCards(on, G.play);

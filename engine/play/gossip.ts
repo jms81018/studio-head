@@ -31,7 +31,7 @@ export interface Rumor {
   week: number;
   sourceId: string;
   kind: RumorKind;
-  /** set: trouble | buzz · rival: bad | good · casting: cast · behaviour: difficult | pro | unreliable · date: slip */
+  /** set: clash | injury | walkout | overage | overrun (a leak may say trouble | buzz) · rival: bad | good · casting: cast · behaviour: difficult | pro | unreliable · date: slip */
   claim: string;
   /** set/date: production id · rival: film record id · casting/behaviour: person id */
   subject: string;
@@ -104,6 +104,12 @@ const TROUBLE = new Set<Incident['kind']>(['clash', 'injury', 'walkout', 'overag
 const isTrouble = (i: Incident) => TROUBLE.has(i.kind);
 /** A set rumor is about the shoot as it stands: trouble that surfaces within this many weeks still counts. */
 const SET_WINDOW = 4;
+/** The kinds of set trouble a rumor can name; it comes true only if that kind happens. */
+const SET_KINDS = ['clash', 'injury', 'walkout', 'overage', 'overrun'] as const;
+const SET_WHAT: Record<string, string> = {
+  clash: 'a feud on the set', injury: 'an injury', walkout: 'a star walking off', overage: 'money trouble', overrun: 'the shoot running long',
+  trouble: 'trouble on the set', buzz: 'great dailies',
+};
 
 const personName = (ctx: SimContext, id: string | undefined) => {
   const p = id ? ctx.db.actors[id] ?? ctx.db.directors[id] : undefined;
@@ -145,12 +151,16 @@ type Draft = Omit<Rumor, 'id' | 'week' | 'sourceId' | 'text'> & { key: string; v
 function setRumor(rc: RumorContext, g: GossipState, truth: boolean): Draft | undefined {
   const { ctx, play, now } = rc;
   const shooting = play.slate.filter((p) => !p.result && now >= p.schedule.shootStart && now < p.schedule.ready && !openAbout(g, 'set', p.id));
-  const known = (p: Production) => (p.incidents ?? []).some((i) => isTrouble(i) && i.week <= now);
-  const pool = shooting.filter((p) => known(p) === truth);
-  if (!pool.length) return undefined;
-  const p = rc.rng.pick(pool);
+  // True: that kind of trouble has happened. False: it hasn't, and won't within the window, so a false
+  // rumor can't come true by luck.
+  const options = shooting.flatMap((p) => SET_KINDS.filter((k) => {
+    const has = (p.incidents ?? []).some((i) => i.kind === k && i.week <= (truth ? now : now + SET_WINDOW));
+    return has === truth;
+  }).map((k) => ({ p, k })));
+  if (!options.length) return undefined;
+  const { p, k } = rc.rng.pick(options);
   const vars = setVars(ctx, play, p);
-  return { kind: 'set', claim: 'trouble', subject: p.id, what: `trouble on the set of ‘${vars.title}’`, settleBy: absWeek(p.release) + 26, key: 'gossip_set_trouble', vars };
+  return { kind: 'set', claim: k, subject: p.id, what: `${SET_WHAT[k]} on ‘${vars.title}’`, settleBy: absWeek(p.release) + 26, key: `gossip_set_${k}`, vars };
 }
 
 function setVars(ctx: SimContext, play: PlaySave, p: Production) {
@@ -232,21 +242,27 @@ const hiddenOf = (ctx: SimContext, id: string, date: { year: number; week: numbe
 function behaviourRumor(rc: RumorContext, g: GossipState, truth: boolean): Draft | undefined {
   const { ctx, play, now } = rc;
   const date = fromAbsWeek(now);
-  const mine = new Set(play.slate.filter((p) => !p.result).flatMap((p) => [p.directorId, ...p.cast.map((c) => c.personId)]));
-  const actors = Object.values(ctx.db.actors).filter((a) => isWorking(ctx.cfg, a, date.year)
-    && (mine.has(a.id) || (personStatsAt(ctx.cfg, a, date, ctx.statChanges).stats.draw ?? 0) >= 50));
-  const directors = Object.values(ctx.db.directors).filter((d) => isWorking(ctx.cfg, d, date.year, 0));
-  const claim = rc.rng.pick(Object.keys(BEHAVIOUR));
+  // Aimed where it can be settled: the directors and leads of your films not yet out (their
+  // professionalism shows at release, their ego when a shoot goes wrong), then people you've worked
+  // with and the names in demand you are likely to hire.
+  const unreleased = play.slate.filter((p) => !p.result);
+  const mine = new Set(unreleased.flatMap((p) => [p.directorId, ...p.cast.filter((c) => c.role === 'lead').map((c) => c.personId)]));
+  const worked = new Set(play.slate.filter((p) => p.result).flatMap((p) => [p.directorId, ...p.cast.map((c) => c.personId)]));
+  const likely = Object.values(ctx.db.actors).filter((a) => isWorking(ctx.cfg, a, date.year)
+    && (worked.has(a.id) || (personStatsAt(ctx.cfg, a, date, ctx.statChanges).stats.draw ?? 0) >= 60)).map((a) => a.id);
+  const likelyDirectors = Object.values(ctx.db.directors).filter((d) => isWorking(ctx.cfg, d, date.year, 0) && worked.has(d.id)).map((d) => d.id);
+  const claim = rc.rng.weighted(Object.keys(BEHAVIOUR), (k) => (BEHAVIOUR[k]!.stat === 'professionalism' ? 2 : 1));
   const b = BEHAVIOUR[claim]!;
-  const pool = [...actors, ...directors].filter((p) => {
-    if (openAbout(g, 'behaviour', p.id)) return false;
-    const v = hiddenOf(ctx, p.id, date)?.[b.stat];
+  const fits = (id: string) => {
+    if (openAbout(g, 'behaviour', id)) return false;
+    const v = hiddenOf(ctx, id, date)?.[b.stat];
     return v !== undefined && (truth ? b.holds(v) : b.opposite(v));
-  });
-  if (!pool.length) return undefined;
-  // Your own people first: that is where the column is most useful.
-  const own = pool.filter((p) => mine.has(p.id));
-  const p = own.length && rc.rng.chance(0.4) ? rc.rng.pick(own) : rc.rng.pick(pool);
+  };
+  const own = [...mine].filter(fits);
+  const wider = [...new Set([...likely, ...likelyDirectors])].filter((id) => !mine.has(id) && fits(id));
+  if (!own.length && !wider.length) return undefined;
+  const id = own.length && (!wider.length || rc.rng.chance(0.75)) ? rc.rng.pick(own) : rc.rng.pick(wider);
+  const p = { id };
   const name = personName(ctx, p.id);
   const isDirector = !!ctx.db.directors[p.id];
   return {
@@ -289,8 +305,13 @@ export function makeRumors(rc: RumorContext, g: GossipState): Rumor[] {
     const beats = [...source.beats].sort(() => rc.rng.next() - 0.5);
     for (const beat of beats) {
       const make = MAKERS[beat];
-      const d = make?.(rc, g, truth, source);
-      if (!d) continue;
+      if (!make) continue;
+      // Only a beat with both a true and a false story to tell, so the truth draw alone decides:
+      // otherwise beats where true stories are scarce would tilt the source's record toward misses.
+      const yes = make(rc, g, true, source);
+      const no = make(rc, g, false, source);
+      if (!yes || !no) continue;
+      const d = truth ? yes : no;
       const r = { ...finish(rc, g, source, d), truth: d.claimTrue ?? truth };
       out.push(r);
       g.rumors.push(r);
@@ -311,10 +332,11 @@ export function leakRumor(rc: RumorContext, g: GossipState, p: Production, inc: 
   if (!sources.length) return undefined;
   const source = rc.rng.weighted(sources, (s) => reliabilityOf(rc.ctx, g, s.id));
   const buzz = inc.kind === 'dailies';
+  const claim = buzz ? 'buzz' : (SET_KINDS as readonly string[]).includes(inc.kind) ? inc.kind : 'trouble';
   const title = p.pitch.script.title;
   const r: Rumor = {
-    id: `r${g.next++}`, week: rc.now, sourceId: source.id, kind: 'set', claim: buzz ? 'buzz' : 'trouble', subject: p.id, leak: true,
-    what: buzz ? `the buzz on ‘${title}’` : `trouble on the set of ‘${title}’`, settleBy: absWeek(p.release) + 26,
+    id: `r${g.next++}`, week: rc.now, sourceId: source.id, kind: 'set', claim, subject: p.id, leak: true,
+    what: `${SET_WHAT[claim]} on ‘${title}’`, settleBy: absWeek(p.release) + 26,
     text: voice(rc, source, leakText, true), truth: true,
   };
   g.rumors.push(r);
@@ -344,9 +366,11 @@ export function settleRumors(ctx: SimContext, play: PlaySave, g: GossipState, no
       const p = play.slate.find((x) => x.id === r.subject);
       if (!p?.result) continue;
       const incidents = p.incidents ?? [];
-      const trouble = incidents.some((i) => isTrouble(i) && i.week <= r.week + SET_WINDOW);
-      const buzz = incidents.some((i) => i.kind === 'dailies') || p.result.finalQuality >= 70;
-      settle(r, r.claim === 'trouble' ? trouble : buzz);
+      const within = (i: Incident) => i.week <= r.week + SET_WINDOW;
+      const happened = r.claim === 'buzz' ? incidents.some((i) => i.kind === 'dailies') || p.result.finalQuality >= 70
+        : r.claim === 'trouble' ? incidents.some((i) => isTrouble(i) && within(i))
+        : incidents.some((i) => i.kind === r.claim && within(i));
+      settle(r, happened);
     } else if (r.kind === 'rival') {
       const rel = Number(r.about);
       if (now < rel) continue;

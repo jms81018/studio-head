@@ -16,6 +16,7 @@ my-pack/
 ├─ films.json           historical films (careers and records before the start year)
 ├─ critics.json         named critics with biases, tastes and signature quotes
 ├─ gossip_sources.json  columnists and tipsters for the gossip column
+├─ board_goals.json     goals the board can set each year
 ├─ story_beats.json     bookable story moments (twists, deaths, cameos…)
 ├─ titles.json          word lists (merged across packs): film title patterns and words
 ├─ loglines.json        word lists: logline templates, heroes, goals, threats
@@ -275,11 +276,31 @@ Films can also carry universe fields (data only in version one): `kind` (`film` 
 - `intros` set the voice. An intro ending in a word ("hears that") runs into the sentence; one ending
   in `:` or `!` starts a new one. Leaks, which are written as headlines, only use the second kind.
 
-Rumor bodies come from `headlines.json` keys `gossip_set_trouble`, `gossip_rival_bad`,
+Rumor bodies come from `headlines.json` keys `gossip_set_clash`, `gossip_set_injury`,
+`gossip_set_walkout`, `gossip_set_overage`, `gossip_set_overrun`, `gossip_rival_bad`,
 `gossip_rival_good`, `gossip_casting`, `gossip_behaviour_difficult`, `gossip_behaviour_pro`,
 `gossip_behaviour_unreliable` (`{star}`, `{role}`) and `gossip_date_slip`; notes when a rumor settles use `gossip_called` and
 `gossip_missed` (`{source}`, `{what}`). True and false rumors use the same templates. The column's
 title is `trade.gossipTitle` in the era skin.
+
+### Board goal
+
+```json
+{
+  "id": "mypack:goal.awards_bait", "kind": "prestige", "group": "brand", "weight": 6, "brand": "prestige",
+  "target": { "indie": 80, "mini_major": 80, "major": 82 },
+  "text": "Win the critics over: one picture at {target} or better."
+}
+```
+
+- `kind`: `profit` and `cash` (money, in 1985 dollars, scaled to the year), `slate` (releases),
+  `hit` (best domestic gross), `prestige` (best critic score), `genre_profit` (profitable films in
+  `genres`), `genre_hit` (best domestic gross in `genres`), `rival` (open bigger than the rival's typical
+  opening; `{rival}` names it).
+- `group`: each year the board proposes one `money`, one `output` and one `brand` goal plus one more,
+  never two of the same kind. `brand` limits a goal to studios scoring 60+ on that brand axis.
+- `weight` is how much confidence the goal is worth, met or missed.
+- `{target}` and `{genres}` are filled in.
 
 ### Story beat
 

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import {
-  sourceCards,
+  sourceCards, goalProgress, boardMood,
   absWeek, committedSpend, developmentCap, incidentChoices, openIncidents, filmCap, filmsInProgress, fromAbsWeek, frontPage, headline, isWorking, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
   type ChartRow, type EraSkin, type FrontPage as Paper, type InboxItem, type MainEvent, type PitchOffer, type PlaySave, type Production, type SimContext,
 } from '../../../engine';
@@ -38,6 +38,27 @@ export function Hub() {
 
 // ─── The office strip ───────────────────────────────────────────────────────
 
+/** The board's goals for the year and its mood. Information only until step 8. */
+function BoardStrip() {
+  const g = useGame();
+  const save = g.save!;
+  const b = save.board;
+  if (!b || !b.proposed.length) return null;
+  const rows = goalProgress(save, g.world!);
+  const open = !b.goals.length;
+  return (
+    <div className="h-board tex" title={rows.map((r) => r.goal.text).join('\n')}>
+      <div className="h-board-head"><b>Board</b> {b.confidence} · {boardMood(b.confidence)}</div>
+      {open ? <div className="h-board-open">Strike one of {b.proposed.length} goals (in-tray)</div> : rows.map((r) => (
+        <div key={r.goal.id} className={`h-board-goal${r.met ? ' met' : ''}`}>
+          <span className="h-board-bar"><i style={{ width: `${Math.round(r.share * 100)}%` }} /></span>
+          <span className="h-board-label">{r.goal.kind === 'genre_profit' || r.goal.kind === 'genre_hit' ? 'brand' : r.goal.kind}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function OfficeStrip() {
   const g = useGame();
   const ctx = ctxOf(g)!;
@@ -57,6 +78,7 @@ function OfficeStrip() {
           <span>Committed</span><b>{money(committedSpend(save))}</b>
           <span>{save.date.year} so far</span><b className={year && ledgerProfit(year) < 0 ? 'bad' : ''}>{money(year ? ledgerProfit(year) : 0)}</b>
         </div>
+        <BoardStrip />
         <div className="h-go">
           <button className="h-btn ghost" onClick={() => g.setView({ kind: g.view.kind === 'records' ? 'hub' : 'records' })}>Records</button>
           <button className="h-btn week" onClick={g.nextWeek}>Next week</button>
@@ -522,6 +544,22 @@ function InTray({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin: Er
       }
       const done = p?.incidents?.find((x) => x.id === i.incidentId);
       return done?.choice ? <span className="h-decided">{done.byDefault ? 'Line producer\'s call' : 'Decided'}: {incidentChoices(ctx, done, { budget: p!.budget, directorId: p!.directorId, cast: p!.cast, greenlit: p!.greenlit }).find((c) => c.id === done.choice)?.label}</span> : null;
+    }
+    if (i.boardStrike) {
+      const b = save.board;
+      if (b && !b.goals.length && b.proposed.length) {
+        return (
+          <div className="h-choices">
+            {b.proposed.map((goal) => (
+              <button key={goal.id} className="h-stamp" title={goal.text} onClick={() => g.strike(goal.id)}>Strike: {goal.text}</button>
+            ))}
+          </div>
+        );
+      }
+      const current = b && b.year === i.date.year;
+      const struck = current ? b.struck : b?.history.find((h) => h.year === i.date.year)?.struck;
+      const text = current ? b.proposed.find((x) => x.id === struck)?.text : undefined;
+      return struck ? <span className="h-decided">Struck: {text ?? 'one goal'}</span> : null;
     }
     if (i.kind === 'scripts' || i.kind === 'welcome') return <button className="h-stamp" onClick={() => { g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); }}>Read the scripts</button>;
     return null;

@@ -514,16 +514,6 @@
     "Scheduling tug-of-war over {star} as ‘{title}’ runs long",
     "{star} caught between ‘{title}’ and their next picture"
   ],
-  "gossip_set_trouble": [
-    "all is not well on the set of {studio}'s ‘{title}’. Raised voices, closed doors, a crew counting the days.",
-    "word from the ‘{title}’ shoot is that {director} and {star} have stopped speaking between takes.",
-    "the ‘{title}’ schedule is said to be slipping, and {studio} is pretending not to notice.",
-    "a little bird says {star} has been seen leaving the ‘{title}’ set early. More than once.",
-    "which {genre} at {studio} has the crew whispering about overtime? Hint: it stars {star}.",
-    "expect delays on ‘{title}’. Somebody on that set is very unhappy, and it isn't the caterer.",
-    "{director} is said to be ‘at the end of a very short rope’ on ‘{title}’.",
-    "the dailies on ‘{title}’ are reportedly fine. It's everything between them that isn't."
-  ],
   "gossip_rival_bad": [
     "the early screenings of {studio}'s ‘{title}’ did not go well. One guest left at the halfway mark and kept walking.",
     "{studio} is quietly trimming the campaign for ‘{title}’. Draw your own conclusions.",
@@ -587,5 +577,35 @@
     "someone at {studio} has been asking about later dates for ‘{title}’.",
     "{director} wants more time on ‘{title}’, and is going to get it one way or another.",
     "the crew on ‘{title}’ is already talking about overtime."
+  ],
+  "gossip_set_clash": [
+    "{director} and {star} have stopped speaking between takes on ‘{title}’.",
+    "raised voices and slammed doors on the set of {studio}'s ‘{title}’. {star} and {director} do not agree.",
+    "the ‘{title}’ crew is said to be taking sides in a feud between {director} and {star}.",
+    "{star} has reportedly asked for a word with {studio} about {director}. Not a kind word."
+  ],
+  "gossip_set_injury": [
+    "{star} was helped off the set of ‘{title}’ and hasn't been back since.",
+    "a stunt on ‘{title}’ went wrong, and {studio} is keeping very quiet about who got hurt.",
+    "{star} is said to be nursing an injury on ‘{title}’. The doctor's car has been seen at the gate.",
+    "someone on ‘{title}’ is in a sling this week, and it isn't a prop."
+  ],
+  "gossip_set_walkout": [
+    "{star} walked off the ‘{title}’ set and went home. The crew waited all afternoon.",
+    "{star}'s trailer on ‘{title}’ sat empty for two days this week. Contract talks, apparently.",
+    "{studio} is said to be pleading with {star} to come back to ‘{title}’.",
+    "the ‘{title}’ call sheet listed {star}. {star} didn't get the memo, or ignored it."
+  ],
+  "gossip_set_overage": [
+    "the accountants at {studio} are said to be very unhappy about ‘{title}’.",
+    "‘{title}’ is reportedly over budget, and {director} wants more.",
+    "{studio}'s money men paid a visit to the ‘{title}’ set. They didn't stay for lunch.",
+    "the ‘{title}’ budget has a new number in it, and it's bigger."
+  ],
+  "gossip_set_overrun": [
+    "the ‘{title}’ shoot is running long. {director} wants more days.",
+    "‘{title}’ was meant to wrap soon. Nobody on set believes that any more.",
+    "{director} is behind on ‘{title}’, and the schedule has no slack left.",
+    "the ‘{title}’ crew has been told to keep next month free."
   ]
 }

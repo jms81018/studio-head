@@ -208,10 +208,17 @@ Next actions:
       - **Step 2, done:** behaviour rumors (difficult, a pro, unreliable: ego and professionalism),
         settled the next time something shows that side of the person; rumors that your own films
         are running behind; source cards ("The sources") with beats, leanings and yearly records.
-        Confirmed-rumor narrowing is built and measured but **off** (`gossip.confirmNarrowing`) until
-        the owner decides.
-   4. **Yearly board goals:** design summary in
-      [docs/proposals/board-goals.md](docs/proposals/board-goals.md), waiting for the owner.
+        Confirmed-rumor narrowing is **on** (owner approved after a second 300-game measurement).
+        Behaviour rumors are aimed at your own leads and director and your likely hires; set rumors
+        name a kind of trouble (an injury rumor needs an injury); a source only speaks on a beat
+        where it has both a true and a false story.
+   4. **Yearly board goals:** built, **off until the owner switches them on** (`board.enabled`).
+      Approved design in [docs/proposals/board-goals.md](docs/proposals/board-goals.md): four
+      goals proposed each January, you strike one (or the board drops its least important after two
+      weeks), a midyear memo, the January verdict, confidence 0–100 shown in the studio bar.
+      Goals are pack data (`board_goals.json`). Information only until step 8. Calibrated on the
+      balance bots (numbers in DECISIONS.md). Not yet built from the design: rival trade stories
+      about board patience.
    5. *(board goals, above)* a few targets a year, judged in January; sets up board patience, the
       step 8 safety net and difficulty.
    5. **Script supply** (approved; see above).

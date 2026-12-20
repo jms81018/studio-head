@@ -1,0 +1,169 @@
+/**
+ * Yearly board goals: the pure rules, shared by the weekly game and the headless studio runner (so the
+ * balance report can say how often each bot level meets them). Goals are pack data (board_goals.json).
+ * Information only until step 8: confidence moves no money and blocks nothing.
+ */
+import type { BoardGoalTemplate, Studio } from '../model/entities';
+import { Rng } from '../rng/rng';
+import { convertMoney } from './economy';
+import type { SimContext } from './quality';
+import { clamp } from './util';
+
+export interface BoardGoal {
+  /** The template's id. */
+  id: string;
+  kind: BoardGoalTemplate['kind'];
+  group: BoardGoalTemplate['group'];
+  weight: number;
+  /** In that year's dollars for money goals; a count or a score otherwise. */
+  target: number;
+  genres: string[];
+  rival?: string;
+  text: string;
+}
+
+/** What a studio did in a year, as the board reads it. */
+export interface YearOutcome {
+  profit: number;
+  releases: number;
+  cashLow: number;
+  films: { genre: string; profit: number; domestic: number; opening: number; critic: number }[];
+  /** Typical (median) opening weekend of each other studio that year. */
+  rivalBest: Record<string, number>;
+}
+
+export interface BoardYear {
+  year: number;
+  goals: { id: string; kind: BoardGoal['kind']; target: number; met: boolean; actual: number }[];
+  /** Confidence after the verdict. */
+  confidence: number;
+  struck?: string;
+}
+
+/** The board's standing, kept in the save. */
+export interface BoardState {
+  confidence: number;
+  /** Target multiplier: up after years when every goal was met, down after years when none was. */
+  ratchet: number;
+  /** The year the current goals are for. */
+  year: number;
+  proposed: BoardGoal[];
+  /** The goals for the year once one is struck (empty while the choice is open). */
+  goals: BoardGoal[];
+  struck?: string;
+  /** Absolute week the goals were proposed (the strike deadline counts from here). */
+  opened?: number;
+  cashLow: number;
+  history: BoardYear[];
+}
+
+const MONEY = new Set<BoardGoal['kind']>(['profit', 'cash', 'hit', 'genre_hit']);
+const COUNT = new Set<BoardGoal['kind']>(['slate']);
+
+const genreNames = (ctx: SimContext, ids: string[]) => {
+  const names = ids.map((id) => (ctx.db.genres[id]?.name ?? id).toLowerCase());
+  return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`;
+};
+
+function money(n: number): string {
+  if (Math.abs(n) >= 1e6) return `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M`;
+  return `$${Math.round(n / 1e3)}K`;
+}
+
+/** The rival the board measures you against: the biggest other studio of your tier, or the next tier up. */
+export function boardRival(ctx: SimContext, studio: Studio): Studio | undefined {
+  const others = Object.values(ctx.db.studios).filter((s) => s.id !== studio.id);
+  const same = others.filter((s) => s.tier === studio.tier);
+  return (same.length ? same : others).sort((a, b) => b.cash - a.cash)[0];
+}
+
+function makeGoal(ctx: SimContext, t: BoardGoalTemplate, studio: Studio, year: number, ratchet: number): BoardGoal {
+  const base = t.target[studio.tier];
+  let target = base;
+  if (MONEY.has(t.kind)) target = Math.round(convertMoney(ctx.cfg, base * ratchet, 1985, year, 'productionCost') / 1e5) * 1e5;
+  else if (COUNT.has(t.kind)) target = Math.max(1, Math.round(base * ratchet));
+  else if (t.kind === 'prestige') target = Math.round(clamp(base + (ratchet - 1) * 30, 50, 95));
+  const rival = t.kind === 'rival' ? boardRival(ctx, studio) : undefined;
+  const text = t.text.replace('{target}', MONEY.has(t.kind) ? money(target) : String(target))
+    .replace('{rival}', rival?.name ?? 'our rivals').replace('{genres}', genreNames(ctx, t.genres));
+  return { id: t.id, kind: t.kind, group: t.group, weight: t.weight, target, genres: t.genres, ...(rival ? { rival: rival.id } : {}), text };
+}
+
+/** Four goals for the year: one money, one output, one brand (or rival) goal, then one more of any group. */
+export function proposeGoals(ctx: SimContext, studio: Studio, year: number, ratchet: number, rng: Rng): BoardGoal[] {
+  const fits = Object.values(ctx.db.board_goals).filter((t) => !t.brand || studio.brand[t.brand] >= 60);
+  const out: BoardGoalTemplate[] = [];
+  for (const group of ['money', 'output', 'brand'] as const) {
+    const pool = fits.filter((t) => t.group === group && !out.some((o) => o.kind === t.kind));
+    if (pool.length) out.push(rng.weighted(pool, (t) => t.weight));
+  }
+  const rest = fits.filter((t) => !out.includes(t) && !out.some((o) => o.kind === t.kind));
+  if (rest.length) out.push(rng.weighted(rest, (t) => t.weight));
+  return out.map((t) => makeGoal(ctx, t, studio, year, ratchet));
+}
+
+/** What a goal measures in the year's outcome. */
+export function goalActual(g: BoardGoal, o: YearOutcome): number {
+  const inGenres = o.films.filter((f) => g.genres.includes(f.genre));
+  switch (g.kind) {
+    case 'profit': return o.profit;
+    case 'cash': return o.cashLow;
+    case 'slate': return o.releases;
+    case 'hit': return Math.max(0, ...o.films.map((f) => f.domestic));
+    case 'prestige': return Math.max(0, ...o.films.map((f) => f.critic));
+    case 'genre_profit': return inGenres.filter((f) => f.profit > 0).length;
+    case 'genre_hit': return Math.max(0, ...inGenres.map((f) => f.domestic));
+    case 'rival': return Math.max(0, ...o.films.map((f) => f.opening));
+  }
+}
+
+export function goalMet(g: BoardGoal, o: YearOutcome): boolean {
+  const a = goalActual(g, o);
+  if (g.kind === 'rival') return o.films.length > 0 && a > (o.rivalBest[g.rival ?? ''] ?? 0);
+  return a >= g.target;
+}
+
+/** The goals that remain after striking one (or the board's own choice: it drops its least important). */
+export function strikeOne(proposed: BoardGoal[], id?: string): { goals: BoardGoal[]; struck: string } {
+  const drop = id && proposed.some((g) => g.id === id) ? id : [...proposed].sort((a, b) => a.weight - b.weight)[0]?.id ?? '';
+  return { goals: proposed.filter((g) => g.id !== drop), struck: drop };
+}
+
+/** Judge a year: confidence and ratchet move, and the year goes into the history. */
+export function judgeYear(ctx: SimContext, state: BoardState, o: YearOutcome): BoardYear {
+  const b = ctx.cfg.board;
+  const results = state.goals.map((g) => ({ id: g.id, kind: g.kind, target: g.target, met: goalMet(g, o), actual: goalActual(g, o) }));
+  const met = results.filter((r) => r.met).length;
+  let delta = state.goals.reduce((t, g, i) => t + (results[i]!.met ? g.weight : -g.weight), 0);
+  if (results.length && met === results.length) delta += b.allMetBonus;
+  if (results.length && met === 0 && o.profit < 0) delta -= b.noneMetPenalty;
+  state.confidence = Math.round(clamp(state.confidence + delta, 0, 100));
+  if (results.length && met === results.length) state.ratchet = Math.min(b.ratchetMax, state.ratchet + b.ratchetStep);
+  else if (results.length && met === 0) state.ratchet = Math.max(b.ratchetMin, state.ratchet - b.ratchetStep);
+  const year: BoardYear = { year: state.year, goals: results, confidence: state.confidence, ...(state.struck ? { struck: state.struck } : {}) };
+  state.history.push(year);
+  return year;
+}
+
+export function newBoard(ctx: SimContext, year: number): BoardState {
+  return { confidence: ctx.cfg.board.startConfidence, ratchet: 1, year, proposed: [], goals: [], cashLow: 0, history: [] };
+}
+
+/** Open a new year: four proposals, choice open. */
+export function openYear(ctx: SimContext, state: BoardState, studio: Studio, year: number, seed: string, cash: number, opened?: number) {
+  state.year = year;
+  if (opened !== undefined) state.opened = opened;
+  state.proposed = proposeGoals(ctx, studio, year, state.ratchet, new Rng(`${seed}:board:${year}`));
+  state.goals = [];
+  delete state.struck;
+  state.cashLow = cash;
+}
+
+export const boardMoney = money;
+
+/** Each other studio's typical (median) opening weekend from a year's films. */
+export function typicalOpenings(films: readonly { studioId: string; opening: number }[], exclude: string): Record<string, number> {
+  const by = new Map<string, number[]>();
+  for (const f of films) if (f.studioId !== exclude) by.set(f.studioId, [...(by.get(f.studioId) ?? []), f.opening]);
+  return Object.fromEntries([...by].map(([id, xs]) => { xs.sort((a, b) => a - b); return [id, xs[Math.floor(xs.length / 2)]!]; }));
+}

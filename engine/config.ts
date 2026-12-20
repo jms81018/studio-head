@@ -206,6 +206,11 @@ export const BalanceConfig = z.object({
     rivalLookaheadWeeks: z.tuple([z.number().int(), z.number().int()]), castingLookaheadWeeks: z.tuple([z.number().int(), z.number().int()]),
     behaviourHorizonWeeks: z.number().int().min(1), confirmNarrowing: z.boolean(), confirmNarrowShare: z.number().min(0).max(0.5),
   }),
+  board: z.object({
+    enabled: z.boolean(), startConfidence: z.number().min(0).max(100), strikeCost: z.number().min(0),
+    allMetBonus: z.number().min(0), noneMetPenalty: z.number().min(0), strikeWeeks: z.number().int().min(1),
+    ratchetStep: z.number().min(0), ratchetMin: z.number().positive(), ratchetMax: z.number().positive(),
+  }),
   pipeline: z.object({
     preProductionWeeks: z.number().int().min(1).max(30), maxRunWeeks: z.number().int().min(4).max(60),
     pitchDeskEveryWeeks: z.number().int().min(1).max(26), chartSize: z.number().int().min(5).max(20),

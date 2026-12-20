@@ -1,7 +1,9 @@
 # Proposal: yearly board goals
 
-> **Status: proposal, not approved.** Nothing here is built. No money, hype or box office effect: the
-> economy is unchanged. Consequences (firing, the safety net) arrive with difficulty in step 8.
+> **Status: approved and built (off until the owner switches it on; calibration in DECISIONS.md).**
+> The board proposes four and you strike one; confidence is information only until step 8. Not built
+> yet: trade stories about board patience. Consequences (firing, the safety net) arrive with
+> difficulty in step 8.
 
 ## What it is
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Ext, Id, Year } from './common';
-import { Actor, Arc, Character, Critic, Director, Film, Franchise, Genre, GossipSource, Property, RightsHolder, StoryBeat, Studio, Universe } from './entities';
+import { Actor, Arc, BoardGoalTemplate, Character, Critic, Director, Film, Franchise, Genre, GossipSource, Property, RightsHolder, StoryBeat, Studio, Universe } from './entities';
 import { EraSkin } from './skin';
 
 export const PACK_FORMAT_VERSION = 1;
@@ -61,6 +61,7 @@ export const COLLECTIONS = {
   films: { idType: 'film', schema: Film },
   critics: { idType: 'critic', schema: Critic },
   gossip_sources: { idType: 'source', schema: GossipSource },
+  board_goals: { idType: 'goal', schema: BoardGoalTemplate },
   story_beats: { idType: 'beat', schema: StoryBeat },
   eras: { idType: 'era', schema: EraSkin },
 } as const;
@@ -94,6 +95,7 @@ export interface Database {
   films: Record<string, Film>;
   critics: Record<string, Critic>;
   gossip_sources: Record<string, GossipSource>;
+  board_goals: Record<string, BoardGoalTemplate>;
   story_beats: Record<string, StoryBeat>;
   /** Era skins (presentation only). */
   eras: Record<string, EraSkin>;
@@ -109,5 +111,5 @@ export function list(db: Database, key: string): string[] {
 }
 
 export function emptyDatabase(): Database {
-  return { actors: {}, directors: {}, studios: {}, genres: {}, franchises: {}, characters: {}, rights_holders: {}, properties: {}, arcs: {}, universes: {}, films: {}, critics: {}, gossip_sources: {}, story_beats: {}, eras: {}, lists: {} };
+  return { actors: {}, directors: {}, studios: {}, genres: {}, franchises: {}, characters: {}, rights_holders: {}, properties: {}, arcs: {}, universes: {}, films: {}, critics: {}, gossip_sources: {}, board_goals: {}, story_beats: {}, eras: {}, lists: {} };
 }

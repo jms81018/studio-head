@@ -32,7 +32,10 @@ function observerBase(packBase: SimContext): SimContext {
     const any = Object.values(packBase.db.studios)[0];
     if (!any) throw new Error('no studios to build a world with');
     const observer: Studio = { ...any, id: OBSERVER_ID, name: 'The trade press', cash: 0 };
-    ctx = { ...packBase, db: { ...packBase.db, studios: { ...packBase.db.studios, [OBSERVER_ID]: observer } } };
+    // The observer reads no gossip and answers to no board: both are information only, so the past is
+    // the same with them off, and building it is faster.
+    const cfg = { ...packBase.cfg, gossip: { ...packBase.cfg.gossip, enabled: false }, board: { ...packBase.cfg.board, enabled: false } };
+    ctx = { ...packBase, cfg, db: { ...packBase.db, studios: { ...packBase.db.studios, [OBSERVER_ID]: observer } } };
     observerDbs.set(packBase, ctx);
   }
   return ctx;

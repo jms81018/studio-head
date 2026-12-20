@@ -1,3 +1,4 @@
+import type { BoardState } from '../sim/board';
 import type { GossipState } from './gossip';
 import type { Schedule } from './schedule';
 import type { Incident } from './incidents';
@@ -85,6 +86,8 @@ export interface InboxItem {
   incidentId?: string;
   /** Stops "sim until something needs me". */
   attention: boolean;
+  /** The board's yearly proposals, waiting for you to strike one. */
+  boardStrike?: boolean;
 }
 
 /** One line of a film's production log: what happened on set, who was involved, and whether the press heard. */
@@ -165,4 +168,6 @@ export interface PlaySave {
   nextId: number;
   /** The gossip column: sources' standing and recent rumors. Absent in older saves until their first week. */
   gossip?: GossipState;
+  /** Board goals and confidence. Absent in older saves until their first week. */
+  board?: BoardState;
 }

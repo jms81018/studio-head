@@ -398,9 +398,21 @@
     "rivalLookaheadWeeks": [2, 10],
     "castingLookaheadWeeks": [1, 4],
     "behaviourHorizonWeeks": 104,
-    "_confirm": "OFF until the owner has seen the measurements: when a behaviour rumor is confirmed by an event, the stat's range narrows further by confirmNarrowShare of the narrowing the event itself gave (owner: at most half).",
-    "confirmNarrowing": false,
+    "_confirm": "ON (owner approved after measurements): when a behaviour rumor is confirmed by an event, the stat's range narrows further by confirmNarrowShare of the narrowing the event itself gave (owner: at most half).",
+    "confirmNarrowing": true,
     "confirmNarrowShare": 0.5
+  },
+  "board": {
+    "_readme": "Yearly board goals. OFF until the owner has seen how often each bot level meets them. Information only until step 8: confidence moves no money and blocks nothing. The goals themselves are pack data (board_goals.json). Each January the board proposes four, you strike one (costing strikeCost confidence) within strikeWeeks or the board drops its least important. Next January each goal met adds its weight, each missed takes it away; all met adds allMetBonus, none met in a losing year takes noneMetPenalty. Targets scale by ratchet: up ratchetStep after a year with all goals met, down after a year with none, inside ratchetMin–ratchetMax.",
+    "enabled": false,
+    "startConfidence": 60,
+    "strikeCost": 2,
+    "allMetBonus": 5,
+    "noneMetPenalty": 5,
+    "strikeWeeks": 2,
+    "ratchetStep": 0.1,
+    "ratchetMin": 0.7,
+    "ratchetMax": 1.4
   },
   "pipeline": {
     "_readme": "The weekly game (step 6). Timing and presentation only: costs and revenue are the studioSim rules above. A film is in pre-production for preProductionWeeks after greenlight; its shoot and post lengths are in production below. studioSim.leadTimeWeeks and personBusyWeeks still time rival films and the headless studio runner.",

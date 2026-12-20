@@ -521,3 +521,13 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .h-memo .h-choices .h-stamp { font-size: 11px; }
 .h-memo .h-contingency, .h-memo .h-decided { display: block; width: 100%; font-size: 11px; color: #8d929b; margin-top: 2px; }
 .h-card .h-alert { margin-top: 4px; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #b3261e; }
+
+/* ─── Board goals strip (studio bar) ───────────────────────────────────── */
+.h-board { background: #f2efe2; color: #1c1a16; box-shadow: 0 3px 6px #0008; padding: 4px 10px; font: 12px/17px var(--f-note); width: 190px; --ink: #1c1a16; }
+.h-board-head { margin-bottom: 2px; }
+.h-board-open { font-style: italic; }
+.h-board-goal { display: flex; gap: 6px; align-items: center; }
+.h-board-bar { flex: 0 0 70px; height: 6px; border: 1px solid var(--ink); position: relative; }
+.h-board-bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+.h-board-goal.met .h-board-bar i { background: #2d7a3a; }
+.h-board-label { text-transform: uppercase; letter-spacing: .05em; font-size: 9px; }

@@ -1,0 +1,140 @@
+[
+  {
+    "id": "base:goal.profit",
+    "kind": "profit",
+    "group": "money",
+    "weight": 10,
+    "target": {
+      "indie": 2000000,
+      "mini_major": 5000000,
+      "major": 15000000
+    },
+    "text": "Finish the year at least {target} in the black."
+  },
+  {
+    "id": "base:goal.cash",
+    "kind": "cash",
+    "group": "money",
+    "weight": 6,
+    "target": {
+      "indie": 10000000,
+      "mini_major": 25000000,
+      "major": 60000000
+    },
+    "text": "Never let cash fall below {target}."
+  },
+  {
+    "id": "base:goal.slate",
+    "kind": "slate",
+    "group": "output",
+    "weight": 6,
+    "target": {
+      "indie": 2,
+      "mini_major": 3,
+      "major": 5
+    },
+    "text": "Release at least {target} pictures."
+  },
+  {
+    "id": "base:goal.hit",
+    "kind": "hit",
+    "group": "output",
+    "weight": 8,
+    "target": {
+      "indie": 12000000,
+      "mini_major": 25000000,
+      "major": 45000000
+    },
+    "text": "Give us a picture that grosses {target} at home."
+  },
+  {
+    "id": "base:goal.prestige",
+    "kind": "prestige",
+    "group": "output",
+    "weight": 6,
+    "target": {
+      "indie": 70,
+      "mini_major": 76,
+      "major": 78
+    },
+    "text": "One picture the critics love: {target} or better."
+  },
+  {
+    "id": "base:goal.family",
+    "kind": "genre_profit",
+    "group": "brand",
+    "weight": 6,
+    "brand": "familyFriendly",
+    "genres": [
+      "base:genre.animation",
+      "base:genre.comedy",
+      "base:genre.fantasy"
+    ],
+    "target": {
+      "indie": 1,
+      "mini_major": 1,
+      "major": 1
+    },
+    "text": "Our audience is families: a {genres} picture that turns a profit."
+  },
+  {
+    "id": "base:goal.edge",
+    "kind": "genre_profit",
+    "group": "brand",
+    "weight": 6,
+    "brand": "edgy",
+    "genres": [
+      "base:genre.horror",
+      "base:genre.thriller"
+    ],
+    "target": {
+      "indie": 1,
+      "mini_major": 1,
+      "major": 1
+    },
+    "text": "Keep our edge: a {genres} picture that makes money."
+  },
+  {
+    "id": "base:goal.spectacle",
+    "kind": "genre_hit",
+    "group": "brand",
+    "weight": 8,
+    "brand": "blockbuster",
+    "genres": [
+      "base:genre.action",
+      "base:genre.scifi",
+      "base:genre.fantasy"
+    ],
+    "target": {
+      "indie": 15000000,
+      "mini_major": 30000000,
+      "major": 45000000
+    },
+    "text": "We're a blockbuster house: an {genres} picture that grosses {target} at home."
+  },
+  {
+    "id": "base:goal.class",
+    "kind": "prestige",
+    "group": "brand",
+    "weight": 6,
+    "brand": "prestige",
+    "target": {
+      "indie": 78,
+      "mini_major": 78,
+      "major": 80
+    },
+    "text": "Our name means quality: one picture at {target} or better with the critics."
+  },
+  {
+    "id": "base:goal.rival",
+    "kind": "rival",
+    "group": "brand",
+    "weight": 6,
+    "target": {
+      "indie": 0,
+      "mini_major": 0,
+      "major": 0
+    },
+    "text": "Open a picture bigger than {rival}'s typical opening this year."
+  }
+]
