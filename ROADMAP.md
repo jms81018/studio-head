@@ -236,7 +236,7 @@ Next actions:
    rerun with more careers).
 8. **Ratings, marketing, press tours, difficulty:**
    - **8a built:** difficulty presets and sliders, Free Play, job security, the bank, the bailout,
-     bankruptcy, firing and the game-over page (measurements in DECISIONS.md). Open: firing calibration
+     bankruptcy, firing and the game-over page (measurements in DECISIONS.md). Open: firing calibration (round 1 built: era-scaled money goals and the results shield; targets not met yet, see DECISIONS.md)
      after 1985 (owner's call).
    - Content tags on beats and ratings (G to NC-17) with real-world style rules, affecting audience,
      merchandise potential and critics.

@@ -35,6 +35,8 @@ export interface YearOutcome {
 export interface BoardYear {
   year: number;
   goals: { id: string; kind: BoardGoal['kind']; target: number; met: boolean; actual: number }[];
+  /** The year's profit, for the results shield (absent in older saves). */
+  profit?: number;
   /** Confidence after the verdict. */
   confidence: number;
   struck?: string;
@@ -79,10 +81,22 @@ export function boardRival(ctx: SimContext, studio: Studio): Studio | undefined 
   return (same.length ? same : others).sort((a, b) => b.cash - a.cash)[0];
 }
 
+/** Money goals follow each era's margins: a multiplier by calendar year, interpolated (board.eraScale). */
+export function eraScale(ctx: SimContext, year: number): number {
+  const pts = ctx.cfg.board.eraScale;
+  if (!pts.length) return 1;
+  if (year <= pts[0]![0]) return pts[0]![1];
+  for (let i = 1; i < pts.length; i++) {
+    const [y1, f1] = pts[i]!; const [y0, f0] = pts[i - 1]!;
+    if (year <= y1) return f0 + (f1 - f0) * (year - y0) / (y1 - y0);
+  }
+  return pts.at(-1)![1];
+}
+
 function makeGoal(ctx: SimContext, t: BoardGoalTemplate, studio: Studio, year: number, ratchet: number): BoardGoal {
   const base = t.target[studio.tier];
   let target = base;
-  if (MONEY.has(t.kind)) target = Math.round(convertMoney(ctx.cfg, base * ratchet, 1985, year, 'productionCost') / 1e5) * 1e5;
+  if (MONEY.has(t.kind)) target = Math.round(convertMoney(ctx.cfg, base * ratchet * eraScale(ctx, year), 1985, year, 'productionCost') / 1e5) * 1e5;
   else if (COUNT.has(t.kind)) target = Math.max(1, Math.round(base * ratchet));
   else if (t.kind === 'prestige') target = Math.round(clamp(base + (ratchet - 1) * 30, 50, 95));
   const rival = t.kind === 'rival' ? boardRival(ctx, studio) : undefined;
@@ -144,9 +158,24 @@ export function judgeYear(ctx: SimContext, state: BoardState, o: YearOutcome): B
   state.confidence = Math.round(clamp(state.confidence + delta, 0, 100));
   if (results.length && met === results.length) state.ratchet = Math.min(b.ratchetMax, state.ratchet + b.ratchetStep);
   else if (results.length && met === 0) state.ratchet = Math.max(b.ratchetMin, state.ratchet - b.ratchetStep);
-  const year: BoardYear = { year: state.year, goals: results, confidence: state.confidence, ...(state.struck ? { struck: state.struck } : {}) };
+  const year: BoardYear = { year: state.year, goals: results, confidence: state.confidence, profit: Math.round(o.profit), ...(state.struck ? { struck: state.struck } : {}) };
   state.history.push(year);
   return year;
+}
+
+/**
+ * Should the board fire you at this verdict? Normal ('warned'): a second verdict below the thin-ice
+ * line, unless the studio made a profit over those two years (the results shield). Hard ('zero'):
+ * confidence at zero.
+ */
+export function firingDue(ctx: SimContext, state: BoardState): 'fire' | 'warn' | 'safe' {
+  const rule = ctx.cfg.board.firing;
+  if (rule === 'never' || state.confidence >= ctx.cfg.difficulty.thinIce) return 'safe';
+  if (rule === 'zero') return state.confidence <= 0 ? 'fire' : 'warn';
+  if (!state.thinIce) return 'warn';
+  const two = state.history.slice(-2);
+  const shielded = two.length === 2 && two.every((y) => y.profit !== undefined) && two.reduce((t, y) => t + y.profit!, 0) > 0;
+  return shielded ? 'warn' : 'fire';
 }
 
 export function newBoard(ctx: SimContext, year: number): BoardState {

@@ -416,7 +416,9 @@
     "_lossScale": "Every confidence loss at the verdict is multiplied by this (board patience; set per game by difficulty).",
     "lossScale": 1,
     "_firing": "Set per game by difficulty: never | warned | zero (see difficulty).",
-    "firing": "warned"
+    "firing": "warned",
+    "_eraScale": "Money goals (profit, cash, hit, genre profit, genre hit) are multiplied by this factor by calendar year, interpolated between points, so later eras' thinner margins aren't judged against 1985 targets.",
+    "eraScale": [[1985, 1], [1995, 0.65], [2005, 0.65], [2015, 0.75]]
   },
   "difficulty": {
     "_readme": "Step 8a. Difficulty lives in each save (settings.difficulty) and is applied to a per-game copy of these balance numbers (engine/play/difficulty.ts). Normal changes nothing, so a save without settings plays exactly as before. Sliders: cash (x starting cash), rivals (x rival releases per week), events (x the chances of shoot trouble, over-budget days, overruns and post delays), scandals (x the clash and walk-out share of trouble, and the trouble chance with it), patience (x every confidence loss at the board's verdict), hiddenStats (x the first width of hidden-stat ranges; 0 = shown), net (the safety net). firing: never (Easy), warned (Normal: only after a thin-ice January), zero (Hard: when confidence reaches 0). Free Play: no board, no firing, standard net. Job security (a toggle, any difficulty): no firing.",

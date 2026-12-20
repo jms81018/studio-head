@@ -126,7 +126,7 @@ const PlaySaveSchema = z.object({
     confidence: z.number(), ratchet: z.number(), year: z.number().int(),
     opened: z.number().int().optional(), proposed: z.array(z.object({ id: z.string(), kind: z.enum(['profit', 'cash', 'slate', 'hit', 'prestige', 'genre_profit', 'genre_hit', 'rival']), group: z.enum(['money', 'output', 'brand']), weight: z.number(), target: z.number(), genres: z.array(z.string()), rival: z.string().optional(), text: z.string() })), goals: z.array(z.object({ id: z.string(), kind: z.enum(['profit', 'cash', 'slate', 'hit', 'prestige', 'genre_profit', 'genre_hit', 'rival']), group: z.enum(['money', 'output', 'brand']), weight: z.number(), target: z.number(), genres: z.array(z.string()), rival: z.string().optional(), text: z.string() })), struck: z.string().optional(), cashLow: z.number(),
     history: z.array(z.object({
-      year: z.number().int(), confidence: z.number(), struck: z.string().optional(),
+      year: z.number().int(), confidence: z.number(), struck: z.string().optional(), profit: z.number().optional(),
       goals: z.array(z.object({ id: z.string(), kind: z.string(), target: z.number(), met: z.boolean(), actual: z.number() })),
     })),
     thinIce: z.boolean().optional(),

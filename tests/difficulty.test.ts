@@ -7,6 +7,7 @@ import {
   presetDifficulty, readSaveFile, runStudio, Rng, SAVE_VERSION, startGame, type Game, type SimContext,
 } from '../engine';
 import { boardWeek } from '../engine/play/board';
+import { eraScale, firingDue } from '../engine/sim/board';
 import { loadBase } from './helpers';
 
 const { db, currencyYears } = await loadBase();
@@ -128,12 +129,40 @@ describe('firing', () => {
     expect(first.memos.some((m) => m.title === 'You are on thin ice')).toBe(true);
     expect(verdictAt(presetDifficulty(cfg, 'normal'), 20, true).fired).toBe(true);
   });
+  it('Normal keeps a studio that made money over its two thin-ice years (the results shield)', () => {
+    const c = playContext(ctx, startGame(ctx, MID, 1985, 'sh', undefined, { difficulty: presetDifficulty(cfg, 'normal') }).play);
+    const year = (profit?: number) => ({ year: 1985, goals: [], confidence: 10, ...(profit === undefined ? {} : { profit }) });
+    const state = (h: ReturnType<typeof year>[]) => ({ ...newBoard(c, 1985), confidence: 10, thinIce: true, history: h });
+    expect(firingDue(c, state([year(8e6), year(-3e6)]))).toBe('warn');
+    expect(firingDue(c, state([year(-8e6), year(3e6)]))).toBe('fire');
+    expect(firingDue(c, state([year(), year(3e6)]))).toBe('fire');
+    expect(firingDue(c, { ...state([year(8e6), year(1e6)]), thinIce: false })).toBe('warn');
+    expect(firingDue(c, { ...state([]), confidence: 40 })).toBe('safe');
+  });
+  it('Hard ignores the shield', () => {
+    const c = playContext(ctx, startGame(ctx, MID, 1985, 'sh', undefined, { difficulty: presetDifficulty(cfg, 'hard') }).play);
+    const h = [{ year: 1985, goals: [], confidence: 0, profit: 9e6 }, { year: 1986, goals: [], confidence: 0, profit: 9e6 }];
+    expect(firingDue(c, { ...newBoard(c, 1985), confidence: 0, thinIce: true, history: h })).toBe('fire');
+  });
   it('Hard fires at zero', () => {
     expect(verdictAt(presetDifficulty(cfg, 'hard'), 5).fired).toBe(true);
     expect(verdictAt(presetDifficulty(cfg, 'hard'), 40).fired).toBeFalsy();
   });
   it('job security and Free Play never fire', () => {
     expect(verdictAt(presetDifficulty(cfg, 'hard', { jobSecurity: true }), 0, true).fired).toBeFalsy();
+  });
+});
+
+describe('era-scaled money goals', () => {
+  it('scale money goals by the era from board.eraScale, interpolated', () => {
+    const pts = cfg.board.eraScale;
+    expect(eraScale(ctx, 1985)).toBe(pts[0]![1]);
+    expect(eraScale(ctx, 1970)).toBe(pts[0]![1]);
+    expect(eraScale(ctx, 2030)).toBe(pts.at(-1)![1]);
+    const mid = eraScale(ctx, 1990);
+    expect(mid).toBeLessThanOrEqual(Math.max(pts[0]![1], pts[1]![1]));
+    expect(mid).toBeGreaterThanOrEqual(Math.min(pts[0]![1], pts[1]![1]));
+    expect(eraScale({ ...ctx, cfg: { ...cfg, board: { ...cfg.board, eraScale: [] } } }, 2010)).toBe(1);
   });
 });
 

@@ -1,3 +1,4 @@
+import { firingDue } from '../sim/board';
 import { difficultyConfig, netLevel, type Difficulty } from '../play/difficulty';
 import { financeWeek, newFinance } from '../sim/finance';
 import type { Actor, Director } from '../model/entities';
@@ -348,10 +349,10 @@ export function runStudio(packCtx: SimContext, rng: Rng, opts: StudioRunOptions)
         // The weekly game's firing rule.
         const rule = cfg.board.firing;
         if (!broke && cfg.board.enabled && rule !== 'never') {
-          if (board.confidence < cfg.difficulty.thinIce) {
-            if ((rule === 'warned' && board.thinIce) || (rule === 'zero' && board.confidence <= 0)) { broke = true; brokeYear = year; firedYear = year; }
-            else board.thinIce = true;
-          } else delete board.thinIce;
+          const due = firingDue(ctx, board);
+          if (due === 'fire') { broke = true; brokeYear = year; firedYear = year; }
+          else if (due === 'warn') board.thinIce = true;
+          else delete board.thinIce;
         }
       } else if (yearsWithoutFilm >= 1) {
         broke = true;

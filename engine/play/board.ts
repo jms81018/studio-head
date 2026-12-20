@@ -3,6 +3,7 @@
  * drops its least important after a couple of weeks), a July check, and the January verdict.
  * Information only until step 8. The rules themselves are in sim/board.ts.
  */
+import { firingDue } from '../sim/board';
 import { absWeek } from '../ai/bots';
 import type { GameDate } from '../model/world';
 import { typicalOpenings, goalActual, goalMet, judgeYear, openYear, strikeOne, boardMoney, type BoardGoal, type BoardState, type BoardYear, type YearOutcome } from '../sim/board';
@@ -78,13 +79,17 @@ export function boardWeek(ctx: SimContext, play: PlaySave, world: SaveWorld, boa
       const rule = ctx.cfg.board.firing;
       const line = ctx.cfg.difficulty.thinIce;
       if (rule !== 'never') {
-        if (board.confidence < line) {
-          if ((rule === 'warned' && board.thinIce) || (rule === 'zero' && board.confidence <= 0)) out.fired = true;
+        const due = firingDue(ctx, board);
+        if (due !== 'safe') {
+          if (due === 'fire') out.fired = true;
           else {
+            const shielded = rule === 'warned' && board.thinIce;
             board.thinIce = true;
             out.memos.push({
               title: 'You are on thin ice',
-              body: rule === 'warned'
+              body: shielded
+                ? `The board's confidence is ${board.confidence}, still under ${line}, but the studio made money over the last two years, so you keep your job. The board expects the goals met.`
+                : rule === 'warned'
                 ? `The board's confidence is ${board.confidence}, under ${line}. Chairman's words: one more year like that and we will be looking for someone else. Lift it above ${line} by next January.`
                 : `The board's confidence is ${board.confidence}. If it reaches zero at a January verdict, the board will let you go.`,
               attention: true,
