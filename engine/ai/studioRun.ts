@@ -185,6 +185,7 @@ export function runStudio(packCtx: SimContext, rng: Rng, opts: StudioRunOptions)
   const years: RunYear[] = [];
   let cash = startCash;
   const board = newBoard(ctx, opts.startYear);
+  board.cushion = { cash: startCash, year: opts.startYear };
   let cashLow = cash;
   let broke = false;
   let brokeYear: number | undefined;
@@ -349,7 +350,7 @@ export function runStudio(packCtx: SimContext, rng: Rng, opts: StudioRunOptions)
         // The weekly game's firing rule.
         const rule = cfg.board.firing;
         if (!broke && cfg.board.enabled && rule !== 'never') {
-          const due = firingDue(ctx, board);
+          const due = firingDue(ctx, board, { cash, year });
           if (due === 'fire') { broke = true; brokeYear = year; firedYear = year; }
           else if (due === 'warn') board.thinIce = true;
           else delete board.thinIce;

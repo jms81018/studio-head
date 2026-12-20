@@ -130,6 +130,7 @@ const PlaySaveSchema = z.object({
       goals: z.array(z.object({ id: z.string(), kind: z.string(), target: z.number(), met: z.boolean(), actual: z.number() })),
     })),
     thinIce: z.boolean().optional(),
+    cushion: z.object({ cash: z.number(), year: z.number().int() }).optional(),
   }).optional(),
 });
 

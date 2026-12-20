@@ -219,7 +219,7 @@ export function startGame(
   }, new Set()), false);
   // The board's first goals: for the start year if it is early enough, else from next January.
   if (boardEnabled(ctx)) {
-    play.board = newBoard(ctx, startYear);
+    play.board = { ...newBoard(ctx, startYear), cushion: { cash: play.cash, year: startYear } };
     if (play.date.week <= 26) {
       const step: BoardStep = { memos: [] };
       openBoardYear(ctx, play, play.board, play.date, step);

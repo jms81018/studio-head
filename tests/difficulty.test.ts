@@ -139,6 +139,19 @@ describe('firing', () => {
     expect(firingDue(c, { ...state([year(8e6), year(1e6)]), thinIce: false })).toBe('warn');
     expect(firingDue(c, { ...state([]), confidence: 40 })).toBe('safe');
   });
+  it('the cash shield keeps a studio still worth its starting cash in real terms, Normal only', () => {
+    const g = startGame(ctx, MID, 1985, 'cs', undefined, { difficulty: presetDifficulty(cfg, 'normal') });
+    const on = { ...ctx, cfg: { ...cfg, board: { ...cfg.board, cashShield: true } } };
+    const c = playContext(on, g.play);
+    const losing = [{ year: 1985, goals: [], confidence: 10, profit: -5e6 }, { year: 1986, goals: [], confidence: 10, profit: -5e6 }];
+    const st = { ...g.play.board!, confidence: 10, thinIce: true, history: losing };
+    expect(st.cushion?.cash).toBe(g.play.cash);
+    expect(firingDue(c, st, { cash: g.play.cash * 1.6, year: 1987 })).toBe('warn');
+    expect(firingDue(c, st, { cash: g.play.cash * 0.5, year: 1987 })).toBe('fire');
+    expect(firingDue(playContext(ctx, g.play), st, { cash: g.play.cash * 1.6, year: 1987 })).toBe(cfg.board.cashShield ? 'warn' : 'fire');
+    const hard = playContext(on, startGame(ctx, MID, 1985, 'cs', undefined, { difficulty: presetDifficulty(cfg, 'hard') }).play);
+    expect(firingDue(hard, { ...st, confidence: 0 }, { cash: g.play.cash * 2, year: 1987 })).toBe('fire');
+  });
   it('Hard ignores the shield', () => {
     const c = playContext(ctx, startGame(ctx, MID, 1985, 'sh', undefined, { difficulty: presetDifficulty(cfg, 'hard') }).play);
     const h = [{ year: 1985, goals: [], confidence: 0, profit: 9e6 }, { year: 1986, goals: [], confidence: 0, profit: 9e6 }];

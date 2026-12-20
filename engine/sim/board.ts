@@ -59,6 +59,8 @@ export interface BoardState {
   history: BoardYear[];
   /** Warned at the last verdict: on Normal, another verdict below the line means you're fired. */
   thinIce?: boolean;
+  /** Starting cash and start year, for the cash shield (absent in older saves: no cash shield). */
+  cushion?: { cash: number; year: number };
 }
 
 const MONEY = new Set<BoardGoal['kind']>(['profit', 'cash', 'hit', 'genre_hit']);
@@ -168,14 +170,28 @@ export function judgeYear(ctx: SimContext, state: BoardState, o: YearOutcome): B
  * line, unless the studio made a profit over those two years (the results shield). Hard ('zero'):
  * confidence at zero.
  */
-export function firingDue(ctx: SimContext, state: BoardState): 'fire' | 'warn' | 'safe' {
+/** The studio's worth now, for the cash shield: cash minus anything owed the bank, in that year's dollars. */
+export interface Worth { cash: number; year: number }
+
+/**
+ * Why a thin-ice studio on 'warned' firing keeps its president: 'profit' (it made money over its last two verdict years) or
+ * 'cash' (it is still worth at least its starting cash in real terms; board.cashShield). Hard ('zero') has no shields.
+ */
+export function shieldOf(ctx: SimContext, state: BoardState, worth?: Worth): 'profit' | 'cash' | undefined {
+  if (ctx.cfg.board.firing !== 'warned') return undefined;
+  const two = state.history.slice(-2);
+  if (two.length === 2 && two.every((y) => y.profit !== undefined) && two.reduce((t, y) => t + y.profit!, 0) > 0) return 'profit';
+  const c = state.cushion;
+  if (ctx.cfg.board.cashShield && c && worth && convertMoney(ctx.cfg, worth.cash, worth.year, c.year, 'productionCost') >= c.cash) return 'cash';
+  return undefined;
+}
+
+export function firingDue(ctx: SimContext, state: BoardState, worth?: Worth): 'fire' | 'warn' | 'safe' {
   const rule = ctx.cfg.board.firing;
   if (rule === 'never' || state.confidence >= ctx.cfg.difficulty.thinIce) return 'safe';
   if (rule === 'zero') return state.confidence <= 0 ? 'fire' : 'warn';
   if (!state.thinIce) return 'warn';
-  const two = state.history.slice(-2);
-  const shielded = two.length === 2 && two.every((y) => y.profit !== undefined) && two.reduce((t, y) => t + y.profit!, 0) > 0;
-  return shielded ? 'warn' : 'fire';
+  return shieldOf(ctx, state, worth) ? 'warn' : 'fire';
 }
 
 export function newBoard(ctx: SimContext, year: number): BoardState {

@@ -3,7 +3,7 @@
  * drops its least important after a couple of weeks), a July check, and the January verdict.
  * Information only until step 8. The rules themselves are in sim/board.ts.
  */
-import { firingDue } from '../sim/board';
+import { firingDue, shieldOf } from '../sim/board';
 import { absWeek } from '../ai/bots';
 import type { GameDate } from '../model/world';
 import { typicalOpenings, goalActual, goalMet, judgeYear, openYear, strikeOne, boardMoney, type BoardGoal, type BoardState, type BoardYear, type YearOutcome } from '../sim/board';
@@ -79,16 +79,19 @@ export function boardWeek(ctx: SimContext, play: PlaySave, world: SaveWorld, boa
       const rule = ctx.cfg.board.firing;
       const line = ctx.cfg.difficulty.thinIce;
       if (rule !== 'never') {
-        const due = firingDue(ctx, board);
+        const worth = { cash: play.cash - (play.finance?.debt ?? 0), year: date.year };
+        const due = firingDue(ctx, board, worth);
         if (due !== 'safe') {
           if (due === 'fire') out.fired = true;
           else {
-            const shielded = rule === 'warned' && board.thinIce;
+            const shielded = board.thinIce ? shieldOf(ctx, board, worth) : undefined;
             board.thinIce = true;
             out.memos.push({
               title: 'You are on thin ice',
-              body: shielded
+              body: shielded === 'profit'
                 ? `The board's confidence is ${board.confidence}, still under ${line}, but the studio made money over the last two years, so you keep your job. The board expects the goals met.`
+                : shielded === 'cash'
+                ? `The board's confidence is ${board.confidence}, still under ${line}. The studio is still worth what it was when you took the job, so you keep it, for now. Lose that cushion and the board will act.`
                 : rule === 'warned'
                 ? `The board's confidence is ${board.confidence}, under ${line}. Chairman's words: one more year like that and we will be looking for someone else. Lift it above ${line} by next January.`
                 : `The board's confidence is ${board.confidence}. If it reaches zero at a January verdict, the board will let you go.`,
