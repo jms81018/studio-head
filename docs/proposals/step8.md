@@ -1,7 +1,8 @@
 # Proposal: step 8 — difficulty, the safety net, ratings, marketing and hype
 
-> **Status: proposal, not approved.** Nothing here is built. Every formula change is listed so the
-> owner can approve it before it lands.
+> **Status: approved** with changes (see DECISIONS.md): Easy never fires; Normal fires only after a
+> "thin ice" warning year; Hard fires at zero confidence; Free Play never; a separate "job security"
+> toggle in New Game. Every part is measured over 300+ paired games before it is switched on.
 
 ## The rule that keeps the economy stable
 

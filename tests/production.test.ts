@@ -11,7 +11,8 @@ import {
 import { loadBase } from './helpers';
 
 const { db, currencyYears } = await loadBase();
-const packBase: SimContext = { cfg: defaultBalance, db, currencyYears };
+// The old (unfocused) desk, so the seeded slates stay the ones these tests were written for.
+const packBase: SimContext = { cfg: { ...defaultBalance, scriptSupply: { ...defaultBalance.scriptSupply, focusEnabled: false } }, db, currencyYears };
 const ctxOf = (g: Game) => playContext(gameContext(packBase, g.world), g.play);
 const MID = 'base:studio.ninth_circle';
 const INDIE = Object.values(db.studios).find((s) => s.tier === 'indie')!.id;

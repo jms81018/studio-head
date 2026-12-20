@@ -192,3 +192,17 @@ describe('script supply', () => {
     expect(back.commissionCounter).toBe(1);
   });
 });
+
+describe('focus cap', () => {
+  it('greenlighting one genre over and over can\'t make it more than maxLearnedShare of submissions', () => {
+    const cap = defaultBalance.scriptSupply.maxLearnedShare;
+    for (const id of [MID, HORROR_SHOP, 'base:studio.silver_harbor']) {
+      let play = startGame(on, id, 1985, 'cap').play;
+      play = { ...play, focusLearned: { 'base:genre.romance': 1000 } };
+      const f = studioFocus(on, play);
+      const t = Object.values(f.weights).reduce((a, b) => a + b, 0);
+      const p = f.share * f.weights['base:genre.romance']! / t + (1 - f.share) / Object.keys(db.genres).length;
+      expect(p).toBeLessThanOrEqual(cap + 1e-9);
+    }
+  });
+});

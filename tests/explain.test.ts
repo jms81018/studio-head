@@ -6,7 +6,8 @@ import {
 import { loadBase } from './helpers';
 
 const { db, currencyYears } = await loadBase();
-const base: SimContext = { cfg: defaultBalance, db, currencyYears };
+// The old (unfocused) desk, so these seeded films stay the ones the assertions were written for.
+const base: SimContext = { cfg: { ...defaultBalance, scriptSupply: { ...defaultBalance.scriptSupply, focusEnabled: false } }, db, currencyYears };
 
 /** Make a film with the lowest-draw lead available (or the highest), many times. */
 function films(lead: 'unknown' | 'star', marketing = 1, n = 30) {

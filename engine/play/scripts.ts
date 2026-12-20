@@ -24,6 +24,8 @@ export interface ScriptFocus {
   weights: Record<string, number>;
   /** Only focus genres arrive. */
   hard: boolean;
+  /** Share of soft-focus submissions drawn from the focus (lowered so one genre can't take over). */
+  share: number;
 }
 
 /** The submissions setting in force: the save's own, else the studio's pack default, else on. */
@@ -40,8 +42,24 @@ export function studioFocus(ctx: SimContext, play: PlaySave): ScriptFocus {
   for (const [g, w] of Object.entries(packGenres)) add(g, w);
   const hard = !!studio?.scriptFocus?.hard || submissionsSetting(ctx, play) === 'focus';
   // A pack's hard focus is fixed; otherwise agents send more of what you buy.
+  const f = ctx.cfg.scriptSupply.focusShare;
+  const nGenres = Math.max(1, Object.keys(ctx.db.genres).length);
+  const prob = (w: Record<string, number>, g: string, sh: number) => {
+    const t = Object.values(w).reduce((a, b) => a + b, 0);
+    return (t > 0 ? sh * (w[g] ?? 0) / t : 0) + (1 - sh) / nGenres;
+  };
+  const pack = { ...weights };
+  let share = f;
   if (!studio?.scriptFocus?.hard) for (const [g, w] of Object.entries(play.focusLearned ?? {})) add(g, w);
-  return { weights, hard };
+  // What you greenlight can't make a genre more likely than maxLearnedShare of submissions, or than
+  // its own pack focus makes it: the excess goes back to "any genre".
+  const t = Object.values(weights).reduce((a, b) => a + b, 0);
+  for (const g of Object.keys(weights)) {
+    const cap = Math.max(ctx.cfg.scriptSupply.maxLearnedShare, Object.keys(pack).length ? prob(pack, g, f) : 0);
+    const pg = weights[g]! / t;
+    if (prob(weights, g, share) > cap && pg > 1 / nGenres) share = Math.min(share, (cap - 1 / nGenres) / (pg - 1 / nGenres));
+  }
+  return { weights, hard, share: Math.min(f, share) };
 }
 
 /** Is any focus in play for this desk? (Soft focus only once it is switched on; a hard focus always.) */
@@ -55,7 +73,7 @@ export function focusActive(ctx: SimContext, focus: ScriptFocus): boolean {
  */
 export function pickSubmissionGenre(ctx: SimContext, focus: ScriptFocus, rng: Rng): string | undefined {
   if (!focusActive(ctx, focus)) return undefined;
-  if (!focus.hard && !rng.chance(ctx.cfg.scriptSupply.focusShare)) return undefined;
+  if (!focus.hard && !rng.chance(focus.share)) return undefined;
   const entries = Object.entries(focus.weights);
   return rng.weighted(entries, ([, w]) => w)[0];
 }

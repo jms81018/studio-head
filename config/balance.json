@@ -415,9 +415,10 @@
     "ratchetMax": 1.4
   },
   "scriptSupply": {
-    "_readme": "Where scripts come from (owner approved). Only the genre of a submission follows the studio's focus; its quality is drawn exactly as before (pitch.qualityMean/Sd, the desk's prestige shift and decent-desk rule). focusEnabled turns the soft focus on: focusShare of submissions come from the focus (studio scriptFocus.genres, else genreSpecialties, plus what the player has greenlit), the rest from any genre. A hard focus (a studio's scriptFocus.hard, or the player's 'Focus only' setting) always applies. learnStep is added to a genre's focus weight per greenlight, up to learnMax, except under a hard focus. Commissioning: the fee is the script price for the scope at feeGrade, paid up front; the script arrives weeks[0]-weeks[1] later (+bigExtraWeeks for big scope, +directorExtraWeeks with a director attached) and holds a development slot meanwhile.",
-    "focusEnabled": false,
+    "_readme": "Where scripts come from (owner approved). Only the genre of a submission follows the studio's focus; its quality is drawn exactly as before (pitch.qualityMean/Sd, the desk's prestige shift and decent-desk rule). focusEnabled turns the soft focus on: focusShare of submissions come from the focus (studio scriptFocus.genres, else genreSpecialties, plus what the player has greenlit), the rest from any genre. A hard focus (a studio's scriptFocus.hard, or the player's 'Focus only' setting) always applies. learnStep is added to a genre's focus weight per greenlight, up to learnMax, except under a hard focus; learning can't make any one genre more likely than maxLearnedShare of submissions, or the pack's own focus if that is higher (the excess goes back to any genre). ON since the owner's approval. Commissioning: the fee is the script price for the scope at feeGrade, paid up front; the script arrives weeks[0]-weeks[1] later (+bigExtraWeeks for big scope, +directorExtraWeeks with a director attached) and holds a development slot meanwhile.",
+    "focusEnabled": true,
     "focusShare": 0.7,
+    "maxLearnedShare": 0.45,
     "learnStep": 2,
     "learnMax": 15,
     "commission": { "weeks": [8, 14], "bigExtraWeeks": 3, "directorExtraWeeks": 3, "feeGrade": "C+", "scopes": { "small": 0.7, "standard": 1.0, "big": 1.6 } }

@@ -212,7 +212,7 @@ export const BalanceConfig = z.object({
     ratchetStep: z.number().min(0), ratchetMin: z.number().positive(), ratchetMax: z.number().positive(),
   }),
   scriptSupply: z.object({
-    focusEnabled: z.boolean(), focusShare: z.number().min(0).max(1), learnStep: z.number().min(0), learnMax: z.number().min(0),
+    focusEnabled: z.boolean(), focusShare: z.number().min(0).max(1), maxLearnedShare: z.number().min(0.1).max(0.95), learnStep: z.number().min(0), learnMax: z.number().min(0),
     commission: z.object({
       weeks: z.tuple([z.number().int().min(1), z.number().int().min(1)]), bigExtraWeeks: z.number().int().min(0), directorExtraWeeks: z.number().int().min(0),
       feeGrade: z.string(), scopes: z.object({ small: z.number().positive(), standard: z.number().positive(), big: z.number().positive() }),

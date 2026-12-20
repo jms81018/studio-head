@@ -223,8 +223,8 @@ Next actions:
       step 8 safety net and difficulty.
    5. **Script supply:** built. Submissions follow the studio's focus (genre only; quality is drawn
       as before): 70% from the focus with the soft focus on, every one under a hard focus (a pack's
-      `scriptFocus.hard`, or the player's "Only our kind of picture"). The soft focus is **off until the
-      owner approves the measurement**; a hard focus always works. Commissioning a script by genre,
+      `scriptFocus.hard`, or the player's "Only our kind of picture"). The soft focus is **on** (owner approved), capped so greenlights can't push any genre past 45% of
+      submissions (or its own pack level); a hard focus always works. Commissioning a script by genre,
       scope and optionally a director (fee now at a C+ price, 8–14 weeks, +3 for big scope or a
       director, the director's fee locked, a development slot while written). Submissions On / Focus
       only / Off in New Game and Options, and a pack default per studio (`submissions`). Not built
@@ -243,7 +243,13 @@ Next actions:
      events, deaths and scandals, board patience, hidden-stat visibility. Free Play mode.
    - Safety net on Easy and Normal only (bank loans or a board bailout tied to board patience); thin
      margins as a Hard setting. The beginner bot must survive and make a modest profit on Easy.
-   - Rerun the indies ($45M start) with more careers once difficulty settings exist.
+   - Rerun the indies ($45M start) with more careers once difficulty settings exist, reporting
+     bankruptcies on the pack's own actors as the real number.
+   - Approved shape (docs/proposals/step8.md): neutral at the typical choice, measured over 300+ paired
+     games before anything is switched on; Easy never fires, Normal only after a "thin ice" warning
+     year, Hard at zero confidence, Free Play never; a "job security" toggle in New Game; build 8a,
+     then 8b, then 8c.
+   - Later: after being fired, an offer to run a smaller studio.
    - 2005: 17 to 20% of competent bots go broke, with or without the 2015 fix. Look at it with
      difficulty; not fixed now (owner's call).
 9. **Creation tools, tutorial and polish:**
