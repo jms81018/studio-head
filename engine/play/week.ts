@@ -29,6 +29,8 @@ import { bookingClash, competitorsAround, newPlaySave, offerPitches, playContext
 import { freshHeadline, listTitles, moneyText } from './text';
 import type { Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult, Submissions } from './state';
 import { actorsFreeAt, developmentCap, filmCap, filmsInProgress, scheduleFor } from './schedule';
+import { difficultyOf, netLevel, type Difficulty } from './difficulty';
+import { creditLimit, financeWeek, newFinance } from '../sim/finance';
 import { deliverCommissions, developmentUsed, learnFocus, orderCommission, submissionsSetting, type CommissionRequest } from './scripts';
 import {
   contingencyFor, incidentChoices, incidentsEnabled, lateIncident, postEnabled, productionEffect, resolveIncident, rollIncidents,
@@ -163,7 +165,7 @@ const ledgerYear = (play: PlaySave, year: number): LedgerYear => {
   return y;
 };
 
-export const ledgerProfit = (l: LedgerYear) => l.theatrical + l.ancillary - l.spent - l.marketing - l.overhead;
+export const ledgerProfit = (l: LedgerYear) => l.theatrical + l.ancillary - l.spent - l.marketing - l.overhead - (l.interest ?? 0);
 
 /**
  * Board memos take ids from their own range so they never shift the shared counter that also names
@@ -192,13 +194,14 @@ function inbox(play: PlaySave, date: GameDate, kind: InboxKind, title: string, b
 export function startGame(
   packBase: SimContext, studioId: string, startYear: number, saveSeed: string,
   past: { world: SaveWorld; statChanges: StatChange[] } = { world: emptyGameWorld(), statChanges: [] },
-  opts: { submissions?: Submissions } = {},
+  opts: { submissions?: Submissions; difficulty?: Difficulty } = {},
 ): Game {
   let world = past.world;
   const base = gameContext(packBase, world);
   let play = newPlaySave(base, studioId, startYear, saveSeed);
   play.statChanges = [...past.statChanges];
-  if (opts.submissions) play.settings = { submissions: opts.submissions };
+  if (opts.submissions || opts.difficulty) play.settings = { ...(opts.submissions ? { submissions: opts.submissions } : {}), ...(opts.difficulty ? { difficulty: opts.difficulty } : {}) };
+  if (opts.difficulty && opts.difficulty.cash !== 1) play.cash = Math.round(play.cash * opts.difficulty.cash);
   const ctx = playContext(base, play);
   const offered = submissionsSetting(ctx, play) === 'off' ? { offers: [], save: play } : offerPitches(ctx, play);
   play = { ...offered.save, desk: { offers: offered.offers, arrived: play.date } };
@@ -274,6 +277,7 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   if (costs.upfront > play.cash) out.push(`Not enough cash: ${moneyText(costs.upfront)} is due now and you have ${moneyText(play.cash)}.`);
   if (absWeek(c.release) < absWeek(earliestRelease(ctx, play, c.pitch.script))) out.push('That release date is too soon to finish the film.');
   const studio = ctx.db.studios[play.studioId];
+  if (play.over) out.push('The game is over.');
   if (filmsInProgress(play.slate) >= filmCap(ctx, studio)) out.push(`The studio already has ${filmCap(ctx, studio)} films between greenlight and release, its limit; one must open first.`);
   if (!ctx.db.directors[c.directorId]) out.push('No director.');
   if (!c.cast.length) out.push('No cast.');
@@ -592,6 +596,8 @@ function stripResult(r: FilmResult): StoredResult {
 /** Play one week: running costs, money due, shoots, releases, rivals, the chart, the desk. */
 export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const src = game.play;
+  // The game is over: nothing more happens.
+  if (src.over) return { game, events: [], opened: [], finished: [] };
   const play: PlaySave = {
     ...src,
     slate: src.slate.map((p) => ({ ...p })), bookings: [...src.bookings], flows: [...src.flows], inbox: [...src.inbox],
@@ -985,6 +991,11 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     }
     const step = boardWeek(ctx, play, world, board, date);
     for (const m of step.memos) boardInbox(play, date, m.title, m.body, m.attention, m.strike);
+    if (step.fired) {
+      const c = board.confidence;
+      play.over = { reason: 'fired', date, text: `The board has let you go. Confidence stood at ${c} after the verdict on ${date.year - 1}${ctx.cfg.board.firing === 'warned' ? ', a second year on thin ice' : ''}.` };
+      boardInbox(play, date, 'The board has let you go', `${play.over.text} Your desk is being cleared.`, true);
+    }
     play.board = board;
   }
 
@@ -1021,8 +1032,29 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     }), idle);
   }
 
-  // 8. Money trouble.
-  if (play.cash < 0 && !play.inbox.some((i) => i.kind === 'money' && now - absWeek(i.date) < 8)) {
+  // 8. The bank: the credit line, the one bailout, bankruptcy (step 8a; nothing happens while cash stays above zero).
+  if (!play.over && (play.cash < 0 || (play.finance?.debt ?? 0) > 0)) {
+    const d = difficultyOf(cfg, play.settings);
+    const net = netLevel(d);
+    const f = financeWeek(cfg, net, studio.tier, date.year, play.cash, play.finance ?? newFinance());
+    play.cash = f.cash;
+    play.finance = f.state;
+    for (const e of f.events) {
+      if (e.kind === 'interest') { const l = ledgerYear(play, date.year); l.interest = (l.interest ?? 0) + e.amount; }
+      if (e.kind === 'draw' && f.state.debt === e.amount) inbox(play, date, 'money', 'We are drawing on the credit line', `Cash ran short, so the bank covered ${moneyText(e.amount)}. We pay interest on whatever we owe (the line is ${moneyText(creditLimit(cfg, net, studio.tier, date.year))}) and a quarter of any cash we hold goes back to the bank each week until it's cleared.`, true);
+      if (e.kind === 'full') inbox(play, date, 'money', 'The credit line is used up', d.net === 'none' || !cfg.difficulty.net[net]!.bailout || f.state.bailoutUsed
+        ? `The bank won't lend more. Eight weeks below zero and the studio is finished.` : `The bank won't lend more. If cash stays below zero, the board will have to step in, once.`, true);
+      if (e.kind === 'bailout') {
+        inbox(play, date, 'money', 'The board bails us out', `The board has put ${moneyText(e.amount)} of fresh capital into the studio. It will not do it twice, and it won't forget it.`, true);
+        if (play.board) play.board = { ...play.board, confidence: Math.max(0, Math.round(play.board.confidence - cfg.difficulty.bailoutConfidence * (cfg.board.lossScale ?? 1))) };
+      }
+      if (e.kind === 'bankrupt') {
+        play.over = { reason: 'bankrupt', date, text: `${studio.name} has been below zero for ${cfg.difficulty.bankruptWeeks} weeks with nothing left to borrow. The studio is bankrupt.` };
+        inbox(play, date, 'money', 'Bankrupt', `${play.over.text} The receivers arrive on Monday.`, true);
+      }
+    }
+  }
+  if (play.cash < 0 && !play.over && !play.inbox.some((i) => i.kind === 'money' && now - absWeek(i.date) < 8)) {
     const owed = play.flows.filter((f) => f.amount > 0).reduce((t, f) => t + f.amount, 0);
     inbox(play, date, 'money', 'We are overdrawn', memo('memo_broke', { cash: moneyText(-play.cash), owed: moneyText(owed) }), true);
   }
@@ -1055,6 +1087,7 @@ export function simUntil(base: SimContext, game: Game, maxWeeks = base.cfg.pipel
     events.push(...r.events);
     opened.push(...r.opened);
     finished.push(...r.finished);
+    if (g.play.over) return { game: g, events, opened, finished, weeks: w, reason: g.play.over.text };
     const stop = r.events.find((e) => e.attention && (!stopOn || stopOn.has(e.kind)));
     if (stop) return { game: g, events, opened, finished, weeks: w, reason: stop.title };
   }
@@ -1069,7 +1102,7 @@ export function quickRelease(base: SimContext, game: Game, c: FilmChoices): { ga
   const gl = greenlight(base, game, c);
   let g = gl.game;
   const r = absWeek(c.release);
-  while (absWeek(g.play.date) < r) g = advanceWeek(base, g).game;
+  while (absWeek(g.play.date) < r && !g.play.over) g = advanceWeek(base, g).game;
   const p = g.play.slate.find((x) => x.id === gl.production.id)!;
   return { game: g, result: p.result!, production: p };
 }

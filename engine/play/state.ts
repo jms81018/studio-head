@@ -1,3 +1,5 @@
+import type { Difficulty } from './difficulty';
+import type { FinanceState } from '../sim/finance';
 import type { BoardState } from '../sim/board';
 import type { GossipState } from './gossip';
 import type { Schedule } from './schedule';
@@ -137,6 +139,12 @@ export interface HeldScript extends PitchOffer {
 }
 
 export type Submissions = 'on' | 'focus' | 'off';
+
+export interface GameOver {
+  reason: 'fired' | 'bankrupt';
+  date: GameDate;
+  text: string;
+}
 export type CommissionScope = 'small' | 'standard' | 'big';
 
 /** A script being written to order. It holds a development slot until it arrives. */
@@ -160,6 +168,8 @@ export interface LedgerYear {
   overhead: number;
   theatrical: number;
   ancillary: number;
+  /** Interest paid on the credit line (step 8a). */
+  interest?: number;
 }
 
 export interface PlaySave {
@@ -190,7 +200,11 @@ export interface PlaySave {
   /** Board goals and confidence. Absent in older saves until their first week. */
   board?: BoardState;
   /** Game settings that belong to this save. Absent = defaults. */
-  settings?: { submissions?: Submissions };
+  settings?: { submissions?: Submissions; difficulty?: Difficulty };
+  /** The safety net: debt, the one bailout, weeks below zero. Absent until money first runs short. */
+  finance?: FinanceState;
+  /** The game is over: the board fired you or the studio went bankrupt. */
+  over?: GameOver;
   /** Genre weights the studio's focus has picked up from what the player greenlights. */
   focusLearned?: Record<string, number>;
   /** Scripts being written to order, and how many have ever been ordered (for their ids). */

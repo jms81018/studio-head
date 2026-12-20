@@ -122,12 +122,16 @@ export function rollIncidents(ctx: SimContext, plan: FilmPlan, sc: Schedule, rng
       ['injury', animated || !star ? 0 : c.troubleWeights.injury * (0.5 + (genre?.spectacle ?? 0.3) * 2)],
       ['walkout', star ? c.troubleWeights.walkout * (0.5 + egoOf(star) / 100) : 0],
     ];
-    const kind = rng.weighted(weights.filter(([, w]) => w > 0), ([, w]) => w)[0];
+    const possible = weights.filter(([, w]) => w > 0);
+    // With scandals off an animated film can have no kind of trouble left: then nothing happens.
+    const kind = possible.length ? rng.weighted(possible, ([, w]) => w)[0] : undefined;
+    if (kind) {
     const injured = leads.length ? rng.pick(leads) : undefined;
     const people = kind === 'clash' ? [plan.directorId, ...(star ? [star] : [])]
       : kind === 'injury' ? (injured ? [injured] : [])
       : (star ? [star] : []);
     out.push({ id: id(), kind, week: weekIn(0.1, 0.9), people, defaultChoice: DEFAULTS[kind] });
+    }
   } else if (roll < troubledChance + q.magicChance) {
     out.push({ id: id(), kind: 'dailies', week: weekIn(0.3, 1), people: [plan.directorId, ...leads.slice(0, 1)], defaultChoice: 'noted' });
   }

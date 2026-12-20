@@ -533,3 +533,4 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .h-board-label { text-transform: uppercase; letter-spacing: .05em; font-size: 9px; }
 .h-card.writing { cursor: default; background: repeating-linear-gradient(-45deg, #fbf8ef 0 8px, #f1ead6 8px 16px); opacity: .92; }
 .h-greenlight .opt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+.h-over { padding: 28px 36px; max-width: 900px; } .h-over h1 { font: 400 44px/1.05 var(--f-head); margin: 0 0 12px; } .h-over .kv td { padding: 3px 10px 3px 0; }

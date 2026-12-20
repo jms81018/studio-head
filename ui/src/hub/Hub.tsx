@@ -78,17 +78,48 @@ function OfficeStrip() {
           <span>Cash</span><b className={save.cash < 0 ? 'bad' : ''}>{money(save.cash)}</b>
           <span>Owed to us</span><b>{money(moneyOwed(save))}</b>
           <span>Committed</span><b>{money(committedSpend(save))}</b>
+          {(save.finance?.debt ?? 0) > 0 && <><span>Owed the bank</span><b className="bad">{money(save.finance!.debt)}</b></>}
           <span>{save.date.year} so far</span><b className={year && ledgerProfit(year) < 0 ? 'bad' : ''}>{money(year ? ledgerProfit(year) : 0)}</b>
         </div>
         <BoardStrip />
         <div className="h-go">
           <button className="h-btn ghost" onClick={() => g.setView({ kind: g.view.kind === 'records' ? 'hub' : 'records' })}>Records</button>
-          <button className="h-btn week" onClick={g.nextWeek}>Next week</button>
-          <button className="h-btn sim" onClick={g.simUntil}>Sim until something needs me</button>
+          <button className="h-btn week" onClick={g.nextWeek} disabled={!!save.over}>Next week</button>
+          <button className="h-btn sim" onClick={g.simUntil} disabled={!!save.over}>Sim until something needs me</button>
         </div>
       </header>
       {g.last && g.last.weeks > 1 && <div className="h-last">{g.last.weeks} weeks went by. {g.last.reason ? `Stopped for: ${g.last.reason}.` : ''}</div>}
     </>
+  );
+}
+
+// ─── Game over ──────────────────────────────────────────────────────────────
+
+/** Fired or bankrupt: the career in one page, and the way back to the menu. */
+function GameOver({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
+  const g = useGame();
+  const studio = ctx.db.studios[save.studioId]!;
+  const over = save.over!;
+  const films = save.films;
+  const best = [...films].sort((a, b) => b.worldwide - a.worldwide)[0];
+  const profit = save.ledger.reduce((t, l) => t + ledgerProfit(l), 0);
+  return (
+    <main className="h-desk">
+      <section className="h-paper h-over">
+        <h1>{over.reason === 'fired' ? `${studio.name} shows its president the door` : `${studio.name} goes under`}</h1>
+        <p className="lede">{over.text}</p>
+        <table className="kv"><tbody>
+          <tr><td>In the chair</td><td>{save.startYear} to {over.date.year}</td></tr>
+          <tr><td>Films released</td><td>{films.length}</td></tr>
+          <tr><td>Profit over the years</td><td className={profit < 0 ? 'bad' : ''}>{money(profit)}</td></tr>
+          {best && <tr><td>Biggest picture</td><td>{best.title} ({best.release.year}), {money(best.worldwide)} worldwide</td></tr>}
+          <tr><td>Board confidence</td><td>{save.board?.confidence ?? '—'}</td></tr>
+        </tbody></table>
+        <p className="sub">Later versions will offer you a smaller studio after a firing. For now: back to the menu, where this save stays to look through.</p>
+        <p><button className="h-btn" onClick={() => g.setView({ kind: 'records', tab: 'ours' })}>Look at our records</button>{' '}
+          <button className="h-btn primary" onClick={() => g.setScreen('menu')}>Back to the menu</button></p>
+      </section>
+    </main>
   );
 }
 
@@ -101,6 +132,7 @@ function HubDesk() {
   const skin = useSkin();
   const page = useMemo(() => frontPage(ctx, game), [ctx, game.play, game.world]);
   if (!skin) return null;
+  if (game.play.over) return <GameOver ctx={ctx} save={game.play} />;
   return (
     <main className="h-desk">
       <FrontPage ctx={ctx} save={game.play} page={page} skin={skin} />

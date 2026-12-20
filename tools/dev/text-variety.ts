@@ -14,7 +14,7 @@ let game = startGame(packBase, 'base:studio.ninth_circle', 1985, 'variety');
 const end = absWeek({ year: 1985 + years, week: 1 });
 let trayDupes = 0;
 const deskReuse: number[] = [];
-while (absWeek(game.play.date) < end) {
+while (absWeek(game.play.date) < end && !game.play.over) {
   const base = gameContext(packBase, game.world);
   if (game.play.slate.filter((p) => !p.result).length < 3) {
     const plan = simplePlan(playContext(base, game.play), game.play);

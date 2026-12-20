@@ -94,14 +94,23 @@ const PlaySaveSchema = z.object({
   development: z.array(z.lazy(() => OfferSchema.extend({
     bought: GameDate, commissioned: z.boolean().optional(), director: z.object({ id: z.string(), fee: z.number() }).optional(),
   }))),
-  settings: z.object({ submissions: z.enum(['on', 'focus', 'off']).optional() }).optional(),
+  settings: z.object({
+    submissions: z.enum(['on', 'focus', 'off']).optional(),
+    difficulty: z.object({
+      preset: z.enum(['easy', 'normal', 'hard', 'custom']), cash: z.number().positive(), rivals: z.enum(['low', 'normal', 'high']), events: z.number().min(0),
+      scandals: z.enum(['off', 'normal', 'high']), patience: z.enum(['patient', 'normal', 'impatient']), hiddenStats: z.enum(['wide', 'normal', 'narrow', 'shown']),
+      net: z.enum(['none', 'standard', 'big']), firing: z.enum(['never', 'warned', 'zero']), freePlay: z.boolean(), jobSecurity: z.boolean(),
+    }).optional(),
+  }).optional(),
+  finance: z.object({ debt: z.number(), bailoutUsed: z.boolean(), weeksBelow: z.number().int(), full: z.boolean().optional() }).optional(),
+  over: z.object({ reason: z.enum(['fired', 'bankrupt']), date: GameDate, text: z.string() }).optional(),
   focusLearned: z.record(z.string(), z.number()).optional(),
   commissions: z.array(z.object({
     id: z.string(), genre: z.string(), scope: z.enum(['small', 'standard', 'big']), director: z.object({ id: z.string(), fee: z.number() }).optional(),
     fee: z.number(), ordered: GameDate, due: z.number().int(),
   })).optional(),
   commissionCounter: z.number().int().min(0).optional(),
-  ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number() })),
+  ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number(), interest: z.number().optional() })),
   nextId: z.number().int().min(1),
   gossip: z.object({
     reliability: z.record(z.string(), z.number()),
@@ -120,6 +129,7 @@ const PlaySaveSchema = z.object({
       year: z.number().int(), confidence: z.number(), struck: z.string().optional(),
       goals: z.array(z.object({ id: z.string(), kind: z.string(), target: z.number(), met: z.boolean(), actual: z.number() })),
     })),
+    thinIce: z.boolean().optional(),
   }).optional(),
 });
 

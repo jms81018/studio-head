@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { askText } from '../components/AskDialog';
-import { submissionsSetting, type LoadResult, type SaveListing, type Submissions } from '../../../engine';
+import { difficultyOf, submissionsSetting, type Difficulty, type LoadResult, type SaveListing, type Submissions } from '../../../engine';
 import { money } from '../game/format';
 import { FolderButtons, useFolders } from '../components/FolderButtons';
 import { DEFAULT_OPTIONS, STOP_KINDS, useOptions, type AutosaveEvery, type TextSize } from '../game/options';
@@ -210,8 +210,14 @@ function GameSettings() {
         ))}
       </div>
       <p className="sub">Off clears the desk; you can still commission scripts from the development lane.</p>
+      <p className="opt-row">Difficulty: <b>{diffLabel(difficultyOf(ctx.cfg, g.save.settings))}</b> <span className="sub">(set when the game began)</span></p>
     </section>
   );
+}
+
+function diffLabel(d: Difficulty): string {
+  const name = d.preset === 'custom' ? 'Custom' : d.preset[0]!.toUpperCase() + d.preset.slice(1);
+  return [name, d.freePlay ? 'Free Play' : '', d.jobSecurity ? 'job security' : ''].filter(Boolean).join(' · ');
 }
 
 /** Credits: the game, then every loaded pack's author and version. */

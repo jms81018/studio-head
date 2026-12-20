@@ -412,7 +412,35 @@
     "strikeWeeks": 2,
     "ratchetStep": 0.1,
     "ratchetMin": 0.7,
-    "ratchetMax": 1.4
+    "ratchetMax": 1.4,
+    "_lossScale": "Every confidence loss at the verdict is multiplied by this (board patience; set per game by difficulty).",
+    "lossScale": 1,
+    "_firing": "Set per game by difficulty: never | warned | zero (see difficulty).",
+    "firing": "warned"
+  },
+  "difficulty": {
+    "_readme": "Step 8a. Difficulty lives in each save (settings.difficulty) and is applied to a per-game copy of these balance numbers (engine/play/difficulty.ts). Normal changes nothing, so a save without settings plays exactly as before. Sliders: cash (x starting cash), rivals (x rival releases per week), events (x the chances of shoot trouble, over-budget days, overruns and post delays), scandals (x the clash and walk-out share of trouble, and the trouble chance with it), patience (x every confidence loss at the board's verdict), hiddenStats (x the first width of hidden-stat ranges; 0 = shown), net (the safety net). firing: never (Easy), warned (Normal: only after a thin-ice January), zero (Hard: when confidence reaches 0). Free Play: no board, no firing, standard net. Job security (a toggle, any difficulty): no firing.",
+    "presets": {
+      "easy": { "cash": 1.5, "rivals": "low", "events": 0.75, "scandals": "normal", "patience": "patient", "hiddenStats": "narrow", "net": "big", "firing": "never" },
+      "normal": { "cash": 1, "rivals": "normal", "events": 1, "scandals": "normal", "patience": "normal", "hiddenStats": "normal", "net": "standard", "firing": "warned" },
+      "hard": { "cash": 0.75, "rivals": "high", "events": 1.25, "scandals": "high", "patience": "impatient", "hiddenStats": "wide", "net": "none", "firing": "zero" }
+    },
+    "rivals": { "low": 0.8, "normal": 1, "high": 1.25 },
+    "scandals": { "off": 0, "normal": 1, "high": 1.5 },
+    "patience": { "patient": 0.6, "normal": 1, "impatient": 1.4 },
+    "hiddenStats": { "wide": 1.3, "normal": 1, "narrow": 0.6, "shown": 0 },
+    "_thinIce": "At the January verdict, confidence below thinIce puts the studio on thin ice (a warning memo). On 'warned' firing the board fires you at the next verdict if you are still below it; on 'zero' it fires you when confidence reaches 0.",
+    "thinIce": 25,
+    "_net": "The safety net. When cash goes below zero the studio draws on a credit line (limit by tier in 1985 dollars, x creditScale) and pays interest weekly; each week repayShare of any cash above zero goes back to the bank. With the line used up and cash still below zero, the board bails the studio out once a game (bailout = the credit limit; costs bailoutConfidence, x patience). Below zero for bankruptWeeks weeks with nothing left = bankruptcy, game over.",
+    "credit": { "indie": 10000000, "mini_major": 25000000, "major": 50000000 },
+    "net": {
+      "none": { "creditScale": 0, "interest": 0, "bailout": false },
+      "standard": { "creditScale": 1, "interest": 0.1, "bailout": true },
+      "big": { "creditScale": 1.5, "interest": 0.06, "bailout": true }
+    },
+    "repayShare": 0.25,
+    "bailoutConfidence": 25,
+    "bankruptWeeks": 8
   },
   "scriptSupply": {
     "_readme": "Where scripts come from (owner approved). Only the genre of a submission follows the studio's focus; its quality is drawn exactly as before (pitch.qualityMean/Sd, the desk's prestige shift and decent-desk rule). focusEnabled turns the soft focus on: focusShare of submissions come from the focus (studio scriptFocus.genres, else genreSpecialties, plus what the player has greenlit), the rest from any genre. A hard focus (a studio's scriptFocus.hard, or the player's 'Focus only' setting) always applies. learnStep is added to a genre's focus weight per greenlight, up to learnMax, except under a hard focus; learning can't make any one genre more likely than maxLearnedShare of submissions, or the pack's own focus if that is higher (the excess goes back to any genre). ON since the owner's approval. Commissioning: the fee is the script price for the scope at feeGrade, paid up front; the script arrives weeks[0]-weeks[1] later (+bigExtraWeeks for big scope, +directorExtraWeeks with a director attached) and holds a development slot meanwhile.",

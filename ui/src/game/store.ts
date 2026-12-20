@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import {
-  absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Submissions, decideIncident, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
+  absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Submissions, decideIncident, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, FIRST_START_YEAR, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
   type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
@@ -111,7 +111,7 @@ interface GameState {
   /** A save file from disk joins the list as its own save, then loads. */
   importSave: (text: string) => Promise<void>;
   /** Starts a new game. A start after 1985 first plays the years in between (see `building`). */
-  startStudio: (studioId: string, startYear: number, opts?: { submissions?: Submissions }) => Promise<void>;
+  startStudio: (studioId: string, startYear: number, opts?: { submissions?: Submissions; difficulty?: Difficulty }) => Promise<void>;
   /** Set while the world builder plays the years before a later start. */
   building: { year: number; target: number; progress: number } | null;
   setPhase: (p: Phase) => void;

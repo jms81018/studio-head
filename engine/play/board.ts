@@ -52,6 +52,8 @@ export interface BoardStep {
   /** Memos for the week: title, body, needs the player. */
   memos: { title: string; body: string; attention: boolean; strike?: boolean }[];
   verdict?: BoardYear;
+  /** The board fired the player at this verdict. */
+  fired?: boolean;
 }
 
 /** Run the board for a week (the week has already turned). Changes `board` in place. */
@@ -72,6 +74,24 @@ export function boardWeek(ctx: SimContext, play: PlaySave, world: SaveWorld, boa
         body: `${lines.map((l) => `• ${l}`).join(' ')} Confidence ${before} → ${board.confidence}: the board is ${boardMood(board.confidence)}.`,
         attention: false,
       });
+      // Job security (difficulty): Easy never fires; Normal only after a thin-ice January; Hard at zero.
+      const rule = ctx.cfg.board.firing;
+      const line = ctx.cfg.difficulty.thinIce;
+      if (rule !== 'never') {
+        if (board.confidence < line) {
+          if ((rule === 'warned' && board.thinIce) || (rule === 'zero' && board.confidence <= 0)) out.fired = true;
+          else {
+            board.thinIce = true;
+            out.memos.push({
+              title: 'You are on thin ice',
+              body: rule === 'warned'
+                ? `The board's confidence is ${board.confidence}, under ${line}. Chairman's words: one more year like that and we will be looking for someone else. Lift it above ${line} by next January.`
+                : `The board's confidence is ${board.confidence}. If it reaches zero at a January verdict, the board will let you go.`,
+              attention: true,
+            });
+          }
+        } else delete board.thinIce;
+      }
     }
   }
   if (date.week === 1 && board.year !== date.year) openBoardYear(ctx, play, board, date, out);

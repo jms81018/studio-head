@@ -38,7 +38,7 @@ function economy(start: number) {
     let g = startGame(packBase, studio, start, seed, start > 1985 ? buildWorld(packBase, start, seed) : undefined);
     const end = absWeek({ year: start + YEARS, week: 1 });
     let wentUnder = false;
-    while (absWeek(g.play.date) < end) {
+    while (absWeek(g.play.date) < end && !g.play.over) {
       const base = gameContext(packBase, g.world);
       if (g.play.slate.filter((p) => !p.result).length < 3) {
         const plan = simplePlan(playContext(base, g.play), g.play);

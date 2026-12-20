@@ -23,7 +23,7 @@ let busyDirectors = 0;
 let samples = 0;
 const t0 = performance.now();
 const end = absWeek({ year: game.play.startYear + years, week: 10 });
-while (absWeek(game.play.date) < end) {
+while (absWeek(game.play.date) < end && !game.play.over) {
   const base = gameContext(packBase, game.world);
   const ctx = playContext(base, game.play);
   if (game.play.slate.filter((p) => !p.result).length < 3) {

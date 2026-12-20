@@ -22,7 +22,7 @@ export function buildFortyYearSave(res: LoadResult, years = 40, seed = 'forty', 
   const t0 = performance.now();
   let game = startGame(packBase, studioId, 1985, seed);
   const end = absWeek({ year: 1985 + years, week: 10 });
-  while (absWeek(game.play.date) < end) {
+  while (absWeek(game.play.date) < end && !game.play.over) {
     const base = gameContext(packBase, game.world);
     if (game.play.slate.filter((p) => !p.result).length < 3) {
       const plan = simplePlan(playContext(base, game.play), game.play);

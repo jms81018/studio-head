@@ -23,6 +23,7 @@ import { Rng } from '../rng/rng';
 
 import type { Booking, MadeFilm, PitchOffer, PlaySave } from './state';
 import { actorsFreeAt, scheduleFor } from './schedule';
+import { difficultyConfig, difficultyOf } from './difficulty';
 import { focusActive, pickSubmissionGenre, studioFocus } from './scripts';
 
 export function newPlaySave(ctx: SimContext, studioId: string, startYear: number, saveSeed: string): PlaySave {
@@ -40,7 +41,7 @@ export function newPlaySave(ctx: SimContext, studioId: string, startYear: number
 
 /** The engine context with this save's permanent stat changes applied. */
 export function playContext(base: SimContext, save: PlaySave): SimContext {
-  return { ...base, statChanges: indexStatChanges(save.statChanges) };
+  return { ...base, cfg: difficultyConfig(base.cfg, difficultyOf(base.cfg, save.settings)), statChanges: indexStatChanges(save.statChanges) };
 }
 
 export const releaseLeadWeeks = (ctx: SimContext) => ctx.cfg.studioSim.leadTimeWeeks;
@@ -197,7 +198,7 @@ export function rivalSlate(ctx: SimContext, save: PlaySave, year: number): Backg
   // Pure for a given content database, seed, studio and year, so it is cached per database.
   let byKey = slateCache.get(ctx.db);
   if (!byKey) slateCache.set(ctx.db, (byKey = new Map()));
-  const key = `${save.saveSeed}|${save.studioId}|${year}`;
+  const key = `${save.saveSeed}|${save.studioId}|${year}|${ctx.cfg.boxOffice.releasesPerWeek}`;
   let slate = byKey.get(key);
   if (!slate) {
     slate = generateBackgroundSlate(ctx, new Rng(`${save.saveSeed}:slate:${year}`), { year, fromWeek: 1, toWeek: 52, excludeStudioId: save.studioId });

@@ -166,3 +166,4 @@ select.year-pick { font: inherit; font-weight: 700; padding: 0 4px; border: 1px 
 .building { max-width: 640px; margin: 60px auto; text-align: center; }
 .build-bar { height: 14px; border: 2px solid currentColor; margin: 18px 0 8px; }
 .build-bar > div { height: 100%; background: var(--accent, #c8102e); transition: width 0.2s; }
+.ng-diff .kv { width: auto; } .ng-diff .kv td { padding: 2px 16px 2px 0; } .ng-diff .kv td:last-child { text-align: left; } .ng-diff details { margin: 6px 0; } .ng-diff label.opt-row { display: block; }

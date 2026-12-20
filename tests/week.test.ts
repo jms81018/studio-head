@@ -29,7 +29,7 @@ function withFilm(seed = 'wk') {
 function playYears(seed: string, years: number, slate = 3) {
   let g = startGame(packBase, STUDIO, 1985, seed);
   const end = absWeek({ year: 1985 + years, week: 10 });
-  while (absWeek(g.play.date) < end) {
+  while (absWeek(g.play.date) < end && !g.play.over) {
     const base = gameContext(packBase, g.world);
     if (g.play.slate.filter((p) => !p.result).length < slate) {
       const plan = simplePlan(playContext(base, g.play), g.play);
@@ -259,7 +259,7 @@ describe('text variety', () => {
   it('never shows the same memo text twice in the in-tray, and headlines do not repeat within two months', () => {
     let g = startGame(packBase, STUDIO, 1985, 'variety');
     const end = absWeek({ year: 1988, week: 1 });
-    while (absWeek(g.play.date) < end) {
+    while (absWeek(g.play.date) < end && !g.play.over) {
       const base = gameContext(packBase, g.world);
       if (g.play.slate.filter((p) => !p.result).length < 3) {
         const plan = simplePlan(playContext(base, g.play), g.play);

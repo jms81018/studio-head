@@ -210,6 +210,22 @@ export const BalanceConfig = z.object({
     enabled: z.boolean(), startConfidence: z.number().min(0).max(100), strikeCost: z.number().min(0),
     allMetBonus: z.number().min(0), noneMetPenalty: z.number().min(0), strikeWeeks: z.number().int().min(1),
     ratchetStep: z.number().min(0), ratchetMin: z.number().positive(), ratchetMax: z.number().positive(),
+    lossScale: z.number().min(0).default(1), firing: z.enum(['never', 'warned', 'zero']).default('warned'),
+  }),
+  difficulty: z.object({
+    presets: z.record(z.enum(['easy', 'normal', 'hard']), z.object({
+      cash: z.number().positive(), rivals: z.enum(['low', 'normal', 'high']), events: z.number().min(0),
+      scandals: z.enum(['off', 'normal', 'high']), patience: z.enum(['patient', 'normal', 'impatient']),
+      hiddenStats: z.enum(['wide', 'normal', 'narrow', 'shown']), net: z.enum(['none', 'standard', 'big']), firing: z.enum(['never', 'warned', 'zero']),
+    })),
+    rivals: z.object({ low: z.number(), normal: z.number(), high: z.number() }),
+    scandals: z.object({ off: z.number(), normal: z.number(), high: z.number() }),
+    patience: z.object({ patient: z.number(), normal: z.number(), impatient: z.number() }),
+    hiddenStats: z.object({ wide: z.number(), normal: z.number(), narrow: z.number(), shown: z.number() }),
+    thinIce: z.number().min(0).max(100),
+    credit: z.object({ indie: z.number().min(0), mini_major: z.number().min(0), major: z.number().min(0) }),
+    net: z.record(z.enum(['none', 'standard', 'big']), z.object({ creditScale: z.number().min(0), interest: z.number().min(0), bailout: z.boolean() })),
+    repayShare: z.number().min(0).max(1), bailoutConfidence: z.number().min(0), bankruptWeeks: z.number().int().min(1),
   }),
   scriptSupply: z.object({
     focusEnabled: z.boolean(), focusShare: z.number().min(0).max(1), maxLearnedShare: z.number().min(0.1).max(0.95), learnStep: z.number().min(0), learnMax: z.number().min(0),

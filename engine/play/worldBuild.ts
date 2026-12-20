@@ -77,7 +77,7 @@ export function createWorldBuilder(packBase: SimContext, startYear: number, seed
       for (let i = 0; i < weeks && !done(); i++) {
         const g = advanceWeek(gameContext(base, game.world), game).game;
         // The observer keeps no in-tray or money: only the world matters.
-        game = { play: { ...g.play, inbox: [], flows: [], ledger: [], cash: 0 }, world: g.world };
+        game = { play: { ...g.play, inbox: [], flows: [], ledger: [], cash: 0, finance: undefined }, world: g.world };
       }
       return done();
     },

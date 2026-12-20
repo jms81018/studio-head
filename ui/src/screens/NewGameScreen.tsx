@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { convertMoney, FIRST_START_YEAR, LAST_START_YEAR, type Studio, type Submissions } from '../../../engine';
+import { convertMoney, defaultBalance, FIRST_START_YEAR, LAST_START_YEAR, presetDifficulty, type Difficulty, type Studio, type Submissions } from '../../../engine';
 import { Stat } from '../components/bits';
 import { money } from '../game/format';
 import { useGame } from '../game/store';
@@ -13,6 +13,7 @@ export function NewGameScreen() {
   const [year, setYear] = useState(FIRST_START_YEAR);
   const [studioId, setStudioId] = useState<string | null>(null);
   const [subs, setSubs] = useState<Submissions | null>(null);
+  const [diff, setDiff] = useState<Difficulty>(() => presetDifficulty(defaultBalance, 'normal'));
   if (!base) return null;
 
   if (building) {
@@ -79,7 +80,7 @@ export function NewGameScreen() {
 
       <section className="ng-step">
         <h2><span>4</span> Difficulty</h2>
-        <p className="sub">Normal. Difficulty presets and sliders arrive with step 8.</p>
+        <DifficultyPicker value={diff} onChange={setDiff} />
       </section>
 
       <section className="ng-step">
@@ -89,10 +90,52 @@ export function NewGameScreen() {
       </section>
 
       <div className="next">
-        <button className="primary big" disabled={!chosen} onClick={() => chosen && void startStudio(chosen.id, year, subs ? { submissions: subs } : {})}>
+        <button className="primary big" disabled={!chosen} onClick={() => chosen && void startStudio(chosen.id, year, { ...(subs ? { submissions: subs } : {}), difficulty: diff })}>
           {chosen ? `Run ${chosen.shortName ?? chosen.name} from ${year}` : 'Pick a studio'}
         </button>
       </div>
+    </div>
+  );
+}
+
+const PRESET_NOTES: Record<'easy' | 'normal' | 'hard', string> = {
+  easy: 'More cash, fewer rival releases, fewer things going wrong, a patient board that never fires you, a generous bank.',
+  normal: 'The game as balanced. The bank lends when cash runs short, the board bails you out once, and fires you only after a year on thin ice.',
+  hard: 'Less cash, more rivals, more trouble on set, an impatient board that fires you at zero confidence, and no bank: eight weeks in the red is the end.',
+};
+
+/** Presets plus every slider (Custom), Free Play and job security. */
+function DifficultyPicker({ value, onChange }: { value: Difficulty; onChange: (d: Difficulty) => void }) {
+  const set = (patch: Partial<Difficulty>) => onChange({ ...value, ...patch, preset: 'custom' });
+  const pick = (p: 'easy' | 'normal' | 'hard') => onChange(presetDifficulty(defaultBalance, p, { freePlay: value.freePlay, jobSecurity: value.jobSecurity }));
+  const radios = <K extends keyof Difficulty>(key: K, opts: [Difficulty[K], string][]) => (
+    <span>{opts.map(([v, l]) => (
+      <label key={String(v)} style={{ marginRight: 10 }}><input type="radio" name={String(key)} checked={value[key] === v} onChange={() => set({ [key]: v } as Partial<Difficulty>)} /> {l}</label>
+    ))}</span>
+  );
+  return (
+    <div className="ng-diff">
+      <div className="opt-row">
+        {(['easy', 'normal', 'hard'] as const).map((p) => (
+          <button key={p} className={`h-btn ${value.preset === p ? 'primary' : 'ghost'}`} onClick={() => pick(p)}>{p[0]!.toUpperCase() + p.slice(1)}</button>
+        ))}
+        <span className="sub" style={{ marginLeft: 10 }}>{value.preset === 'custom' ? 'Custom: your own mix below.' : PRESET_NOTES[value.preset]}</span>
+      </div>
+      <details>
+        <summary>Custom settings</summary>
+        <table className="kv"><tbody>
+          <tr><td>Starting cash</td><td>{radios('cash', [[0.5, '×½'], [0.75, '×¾'], [1, 'as usual'], [1.5, '×1½'], [2, '×2']])}</td></tr>
+          <tr><td>Rival releases</td><td>{radios('rivals', [['low', 'fewer'], ['normal', 'usual'], ['high', 'more']])}</td></tr>
+          <tr><td>Random events</td><td>{radios('events', [[0.5, 'rare'], [0.75, 'fewer'], [1, 'usual'], [1.25, 'more'], [1.5, 'many']])}</td></tr>
+          <tr><td>Scandals</td><td>{radios('scandals', [['off', 'none'], ['normal', 'usual'], ['high', 'more']])} <span className="sub">walk-outs and feuds on set</span></td></tr>
+          <tr><td>Board patience</td><td>{radios('patience', [['patient', 'patient'], ['normal', 'usual'], ['impatient', 'impatient']])}</td></tr>
+          <tr><td>Firing</td><td>{radios('firing', [['never', 'never'], ['warned', 'after a warning year'], ['zero', 'at zero confidence']])}</td></tr>
+          <tr><td>Safety net</td><td>{radios('net', [['big', 'generous bank'], ['standard', 'bank and one bailout'], ['none', 'none']])}</td></tr>
+          <tr><td>Hidden stats</td><td>{radios('hiddenStats', [['wide', 'harder to read'], ['normal', 'usual'], ['narrow', 'easier'], ['shown', 'shown']])}</td></tr>
+        </tbody></table>
+      </details>
+      <label className="opt-row"><input type="checkbox" checked={value.jobSecurity} onChange={(e) => onChange({ ...value, jobSecurity: e.target.checked })} /> <b>Job security</b> <span className="sub">the board never fires you, whatever the difficulty (the bank still can)</span></label>
+      <label className="opt-row"><input type="checkbox" checked={value.freePlay} onChange={(e) => onChange({ ...value, freePlay: e.target.checked })} /> <b>Free Play</b> <span className="sub">no board goals and no firing; the bank and its bailout are always there</span></label>
     </div>
   );
 }

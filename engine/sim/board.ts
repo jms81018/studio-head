@@ -55,6 +55,8 @@ export interface BoardState {
   opened?: number;
   cashLow: number;
   history: BoardYear[];
+  /** Warned at the last verdict: on Normal, another verdict below the line means you're fired. */
+  thinIce?: boolean;
 }
 
 const MONEY = new Set<BoardGoal['kind']>(['profit', 'cash', 'hit', 'genre_hit']);
@@ -134,9 +136,11 @@ export function judgeYear(ctx: SimContext, state: BoardState, o: YearOutcome): B
   const b = ctx.cfg.board;
   const results = state.goals.map((g) => ({ id: g.id, kind: g.kind, target: g.target, met: goalMet(g, o), actual: goalActual(g, o) }));
   const met = results.filter((r) => r.met).length;
-  let delta = state.goals.reduce((t, g, i) => t + (results[i]!.met ? g.weight : -g.weight), 0);
+  // Losses are scaled by board patience (difficulty); 1 on Normal.
+  const loss = b.lossScale ?? 1;
+  let delta = state.goals.reduce((t, g, i) => t + (results[i]!.met ? g.weight : -g.weight * loss), 0);
   if (results.length && met === results.length) delta += b.allMetBonus;
-  if (results.length && met === 0 && o.profit < 0) delta -= b.noneMetPenalty;
+  if (results.length && met === 0 && o.profit < 0) delta -= b.noneMetPenalty * loss;
   state.confidence = Math.round(clamp(state.confidence + delta, 0, 100));
   if (results.length && met === results.length) state.ratchet = Math.min(b.ratchetMax, state.ratchet + b.ratchetStep);
   else if (results.length && met === 0) state.ratchet = Math.max(b.ratchetMin, state.ratchet - b.ratchetStep);

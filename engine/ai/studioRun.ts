@@ -1,3 +1,5 @@
+import { difficultyConfig, netLevel, type Difficulty } from '../play/difficulty';
+import { financeWeek, newFinance } from '../sim/finance';
 import type { Actor, Director } from '../model/entities';
 import type { FilmRecord, StatChange } from '../model/world';
 import { Rng } from '../rng/rng';
@@ -46,6 +48,12 @@ export interface StudioRunOptions {
   incidentPolicy?: IncidentPolicy;
   /** Return the world this run built (people, stat changes, every film), e.g. to build a save from it. */
   keepWorld?: boolean;
+  /**
+   * Play under the weekly game's difficulty rules (step 8a): its balance changes, the safety net, the
+   * bailout, bankruptcy and firing. A career then ends only by bankruptcy or firing (not by a year
+   * without a film). Without it the runner keeps its old rules.
+   */
+  difficulty?: Difficulty;
 }
 
 export interface RunFilm {
@@ -100,9 +108,13 @@ export interface StudioRun {
   years: RunYear[];
   /** Board goals and verdicts per year (the bots don't read them; for calibration). */
   board: BoardYear[];
-  /** Out of business: cash could not fund a single film for a whole year. */
+  /** Out of business: cash could not fund a single film for a whole year (or, with difficulty, bankrupt or fired). */
   broke: boolean;
   brokeYear?: number;
+  /** With difficulty: the year of the board's bailout, of bankruptcy, of being fired. */
+  bailoutYear?: number;
+  bankruptYear?: number;
+  firedYear?: number;
   endCashReal: number;
   /**
    * Everything a save would have to keep from this run: people generated during it, every
@@ -111,14 +123,18 @@ export interface StudioRun {
   world?: { actors: Actor[]; directors: Director[]; statChanges: StatChange[]; films: FilmRecord[] };
 }
 
-export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions): StudioRun {
+export function runStudio(packCtx: SimContext, rng: Rng, opts: StudioRunOptions): StudioRun {
+  const diff = opts.difficulty;
+  const baseCtx: SimContext = diff ? { ...packCtx, cfg: difficultyConfig(packCtx.cfg, diff) } : packCtx;
   const cfg = baseCtx.cfg;
   const studio = baseCtx.db.studios[opts.studioId];
   if (!studio) throw new Error(`unknown studio ${opts.studioId}`);
   const s = cfg.studioSim;
   const fromYear = baseCtx.currencyYears[opts.studioId.split(':')[0]!] ?? cfg.economy.baseYear;
   const real = (amount: number, year: number) => convertMoney(cfg, amount, year, opts.startYear, 'productionCost');
-  const startCash = Math.round(convertMoney(cfg, studio.cash, fromYear, opts.startYear, 'productionCost'));
+  const startCash = Math.round(convertMoney(cfg, studio.cash, fromYear, opts.startYear, 'productionCost') * (diff?.cash ?? 1));
+  let finance = newFinance();
+  let bailoutYear: number | undefined, bankruptYear: number | undefined, firedYear: number | undefined;
 
   // Talent: generated pool at the start, newcomers each year.
   const g = opts.generatedTalent;
@@ -275,6 +291,17 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
       cash -= overhead / 52;
       cash += flows.get(now) ?? 0;
       flows.delete(now);
+      if (diff && !broke && (cash < 0 || finance.debt > 0)) {
+        const f = financeWeek(cfg, netLevel(diff), studio.tier, year, cash, finance);
+        cash = f.cash;
+        finance = f.state;
+        for (const e of f.events) {
+          if (e.kind === 'interest') { bump(profitByYear, year, -e.amount); bump(costByYear, year, e.amount); }
+          if (e.kind === 'bailout') { bailoutYear = year; board.confidence = Math.max(0, Math.round(board.confidence - cfg.difficulty.bailoutConfidence * (cfg.board.lossScale ?? 1))); }
+          if (e.kind === 'bankrupt') { broke = true; brokeYear = year; bankruptYear = year; }
+        }
+        if (broke) break;
+      }
       cashLow = Math.min(cashLow, cash);
       committed -= commitments.get(now) ?? 0;
       commitments.delete(now);
@@ -317,7 +344,16 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
         films: films.filter((f) => f.year === year).map((f) => ({ genre: f.genre, profit: f.profit, domestic: f.domestic, opening: f.opening, critic: f.criticScore })),
         rivalBest,
       });
-      if (yearsWithoutFilm >= 1) {
+      if (diff) {
+        // The weekly game's firing rule.
+        const rule = cfg.board.firing;
+        if (!broke && cfg.board.enabled && rule !== 'never') {
+          if (board.confidence < cfg.difficulty.thinIce) {
+            if ((rule === 'warned' && board.thinIce) || (rule === 'zero' && board.confidence <= 0)) { broke = true; brokeYear = year; firedYear = year; }
+            else board.thinIce = true;
+          } else delete board.thinIce;
+        }
+      } else if (yearsWithoutFilm >= 1) {
         broke = true;
         brokeYear = year;
       }
@@ -326,10 +362,10 @@ export function runStudio(baseCtx: SimContext, rng: Rng, opts: StudioRunOptions)
   // Money still owed after the last year (late releases' revenue) counts toward the final cash.
   for (const [, amount] of flows) cash += amount;
   const lastYear = years.at(-1)?.year ?? opts.startYear;
-  if (!opts.keepWorld) return { options: opts, startCash, films, years, board: board.history, broke, brokeYear, endCashReal: Math.round(real(cash, lastYear)) };
+  if (!opts.keepWorld) return { options: opts, startCash, films, years, board: board.history, broke, brokeYear, bailoutYear, bankruptYear, firedYear, endCashReal: Math.round(real(cash, lastYear)) };
   const rivals = [...slates.entries()].filter(([y]) => y >= opts.startYear && y <= lastYear).flatMap(([, x]) => x.map((c) => c.record));
   return {
-    options: opts, startCash, films, years, board: board.history, broke, brokeYear, endCashReal: Math.round(real(cash, lastYear)),
+    options: opts, startCash, films, years, board: board.history, broke, brokeYear, bailoutYear, bankruptYear, firedYear, endCashReal: Math.round(real(cash, lastYear)),
     world: { ...generated, statChanges: changes, films: [...released, ...rivals] },
   };
 }
