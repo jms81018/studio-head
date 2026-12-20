@@ -559,5 +559,33 @@
     "Remember when {source} said {what}? Neither does anyone else.",
     "{source} swore {what}. It didn't pan out.",
     "Not {source}'s finest hour: the claim that {what} fell flat."
+  ],
+  "gossip_behaviour_difficult": [
+    "{star} has been making life hard for everyone on set lately. Demands, tantrums, the works.",
+    "the word on {star}: brilliant, and impossible. Ask anyone who's worked with them recently.",
+    "{star}'s last crew is said to have thrown a party the day they wrapped. Not for the film.",
+    "if you're thinking of hiring {star}, budget for a second trailer and a lot of patience.",
+    "{star} has a list of conditions now. It is not a short list."
+  ],
+  "gossip_behaviour_pro": [
+    "{star} is the most prepared {role} in town. First in, last out, never a missed mark.",
+    "crews love {star}: knows every line, every name, and never keeps anyone waiting.",
+    "ask any assistant director about {star} and watch them smile. A true professional.",
+    "{star} reportedly turned up to a night shoot with coffee for the whole crew. And knew the scene cold.",
+    "nobody has a bad word to say about {star} on set. In this town, that's news."
+  ],
+  "gossip_behaviour_unreliable": [
+    "{star} has been turning up late, when turning up at all.",
+    "producers are quietly worried about {star}. Missed calls, missed marks, missed days.",
+    "{star} is said to be 'going through something', which on a schedule means 'expensive'.",
+    "a word to the wise: insure anything with {star} in it. Twice.",
+    "{star}'s last director is said to have rewritten scenes around the days {star} didn't show."
+  ],
+  "gossip_date_slip": [
+    "{studio}'s ‘{title}’ is running behind. Don't be surprised if that date moves.",
+    "the ‘{title}’ schedule has no slack left, and the hard part hasn't started.",
+    "someone at {studio} has been asking about later dates for ‘{title}’.",
+    "{director} wants more time on ‘{title}’, and is going to get it one way or another.",
+    "the crew on ‘{title}’ is already talking about overtime."
   ]
 }

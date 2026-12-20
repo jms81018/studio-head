@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   absWeek, advanceWeek, compactGossip, defaultBalance, driftReliability, frontPage, gameContext, greenlight, newGossip, readSaveFile,
-  Rng, simplePlan, startGame, trackRecord, voice, playContext, SAVE_VERSION, type Game, type SimContext,
+  Rng, simplePlan, sourceCards, startGame, trackRecord, voice, playContext, BEHAVIOUR, SAVE_VERSION, type Game, type SimContext,
 } from '../engine';
 import { loadBase } from './helpers';
 
@@ -140,5 +140,55 @@ describe('gossip column', () => {
     const old = { ...G, play: { ...G.play, gossip: undefined } };
     const next = advanceWeek(gameContext(on, old.world), old).game;
     expect(next.play.gossip).toBeDefined();
+  });
+
+  it('behaviour rumors settle when that side of the person shows, true ones always called', () => {
+    const beh = G.play.gossip!.rumors.filter((r) => r.kind === 'behaviour');
+    expect(beh.length).toBeGreaterThan(5);
+    for (const r of beh) {
+      const b = BEHAVIOUR[r.claim]!;
+      const p = db.actors[r.subject] ?? db.directors[r.subject] ?? G.world.people.actors.find((a) => a.id === r.subject) ?? G.world.people.directors.find((d) => d.id === r.subject);
+      expect(p).toBeDefined();
+      if (r.settled) expect(r.settled === 'called').toBe(!!r.truth);
+      expect(r.about).toBe(b.stat);
+    }
+  });
+
+  it('date rumors about your own films settle against the schedule', () => {
+    const dates = G.play.gossip!.rumors.filter((r) => r.kind === 'date' && r.settled);
+    expect(dates.length).toBeGreaterThan(0);
+    for (const r of dates) expect(r.settled === 'called').toBe(!!r.truth);
+  });
+
+  it('confirmed-rumor narrowing is off by default, and when on adds at most half the event', () => {
+    expect(defaultBalance.gossip.confirmNarrowing).toBe(false);
+    expect(defaultBalance.gossip.confirmNarrowShare).toBeLessThanOrEqual(0.5);
+    const cfg = structuredClone(defaultBalance);
+    cfg.gossip.confirmNarrowing = true;
+    const ctx: SimContext = { ...on, cfg };
+    const a = play(on, 'narrow-test', 104);
+    const b = play(ctx, 'narrow-test', 104);
+    // Money and films don't move; ranges can only get narrower.
+    expect(b.play.cash).toBe(a.play.cash);
+    let narrower = 0;
+    for (const [id, stats] of Object.entries(b.play.discovered)) {
+      for (const [stat, r] of Object.entries(stats)) {
+        const o = a.play.discovered[id]?.[stat];
+        if (!o) continue;
+        expect(r.hi - r.lo).toBeLessThanOrEqual(o.hi - o.lo);
+        if (r.hi - r.lo < o.hi - o.lo) narrower++;
+      }
+    }
+    const called = b.play.gossip!.rumors.filter((r) => r.kind === 'behaviour' && r.settled === 'called').length;
+    if (called) expect(narrower).toBeGreaterThan(0);
+  });
+
+  it('source cards show beats, leanings and track record, never reliability', () => {
+    const cards = sourceCards(on, G.play);
+    expect(cards.length).toBe(6);
+    const rory = cards.find((c) => c.source.id === 'base:source.rory_kettering')!;
+    expect(rory.leanings[0]!.lean).toBeGreaterThan(0);
+    expect(cards.some((c) => c.years.length > 0)).toBe(true);
+    expect(Object.keys(cards[0]!)).not.toContain('reliability');
   });
 });

@@ -387,6 +387,10 @@
 .h-gossip p.settled.called::before { content: '✓ '; }
 .h-gossip p.settled.missed::before { content: '✗ '; }
 .h-gossip-src { font-variant: small-caps; opacity: .75; }
+.h-sources { margin-top: 4px; font-size: 11px; }
+.h-sources summary { cursor: pointer; font-variant: small-caps; letter-spacing: .04em; }
+.h-source { padding: 3px 0; border-top: 1px dotted var(--ink); }
+.h-source-meta { opacity: .8; }
 
 /* ─── Main menu and its screens (menu proposal, step 1) ─────────────────── */
 html[data-text-size="small"] body { zoom: .9; }

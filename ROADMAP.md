@@ -205,10 +205,14 @@ Next actions:
         track record (shown as "called N of M"); reliability drifts yearly inside 20–90, and a pack can
         fix it; leaks from your sets now run in the column instead of the trade headlines.
         Information only: money, hype and box office are byte-identical with it on or off.
-      - **Step 2, next:** behaviour rumors (hidden stats) and release-date rumors, source cards, then
-        the confirmed-rumor narrowing (`gossip.confirmNarrowing`, off) measured on and off for the
-        owner before it is switched on.
-   4. **Yearly board goals:** a few targets a year, judged in January; sets up board patience, the
+      - **Step 2, done:** behaviour rumors (difficult, a pro, unreliable: ego and professionalism),
+        settled the next time something shows that side of the person; rumors that your own films
+        are running behind; source cards ("The sources") with beats, leanings and yearly records.
+        Confirmed-rumor narrowing is built and measured but **off** (`gossip.confirmNarrowing`) until
+        the owner decides.
+   4. **Yearly board goals:** design summary in
+      [docs/proposals/board-goals.md](docs/proposals/board-goals.md), waiting for the owner.
+   5. *(board goals, above)* a few targets a year, judged in January; sets up board patience, the
       step 8 safety net and difficulty.
    5. **Script supply** (approved; see above).
 

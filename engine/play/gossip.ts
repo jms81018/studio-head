@@ -15,6 +15,8 @@ import { absWeek, fromAbsWeek } from '../ai/bots';
 import { isWorking, personStatsAt } from '../sim/aging';
 import type { SimContext } from '../sim/quality';
 import { clamp } from '../sim/util';
+import { knownRange, reveal } from '../sim/discovery';
+import type { DiscoveredStats } from '../model/world';
 import { Rng } from '../rng/rng';
 import { rivalSlate } from './desk';
 import type { Incident } from './incidents';
@@ -211,10 +213,66 @@ function castingRumor(rc: RumorContext, g: GossipState, truth: boolean): Draft |
   return { kind: 'casting', claim: 'cast', subject: personId, about: pick.filmId, settleBy: w + 1, what: `${star} for ‘${pick.title}’`, key: 'gossip_casting', vars };
 }
 
+/** What a behaviour claim says, and which true values make it so (or clearly not so, for false ones). */
+export const BEHAVIOUR: Record<string, { stat: 'ego' | 'professionalism'; holds: (v: number) => boolean; opposite: (v: number) => boolean; key: string; what: string }> = {
+  difficult: { stat: 'ego', holds: (v) => v >= 65, opposite: (v) => v <= 40, key: 'gossip_behaviour_difficult', what: 'was difficult to work with' },
+  pro: { stat: 'professionalism', holds: (v) => v >= 70, opposite: (v) => v <= 45, key: 'gossip_behaviour_pro', what: 'was a pro on set' },
+  unreliable: { stat: 'professionalism', holds: (v) => v <= 35, opposite: (v) => v >= 60, key: 'gossip_behaviour_unreliable', what: 'was unreliable' },
+};
+
+const hiddenOf = (ctx: SimContext, id: string, date: { year: number; week: number }): Record<string, number | undefined> | undefined => {
+  const p = ctx.db.actors[id] ?? ctx.db.directors[id];
+  return p ? (personStatsAt(ctx.cfg, p, date, ctx.statChanges).hidden as Record<string, number | undefined>) : undefined;
+};
+
+/**
+ * How someone behaves: about people you are likely to work with (names in demand, the top directors,
+ * your own cast). It settles the next time something shows that side of them.
+ */
+function behaviourRumor(rc: RumorContext, g: GossipState, truth: boolean): Draft | undefined {
+  const { ctx, play, now } = rc;
+  const date = fromAbsWeek(now);
+  const mine = new Set(play.slate.filter((p) => !p.result).flatMap((p) => [p.directorId, ...p.cast.map((c) => c.personId)]));
+  const actors = Object.values(ctx.db.actors).filter((a) => isWorking(ctx.cfg, a, date.year)
+    && (mine.has(a.id) || (personStatsAt(ctx.cfg, a, date, ctx.statChanges).stats.draw ?? 0) >= 50));
+  const directors = Object.values(ctx.db.directors).filter((d) => isWorking(ctx.cfg, d, date.year, 0));
+  const claim = rc.rng.pick(Object.keys(BEHAVIOUR));
+  const b = BEHAVIOUR[claim]!;
+  const pool = [...actors, ...directors].filter((p) => {
+    if (openAbout(g, 'behaviour', p.id)) return false;
+    const v = hiddenOf(ctx, p.id, date)?.[b.stat];
+    return v !== undefined && (truth ? b.holds(v) : b.opposite(v));
+  });
+  if (!pool.length) return undefined;
+  // Your own people first: that is where the column is most useful.
+  const own = pool.filter((p) => mine.has(p.id));
+  const p = own.length && rc.rng.chance(0.4) ? rc.rng.pick(own) : rc.rng.pick(pool);
+  const name = personName(ctx, p.id);
+  const isDirector = !!ctx.db.directors[p.id];
+  return {
+    kind: 'behaviour', claim, subject: p.id, about: b.stat, settleBy: now + cfgOf(ctx).behaviourHorizonWeeks,
+    what: `${name} ${b.what}`, key: b.key, vars: { star: name, role: isDirector ? 'director' : 'actor', they: 'they' },
+  };
+}
+
+/** Your own film running behind: the shoot or post will run long (true), or it won't (false). */
+function dateRumor(rc: RumorContext, g: GossipState, truth: boolean): Draft | undefined {
+  const { ctx, play, now } = rc;
+  const pending = (p: Production) => (p.incidents ?? []).some((i) => (i.kind === 'overrun' || i.kind === 'postdelay') && i.week > now && !i.choice);
+  const pool = play.slate.filter((p) => !p.result && now >= p.schedule.shootStart - 2 && now < p.schedule.ready - 1
+    && !openAbout(g, 'date', p.id) && pending(p) === truth);
+  if (!pool.length) return undefined;
+  const p = rc.rng.pick(pool);
+  const vars = setVars(ctx, play, p);
+  return { kind: 'date', claim: 'slip', subject: p.id, about: String(now), settleBy: p.schedule.ready + 26, what: `‘${vars.title}’ was running behind`, key: 'gossip_date_slip', vars };
+}
+
 const MAKERS: Partial<Record<GossipSource['beats'][number], (rc: RumorContext, g: GossipState, truth: boolean, s: GossipSource) => Draft | undefined>> = {
   sets: setRumor,
   rivals: rivalRumor,
   casting: castingRumor,
+  behaviour: behaviourRumor,
+  dates: dateRumor,
 };
 
 /** This week's rumors. Each picks a source, decides from its reliability whether it's true, then finds a story. */
@@ -266,7 +324,7 @@ export function leakRumor(rc: RumorContext, g: GossipState, p: Production, inc: 
 // ─── Settling ───────────────────────────────────────────────────────────────
 
 /** Settle what can be settled this week; returns the rumors settled. */
-export function settleRumors(ctx: SimContext, play: PlaySave, g: GossipState, now: number): Rumor[] {
+export function settleRumors(ctx: SimContext, play: PlaySave, g: GossipState, now: number, before?: DiscoveredStats): Rumor[] {
   const c = cfgOf(ctx);
   const done: Rumor[] = [];
   const void_ = new Set<string>();
@@ -304,6 +362,33 @@ export function settleRumors(ctx: SimContext, play: PlaySave, g: GossipState, no
         continue;
       }
       settle(r, signed);
+    } else if (r.kind === 'behaviour') {
+      // Settles when something this week showed that side of them (a range narrowed).
+      const stat = r.about;
+      const b = BEHAVIOUR[r.claim];
+      if (!b || !stat) continue;
+      const v = hiddenOf(ctx, r.subject, fromAbsWeek(now))?.[stat];
+      if (v === undefined) continue;
+      const after = knownRange(ctx.cfg, play.discovered, play.saveSeed, r.subject, stat, v);
+      const prev = before ? knownRange(ctx.cfg, before, play.saveSeed, r.subject, stat, v) : undefined;
+      if (!prev || after.hi - after.lo >= prev.hi - prev.lo) continue;
+      const called = b.holds(v);
+      settle(r, called);
+      // A confirmed tip sharpens the picture a little more (off until measured and approved).
+      const c = cfgOf(ctx);
+      if (called && c.confirmNarrowing) {
+        const event = (prev.hi - prev.lo) - (after.hi - after.lo);
+        const width = (after.hi - after.lo) - Math.floor(c.confirmNarrowShare * event);
+        play.discovered = { ...play.discovered, [r.subject]: { ...play.discovered[r.subject] } };
+        reveal(ctx.cfg, play.discovered, new Rng(`${play.saveSeed}:gossip-narrow:${r.id}`), play.saveSeed, r.subject, stat, v, width);
+      }
+    } else if (r.kind === 'date') {
+      const p = play.slate.find((x) => x.id === r.subject);
+      if (!p) continue;
+      const since = Number(r.about);
+      const slipped = (p.incidents ?? []).some((i) => (i.kind === 'overrun' || i.kind === 'postdelay') && i.week > since && !!i.choice);
+      if (slipped) settle(r, true);
+      else if (now >= p.schedule.ready || p.result) settle(r, false);
     }
   }
   if (void_.size) g.rumors = g.rumors.filter((r) => !void_.has(r.id));
@@ -314,6 +399,29 @@ export function settleRumors(ctx: SimContext, play: PlaySave, g: GossipState, no
 export function compactGossip(ctx: SimContext, g: GossipState, now: number) {
   const keep = cfgOf(ctx).keepSettledWeeks;
   g.rumors = g.rumors.filter((r) => (r.settled ? now - (r.settledWeek ?? now) < keep : now <= r.settleBy + 8));
+}
+
+// ─── Source cards ───────────────────────────────────────────────────────────
+
+export interface SourceCard {
+  source: GossipSource;
+  /** Last 52 weeks, and every year on record. */
+  recent: { called: number; settled: number };
+  years: SourceYear[];
+  /** Studios the source is soft on (+) or hard on (−), by name. */
+  leanings: { studio: string; lean: number }[];
+}
+
+export function sourceCards(ctx: SimContext, play: PlaySave): SourceCard[] {
+  const g = play.gossip;
+  if (!g) return [];
+  const now = absWeek(play.date);
+  return activeSources(ctx, play.date.year).map((source) => {
+    const t = trackRecord(g, source.id, now);
+    const years = [...(g.record[source.id] ?? [])].sort((a, b) => b.year - a.year);
+    const leanings = Object.entries(source.leanings).filter(([, v]) => v !== 0).map(([id, lean]) => ({ studio: ctx.db.studios[id]?.name ?? id, lean }));
+    return { source, recent: { called: t.called, settled: t.called + t.missed }, years, leanings };
+  });
 }
 
 // ─── The column ─────────────────────────────────────────────────────────────

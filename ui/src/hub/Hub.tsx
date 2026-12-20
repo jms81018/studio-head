@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import {
+  sourceCards,
   absWeek, committedSpend, developmentCap, incidentChoices, openIncidents, filmCap, filmsInProgress, fromAbsWeek, frontPage, headline, isWorking, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
   type ChartRow, type EraSkin, type FrontPage as Paper, type InboxItem, type MainEvent, type PitchOffer, type PlaySave, type Production, type SimContext,
 } from '../../../engine';
@@ -155,6 +156,7 @@ function FrontPage({ ctx, save, page, skin }: { ctx: SimContext; save: PlaySave;
                   {g.text}{!g.settled && <span className="h-gossip-src"> — {g.source}{g.record.settled > 0 && <> ({g.record.called} of {g.record.settled})</>}</span>}
                 </p>
               ))}
+              <SourceCards ctx={ctx} save={save} />
             </div>
           )}
           {/* Weeks with no notable anniversary give the space to the names list. */}
@@ -162,6 +164,32 @@ function FrontPage({ ctx, save, page, skin }: { ctx: SimContext; save: PlaySave;
         </section>
       </div>
     </article>
+  );
+}
+
+/** Who's who in the column: each source's beat, leanings and track record. Reliability itself stays hidden. */
+function SourceCards({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
+  const cards = sourceCards(ctx, save);
+  if (!cards.length) return null;
+  const BEAT: Record<string, string> = { sets: 'sets', rivals: 'rival pictures', casting: 'casting', behaviour: 'who behaves', dates: 'schedules' };
+  return (
+    <details className="h-sources">
+      <summary>The sources</summary>
+      {cards.map((c) => (
+        <div key={c.source.id} className="h-source">
+          <b>{c.source.name}</b> <i>{c.source.outlet}</i>
+          <div>{c.source.bio}</div>
+          <div className="h-source-meta">
+            Covers {c.source.beats.map((b) => BEAT[b] ?? b).join(', ')}
+            {c.leanings.length > 0 && <> · {c.leanings.map((l) => `${l.lean > 0 ? 'soft on' : 'hard on'} ${l.studio}`).join(', ')}</>}
+          </div>
+          <div className="h-source-meta">
+            Last 12 months: {c.recent.settled ? `called ${c.recent.called} of ${c.recent.settled}` : 'nothing settled yet'}
+            {c.years.length > 0 && <> · {c.years.slice(0, 4).map((y) => `${y.year}: ${y.called}/${y.called + y.missed}`).join(' · ')}</>}
+          </div>
+        </div>
+      ))}
+    </details>
   );
 }
 

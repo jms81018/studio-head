@@ -926,7 +926,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
 
   // 6½. The column: settle what the week proved, then print this week's whispers.
   if (gossip) {
-    settleRumors(ctx, play, gossip, now);
+    settleRumors(ctx, play, gossip, now, src.discovered);
     makeRumors(rumorCtx(), gossip);
     compactGossip(ctx, gossip, now);
   }

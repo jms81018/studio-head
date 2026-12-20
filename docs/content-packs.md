@@ -268,14 +268,16 @@ Films can also carry universe fields (data only in version one): `kind` (`film` 
   the source's track record. It drifts a little each year (`gossip.driftSd`, bounded by
   `gossip.minReliability`/`maxReliability`) unless `fixed` is true.
 - `beats` are the kinds of story the source covers: `sets` (trouble on your productions), `rivals`
-  (rival films' quality), `casting` (rival casting). `behaviour` and `dates` arrive with step 2.
+  (rival films' quality), `casting` (rival casting), `behaviour` (who is difficult, a pro or
+  unreliable) and `dates` (your films running behind).
 - `leanings` (−1 to 1 per studio): a source talks its favourites up and its targets down, sometimes at
   the expense of the truth (`gossip.leanTilt`).
 - `intros` set the voice. An intro ending in a word ("hears that") runs into the sentence; one ending
   in `:` or `!` starts a new one. Leaks, which are written as headlines, only use the second kind.
 
 Rumor bodies come from `headlines.json` keys `gossip_set_trouble`, `gossip_rival_bad`,
-`gossip_rival_good` and `gossip_casting`; notes when a rumor settles use `gossip_called` and
+`gossip_rival_good`, `gossip_casting`, `gossip_behaviour_difficult`, `gossip_behaviour_pro`,
+`gossip_behaviour_unreliable` (`{star}`, `{role}`) and `gossip_date_slip`; notes when a rumor settles use `gossip_called` and
 `gossip_missed` (`{source}`, `{what}`). True and false rumors use the same templates. The column's
 title is `trade.gossipTitle` in the era skin.
 
