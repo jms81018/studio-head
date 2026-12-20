@@ -130,6 +130,25 @@ export interface Production {
 /** A script the studio bought and is holding in development (paid for; greenlit later or never). */
 export interface HeldScript extends PitchOffer {
   bought: GameDate;
+  /** Written to order rather than bought off the desk. */
+  commissioned?: boolean;
+  /** Developed with this director: their fee was locked when the script was ordered. */
+  director?: { id: string; fee: number };
+}
+
+export type Submissions = 'on' | 'focus' | 'off';
+export type CommissionScope = 'small' | 'standard' | 'big';
+
+/** A script being written to order. It holds a development slot until it arrives. */
+export interface Commission {
+  id: string;
+  genre: string;
+  scope: CommissionScope;
+  director?: { id: string; fee: number };
+  fee: number;
+  ordered: GameDate;
+  /** Absolute week the script arrives. */
+  due: number;
 }
 
 /** Money by calendar year, as it actually moved. */
@@ -170,4 +189,11 @@ export interface PlaySave {
   gossip?: GossipState;
   /** Board goals and confidence. Absent in older saves until their first week. */
   board?: BoardState;
+  /** Game settings that belong to this save. Absent = defaults. */
+  settings?: { submissions?: Submissions };
+  /** Genre weights the studio's focus has picked up from what the player greenlights. */
+  focusLearned?: Record<string, number>;
+  /** Scripts being written to order, and how many have ever been ordered (for their ids). */
+  commissions?: Commission[];
+  commissionCounter?: number;
 }

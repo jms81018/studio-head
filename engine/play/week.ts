@@ -27,8 +27,9 @@ import { Rng } from '../rng/rng';
 import type { SaveWorld } from '../save/save';
 import { bookingClash, competitorsAround, newPlaySave, offerPitches, playContext, rivalSlate, type FilmChoices } from './desk';
 import { freshHeadline, listTitles, moneyText } from './text';
-import type { Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult } from './state';
+import type { Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult, Submissions } from './state';
 import { actorsFreeAt, developmentCap, filmCap, filmsInProgress, scheduleFor } from './schedule';
+import { deliverCommissions, developmentUsed, learnFocus, orderCommission, submissionsSetting, type CommissionRequest } from './scripts';
 import {
   contingencyFor, incidentChoices, incidentsEnabled, lateIncident, postEnabled, productionEffect, resolveIncident, rollIncidents,
   rollPostEvents, screeningGap, type Incident, type IncidentFilm,
@@ -191,13 +192,15 @@ function inbox(play: PlaySave, date: GameDate, kind: InboxKind, title: string, b
 export function startGame(
   packBase: SimContext, studioId: string, startYear: number, saveSeed: string,
   past: { world: SaveWorld; statChanges: StatChange[] } = { world: emptyGameWorld(), statChanges: [] },
+  opts: { submissions?: Submissions } = {},
 ): Game {
   let world = past.world;
   const base = gameContext(packBase, world);
   let play = newPlaySave(base, studioId, startYear, saveSeed);
   play.statChanges = [...past.statChanges];
+  if (opts.submissions) play.settings = { submissions: opts.submissions };
   const ctx = playContext(base, play);
-  const offered = offerPitches(ctx, play);
+  const offered = submissionsSetting(ctx, play) === 'off' ? { offers: [], save: play } : offerPitches(ctx, play);
   play = { ...offered.save, desk: { offers: offered.offers, arrived: play.date } };
   // Rival shoots that started before day one are already under way.
   const now = absWeek(play.date);
@@ -241,7 +244,9 @@ export function greenlightCosts(ctx: SimContext, play: PlaySave, c: Pick<FilmCho
   const held = heldScript(play, c.pitch.script.id);
   const script = held ? held.price : scriptPrice(ctx, c.pitch.script, c.pitch.coverage, play.date.year);
   const d = ctx.db.directors[c.directorId];
-  const fees = Math.round(c.cast.reduce((s, x) => s + actorFee(ctx, ctx.db.actors[x.personId]!, x.role, play.date), 0) + (d ? directorFee(ctx, d, play.date) : 0));
+  // A script developed with a director comes with their fee locked when it was ordered.
+  const dFee = held?.director?.id === c.directorId ? held.director.fee : d ? directorFee(ctx, d, play.date) : 0;
+  const fees = Math.round(c.cast.reduce((s, x) => s + actorFee(ctx, ctx.db.actors[x.personId]!, x.role, play.date), 0) + dFee);
   const production = Math.round(c.budget);
   const dueScript = held ? 0 : script;
   return { script, scriptPaid: !!held, production, fees, marketing: c.marketing, upfront: dueScript + production + fees, total: script + production + fees + c.marketing };
@@ -323,6 +328,8 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   play.cash -= costs.upfront;
   ledgerYear(play, play.date.year).spent += costs.upfront;
   play.development = play.development.filter((h) => h.pitch.script.id !== c.pitch.script.id);
+  const learned = learnFocus(ctx, play, c.pitch.script.genre);
+  if (learned) play.focusLearned = learned;
   const r = absWeek(c.release);
   play.flows.push({ week: Math.max(now + 1, r - s.marketingWeeksBefore), amount: -c.marketing, kind: 'marketing', filmId: id });
   // The script leaves the desk.
@@ -337,7 +344,7 @@ export function buyProblems(base: SimContext, play: PlaySave, scriptId: string):
   if (!offer) return ['That script is no longer on the desk.'];
   const out: string[] = [];
   const cap = developmentCap(ctx, ctx.db.studios[play.studioId]);
-  if (play.development.length >= cap) out.push(`The studio already holds ${cap} scripts in development, its limit.`);
+  if (developmentUsed(play) >= cap) out.push(`The studio already holds ${cap} scripts in development or being written, its limit.`);
   if (offer.price > play.cash) out.push(`Not enough cash: the script costs ${moneyText(offer.price)} and you have ${moneyText(play.cash)}.`);
   return out;
 }
@@ -353,6 +360,18 @@ export function buyScript(base: SimContext, game: Game, scriptId: string): Game 
     development: [...game.play.development, { ...offer, bought: game.play.date }],
   };
   ledgerYear(play, play.date.year).spent += offer.price;
+  return { ...game, play };
+}
+
+/** Order a script written to genre and scope (optionally with a director). The fee is paid now. */
+export function commissionScript(base: SimContext, game: Game, req: CommissionRequest): Game {
+  return { ...game, play: orderCommission(playContext(base, game.play), game.play, req) };
+}
+
+/** Change the submissions setting for this game. Turning them off clears the desk. */
+export function setSubmissions(game: Game, submissions: Submissions): Game {
+  const play: PlaySave = { ...game.play, settings: { ...game.play.settings, submissions } };
+  if (submissions === 'off') play.desk = { ...play.desk, offers: [] };
   return { ...game, play };
 }
 
@@ -969,8 +988,25 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     play.board = board;
   }
 
-  // 7. The desk: a fresh batch of scripts every few weeks.
-  if (now - absWeek(play.desk.arrived) >= cfg.pipeline.pitchDeskEveryWeeks) {
+  // 6⅞. Scripts written to order arrive in development.
+  if (play.commissions?.length) {
+    const { delivered, waiting } = deliverCommissions(ctx, play, date);
+    if (delivered.length) {
+      play.commissions = waiting;
+      play.development = [...play.development, ...delivered];
+      for (const h of delivered) {
+        const g = (ctx.db.genres[h.pitch.script.genre]?.name ?? '').toLowerCase();
+        const d = h.director ? ctx.db.directors[h.director.id] : undefined;
+        inbox(play, date, 'scripts', `Writers' room: ‘${h.pitch.script.title}’ is in`,
+          `The ${g} script we commissioned is on your desk, graded ${h.pitch.coverage} by the readers. ${h.pitch.script.logline}${d ? ` Written for ${d.name.first} ${d.name.last}, whose fee is locked if we go ahead.` : ''} It's in development; greenlight it or let it sit.`, true);
+      }
+    }
+  }
+
+  // 7. The desk: a fresh batch of scripts every few weeks (none when submissions are off).
+  if (submissionsSetting(ctx, play) === 'off') {
+    if (play.desk.offers.length) play.desk = { offers: [], arrived: date };
+  } else if (now - absWeek(play.desk.arrived) >= cfg.pipeline.pitchDeskEveryWeeks) {
     const offered = offerPitches(ctx, play);
     play.pitchCounter = offered.save.pitchCounter;
     play.desk = { offers: offered.offers, arrived: date };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { convertMoney, FIRST_START_YEAR, LAST_START_YEAR, type Studio } from '../../../engine';
+import { convertMoney, FIRST_START_YEAR, LAST_START_YEAR, type Studio, type Submissions } from '../../../engine';
 import { Stat } from '../components/bits';
 import { money } from '../game/format';
 import { useGame } from '../game/store';
@@ -12,6 +12,7 @@ export function NewGameScreen() {
   const { base, packs, startStudio, building, setScreen } = useGame();
   const [year, setYear] = useState(FIRST_START_YEAR);
   const [studioId, setStudioId] = useState<string | null>(null);
+  const [subs, setSubs] = useState<Submissions | null>(null);
   if (!base) return null;
 
   if (building) {
@@ -69,18 +70,26 @@ export function NewGameScreen() {
       </section>
 
       <section className="ng-step">
-        <h2><span>3</span> Difficulty</h2>
+        <h2><span>3</span> Scripts</h2>
+        {([['on', 'Scripts arrive on the desk', 'about 7 in 10 in the kinds of picture your studio is known for'], ['focus', 'Only our kind of picture', 'every script that arrives fits the studio'], ['off', 'Off', 'nothing arrives unasked; you commission every script']] as [Submissions, string, string][]).map(([v, l, n]) => (
+          <label key={v} className="opt-row"><input type="radio" name="subs" checked={(subs ?? chosen?.submissions ?? 'on') === v} onChange={() => setSubs(v)} /> <b>{l}</b> <span className="sub">{n}</span></label>
+        ))}
+        <p className="sub">You can always commission a script to order, and change this later in Options.</p>
+      </section>
+
+      <section className="ng-step">
+        <h2><span>4</span> Difficulty</h2>
         <p className="sub">Normal. Difficulty presets and sliders arrive with step 8.</p>
       </section>
 
       <section className="ng-step">
-        <h2><span>4</span> Content</h2>
+        <h2><span>5</span> Content</h2>
         <p className="sub">This game uses {loaded.length === 1 ? 'the base pack only' : `${loaded.length} packs, in this order`}: {loaded.map((p) => `${p.manifest.name} ${p.manifest.version}`).join(' · ')}.
           {' '}<button className="link" onClick={() => setScreen('mods')}>Mods…</button></p>
       </section>
 
       <div className="next">
-        <button className="primary big" disabled={!chosen} onClick={() => chosen && void startStudio(chosen.id, year)}>
+        <button className="primary big" disabled={!chosen} onClick={() => chosen && void startStudio(chosen.id, year, subs ? { submissions: subs } : {})}>
           {chosen ? `Run ${chosen.shortName ?? chosen.name} from ${year}` : 'Pick a studio'}
         </button>
       </div>

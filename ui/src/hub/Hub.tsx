@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import {
   sourceCards, goalProgress, boardMood,
-  absWeek, committedSpend, developmentCap, incidentChoices, openIncidents, filmCap, filmsInProgress, fromAbsWeek, frontPage, headline, isWorking, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
+  absWeek, committedSpend, developmentCap, developmentUsed, submissionsSetting, incidentChoices, openIncidents, filmCap, filmsInProgress, fromAbsWeek, frontPage, headline, isWorking, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
   type ChartRow, type EraSkin, type FrontPage as Paper, type InboxItem, type MainEvent, type PitchOffer, type PlaySave, type Production, type SimContext,
 } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, gameOf, useGame } from '../game/store';
 import { GreenlightFlow } from './Greenlight';
+import { CommissionDesk } from './Commission';
 import { FilmPoster, RecordPoster } from '../design/art';
 import { SkinScope, useSkin } from '../design/theme';
 import { HeatDial, HeatParts } from '../design/widgets';
@@ -28,6 +29,7 @@ export function Hub() {
           <GreenlightFlow />
         </div>
       )}
+      {g.view.kind === 'commission' && <CommissionDesk />}
       {g.view.kind === 'results' && <FilmResults filmId={g.view.filmId} />}
       {g.view.kind === 'records' && <Records initialTab={g.view.tab} />}
       {g.view.kind === 'event' && <OpeningEvent productionId={g.view.productionId} />}
@@ -434,23 +436,35 @@ function SlateBoard({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin
   const studio = ctx.db.studios[save.studioId];
   const used = filmsInProgress(save.slate);
   const cap = filmCap(ctx, studio);
-  const open = (o: PitchOffer) => { g.setDraft({ offer: o, directorId: undefined, cast: [], beatIds: [], budgetRatio: 1, marketing: undefined, release: undefined }); g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); };
+  const submissions = submissionsSetting(ctx, save);
+  const open = (o: PitchOffer & { director?: { id: string } }) => { g.setDraft({ offer: o, directorId: o.director?.id, cast: [], beatIds: [], budgetRatio: 1, marketing: undefined, release: undefined }); g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); };
   return (
     <section className="h-cork">
-      <h2>{skin.panels.slate.label}<span style={{ fontSize: 14 }}>{used} of {cap} production slots · {save.development.length} of {developmentCap(ctx, studio)} scripts held</span></h2>
+      <h2>{skin.panels.slate.label}<span style={{ fontSize: 14 }}>{used} of {cap} production slots · {developmentUsed(save)} of {developmentCap(ctx, studio)} scripts held or being written</span></h2>
       <div className="h-lanes">
         <div>
           <span className="h-lbl">Development</span>
           <button className="h-card add" onClick={() => { g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); }}>
             <div className="tt">{used >= cap ? 'Scripts on the desk' : '+ Greenlight a film'}</div>
-            <div className="n">{save.desk.offers.length} scripts on the desk{used >= cap ? ' · every slot is full' : ''}</div>
+            <div className="n">{submissions === 'off' ? 'Submissions are off: commission what you want' : `${save.desk.offers.length} scripts on the desk`}{used >= cap ? ' · every slot is full' : ''}</div>
           </button>
+          <button className="h-card add" onClick={() => g.setView({ kind: 'commission' })}>
+            <div className="tt">+ Commission a script</div>
+            <div className="n">Pick the genre and size; it arrives in a couple of months</div>
+          </button>
+          {(save.commissions ?? []).map((c) => (
+            <div key={c.id} className="h-card held writing" style={{ transform: `rotate(${tilt(c.id + c.genre)}deg)` }}>
+              <div className="tt">Being written</div>
+              <div className="g">{ctx.db.genres[c.genre]?.name} · {c.scope}{c.director ? ` · for ${personName(ctx.db.directors[c.director.id]!)}` : ''}</div>
+              <div className="n">Due in about {Math.max(1, c.due - now)} week{c.due - now === 1 ? '' : 's'} · {money(c.fee)} paid</div>
+            </div>
+          ))}
           {save.development.map((h) => (
             <button key={h.pitch.script.id} className="h-card held" style={{ transform: `rotate(${tilt(h.pitch.script.title)}deg)` }} onClick={() => open(h)}>
               <span className="grade">{h.pitch.coverage}</span>
               <div className="tt">{h.pitch.script.title}</div>
               <div className="g">{ctx.db.genres[h.pitch.script.genre]?.name} · in development</div>
-              <div className="n">Bought {dateLabel(h.bought)} · needs {money(h.budgetNeeded)}</div>
+              <div className="n">{h.commissioned ? 'Commissioned' : 'Bought'} {dateLabel(h.bought)} · needs {money(h.budgetNeeded)}{h.director ? ` · for ${personName(ctx.db.directors[h.director.id]!)}` : ''}</div>
             </button>
           ))}
           {save.desk.offers.slice(0, Math.max(0, 2 - save.development.length)).map((o) => (

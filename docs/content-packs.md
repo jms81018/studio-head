@@ -119,9 +119,19 @@ Like an actor, with
   "cash": 120000000, "prestige": 78,
   "distribution": { "domestic": 85, "international": 75 },
   "brand": { "familyFriendly": 50, "prestige": 85, "edgy": 25, "blockbuster": 60 },
-  "genreSpecialties": { "base:genre.drama": 15 }
+  "genreSpecialties": { "base:genre.drama": 15 },
+  // optional: which scripts reach this studio (default: genreSpecialties as weights)
+  "scriptFocus": { "genres": { "base:genre.drama": 3, "base:genre.romance": 1 }, "hard": false },
+  // optional: the submissions setting a player starts with here: on | focus | off
+  "submissions": "on"
 }
 ```
+
+`scriptFocus.genres` weights the genres of scripts sent to the studio. With `"hard": true` only those
+genres arrive and only those can be commissioned, whatever the player's setting, which suits a
+single-genre universe mod. Without `scriptFocus`, the studio's `genreSpecialties` are the weights.
+`submissions: "off"` starts the player with no unsolicited scripts, so everything is commissioned.
+Neither changes how good scripts are.
 
 ### Genre
 

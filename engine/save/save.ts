@@ -91,7 +91,16 @@ const PlaySaveSchema = z.object({
     title: z.string(), body: z.string(), filmId: z.string().optional(), incidentId: z.string().optional(), attention: z.boolean(), boardStrike: z.boolean().optional(),
   })),
   desk: z.object({ offers: z.array(z.lazy(() => OfferSchema)), arrived: GameDate }),
-  development: z.array(z.lazy(() => OfferSchema.extend({ bought: GameDate }))),
+  development: z.array(z.lazy(() => OfferSchema.extend({
+    bought: GameDate, commissioned: z.boolean().optional(), director: z.object({ id: z.string(), fee: z.number() }).optional(),
+  }))),
+  settings: z.object({ submissions: z.enum(['on', 'focus', 'off']).optional() }).optional(),
+  focusLearned: z.record(z.string(), z.number()).optional(),
+  commissions: z.array(z.object({
+    id: z.string(), genre: z.string(), scope: z.enum(['small', 'standard', 'big']), director: z.object({ id: z.string(), fee: z.number() }).optional(),
+    fee: z.number(), ordered: GameDate, due: z.number().int(),
+  })).optional(),
+  commissionCounter: z.number().int().min(0).optional(),
   ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number() })),
   nextId: z.number().int().min(1),
   gossip: z.object({

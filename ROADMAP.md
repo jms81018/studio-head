@@ -221,7 +221,15 @@ Next actions:
       about board patience.
    5. *(board goals, above)* a few targets a year, judged in January; sets up board patience, the
       step 8 safety net and difficulty.
-   5. **Script supply** (approved; see above).
+   5. **Script supply:** built. Submissions follow the studio's focus (genre only; quality is drawn
+      as before): 70% from the focus with the soft focus on, every one under a hard focus (a pack's
+      `scriptFocus.hard`, or the player's "Only our kind of picture"). The soft focus is **off until the
+      owner approves the measurement**; a hard focus always works. Commissioning a script by genre,
+      scope and optionally a director (fee now at a C+ price, 8–14 weeks, +3 for big scope or a
+      director, the director's fee locked, a development slot while written). Submissions On / Focus
+      only / Off in New Game and Options, and a pack default per studio (`submissions`). Not built
+      from the proposal: themes (pack title and logline lists per theme), writers (talent scouting),
+      scripts from properties (version 1.1).
 
    **Build order (owner, now):** gossip column (design summary to the owner first), then yearly board
    goals, then script supply, then step 8 (including the safety net, the 2005 broke rate and the indie

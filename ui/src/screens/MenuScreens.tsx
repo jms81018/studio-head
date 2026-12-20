@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { askText } from '../components/AskDialog';
-import type { LoadResult, SaveListing } from '../../../engine';
+import { submissionsSetting, type LoadResult, type SaveListing, type Submissions } from '../../../engine';
 import { money } from '../game/format';
 import { FolderButtons, useFolders } from '../components/FolderButtons';
 import { DEFAULT_OPTIONS, STOP_KINDS, useOptions, type AutosaveEvery, type TextSize } from '../game/options';
-import { useGame } from '../game/store';
+import { ctxOf, useGame } from '../game/store';
 import { desktop, isDesktop } from '../platform/desktop';
 import { downloadText, pickTextFile } from '../platform/download';
 
@@ -176,6 +176,7 @@ export function OptionsScreen({ onClose }: { onClose: () => void }) {
         </div>
         <label className="opt-row"><input type="checkbox" checked={o.confirmOverwrite} onChange={(e) => o.set({ confirmOverwrite: e.target.checked })} /> Ask before deleting or replacing a save</label>
       </section>
+      <GameSettings />
       {folders && (
         <section>
           <h2>Folders</h2>
@@ -191,6 +192,25 @@ export function OptionsScreen({ onClose }: { onClose: () => void }) {
       <p><button className="link" onClick={() => { if (confirm('Put every option back to its default?')) o.reset(); }}>Reset to defaults</button>
         {JSON.stringify(DEFAULT_OPTIONS) === JSON.stringify({ stops: o.stops, autosave: o.autosave, textSize: o.textSize, confirmOverwrite: o.confirmOverwrite }) && <span className="sub"> (all defaults)</span>}</p>
     </div>
+  );
+}
+
+/** Settings that belong to the running game (kept in its save), shown only while a game is open. */
+function GameSettings() {
+  const g = useGame();
+  const ctx = ctxOf(g);
+  if (!ctx || !g.save) return null;
+  const now = submissionsSetting(ctx, g.save);
+  return (
+    <section>
+      <h2>This game</h2>
+      <div className="opt-row">Script submissions{' '}
+        {([['on', 'On'], ['focus', 'Our kind of picture only'], ['off', 'Off']] as [Submissions, string][]).map(([v, l]) => (
+          <label key={v} style={{ marginLeft: 12 }}><input type="radio" name="subs" checked={now === v} onChange={() => g.setSubmissionsMode(v)} /> {l}</label>
+        ))}
+      </div>
+      <p className="sub">Off clears the desk; you can still commission scripts from the development lane.</p>
+    </section>
   );
 }
 

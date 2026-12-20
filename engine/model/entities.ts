@@ -96,6 +96,10 @@ export const Studio = z.object({
   /** Brand reputation axes, 0–100 each. */
   brand: z.object(Object.fromEntries(BRAND_AXES.map((k) => [k, Score])) as Record<BrandAxis, typeof Score>),
   genreSpecialties: GenreBonusMap.default({}),
+  /** Which scripts reach this studio: genre weights (default: genreSpecialties) and whether only those arrive. */
+  scriptFocus: z.object({ genres: z.record(z.string(), z.number().min(0)).default({}), hard: z.boolean().default(false) }).optional(),
+  /** The default submissions setting for a player running this studio (a universe mod might start with 'off'). */
+  submissions: z.enum(['on', 'focus', 'off']).optional(),
   ext: Ext,
 });
 export type Studio = z.infer<typeof Studio>;

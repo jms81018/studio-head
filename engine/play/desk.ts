@@ -23,6 +23,7 @@ import { Rng } from '../rng/rng';
 
 import type { Booking, MadeFilm, PitchOffer, PlaySave } from './state';
 import { actorsFreeAt, scheduleFor } from './schedule';
+import { focusActive, pickSubmissionGenre, studioFocus } from './scripts';
 
 export function newPlaySave(ctx: SimContext, studioId: string, startYear: number, saveSeed: string): PlaySave {
   const studio = ctx.db.studios[studioId];
@@ -64,10 +65,18 @@ export function offerPitches(ctx: SimContext, save: PlaySave, n = ctx.cfg.pitch.
   const seenGenres = new Set<string>();
   // Titles on one desk share no words with each other or with the studio's recent films.
   const avoidWords = new Set([...save.slate.map((p) => p.pitch.script.title), ...save.films.slice(-12).map((f) => f.title)].flatMap(titleWords));
-  for (let i = 0; offers.length < n && i < n * 4; i++) {
-    const pitch = generatePitch(ctx, rng, undefined, { qualityShift: shift, avoidWords });
-    // A desk of pitches should offer variety: at most one per genre.
-    if (seenGenres.has(pitch.script.genre)) continue;
+  // Submissions follow the studio's focus (genre only; quality is drawn as always).
+  const focus = studioFocus(ctx, save);
+  const active = focusActive(ctx, focus);
+  // A desk of pitches should offer variety: at most one per genre, unless a hard focus has fewer genres than the desk has places.
+  const perGenre = active && focus.hard ? Math.ceil(n / Object.keys(focus.weights).length) : 1;
+  const seen = new Map<string, number>();
+  // Under a hard focus the desk is always filled: after the usual tries, any focus genre will do.
+  const tries = active && focus.hard ? n * 8 : n * 4;
+  for (let i = 0; offers.length < n && i < tries; i++) {
+    const pitch = generatePitch(ctx, rng, pickSubmissionGenre(ctx, focus, rng), { qualityShift: shift, avoidWords });
+    if ((seen.get(pitch.script.genre) ?? 0) >= (i < n * 4 ? perGenre : n)) continue;
+    seen.set(pitch.script.genre, (seen.get(pitch.script.genre) ?? 0) + 1);
     seenGenres.add(pitch.script.genre);
     offers.push(offer(pitch));
   }

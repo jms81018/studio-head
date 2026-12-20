@@ -41,6 +41,7 @@ export * from './play/desk';
 export * from './play/text';
 export * from './play/week';
 export * from './play/schedule';
+export * from './play/scripts';
 export * from './play/incidents';
 export * from './play/paper';
 export * from './play/gossip';

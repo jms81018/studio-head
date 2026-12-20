@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import {
-  absWeek, advanceWeek, buyScript, decideIncident, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
+  absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Submissions, decideIncident, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, FIRST_START_YEAR, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
   type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
@@ -45,6 +45,7 @@ export type Screen = 'menu' | 'new' | 'load' | 'editor' | 'mods' | 'options' | '
 export type HubView =
   | { kind: 'hub' }
   | { kind: 'greenlight' }
+  | { kind: 'commission' }
   | { kind: 'event'; productionId: string }
   | { kind: 'results'; filmId: string }
   | { kind: 'records'; tab?: 'ours' };
@@ -110,7 +111,7 @@ interface GameState {
   /** A save file from disk joins the list as its own save, then loads. */
   importSave: (text: string) => Promise<void>;
   /** Starts a new game. A start after 1985 first plays the years in between (see `building`). */
-  startStudio: (studioId: string, startYear: number) => Promise<void>;
+  startStudio: (studioId: string, startYear: number, opts?: { submissions?: Submissions }) => Promise<void>;
   /** Set while the world builder plays the years before a later start. */
   building: { year: number; target: number; progress: number } | null;
   setPhase: (p: Phase) => void;
@@ -121,6 +122,10 @@ interface GameState {
   /** Choose how to handle a problem on a film in production. */
   decide: (filmId: string, incidentId: string, choiceId: string) => void;
   strike: (goalId: string) => void;
+  /** Order a script written to genre and scope. */
+  commission: (req: CommissionRequest) => void;
+  /** This game's script submissions setting. */
+  setSubmissionsMode: (mode: Submissions) => void;
   /** The draft as engine choices, if complete. */
   choices: () => FilmChoices | null;
   /** Greenlight the draft into the slate. */
@@ -334,7 +339,7 @@ export const useGame = create<GameState>((set, get) => {
       }
     },
 
-    startStudio: async (studioId, startYear) => {
+    startStudio: async (studioId, startYear, opts = {}) => {
       const packBase = get().packBase!;
       if (get().building) return;
       // The UI may use real randomness for a new save's seed; the engine never does.
@@ -350,7 +355,7 @@ export const useGame = create<GameState>((set, get) => {
         }
         past = builder.result();
       }
-      const game = startGame(packBase, studioId, startYear, seed, past);
+      const game = startGame(packBase, studioId, startYear, seed, past, opts);
       set({ ...gameState(packBase, game), building: null, phase: 'pitch', view: { kind: 'hub' }, last: null, draft: emptyDraft(), saveNotes: [], screen: 'game' });
       autosave(get, set);
     },
@@ -386,6 +391,22 @@ export const useGame = create<GameState>((set, get) => {
       const { packBase, base, save, world } = get();
       if (!packBase || !base || !save) return;
       const out = strikeGoal(base, { play: save, world }, goalId);
+      set({ ...gameState(packBase, out), dirty: true });
+      autosave(get, set);
+    },
+
+    commission: (req) => {
+      const { packBase, base, save, world } = get();
+      if (!packBase || !base || !save) return;
+      const out = commissionScript(base, { play: save, world }, req);
+      set({ ...gameState(packBase, out), dirty: true });
+      autosave(get, set);
+    },
+
+    setSubmissionsMode: (mode) => {
+      const { packBase, save, world } = get();
+      if (!packBase || !save) return;
+      const out = setSubmissions({ play: save, world }, mode);
       set({ ...gameState(packBase, out), dirty: true });
       autosave(get, set);
     },
