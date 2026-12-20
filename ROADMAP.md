@@ -241,3 +241,11 @@ Version two and three candidates are listed in [DESIGN.md](DESIGN.md#deferred-to
 rival studio slates, scouting, awards, chemistry, franchise fatigue, shared universes, era trends, deaths
 and recasting, writer relationships; TV, streaming, merchandise and theme parks; Steamworks; the artist
 commission; era skins for other decades.
+
+**Mod work (later, owner's notes, not designed yet):**
+- **One shared ID per real person.** In packs about real eras, each real person is defined once, in a
+  core era pack, under one ID. Franchise packs reference or patch that record (the patch format mods
+  already use) and never redefine the person, so two packs can't each ship their own copy.
+- **Portrait art in separate art packs**, matched to people by ID, so art can be swapped without
+  touching data packs. Tooling: an importer (a folder of images to an art pack), a missing-portraits
+  report ranked by fame, and a fast review screen for checking matches.
