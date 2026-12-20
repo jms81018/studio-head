@@ -448,7 +448,7 @@
   },
   "ratings": {
     "_readme": "Step 8b. Content levels (0-3 per tag) start at the genre's usual content; story beats add theirs on top. rating_rules.json (pack data) turns content into a rating for the release year. Every effect is relative to the rating the genre's usual content gets, so the usual rating changes nothing. Reach: a rating's youth access and screens, weighted by the genre's under-17 share. Fans: audience points lost per level below the genre's fanContent. Critics: each critic's ratingBias, relative. Brand: opening % from the studio's familyFriendly and edgy axes against the rating's family and edge shift. Merch potential is only recorded.",
-    "enabled": false,
+    "enabled": true,
     "youthBase": 0.1,
     "youthFamilyScale": 0.3,
     "fanPenalty": 4,

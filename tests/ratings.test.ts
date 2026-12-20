@@ -119,8 +119,7 @@ describe('effects against the usual rating', () => {
     expect(explainResult(ctx, r, 20).some((x) => x.text.startsWith('Rated R, not the usual G'))).toBe(true);
   });
   it('switched off, nothing changes but the label', () => {
-    const off = { ...ctx, cfg: defaultBalance };
-    expect(defaultBalance.ratings.enabled).toBe(false);
+    const off = { ...ctx, cfg: { ...defaultBalance, ratings: { ...defaultBalance.ratings, enabled: false } } };
     const a = simulateFilm(off, input('animation', lv(3, 3, 0, 0)), new Rng('off'));
     const b = simulateFilm(off, input('animation'), new Rng('off'));
     expect(a.profit).toBe(b.profit);

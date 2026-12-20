@@ -238,9 +238,10 @@ Next actions:
    - **8a built:** difficulty presets and sliders, Free Play, job security, the bank, the bailout,
      bankruptcy, firing and the game-over page (measurements in DECISIONS.md). Firing calibration closed after two rounds (era-scaled money goals, results and cash shields, gentler Normal board); bot numbers are a ceiling and the owner judges firing by playing Normal
      after 1985 (owner's call).
-   - Content tags on beats and ratings (G to NC-17) with real-world style rules, affecting audience,
-     merchandise potential and critics.
-   - Marketing: trailer timing, spend, release window; changing a film's campaign or date after greenlight.
+   - **8b built and on:** content levels at greenlight, ratings from `rating_rules.json` by era,
+     effects on reach, genre fans, critics and studio brand against the genre's usual rating, merch
+     potential recorded (measurements in DECISIONS.md). Later: brand drift over a career.
+   - **Next, 8c:** Marketing: trailer timing, spend, release window; changing a film's campaign or date after greenlight.
    - Hype meter, press tours, leaks from high leak-risk actors, fan reaction to casting.
    - Difficulty presets (Easy, Normal, Hard, Custom) and sliders: studio cash, rival aggression, random
      events, deaths and scandals, board patience, hidden-stat visibility. Free Play mode.
