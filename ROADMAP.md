@@ -235,6 +235,9 @@ Next actions:
    goals, then script supply, then step 8 (including the safety net, the 2005 broke rate and the indie
    rerun with more careers).
 8. **Ratings, marketing, press tours, difficulty:**
+   - **8a built:** difficulty presets and sliders, Free Play, job security, the bank, the bailout,
+     bankruptcy, firing and the game-over page (measurements in DECISIONS.md). Open: firing calibration
+     after 1985 (owner's call).
    - Content tags on beats and ratings (G to NC-17) with real-world style rules, affecting audience,
      merchandise potential and critics.
    - Marketing: trailer timing, spend, release window; changing a film's campaign or date after greenlight.
