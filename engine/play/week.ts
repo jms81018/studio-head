@@ -303,7 +303,7 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   const costs = greenlightCosts(ctx, play, c);
   const id = `p${play.nextId++}`;
   const production: Production = {
-    id, pitch: c.pitch, directorId: c.directorId, cast: c.cast, budget: costs.production, beatIds: c.beatIds, marketing: c.marketing,
+    id, pitch: c.pitch, directorId: c.directorId, cast: c.cast, budget: costs.production, beatIds: c.beatIds, ...(c.content ? { content: c.content } : {}), marketing: c.marketing,
     greenlit: play.date, release: c.release, schedule: scheduleFor(ctx, c.pitch.script, absWeek(play.date)),
     costs: { script: costs.script, production: costs.production, fees: costs.fees, marketing: costs.marketing },
   };
@@ -826,7 +826,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const waste = p.marketingWaste ?? 0;
       const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: (p.contingency ? p.contingency.used - p.contingency.held : 0) + waste } : undefined;
       const result = simulateFilm(ctx, {
-        plan, beatIds: p.beatIds, release: { date: p.release, marketing: p.marketing - waste }, ...(live ? { production: live } : {}),
+        plan, beatIds: p.beatIds, release: { date: p.release, marketing: p.marketing - waste }, ...(live ? { production: live } : {}), ...(p.content ? { content: p.content } : {}),
         saveSeed: play.saveSeed, discovered: play.discovered, scriptCost: p.costs.script,
         competitors: competitorsAround(ctx, play, p.release), filmId: `${studioPack(play.studioId)}:film.${play.saveSeed}-${p.id}`,
       }, new Rng(`${play.saveSeed}:film:${p.id}`));
@@ -843,7 +843,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (p.result && now >= r + runWeeks(ctx, p.result)) {
       const res = p.result;
       const made: MadeFilm = {
-        id: p.id, title, genre: p.pitch.script.genre, release: p.release,
+        id: p.id, title, genre: p.pitch.script.genre, ...(res.rating ? { rating: res.rating.rating } : {}), release: p.release,
         leadIds: p.cast.filter((x) => x.role === 'lead' || x.role === 'voice').map((x) => x.personId), directorId: p.directorId,
         criticScore: res.criticScore, audienceScore: res.audienceScore, openingWeekend: res.boxOffice.openingWeekend, worldwide: res.worldwide,
         cost: res.costs.total, profit: res.profit, roi: res.roi, verdict: res.verdict, legacy: res.legacy,

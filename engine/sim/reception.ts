@@ -3,6 +3,7 @@ import { list } from '../model/pack';
 import type { Rng } from '../rng/rng';
 import type { SimContext } from './quality';
 import { clamp, fill } from './util';
+import { criticRatingShift, type RatingEffects } from './ratings';
 
 export interface ReceptionInputs {
   title: string;
@@ -21,6 +22,8 @@ export interface ReceptionInputs {
   /** Someone was cast against type and it didn't pay off. */
   failedGamble: boolean;
   beatAudience: number;
+  /** Step 8b: rating effects (critic tastes and disappointed fans), relative to the genre's usual rating. */
+  ratingFx?: RatingEffects;
 }
 
 export type ReviewTier = 'rave' | 'positive' | 'mixed' | 'pan';
@@ -57,6 +60,7 @@ export function review(ctx: SimContext, critic: Critic, x: ReceptionInputs, rng:
     + t.boldCasting * (x.inspired ? 1 : x.failedGamble ? -0.5 : 0)
     + t.family * (x.genre.familyAppeal - 50) / 50
     + (x.inspired ? c.inspiredBonus : 0)
+    + criticRatingShift(critic, x.ratingFx)
     + rng.normal(0, critic.volatility);
   score = Math.round(clamp(score, 1, 100));
   const tier = tierFor(ctx, score);
@@ -93,7 +97,7 @@ export function receive(ctx: SimContext, x: ReceptionInputs, rng: Rng): Receptio
   const entertainment = (mix.charisma * x.leadCharisma + mix.commercial * x.directorCommercial + mix.spectacle * spectacle) / (mix.charisma + mix.commercial + mix.spectacle);
   const audienceScore = Math.round(clamp(
     a.base + a.qualityWeight * x.quality + a.entertainmentWeight * entertainment + a.starWeight * (x.leadDraw - 50)
-      + x.beatAudience + (x.inspired ? a.inspiredBonus : 0) + rng.normal(0, a.noiseSd),
+      + x.beatAudience - (x.ratingFx?.active ? x.ratingFx.fanPenalty : 0) + (x.inspired ? a.inspiredBonus : 0) + rng.normal(0, a.noiseSd),
     1, 100,
   ));
   return { reviews, criticScore, audienceScore, entertainment };

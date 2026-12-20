@@ -6,7 +6,7 @@ import {
   type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
 } from '../../../engine';
 import { saveStore } from '../platform/desktop';
-import type { BalanceConfig } from '../../../engine';
+import type { BalanceConfig, ContentChoice } from '../../../engine';
 
 /**
  * Development builds only: `?set=production.incidents.enabled=true` (repeatable) changes a balance
@@ -57,6 +57,8 @@ export interface Draft {
   /** Production budget as a multiple of what the script needs. */
   budgetRatio: number;
   beatIds: string[];
+  /** Content levels (step 8b); omitted tags stay at the genre's usual level. */
+  content?: ContentChoice;
   marketing?: number;
   release?: GameDate;
 }
@@ -417,7 +419,7 @@ export const useGame = create<GameState>((set, get) => {
       const cast = d.cast.filter((c): c is CastSlot => c !== null);
       return {
         pitch: d.offer.pitch, directorId: d.directorId, cast, budget: Math.round(d.offer.budgetNeeded * d.budgetRatio),
-        beatIds: d.beatIds, marketing: d.marketing, release: d.release,
+        beatIds: d.beatIds, ...(d.content ? { content: d.content } : {}), marketing: d.marketing, release: d.release,
       };
     },
 

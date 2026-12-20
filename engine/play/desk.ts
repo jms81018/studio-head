@@ -1,3 +1,4 @@
+import type { ContentChoice } from '../sim/ratings';
 /**
  * The film desk: everything a player needs to make one film, as pure functions over a small
  * play save. The UI only renders what these return and stores the save; no game logic lives in it.
@@ -256,6 +257,8 @@ export interface FilmChoices {
   beatIds: string[];
   marketing: number;
   release: GameDate;
+  /** Content levels (step 8b); omitted = the genre's usual content. */
+  content?: ContentChoice;
 }
 
 export function filmCost(ctx: SimContext, save: PlaySave, c: Pick<FilmChoices, 'pitch' | 'directorId' | 'cast' | 'budget' | 'marketing'>): number {
@@ -271,7 +274,7 @@ export function makeFilm(base: SimContext, save: PlaySave, c: FilmChoices): { re
   const plan: FilmPlan = { script: c.pitch.script, studioId: save.studioId, directorId: c.directorId, cast: c.cast, budget: c.budget, shootDate: save.date };
   const rng = new Rng(`${save.saveSeed}:film:${save.films.length}`);
   const result = simulateFilm(ctx, {
-    plan, beatIds: c.beatIds, release: { date: c.release, marketing: c.marketing },
+    plan, beatIds: c.beatIds, release: { date: c.release, marketing: c.marketing }, ...(c.content ? { content: c.content } : {}),
     saveSeed: save.saveSeed, discovered: save.discovered,
     scriptCost: scriptPrice(ctx, c.pitch.script, c.pitch.coverage, save.date.year),
     competitors: competitorsAround(ctx, save, c.release),

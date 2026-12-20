@@ -9,6 +9,7 @@ import { computeQuality, type ProductionOutcome, type QualityBreakdown, type Sim
 import { receive, type Review } from './reception';
 import { discoveriesFromFilm, drawChanges, legacyPoints, verdictFor, type Discovery } from './results';
 import { actorFee, directorFee } from './salary';
+import { ratingEffects, type ContentChoice, type RatingEffects } from './ratings';
 import { clamp, mean } from './util';
 
 export interface ReleasePlan {
@@ -39,6 +40,8 @@ export interface SimulateFilmInput {
    * production cost.
    */
   production?: ProductionOutcome & { costAdjust: number };
+  /** Content levels chosen at greenlight (step 8b); omitted = the genre's usual content. */
+  content?: ContentChoice;
 }
 
 export interface Fee {
@@ -53,6 +56,8 @@ export interface FilmResult {
   beats: BeatsOutcome;
   /** Final hidden quality after story beats. */
   finalQuality: number;
+  /** Content, rating and its effects against the genre's usual rating (step 8b). */
+  rating: RatingEffects;
   reviews: Review[];
   criticScore: number;
   audienceScore: number;
@@ -107,6 +112,8 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const beats = applyBeats(ctx, input.beatIds, genre.id, !!franchise, quality.directorExecution, rng);
   const finalQuality = Math.round(clamp(quality.quality + beats.qualityTotal, 1, 100));
 
+  const ratingFx = ratingEffects(ctx, genre, studio, input.content, input.beatIds, release.date.year);
+
   // 2. Who's on the poster (leads, else voice leads, else anyone)
   const top = plan.cast.filter((c) => c.role === 'lead').length ? plan.cast.filter((c) => c.role === 'lead')
     : plan.cast.filter((c) => c.role === 'voice').length ? plan.cast.filter((c) => c.role === 'voice') : plan.cast;
@@ -123,7 +130,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const reception = receive(ctx, {
     title: plan.script.title, genre, year: release.date.year, quality: finalQuality,
     directorVision: dNow.vision!, directorCommercial: dNow.commercial!, directorName: `${director.name.first} ${director.name.last}`,
-    leadName, leadDraw, leadCharisma, budgetRatio: quality.budgetRatio, inspired, failedGamble, beatAudience: beats.audience,
+    leadName, leadDraw, leadCharisma, budgetRatio: quality.budgetRatio, inspired, failedGamble, beatAudience: beats.audience, ratingFx,
   }, rng);
 
   // 4. The release window
@@ -138,7 +145,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     criticScore: reception.criticScore, audienceScore: reception.audienceScore,
     leadDraw, franchiseFanbase: franchise?.fanbase ?? 0, fanReactionPct: beats.fanReactionPct, hypePct: beats.hypePct, inspired,
     marketingSpend: release.marketing, budgetRatio: quality.budgetRatio, distribution: studio.distribution,
-    crowdingBefore: crowd.before, crowdingAfter: crowd.after,
+    crowdingBefore: crowd.before, crowdingAfter: crowd.after, ratingMultiplier: ratingFx.reach * (1 + ratingFx.brandPct / 100),
   }, rng);
   const worldwide = boxOffice.domestic + boxOffice.international;
 
@@ -181,7 +188,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     week: release.date.week,
     studioId: studio.id,
     genre: genre.id,
-    rating: 'NR', // ratings arrive in step 8
+    rating: ratingFx.rating,
     budget: plan.budget + feesTotal,
     opening: boxOffice.openingWeekend,
     domestic: boxOffice.domestic,
@@ -198,7 +205,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   };
 
   return {
-    title: plan.script.title, quality, beats, finalQuality,
+    title: plan.script.title, quality, beats, finalQuality, rating: ratingFx,
     reviews: reception.reviews, criticScore: reception.criticScore, audienceScore: reception.audienceScore, leadDraw,
     boxOffice, worldwide,
     costs: { script: scriptCost, production: productionCost, fees, feesTotal, marketing: release.marketing, total: totalCost },

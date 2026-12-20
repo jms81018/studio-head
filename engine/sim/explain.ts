@@ -34,6 +34,14 @@ export function explainResult(ctx: SimContext, r: Omit<FilmResult, 'competitors'
   add(g('luck') > 1.7, 'It caught a wave nobody saw coming: a sleeper hit.', 'good', ln(g('luck')));
   add(g('hype') > 1.12, 'The buzz from its big moments got people talking.', 'good', ln(g('hype')));
 
+  // The rating (step 8b; results saved before it have none)
+  const rt = r.rating as FilmResult['rating'] | undefined;
+  if (rt?.active) {
+    add(rt.rating !== rt.usual && g('rating') < 0.95, `Rated ${rt.rating}, not the usual ${rt.usual}: fewer people could see it.`, 'bad', ln(g('rating')));
+    add(rt.rating !== rt.usual && g('rating') > 1.04, `Rated ${rt.rating} instead of the usual ${rt.usual}: a wider audience could see it.`, 'good', ln(g('rating')));
+    add(rt.fanPenalty > 0, `Fans expected more ${rt.fanShort.join(' and ')} and said so.`, 'bad', rt.fanPenalty / 25);
+  }
+
   // The run after the opening
   add(r.boxOffice.legs < 2.4, `Word of mouth killed it after the opening (audiences gave it ${r.audienceScore}).`, 'bad', ln(r.boxOffice.legs / legsNormal));
   add(r.boxOffice.legs > 4.5, `Word of mouth carried it for weeks (audiences gave it ${r.audienceScore}).`, 'good', ln(r.boxOffice.legs / legsNormal));

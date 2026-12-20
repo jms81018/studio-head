@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Ext, Id, Year } from './common';
-import { Actor, Arc, BoardGoalTemplate, Character, Critic, Director, Film, Franchise, Genre, GossipSource, Property, RightsHolder, StoryBeat, Studio, Universe } from './entities';
+import { Actor, Arc, BoardGoalTemplate, Character, Critic, Director, Film, Franchise, Genre, GossipSource, Property, RatingRule, RightsHolder, StoryBeat, Studio, Universe } from './entities';
 import { EraSkin } from './skin';
 
 export const PACK_FORMAT_VERSION = 1;
@@ -63,6 +63,7 @@ export const COLLECTIONS = {
   gossip_sources: { idType: 'source', schema: GossipSource },
   board_goals: { idType: 'goal', schema: BoardGoalTemplate },
   story_beats: { idType: 'beat', schema: StoryBeat },
+  rating_rules: { idType: 'rating', schema: RatingRule },
   eras: { idType: 'era', schema: EraSkin },
 } as const;
 
@@ -79,7 +80,7 @@ export const LIST_FILES = ['titles', 'loglines', 'quotes', 'names', 'headlines']
 export const ListFile = z.record(z.string(), z.array(z.string()));
 
 /** Files the loader understands but that are not read yet (later steps). */
-export const RESERVED_FILES = ['content_tags', 'rating_rules', 'events', 'awards'] as const;
+export const RESERVED_FILES = ['content_tags', 'events', 'awards'] as const;
 
 export interface Database {
   actors: Record<string, Actor>;
@@ -97,6 +98,7 @@ export interface Database {
   gossip_sources: Record<string, GossipSource>;
   board_goals: Record<string, BoardGoalTemplate>;
   story_beats: Record<string, StoryBeat>;
+  rating_rules: Record<string, RatingRule>;
   /** Era skins (presentation only). */
   eras: Record<string, EraSkin>;
   /** Merged word lists: "<file>.<key>" → words. */
@@ -111,5 +113,5 @@ export function list(db: Database, key: string): string[] {
 }
 
 export function emptyDatabase(): Database {
-  return { actors: {}, directors: {}, studios: {}, genres: {}, franchises: {}, characters: {}, rights_holders: {}, properties: {}, arcs: {}, universes: {}, films: {}, critics: {}, gossip_sources: {}, board_goals: {}, story_beats: {}, eras: {}, lists: {} };
+  return { actors: {}, directors: {}, studios: {}, genres: {}, franchises: {}, characters: {}, rights_holders: {}, properties: {}, arcs: {}, universes: {}, films: {}, critics: {}, gossip_sources: {}, board_goals: {}, story_beats: {}, rating_rules: {}, eras: {}, lists: {} };
 }

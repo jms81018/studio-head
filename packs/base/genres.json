@@ -18,7 +18,16 @@
       "comedy": 0.1
     },
     "volatility": 1.4,
-    "breakout": 0.8
+    "breakout": 0.8,
+    "content": {
+      "violence": 2,
+      "language": 2,
+      "sex": 0,
+      "drugs": 0
+    },
+    "fanContent": {
+      "violence": 2
+    }
   },
   {
     "id": "base:genre.comedy",
@@ -38,7 +47,13 @@
       "range": 0.15
     },
     "volatility": 1.0,
-    "breakout": 0.2
+    "breakout": 0.2,
+    "content": {
+      "violence": 0,
+      "language": 2,
+      "sex": 1,
+      "drugs": 1
+    }
   },
   {
     "id": "base:genre.drama",
@@ -58,7 +73,13 @@
       "charisma": 0.15
     },
     "volatility": 0.7,
-    "breakout": -0.4
+    "breakout": -0.4,
+    "content": {
+      "violence": 1,
+      "language": 2,
+      "sex": 1,
+      "drugs": 1
+    }
   },
   {
     "id": "base:genre.horror",
@@ -79,7 +100,16 @@
       "action": 0.2
     },
     "volatility": 0.8,
-    "breakout": -0.3
+    "breakout": -0.3,
+    "content": {
+      "violence": 3,
+      "language": 3,
+      "sex": 1,
+      "drugs": 0
+    },
+    "fanContent": {
+      "violence": 3
+    }
   },
   {
     "id": "base:genre.scifi",
@@ -100,7 +130,13 @@
       "charisma": 0.15
     },
     "volatility": 1.4,
-    "breakout": 0.8
+    "breakout": 0.8,
+    "content": {
+      "violence": 2,
+      "language": 1,
+      "sex": 0,
+      "drugs": 0
+    }
   },
   {
     "id": "base:genre.fantasy",
@@ -121,7 +157,13 @@
       "range": 0.15
     },
     "volatility": 1.4,
-    "breakout": 0.8
+    "breakout": 0.8,
+    "content": {
+      "violence": 1,
+      "language": 0,
+      "sex": 0,
+      "drugs": 0
+    }
   },
   {
     "id": "base:genre.thriller",
@@ -142,7 +184,16 @@
       "charisma": 0.1
     },
     "volatility": 1.0,
-    "breakout": 0.0
+    "breakout": 0.0,
+    "content": {
+      "violence": 2,
+      "language": 3,
+      "sex": 1,
+      "drugs": 0
+    },
+    "fanContent": {
+      "violence": 2
+    }
   },
   {
     "id": "base:genre.romance",
@@ -162,7 +213,13 @@
       "comedy": 0.2
     },
     "volatility": 0.9,
-    "breakout": -0.2
+    "breakout": -0.2,
+    "content": {
+      "violence": 0,
+      "language": 1,
+      "sex": 1,
+      "drugs": 0
+    }
   },
   {
     "id": "base:genre.animation",
@@ -182,6 +239,12 @@
       "range": 0.2
     },
     "volatility": 1.1,
-    "breakout": 0.4
+    "breakout": 0.4,
+    "content": {
+      "violence": 0,
+      "language": 0,
+      "sex": 0,
+      "drugs": 0
+    }
   }
 ]

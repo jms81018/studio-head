@@ -1,0 +1,130 @@
+[
+  {
+    "id": "base:rating.g",
+    "rating": "G",
+    "order": 1,
+    "max": {
+      "violence": 0,
+      "language": 0,
+      "sex": 0,
+      "drugs": 0
+    },
+    "youth": 1,
+    "screens": 1,
+    "family": 1,
+    "edge": 0,
+    "merch": 1,
+    "text": "General audiences. Nothing a parent would cover an eye for.",
+    "from": 1968
+  },
+  {
+    "id": "base:rating.pg_classic",
+    "rating": "PG",
+    "order": 2,
+    "until": 1983,
+    "max": {
+      "violence": 2,
+      "language": 2,
+      "sex": 1,
+      "drugs": 1
+    },
+    "youth": 1,
+    "screens": 1,
+    "family": 0.7,
+    "edge": 0.2,
+    "merch": 1,
+    "text": "Before PG-13 existed, PG stretched to cover strong violence and a stray strong word.",
+    "from": 1968
+  },
+  {
+    "id": "base:rating.pg",
+    "rating": "PG",
+    "order": 2,
+    "max": {
+      "violence": 1,
+      "language": 1,
+      "sex": 1,
+      "drugs": 1
+    },
+    "youth": 1,
+    "screens": 1,
+    "family": 0.8,
+    "edge": 0.1,
+    "merch": 1,
+    "text": "Parental guidance: mild peril, mild language, nothing explicit.",
+    "from": 1984
+  },
+  {
+    "id": "base:rating.pg13",
+    "rating": "PG-13",
+    "order": 3,
+    "max": {
+      "violence": 2,
+      "language": 2,
+      "sex": 1,
+      "drugs": 1
+    },
+    "youth": 0.8,
+    "screens": 1,
+    "family": 0.4,
+    "edge": 0.4,
+    "merch": 0.8,
+    "text": "Strong violence without gore, one strong word, suggestive but no sex scene.",
+    "from": 1984
+  },
+  {
+    "id": "base:rating.r",
+    "rating": "R",
+    "order": 4,
+    "max": {
+      "violence": 3,
+      "language": 3,
+      "sex": 2,
+      "drugs": 3
+    },
+    "youth": 0.25,
+    "screens": 1,
+    "family": 0,
+    "edge": 1,
+    "merch": 0.35,
+    "text": "Under 17 needs a parent. Graphic violence, strong language throughout, a sex scene, drug use.",
+    "from": 1968
+  },
+  {
+    "id": "base:rating.x",
+    "rating": "X",
+    "order": 5,
+    "until": 1989,
+    "max": {
+      "violence": 3,
+      "language": 3,
+      "sex": 3,
+      "drugs": 3
+    },
+    "youth": 0,
+    "screens": 0.3,
+    "family": -0.5,
+    "edge": 1.2,
+    "merch": 0,
+    "text": "Adults only. Most theaters and newspapers won't touch it.",
+    "from": 1968
+  },
+  {
+    "id": "base:rating.nc17",
+    "rating": "NC-17",
+    "order": 5,
+    "max": {
+      "violence": 3,
+      "language": 3,
+      "sex": 3,
+      "drugs": 3
+    },
+    "youth": 0,
+    "screens": 0.35,
+    "family": -0.5,
+    "edge": 1.2,
+    "merch": 0,
+    "text": "No one 17 and under. Many chains won't book it; many papers won't run the ad.",
+    "from": 1990
+  }
+]

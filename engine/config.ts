@@ -229,6 +229,19 @@ export const BalanceConfig = z.object({
     net: z.record(z.enum(['none', 'standard', 'big']), z.object({ creditScale: z.number().min(0), interest: z.number().min(0), bailout: z.boolean() })),
     repayShare: z.number().min(0).max(1), bailoutConfidence: z.number().min(0), bankruptWeeks: z.number().int().min(1),
   }),
+  ratings: z.object({
+    /** Effects on (the rating is always recorded). Everything is relative to the genre's usual rating. */
+    enabled: z.boolean(),
+    /** Under-17 share of a genre's audience = youthBase + youthFamilyScale × familyAppeal / 100. */
+    youthBase: z.number().min(0).max(1),
+    youthFamilyScale: z.number().min(0).max(1),
+    /** Audience score points per level a film falls short of what genre fans expect. */
+    fanPenalty: z.number().min(0),
+    /** Opening % per unit of brand fit (brand axis −50…+50 scaled to −1…1, times the rating's family/edge shift). */
+    brandWeight: z.number().min(0),
+    /** Level names per content tag, 0–3. */
+    levels: z.record(z.string(), z.array(z.string()).length(4)),
+  }),
   scriptSupply: z.object({
     focusEnabled: z.boolean(), focusShare: z.number().min(0).max(1), maxLearnedShare: z.number().min(0.1).max(0.95), learnStep: z.number().min(0), learnMax: z.number().min(0),
     commission: z.object({

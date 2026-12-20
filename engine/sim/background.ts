@@ -1,3 +1,4 @@
+import { genreContent, rateContent } from './ratings';
 import type { FilmRecord } from '../model/world';
 import type { Rng } from '../rng/rng';
 import { competitorStrength, computeBoxOffice, normalCrowding, seasonFactor, typicalMarketing } from './boxoffice';
@@ -64,7 +65,7 @@ export function generateBackgroundSlate(
         year: opts.year, week,
         studioId: studio?.id ?? 'bg:studio.independent',
         genre: genre.id,
-        rating: 'NR',
+        rating: rateContent(ctx, genreContent(genre), opts.year),
         budget,
         opening: bo.openingWeekend,
         domestic: bo.domestic,

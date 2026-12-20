@@ -1,3 +1,4 @@
+import type { ContentChoice } from '../sim/ratings';
 import type { Difficulty } from './difficulty';
 import type { FinanceState } from '../sim/finance';
 import type { BoardState } from '../sim/board';
@@ -20,6 +21,8 @@ export interface MadeFilm {
   id?: string;
   title: string;
   genre: string;
+  /** Its rating (step 8b; absent on films made before ratings). */
+  rating?: string;
   release: GameDate;
   leadIds: string[];
   directorId: string;
@@ -111,6 +114,8 @@ export interface Production {
   cast: CastSlot[];
   budget: number;
   beatIds: string[];
+  /** Content levels chosen at greenlight (step 8b); omitted = the genre's usual content. */
+  content?: ContentChoice;
   marketing: number;
   greenlit: GameDate;
   release: GameDate;

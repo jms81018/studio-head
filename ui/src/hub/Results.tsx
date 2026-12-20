@@ -50,7 +50,7 @@ export function FilmResults({ filmId }: { filmId: string }) {
         <div>
           <div className="h-kicker">The books · {studio.name}</div>
           <h1 style={{ margin: 0 }}>{f.title}</h1>
-          <div className="sub">{ctx.db.genres[f.genre]?.name} · opened {dateLabel(f.release)} · {leads.map(personName).join(', ')}</div>
+          <div className="sub">{ctx.db.genres[f.genre]?.name}{f.rating ? ` · rated ${f.rating}` : ''} · opened {dateLabel(f.release)} · {leads.map(personName).join(', ')}</div>
         </div>
         <button className="h-btn ghost" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>
       </div>

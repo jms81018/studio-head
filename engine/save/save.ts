@@ -42,6 +42,7 @@ const ProductionSchema = z.object({
   id: z.string(), pitch: PitchSchema, directorId: z.string(),
   cast: z.array(z.object({ personId: z.string(), role: z.enum(['lead', 'supporting', 'cameo', 'voice']), characterId: z.string().optional() })),
   budget: z.number(), beatIds: z.array(z.string()), marketing: z.number(), greenlit: GameDate, release: GameDate,
+  content: z.object({ violence: z.number().int(), language: z.number().int(), sex: z.number().int(), drugs: z.number().int() }).partial().optional(),
   schedule: z.object({ shootStart: z.number().int(), wrap: z.number().int(), ready: z.number().int() }),
   costs: z.object({ script: z.number(), production: z.number(), fees: z.number(), marketing: z.number() }),
   incidents: z.array(z.object({
@@ -68,7 +69,7 @@ const PlaySaveSchema = z.object({
   discovered: z.record(z.string(), z.record(z.string(), Range)),
   films: z.array(z.object({
     id: z.string().optional(),
-    title: z.string(), genre: z.string(), release: GameDate, leadIds: z.array(z.string()), directorId: z.string(),
+    title: z.string(), genre: z.string(), rating: z.string().optional(), release: GameDate, leadIds: z.array(z.string()), directorId: z.string(),
     criticScore: z.number(), audienceScore: z.number(), openingWeekend: z.number(), worldwide: z.number(),
     cost: z.number(), profit: z.number(), roi: z.number(), verdict: z.string(), legacy: z.number(),
     weekly: z.array(z.number()).optional(), domestic: z.number().optional(), international: z.number().optional(),

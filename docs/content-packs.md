@@ -18,6 +18,7 @@ my-pack/
 ├─ gossip_sources.json  columnists and tipsters for the gossip column
 ├─ board_goals.json     goals the board can set each year
 ├─ story_beats.json     bookable story moments (twists, deaths, cameos…)
+├─ rating_rules.json    ratings and the content each allows, by era
 ├─ titles.json          word lists (merged across packs): film title patterns and words
 ├─ loglines.json        word lists: logline templates, heroes, goals, threats
 ├─ quotes.json          word lists: review quotes by tier (rave, positive, mixed, pan)
@@ -149,6 +150,12 @@ Neither changes how good scripts are.
 `breakout` (−1 to 2, default 0) sets how far a loved film runs beyond its opening: positive for
 high-risk, high-reward genres, negative for safe genres whose results stay near the middle.
 
+Content (step 8b): `"content": { "violence": 2, "language": 2, "sex": 0, "drugs": 0 }` is the genre's
+usual content, 0–3 per tag. The rating it gets is the genre's usual rating, and every rating effect is
+measured against it, so a film at its usual content plays exactly as it would with no ratings.
+`"fanContent": { "violence": 2 }` is what genre fans expect at least: each level short costs audience
+score (`ratings.fanPenalty` in balance.json).
+
 ### Franchise, character
 
 ```json
@@ -257,6 +264,7 @@ Films can also carry universe fields (data only in version one): `kind` (`film` 
   "genreBias": { "base:genre.horror": -8 },
   "tastes": { "auteur": 8, "spectacle": -4, "starVehicle": -3, "boldCasting": 0, "family": 0 },
   "volatility": 5,                         // personal random swing
+  "ratingBias": { "R": -4, "G": 3 },       // step 8b: points by rating, applied relative to the genre's usual rating
   "quotes": { "rave": ["{title} is the rare film that trusts its audience."], "pan": ["…"] }
 }
 ```
@@ -320,10 +328,29 @@ title is `trade.gossipTitle` in the era skin.
   "quality": { "base": 0.5, "skill": 4, "sd": 4 },   // base + skill × (director execution − 60) / 40 ± sd
   "hype": 2, "audience": 2, "fanReaction": 0, "sequelSetup": 0,
   "requiresFranchise": false, "genres": ["base:genre.thriller"],   // genres optional
-  "tags": { "violence": 1 }                           // for ratings (step 8)
+  "tags": { "violence": 1 }                           // content this beat needs: raises the film's level to at least this
 }
 ```
 Categories: `twist, death, cameo, villain, post_credits, sequel_setup, romance, ending, other`.
+
+### Rating rule (`rating_rules.json`)
+
+```json
+{
+  "id": "base:rating.pg13", "rating": "PG-13", "order": 3, "from": 1984,
+  "max": { "violence": 2, "language": 2, "sex": 1, "drugs": 1 },
+  "youth": 0.8,      // share of the under-17 audience that can still buy a ticket
+  "screens": 1,      // share of screens that will play it
+  "family": 0.4, "edge": 0.4,   // how the rating reads, for studio brand fit
+  "merch": 0.8,      // merchandise potential multiplier (recorded for later versions)
+  "text": "Strong violence without gore, one strong word, suggestive but no sex scene."
+}
+```
+A film gets the mildest rating in force that year (`from`/`until`) whose `max` holds every content
+tag. Two rules may share an `order` to give one rating different limits in different eras (the base
+pack's PG before 1984 allowed what PG-13 later took). Ratings: `G, PG, PG-13, R, NC-17, X, NR`.
+Content levels are 0 none, 1 mild, 2 strong, 3 graphic or explicit; their names are in balance.json
+(`ratings.levels`).
 
 ### Era skin (`eras.json`)
 

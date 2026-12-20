@@ -23,6 +23,8 @@ export interface BoxOfficeInputs {
   /** Competitors released in the weeks before/at release, and after. See crowding(). */
   crowdingBefore: number;
   crowdingAfter: number;
+  /** Step 8b: who can see it and brand fit, against the genre's usual rating (1 = no change). */
+  ratingMultiplier?: number;
 }
 
 export interface BoxOfficeResult {
@@ -91,9 +93,10 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
   const normal = normalCrowding(ctx, season);
   const competition = (1 + b.competitionWeight * normal / (season * b.releasesPerWeek)) / (1 + b.competitionWeight * x.crowdingBefore / (season * b.releasesPerWeek));
   const luck = Math.exp(rng.normal(0, b.luckSigma * x.genre.volatility));
+  const rating = x.ratingMultiplier ?? 1;
 
   const market = marketSize(ctx, x.year);
-  const openingWeekend = b.baseOpening * market * tix * season * x.genre.audienceSize * star * franchise * reviews * awareness * spectacle * distribution * hype * competition * luck;
+  const openingWeekend = b.baseOpening * market * tix * season * x.genre.audienceSize * star * franchise * reviews * awareness * spectacle * distribution * hype * competition * luck * rating;
 
   const laterCompetition = (1 + b.competitionWeight * 0.5 * normal / (season * b.releasesPerWeek)) / (1 + b.competitionWeight * 0.5 * x.crowdingAfter / (season * b.releasesPerWeek));
   const legs = clamp(
@@ -119,7 +122,7 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
     domestic: Math.round(domestic),
     international: Math.round(international),
     legs,
-    factors: { market, season, genre: x.genre.audienceSize, breakout, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, legs, internationalRatio: intlRatio, ticketPrice: tix },
+    factors: { market, season, genre: x.genre.audienceSize, breakout, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, rating, legs, internationalRatio: intlRatio, ticketPrice: tix },
   };
 }
 

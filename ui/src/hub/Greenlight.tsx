@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { absWeek, fromAbsWeek, greenlightCosts, scheduleFor, type CastSlot } from '../../../engine';
+import { absWeek, fromAbsWeek, greenlightCosts, ratingEffects, scheduleFor, type CastSlot } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame, type Phase } from '../game/store';
 import { FilmPoster } from '../design/art';
@@ -53,6 +53,7 @@ export function GreenlightFlow() {
             <tr><td>Script</td><td>{d.offer.pitch.script.title} <span className="sub">({d.offer.pitch.coverage})</span></td></tr>
             <tr><td>Director</td><td>{d.directorId ? personName(ctx.db.directors[d.directorId]!) : '—'}</td></tr>
             {d.cast.filter(Boolean).map((c) => <tr key={c!.personId}><td>{c!.role}</td><td>{personName(ctx.db.actors[c!.personId]!)}</td></tr>)}
+            <tr><td>Rating</td><td>{ratingEffects(ctx, ctx.db.genres[d.offer.pitch.script.genre]!, ctx.db.studios[g.save.studioId]!, d.content, d.beatIds, (d.release ?? g.save.date).year).rating}</td></tr>
             <tr><td>Beats</td><td>{d.beatIds.map((b) => ctx.db.story_beats[b]?.name).join(', ') || '—'}</td></tr>
             <tr><td>Schedule</td><td>{(() => {
               const sc = scheduleFor(ctx, d.offer.pitch.script, absWeek(g.save.date));

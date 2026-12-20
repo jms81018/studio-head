@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   actorOptions, beatOptions, buyProblems, castRoles, developmentCap, directorOptions, filmCap, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
-  type ActorOption, type Booking, type CastSlot,
+  type ActorOption, type Booking, type CastSlot, CONTENT_TAGS, genreContent, ratingEffects, type ContentTag,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
 import { RangeBar, Stat } from '../components/bits';
@@ -232,11 +232,70 @@ export function ProductionStep() {
           );
         })}
       </div>
+      <ContentPanel />
       <div className="next">
         <button onClick={() => g.setPhase('cast')}>← Back</button>
         <button className="primary" onClick={() => g.setPhase('release')}>Plan the release →</button>
       </div>
     </div>
+  );
+}
+
+// ─── Content and rating (step 8b) ───────────────────────────────────────────
+
+const pct = (x: number) => `${x > 0 ? '+' : ''}${Math.round(x)}%`;
+
+function ContentPanel() {
+  const g = useGame();
+  const ctx = ctxOf(g);
+  const offer = g.draft.offer;
+  if (!ctx || !offer || !g.save) return null;
+  const genre = ctx.db.genres[offer.pitch.script.genre]!;
+  const studio = ctx.db.studios[g.save.studioId]!;
+  const year = (g.draft.release ?? g.save.date).year;
+  const usual = genreContent(genre);
+  const fx = ratingEffects(ctx, genre, studio, g.draft.content, g.draft.beatIds, year);
+  const names = ctx.cfg.ratings.levels;
+  const set = (t: ContentTag, v: number) => {
+    const next = { ...(g.draft.content ?? {}), [t]: v };
+    if (v === usual[t]) delete next[t];
+    g.setDraft({ content: Object.keys(next).length ? next : undefined });
+  };
+  const opening = (fx.reach * (1 + fx.brandPct / 100) - 1) * 100;
+  return (
+    <>
+      <h2>Content and rating</h2>
+      <p className="lede">Every scene carries content. {genre.name} usually plays at <b>{fx.usual}</b>; changing it trades audience reach against what fans and critics expect. Story beats can raise a level.</p>
+      <div className="panel content-panel">
+        <table className="kv"><tbody>
+          {CONTENT_TAGS.map((t) => {
+            const chosen = g.draft.content?.[t] ?? usual[t];
+            const raised = fx.content[t] > chosen;
+            return (
+              <tr key={t}><td>{t}</td><td>
+                <div className="levels">
+                  {(names[t] ?? ['0', '1', '2', '3']).map((n, i) => (
+                    <button key={n} className={`lvl ${chosen === i ? 'on' : ''} ${i === usual[t] ? 'usual' : ''}`} onClick={() => set(t, i)} title={i === usual[t] ? `usual for ${genre.name.toLowerCase()}` : ''}>{n}</button>
+                  ))}
+                </div>
+                {raised && <span className="sub"> a story beat raises this to {names[t]?.[fx.content[t]]}</span>}
+              </td></tr>
+            );
+          })}
+        </tbody></table>
+        <div className="rating-fx">
+          <div className="rating-badge">{fx.rating}</div>
+          <div>
+            {fx.rating === fx.usual && fx.fanPenalty === 0 ? <div className="sub">The usual rating for {genre.name.toLowerCase()}: nothing gained, nothing lost.</div> : <>
+              {fx.rating !== fx.usual && <div>Opening {pct(opening)} against {fx.usual} <span className="sub">(reach {pct((fx.reach - 1) * 100)}, studio brand {pct(fx.brandPct)})</span></div>}
+              {fx.fanPenalty > 0 && <div className="bad">{genre.name} fans expect more {fx.fanShort.join(' and ')}: audience score −{fx.fanPenalty}</div>}
+              {fx.rating !== fx.usual && <div className="sub">Some critics care about the rating.</div>}
+            </>}
+            <div className="sub">Merchandise potential {fx.merch}/100</div>
+          </div>
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -254,7 +313,7 @@ export function ReleaseStep() {
   const marketing = g.draft.marketing ?? typical;
   const choices = sel ? {
     pitch: offer.pitch, directorId: g.draft.directorId ?? '', cast: g.draft.cast.filter((c): c is CastSlot => c !== null),
-    budget: Math.round(offer.budgetNeeded * g.draft.budgetRatio), beatIds: g.draft.beatIds, marketing, release: sel.date,
+    budget: Math.round(offer.budgetNeeded * g.draft.budgetRatio), beatIds: g.draft.beatIds, ...(g.draft.content ? { content: g.draft.content } : {}), marketing, release: sel.date,
   } : null;
   const problems = choices && g.base ? greenlightProblems(g.base, g.save, choices) : [];
   const costs = choices ? greenlightCosts(ctx, g.save, choices) : null;

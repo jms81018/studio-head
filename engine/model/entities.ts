@@ -115,6 +115,44 @@ const CastWeights = z.object({
   range: z.number().min(0).max(1).default(0),
 });
 
+// ─── Content and ratings (step 8b) ──────────────────────────────────────────
+
+export const CONTENT_TAGS = ['violence', 'language', 'sex', 'drugs'] as const;
+export type ContentTag = (typeof CONTENT_TAGS)[number];
+const Level = z.number().int().min(0).max(3);
+/** Content levels 0–3 per tag (names per level are in balance.json → ratings.levels). */
+export const ContentLevels = z.object({
+  violence: Level.default(0), language: Level.default(0), sex: Level.default(0), drugs: Level.default(0),
+});
+export type ContentLevels = z.infer<typeof ContentLevels>;
+
+/**
+ * One rating and what it allows (rating_rules.json). A film gets the lowest-order rating available
+ * that year whose limits hold all of its content. Effects are always measured against the rating the
+ * genre's usual content gets, so the usual rating changes nothing.
+ */
+export const RatingRule = z.object({
+  id: Id,
+  rating: Rating,
+  /** Lower is milder. Two rules may share an order (an era's version of the same rating). */
+  order: z.number().int().min(0),
+  from: Year.optional(),
+  until: Year.optional(),
+  max: ContentLevels,
+  /** Share of the under-17 audience that can still buy a ticket. */
+  youth: z.number().min(0).max(1),
+  /** Share of screens that will play it. */
+  screens: z.number().min(0).max(1).default(1),
+  /** How family-friendly / edgy the rating reads, for studio brand fit. */
+  family: z.number().min(-1).max(1),
+  edge: z.number().min(-1).max(2),
+  /** Merchandise potential multiplier (stored on results for version 2's merch system). */
+  merch: z.number().min(0).max(1),
+  text: z.string().optional(),
+  ext: Ext,
+});
+export type RatingRule = z.infer<typeof RatingRule>;
+
 export const Genre = z.object({
   id: Id,
   name: z.string().min(1),
@@ -143,6 +181,10 @@ export const Genre = z.object({
    */
   breakout: z.number().min(-1).max(2).default(0),
   castWeights: CastWeights,
+  /** The genre's usual content (step 8b). Its rating is the genre's usual rating, the neutral point. */
+  content: ContentLevels.prefault({}),
+  /** What genre fans expect at least; each level short costs audience score (ratings.fanPenalty). */
+  fanContent: z.object({ violence: Level, language: Level, sex: Level, drugs: Level }).partial().default({}),
   ext: Ext,
 });
 export type Genre = z.infer<typeof Genre>;
@@ -450,6 +492,8 @@ export const Critic = z.object({
   volatility: z.number().min(0).max(30).default(7),
   /** Signature lines, used before the shared pool in quotes.json. */
   quotes: QuoteTiers.prefault({}),
+  /** Score points by rating (step 8b); applied relative to the genre's usual rating. */
+  ratingBias: z.partialRecord(Rating, z.number()).default({}),
   ext: Ext,
 });
 export type Critic = z.infer<typeof Critic>;

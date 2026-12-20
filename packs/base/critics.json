@@ -72,7 +72,13 @@
       "boldCasting": 6,
       "family": -4
     },
-    "volatility": 6
+    "volatility": 6,
+    "ratingBias": {
+      "G": -2,
+      "R": 2,
+      "NC-17": 3,
+      "X": 3
+    }
   },
   {
     "id": "base:critic.gil_rourke",
@@ -91,7 +97,12 @@
     "tastes": {
       "spectacle": 2
     },
-    "volatility": 9
+    "volatility": 9,
+    "ratingBias": {
+      "PG": -2,
+      "PG-13": -2,
+      "R": 2
+    }
   },
   {
     "id": "base:critic.bea_lindstrom",
@@ -109,7 +120,14 @@
     "tastes": {
       "family": 8
     },
-    "volatility": 5
+    "volatility": 5,
+    "ratingBias": {
+      "G": 3,
+      "PG": 2,
+      "R": -4,
+      "NC-17": -8,
+      "X": -8
+    }
   },
   {
     "id": "base:critic.oscar_pemberton",

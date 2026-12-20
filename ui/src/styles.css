@@ -167,3 +167,14 @@ select.year-pick { font: inherit; font-weight: 700; padding: 0 4px; border: 1px 
 .build-bar { height: 14px; border: 2px solid currentColor; margin: 18px 0 8px; }
 .build-bar > div { height: 100%; background: var(--accent, #c8102e); transition: width 0.2s; }
 .ng-diff .kv { width: auto; } .ng-diff .kv td { padding: 2px 16px 2px 0; } .ng-diff .kv td:last-child { text-align: left; } .ng-diff details { margin: 6px 0; } .ng-diff label.opt-row { display: block; }
+
+/* Content and rating (step 8b) */
+.content-panel { display: grid; grid-template-columns: 1fr 220px; gap: 12px; align-items: start; }
+.content-panel td { text-align: left; }
+.content-panel td:first-child { text-transform: capitalize; width: 80px; }
+.levels { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.lvl { font-size: 11px; padding: 2px 6px; }
+.lvl.usual { text-decoration: underline dotted; }
+.lvl.on { background: var(--accent); color: #000; }
+.rating-fx { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; }
+.rating-badge { font: 900 22px var(--f-head, sans-serif); border: 3px solid currentColor; padding: 4px 8px; min-width: 52px; text-align: center; }

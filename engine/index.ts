@@ -44,6 +44,7 @@ export * from './play/schedule';
 export * from './play/scripts';
 export * from './play/difficulty';
 export * from './sim/finance';
+export * from './sim/ratings';
 export * from './play/incidents';
 export * from './play/paper';
 export * from './play/gossip';
