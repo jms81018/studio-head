@@ -1,6 +1,6 @@
 # Proposal: yearly board goals
 
-> **Status: approved and built (off until the owner switches it on; calibration in DECISIONS.md).**
+> **Status: approved, built and on (calibration in DECISIONS.md). Free Play (step 8) runs without goals.**
 > The board proposes four and you strike one; confidence is information only until step 8. Not built
 > yet: trade stories about board patience. Consequences (firing, the safety net) arrive with
 > difficulty in step 8.

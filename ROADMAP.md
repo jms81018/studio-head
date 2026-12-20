@@ -212,7 +212,7 @@ Next actions:
         Behaviour rumors are aimed at your own leads and director and your likely hires; set rumors
         name a kind of trouble (an injury rumor needs an injury); a source only speaks on a beat
         where it has both a true and a false story.
-   4. **Yearly board goals:** built, **off until the owner switches them on** (`board.enabled`).
+   4. **Yearly board goals:** built and **on** (owner approved after the calibration; Free Play in step 8 must run without goals).
       Approved design in [docs/proposals/board-goals.md](docs/proposals/board-goals.md): four
       goals proposed each January, you strike one (or the board drops its least important after two
       weeks), a midyear memo, the January verdict, confidence 0–100 shown in the studio bar.

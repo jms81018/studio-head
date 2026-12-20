@@ -403,8 +403,8 @@
     "confirmNarrowShare": 0.5
   },
   "board": {
-    "_readme": "Yearly board goals. OFF until the owner has seen how often each bot level meets them. Information only until step 8: confidence moves no money and blocks nothing. The goals themselves are pack data (board_goals.json). Each January the board proposes four, you strike one (costing strikeCost confidence) within strikeWeeks or the board drops its least important. Next January each goal met adds its weight, each missed takes it away; all met adds allMetBonus, none met in a losing year takes noneMetPenalty. Targets scale by ratchet: up ratchetStep after a year with all goals met, down after a year with none, inside ratchetMin–ratchetMax.",
-    "enabled": false,
+    "_readme": "Yearly board goals. ON (owner approved after the bot calibration). Free Play (step 8) will run without goals. Information only until step 8: confidence moves no money and blocks nothing. The goals themselves are pack data (board_goals.json). Each January the board proposes four, you strike one (costing strikeCost confidence) within strikeWeeks or the board drops its least important. Next January each goal met adds its weight, each missed takes it away; all met adds allMetBonus, none met in a losing year takes noneMetPenalty. Targets scale by ratchet: up ratchetStep after a year with all goals met, down after a year with none, inside ratchetMin–ratchetMax.",
+    "enabled": true,
     "startConfidence": 60,
     "strikeCost": 2,
     "allMetBonus": 5,

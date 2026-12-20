@@ -1,6 +1,5 @@
 const { chromium } = require('playwright');
 // Browser check of board goals: a new studio gets four proposals, strike one, the strip shows three.
-// Needs board.enabled true in config/balance.json (off by default until the owner switches it on).
 //   node tools/dev/board-check.cjs [url] [screenshot folder]
 const url = process.argv[2] ?? 'http://localhost:5173/';
 const out = (process.argv[3] ?? 'reports/screens') + '/';

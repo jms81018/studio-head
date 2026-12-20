@@ -36,8 +36,8 @@ function play(ctx: SimContext, seed: string, weeks: number, strike?: (g: Game) =
 const outcome = (o: Partial<YearOutcome> = {}): YearOutcome => ({ profit: 0, releases: 0, cashLow: 0, films: [], rivalBest: {}, ...o });
 
 describe('board goals', () => {
-  it('is off until the owner switches it on', () => {
-    expect(defaultBalance.board.enabled).toBe(false);
+  it('is on', () => {
+    expect(defaultBalance.board.enabled).toBe(true);
   });
 
   it('proposes four goals: one money, one output, one brand, no kind twice', () => {
