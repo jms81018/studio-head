@@ -107,3 +107,37 @@ The target for that round: the bot's first choice free about as often as today (
 2. Overexposure: the draw penalty per film beyond two, and whether it should ever stick.
 3. Fuller rival casts (more parts per rival film), which is what makes stars busy.
 4. An optional `workRate` field for actors in content packs.
+
+## Round 2 (prototype in a scratch copy, not switched on)
+
+Added on top of booking by role size and fuller rival casts:
+- **Rivals book leads and directors 16 weeks before the shoot** (variant C: 26 weeks).
+- **Press tours:** every lead, ours and rivals', is booked for the 3 weeks before release.
+- **A star cap:** at most 3 films (variant B: 2) starting within 26 weeks either side; names 4, unknowns 5, over-65s 2.
+
+Weekly game, simple bot at Ninth Circle from 1985, **300 ten-year games per variant, same seeds**:
+
+| | Today | A: cap 3, book 16 wk ahead | B: cap 2 | C: cap 3, 26 wk ahead |
+|---|---|---|---|---|
+| Bot's first choice free | 52% | 43% | 42% | 42% |
+| The 20 biggest draws: share free | 78% | 62% | 61% | 61% |
+| Mean margin | 35.0% | 26.6% | 28.6% | 25.0% |
+| Margin change (paired, 95%) | — | −8.6 ±2.9 | −6.5 ±3.0 | −9.8 ±2.8 |
+| Profitable years | 69.0% | 66.0% | 66.7% | 65.8% |
+| Working stars: films a year (mean) | 1.2 | 1.5 | 1.5 | about 1.5 |
+| Working stars making 3+ films a year | 0% | 9% | 7% | about 9% |
+| Working names / unknowns making 3+ | 0% / 0% | 13% / 12% | 13% / 12% | — |
+
+(Variant C's film counts come from the first run, which counted press tours as films; its availability and money numbers are unaffected.)
+
+What this shows:
+- **It overshoots on scarcity.** The first choice is free 42–43% of the time against today's 52%, and the margin falls 7–10 points, past the noise. The game would get harder, not just busier.
+- **It still doesn't make stars busy.** A working star averages 1.5 films a year; only 7–9% make three or more. The cap barely binds (2 versus 3 changes almost nothing) because so few stars reach it.
+- **The two targets pull against each other.** Stars making 3–5 films a year means more of them on rival sets at any moment, which makes them less available to you. With a 2–3 film cap, stars can't reach 3–5 anyway. Busy 3–5 film years fit character actors and names better than stars.
+- Booking further ahead (C) adds nothing over A.
+
+## Recommendation after round 2
+
+Don't switch it on. If you want to pursue it, a round 3 would:
+1. Aim for **stars at 1–3 films a year and character actors at 3–5**, rather than 3–5 for stars.
+2. Lower the rivals' busy share for stars (today rivals keep about 30% of everyone busy) so your first choice gets back to about 52%. That's a formula change, which is your call.

@@ -161,7 +161,9 @@ Next actions:
       great dailies) with choices and a default after a week, the 10% contingency, a production log
       that leaks to the trades, hidden stats revealed, bot policies, and the measurements showing it
       revenue neutral under default play.
-   3. Post-production and delays: test screenings, reshoots, slack, moving a release, conflicts.
+   3. **Built, switched off, measured:** delays in the shoot and post, slack, a missed date (move the
+      release, rush post or pay overtime), the test screening (pickups or reshoots) and booking conflicts.
+      Neutral within the noise under default play (DECISIONS.md); waiting for the owner to switch it on.
 
 ## Then
 
