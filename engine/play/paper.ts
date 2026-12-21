@@ -8,6 +8,7 @@ import type { FilmRecord, GameDate } from '../model/world';
 import { absWeek, fromAbsWeek } from '../ai/bots';
 import { personStatsAt } from '../sim/aging';
 import type { BackgroundFilm } from '../sim/background';
+import { hypeMultiplier } from '../sim/hype';
 import { computeBoxOffice, crowding, weeklyRun } from '../sim/boxoffice';
 import { budgetNeeded, type SimContext } from '../sim/quality';
 import { clamp, mean } from '../sim/util';
@@ -175,7 +176,7 @@ export function trackingFor(ctx: SimContext, play: PlaySave, p: Production): Tra
     year: p.release.year, week: p.release.week, genre, criticScore: 60, audienceScore: 65,
     leadDraw, franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false,
     marketingSpend: p.marketing, budgetRatio: p.budget / Math.max(1, budgetNeeded(ctx, genre, p.pitch.script.scope, p.greenlit.year)),
-    distribution: studio.distribution, crowdingBefore: crowd.before, crowdingAfter: crowd.after,
+    distribution: studio.distribution, crowdingBefore: crowd.before, crowdingAfter: crowd.after, campaignMultiplier: hypeMultiplier(ctx, p.campaign?.swing ?? 0),
   }, MEAN_RNG);
   return heatOf(ctx, bo.openingWeekend, bo.factors);
 }
@@ -191,6 +192,7 @@ function heatOf(ctx: SimContext, opening: number, f: Record<string, number>): Tr
     { label: 'Genre appeal', value: pts(f.genre) },
     { label: 'Spectacle', value: pts(f.spectacle) },
     { label: 'Distribution', value: pts(f.distribution) },
+    { label: 'Trailer and tours', value: pts(f.campaign) },
   ].filter((x) => x.value !== 0);
   const reference = ctx.cfg.boxOffice.baseOpening * (f.market ?? 1) * (f.ticketPrice ?? 1);
   return { opening: Math.round(opening), heat: Math.round(clamp(50 + k * Math.log2(opening / reference), 1, 99)), parts };

@@ -9,6 +9,7 @@ import { computeQuality, type ProductionOutcome, type QualityBreakdown, type Sim
 import { receive, type Review } from './reception';
 import { discoveriesFromFilm, drawChanges, legacyPoints, verdictFor, type Discovery } from './results';
 import { actorFee, directorFee } from './salary';
+import { hypeMultiplier } from './hype';
 import { ratingEffects, type ContentChoice, type RatingEffects } from './ratings';
 import { clamp, mean } from './util';
 
@@ -42,6 +43,8 @@ export interface SimulateFilmInput {
   production?: ProductionOutcome & { costAdjust: number };
   /** Content levels chosen at greenlight (step 8b); omitted = the genre's usual content. */
   content?: ContentChoice;
+  /** Step 8c: hype points from the trailer's timing and press tours, and what the tours cost. Omitted = a normal campaign. */
+  campaign?: { points: number; tourCost: number };
 }
 
 export interface Fee {
@@ -146,6 +149,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     leadDraw, franchiseFanbase: franchise?.fanbase ?? 0, fanReactionPct: beats.fanReactionPct, hypePct: beats.hypePct, inspired,
     marketingSpend: release.marketing, budgetRatio: quality.budgetRatio, distribution: studio.distribution,
     crowdingBefore: crowd.before, crowdingAfter: crowd.after, ratingMultiplier: ratingFx.reach * (1 + ratingFx.brandPct / 100),
+    campaignMultiplier: hypeMultiplier(ctx, input.campaign?.points ?? 0),
   }, rng);
   const worldwide = boxOffice.domestic + boxOffice.international;
 
@@ -158,7 +162,8 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const feesTotal = fees.reduce((s, f) => s + f.fee, 0);
   const scriptCost = input.scriptCost ?? 0;
   const productionCost = plan.budget + (input.production?.costAdjust ?? 0);
-  const totalCost = scriptCost + productionCost + feesTotal + release.marketing;
+  const marketingCost = release.marketing + (input.campaign?.tourCost ?? 0);
+  const totalCost = scriptCost + productionCost + feesTotal + marketingCost;
   const rev = studioRevenue(ctx, boxOffice.domestic, boxOffice.international, release.date.year);
   const revenue = rev.total;
   const profit = revenue - totalCost;
@@ -208,7 +213,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     title: plan.script.title, quality, beats, finalQuality, rating: ratingFx,
     reviews: reception.reviews, criticScore: reception.criticScore, audienceScore: reception.audienceScore, leadDraw,
     boxOffice, worldwide,
-    costs: { script: scriptCost, production: productionCost, fees, feesTotal, marketing: release.marketing, total: totalCost },
+    costs: { script: scriptCost, production: productionCost, fees, feesTotal, marketing: marketingCost, total: totalCost },
     revenue, revenueSplit: { theatrical: rev.theatrical, ancillary: rev.ancillary }, profit, roi, verdict, legacy, statChanges, discoveries, record, competitors,
   };
 }

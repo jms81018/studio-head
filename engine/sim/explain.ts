@@ -34,6 +34,9 @@ export function explainResult(ctx: SimContext, r: Omit<FilmResult, 'competitors'
   add(g('luck') > 1.7, 'It caught a wave nobody saw coming: a sleeper hit.', 'good', ln(g('luck')));
   add(g('hype') > 1.12, 'The buzz from its big moments got people talking.', 'good', ln(g('hype')));
 
+  add(g('campaign') > 1.04, 'The campaign got people talking: the trailer and the tours paid off.', 'good', ln(g('campaign')));
+  add(g('campaign') < 0.96, 'The trailer and the press tour did it no favors.', 'bad', ln(g('campaign')));
+
   // The rating (step 8b; results saved before it have none)
   const rt = r.rating as FilmResult['rating'] | undefined;
   if (rt?.active) {

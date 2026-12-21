@@ -7,6 +7,8 @@ import {
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, gameOf, useGame } from '../game/store';
 import { GreenlightFlow } from './Greenlight';
+import { CampaignDesk } from './CampaignDesk';
+import { hypeEnabled, hypeMeter } from '../../../engine';
 import { CommissionDesk } from './Commission';
 import { FilmPoster, RecordPoster } from '../design/art';
 import { SkinScope, useSkin } from '../design/theme';
@@ -30,6 +32,7 @@ export function Hub() {
         </div>
       )}
       {g.view.kind === 'commission' && <CommissionDesk />}
+      {g.view.kind === 'campaign' && <CampaignDesk key={g.view.productionId} productionId={g.view.productionId} />}
       {g.view.kind === 'results' && <FilmResults filmId={g.view.filmId} />}
       {g.view.kind === 'records' && <Records initialTab={g.view.tab} />}
       {g.view.kind === 'event' && <OpeningEvent productionId={g.view.productionId} />}
@@ -518,11 +521,11 @@ function SlateBoard({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin
                 const stage = stageOf(ctx, p, save.date);
                 return (
                   <button key={p.id} className={`h-card ${hot ? 'hot' : ''}`} style={{ transform: `rotate(${tilt(p.pitch.script.title)}deg)` }}
-                    onClick={() => p.result && g.setView({ kind: 'event', productionId: p.id })} title={p.result ? 'Replay the opening weekend' : STAGE_LABEL[stage]}>
+                    onClick={() => (p.result ? g.setView({ kind: 'event', productionId: p.id }) : hypeEnabled(ctx) && g.setView({ kind: 'campaign', productionId: p.id }))} title={p.result ? 'Replay the opening weekend' : 'Hype, trailer, press tour, spend and date'}>
                     <span className="grade">{p.pitch.coverage}</span>
                     <div className="tt">{p.pitch.script.title}</div>
                     <div className="g">{ctx.db.genres[p.pitch.script.genre]?.name} · {STAGE_LABEL[stage]}</div>
-                    <div className="n">{cardNote(ctx, save, p)}</div>
+                    <div className="n">{cardNote(ctx, save, p)}{!p.result && hypeEnabled(ctx) ? ` · hype ${hypeMeter(ctx, save, p)}` : ''}</div>
                     {openIncidents(save, p).length > 0 && <div className="h-alert">Decision needed: see the in-tray</div>}
                     {p.result ? <div className="prog"><i style={{ width: `${stageProgress(ctx, p, save.date) * 100}%` }} /></div> : <ScheduleStrip p={p} now={now} />}
                   </button>
@@ -607,6 +610,7 @@ function InTray({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin: Er
       const text = current ? b.proposed.find((x) => x.id === struck)?.text : undefined;
       return struck ? <span className="h-decided">Struck: {text ?? 'one goal'}</span> : null;
     }
+    if (i.kind === 'campaign' && i.filmId && hypeEnabled(ctx) && save.slate.some((p) => p.id === i.filmId && !p.result)) return <button className="h-stamp" onClick={() => g.setView({ kind: 'campaign', productionId: i.filmId! })}>Open the campaign</button>;
     if (i.kind === 'scripts' || i.kind === 'welcome') return <button className="h-stamp" onClick={() => { g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); }}>Read the scripts</button>;
     return null;
   };

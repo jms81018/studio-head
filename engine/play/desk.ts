@@ -1,3 +1,4 @@
+import type { TrailerTiming } from '../sim/hype';
 import type { ContentChoice } from '../sim/ratings';
 /**
  * The film desk: everything a player needs to make one film, as pure functions over a small
@@ -232,8 +233,13 @@ export function competitorsAround(ctx: SimContext, save: PlaySave, date: GameDat
 /** The weeks this film could open in: from the week its post-production would end, for four months. */
 export function releaseWeeks(ctx: SimContext, save: PlaySave, script?: Pick<Script, 'genre' | 'scope'>): ReleaseWeek[] {
   const first = script ? scheduleFor(ctx, script, absWeek(save.date)).ready : absWeek(save.date) + releaseLeadWeeks(ctx) - 4;
+  return rivalWeeks(ctx, save, first, 18);
+}
+
+/** `count` weekends from absolute week `first`: season, rival releases, how crowded. */
+export function rivalWeeks(ctx: SimContext, save: PlaySave, first: number, count: number): ReleaseWeek[] {
   const out: ReleaseWeek[] = [];
-  for (let n = first; n < first + 18; n++) {
+  for (let n = first; n < first + count; n++) {
     const date = fromAbsWeek(n);
     const comps = competitorsAround(ctx, save, date);
     const season = seasonFactor(ctx, date.week);
@@ -259,6 +265,8 @@ export interface FilmChoices {
   release: GameDate;
   /** Content levels (step 8b); omitted = the genre's usual content. */
   content?: ContentChoice;
+  /** When the trailer runs (step 8c); omitted = standard. */
+  trailer?: TrailerTiming;
 }
 
 export function filmCost(ctx: SimContext, save: PlaySave, c: Pick<FilmChoices, 'pitch' | 'directorId' | 'cast' | 'budget' | 'marketing'>): number {

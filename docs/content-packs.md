@@ -464,3 +464,11 @@ npm run validate-pack -- packs path/to/your/mods
 ```
 Errors give the file and the exact path, e.g. `actors.json › [12].stats.charisma: Too big: expected number to be <=100`.
 A bad record is skipped; the rest of the pack still loads.
+
+## Campaign headlines (step 8c)
+
+`headlines.json` keys for a film's campaign, each a list of templates: `hype_cast_love`,
+`hype_cast_backlash`, `hype_trailer_good`, `hype_trailer_flat`, `hype_trailer_late`, `hype_tour_charm`,
+`hype_tour_flat`, `hype_tour_ego`, `hype_tour_spoil_good`, `hype_tour_spoil_bad`. They can use `{title}`,
+`{star}` (for tours, the person touring), `{director}`, `{studio}`, `{genre}` and `{date}`. The numbers are
+in `config/balance.json` under `hype`.

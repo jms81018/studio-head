@@ -38,6 +38,8 @@ import {
 } from './incidents';
 import { knownRange, reveal } from '../sim/discovery';
 import { rivalFor, trackingFor, weekendChart } from './paper';
+import { applyCampaignChange, campaignWeek, castingReaction, hypeMeter, leakTalk, newCampaign, type CampaignChange } from './campaign';
+import { hypeEnabled } from '../sim/hype';
 import { generateTalent, withTalent } from '../world/talent';
 import { historyFilms, recordValue, standingRecord, yearsBetween } from '../world/records';
 import { boardEnabled, boardWeek, openBoardYear, type BoardStep } from './board';
@@ -321,6 +323,17 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
     production.contingency ??= { held: 0, used: 0 };
     production.log ??= [];
   }
+  if (hypeEnabled(ctx)) {
+    production.campaign = newCampaign(c.trailer);
+    const fans = castingReaction(ctx, { script: c.pitch.script, studioId: play.studioId, directorId: c.directorId, cast: c.cast, budget: production.budget, shootDate: play.date });
+    if (fans.personId) {
+      const who = personName(ctx, fans.personId);
+      production.campaign.lines.push({ week: absWeek(play.date), kind: 'casting', points: fans.points, text: {
+        love: `Fans love the idea of ${who}.`, warm: `${who}'s casting went down well enough.`, cool: `Fans aren't sure about ${who}.`, backlash: `Fans are up in arms about ${who}.`,
+      }[fans.mood] });
+    }
+    production.campaign.history.push(hypeMeter(ctx, play, production));
+  }
   play.slate.push(production);
   const now = absWeek(play.date);
   const s = ctx.cfg.studioSim;
@@ -387,6 +400,23 @@ const incidentFilm = (p: Production): IncidentFilm => ({ budget: p.budget, direc
 export const openIncidents = (play: PlaySave, p: Production): Incident[] =>
   (p.incidents ?? []).filter((i) => !i.choice && i.week <= absWeek(play.date));
 
+/** Change a greenlit film's campaign or release date (step 8c). Extra spend after the campaign starts is paid now. */
+export function changeCampaign(base: SimContext, game: Game, filmId: string, x: CampaignChange): Game {
+  const play: PlaySave = {
+    ...game.play, flows: [...game.play.flows], ledger: game.play.ledger.map((l) => ({ ...l })),
+    slate: game.play.slate.map((p) => (p.id === filmId ? { ...p } : p)),
+  };
+  const ctx = playContext(gameContext(base, game.world), play);
+  const p = play.slate.find((s) => s.id === filmId);
+  if (!p) throw new Error('No such film on the slate.');
+  const q = applyCampaignChange(ctx, play, p, x);
+  if (q.dueNow > 0) {
+    play.cash -= q.dueNow;
+    ledgerYear(play, play.date.year).marketing += q.dueNow;
+  }
+  return { ...game, play };
+}
+
 /** Pay for a decided problem: from the contingency first, past it from cash. */
 function settleIncident(play: PlaySave, p: Production, inc: Incident) {
   const c = p.contingency;
@@ -412,6 +442,7 @@ function logLine(ctx: SimContext, play: PlaySave, p: Production, inc: Incident, 
   }
   const line: LogLine = { week: absWeek(play.date), text, people: inc.people, known };
   (p.log ??= []).push(line);
+  if (known === 'press') leakTalk(ctx, p, line.week, inc.kind === 'dailies', `Word from the set: ${text}`);
   return line;
 }
 
@@ -637,6 +668,9 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   // The gossip column (information only). Old saves start one on their first week.
   const gossip = gossipEnabled(ctx) ? (src.gossip ? copyGossip(src.gossip) : newGossip(ctx)) : undefined;
   if (gossip) play.gossip = gossip;
+  // Hype headlines have their own dice, so a campaign never moves anything else.
+  const hypeRng = new Rng(`${play.saveSeed}:hype:${now}`);
+  const hypeNews = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, hypeRng, key, vars, new Set(usedNews), '', monthOf(date));
   const usedGossip = new Set(gossip?.rumors.filter((r) => now - r.week < 26).map((r) => r.text) ?? []);
   const rumorCtx = (): RumorContext => ({
     ctx, play, now, rng: new Rng(`${play.saveSeed}:gossip:${now}`), used: usedGossip,
@@ -804,6 +838,26 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       }
       r = absWeek(p.release);
     }
+    // The campaign (step 8c): fans react to the casting, the trailer runs, the tour goes out, the meter moves.
+    if (hypeEnabled(ctx) && !p.result && now < r) {
+      if (now === g + 1) {
+        const c = p.campaign?.lines.find((l) => l.kind === 'casting');
+        if (c && Math.abs(c.points) >= 5) say(hypeNews(c.points > 0 ? 'hype_cast_love' : 'hype_cast_backlash', vars), [p.id]);
+      }
+      const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit };
+      const before = p.campaign?.tourSpent ?? 0;
+      const events = campaignWeek(ctx, play, p, now, () => previewQuality(ctx, {
+        plan, beatIds: p.beatIds, ...(p.incidents ? { production: { ...productionEffect(p.incidents.filter((i) => i.choice)), costAdjust: 0 } } : {}),
+      }, new Rng(`${play.saveSeed}:film:${p.id}`)));
+      for (const e of events) say(hypeNews(e.key, { ...vars, star: e.personId ? personName(ctx, e.personId) : lead }), [p.id]);
+      const spent = p.campaign!.tourSpent - before;
+      if (spent > 0) {
+        play.cash -= spent;
+        ledger.marketing += spent;
+        inbox(play, date, 'campaign', `The press tour for ‘${title}’`, `${p.campaign!.lines.filter((l) => l.kind === 'tour' && l.week === now).map((l) => l.text).join(' ')} The tour cost ${moneyText(spent)}.`, false, p.id);
+      }
+      p.campaign!.history.push(hypeMeter(ctx, play, p, now));
+    }
     if (now === (postEnabled(ctx) ? p.schedule.ready : p.schedule.wrap) && p.contingency && p.contingency.refunded === undefined) {
       const refund = Math.max(0, p.contingency.held - p.contingency.used);
       p.contingency = { ...p.contingency, refunded: refund };
@@ -827,6 +881,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: (p.contingency ? p.contingency.used - p.contingency.held : 0) + waste } : undefined;
       const result = simulateFilm(ctx, {
         plan, beatIds: p.beatIds, release: { date: p.release, marketing: p.marketing - waste }, ...(live ? { production: live } : {}), ...(p.content ? { content: p.content } : {}),
+        ...(p.campaign && (p.campaign.swing || p.campaign.tourSpent) ? { campaign: { points: p.campaign.swing, tourCost: p.campaign.tourSpent } } : {}),
         saveSeed: play.saveSeed, discovered: play.discovered, scriptCost: p.costs.script,
         competitors: competitorsAround(ctx, play, p.release), filmId: `${studioPack(play.studioId)}:film.${play.saveSeed}-${p.id}`,
       }, new Rng(`${play.saveSeed}:film:${p.id}`));

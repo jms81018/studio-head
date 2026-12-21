@@ -1,3 +1,5 @@
+import { hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
+import { TRAILER_NOTE } from '../hub/CampaignDesk';
 import { useMemo, useState } from 'react';
 import {
   actorOptions, beatOptions, buyProblems, castRoles, developmentCap, directorOptions, filmCap, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
@@ -346,6 +348,20 @@ export function ReleaseStep() {
         <div className="row"><b>{money(marketing)}</b><span className="sub">typical for this film: {money(typical)}. Double the spend buys about 30% more opening, not 100%.</span></div>
         <input className="wide" type="range" min={0} max={typical * 3} step={typical / 20} value={marketing} onChange={(e) => g.setDraft({ marketing: Number(e.target.value) })} />
       </div>
+      {hypeEnabled(ctx) && (
+        <>
+          <h2>Trailer</h2>
+          <div className="panel">
+            {TRAILER_TIMINGS.map((t) => (
+              <label key={t} className="opt-row">
+                <input type="radio" name="trailer" checked={(g.draft.trailer ?? 'standard') === t} onChange={() => g.setDraft({ trailer: t })} />
+                {' '}<b>{t[0]!.toUpperCase() + t.slice(1)}</b> <span className="sub">{trailerWeeksBefore(ctx, t)} weeks before opening. {TRAILER_NOTE[t]}</span>
+              </label>
+            ))}
+            <p className="sub">You can change this, the spend, the date and book press tours later: click the film on the slate board.</p>
+          </div>
+        </>
+      )}
       <div className="next">
         <button onClick={() => g.setPhase('production')}>← Back</button>
         {problems.length > 0 && <span className="bad">{problems.join(' ')}</span>}

@@ -460,6 +460,43 @@
       "drugs": ["none", "references", "drug use", "heavy drug use"]
     }
   },
+  "hype": {
+    "_readme": "Step 8c. A normal campaign (standard trailer, no press tour) changes nothing: the opening multiplier is exp(openingWeight x points / 50), exactly 1 at 0 points. Trailer points = base ± swing x (quality - par) / 40: early rewards a strong film, late hides a weak one. Tour points = (base + charisma x (charisma - 50) / 50) x fame, minus an ego scene or plus/minus a plot leak. The meter section is display only.",
+    "enabled": false,
+    "openingWeight": 0.5,
+    "maxPoints": 20,
+    "moveMinWeeks": 3,
+    "trailer": {
+      "weeksBefore": {
+        "early": 12,
+        "standard": 4,
+        "late": 2
+      },
+      "par": 71,
+      "base": -2,
+      "swing": 12,
+      "readingSd": 8
+    },
+    "tour": {
+      "weeksBefore": 2,
+      "costShare": 0.17,
+      "supportingShare": 0.5,
+      "base": -1,
+      "charisma": 8,
+      "leakChance": 0.4,
+      "leakHelps": 0.5,
+      "leakPoints": 7,
+      "egoChance": 0.25,
+      "egoPoints": 6
+    },
+    "meter": {
+      "start": 0.5,
+      "fade": 0.8,
+      "casting": 12,
+      "castingFitMid": 60,
+      "leak": 5
+    }
+  },
   "scriptSupply": {
     "_readme": "Where scripts come from (owner approved). Only the genre of a submission follows the studio's focus; its quality is drawn exactly as before (pitch.qualityMean/Sd, the desk's prestige shift and decent-desk rule). focusEnabled turns the soft focus on: focusShare of submissions come from the focus (studio scriptFocus.genres, else genreSpecialties, plus what the player has greenlit), the rest from any genre. A hard focus (a studio's scriptFocus.hard, or the player's 'Focus only' setting) always applies. learnStep is added to a genre's focus weight per greenlight, up to learnMax, except under a hard focus; learning can't make any one genre more likely than maxLearnedShare of submissions, or the pack's own focus if that is higher (the excess goes back to any genre). ON since the owner's approval. Commissioning: the fee is the script price for the scope at feeGrade, paid up front; the script arrives weeks[0]-weeks[1] later (+bigExtraWeeks for big scope, +directorExtraWeeks with a director attached) and holds a development slot meanwhile.",
     "focusEnabled": true,

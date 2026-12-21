@@ -1,3 +1,4 @@
+import type { Campaign } from './campaign';
 import type { ContentChoice } from '../sim/ratings';
 import type { Difficulty } from './difficulty';
 import type { FinanceState } from '../sim/finance';
@@ -128,6 +129,8 @@ export interface Production {
   contingency?: { held: number; used: number; refunded?: number };
   /** Step 3: marketing spent on a campaign for a date the film then missed. Counts as a cost, buys nothing. */
   marketingWaste?: number;
+  /** Step 8c: hype, trailer and press tours. Absent on films greenlit before it: a normal campaign. */
+  campaign?: Campaign;
   /** What happened on set, for the results screen and (later) the gossip column. */
   log?: LogLine[];
   /** Set on release week. */

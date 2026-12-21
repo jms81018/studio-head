@@ -549,3 +549,12 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .menu-page .stat.lo { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .menu-page .stat.vlo { background: color-mix(in srgb, var(--accent) 35%, transparent); }
 .menu-page .h-btn.primary, .h-greenlight .lvl.on { color: #fff; }
+
+/* The campaign desk (step 8c) */
+.hype { display: flex; align-items: center; gap: 14px; }
+.hype-n { text-align: center; min-width: 64px; }
+.hype-n b { display: block; font: 700 40px/1 var(--f-head); color: var(--accent); }
+.hype-n span { font: 700 11px var(--f-head); text-transform: uppercase; letter-spacing: .08em; color: var(--ink); }
+.hype svg { flex: 1; height: 60px; border-bottom: 1px solid var(--ink); }
+.hype polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.hype .mid { stroke: var(--ink); stroke-width: .5; stroke-dasharray: 3 4; opacity: .5; }

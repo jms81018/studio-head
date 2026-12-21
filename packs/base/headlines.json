@@ -607,5 +607,83 @@
     "‘{title}’ was meant to wrap soon. Nobody on set believes that any more.",
     "{director} is behind on ‘{title}’, and the schedule has no slack left.",
     "the ‘{title}’ crew has been told to keep next month free."
+  ],
+  "hype_cast_love": [
+    "Fans are cheering {star} for ‘{title}’",
+    "{star} in ‘{title}’: the letters pages approve",
+    "The casting of the season? Moviegoers want {star} in ‘{title}’ now",
+    "{studio} casts {star}, and the phones light up",
+    "Lines are forming already: {star} signs for ‘{title}’",
+    "‘{title}’ gets its star, and fans get their wish"
+  ],
+  "hype_cast_backlash": [
+    "{star} in a {genre} picture? Fans of the genre say no thanks",
+    "Angry letters greet {star}’s casting in ‘{title}’",
+    "“Anyone but {star}”: ‘{title}’ gets a rough welcome",
+    "{studio} defends {star} as ‘{title}’ fans grumble",
+    "The {star} gamble: ‘{title}’ has skeptics lining up",
+    "Fans to {studio}: what is {star} doing in ‘{title}’?"
+  ],
+  "hype_trailer_good": [
+    "The ‘{title}’ trailer brings the house down",
+    "Audiences clap for a trailer: ‘{title}’ has something",
+    "Two minutes of ‘{title}’ and people want the rest",
+    "{director}’s ‘{title}’ trailer is the talk of the lobby",
+    "Theater managers report cheers for the ‘{title}’ trailer",
+    "The trailer for ‘{title}’ sells {star}, and it sells hard"
+  ],
+  "hype_trailer_flat": [
+    "The ‘{title}’ trailer plays to silence",
+    "Is that it? ‘{title}’ trailer leaves crowds cold",
+    "{studio} shows its hand on ‘{title}’, and nobody gasps",
+    "Popcorn sales up during the ‘{title}’ trailer",
+    "The ‘{title}’ trailer: two minutes, no buzz",
+    "Theater managers shrug at {director}’s ‘{title}’ trailer"
+  ],
+  "hype_trailer_late": [
+    "What is {studio} hiding? ‘{title}’ gets a last-minute trailer",
+    "‘{title}’ finally shows its face, two weeks out",
+    "A short look at ‘{title}’, and not a frame more",
+    "{studio} keeps ‘{title}’ under wraps to the last",
+    "Late trailer for ‘{title}’ raises eyebrows in the trade",
+    "‘{title}’: thirty seconds, no plot, no questions"
+  ],
+  "hype_tour_charm": [
+    "{star} charms the talk shows for ‘{title}’",
+    "Every host wants {star}: the ‘{title}’ tour is working",
+    "{star} steals the couch, and ‘{title}’ gets the plug",
+    "Mall crowds turn out for {star} and ‘{title}’",
+    "{star} signs autographs until midnight for ‘{title}’",
+    "A star at work: {star} sells ‘{title}’ coast to coast"
+  ],
+  "hype_tour_flat": [
+    "{star} tours for ‘{title}’; hosts check their watches",
+    "{star} answers in one word, ‘{title}’ gets one yawn",
+    "The ‘{title}’ tour rolls on, quietly",
+    "{star} smiles, nods, says little about ‘{title}’",
+    "Few takers for {star}’s ‘{title}’ tour",
+    "{star} promotes ‘{title}’ to a half-empty studio audience"
+  ],
+  "hype_tour_ego": [
+    "{star} walks out of a ‘{title}’ interview",
+    "“Next question”: {star} snaps on the ‘{title}’ tour",
+    "{star} compares ‘{title}’ to the classics, with a straight face",
+    "Hot lights, short fuse: {star} clashes with a host over ‘{title}’",
+    "{studio} smooths things over after {star}’s ‘{title}’ interview",
+    "{star} turns the ‘{title}’ tour into a shouting match"
+  ],
+  "hype_tour_spoil_good": [
+    "{star} lets a ‘{title}’ secret slip, and everybody wants in",
+    "Loose lips sell tickets: {star} teases ‘{title}’",
+    "Did {star} just give away a ‘{title}’ twist? The phones are ringing",
+    "{star}’s slip about ‘{title}’ is all anyone talks about",
+    "{studio} fumes, box offices smile: {star} spills on ‘{title}’"
+  ],
+  "hype_tour_spoil_bad": [
+    "{star} gives away the ending of ‘{title}’ on live TV",
+    "So that’s how it ends: {star} spoils ‘{title}’",
+    "{studio} groans as {star} talks ‘{title}’ to death",
+    "{star} tells all about ‘{title}’, including the last reel",
+    "Save your ticket: {star} just told us how ‘{title}’ ends"
   ]
 }

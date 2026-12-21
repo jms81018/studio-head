@@ -242,6 +242,22 @@ export const BalanceConfig = z.object({
     /** Level names per content tag, 0–3. */
     levels: z.record(z.string(), z.array(z.string()).length(4)),
   }),
+  hype: z.object({
+    enabled: z.boolean(),
+    /** Opening multiplier = exp(openingWeight × campaign points / 50). 0 points (a normal campaign) is exactly 1. */
+    openingWeight: z.number().min(0), maxPoints: z.number().min(0),
+    moveMinWeeks: z.number().int().min(1),
+    trailer: z.object({
+      weeksBefore: z.object({ early: z.number().int().min(1), standard: z.number().int().min(1), late: z.number().int().min(1) }),
+      par: z.number(), base: z.number(), swing: z.number().min(0), readingSd: z.number().min(0),
+    }),
+    tour: z.object({
+      weeksBefore: z.number().int().min(1), costShare: z.number().min(0), supportingShare: z.number().min(0).max(1),
+      base: z.number(), charisma: z.number(), leakChance: z.number().min(0).max(1), leakHelps: z.number().min(0).max(1), leakPoints: z.number(),
+      egoChance: z.number().min(0).max(1), egoPoints: z.number(),
+    }),
+    meter: z.object({ start: z.number().min(0).max(1), fade: z.number().min(0).max(1), casting: z.number(), castingFitMid: z.number(), leak: z.number() }),
+  }),
   scriptSupply: z.object({
     focusEnabled: z.boolean(), focusShare: z.number().min(0).max(1), maxLearnedShare: z.number().min(0.1).max(0.95), learnStep: z.number().min(0), learnMax: z.number().min(0),
     commission: z.object({

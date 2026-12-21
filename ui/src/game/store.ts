@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import {
-  absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Submissions, decideIncident, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
+  absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Submissions, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, FIRST_START_YEAR, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
   type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
@@ -46,6 +46,7 @@ export type HubView =
   | { kind: 'hub' }
   | { kind: 'greenlight' }
   | { kind: 'commission' }
+  | { kind: 'campaign'; productionId: string }
   | { kind: 'event'; productionId: string }
   | { kind: 'results'; filmId: string }
   | { kind: 'records'; tab?: 'ours' };
@@ -57,6 +58,8 @@ export interface Draft {
   /** Production budget as a multiple of what the script needs. */
   budgetRatio: number;
   beatIds: string[];
+  /** When the trailer runs (step 8c); omitted = standard. */
+  trailer?: TrailerTiming;
   /** Content levels (step 8b); omitted tags stay at the genre's usual level. */
   content?: ContentChoice;
   marketing?: number;
@@ -123,6 +126,7 @@ interface GameState {
   buyDraftScript: () => void;
   /** Choose how to handle a problem on a film in production. */
   decide: (filmId: string, incidentId: string, choiceId: string) => void;
+  changeCampaign: (filmId: string, change: CampaignChange) => void;
   strike: (goalId: string) => void;
   /** Order a script written to genre and scope. */
   commission: (req: CommissionRequest) => void;
@@ -389,6 +393,14 @@ export const useGame = create<GameState>((set, get) => {
       autosave(get, set);
     },
 
+    changeCampaign: (filmId, change) => {
+      const { packBase, base, save, world } = get();
+      if (!packBase || !base || !save) return;
+      const out = changeCampaign(base, { play: save, world }, filmId, change);
+      set({ ...gameState(packBase, out), dirty: true });
+      autosave(get, set);
+    },
+
     strike: (goalId) => {
       const { packBase, base, save, world } = get();
       if (!packBase || !base || !save) return;
@@ -419,7 +431,7 @@ export const useGame = create<GameState>((set, get) => {
       const cast = d.cast.filter((c): c is CastSlot => c !== null);
       return {
         pitch: d.offer.pitch, directorId: d.directorId, cast, budget: Math.round(d.offer.budgetNeeded * d.budgetRatio),
-        beatIds: d.beatIds, ...(d.content ? { content: d.content } : {}), marketing: d.marketing, release: d.release,
+        beatIds: d.beatIds, ...(d.content ? { content: d.content } : {}), ...(d.trailer ? { trailer: d.trailer } : {}), marketing: d.marketing, release: d.release,
       };
     },
 

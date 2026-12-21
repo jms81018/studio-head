@@ -1,0 +1,130 @@
+import { useMemo, useState } from 'react';
+import {
+  absWeek, campaignOf, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
+  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming,
+} from '../../../engine';
+import { dateLabel, money, personName, seasonLabel } from '../game/format';
+import { ctxOf, useGame } from '../game/store';
+
+export const TRAILER_NOTE: Record<TrailerTiming, string> = {
+  early: 'Shows the film months ahead. A strong film builds; a weak one is found out.',
+  standard: 'With the campaign. The normal choice: no gamble either way.',
+  late: 'Hides the film until the last moment. Helps a weak one, wastes a strong one.',
+};
+
+/** The hype meter as a bar with its weekly history behind it. */
+export function HypeMeter({ value, history }: { value: number; history: number[] }) {
+  const pts = history.length > 1 ? history.map((v, i) => `${(i / (history.length - 1)) * 300},${60 - v * 0.58}`).join(' ') : '';
+  return (
+    <div className="hype" role="img" aria-label={`Hype ${value} of 100`}>
+      <div className="hype-n"><b>{value}</b><span>hype</span></div>
+      <svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" x2="300" y1="31" y2="31" className="mid" />
+        {pts && <polyline points={pts} vectorEffect="non-scaling-stroke" />}
+      </svg>
+    </div>
+  );
+}
+
+/** One film's campaign after greenlight (step 8c): hype, trailer, press tours, spend and date. */
+export function CampaignDesk({ productionId }: { productionId: string }) {
+  const g = useGame();
+  const ctx = ctxOf(g) as SimContext;
+  const save = g.save!;
+  const p = save.slate.find((x) => x.id === productionId);
+  const [draft, setDraft] = useState<CampaignChange>({});
+  const weeks = useMemo(() => (p ? rivalWeeks(ctx, save, Math.max(p.schedule.ready, absWeek(save.date)), 30) : []), [ctx.db, save, p]);
+  const back = <button className="h-btn ghost" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>;
+  if (!p || p.result) return <div className="h-greenlight"><div className="h-sheet-head"><h1>The campaign</h1>{back}</div><p>This film has opened.</p></div>;
+  const c = campaignOf(p);
+  const now = absWeek(save.date);
+  const started = campaignStarted(save, p);
+  const normal = normalSpend(ctx, p);
+  const spend = draft.marketing ?? p.marketing;
+  const trailer = draft.trailer ?? c.trailer;
+  const tour = draft.tour ?? c.tour;
+  const release = draft.release ?? p.release;
+  const quote = campaignQuote(ctx, save, p, draft);
+  const changed = Object.keys(draft).length > 0;
+  const tracking = trackingFor(ctx, save, p);
+  const value = hypeMeter(ctx, save, p);
+  // The film is already in production, so its date can be anything from its own finish week on.
+  const first = Math.max(p.schedule.ready, now + ctx.cfg.hype.moveMinWeeks);
+  const dates = [...new Set([absWeek(p.release), ...Array.from({ length: 26 }, (_, i) => first + i)])].sort((a, b) => a - b);
+  const tourTotal = tour.reduce((s, id) => s + tourPrice(ctx, p, id), 0);
+  return (
+    <div className="h-greenlight">
+      <div className="h-sheet-head"><h1>The campaign: {p.pitch.script.title}</h1>{back}</div>
+      <div className="desk">
+        <div>
+          <section className="panel">
+            <h2>Hype</h2>
+            <HypeMeter value={value} history={c.history} />
+            <p className="sub">The trade expects an opening of about {money(tracking.opening)}. 50 is an ordinary film a week from opening.</p>
+            {c.lines.length > 0 && (
+              <table><tbody>
+                {[...c.lines].reverse().slice(0, 8).map((l, i) => (
+                  <tr key={i}><td className="sub">{dateLabel(fromAbsWeek(l.week))}</td><td>{l.text}</td><td className={l.points < 0 ? 'bad' : 'good'}>{l.points > 0 ? '+' : ''}{l.points}</td><td className="sub">{l.counts ? 'moves the opening' : 'talk, fades'}</td></tr>
+                ))}
+              </tbody></table>
+            )}
+          </section>
+          <section className="panel">
+            <h2>Trailer</h2>
+            {TRAILER_TIMINGS.map((t) => (
+              <label key={t} className="opt-row">
+                <input type="radio" name="trailer" checked={trailer === t} disabled={c.trailerRan !== undefined} onChange={() => setDraft({ ...draft, trailer: t })} />
+                {' '}<b>{t[0]!.toUpperCase() + t.slice(1)}</b> <span className="sub">{trailerWeeksBefore(ctx, t)} weeks before opening. {TRAILER_NOTE[t]}</span>
+              </label>
+            ))}
+            {c.trailerRan !== undefined && <p className="sub">It ran on {dateLabel(fromAbsWeek(c.trailerRan))}.</p>}
+          </section>
+          <section className="panel">
+            <h2>Press tour <span className="sub">the last {ctx.cfg.hype.tour.weeksBefore} weeks before opening</span></h2>
+            <table className="tour"><thead><tr><th /><th>Who</th><th>Role</th><th>Charisma</th><th>Draw</th><th>Ego</th><th>Leak risk</th><th>Cost</th></tr></thead><tbody>
+              {tourable(p).map((x) => {
+                const a = ctx.db.actors[x.personId]!;
+                const s = personStatsAt(ctx.cfg, a, save.date, ctx.statChanges);
+                const known = (k: 'ego' | 'leakRisk') => { const r = knownRange(ctx.cfg, save.discovered, save.saveSeed, a.id, k, s.hidden[k] ?? 50); return `${r.lo}–${r.hi}`; };
+                const problem = tourProblem(ctx, save, p, x.personId);
+                const on = tour.includes(x.personId);
+                return (
+                  <tr key={x.personId}>
+                    <td><input type="checkbox" aria-label={`Send ${personName(a)} on tour`} checked={on} disabled={c.tourRan !== undefined || (!!problem && !on)}
+                      onChange={() => setDraft({ ...draft, tour: on ? tour.filter((id) => id !== x.personId) : [...tour, x.personId] })} /></td>
+                    <td>{personName(a)}{problem && <div className="sub">{problem}</div>}</td><td>{x.role}</td>
+                    <td>{Math.round(s.stats.charisma ?? 0)}</td><td>{Math.round(s.stats.draw ?? 0)}</td><td>{known('ego')}</td><td>{known('leakRisk')}</td><td>{money(tourPrice(ctx, p, x.personId))}</td>
+                  </tr>
+                );
+              })}
+            </tbody></table>
+            <p className="sub">Charisma sells it. A big ego can turn an interview sour, and someone who can't keep a secret may give the plot away, which can hurt or help.</p>
+          </section>
+        </div>
+        <aside className="sheet panel">
+          <h2>Spend</h2>
+          <div className="row"><b>{money(spend)}</b><span className="sub">normal for this film: {money(normal)}</span></div>
+          <input className="wide" type="range" aria-label="Campaign spend" min={started ? p.marketing : 0} max={Math.max(normal * 3, p.marketing)} step={Math.max(1, Math.round(normal / 20))} value={spend}
+            onChange={(e) => setDraft({ ...draft, marketing: Number(e.target.value) })} />
+          <p className="sub">{started ? 'The campaign is running: you can add to it, not take it back.' : `Paid when the campaign starts, ${ctx.cfg.studioSim.marketingWeeksBefore} weeks before opening.`}</p>
+          <h2>Opening weekend</h2>
+          <select aria-label="Release date" value={absWeek(release)} onChange={(e) => setDraft({ ...draft, release: fromAbsWeek(Number(e.target.value)) })}>
+            {dates.map((w) => {
+              const d = fromAbsWeek(w);
+              const info = weeks.find((x) => absWeek(x.date) === w);
+              return <option key={w} value={w}>{dateLabel(d)}{info ? ` · ${seasonLabel(info.season)}, ${info.crowding > 1.25 ? 'crowded' : info.crowding > 1.05 ? 'busy' : 'open'}` : ''}{w === absWeek(p.release) ? ' (booked)' : ''}</option>;
+            })}
+          </select>
+          <p className="sub">Post-production ends {dateLabel(fromAbsWeek(p.schedule.ready))}.</p>
+          <table className="kv"><tbody>
+            {quote.dueNow > 0 && <tr><td>Due now</td><td>{money(quote.dueNow)}</td></tr>}
+            {quote.wasted > 0 && <tr><td>Campaign money wasted</td><td className="bad">{money(quote.wasted)}</td></tr>}
+            {tourTotal > 0 && c.tourRan === undefined && <tr><td>Tour, paid when it starts</td><td>{money(tourTotal)}</td></tr>}
+          </tbody></table>
+          {quote.problems.map((x) => <p key={x} className="bad">{x}</p>)}
+          <button className="primary" disabled={!changed || quote.problems.length > 0} onClick={() => { g.changeCampaign(p.id, draft); setDraft({}); }}>Confirm changes</button>
+        </aside>
+      </div>
+    </div>
+  );
+}

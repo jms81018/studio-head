@@ -53,6 +53,11 @@ const ProductionSchema = z.object({
   })).optional(),
   contingency: z.object({ held: z.number(), used: z.number(), refunded: z.number().optional() }).optional(),
   marketingWaste: z.number().optional(),
+  campaign: z.object({
+    trailer: z.enum(['early', 'standard', 'late']), trailerRan: z.number().int().optional(), tour: z.array(z.string()), tourRan: z.number().int().optional(),
+    tourSpent: z.number(), swing: z.number(), history: z.array(z.number()),
+    lines: z.array(z.object({ week: z.number().int(), kind: z.enum(['casting', 'leak', 'trailer', 'tour']), text: z.string(), points: z.number(), counts: z.boolean().optional() })),
+  }).optional(),
   log: z.array(z.object({ week: z.number().int(), text: z.string(), people: z.array(z.string()), known: z.enum(['studio', 'press']) })).optional(),
   result: ResultSchema.optional(),
 });
