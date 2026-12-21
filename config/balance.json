@@ -462,7 +462,7 @@
   },
   "hype": {
     "_readme": "Step 8c. A normal campaign (standard trailer, no press tour) changes nothing: the opening multiplier is exp(openingWeight x points / 50), exactly 1 at 0 points. Trailer points = base ± swing x (quality - par) / 40: early rewards a strong film, late hides a weak one. Tour points = (base + charisma x (charisma - 50) / 50) x fame, minus an ego scene or plus/minus a plot leak. The meter section is display only.",
-    "enabled": false,
+    "enabled": true,
     "openingWeight": 0.5,
     "maxPoints": 20,
     "moveMinWeeks": 3,

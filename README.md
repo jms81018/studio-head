@@ -59,6 +59,10 @@ then the world is built), **Load Game**, **Database editor**, **Mods**, **Option
 "Sim until", how often to autosave, text size), **Credits** and, on desktop, **Quit**. In a game, **Menu**
 (top bar, or Esc) offers Save, Save as…, Export save, Load Game, Options, Main menu and Quit; leaving always saves.
 
+**The campaign desk:** after greenlight, click a film on the slate board to see its hype, time the
+trailer, send people on a press tour, and change the spend or the release date. A standard trailer with no
+tour is the neutral choice; the rest are gambles.
+
 **The database editor** (main menu) edits actors, directors, studios and source material without a
 game running. Search and sort on the left, a profile form on the right; New, Duplicate and Revert.
 - **The game's own packs are never changed.** Edits are saved as a mod: a folder in
@@ -138,6 +142,8 @@ npx tsx tools/dev/start-year.ts 2015                           # a later start: 
 npm run test:desktop                                           # drives the real desktop app: mods, broken mod, saves
 node tools/dev/browser-check.cjs                               # with npm run dev running: plays the hub in a
                                                                # real browser, screenshots to reports/screens/
+node tools/dev/campaign-check.cjs                              # with npm run dev running: trailer, press tour, spend and date changes
+node tools/dev/contrast-check.cjs                              # with npm run dev running: finds text that is too faint to read on any screen
 node tools/dev/database-check.cjs                              # with npm run dev running: every Database view
 node tools/dev/start-year-check.cjs                            # with npm run dev running: start in 2005, reload, continue
 node tools/dev/records-check.cjs                               # with npm run dev running: this week in history, every record lineage

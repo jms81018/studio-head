@@ -27,7 +27,7 @@ rough and what's next, then commit and push to `jms81018/studio-head`.
    crash), packaged Linux and Windows builds. Tested on real folders (`tests/desktop.test.ts`) and by
    driving the real app, dev and packaged (`npm run test:desktop`). No Steam.
 
-## Current step: 7, full version one data
+## Step 7, full version one data (done)
 
 Done:
 - **7a:** schemas and reference checks for `rights_holders`, `properties`, `arcs`, `universes`, extended
@@ -168,9 +168,9 @@ Next actions:
 
 ## Then
 
-7. **Full version one data (current, 7c left):** about 300 actors, 30 directors, 12 studios, with careers and film histories
+7. **Full version one data (done):** about 300 actors, 30 directors, 12 studios, with careers and film histories
    before 1985, and a realistic star share (the 20 sample actors are star-heavy). Plus the universes data
-   groundwork (see current step).
+   groundwork (see step 7 above).
    - Check a 2015 start has a normal mix of stars, name actors and unknowns. (Done, see above.)
    - **Then re-check star pricing:** draw currently moves money more than script or director.
    - Ask before any economy change.
@@ -241,8 +241,11 @@ Next actions:
    - **8b built and on:** content levels at greenlight, ratings from `rating_rules.json` by era,
      effects on reach, genre fans, critics and studio brand against the genre's usual rating, merch
      potential recorded (measurements in DECISIONS.md). Later: brand drift over a career.
-   - **Next, 8c:** Marketing: trailer timing, spend, release window; changing a film's campaign or date after greenlight.
-   - Hype meter, press tours, leaks from high leak-risk actors, fan reaction to casting.
+   - **8c built and on:** the campaign desk (click a film on the slate board): weekly hype meter, trailer
+     timing, press tours, changing the spend or release date after greenlight, fans' reaction to casting,
+     set leaks on the meter. A normal campaign is identical to before in 300 of 300 paired games
+     (DECISIONS.md). Not built: bots that use trailers and tours; planted rumors.
+   - **Step 8 is complete.** The bullets below are its original scope, kept for reference.
    - Difficulty presets (Easy, Normal, Hard, Custom) and sliders: studio cash, rival aggression, random
      events, deaths and scandals, board patience, hidden-stat visibility. Free Play mode.
    - Safety net on Easy and Normal only (bank loans or a board bailout tied to board patience); thin
@@ -256,6 +259,15 @@ Next actions:
    - Later: after being fired, an offer to run a smaller studio.
    - 2005: 17 to 20% of competent bots go broke, with or without the 2015 fix. Look at it with
      difficulty; not fixed now (owner's call).
+8½. **From the owner's playtest (proposed order, waiting for the owner):** ranked in
+   [docs/proposals/playtest-gaps.md](docs/proposals/playtest-gaps.md). Legibility is done (contrast only).
+   1. Genre skills shown for every actor and director (display only).
+   2. TEW-style sidebar with ten pages ([navigation.md](docs/proposals/navigation.md)).
+   3. Actors on several films at once, narrow version ([workload.md](docs/proposals/workload.md), round 3).
+   4. Characters per script and bigger casts ([casting.md](docs/proposals/casting.md)).
+   5. Owner playtest.
+   6. Release patterns, festivals, international timing; then deeper production ([depth.md](docs/proposals/depth.md)).
+   7. Bigger Database editor and deeper Options, with step 9.
 9. **Creation tools, tutorial and polish:**
    - Create an actor, director, studio and franchise in game, saved in the content pack format, with
      portrait images.
