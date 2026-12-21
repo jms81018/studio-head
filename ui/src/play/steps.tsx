@@ -5,7 +5,7 @@ import {
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
 import { RangeBar, Stat } from '../components/bits';
-import { dateLabel, money, personName, seasonLabel } from '../game/format';
+import { dateLabel, money, personName, seasonLabel, textOn } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 
 const scopeLabel = (s: number) => (s < 0.75 ? 'Small' : s < 1.25 ? 'Standard' : s < 1.75 ? 'Big' : 'Epic');
@@ -31,7 +31,7 @@ export function PitchStep() {
     const w = plannedWeeks(ctx, o.pitch.script);
     return (
       <div key={o.pitch.script.id} className={`pitch ${on ? 'sel' : ''} ${bought ? 'held' : ''}`} onClick={() => g.setDraft({ offer: o, directorId: undefined, cast: [], beatIds: [], release: undefined })}>
-        <div className="pitch-strip" style={{ background: genre.color }}>{genre.name} · {scopeLabel(o.pitch.script.scope)}{bought ? ' · in development' : ''}</div>
+        <div className="pitch-strip" style={{ background: genre.color, color: textOn(genre.color), textShadow: 'none' }}>{genre.name} · {scopeLabel(o.pitch.script.scope)}{bought ? ' · in development' : ''}</div>
         <div className="pitch-body">
           <div className="row">
             <h3 className="pitch-title" style={{ fontFamily: `${genre.posterFont}, Georgia, serif` }}>{o.pitch.script.title}</h3>

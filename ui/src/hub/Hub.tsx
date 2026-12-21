@@ -528,7 +528,7 @@ function SlateBoard({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin
                   </button>
                 );
               })}
-              {!films.length && <div className="h-card" style={{ opacity: .5, cursor: 'default', transform: 'rotate(1deg)' }}><div className="n">Nothing here</div></div>}
+              {!films.length && <div className="h-card" style={{ opacity: .75, cursor: 'default', transform: 'rotate(1deg)' }}><div className="n">Nothing here</div></div>}
             </div>
           );
         })}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { convertMoney, defaultBalance, FIRST_START_YEAR, LAST_START_YEAR, presetDifficulty, type Difficulty, type Studio, type Submissions } from '../../../engine';
 import { Stat } from '../components/bits';
-import { money } from '../game/format';
+import { money, textOn } from '../game/format';
 import { useGame } from '../game/store';
 
 /**
@@ -56,7 +56,7 @@ export function NewGameScreen() {
           {studios.map((s: Studio) => (
             <button key={s.id} className={`studio pickable ${studioId === s.id ? 'sel' : ''}`} onClick={() => setStudioId(s.id)}
               style={{ borderColor: s.colors.primary === '#111111' ? s.colors.secondary : s.colors.primary }}>
-              <div className="studio-name" style={{ background: s.colors.primary, color: s.colors.secondary }}>{s.name}</div>
+              <div className="studio-name" style={{ background: s.colors.primary, color: textOn(s.colors.primary, s.colors.secondary) }}>{s.name}</div>
               <div className="sub">{s.tier.replace('_', '-')} · est. {s.founded}</div>
               <p className="bio">{s.bio}</p>
               <table className="kv"><tbody>

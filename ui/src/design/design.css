@@ -127,7 +127,7 @@
 .h-wall { display: flex; flex-direction: column; gap: 12px; }
 .h-cork { background-color: var(--board); border: 9px solid #6b4628; border-image: linear-gradient(135deg, #7a5232, #4d301b) 12; padding: 8px 10px 6px; box-shadow: 0 10px 24px #000a;
   background-image: radial-gradient(#0002 1px, transparent 1.5px), radial-gradient(#fff2 1px, transparent 1.5px); background-size: 7px 7px, 11px 11px; }
-.h-cork h2 { margin: 0 0 4px; font: 400 19px var(--f-hand); color: #fff; text-shadow: 0 2px 0 #0006; letter-spacing: 0; text-transform: none; display: flex; justify-content: space-between; align-items: center; }
+.h-cork h2 { margin: 0 0 4px; font: 400 19px var(--f-hand); color: var(--ink); letter-spacing: 0; text-transform: none; display: flex; justify-content: space-between; align-items: center; }
 .h-lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
 .h-lbl { display: inline-block; background: #e9dfb4; font: 700 12px var(--f-note); padding: 1px 6px; transform: rotate(-2deg); box-shadow: 0 1px 2px #0005; margin-bottom: 6px; text-transform: uppercase; font-size: 11px; }
 .h-card { display: block; width: 100%; text-align: left; border: 0; cursor: pointer; color: var(--ink); background: #fbf8ef; padding: 8px 8px 6px; margin: 0 0 8px; box-shadow: 0 3px 6px #0006; position: relative;
@@ -142,7 +142,7 @@
 .h-card .prog { height: 4px; background: #0001; margin-top: 6px; } .h-card .prog i { display: block; height: 100%; background: #2a2a2a; }
 .h-card.hot { background-color: #ffe1dc; outline: 3px solid var(--accent); }
 .h-card.new { background-color: #e8f1ff; }
-.h-card.add { text-align: center; background: #fff8; border: 2px dashed #fff; color: #fff; text-shadow: 0 1px 0 #0006; box-shadow: none; background-image: none; }
+.h-card.add { text-align: center; background: #fff8; border: 2px dashed var(--ink); color: var(--ink); box-shadow: none; background-image: none; }
 .h-card.add::before { display: none; }
 
 /* ── In-tray ───────── */
@@ -452,7 +452,7 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .editor .ed-err { color: var(--accent); font-style: normal; font-size: 12px; }
 .editor .ed-tabs { margin: 8px 0; }
 .editor .ed-tabs button { font: 700 13px var(--f-head); text-transform: var(--case); background: none; border: 0; border-bottom: 3px solid transparent; padding: 4px 10px; cursor: pointer; color: var(--ink); }
-.editor .ed-tabs button.on { border-bottom-color: var(--accent); }
+.editor .ed-tabs button.on { background: var(--ink); color: var(--paper); border-bottom-color: var(--accent); }
 .editor .ed-grid { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 16px; align-items: start; }
 .editor .ed-list { position: sticky; top: 8px; border: 1px solid var(--ink); background: #fbf8ef; display: flex; flex-direction: column; max-height: calc(100vh - 40px); }
 .editor .ed-list-tools { display: flex; gap: 6px; align-items: center; padding: 6px; border-bottom: 1px solid var(--ink); }
@@ -534,3 +534,18 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .h-card.writing { cursor: default; background: repeating-linear-gradient(-45deg, #fbf8ef 0 8px, #f1ead6 8px 16px); opacity: .92; }
 .h-greenlight .opt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
 .h-over { padding: 28px 36px; max-width: 900px; } .h-over h1 { font: 400 44px/1.05 var(--f-head); margin: 0 0 12px; } .h-over .kv td { padding: 3px 10px 3px 0; }
+
+/* ── Legibility: paper pages must not inherit the dark theme's colours (tools/dev/contrast-check.cjs) ── */
+.menu-page, .mm-card, .h-paper, .h-sheet, .game-menu { --panel: #fbf8ef; --line: #0000002b; --text: var(--ink); --sub: var(--mute); }
+.menu-page .panel { color: var(--ink); }
+.menu-page table.dense td, .menu-page .conflicts li, .menu-page .issues li { border-color: #0002; }
+.menu-page table.dense tbody tr:hover { background: #0000000d; }
+.menu-page .tag { background: var(--ink); color: var(--paper); }
+.menu-page .contested .tag, .menu-page .error .tag { background: var(--accent); color: #fff; }
+.menu-page .warning .tag { background: #6b4e0c; color: #fff; }
+.menu-page .stat { color: var(--ink); }
+.menu-page .stat.hi { background: color-mix(in srgb, var(--good) 30%, transparent); }
+.menu-page .stat.mid { background: color-mix(in srgb, var(--brass) 35%, transparent); }
+.menu-page .stat.lo { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.menu-page .stat.vlo { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.menu-page .h-btn.primary, .h-greenlight .lvl.on { color: #fff; }

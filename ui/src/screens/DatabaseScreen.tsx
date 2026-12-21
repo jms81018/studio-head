@@ -1,3 +1,4 @@
+import { textOn } from '../game/format';
 import { useMemo, useState } from 'react';
 import {
   ACTOR_HIDDEN, ACTOR_STATS, buildHistoryIndex, defaultBalance, filmography, initialRange, personStatsAt, seedHistoryFromPacks,
@@ -216,7 +217,7 @@ function StudiosView({ res }: { res: LoadResult }) {
           const specialties = Object.entries(s.genreSpecialties).sort((a, b) => b[1] - a[1]).map(([g]) => res.db.genres[g]?.name ?? g);
           return (
             <div key={s.id} className="studio" style={{ borderColor: s.colors.primary }}>
-              <div className="studio-name" style={{ background: s.colors.primary, color: s.colors.secondary }}>{s.name}</div>
+              <div className="studio-name" style={{ background: s.colors.primary, color: textOn(s.colors.primary, s.colors.secondary) }}>{s.name}</div>
               <div className="kicker">{p?.specialty}</div>
               <div className="sub">{words(s.tier)} · est. {s.founded} · {money(s.cash)} · prestige {s.prestige} · reach {s.distribution.domestic}/{s.distribution.international}</div>
               <p>{s.bio}</p>
