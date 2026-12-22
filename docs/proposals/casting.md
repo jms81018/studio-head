@@ -163,3 +163,22 @@ suspect: a co-lead adds star power and never lowers it. Being tested: co-leads a
 co-lead bonus is worth about 2.8 ±2.1 points. The rest fits a second flaw: a bigger cast was meant to cost what three
 people do, but fees come out about 9% lower. Being tested: co-lead share 0.25 and the shared supporting fees x2.2, which
 in a 24-game calibration should bring fees level with today.
+
+## Round 4: the adjusted version (300 paired games each, director change included)
+
+Co-lead star power share 0.25 (was 0.5); shared supporting fees x2.2, never above someone's full rate.
+
+| | 1985 today | 1985 adjusted | 2005 today | 2005 adjusted |
+|---|---|---|---|---|
+| Margin | 28.0% | 30.3% (+2.3 ±3.1) | 1.4% | 1.8% (+0.4 ±2.6) |
+| Profitable years | 68.7% | 68.9% (+0.3 ±1.9) | 53.0% | 52.4% (−0.6 ±2.1) |
+| First choice for a lead free | 47.7% | 43.4% (−4.3 ±1.2) | 52.3% | 47.3% (−5.0 ±1.3) |
+| Best star free for a lead | 52.9% | 52.7% (−0.2 ±1.2) | 66.8% | 66.9% (+0.2 ±1.5) |
+| First two supporting choices free | 54.6% | 60.3% (+5.8 ±1.0) | 54.7% | 65.0% (+10.3 ±1.0) |
+| Films a year, draw 40-59 | 1.2 | 3.6 | 1.2 | 3.3 |
+| Critic score | 68.1 | 67.4 (−0.7 ±0.3) | 65.4 | 65.5 (+0.1 ±0.6) |
+
+**Every limit is met.** Correction to the follow-up above: the higher fees did NOT bring total fees level with today (still
+about 2 points less of a film's cost in 1985); the bot hires cheaper supporting players instead, and the 24-game calibration was noise.
+For the same people, the parts below the lead now cost about twice the first version: full rate on a small or standard film,
+about 79% on a big one and 55% on an event film. Waiting for the owner's approval.
