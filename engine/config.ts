@@ -156,6 +156,10 @@ export const BalanceConfig = z.object({
     debutAgeMin: z.number().int().min(5), debutAgeMax: z.number().int().max(80), salarySigma: z.number().min(0),
     directorArchetypes: z.object({ auteur: z.number().min(0), craftsman: z.number().min(0), commercial: z.number().min(0) }),
     directorStatMean: z.number(), directorStatSd: z.number().min(0), directorBoost: z.number(),
+    directorSpread: z.object({
+      enabled: z.boolean(), strengthsMax: z.number().int().min(1), weaknesses: z.number().int().min(0),
+      strength: z.tuple([z.number().int(), z.number().int()]), weakness: z.tuple([z.number().int(), z.number().int()]), other: z.tuple([z.number().int(), z.number().int()]),
+    }),
   }),
   studioSim: z.object({
     filmsPerYear: z.object({ major: z.number().int().min(0), mini_major: z.number().int().min(0), indie: z.number().int().min(0) }),

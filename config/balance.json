@@ -319,7 +319,9 @@
     },
     "directorStatMean": 55,
     "directorStatSd": 13,
-    "directorBoost": 18
+    "directorBoost": 18,
+    "_directorSpread": "Newcomer directors as real specialists: one to strengthsMax strong genres, some weak ones, the rest in between (genre points; each is worth quality.director.genreAffinityPoints). Off: two small bonuses, as before. Off until the owner has approved the measurements.",
+    "directorSpread": { "enabled": false, "strengthsMax": 2, "weaknesses": 2, "strength": [18, 25], "weakness": [-17, -11], "other": [-7, 9] }
   },
   "studioSim": {
     "_readme": "The headless studio runner used by bots and the balance report. Films are greenlit through the year; costs are paid when spent and money comes back after release.",

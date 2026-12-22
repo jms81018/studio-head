@@ -1,7 +1,7 @@
 import type { Actor, Director } from '../model/entities';
 import type { CareerCurve } from '../model/common';
 import { list } from '../model/pack';
-import type { Rng } from '../rng/rng';
+import { Rng } from '../rng/rng';
 import type { SimContext } from '../sim/quality';
 import { actorMarketRate } from '../sim/salary';
 import { clamp } from '../sim/util';
@@ -105,6 +105,15 @@ export function generateActor(ctx: SimContext, rng: Rng, opts: TalentOptions, n:
   };
 }
 
+/** A specialist's genre points: strengths, weaknesses and the rest, for every genre. */
+function specialistGenres(ctx: SimContext, rng: Rng): Record<string, number> {
+  const s = ctx.cfg.talent.directorSpread;
+  const order = Object.keys(ctx.db.genres);
+  for (let i = order.length - 1; i > 0; i--) { const j = rng.int(0, i); [order[i], order[j]] = [order[j]!, order[i]!]; }
+  const strengths = rng.int(1, s.strengthsMax);
+  return Object.fromEntries(order.map((g, i) => [g, rng.int(...(i < strengths ? s.strength : i < strengths + s.weaknesses ? s.weakness : s.other))]));
+}
+
 export function generateDirector(ctx: SimContext, rng: Rng, opts: TalentOptions, n: number): Director {
   const t = ctx.cfg.talent;
   const archetype = pickWeighted(rng, t.directorArchetypes);
@@ -119,9 +128,11 @@ export function generateDirector(ctx: SimContext, rng: Rng, opts: TalentOptions,
     actorDirection: stat(base() + (archetype === 'auteur' ? b * 0.4 : 0)),
     commercial: stat(base() + (archetype === 'commercial' ? b : archetype === 'auteur' ? -b * 0.5 : 0)),
   };
-  const genres: Record<string, number> = {};
+  let genres: Record<string, number> = {};
   const all = Object.keys(ctx.db.genres);
   for (let i = 0; i < 2 && all.length; i++) genres[rng.pick(all)] = rng.int(5, 15);
+  // Drawn from their own dice, so everything else about the person is the same with the switch on or off.
+  if (t.directorSpread.enabled) genres = specialistGenres(ctx, new Rng(`specialties:${opts.batch}:${n}:${s.vision}:${s.craft}:${s.commercial}:${birthYear}`));
   const reputation = (s.vision + s.craft + s.commercial) / 3;
   const sal = ctx.cfg.salary;
   const market = sal.directorMinFee + (sal.directorMaxFee - sal.directorMinFee) * Math.pow(reputation / 100, sal.directorExponent);
