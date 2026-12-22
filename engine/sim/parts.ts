@@ -148,7 +148,7 @@ export function characterSuit(ctx: SimContext, actor: Pick<Actor, 'birthYear' | 
 export const slotCharacter = (ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope'>, slot: CastSlot): PartCharacter | undefined =>
   slot.partId ? scriptParts(ctx, script).find((p) => p.id === slot.partId)?.character : undefined;
 
-/** The names that sell the film: leads in full, co-leads at casting.coLeadStarShare. */
+/** The names that sell the film: leads in full, co-leads at casting.coLeadStarShare when that lifts it. */
 export function starPower(ctx: SimContext, cast: readonly CastSlot[], date: GameDate): { leads: Actor[]; draw: number; charisma: number } {
   const has = (r: PartRole) => cast.some((c) => c.role === r);
   const top = has('lead') ? cast.filter((c) => c.role === 'lead') : has('voice') ? cast.filter((c) => c.role === 'voice') : cast;
@@ -156,8 +156,10 @@ export function starPower(ctx: SimContext, cast: readonly CastSlot[], date: Game
   const leads = find(top);
   const named = [...leads.map((a) => ({ a, w: 1 })), ...(top === cast ? [] : find(cast.filter((c) => c.role === 'co_lead'))).map((a) => ({ a, w: ctx.cfg.casting.coLeadStarShare }))].filter((x) => x.w > 0);
   const total = named.reduce((s, x) => s + x.w, 0);
+  const at = (a: Actor, stat: 'draw' | 'charisma') => personStatsAt(ctx.cfg, a, date, ctx.statChanges).stats[stat]!;
+  // A co-lead can add to the film's star power, never take from it.
   const mean = (stat: 'draw' | 'charisma', none: number) =>
-    total > 0 ? named.reduce((s, x) => s + x.w * personStatsAt(ctx.cfg, x.a, date, ctx.statChanges).stats[stat]!, 0) / total : none;
+    total > 0 ? Math.max(leads.length ? leads.reduce((s, a) => s + at(a, stat), 0) / leads.length : 0, named.reduce((s, x) => s + x.w * at(x.a, stat), 0) / total) : none;
   return { leads, draw: mean('draw', 40), charisma: mean('charisma', 50) };
 }
 

@@ -53,13 +53,14 @@ describe('the parts of a script', () => {
     expect(characterSuit(on, who, ch, 1985).points).toBeLessThan(characterSuit(on, { ...who, birthYear: 1950, tags: ['tough'] }, ch, 1985).points);
   });
 
-  it('counts a co-lead toward star power at the set share', () => {
+  it('lets a co-lead lift star power at the set share, never lower it', () => {
     const on = withCasting(ON);
-    const people = Object.values(on.db.actors).slice(0, 2).map((a) => a.id);
     const d = { year: 1985, week: 1 };
     const solo = (id: string) => starPower(on, [{ personId: id, role: 'lead' }], d).draw;
+    const people = Object.values(on.db.actors).slice(0, 2).map((a) => a.id).sort((a, b) => solo(a) - solo(b));
     const both = starPower(on, [{ personId: people[0]!, role: 'lead' }, { personId: people[1]!, role: 'co_lead' }], d).draw;
     expect(both).toBeCloseTo((solo(people[0]!) + 0.5 * solo(people[1]!)) / 1.5, 6);
+    expect(starPower(on, [{ personId: people[1]!, role: 'lead' }, { personId: people[0]!, role: 'co_lead' }], d).draw).toBeCloseTo(solo(people[1]!), 6);
   });
 });
 

@@ -90,7 +90,7 @@ const PlaySaveSchema = z.object({
   pitchCounter: z.number().int().min(0),
   slate: z.array(z.lazy(() => ProductionSchema)),
   bookings: z.array(z.object({
-    personId: z.string(), from: z.number().int(), to: z.number().int(), filmId: z.string(), title: z.string(), studioId: z.string(), role: CreditRole,
+    personId: z.string(), from: z.number().int(), to: z.number().int(), filmId: z.string(), title: z.string(), studioId: z.string(), role: CreditRole, extra: z.boolean().optional(),
   })),
   flows: z.array(z.object({ week: z.number().int(), amount: z.number(), kind: z.enum(['marketing', 'theatrical', 'ancillary']), filmId: z.string() })),
   inbox: z.array(z.object({

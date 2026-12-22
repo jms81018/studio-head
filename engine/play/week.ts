@@ -134,8 +134,9 @@ export function castRivals(ctx: SimContext, play: PlaySave, now: number): Bookin
   // Only this week's hires and the save's bookings count; nobody plays two parts in one film.
   const taken = (id: string, role: Booking['role'], until = to) =>
     byPerson.has(id) && (byPerson.get(id)!.some((b) => b.filmId === film0) || !!roleClash(ctx, { ...play, bookings: byPerson.get(id)! }, id, from, until, role, draw.get(id)));
-  // The share gate counts what keeps someone from a lead: with overlap on, a character actor's small parts don't.
-  const counts = (b: Booking) => !c.overlap || b.role === 'director' || isLeadRole(b.role) || (draw.get(b.personId) ?? 100) >= c.starDraw;
+  // The share gate decides how many principals rivals hire, so it counts what it counted before full casts: their
+  // principals, and our people except the smaller parts of a big cast. The rest of a full cast doesn't use it up.
+  const counts = (b: Booking) => !b.extra && (!c.ensembles || b.studioId !== play.studioId || b.role === 'director' || b.role === 'lead' || b.role === 'voice' || (draw.get(b.personId) ?? 100) >= c.starDraw);
   const busyNow = (id: string) => !!byPerson.get(id)?.some((b) => b.from <= now && b.to > now && counts(b));
 
   const actors = Object.values(ctx.db.actors).filter((a) => isWorking(ctx.cfg, a, rel.year));
@@ -177,7 +178,7 @@ export function castRivals(ctx: SimContext, play: PlaySave, now: number): Bookin
         const free = people.filter((a) => !taken(a.id, role, until));
         if (!free.length) continue;
         const pick = r2.weighted(free, (a) => suits(a, target - (role === 'co_lead' ? 10 : 20)));
-        book({ personId: pick.id, from, to: until, filmId: film.record.id, title: film.record.title, studioId: film.record.studioId, role });
+        book({ personId: pick.id, from, to: until, filmId: film.record.id, title: film.record.title, studioId: film.record.studioId, role, extra: true });
       }
     }
     hire(directors, rc.directorBusyShare, (d) => 0.5 + (personStatsAt(ctx.cfg, d, date, ctx.statChanges).stats.craft ?? 50) / 100, film, 'director');

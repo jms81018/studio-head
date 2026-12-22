@@ -103,3 +103,21 @@ will lock up the talent pool.
 
 1. Is "Cast the rest" the right answer to big casts, or should every part be hand-picked?
 2. Should directors' genre skills matter more, as above?
+
+## Measurement, round 1 (300 paired ten-year games each, Ninth Circle, 1985): two flaws found
+
+| | Today | Normal size mix | Every film 8–14 roles |
+|---|---|---|---|
+| Best star free for a lead | 52.9% | 54.3% | 56.8% |
+| First choice for a lead free | 47.7% | 44.2% | 34.6% |
+| Top 20 names free for a lead | 78.7% | 80.6% | 90.5% |
+| First two supporting choices free (non-stars) | 54.6% | 59.2% | 24.5% |
+| Margin | 28.0% | 22.5% (−5.5 ±3.1) | 16.0% (−12.1 ±3.0) |
+| Profitable years | 68.7% | 66.6% (−2.0 ±1.9) | 60.6% (−8.0 ±1.9) |
+
+- A co-lead less famous than the lead was averaged in, so adding one lowered the film's star power. Now a co-lead
+  can only add.
+- The rivals' hiring share counted the extra parts of full casts, so they hired fewer stars as leads (12 a year at
+  work instead of 24 with 8–14 roles everywhere). Now it counts only the hires it made before.
+
+Round 2 re-measures with both fixed. Everything stays off.

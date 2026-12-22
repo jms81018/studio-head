@@ -69,6 +69,8 @@ export interface Booking {
   title: string;
   studioId: string;
   role: CreditRole;
+  /** A rival's part beyond the principal cast (casting.rivalCasts): doesn't use up the rivals' hiring share. */
+  extra?: boolean;
 }
 
 /** Money that moves on a later week: marketing goes out before release, rentals come in after. */
