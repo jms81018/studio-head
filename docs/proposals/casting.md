@@ -157,3 +157,9 @@ margin and profitable years within about 3 points of today, first choice for a l
 
 **The 1985 margin misses the limit, so both stay off.** Cost per film is unchanged there; openings are 3.4% bigger. Main
 suspect: a co-lead adds star power and never lowers it. Being tested: co-leads adding none, and directors alone.
+
+**Follow-up (1985, the same 300 games, margin against today's 28.0%):** directors alone +0.6 ±2.9 (profitable years
+−0.2 ±1.5, critics −0.5 ±0.3); bigger casts alone +3.2 ±3.5; both, with co-leads adding no star power, +3.0 ±3.2. So the
+co-lead bonus is worth about 2.8 ±2.1 points. The rest fits a second flaw: a bigger cast was meant to cost what three
+people do, but fees come out about 9% lower. Being tested: co-lead share 0.25 and the shared supporting fees x2.2, which
+in a 24-game calibration should bring fees level with today.
