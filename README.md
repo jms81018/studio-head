@@ -143,6 +143,7 @@ npm run test:desktop                                           # drives the real
 node tools/dev/browser-check.cjs                               # with npm run dev running: plays the hub in a
                                                                # real browser, screenshots to reports/screens/
 node tools/dev/campaign-check.cjs                              # with npm run dev running: trailer, press tour, spend and date changes
+node tools/dev/skills-check.cjs                                # with npm run dev running: genre columns, marks and sorting when casting
 node tools/dev/contrast-check.cjs                              # with npm run dev running: finds text that is too faint to read on any screen
 node tools/dev/database-check.cjs                              # with npm run dev running: every Database view
 node tools/dev/start-year-check.cjs                            # with npm run dev running: start in 2005, reload, continue

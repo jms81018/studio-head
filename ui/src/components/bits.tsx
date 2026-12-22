@@ -1,8 +1,43 @@
-import type { Genre, KnownRange } from '../../../engine';
+import type { Genre, GenreSkill, KnownRange } from '../../../engine';
 import { statClass } from '../game/format';
 
 export function Stat({ v }: { v: number }) {
   return <span className={`stat ${statClass(v)}`}>{Math.round(v)}</span>;
+}
+
+const shortName = (name: string) => name.slice(0, 3);
+const MARK = { strength: '▲', weakness: '▼' } as const;
+const markTitle = (k: GenreSkill) => `${k.name} ${k.value}${k.mark ? ` (a ${k.mark} for them)` : ''}`;
+
+/** Table cells: one genre each, with a person's strengths ▲ and weaknesses ▼ marked. */
+export function GenreCells({ skills, current }: { skills: GenreSkill[]; current?: string }) {
+  return <>{skills.map((k) => (
+    <td key={k.genreId} className={`gcell ${k.genreId === current ? 'cur' : ''}`} title={markTitle(k)}>
+      <Stat v={k.value} />{k.mark && <i className={`gmark ${k.mark}`}>{MARK[k.mark]}</i>}
+    </td>
+  ))}</>;
+}
+
+/** Column headings for GenreCells; click one to sort by it. */
+export function GenreHeads({ genres, sort, onSort, current }: { genres: Genre[]; sort: string; onSort: (id: string) => void; current?: string }) {
+  return <>{genres.map((g) => <SortHead key={g.id} id={g.id} label={shortName(g.name)} title={`${g.name}: click to sort`} sort={sort} onSort={onSort} className={`gcell ${g.id === current ? 'cur' : ''}`} />)}</>;
+}
+
+export function SortHead({ id, label, title, sort, onSort, className }: { id: string; label: string; title?: string; sort: string; onSort: (id: string) => void; className?: string }) {
+  return <th className={className} aria-sort={sort === id ? 'descending' : 'none'}><button type="button" className="sorthead" title={title ?? `Sort by ${label.toLowerCase()}`} onClick={() => onSort(id)}>{label}{sort === id ? ' ↓' : ''}</button></th>;
+}
+
+/** A profile's full genre list, best first. */
+export function GenreList({ skills }: { skills: GenreSkill[] }) {
+  return (
+    <div className="genrelist">
+      {[...skills].sort((a, b) => b.value - a.value).map((k) => (
+        <div key={k.genreId} title={markTitle(k)}>
+          <span>{k.name}</span><Stat v={k.value} /><i className={`gmark ${k.mark ?? ''}`}>{k.mark ? `${MARK[k.mark]} ${k.mark}` : ''}</i>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /** A hidden stat the player only knows as a range. */

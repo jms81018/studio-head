@@ -3,10 +3,10 @@ import { TRAILER_NOTE } from '../hub/CampaignDesk';
 import { useMemo, useState } from 'react';
 import {
   actorOptions, beatOptions, buyProblems, castRoles, developmentCap, directorOptions, filmCap, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
-  type ActorOption, type Booking, type CastSlot, CONTENT_TAGS, genreContent, ratingEffects, type ContentTag,
+  genreSkills, type GenreSkill, type ActorOption, type Booking, type CastSlot, CONTENT_TAGS, genreContent, ratingEffects, type ContentTag,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
-import { RangeBar, Stat } from '../components/bits';
+import { GenreCells, GenreHeads, RangeBar, SortHead, Stat } from '../components/bits';
 import { dateLabel, money, personName, seasonLabel, textOn } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 
@@ -71,27 +71,41 @@ export function PitchStep() {
 
 // ─── Director ───────────────────────────────────────────────────────────────
 
+const skillAt = (skills: GenreSkill[] | undefined, genreId: string) => skills?.find((k) => k.genreId === genreId)?.value ?? 0;
+const sortRows = <T,>(rows: T[], value: (row: T) => number) => [...rows].sort((a, b) => value(b) - value(a));
+
 export function DirectorStep() {
   const g = useGame();
   const ctx = ctxOf(g);
   const offer = g.draft.offer;
   const opts = useMemo(() => (ctx && g.save && offer ? directorOptions(ctx, g.save, draftPlan(g.save, offer.pitch, offer.budgetNeeded)) : []), [ctx?.db, g.save, offer]);
+  const [sort, setSort] = useState('handling');
+  const skills = useMemo(() => new Map(ctx && g.save ? opts.map((o) => [o.director.id, genreSkills(ctx, 'director', o.director, g.save!.date)]) : []), [opts]);
   if (!ctx || !offer) return null;
   const genre = ctx.db.genres[offer.pitch.script.genre]!;
+  const genres = Object.values(ctx.db.genres);
+  const rows = sortRows(opts, (o) => sort === 'handling' ? o.execution : sort === 'fee' ? o.fee : o.stats[sort] ?? skillAt(skills.get(o.director.id), sort));
   return (
     <div>
       <h1>Hire a director</h1>
       <p className="lede">"Handling" is how well they'd execute <i>{offer.pitch.script.title}</i>: their craft, vision and work with actors, plus experience in {genre.name.toLowerCase()}. A great director lifts a script; a weak one wastes it.</p>
-      <table className="dense pick">
-        <thead><tr><th></th><th>Director</th><th>Age</th><th>Vision</th><th>Craft</th><th>Actors</th><th>Commercial</th><th>Handling</th><th>Fee</th><th>What you know</th></tr></thead>
+      <div className="tablewrap"><table className="dense pick">
+        <thead>
+          <tr className="groups"><th colSpan={3} /><th colSpan={4}>Skills</th><th /><th colSpan={genres.length}>Handling by genre · ▲ strength ▼ weakness</th><th colSpan={2} /></tr>
+          <tr><th></th><th>Director</th><th>Age</th>
+            {([['vision', 'Vis'], ['craft', 'Craft'], ['actorDirection', 'Actors'], ['commercial', 'Comm'], ['handling', 'This film']] as const).map(([id, label]) => <SortHead key={id} id={id} label={label} sort={sort} onSort={setSort} />)}
+            <GenreHeads genres={genres} sort={sort} onSort={setSort} current={genre.id} />
+            <SortHead id="fee" label="Fee" sort={sort} onSort={setSort} /><th>What you know</th></tr>
+        </thead>
         <tbody>
-          {opts.map((o) => (
+          {rows.map((o) => (
             <tr key={o.director.id} className={g.draft.directorId === o.director.id ? 'sel' : o.busy ? 'dim busy' : ''} onClick={() => !o.busy && g.setDraft({ directorId: o.director.id })}>
               <td><Portrait person={o.director} size={28} /></td>
-              <td><b>{personName(o.director)}</b>{o.busy ? <Busy b={o.busy} /> : <div className="sub">{o.director.bio.slice(0, 70)}{o.director.bio.length > 70 ? '…' : ''}</div>}</td>
+              <td><b>{personName(o.director)}</b>{o.busy ? <Busy b={o.busy} /> : <div className="sub">{o.director.bio.slice(0, 48)}{o.director.bio.length > 48 ? '…' : ''}</div>}</td>
               <td>{o.age}</td>
               <td><Stat v={o.stats.vision!} /></td><td><Stat v={o.stats.craft!} /></td><td><Stat v={o.stats.actorDirection!} /></td><td><Stat v={o.stats.commercial!} /></td>
               <td><Stat v={o.execution} /></td>
+              <GenreCells skills={skills.get(o.director.id)!} current={genre.id} />
               <td>{money(o.fee)}</td>
               <td className="hiddencol">
                 {o.hidden.consistency && <RangeBar label="Steady" r={o.hidden.consistency} />}
@@ -100,7 +114,7 @@ export function DirectorStep() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <div className="next">
         <button onClick={() => g.setPhase('pitch')}>← Back</button>
         <button className="primary" disabled={!g.draft.directorId} onClick={() => g.setPhase('cast')}>Cast the film →</button>
@@ -119,12 +133,16 @@ export function CastStep() {
   const offer = g.draft.offer;
   const [slot, setSlot] = useState(0);
   const opts = useMemo(() => (ctx && g.save && offer ? actorOptions(ctx, g.save, draftPlan(g.save, offer.pitch, offer.budgetNeeded)) : []), [ctx?.db, g.save, offer]);
+  const [sort, setSort] = useState('fit');
+  const skills = useMemo(() => new Map(ctx && g.save ? opts.map((o) => [o.actor.id, genreSkills(ctx, 'actor', o.actor, g.save!.date)]) : []), [opts]);
   if (!ctx || !offer) return null;
   const genre = ctx.db.genres[offer.pitch.script.genre]!;
+  const genres = Object.values(ctx.db.genres);
   const roles = castRoles(genre);
   const cast = roles.map((_, i) => g.draft.cast[i] ?? null);
   const byId = new Map(opts.map((o) => [o.actor.id, o]));
   const role = roles[slot]!;
+  const rows = sortRows(opts, (o) => sort === 'fit' ? o.fit : sort === 'fee' ? o.fees[role] : o.stats[sort] ?? skillAt(skills.get(o.actor.id), sort));
   const assign = (o: ActorOption) => {
     const next = [...cast];
     const already = next.findIndex((c) => c?.personId === o.actor.id);
@@ -150,10 +168,16 @@ export function CastStep() {
           );
         })}
       </div>
-      <table className="dense pick">
-        <thead><tr><th></th><th>Actor</th><th>Age</th><th>Fit</th><th>Draw</th><th>Charisma</th><th>Range</th><th>Action</th><th>Comedy</th><th>Drama</th><th>Fee as {roleName(role).toLowerCase()}</th><th>What you know</th></tr></thead>
+      <div className="tablewrap"><table className="dense pick">
+        <thead>
+          <tr className="groups"><th colSpan={4} /><th colSpan={6}>Skills</th><th colSpan={genres.length}>Fit by genre · ▲ strength ▼ weakness</th><th colSpan={2} /></tr>
+          <tr><th></th><th>Actor</th><th>Age</th>
+            {([['fit', 'Fit'], ['draw', 'Draw'], ['charisma', 'Char'], ['range', 'Range'], ['action', 'Action'], ['comedy', 'Comedy'], ['drama', 'Drama']] as const).map(([id, label]) => <SortHead key={id} id={id} label={label} sort={sort} onSort={setSort} />)}
+            <GenreHeads genres={genres} sort={sort} onSort={setSort} current={genre.id} />
+            <SortHead id="fee" label={`Fee as ${roleName(role).toLowerCase()}`} sort={sort} onSort={setSort} /><th>What you know</th></tr>
+        </thead>
         <tbody>
-          {opts.map((o) => {
+          {rows.map((o) => {
             const taken = cast.findIndex((c) => c?.personId === o.actor.id);
             return (
               <tr key={o.actor.id} className={taken === slot ? 'sel' : taken >= 0 || o.busy ? 'dim' : ''} onClick={() => !o.busy && assign(o)}>
@@ -162,6 +186,7 @@ export function CastStep() {
                 <td>{o.age}</td>
                 <td><Stat v={o.fit} /></td><td><Stat v={o.stats.draw!} /></td><td><Stat v={o.stats.charisma!} /></td><td><Stat v={o.stats.range!} /></td>
                 <td><Stat v={o.stats.action!} /></td><td><Stat v={o.stats.comedy!} /></td><td><Stat v={o.stats.drama!} /></td>
+                <GenreCells skills={skills.get(o.actor.id)!} current={genre.id} />
                 <td>{money(o.fees[role])}</td>
                 <td className="hiddencol">
                   {o.hidden.professionalism && <RangeBar label="Pro" r={o.hidden.professionalism} />}
@@ -171,7 +196,7 @@ export function CastStep() {
             );
           })}
         </tbody>
-      </table>
+      </table></div>
       <div className="next">
         <button onClick={() => g.setPhase('director')}>← Back</button>
         <button className="primary" disabled={cast.some((c) => c === null)} onClick={() => g.setPhase('production')}>Into production →</button>

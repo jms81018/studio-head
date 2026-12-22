@@ -558,3 +558,16 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .hype svg { flex: 1; height: 60px; border-bottom: 1px solid var(--ink); }
 .hype polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; }
 .hype .mid { stroke: var(--ink); stroke-width: .5; stroke-dasharray: 3 4; opacity: .5; }
+
+/* Casting tables: every genre has to fit beside the greenlight sheet. */
+.h-greenlight button.sorthead { all: unset; cursor: pointer; font: 500 10px var(--f-head); letter-spacing: .02em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+.h-greenlight button.sorthead:hover:not(:disabled) { background: none; color: var(--ink); text-decoration: underline; }
+.h-greenlight button.sorthead:focus-visible { outline: 2px solid var(--ink); }
+.h-greenlight th[aria-sort="descending"] button.sorthead { color: var(--accent); font-weight: 700; }
+.h-greenlight .tablewrap { overflow-x: auto; }
+.h-greenlight table.pick th, .h-greenlight table.pick td { padding-left: 2px; padding-right: 2px; }
+.h-greenlight table.pick td:nth-child(2) { min-width: 150px; }
+.h-greenlight table.pick .stat { font-size: 11px; padding: 0 2px; }
+.h-greenlight table.pick .hiddencol { min-width: 128px; }
+.h-greenlight table.pick .rb-label { width: 30px; } .h-greenlight table.pick .rb-num { width: 34px; }
+.h-greenlight td.gcell.cur, .h-greenlight th.gcell.cur { box-shadow: none; background: color-mix(in srgb, var(--brass) 28%, transparent); }

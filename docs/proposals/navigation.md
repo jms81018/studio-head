@@ -1,6 +1,7 @@
 # Proposal: a TEW-style sidebar
 
-> **Status: proposal, not approved.** Layout and content only; it uses the current 1985 look and adds no
+> **Status: approved.** Calendar stays separate; Awards becomes an eleventh page with step 9; Projects and
+> Talent come first. Layout and content only; it uses the current 1985 look and adds no
 > rules. The hub stays as the landing page.
 
 ## The frame

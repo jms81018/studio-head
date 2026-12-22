@@ -259,12 +259,15 @@ Next actions:
    - Later: after being fired, an offer to run a smaller studio.
    - 2005: 17 to 20% of competent bots go broke, with or without the 2015 fix. Look at it with
      difficulty; not fixed now (owner's call).
-8½. **From the owner's playtest (proposed order, waiting for the owner):** ranked in
+8½. **From the owner's playtest (order approved):** ranked in
    [docs/proposals/playtest-gaps.md](docs/proposals/playtest-gaps.md). Legibility is done (contrast only).
-   1. Genre skills shown for every actor and director (display only).
-   2. TEW-style sidebar with ten pages ([navigation.md](docs/proposals/navigation.md)).
+   1. Genre skills shown for every actor and director (display only): **done**. Next to it: wider director
+      specialties in the pack data, then double weight if needed, both being measured (not on).
+   2. TEW-style sidebar with ten pages ([navigation.md](docs/proposals/navigation.md)): **next**, Projects and Talent
+      first. Calendar stays its own page; Awards joins as the eleventh with step 9.
    3. Actors on several films at once, narrow version ([workload.md](docs/proposals/workload.md), round 3).
-   4. Characters per script and bigger casts ([casting.md](docs/proposals/casting.md)).
+   4. Characters per script and bigger casts ([casting.md](docs/proposals/casting.md)), with
+      "Cast the rest": lock roles, auto-fill within a budget, swap the draft, confirm.
    5. Owner playtest.
    6. Release patterns, festivals, international timing; then deeper production ([depth.md](docs/proposals/depth.md)).
    7. Bigger Database editor and deeper Options, with step 9.

@@ -1,10 +1,12 @@
 import { textOn } from '../game/format';
 import { useMemo, useState } from 'react';
 import {
+  genreSkills,
   ACTOR_HIDDEN, ACTOR_STATS, buildHistoryIndex, defaultBalance, filmography, initialRange, personStatsAt, seedHistoryFromPacks,
   type Actor, type Director, type LoadResult, type Property,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
+import { GenreList } from '../components/bits';
 
 /** Stand-in for a save's seed: the hidden-stat ranges a brand new studio head would see. */
 const DEV_SAVE_SEED = 'dev';
@@ -79,12 +81,15 @@ type Portrayals = Map<string, { personId: string; filmId: string; year: number; 
 function ActorsView({ res, year, history }: { res: LoadResult; year: number; history: History }) {
   const { db } = res;
   const [selected, setSelected] = useState<string | null>(null);
-  const [sort, setSort] = useState<'draw' | 'name'>('draw');
+  const [sort, setSort] = useState('draw');
   const [q, setQ] = useState('');
+  const ctx = { cfg: defaultBalance, db, currencyYears: res.currencyYears };
+  const skill = (p: Actor) => genreSkills(ctx, 'actor', p, { year, week: 1 }).find((k) => k.genreId === sort)?.value ?? 0;
+  const byGenre = !!db.genres[sort];
   const rows = Object.values(db.actors)
-    .map((a) => ({ a, s: personStatsAt(defaultBalance, a, { year, week: 1 }).stats }))
+    .map((a) => ({ a, s: personStatsAt(defaultBalance, a, { year, week: 1 }).stats, g: byGenre ? skill(a) : 0 }))
     .filter(({ a }) => !q || `${a.name.first} ${a.name.last}`.toLowerCase().includes(q.toLowerCase()))
-    .sort((x, y) => (sort === 'draw' ? (y.s.draw ?? 0) - (x.s.draw ?? 0) : x.a.name.last.localeCompare(y.a.name.last)));
+    .sort((x, y) => (byGenre ? y.g - x.g : sort === 'draw' ? (y.s.draw ?? 0) - (x.s.draw ?? 0) : x.a.name.last.localeCompare(y.a.name.last)));
   const sel = (selected && db.actors[selected]) || rows[0]?.a;
   return (
     <div className="db">
@@ -93,25 +98,26 @@ function ActorsView({ res, year, history }: { res: LoadResult; year: number; his
           <h2>Actors <span className="sub">({rows.length})</span></h2>
           <div className="row tools">
             <input className="search" placeholder="Find a name" value={q} onChange={(e) => setQ(e.target.value)} />
-            <select value={sort} onChange={(e) => setSort(e.target.value as 'draw' | 'name')}>
+            <select value={sort} onChange={(e) => setSort(e.target.value)}>
               <option value="draw">By draw</option><option value="name">By surname</option>
+              {Object.values(db.genres).map((g) => <option key={g.id} value={g.id}>Best at {g.name.toLowerCase()}</option>)}
             </select>
           </div>
         </div>
         <div className="scroll">
           <table className="dense">
             <thead>
-              <tr><th></th><th>Name</th><th>Age</th><th>Debut</th><th>Curve</th>{ACTOR_STATS.map((s) => <th key={s}>{s}</th>)}</tr>
+              <tr><th></th><th>Name</th><th>Age</th><th>Debut</th><th>Curve</th>{ACTOR_STATS.map((s) => <th key={s}>{s}</th>)}{byGenre && <th>{db.genres[sort]!.name}</th>}</tr>
             </thead>
             <tbody>
-              {rows.map(({ a, s }) => (
+              {rows.map(({ a, s, g }) => (
                 <tr key={a.id} onClick={() => setSelected(a.id)} className={`${sel?.id === a.id ? 'sel' : ''} ${a.debutYear > year ? 'future' : ''}`}>
                   <td><Portrait person={a} size={22} /></td>
                   <td>{a.name.first} {a.name.last}{profileOf(a) && <span className="star" title="Hand-written profile"> ✦</span>}</td>
                   <td>{year - a.birthYear}</td>
                   <td className="sub">{a.debutYear}</td>
                   <td className="sub">{words(a.career.curve)}</td>
-                  {ACTOR_STATS.map((k) => <td key={k}><StatCell v={s[k]!} /></td>)}
+                  {ACTOR_STATS.map((k) => <td key={k}><StatCell v={s[k]!} /></td>)}{byGenre && <td><StatCell v={g} /></td>}
                 </tr>
               ))}
             </tbody>
@@ -162,7 +168,7 @@ function PersonCard({ person, kind, res, credits, year }: {
 }) {
   const origin = res.origins[person.id];
   const profile = profileOf(person);
-  const genres = Object.entries(person.genres).sort((a, b) => b[1] - a[1]).filter(([, v]) => v > 0).map(([g]) => res.db.genres[g]?.name ?? g);
+  const skills = genreSkills({ cfg: defaultBalance, db: res.db, currencyYears: res.currencyYears }, kind, person, { year, week: 1 });
   const past = credits.filter(({ film }) => film.year <= year);
   return (
     <section className="panel card">
@@ -172,7 +178,6 @@ function PersonCard({ person, kind, res, credits, year }: {
           <div className="kicker">{profile?.specialty ?? person.tags.join(' · ')}</div>
           <h1>{person.name.first} {person.name.last}</h1>
           <div className="sub">Born {person.birthYear} · debut {person.debutYear} · {person.nationality} · asks {`$${(person.salary.base / 1e6).toFixed(2)}M`} (1985 $)</div>
-          {genres.length > 0 && <div className="sub">At home in: {genres.join(', ')}</div>}
           <p className="bio">{person.bio}</p>
         </div>
       </div>
@@ -182,6 +187,8 @@ function PersonCard({ person, kind, res, credits, year }: {
           {profile.reputation && <><dt>Reputation</dt><dd>{profile.reputation}</dd></>}
         </dl>
       )}
+      <h3>Genre skills <span className="sub">in {year}</span></h3>
+      <GenreList skills={skills} />
       {kind === 'actor' && (
         <>
           <h3>Hidden (what a new studio head would know)</h3>

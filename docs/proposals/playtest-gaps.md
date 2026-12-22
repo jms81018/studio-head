@@ -1,6 +1,6 @@
 # Gap analysis from the owner's playtest (2003, Silver Harbor, Normal)
 
-> **Status: proposed order, not approved.** Ranked by how much each gap hurts the feel of the game,
+> **Status: order approved.** Genre skills are built. Ranked by how much each gap hurts the feel of the game,
 > weighed against what it costs and what depends on it.
 
 | Rank | Gap | Why here | Size | Formula change? |

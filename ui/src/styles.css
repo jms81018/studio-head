@@ -178,3 +178,13 @@ select.year-pick { font: inherit; font-weight: 700; padding: 0 4px; border: 1px 
 .lvl.on { background: var(--accent); color: #000; }
 .rating-fx { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; }
 .rating-badge { font: 900 22px var(--f-head, sans-serif); border: 3px solid currentColor; padding: 4px 8px; min-width: 52px; text-align: center; }
+
+/* Genre skills: compact columns with strengths and weaknesses marked. */
+.sorthead { all: unset; cursor: pointer; font: inherit; color: inherit; letter-spacing: inherit; white-space: nowrap; }
+.sorthead:hover { text-decoration: underline; } .sorthead:focus-visible { outline: 2px solid currentColor; }
+tr.groups th { text-align: center !important; border-bottom: 0 !important; }
+.gcell { text-align: center !important; white-space: nowrap; padding-left: 2px !important; padding-right: 2px !important; }
+td.gcell.cur, th.gcell.cur { box-shadow: inset 1px 0 currentColor, inset -1px 0 currentColor; }
+.gmark { font-style: normal; font-size: 9px; margin-left: 1px; }
+.genrelist { columns: 2; column-gap: 24px; margin-bottom: 10px; }
+.genrelist > div { display: grid; grid-template-columns: 84px 34px 1fr; gap: 6px; align-items: center; padding: 1px 0; break-inside: avoid; }
