@@ -1,3 +1,4 @@
+import type { CashNote } from './books';
 import type { Campaign } from './campaign';
 import type { ContentChoice } from '../sim/ratings';
 import type { Difficulty } from './difficulty';
@@ -203,6 +204,8 @@ export interface PlaySave {
   /** Scripts bought and held (save format 4). */
   development: HeldScript[];
   ledger: LedgerYear[];
+  /** Cash and running totals at the end of each week, for the Finances page. Absent in older saves until their next week. */
+  cashLog?: CashNote[];
   /** Next id for productions and inbox items. */
   nextId: number;
   /** The gossip column: sources' standing and recent rumors. Absent in older saves until their first week. */

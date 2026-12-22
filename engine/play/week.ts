@@ -9,6 +9,7 @@
  * Everything here is a pure function of (pack content, game state): the UI calls advanceWeek or
  * simUntil and renders what comes back.
  */
+import { noteCash } from './books';
 import type { Actor, Director } from '../model/entities';
 import type { CastSlot, FilmPlan, Script } from '../model/production';
 import type { DiscoveredStats, FilmRecord, GameDate, StatChange } from '../model/world';
@@ -1150,6 +1151,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   if (play.inbox.length > cfg.pipeline.inboxKeep) play.inbox = play.inbox.slice(-cfg.pipeline.inboxKeep);
   const events = play.inbox.filter((i) => (i.id >= BOARD_IDS ? absWeek(i.date) === now : i.id >= firstItem));
   void headlines;
+  play.cashLog = noteCash(play);
   return { game: next, events, opened, finished };
 }
 

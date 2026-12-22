@@ -265,12 +265,15 @@ Next actions:
       specialties in the pack data, then double weight if needed, both being measured (not on).
    2. TEW-style sidebar with ten pages ([navigation.md](docs/proposals/navigation.md)): the frame,
       **Projects** and **Talent** (with a page per person and a shortlist) are **built**. Studio, History and
-      Database moved in. **Calendar** is built. After item 4: Finances, Board, Industry, News and gossip. Awards joins as
+      Database moved in. **Calendar**, **Finances** and **Board** are built. Next: Industry, News and gossip. Awards joins as
       the eleventh page with step 9.
    3. Actors on several films at once, narrow version ([workload.md](docs/proposals/workload.md), round 3):
       **measured, not on.** Recommended with bigger rival casts, switched on together with item 4.
    4. Characters per script and bigger casts ([casting.md](docs/proposals/casting.md)), with
       "Cast the rest": lock roles, auto-fill within a budget, swap the draft, confirm.
+      **Before franchise mods** (owner): a slate with many 8 to 14 role films needs a larger pool of mid-level
+      actors than the base pack's 230 or so working actors (in the stress test, first choices for supporting roles
+      were free only 20% of the time). Measure it when the mod work starts.
    5. Owner playtest.
    6. Release patterns, festivals, international timing; then deeper production ([depth.md](docs/proposals/depth.md)).
    7. Bigger Database editor and deeper Options, with step 9.
@@ -283,6 +286,8 @@ Next actions:
 
 ## Known rough edges to pick up along the way
 
+- The board judges yearly profit before bank interest; the Finances page counts interest. Shown as a note on the
+  Board page; changing it would be a rule change (ask the owner).
 - Rival films' full totals are known the week they open, so records can show a final gross early.
 - Rival films don't change their actors' careers, and competition runs one way.
 - Rival posters can show a face when the tale of the tape says "Unknowns".

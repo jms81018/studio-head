@@ -118,6 +118,7 @@ const PlaySaveSchema = z.object({
   })).optional(),
   commissionCounter: z.number().int().min(0).optional(),
   ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number(), interest: z.number().optional() })),
+  cashLog: z.array(z.object({ week: z.number().int(), cash: z.number(), totals: z.array(z.number()) })).optional(),
   nextId: z.number().int().min(1),
   gossip: z.object({
     reliability: z.record(z.string(), z.number()),

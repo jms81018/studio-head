@@ -95,6 +95,16 @@ export function eraScale(ctx: SimContext, year: number): number {
   return pts.at(-1)![1];
 }
 
+const goalText = (ctx: SimContext, t: BoardGoalTemplate, target: number, rival?: Studio) =>
+  t.text.replace('{target}', MONEY.has(t.kind) ? money(target) : String(target))
+    .replace('{rival}', rival?.name ?? 'our rivals').replace('{genres}', genreNames(ctx, t.genres));
+
+/** How a goal from a past year read (undefined if its pack is no longer loaded). */
+export function pastGoalText(ctx: SimContext, studio: Studio, goal: { id: string; target: number }): string | undefined {
+  const t = ctx.db.board_goals[goal.id];
+  return t && goalText(ctx, t, goal.target, t.kind === 'rival' ? boardRival(ctx, studio) : undefined);
+}
+
 function makeGoal(ctx: SimContext, t: BoardGoalTemplate, studio: Studio, year: number, ratchet: number): BoardGoal {
   const base = t.target[studio.tier];
   let target = base;
@@ -102,8 +112,7 @@ function makeGoal(ctx: SimContext, t: BoardGoalTemplate, studio: Studio, year: n
   else if (COUNT.has(t.kind)) target = Math.max(1, Math.round(base * ratchet));
   else if (t.kind === 'prestige') target = Math.round(clamp(base + (ratchet - 1) * 30, 50, 95));
   const rival = t.kind === 'rival' ? boardRival(ctx, studio) : undefined;
-  const text = t.text.replace('{target}', MONEY.has(t.kind) ? money(target) : String(target))
-    .replace('{rival}', rival?.name ?? 'our rivals').replace('{genres}', genreNames(ctx, t.genres));
+  const text = goalText(ctx, t, target, rival);
   return { id: t.id, kind: t.kind, group: t.group, weight: t.weight, target, genres: t.genres, ...(rival ? { rival: rival.id } : {}), text };
 }
 

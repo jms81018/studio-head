@@ -16,8 +16,8 @@ const PAGES: Page[] = [
   { key: '2', label: 'Talent', view: { kind: 'talent' }, covers: ['person'] },
   { key: '3', label: 'Projects', view: { kind: 'projects' }, covers: ['greenlight', 'commission', 'campaign', 'results'] },
   { key: '4', label: 'Industry' },
-  { key: '5', label: 'Finances' },
-  { key: '6', label: 'Board' },
+  { key: '5', label: 'Finances', view: { kind: 'finances' } },
+  { key: '6', label: 'Board', view: { kind: 'board' } },
   { key: '7', label: 'Calendar', view: { kind: 'calendar' } },
   { key: '8', label: 'News and gossip' },
   { key: '9', label: 'History', view: { kind: 'records' } },
@@ -49,7 +49,8 @@ export function Sidebar({ alerts }: { alerts: number }) {
   const notes: Record<string, { text: string; hot?: boolean } | undefined> = {
     Projects: decisions ? { text: `${decisions} to decide`, hot: true } : { text: `${filmsInProgress(save.slate)}/${filmCap(ctx, ctx.db.studios[save.studioId])}` },
     Talent: save.shortlist?.length ? { text: `★ ${save.shortlist.length}` } : undefined,
-    Board: save.board ? { text: boardMood(save.board.confidence) } : undefined,
+    Finances: save.cash < 0 || (save.finance?.debt ?? 0) > 0 ? { text: save.cash < 0 ? 'overdrawn' : 'in debt', hot: true } : undefined,
+    Board: save.board?.thinIce ? { text: 'thin ice', hot: true } : save.board && !save.board.goals.length && save.board.proposed.length ? { text: 'strike one', hot: true } : save.board ? { text: boardMood(save.board.confidence) } : undefined,
   };
   const lit = (p: Page) => p.view?.kind === g.view.kind || !!p.covers?.includes(g.view.kind);
   return (

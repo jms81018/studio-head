@@ -62,7 +62,9 @@ then the world is built), **Load Game**, **Database editor**, **Mods**, **Option
 **Getting around:** the sidebar on the left holds the game's pages; number keys 1 to 9 and 0 open them,
 Alt+Left and Alt+Right go back and forward. Click any name to open that person's page. Star people on the
 Talent page to keep a shortlist (saved with the game). The Calendar draws your
-films across the year against every rival opening. Pages marked "soon" aren't built yet.
+films across the year against every rival opening. Finances shows cash over time, the books by year or week, money
+owed film by film, and profit by genre, lead and director. Board shows this year's goals, confidence over time and
+what could cost you the job. Pages marked "soon" aren't built yet.
 
 **Casting:** every part is a named character with a playing age and type. Pick the parts you care about, then
 **Cast the rest**: the casting director fills the others within the budget you set. Their picks are a draft:

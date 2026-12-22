@@ -1,3 +1,5 @@
+import { BoardPage } from './BoardPage';
+import { Finances } from './Finances';
 import { useMemo } from 'react';
 import {
   sourceCards, goalProgress, boardMood,
@@ -41,6 +43,8 @@ export function Hub() {
       {g.view.kind === 'projects' && <Projects />}
       {g.view.kind === 'talent' && <Talent />}
       {g.view.kind === 'calendar' && <Calendar />}
+      {g.view.kind === 'finances' && <Finances />}
+      {g.view.kind === 'board' && <BoardPage />}
       {g.view.kind === 'person' && <PersonPage key={g.view.personId} personId={g.view.personId} />}
       {g.view.kind === 'event' && <OpeningEvent productionId={g.view.productionId} />}
       <Wire />

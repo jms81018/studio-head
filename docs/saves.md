@@ -16,7 +16,8 @@ A save never copies pack content. It holds:
 - **play:** the studio, date, cash, the player's films, every permanent stat change (fame, injuries,
   comebacks), and the hidden-stat ranges the player has discovered. Since format 3 it also holds the
   weekly game: films in production (the slate), who is booked on what and until when, money due on
-  later weeks, the in-tray, the scripts on the desk and the yearly ledger. A save made mid-production
+  later weeks, the in-tray, the scripts on the desk, the yearly ledger and
+  a weekly note of cash (every week for two years, then one a quarter) for the Finances page. A save made mid-production
   resumes exactly where it was.
 - **world:** what didn't come from any pack: people generated during play, every film released since
   the start year (the player's and rivals'), award results, and the news chronicle. Films and awards are

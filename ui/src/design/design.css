@@ -651,3 +651,18 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .h-greenlight .castrest-act { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 420px; } .h-greenlight .castrest-act .sub { flex-basis: 100%; }
 .h-greenlight .castrest-total { text-align: right; } .h-greenlight .castrest-total b { display: block; font-size: 18px; }
 .h-greenlight h2 .sub { font: 13px var(--f-head); text-transform: none; letter-spacing: 0; } .h-greenlight .suitcol { font: 12px var(--f-head); white-space: nowrap; }
+
+/* ─── Finances and Board ─────────────────────────────────────────────────── */
+.fin-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
+@media (max-width: 1150px) { .fin-top { grid-template-columns: minmax(0, 1fr); } }
+.fin-head { display: flex; align-items: end; gap: 12px; margin-top: 14px; } .fin-head .h-kicker { flex: 1; margin: 0 !important; }
+.fin-head .ig-tabs { margin: 0; flex: none; }
+.fin-note { font: 13px/1.4 var(--f-body); color: var(--ink); margin: 5px 0; max-width: 95ch; }
+.h-table tr.total td, .h-table tfoot td { font-weight: 700; border-top: 2px solid var(--ink); }
+.h-line { margin: 0; } .h-line svg { display: block; width: 100%; height: auto; }
+.h-line text { font: 11px var(--f-head); fill: var(--ink); } .h-line .grid { stroke: #0002; } .h-line .mark { stroke: var(--ink); stroke-dasharray: 4 3; }
+.h-line .bad .mark { stroke: var(--bad); } .h-line .bad text { fill: var(--bad); }
+.h-line .line { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .h-line circle { fill: var(--accent); }
+.h-line figcaption { font: 12px var(--f-head); color: var(--ink); text-align: right; }
+.goalbar { display: block; height: 10px; border: 1px solid var(--ink); } .goalbar i { display: block; height: 100%; background: var(--ink); } .goalbar.met i { background: var(--good); }
+.past-goal { padding: 1px 0; } .h-table .r { white-space: nowrap; } .board-ice { display: block; margin: 0 0 8px; }
