@@ -59,6 +59,10 @@ then the world is built), **Load Game**, **Database editor**, **Mods**, **Option
 "Sim until", how often to autosave, text size), **Credits** and, on desktop, **Quit**. In a game, **Menu**
 (top bar, or Esc) offers Save, Save as…, Export save, Load Game, Options, Main menu and Quit; leaving always saves.
 
+**Getting around:** the sidebar on the left holds the game's pages; number keys 1 to 9 and 0 open them,
+Alt+Left and Alt+Right go back and forward. Click any name to open that person's page. Star people on the
+Talent page to keep a shortlist (saved with the game). Pages marked "soon" aren't built yet.
+
 **The campaign desk:** after greenlight, click a film on the slate board to see its hype, time the
 trailer, send people on a press tour, and change the spend or the release date. A standard trailer with no
 tour is the neutral choice; the rest are gambles.
@@ -143,6 +147,7 @@ npm run test:desktop                                           # drives the real
 node tools/dev/browser-check.cjs                               # with npm run dev running: plays the hub in a
                                                                # real browser, screenshots to reports/screens/
 node tools/dev/campaign-check.cjs                              # with npm run dev running: trailer, press tour, spend and date changes
+node tools/dev/pages-check.cjs                                 # with npm run dev running: the sidebar, Projects, Talent, Back/Forward
 node tools/dev/skills-check.cjs                                # with npm run dev running: genre columns, marks and sorting when casting
 node tools/dev/contrast-check.cjs                              # with npm run dev running: finds text that is too faint to read on any screen
 node tools/dev/database-check.cjs                              # with npm run dev running: every Database view

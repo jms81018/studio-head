@@ -17,7 +17,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.locator('.studio.pickable').first().click();
   await page.getByRole('button', { name: /^Run / }).click();
   await page.waitForSelector('.h-paper');
-  await page.click('.topbar >> text=Database');
+  await page.click('.sidebar >> text=Database');
   await page.waitForSelector('.dbwrap');
   for (const v of ['Actors', 'Directors', 'Studios', 'Source material', 'Universes', 'Characters']) {
     await page.locator('.subnav button', { hasText: v }).click();

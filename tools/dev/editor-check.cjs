@@ -96,7 +96,7 @@ const fail = (m) => { console.error('EDITOR CHECK FAILED: ' + m); process.exit(1
   await page.locator('.studio.pickable').nth(2).click();
   await page.getByRole('button', { name: /^Run / }).click();
   await page.waitForSelector('.h-paper');
-  await page.click('.topbar >> text=Database');
+  await page.click('.sidebar >> text=Database');
   await page.waitForSelector('.dbwrap');
   const hasJuniper = await page.locator('text=Juniper Okafor').count();
   console.log('in-game database shows the new actor:', hasJuniper > 0);

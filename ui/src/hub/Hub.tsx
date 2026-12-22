@@ -15,6 +15,8 @@ import { SkinScope, useSkin } from '../design/theme';
 import { HeatDial, HeatParts } from '../design/widgets';
 import { OpeningEvent } from './OpeningEvent';
 import { FilmResults, Records } from './Results';
+import { Projects } from './Projects';
+import { bookingOf, PersonLink, PersonPage, Talent } from './Talent';
 
 /** The weekly hub: the studio office with the trade paper on the desk. */
 export function Hub() {
@@ -35,6 +37,9 @@ export function Hub() {
       {g.view.kind === 'campaign' && <CampaignDesk key={g.view.productionId} productionId={g.view.productionId} />}
       {g.view.kind === 'results' && <FilmResults filmId={g.view.filmId} />}
       {g.view.kind === 'records' && <Records initialTab={g.view.tab} />}
+      {g.view.kind === 'projects' && <Projects />}
+      {g.view.kind === 'talent' && <Talent />}
+      {g.view.kind === 'person' && <PersonPage key={g.view.personId} personId={g.view.personId} />}
       {g.view.kind === 'event' && <OpeningEvent productionId={g.view.productionId} />}
       <Wire />
     </SkinScope>
@@ -86,7 +91,6 @@ function OfficeStrip() {
         </div>
         <BoardStrip />
         <div className="h-go">
-          <button className="h-btn ghost" onClick={() => g.setView({ kind: g.view.kind === 'records' ? 'hub' : 'records' })}>Records</button>
           <button className="h-btn week" onClick={g.nextWeek} disabled={!!save.over}>Next week</button>
           <button className="h-btn sim" onClick={g.simUntil} disabled={!!save.over}>Sim until something needs me</button>
         </div>
@@ -148,7 +152,7 @@ function HubDesk() {
 }
 
 const studioName = (ctx: SimContext, id: string) => ctx.db.studios[id]?.name ?? 'Independent';
-const studioShort = (ctx: SimContext, id: string) => ctx.db.studios[id]?.shortName ?? 'Indie';
+export const studioShort = (ctx: SimContext, id: string) => ctx.db.studios[id]?.shortName ?? 'Indie';
 
 function FrontPage({ ctx, save, page, skin }: { ctx: SimContext; save: PlaySave; page: Paper; skin: EraSkin }) {
   const m = page.main;
@@ -325,7 +329,7 @@ function MainEventBox({ ctx, save, m, skin }: { ctx: SimContext; save: PlaySave;
       <section className="h-bout" data-label={m.rival ? 'Main event' : 'Opening soon'} aria-label="Opening weekend main event">
         <div className="h-corner home">
           <FilmPoster title={p.pitch.script.title} genreId={p.pitch.script.genre} year={p.release.year} studio={studio.name} cast={leads} director={ctx.db.directors[p.directorId]} />
-          <div className="who">{p.pitch.script.title}</div><div className="stu">{studio.shortName} · {personName(ctx.db.directors[p.directorId]!)}</div>
+          <div className="who">{p.pitch.script.title}</div><div className="stu">{studio.shortName} · <PersonLink id={p.directorId} /></div>
         </div>
         <div className="h-tape">
           <div className="h-vs">vs.</div>
@@ -398,11 +402,10 @@ function HottestNames({ ctx, save, rows }: { ctx: SimContext; save: PlaySave; ro
       <h3 className="h-kicker" style={{ marginTop: 8 }}>Hottest names</h3>
       <table className="h-chart num"><tbody>
         {list.map(({ a, draw }) => {
-          const b = save.bookings.find((x) => x.personId === a.id && x.from <= now && x.to > now)
-            ?? save.bookings.find((x) => x.personId === a.id && x.from > now);
+          const b = bookingOf(save, a.id, now);
           return (
             <tr key={a.id}>
-              <td className="t"><b>{personName(a)}</b>, {save.date.year - a.birthYear}</td>
+              <td className="t"><b><PersonLink id={a.id} /></b>, {save.date.year - a.birthYear}</td>
               <td>{draw}</td>
               <td className="t" style={{ color: b ? 'var(--accent)' : 'var(--good)', fontSize: 12 }}>
                 {b ? `${b.studioId === save.studioId ? 'Yours' : studioShort(ctx, b.studioId)}: ‘${b.title}’` : 'Free'}
@@ -423,11 +426,11 @@ const LANES: { label: string; stages: string[] }[] = [
   { label: 'In theaters', stages: ['in release'] },
 ];
 
-const STAGE_LABEL: Record<string, string> = {
+export const STAGE_LABEL: Record<string, string> = {
   'pre-production': 'pre-production', shooting: 'shooting', 'post-production': 'post-production', ready: 'in the can', campaign: 'campaign', 'in release': 'in theaters',
 };
 
-function cardNote(ctx: SimContext, save: PlaySave, p: Production): string {
+export function cardNote(ctx: SimContext, save: PlaySave, p: Production): string {
   const now = absWeek(save.date);
   const sc = p.schedule;
   const r = absWeek(p.release);
@@ -447,7 +450,7 @@ function cardNote(ctx: SimContext, save: PlaySave, p: Production): string {
 }
 
 /** Prep, shoot, post and spare weeks as one strip, with today marked. */
-function ScheduleStrip({ p, now }: { p: Production; now: number }) {
+export function ScheduleStrip({ p, now }: { p: Production; now: number }) {
   const g = absWeek(p.greenlit);
   const r = absWeek(p.release);
   const sc = p.schedule;

@@ -211,6 +211,8 @@ export interface PlaySave {
   settings?: { submissions?: Submissions; difficulty?: Difficulty };
   /** The safety net: debt, the one bailout, weeks below zero. Absent until money first runs short. */
   finance?: FinanceState;
+  /** People the player is keeping an eye on (the Talent page). */
+  shortlist?: string[];
   /** The game is over: the board fired you or the studio went bankrupt. */
   over?: GameOver;
   /** Genre weights the studio's focus has picked up from what the player greenlights. */

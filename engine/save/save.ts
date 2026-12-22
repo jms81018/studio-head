@@ -63,6 +63,7 @@ const ProductionSchema = z.object({
 });
 
 const PlaySaveSchema = z.object({
+  shortlist: z.array(z.string()).optional(),
   saveSeed: z.string().min(1),
   studioId: z.string().min(1),
   startYear: z.number().int(),

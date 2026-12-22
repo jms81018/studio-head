@@ -72,7 +72,7 @@ require('fs').mkdirSync(out, { recursive: true });
     await page.getByRole('button', { name: 'Back to the office' }).click();
   } else errors.push('books never closed');
 
-  await page.getByRole('button', { name: 'Records' }).click();
+  await page.locator('.sidebar nav button', { hasText: 'History' }).click();
   await page.waitForTimeout(900);
   await page.screenshot({ path: out + 'hub-8-records.png', fullPage: true });
 

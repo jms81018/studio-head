@@ -19,7 +19,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.waitForSelector('.h-paper');
   console.log('this week in history:', await page.locator('.h-history p').innerText());
   await page.screenshot({ path: out + 'records-1-paper.png', fullPage: true });
-  await page.getByRole('button', { name: /^Records$/ }).click();
+  await page.locator('.sidebar nav button', { hasText: 'History' }).click();
   await page.getByRole('button', { name: /Record lineage/ }).click();
   await page.waitForSelector('.lineage-list li');
   const kinds = await page.locator('.lineage-pick select').first().locator('option').allInnerTexts();

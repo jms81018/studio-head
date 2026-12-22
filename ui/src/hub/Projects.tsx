@@ -1,0 +1,153 @@
+import { useState } from 'react';
+import {
+  absWeek, developmentCap, developmentUsed, filmCap, filmsInProgress, hypeEnabled, hypeMeter, openIncidents, stageOf, trackingFor,
+  type MadeFilm, type PitchOffer, type Production,
+} from '../../../engine';
+import { SortHead } from '../components/bits';
+import { dateLabel, money } from '../game/format';
+import { ctxOf, useGame } from '../game/store';
+import { cardNote, ScheduleStrip, STAGE_LABEL } from './Hub';
+import { PersonLink } from './Talent';
+
+/** Everything the studio is making, has made or might make, one row each. */
+export function Projects() {
+  const g = useGame();
+  const ctx = ctxOf(g)!;
+  const save = g.save!;
+  const studio = ctx.db.studios[save.studioId];
+  const now = absWeek(save.date);
+  const genre = (id: string) => ctx.db.genres[id]?.name ?? '';
+  const making = [...save.slate].sort((a, b) => absWeek(a.release) - absWeek(b.release));
+  const inTheaters = making.filter((p) => p.result);
+  const active = making.filter((p) => !p.result);
+  const open = (o: PitchOffer & { director?: { id: string } }) => {
+    g.setDraft({ offer: o, directorId: o.director?.id, cast: [], beatIds: [], budgetRatio: 1, marketing: undefined, release: undefined });
+    g.setPhase('pitch');
+    g.setView({ kind: 'greenlight' });
+  };
+  const lead = (p: Production) => p.cast.find((c) => c.role === 'lead' || c.role === 'voice')?.personId;
+  const cost = (p: Production) => p.costs.script + p.costs.production + p.costs.fees + p.costs.marketing;
+  return (
+    <div className="h-sheet tex h-page">
+      <div className="h-sheet-head">
+        <h1>Projects</h1>
+        <span className="sub">{filmsInProgress(save.slate)} of {filmCap(ctx, studio)} production slots · {developmentUsed(save)} of {developmentCap(ctx, studio)} scripts held or being written</span>
+        <span className="h-actions">
+          <button className="h-btn ghost" onClick={() => { g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); }}>Greenlight a film</button>
+          <button className="h-btn ghost" onClick={() => g.setView({ kind: 'commission' })}>Commission a script</button>
+        </span>
+      </div>
+
+      <h3 className="h-kicker">In production</h3>
+      {active.length ? (
+        <table className="h-table num">
+          <thead><tr><th>Film</th><th>Stage</th><th className="wide">Schedule</th><th>Opens</th><th>Director</th><th>Lead</th><th className="r">Cost</th><th className="r">Contingency</th><th className="r">Hype</th><th className="r">Tracking</th></tr></thead>
+          <tbody>
+            {active.map((p) => {
+              const alerts = openIncidents(save, p).length;
+              const c = p.contingency;
+              return (
+                <tr key={p.id} className="link" onClick={() => g.setView(alerts ? { kind: 'hub' } : { kind: 'campaign', productionId: p.id })} title={alerts ? 'Decide in the in-tray' : 'Open the campaign desk'}>
+                  <td><b>{p.pitch.script.title}</b><div className="sub">{genre(p.pitch.script.genre)} · script {p.pitch.coverage}</div>{alerts > 0 && <div className="h-alert">{alerts === 1 ? 'A decision is waiting' : `${alerts} decisions are waiting`} in the in-tray</div>}</td>
+                  <td>{STAGE_LABEL[stageOf(ctx, p, save.date)]}</td>
+                  <td className="wide"><ScheduleStrip p={p} now={now} /><div className="sub">{cardNote(ctx, save, p)}</div></td>
+                  <td>{dateLabel(p.release)}</td>
+                  <td><PersonLink id={p.directorId} /></td>
+                  <td>{lead(p) ? <PersonLink id={lead(p)!} /> : '—'}</td>
+                  <td className="r">{money(cost(p))}</td>
+                  <td className="r">{c ? (c.refunded !== undefined ? 'closed' : `${money(Math.max(0, c.held - c.used))} left`) : '—'}</td>
+                  <td className="r">{hypeEnabled(ctx) ? hypeMeter(ctx, save, p) : '—'}</td>
+                  <td className="r">{money(trackingFor(ctx, save, p).opening)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      ) : <p className="h-empty">Nothing in production. Greenlight something.</p>}
+
+      {inTheaters.length > 0 && (
+        <>
+          <h3 className="h-kicker">In theaters</h3>
+          <table className="h-table num">
+            <thead><tr><th>Film</th><th>Opened</th><th className="r">Opening</th><th>So far</th><th className="r">Critics</th><th className="r">Audiences</th><th className="r">Cost</th></tr></thead>
+            <tbody>{inTheaters.map((p) => (
+              <tr key={p.id} className="link" onClick={() => g.setView({ kind: 'event', productionId: p.id })} title="Replay the opening weekend">
+                <td><b>{p.pitch.script.title}</b><div className="sub">{genre(p.pitch.script.genre)}</div></td>
+                <td>{dateLabel(p.release)}</td>
+                <td className="r">{money(p.result!.boxOffice.weekly[0] ?? 0)}</td>
+                <td>{cardNote(ctx, save, p)}</td>
+                <td className="r">{p.result!.criticScore}</td><td className="r">{p.result!.audienceScore}</td>
+                <td className="r">{money(cost(p))}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </>
+      )}
+
+      <h3 className="h-kicker">In development</h3>
+      {save.development.length + (save.commissions?.length ?? 0) + save.desk.offers.length > 0 ? (
+        <table className="h-table num">
+          <thead><tr><th>Script</th><th>Genre</th><th>Coverage</th><th>Status</th><th className="r">Price</th><th className="r">Needs</th></tr></thead>
+          <tbody>
+            {save.development.map((h) => (
+              <tr key={h.pitch.script.id} className="link" onClick={() => open(h)}>
+                <td><b>{h.pitch.script.title}</b><div className="sub">{h.pitch.script.logline}</div></td>
+                <td>{genre(h.pitch.script.genre)}</td><td><b>{h.pitch.coverage}</b></td>
+                <td>{h.commissioned ? 'Commissioned' : 'Bought'} {dateLabel(h.bought)}{h.director && <> · for <PersonLink id={h.director.id} /></>}</td>
+                <td className="r">paid</td><td className="r">{money(h.budgetNeeded)}</td>
+              </tr>
+            ))}
+            {(save.commissions ?? []).map((c) => (
+              <tr key={c.id}>
+                <td><i>Being written</i></td><td>{genre(c.genre)}</td><td>—</td>
+                <td>Due in about {Math.max(1, c.due - now)} wk{c.director && <> · for <PersonLink id={c.director.id} /></>}</td>
+                <td className="r">{money(c.fee)} paid</td><td className="r">{c.scope}</td>
+              </tr>
+            ))}
+            {save.desk.offers.map((o) => (
+              <tr key={o.pitch.script.id} className="link" onClick={() => open(o)}>
+                <td><b>{o.pitch.script.title}</b><div className="sub">{o.pitch.script.logline}</div></td>
+                <td>{genre(o.pitch.script.genre)}</td><td><b>{o.pitch.coverage}</b></td><td>On the desk</td>
+                <td className="r">{money(o.price)}</td><td className="r">{money(o.budgetNeeded)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : <p className="h-empty">No scripts on the desk or in the drawer.</p>}
+
+      <Released films={save.films} />
+    </div>
+  );
+}
+
+const VALUE: Record<string, (f: MadeFilm) => number> = {
+  opened: (f) => absWeek(f.release), cost: (f) => f.cost, opening: (f) => f.openingWeekend, worldwide: (f) => f.worldwide,
+  profit: (f) => f.profit, critics: (f) => f.criticScore, audiences: (f) => f.audienceScore,
+};
+
+function Released({ films }: { films: MadeFilm[] }) {
+  const g = useGame();
+  const ctx = ctxOf(g)!;
+  const [sort, setSort] = useState('opened');
+  const rows = [...films].sort((a, b) => VALUE[sort]!(b) - VALUE[sort]!(a));
+  const total = films.reduce((t, f) => t + f.profit, 0);
+  const head = (id: string, label: string) => <SortHead id={id} label={label} sort={sort} onSort={setSort} className={id === 'opened' ? '' : 'r'} />;
+  return (
+    <>
+      <h3 className="h-kicker">Released{films.length > 0 && <> · {films.length} film{films.length === 1 ? '' : 's'}, <span className={total >= 0 ? 'good' : 'bad'}>{money(total)}</span> in all</>}</h3>
+      {rows.length ? (
+        <table className="h-table num">
+          <thead><tr><th>Film</th>{head('opened', 'Opened')}<th>Rated</th><th>Director</th>{head('cost', 'Cost')}{head('opening', 'Opening')}{head('worldwide', 'Worldwide')}{head('profit', 'Profit')}{head('critics', 'Critics')}{head('audiences', 'Audiences')}</tr></thead>
+          <tbody>{rows.map((f, i) => (
+            <tr key={f.id ?? `${f.title}-${i}`} className={f.id ? 'link' : ''} onClick={() => f.id && g.setView({ kind: 'results', filmId: f.id })}>
+              <td><b>{f.title}</b><div className="sub">{ctx.db.genres[f.genre]?.name} · {f.verdict}</div></td>
+              <td>{dateLabel(f.release)}</td><td>{f.rating ?? '—'}</td><td><PersonLink id={f.directorId} /></td>
+              <td className="r">{money(f.cost)}</td><td className="r">{money(f.openingWeekend)}</td><td className="r">{money(f.worldwide)}</td>
+              <td className={`r ${f.profit >= 0 ? 'good' : 'bad'}`}>{money(f.profit)}</td><td className="r">{f.criticScore}</td><td className="r">{f.audienceScore}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      ) : <p className="h-empty">Nothing released yet.</p>}
+    </>
+  );
+}

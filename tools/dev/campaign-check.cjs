@@ -50,8 +50,9 @@ require('fs').mkdirSync(out, { recursive: true });
   let mid = '';
   for (let i = 0; i < 90 && !(await btn('Open the books').count()); i++) {
     if (await page.locator('.ev').count()) { await btn('Back to the office').click().catch(() => {}); }
-    const live = page.locator('.h-card', { hasText: /Opens in 1 wk/ });
-    if (!mid && await live.count()) {
+    // The film's desk each week from week 6 until it opens; the last look has the trailer and the tour on it.
+    const live = page.locator('.h-card', { hasText: /hype \d+/ });
+    if (i >= 6 && await live.count()) {
       await live.first().click(); await page.waitForSelector('.hype');
       mid = await page.locator('.h-greenlight').innerText();
       await page.screenshot({ path: out + 'campaign-2-week.png', fullPage: true });

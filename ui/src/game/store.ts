@@ -49,7 +49,16 @@ export type HubView =
   | { kind: 'campaign'; productionId: string }
   | { kind: 'event'; productionId: string }
   | { kind: 'results'; filmId: string }
-  | { kind: 'records'; tab?: 'ours' };
+  | { kind: 'records'; tab?: 'ours' }
+  | { kind: 'projects' }
+  | { kind: 'talent' }
+  | { kind: 'person'; personId: string }
+  | { kind: 'database' }
+  | { kind: 'mods' };
+
+const sameView = (a: HubView, b: HubView) => JSON.stringify(a) === JSON.stringify(b);
+/** Pages remembered for Back. */
+const HISTORY = 40;
 
 export interface Draft {
   offer?: PitchOffer;
@@ -97,6 +106,13 @@ interface GameState {
   offers: PitchOffer[];
   draft: Draft;
   view: HubView;
+  /** Pages behind and ahead of this one, for Back and Forward. */
+  past: HubView[];
+  future: HubView[];
+  back: () => void;
+  forward: () => void;
+  /** Add or remove someone from the shortlist (kept in the save). */
+  toggleShortlist: (personId: string) => void;
   /** Absolute week of the last autosave, for the "every 4 weeks" option. */
   savedWeek: number;
   /** The game changed since it was last saved. */
@@ -215,7 +231,7 @@ function load(get: () => GameState, set: (p: Partial<GameState>) => void, raw: u
     play = { ...o.save, desk: { offers: o.offers, arrived: play.date } };
   }
   set({
-    ...gameState(packBase, { play, world: file.world }), phase: 'pitch', view: { kind: 'hub' }, last: null,
+    ...gameState(packBase, { play, world: file.world }), phase: 'pitch', view: { kind: 'hub' }, past: [], future: [], last: null,
     draft: emptyDraft(), saveNotes: warnings, screen: 'game', savedWeek: absWeek(play.date), dirty: false,
   });
 }
@@ -230,7 +246,7 @@ export const useGame = create<GameState>((set, get) => {
     set({
       ...gameState(packBase, r.game),
       last: { weeks: r.weeks ?? 1, reason: r.reason, events: r.events },
-      ...(opened ? { view: { kind: 'event', productionId: opened } as HubView } : {}),
+      ...(opened ? { view: { kind: 'event', productionId: opened } as HubView, past: [...get().past, get().view].slice(-HISTORY), future: [] } : {}),
       dirty: true,
     });
     // Key moments (an opening, final results, a new year) always save; otherwise as the Options say.
@@ -255,6 +271,8 @@ export const useGame = create<GameState>((set, get) => {
     offers: [],
     draft: emptyDraft(),
     view: { kind: 'hub' },
+    past: [],
+    future: [],
     last: null,
     savedWeek: 0,
     dirty: false,
@@ -362,7 +380,7 @@ export const useGame = create<GameState>((set, get) => {
         past = builder.result();
       }
       const game = startGame(packBase, studioId, startYear, seed, past, opts);
-      set({ ...gameState(packBase, game), building: null, phase: 'pitch', view: { kind: 'hub' }, last: null, draft: emptyDraft(), saveNotes: [], screen: 'game' });
+      set({ ...gameState(packBase, game), building: null, phase: 'pitch', view: { kind: 'hub' }, past: [], future: [], last: null, draft: emptyDraft(), saveNotes: [], screen: 'game' });
       autosave(get, set);
     },
 
@@ -446,7 +464,27 @@ export const useGame = create<GameState>((set, get) => {
 
     nextWeek: () => advance((base, game) => advanceWeek(base, game)),
     simUntil: () => advance((base, game) => simUntil(base, game, undefined, stopSet(useOptions.getState()))),
-    setView: (view) => set({ view }),
+    setView: (view) => {
+      const { view: from, past } = get();
+      if (sameView(from, view)) return;
+      set({ view, past: [...past, from].slice(-HISTORY), future: [] });
+    },
+    back: () => {
+      const { view, past, future } = get();
+      const to = past.at(-1);
+      if (to) set({ view: to, past: past.slice(0, -1), future: [view, ...future].slice(0, HISTORY) });
+    },
+    forward: () => {
+      const { view, past, future } = get();
+      const to = future[0];
+      if (to) set({ view: to, past: [...past, view].slice(-HISTORY), future: future.slice(1) });
+    },
+    toggleShortlist: (id) => {
+      const { save } = get();
+      if (!save) return;
+      const list = save.shortlist ?? [];
+      set({ save: { ...save, shortlist: list.includes(id) ? list.filter((x) => x !== id) : [...list, id] }, dirty: true });
+    },
     setScreen: (screen) => set({ screen }),
     overlay: null,
     setOverlay: (overlay) => set({ overlay }),
@@ -456,7 +494,7 @@ export const useGame = create<GameState>((set, get) => {
       // Leaving always saves first, whatever the autosave option, unless nothing changed since the last save.
       if (get().save && get().dirty) autosave(get, set);
       set({
-        save: null, base: get().packBase, world: emptyWorld(), phase: 'pitch', view: { kind: 'hub' }, last: null,
+        save: null, base: get().packBase, world: emptyWorld(), phase: 'pitch', view: { kind: 'hub' }, past: [], future: [], last: null,
         draft: emptyDraft(), offers: [], screen: 'menu', overlay: null,
       });
       return saving;

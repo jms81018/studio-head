@@ -78,7 +78,7 @@ const audit = () => {
     await menu('New Game'); await page.locator('.studio.pickable').first().click(); await page.getByRole('button', { name: /^Run / }).click();
     await page.waitForSelector('.h-paper');
     await look('hub');
-    await step('records', () => page.getByRole('button', { name: 'Records', exact: true }).click());
+    await step('records', () => page.locator('.sidebar nav button', { hasText: 'History' }).click());
     const rt = await page.locator('.ig-tabs button').count();
     for (let i = 0; i < rt; i++) await step(`records-${i}`, () => page.locator('.ig-tabs button').nth(i).click());
     await page.getByRole('button', { name: 'Back to the office' }).click();
@@ -93,10 +93,10 @@ const audit = () => {
       await page.locator('.beat:not(.dim)').first().click();
     });
     await step('greenlight-release', () => page.getByRole('button', { name: /Plan the release/ }).click());
-    const nav = page.locator('.topbar nav button'); const n = await nav.count();
+    const nav = page.locator('.sidebar nav button:not(:disabled)'); const n = await nav.count();
     for (let i = 0; i < n; i++) await step(`tab-${(await nav.nth(i).innerText()).replace(/\W+/g, '-').toLowerCase()}`, () => nav.nth(i).click());
     const sub = page.locator('.dbbar .subnav button');
-    if (n) { await page.locator('.topbar nav button', { hasText: /database/i }).click().catch(() => {}); for (let i = 0; i < await sub.count(); i++) await step(`database-${i}`, () => sub.nth(i).click()); }
+    if (n) { await page.locator('.sidebar nav button', { hasText: /database/i }).click().catch(() => {}); for (let i = 0; i < await sub.count(); i++) await step(`database-${i}`, () => sub.nth(i).click()); }
   };
   await Promise.all([walk(menus), walk(game)]);
   console.log(lines.join('\n'));

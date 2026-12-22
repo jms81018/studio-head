@@ -7,11 +7,10 @@ import { EditorScreen } from './screens/EditorScreen';
 import { NewGameScreen } from './screens/NewGameScreen';
 import { CreditsScreen, GameMenu, LoadScreen, MainMenu, OptionsScreen } from './screens/MenuScreens';
 import { Hub } from './hub/Hub';
+import { Sidebar } from './hub/Sidebar';
 import { useGame } from './game/store';
 import { SkinScope } from './design/theme';
 import { AskHost } from './components/AskDialog';
-
-type Tab = 'hub' | 'database' | 'mods';
 
 /** Names of the packs with errors, as the player knows them (mod folder names, without the "mods:" prefix). */
 function brokenPacks(res: LoadResult): string[] {
@@ -21,7 +20,8 @@ function brokenPacks(res: LoadResult): string[] {
 export function App() {
   const [res, setRes] = useState<LoadResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>('hub');
+  const view = useGame((g) => g.view.kind);
+  const setView = useGame((g) => g.setView);
   const screen = useGame((g) => g.screen);
   const setScreen = useGame((g) => g.setScreen);
   const overlay = useGame((g) => g.overlay);
@@ -30,8 +30,6 @@ export function App() {
   useEffect(() => {
     loadPacks(packSource).then((r) => { setRes(r); useGame.getState().init(r); }, (e) => setError(String(e)));
   }, []);
-  // A new game always opens on the studio office.
-  useEffect(() => { if (screen === 'game') setTab('hub'); }, [screen]);
   // Esc opens the in-game menu.
   useEffect(() => {
     if (screen !== 'game') return;
@@ -77,29 +75,16 @@ export function App() {
   }
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="logo">STUDIO<span>HEAD</span></div>
-        <nav>
-          <button className={tab === 'hub' ? 'on' : ''} onClick={() => setTab('hub')}>Studio</button>
-          <button className={tab === 'database' ? 'on' : ''} onClick={() => setTab('database')}>Database</button>
-          <button className={tab === 'mods' ? 'on' : ''} onClick={() => setTab('mods')}>
-            Mods {contested + errors > 0 && <span className="badge">{contested + errors}</span>}
-          </button>
-          <button onClick={() => setOverlay('menu')} title="Save, load, options, main menu (Esc)">Menu</button>
-        </nav>
-        <div className="build">v0.3 · step 7½ build</div>
-      </header>
+    <div className={`app playing${view === 'greenlight' ? ' compact' : ''}`}>
+      <Sidebar alerts={contested + errors} />
       <main>
-        {errors > 0 && tab !== 'mods' && (
+        {errors > 0 && view !== 'mods' && (
           <div className="mod-alert" role="alert">
             {errors === 1 ? 'A pack has an error' : `Packs have ${errors} errors`}: {brokenPacks(res).join(', ')}. The broken parts were skipped and the rest of the game loaded.
-            {' '}<button className="link" onClick={() => setTab('mods')}>See the Mods screen</button>
+            {' '}<button className="link" onClick={() => setView({ kind: 'mods' })}>See the Mods screen</button>
           </div>
         )}
-        {tab === 'hub' && <Hub />}
-        {tab === 'database' && <DatabaseScreen res={res} />}
-        {tab === 'mods' && <ModListScreen res={res} />}
+        {view === 'database' ? <DatabaseScreen res={res} /> : view === 'mods' ? <ModListScreen res={res} /> : <Hub />}
       </main>
       {overlay && <SkinScope className="overlay-scope">{overlay === 'menu' ? <GameMenu /> : <div className="overlay"><div className="overlay-page"><OptionsScreen onClose={() => setOverlay('menu')} /></div></div>}</SkinScope>}
       <SkinScope className="overlay-scope"><AskHost /></SkinScope>

@@ -5,6 +5,7 @@ import {
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { FilmPoster } from '../design/art';
+import { PersonLink } from './Talent';
 import { Bars, CountUp, WeekColumns, type BarRow } from '../design/widgets';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -50,7 +51,7 @@ export function FilmResults({ filmId }: { filmId: string }) {
         <div>
           <div className="h-kicker">The books · {studio.name}</div>
           <h1 style={{ margin: 0 }}>{f.title}</h1>
-          <div className="sub">{ctx.db.genres[f.genre]?.name}{f.rating ? ` · rated ${f.rating}` : ''} · opened {dateLabel(f.release)} · {leads.map(personName).join(', ')}</div>
+          <div className="sub">{ctx.db.genres[f.genre]?.name}{f.rating ? ` · rated ${f.rating}` : ''} · opened {dateLabel(f.release)} · {leads.map((a, i) => <span key={a.id}>{i > 0 && ', '}<PersonLink id={a.id} /></span>)}</div>
         </div>
         <button className="h-btn ghost" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>
       </div>

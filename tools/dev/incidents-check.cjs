@@ -53,6 +53,9 @@ async function greenlightOne(page) {
   for (let w = 0; w < 40 && !found; w++) {
     await page.getByRole('button', { name: 'Next week' }).click();
     await page.waitForTimeout(80);
+    // The board's January memo also offers choices; strike one and wait for a shoot problem.
+    const strike = page.locator('.h-choices .h-stamp', { hasText: /^Strike:/i });
+    if (await strike.count()) await strike.first().click();
     found = (await page.locator('.h-memo .h-choices').count()) > 0;
   }
   if (!found) fail('no problem surfaced in 40 weeks');
@@ -65,7 +68,7 @@ async function greenlightOne(page) {
   await page.locator('.h-tray').screenshot({ path: out + 'incident-1-memo.png' });
   await buttons.nth(labels.length > 1 ? 1 : 0).click();
   await page.waitForTimeout(150);
-  const decided = await page.locator('.h-memo .h-decided').first().innerText().catch(() => '');
+  const decided = await page.locator('.h-memo .h-decided', { hasText: /Decided/ }).first().innerText({ timeout: 3000 }).catch(() => '');
   console.log('after choosing:', decided);
   if (!/Decided/.test(decided)) fail('memo did not record the decision');
   await page.locator('.h-tray').screenshot({ path: out + 'incident-2-decided.png' });

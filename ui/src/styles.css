@@ -188,3 +188,33 @@ td.gcell.cur, th.gcell.cur { box-shadow: inset 1px 0 currentColor, inset -1px 0 
 .gmark { font-style: normal; font-size: 9px; margin-left: 1px; }
 .genrelist { columns: 2; column-gap: 24px; margin-bottom: 10px; }
 .genrelist > div { display: grid; grid-template-columns: 84px 34px 1fr; gap: 6px; align-items: center; padding: 1px 0; break-inside: avoid; }
+
+/* ── In-game frame: the sidebar and the page beside it ── */
+.app.playing { display: grid; grid-template-columns: 158px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: #0b0c0e; border-right: 2px solid var(--accent); padding: 10px 0; overflow-y: auto; }
+.sidebar .logo { font-size: 13px; letter-spacing: .14em; padding: 0 10px 8px; }
+.side-history { display: flex; gap: 4px; padding: 0 8px 8px; }
+.side-history button { flex: 1; background: #1b1e23; color: var(--text); border: 1px solid var(--line); border-radius: 3px; cursor: pointer; padding: 2px 0; font: inherit; }
+.side-history button:disabled { opacity: .4; cursor: default; }
+.sidebar nav { display: flex; flex-direction: column; }
+.sidebar nav button { display: flex; align-items: center; gap: 7px; text-align: left; padding: 7px 10px; border-left: 3px solid transparent; color: #c9cdd2; }
+.sidebar nav button:hover:not(:disabled) { background: #1b1e23; }
+.sidebar nav button.on { border-bottom: 0; border-left-color: var(--accent); background: #22262d; color: #fff; font-weight: 600; }
+.sidebar nav button:disabled { color: #7f858e; cursor: default; }
+.sidebar nav button:focus-visible, .side-history button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sidebar kbd { font: 10px/1.4 inherit; font-family: inherit; color: var(--sub); border: 1px solid var(--line); border-radius: 3px; width: 16px; text-align: center; flex: none; }
+.side-label { flex: 1; min-width: 0; }
+.side-note { font-size: 10px; color: var(--sub); font-weight: 400; white-space: nowrap; }
+.side-note.hot { background: var(--bad); background: #a3301f; color: #fff; border-radius: 8px; padding: 0 6px; }
+.side-foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 6px; }
+/* Narrow windows, and the casting tables, get a rail of keys. */
+.app.playing.compact { grid-template-columns: 44px minmax(0, 1fr); }
+.compact .sidebar .logo, .compact .side-label, .compact .side-note:not(.hot) { display: none; }
+.compact .side-history { flex-direction: column; } .compact .sidebar nav button { padding: 8px 10px; position: relative; }
+.compact .side-note.hot { position: absolute; left: 26px; top: 2px; font-size: 0; width: 8px; height: 8px; padding: 0; }
+@media (max-width: 1150px) {
+  .app.playing { grid-template-columns: 44px minmax(0, 1fr); }
+  .playing .sidebar .logo, .playing .side-label, .playing .side-note:not(.hot) { display: none; }
+  .playing .side-history { flex-direction: column; } .playing .side-note.hot { position: absolute; left: 26px; font-size: 0; width: 8px; height: 8px; padding: 0; }
+}
+.sidebar nav button:disabled, .side-history button:disabled { opacity: 1; color: #8d929b; }
