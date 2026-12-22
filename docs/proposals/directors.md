@@ -16,8 +16,27 @@ Today a typical director's best and worst genres are 6 points of handling apart,
 
 The bot always hires the right specialist, so films come out about 3.5 points better handled. Doubling is ruled out.
 
-## Round 2 (running)
+## Round 2: wider data with lower skill, and specialist newcomers (300 paired games each, 1985)
 
-The same wider data with the pack directors' vision, craft and actor direction lowered by 3 and by 4 points, and
-newcomers with the same spread. Success: margin within about 3 points of today's, and a clear cost for hiring the
-wrong specialist.
+The pack directors' vision, craft and actor direction lowered by 3 or by 4 points; newcomers get the same spread.
+
+| | Today | Skill −3 | Skill −4 |
+|---|---|---|---|
+| Margin | 27.6% | 30.2% (+2.6 ±2.9) | 27.0% (−0.6 ±2.9) |
+| Profitable years | 68.0% | 69.0% (+1.0 ±1.7) | 68.0% (0.0 ±1.7) |
+| Films losing money | 36.5% | 35.8% (−0.7 ±0.9) | 36.1% (−0.4 ±1.0) |
+| Critic score | 68.0 | 68.3 (+0.3 ±0.3) | 67.8 (−0.2 ±0.3) |
+| Handling as hired | 78.1 | 78.9 (+0.8 ±0.1) | 78.1 (−0.1 ±0.1) |
+| Films to the top three directors | 69% | 62% | 62% |
+
+**Cost of the wrong hire** (each film re-run with the same dice and another free director; change against the best):
+
+| | Today | Skill −4 |
+|---|---|---|
+| Wrong specialist (similar general skill, weak in this genre): quality / critics | −2.5 / −3.0 | −8.2 / −8.6 |
+| … profit per $100 of cost | −$12 | −$34 |
+| … chance of losing money | +4 points | +13 points |
+| Most skilled person free, ignoring genre: quality | −0.3 | −1.5 |
+| … profit per $100 of cost | −$4 | −$8 |
+
+Skill −4 is the candidate. Still to come: games from 2005, after twenty years of newcomers.
