@@ -121,3 +121,19 @@ will lock up the talent pool.
   work instead of 24 with 8–14 roles everywhere). Now it counts only the hires it made before.
 
 Round 2 re-measures with both fixed. Everything stays off.
+
+## Measurement, round 2: both flaws fixed (300 paired ten-year games each)
+
+| | Today | Normal size mix | Every film 8–14 roles |
+|---|---|---|---|
+| Best star free for a lead | 52.9% | 52.2% (−0.8 ±1.3) | 41.0% (−12.0 ±1.3) |
+| First choice for a lead free | 47.7% | 42.8% (−4.8 ±1.2) | 27.1% (−20.5 ±1.2) |
+| Top 20 names free for a lead | 78.7% | 76.4% (−2.3 ±0.3) | 64.2% (−14.5 ±0.4) |
+| First two supporting choices free (non-stars) | 54.6% | 58.0% (+3.4 ±1.0) | 20.3% (−34.3 ±1.0) |
+| Mid-level actors (draw 40–59): films a year | 1.2 | 3.6 | 5.8 |
+| Margin | 28.0% | 31.2% (+3.2 ±3.5) | 33.4% (+5.4 ±3.3) |
+| Profitable years | 68.7% | 70.1% (+1.5 ±1.8) | 69.6% (+0.9 ±1.9) |
+| Critic score | 68.1 | 67.9 (−0.2 ±0.3) | 66.8 (−1.3 ±0.4) |
+
+Recommendation: switch on the normal size mix. Making every film 8–14 roles is a stress test, not a setting: about
+230 working actors can't fill it. Waiting for the owner.
