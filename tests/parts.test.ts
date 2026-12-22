@@ -34,13 +34,14 @@ describe('the parts of a script', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it('costs what three people do, whatever the size (cameos aside)', () => {
+  it('pays full rates up to belowLeadPay times what two supporting players cost, then shares that out (cameos aside)', () => {
     const on = withCasting(ON);
     const share = on.cfg.salary.roleShare;
     for (const scope of [0.6, 1, 1.5, 2.3]) {
       const roles = scriptParts(on, script('fee', scope)).filter((p) => !p.optional).map((p) => p.role);
-      const below = roles.slice(1).reduce((s, r) => s + share[r], 0) * castFeeScale(on, roles);
-      expect(below).toBeCloseTo(2 * share.supporting, 6);
+      const full = roles.slice(1).reduce((s, r) => s + share[r], 0);
+      expect(full * castFeeScale(on, roles)).toBeCloseTo(Math.min(full, on.cfg.casting.belowLeadPay * 2 * share.supporting), 6);
+      if (scope <= 1) expect(castFeeScale(on, roles)).toBe(1); else expect(castFeeScale(on, roles)).toBeLessThan(1);
     }
     expect(castFeeScale(on, ['voice', 'voice', 'supporting'])).toBe(1);
   });
@@ -57,9 +58,11 @@ describe('the parts of a script', () => {
     const on = withCasting(ON);
     const d = { year: 1985, week: 1 };
     const solo = (id: string) => starPower(on, [{ personId: id, role: 'lead' }], d).draw;
-    const people = Object.values(on.db.actors).slice(0, 2).map((a) => a.id).sort((a, b) => solo(a) - solo(b));
+    const ranked = Object.keys(on.db.actors).sort((a, b) => solo(a) - solo(b));
+    const people = [ranked[0]!, ranked.at(-1)!];
+    const w = on.cfg.casting.coLeadStarShare;
     const both = starPower(on, [{ personId: people[0]!, role: 'lead' }, { personId: people[1]!, role: 'co_lead' }], d).draw;
-    expect(both).toBeCloseTo((solo(people[0]!) + 0.5 * solo(people[1]!)) / 1.5, 6);
+    expect(both).toBeCloseTo((solo(people[0]!) + w * solo(people[1]!)) / (1 + w), 6);
     expect(starPower(on, [{ personId: people[1]!, role: 'lead' }, { personId: people[0]!, role: 'co_lead' }], d).draw).toBeCloseTo(solo(people[1]!), 6);
   });
 });

@@ -71,8 +71,8 @@ describe('weekly game: several projects at once', () => {
     const live = g.play.slate.filter((p) => !p.result);
     expect(live.length).toBe(3);
     expect(new Set(live.map((p) => stageOf(ctxOf(g), p, g.play.date))).size).toBeGreaterThan(1);
-    // Nobody is booked on two of them at once.
-    const people = live.flatMap((p) => [p.directorId, ...p.cast.map((c) => c.personId)]);
+    // Nobody directs or leads two of them at once (smaller parts may overlap).
+    const people = live.flatMap((p) => [p.directorId, ...p.cast.filter((c) => c.role === 'lead' || c.role === 'co_lead' || c.role === 'voice').map((c) => c.personId)]);
     expect(new Set(people).size).toBe(people.length);
     g = weeks(g, 80);
     for (const id of ids) expect(g.play.films.some((f) => f.id === id), `film ${id} released and closed its run`).toBe(true);
@@ -177,11 +177,15 @@ describe('weekly game: the world around you', () => {
     expect(share).toBeLessThan(0.7);
     const credited = g.world.films.filter((f) => f.source === 'background' && f.credits.length > 0);
     expect(credited.length).toBeGreaterThan(5);
-    // Nobody is on two shoots at once.
+    // Nobody directs or leads two at once, and nobody holds more jobs at once than the rule allows.
+    const top = new Set(['lead', 'co_lead', 'voice', 'director']);
+    let doubled = 0;
     for (const b of g.play.bookings) {
-      const clash = g.play.bookings.find((x) => x !== b && x.personId === b.personId && x.from < b.to && x.to > b.from);
-      expect(clash).toBeUndefined();
+      const atStart = g.play.bookings.filter((x) => x.personId === b.personId && x.from <= b.from && x.to > b.from);
+      expect(atStart.length).toBeLessThanOrEqual(defaultBalance.casting.maxJobs);
+      if (atStart.length > 1) { doubled++; expect(atStart.filter((x) => top.has(x.role)).length).toBeLessThanOrEqual(1); }
     }
+    expect(doubled).toBeGreaterThan(0);
     expect(bookingClash(g.play, 'nobody', 0, 1e9)).toBeUndefined();
   });
 

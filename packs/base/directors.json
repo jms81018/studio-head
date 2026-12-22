@@ -16,17 +16,23 @@
       "base": 1000000
     },
     "genres": {
-      "base:genre.drama": 15,
-      "base:genre.scifi": 10,
-      "base:genre.comedy": -10
+      "base:genre.action": -14,
+      "base:genre.comedy": -18,
+      "base:genre.drama": 22,
+      "base:genre.horror": 4,
+      "base:genre.scifi": 16,
+      "base:genre.fantasy": 4,
+      "base:genre.thriller": 6,
+      "base:genre.romance": 6,
+      "base:genre.animation": -11
     },
     "tags": [
       "auteur"
     ],
     "stats": {
-      "vision": 92,
-      "craft": 80,
-      "actorDirection": 76,
+      "vision": 88,
+      "craft": 76,
+      "actorDirection": 72,
       "commercial": 42
     },
     "hidden": {
@@ -60,17 +66,22 @@
       "base": 800000
     },
     "genres": {
-      "base:genre.action": 15,
-      "base:genre.thriller": 10,
-      "base:genre.romance": -5
+      "base:genre.action": 24,
+      "base:genre.comedy": -4,
+      "base:genre.drama": -6,
+      "base:genre.scifi": 8,
+      "base:genre.fantasy": 2,
+      "base:genre.thriller": 16,
+      "base:genre.romance": -16,
+      "base:genre.animation": -8
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 62,
-      "craft": 86,
-      "actorDirection": 60,
+      "vision": 58,
+      "craft": 82,
+      "actorDirection": 56,
       "commercial": 82
     },
     "hidden": {
@@ -104,17 +115,22 @@
       "base": 350000
     },
     "genres": {
-      "base:genre.comedy": 15,
-      "base:genre.romance": 5,
-      "base:genre.animation": 5
+      "base:genre.action": -6,
+      "base:genre.comedy": 22,
+      "base:genre.drama": 2,
+      "base:genre.horror": -12,
+      "base:genre.scifi": -10,
+      "base:genre.thriller": -8,
+      "base:genre.romance": 14,
+      "base:genre.animation": 13
     },
     "tags": [
       "journeyman"
     ],
     "stats": {
-      "vision": 42,
-      "craft": 58,
-      "actorDirection": 72,
+      "vision": 38,
+      "craft": 54,
+      "actorDirection": 68,
       "commercial": 74
     },
     "hidden": {
@@ -149,16 +165,22 @@
       "base": 1095000
     },
     "genres": {
-      "base:genre.horror": 14,
-      "base:genre.thriller": 9
+      "base:genre.action": 2,
+      "base:genre.drama": -6,
+      "base:genre.horror": 24,
+      "base:genre.scifi": 8,
+      "base:genre.fantasy": 4,
+      "base:genre.thriller": 14,
+      "base:genre.romance": -15,
+      "base:genre.animation": -10
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 62,
-      "craft": 50,
-      "actorDirection": 38,
+      "vision": 58,
+      "craft": 46,
+      "actorDirection": 34,
       "commercial": 34
     },
     "hidden": {
@@ -193,15 +215,22 @@
       "base": 1701000
     },
     "genres": {
-      "base:genre.thriller": 11
+      "base:genre.action": 6,
+      "base:genre.comedy": -10,
+      "base:genre.drama": 8,
+      "base:genre.horror": 10,
+      "base:genre.fantasy": -8,
+      "base:genre.thriller": 24,
+      "base:genre.romance": -4,
+      "base:genre.animation": -15
     },
     "tags": [
       "auteur"
     ],
     "stats": {
-      "vision": 74,
-      "craft": 54,
-      "actorDirection": 51,
+      "vision": 70,
+      "craft": 50,
+      "actorDirection": 47,
       "commercial": 50
     },
     "hidden": {
@@ -236,16 +265,21 @@
       "base": 1543000
     },
     "genres": {
-      "base:genre.fantasy": 11,
-      "base:genre.thriller": 11
+      "base:genre.action": -4,
+      "base:genre.comedy": -14,
+      "base:genre.drama": 8,
+      "base:genre.horror": 14,
+      "base:genre.fantasy": 24,
+      "base:genre.thriller": 16,
+      "base:genre.animation": -14
     },
     "tags": [
       "auteur"
     ],
     "stats": {
-      "vision": 89,
-      "craft": 53,
-      "actorDirection": 59,
+      "vision": 85,
+      "craft": 49,
+      "actorDirection": 55,
       "commercial": 32
     },
     "hidden": {
@@ -280,16 +314,23 @@
       "base": 891000
     },
     "genres": {
-      "base:genre.comedy": 7,
-      "base:genre.romance": 10
+      "base:genre.action": -16,
+      "base:genre.comedy": 12,
+      "base:genre.drama": 14,
+      "base:genre.horror": -14,
+      "base:genre.scifi": -10,
+      "base:genre.fantasy": -4,
+      "base:genre.thriller": -4,
+      "base:genre.romance": 24,
+      "base:genre.animation": 5
     },
     "tags": [
       "auteur"
     ],
     "stats": {
-      "vision": 55,
-      "craft": 27,
-      "actorDirection": 46,
+      "vision": 51,
+      "craft": 23,
+      "actorDirection": 42,
       "commercial": 64
     },
     "hidden": {
@@ -324,16 +365,22 @@
       "base": 1047000
     },
     "genres": {
-      "base:genre.animation": 15,
-      "base:genre.fantasy": 9
+      "base:genre.action": -10,
+      "base:genre.comedy": 10,
+      "base:genre.horror": -14,
+      "base:genre.scifi": 2,
+      "base:genre.fantasy": 18,
+      "base:genre.thriller": -12,
+      "base:genre.romance": 4,
+      "base:genre.animation": 24
     },
     "tags": [
       "auteur"
     ],
     "stats": {
-      "vision": 68,
-      "craft": 49,
-      "actorDirection": 60,
+      "vision": 64,
+      "craft": 45,
+      "actorDirection": 56,
       "commercial": 56
     },
     "hidden": {
@@ -368,16 +415,20 @@
       "base": 1273000
     },
     "genres": {
-      "base:genre.drama": 12,
-      "base:genre.romance": 12
+      "base:genre.action": -10,
+      "base:genre.comedy": 4,
+      "base:genre.drama": 18,
+      "base:genre.horror": -14,
+      "base:genre.scifi": -10,
+      "base:genre.romance": 24
     },
     "tags": [
       "commercial"
     ],
     "stats": {
-      "vision": 67,
-      "craft": 63,
-      "actorDirection": 46,
+      "vision": 63,
+      "craft": 59,
+      "actorDirection": 42,
       "commercial": 45
     },
     "hidden": {
@@ -412,16 +463,21 @@
       "base": 535000
     },
     "genres": {
-      "base:genre.horror": 9,
-      "base:genre.scifi": 10
+      "base:genre.comedy": -14,
+      "base:genre.drama": 4,
+      "base:genre.horror": 16,
+      "base:genre.scifi": 24,
+      "base:genre.thriller": 10,
+      "base:genre.romance": -16,
+      "base:genre.animation": -8
     },
     "tags": [
       "auteur"
     ],
     "stats": {
-      "vision": 57,
-      "craft": 61,
-      "actorDirection": 67,
+      "vision": 53,
+      "craft": 57,
+      "actorDirection": 63,
       "commercial": 23
     },
     "hidden": {
@@ -456,16 +512,23 @@
       "base": 1201000
     },
     "genres": {
-      "base:genre.fantasy": 9,
-      "base:genre.scifi": 15
+      "base:genre.action": 16,
+      "base:genre.comedy": -4,
+      "base:genre.drama": -14,
+      "base:genre.horror": 4,
+      "base:genre.scifi": 24,
+      "base:genre.fantasy": 16,
+      "base:genre.thriller": -2,
+      "base:genre.romance": -14,
+      "base:genre.animation": -2
     },
     "tags": [
       "commercial"
     ],
     "stats": {
-      "vision": 45,
-      "craft": 79,
-      "actorDirection": 48,
+      "vision": 41,
+      "craft": 75,
+      "actorDirection": 44,
       "commercial": 73
     },
     "hidden": {
@@ -500,16 +563,22 @@
       "base": 646000
     },
     "genres": {
-      "base:genre.scifi": 11,
-      "base:genre.drama": 8
+      "base:genre.action": -4,
+      "base:genre.comedy": -8,
+      "base:genre.drama": 16,
+      "base:genre.horror": -4,
+      "base:genre.scifi": 24,
+      "base:genre.thriller": 10,
+      "base:genre.romance": -4,
+      "base:genre.animation": -14
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 62,
-      "craft": 57,
-      "actorDirection": 59,
+      "vision": 58,
+      "craft": 53,
+      "actorDirection": 55,
       "commercial": 37
     },
     "hidden": {
@@ -544,16 +613,22 @@
       "base": 2258000
     },
     "genres": {
-      "base:genre.romance": 11,
-      "base:genre.fantasy": 11
+      "base:genre.action": -6,
+      "base:genre.comedy": 6,
+      "base:genre.drama": 10,
+      "base:genre.horror": -14,
+      "base:genre.scifi": -4,
+      "base:genre.fantasy": 20,
+      "base:genre.thriller": -4,
+      "base:genre.romance": 22
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 65,
-      "craft": 83,
-      "actorDirection": 64,
+      "vision": 61,
+      "craft": 79,
+      "actorDirection": 60,
       "commercial": 70
     },
     "hidden": {
@@ -588,16 +663,21 @@
       "base": 1141000
     },
     "genres": {
-      "base:genre.fantasy": 10,
-      "base:genre.action": 5
+      "base:genre.action": 14,
+      "base:genre.comedy": -8,
+      "base:genre.drama": -4,
+      "base:genre.scifi": 8,
+      "base:genre.fantasy": 24,
+      "base:genre.thriller": -6,
+      "base:genre.romance": -13
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 62,
-      "craft": 69,
-      "actorDirection": 59,
+      "vision": 58,
+      "craft": 65,
+      "actorDirection": 55,
       "commercial": 35
     },
     "hidden": {
@@ -632,16 +712,22 @@
       "base": 899000
     },
     "genres": {
-      "base:genre.thriller": 8,
-      "base:genre.comedy": 8
+      "base:genre.comedy": 18,
+      "base:genre.drama": 8,
+      "base:genre.horror": -8,
+      "base:genre.scifi": -10,
+      "base:genre.fantasy": -12,
+      "base:genre.thriller": 20,
+      "base:genre.romance": 6,
+      "base:genre.animation": -8
     },
     "tags": [
       "journeyman"
     ],
     "stats": {
-      "vision": 54,
-      "craft": 37,
-      "actorDirection": 49,
+      "vision": 50,
+      "craft": 33,
+      "actorDirection": 45,
       "commercial": 40
     },
     "hidden": {
@@ -676,16 +762,22 @@
       "base": 1502000
     },
     "genres": {
-      "base:genre.animation": 15,
-      "base:genre.comedy": 7
+      "base:genre.action": -10,
+      "base:genre.comedy": 16,
+      "base:genre.horror": -14,
+      "base:genre.scifi": 2,
+      "base:genre.fantasy": 12,
+      "base:genre.thriller": -14,
+      "base:genre.romance": 2,
+      "base:genre.animation": 26
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 65,
-      "craft": 76,
-      "actorDirection": 41,
+      "vision": 61,
+      "craft": 72,
+      "actorDirection": 37,
       "commercial": 68
     },
     "hidden": {
@@ -720,16 +812,23 @@
       "base": 950000
     },
     "genres": {
-      "base:genre.horror": 12,
-      "base:genre.comedy": 8
+      "base:genre.action": -2,
+      "base:genre.comedy": 18,
+      "base:genre.drama": -12,
+      "base:genre.horror": 24,
+      "base:genre.scifi": 4,
+      "base:genre.fantasy": 2,
+      "base:genre.thriller": 8,
+      "base:genre.romance": -10,
+      "base:genre.animation": -14
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 48,
-      "craft": 55,
-      "actorDirection": 56,
+      "vision": 44,
+      "craft": 51,
+      "actorDirection": 52,
       "commercial": 47
     },
     "hidden": {
@@ -764,16 +863,22 @@
       "base": 936000
     },
     "genres": {
-      "base:genre.action": 12,
-      "base:genre.comedy": 12
+      "base:genre.action": 22,
+      "base:genre.comedy": 20,
+      "base:genre.drama": -16,
+      "base:genre.horror": 10,
+      "base:genre.fantasy": -4,
+      "base:genre.thriller": 6,
+      "base:genre.romance": -4,
+      "base:genre.animation": -12
     },
     "tags": [
       "commercial"
     ],
     "stats": {
-      "vision": 27,
-      "craft": 26,
-      "actorDirection": 52,
+      "vision": 23,
+      "craft": 22,
+      "actorDirection": 48,
       "commercial": 97
     },
     "hidden": {
@@ -808,16 +913,20 @@
       "base": 1261000
     },
     "genres": {
-      "base:genre.thriller": 13,
-      "base:genre.action": 8
+      "base:genre.action": 22,
+      "base:genre.drama": -6,
+      "base:genre.fantasy": -6,
+      "base:genre.thriller": 22,
+      "base:genre.romance": -12,
+      "base:genre.animation": -4
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 42,
-      "craft": 68,
-      "actorDirection": 38,
+      "vision": 38,
+      "craft": 64,
+      "actorDirection": 34,
       "commercial": 71
     },
     "hidden": {
@@ -852,16 +961,22 @@
       "base": 1898000
     },
     "genres": {
-      "base:genre.action": 14,
-      "base:genre.scifi": 8
+      "base:genre.action": 26,
+      "base:genre.comedy": -8,
+      "base:genre.drama": -10,
+      "base:genre.scifi": 14,
+      "base:genre.fantasy": 4,
+      "base:genre.thriller": 10,
+      "base:genre.romance": -8,
+      "base:genre.animation": -8
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 52,
-      "craft": 88,
-      "actorDirection": 50,
+      "vision": 48,
+      "craft": 84,
+      "actorDirection": 46,
       "commercial": 46
     },
     "hidden": {
@@ -896,16 +1011,23 @@
       "base": 1223000
     },
     "genres": {
-      "base:genre.drama": 14,
-      "base:genre.thriller": 8
+      "base:genre.action": -6,
+      "base:genre.comedy": -4,
+      "base:genre.drama": 24,
+      "base:genre.horror": -12,
+      "base:genre.scifi": -8,
+      "base:genre.fantasy": -10,
+      "base:genre.thriller": 18,
+      "base:genre.romance": 8,
+      "base:genre.animation": -12
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 38,
-      "craft": 75,
-      "actorDirection": 52,
+      "vision": 34,
+      "craft": 71,
+      "actorDirection": 48,
       "commercial": 48
     },
     "hidden": {
@@ -940,17 +1062,23 @@
       "base": 2647000
     },
     "genres": {
-      "base:genre.romance": 12,
-      "base:genre.comedy": 7,
-      "base:genre.fantasy": 6
+      "base:genre.action": -14,
+      "base:genre.comedy": 16,
+      "base:genre.drama": 8,
+      "base:genre.horror": -16,
+      "base:genre.scifi": -12,
+      "base:genre.fantasy": 12,
+      "base:genre.thriller": -8,
+      "base:genre.romance": 24,
+      "base:genre.animation": 10
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 73,
-      "craft": 92,
-      "actorDirection": 61,
+      "vision": 69,
+      "craft": 88,
+      "actorDirection": 57,
       "commercial": 50
     },
     "hidden": {
@@ -985,16 +1113,22 @@
       "base": 2196000
     },
     "genres": {
-      "base:genre.animation": 11,
-      "base:genre.fantasy": 8
+      "base:genre.action": 4,
+      "base:genre.comedy": 10,
+      "base:genre.drama": -4,
+      "base:genre.horror": -16,
+      "base:genre.fantasy": 14,
+      "base:genre.thriller": -10,
+      "base:genre.romance": 2,
+      "base:genre.animation": 22
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 53,
-      "craft": 87,
-      "actorDirection": 38,
+      "vision": 49,
+      "craft": 83,
+      "actorDirection": 34,
       "commercial": 68
     },
     "hidden": {
@@ -1029,16 +1163,22 @@
       "base": 1302000
     },
     "genres": {
-      "base:genre.drama": 10,
-      "base:genre.action": 8
+      "base:genre.action": 20,
+      "base:genre.comedy": -14,
+      "base:genre.drama": 20,
+      "base:genre.horror": -8,
+      "base:genre.scifi": -4,
+      "base:genre.fantasy": 14,
+      "base:genre.romance": 4,
+      "base:genre.animation": -14
     },
     "tags": [
       "auteur"
     ],
     "stats": {
-      "vision": 79,
-      "craft": 79,
-      "actorDirection": 60,
+      "vision": 75,
+      "craft": 75,
+      "actorDirection": 56,
       "commercial": 40
     },
     "hidden": {
@@ -1073,16 +1213,22 @@
       "base": 2142000
     },
     "genres": {
-      "base:genre.action": 7,
-      "base:genre.drama": 9
+      "base:genre.action": 20,
+      "base:genre.comedy": -12,
+      "base:genre.drama": 20,
+      "base:genre.horror": -2,
+      "base:genre.scifi": -6,
+      "base:genre.fantasy": -10,
+      "base:genre.thriller": 14,
+      "base:genre.animation": -10
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 54,
-      "craft": 88,
-      "actorDirection": 68,
+      "vision": 50,
+      "craft": 84,
+      "actorDirection": 64,
       "commercial": 52
     },
     "hidden": {
@@ -1117,16 +1263,21 @@
       "base": 1537000
     },
     "genres": {
-      "base:genre.horror": 12,
-      "base:genre.thriller": 7
+      "base:genre.action": -2,
+      "base:genre.drama": 2,
+      "base:genre.horror": 24,
+      "base:genre.fantasy": 6,
+      "base:genre.thriller": 16,
+      "base:genre.romance": -10,
+      "base:genre.animation": -15
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 69,
-      "craft": 73,
-      "actorDirection": 69,
+      "vision": 65,
+      "craft": 69,
+      "actorDirection": 65,
       "commercial": 51
     },
     "hidden": {
@@ -1161,16 +1312,22 @@
       "base": 2118000
     },
     "genres": {
-      "base:genre.action": 7,
-      "base:genre.romance": 12
+      "base:genre.action": 12,
+      "base:genre.comedy": 8,
+      "base:genre.drama": -6,
+      "base:genre.horror": -12,
+      "base:genre.scifi": -4,
+      "base:genre.thriller": 4,
+      "base:genre.romance": 24,
+      "base:genre.animation": -8
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 61,
-      "craft": 79,
-      "actorDirection": 42,
+      "vision": 57,
+      "craft": 75,
+      "actorDirection": 38,
       "commercial": 90
     },
     "hidden": {
@@ -1205,16 +1362,22 @@
       "base": 1037000
     },
     "genres": {
-      "base:genre.romance": 9,
-      "base:genre.drama": 14
+      "base:genre.action": -8,
+      "base:genre.comedy": -4,
+      "base:genre.drama": 26,
+      "base:genre.horror": -12,
+      "base:genre.scifi": -8,
+      "base:genre.fantasy": -4,
+      "base:genre.thriller": 2,
+      "base:genre.romance": 18
     },
     "tags": [
       "craftsman"
     ],
     "stats": {
-      "vision": 44,
-      "craft": 59,
-      "actorDirection": 62,
+      "vision": 40,
+      "craft": 55,
+      "actorDirection": 58,
       "commercial": 47
     },
     "hidden": {
@@ -1249,16 +1412,20 @@
       "base": 862000
     },
     "genres": {
-      "base:genre.thriller": 10,
-      "base:genre.drama": 7
+      "base:genre.comedy": -8,
+      "base:genre.drama": 18,
+      "base:genre.horror": -4,
+      "base:genre.fantasy": -12,
+      "base:genre.thriller": 22,
+      "base:genre.animation": -10
     },
     "tags": [
       "auteur"
     ],
     "stats": {
-      "vision": 64,
-      "craft": 44,
-      "actorDirection": 40,
+      "vision": 60,
+      "craft": 40,
+      "actorDirection": 36,
       "commercial": 41
     },
     "hidden": {
@@ -1293,16 +1460,22 @@
       "base": 1256000
     },
     "genres": {
-      "base:genre.drama": 8,
-      "base:genre.romance": 6
+      "base:genre.action": -10,
+      "base:genre.comedy": 6,
+      "base:genre.drama": 22,
+      "base:genre.horror": -8,
+      "base:genre.scifi": -6,
+      "base:genre.fantasy": -4,
+      "base:genre.romance": 16,
+      "base:genre.animation": -8
     },
     "tags": [
       "auteur"
     ],
     "stats": {
-      "vision": 61,
-      "craft": 42,
-      "actorDirection": 77,
+      "vision": 57,
+      "craft": 38,
+      "actorDirection": 73,
       "commercial": 52
     },
     "hidden": {

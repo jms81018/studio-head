@@ -1,7 +1,7 @@
 # Proposal: ensembles, characters and genre skills
 
-> **Status: approved to build; bigger casts are built and OFF until measured.** Characters, the new casting
-> screen and "Cast the rest" are on for today's three-part films. Settings: `config/balance.json` → `casting`.
+> **Status: on** (owner approved, round 4 at the end). Characters, the new casting screen, "Cast the rest"
+> and bigger casts are all live. Where the text differs from round 4, round 4 is right. Settings: `config/balance.json` → `casting`.
 >
 > Built differently from the text below: event films have one lead and one or two co-leads (never two full
 > leads); fees below the lead shrink so a full cast costs what two supporting players do today, except that
@@ -181,4 +181,4 @@ Co-lead star power share 0.25 (was 0.5); shared supporting fees x2.2, never abov
 **Every limit is met.** Correction to the follow-up above: the higher fees did NOT bring total fees level with today (still
 about 2 points less of a film's cost in 1985); the bot hires cheaper supporting players instead, and the 24-game calibration was noise.
 For the same people, the parts below the lead now cost about twice the first version: full rate on a small or standard film,
-about 79% on a big one and 55% on an event film. Waiting for the owner's approval.
+about 79% on a big one and 55% on an event film. Approved and switched on.

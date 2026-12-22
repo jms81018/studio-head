@@ -277,7 +277,7 @@ export const BalanceConfig = z.object({
     heatScale: z.number().min(1).max(60), crowdScale: z.number().min(1).max(60),
   }),
   casting: z.object({
-    ensembles: z.boolean(), overlap: z.boolean(), rivalCasts: z.boolean(), scaleFees: z.boolean(),
+    ensembles: z.boolean(), overlap: z.boolean(), rivalCasts: z.boolean(), scaleFees: z.boolean(), belowLeadPay: z.number().positive(),
     sizes: z.array(z.object({
       below: z.number().positive(),
       coLead: z.tuple([z.number().int().min(0), z.number().int().min(0)]), supporting: z.tuple([z.number().int().min(1), z.number().int().min(1)]),

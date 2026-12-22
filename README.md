@@ -68,8 +68,9 @@ what could cost you the job. Pages marked "soon" aren't built yet.
 
 **Casting:** every part is a named character with a playing age and type. Pick the parts you care about, then
 **Cast the rest**: the casting director fills the others within the budget you set. Their picks are a draft:
-swap anyone, keep some or all, then go on. To try bigger casts early (dev server only), open
-`http://localhost:5173/?set=casting.ensembles=true&set=casting.overlap=true&set=casting.rivalCasts=true`.
+swap anyone, keep some or all, then go on. Casts grow with the
+film: 3 parts on a small one, up to 13 or so on an event film. People below star level can hold two jobs at once, but
+nobody leads two films at a time.
 
 **The campaign desk:** after greenlight, click a film on the slate board to see its hype, time the
 trailer, send people on a press tour, and change the spend or the release date. A standard trailer with no
@@ -155,7 +156,7 @@ npm run test:desktop                                           # drives the real
 node tools/dev/browser-check.cjs                               # with npm run dev running: plays the hub in a
                                                                # real browser, screenshots to reports/screens/
 node tools/dev/campaign-check.cjs                              # with npm run dev running: trailer, press tour, spend and date changes
-node tools/dev/casting-check.cjs                               # with npm run dev running: parts, Cast the rest, with bigger casts switched on
+node tools/dev/casting-check.cjs                               # with npm run dev running: parts, Cast the rest, on a full event-size cast
 node tools/dev/pages-check.cjs                                 # with npm run dev running: the sidebar, Projects, Talent, Back/Forward
 node tools/dev/skills-check.cjs                                # with npm run dev running: genre columns, marks and sorting when casting
 node tools/dev/contrast-check.cjs                              # with npm run dev running: finds text that is too faint to read on any screen

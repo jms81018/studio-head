@@ -261,16 +261,16 @@ Next actions:
      difficulty; not fixed now (owner's call).
 8½. **From the owner's playtest (order approved):** ranked in
    [docs/proposals/playtest-gaps.md](docs/proposals/playtest-gaps.md). Legibility is done (contrast only).
-   1. Genre skills shown for every actor and director (display only): **done**. Next to it: wider director
-      specialties in the pack data, then double weight if needed, both being measured (not on).
+   1. Genre skills shown for every actor and director (display only): **done**. Director specialties are
+      **on** (wide data, skill −4, wide newcomers; no doubled weight).
    2. TEW-style sidebar with ten pages ([navigation.md](docs/proposals/navigation.md)): the frame,
       **Projects** and **Talent** (with a page per person and a shortlist) are **built**. Studio, History and
       Database moved in. **Calendar**, **Finances** and **Board** are built. Next: Industry, News and gossip. Awards joins as
       the eleventh page with step 9.
    3. Actors on several films at once, narrow version ([workload.md](docs/proposals/workload.md), round 3):
-      **measured, not on.** Recommended with bigger rival casts, switched on together with item 4.
+      **on**, with bigger rival casts, since item 4.
    4. Characters per script and bigger casts ([casting.md](docs/proposals/casting.md)), with
-      "Cast the rest": lock roles, auto-fill within a budget, swap the draft, confirm.
+      "Cast the rest": lock roles, auto-fill within a budget, swap the draft, confirm. **Built and on.**
       **Before franchise mods** (owner): a slate with many 8 to 14 role films needs a larger pool of mid-level
       actors than the base pack's 230 or so working actors (in the stress test, first choices for supporting roles
       were free only 20% of the time). Measure it when the mod work starts.

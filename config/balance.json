@@ -320,8 +320,8 @@
     "directorStatMean": 55,
     "directorStatSd": 13,
     "directorBoost": 18,
-    "_directorSpread": "Newcomer directors as real specialists: one to strengthsMax strong genres, some weak ones, the rest in between (genre points; each is worth quality.director.genreAffinityPoints). Off: two small bonuses, as before. Off until the owner has approved the measurements.",
-    "directorSpread": { "enabled": false, "strengthsMax": 2, "weaknesses": 2, "strength": [18, 25], "weakness": [-17, -11], "other": [-7, 9] }
+    "_directorSpread": "Newcomer directors as real specialists: one to strengthsMax strong genres, some weak ones, the rest in between (genre points; each is worth quality.director.genreAffinityPoints). Off: two small bonuses, as before. On (owner approved, with skill -4 for the pack directors; docs/proposals/directors.md).",
+    "directorSpread": { "enabled": true, "strengthsMax": 2, "weaknesses": 2, "strength": [18, 25], "weakness": [-17, -11], "other": [-7, 9] }
   },
   "studioSim": {
     "_readme": "The headless studio runner used by bots and the balance report. Films are greenlit through the year; costs are paid when spent and money comes back after release.",
@@ -526,12 +526,13 @@
     "crowdScale": 30
   },
   "casting": {
-    "_readme": "Bigger casts (docs/proposals/casting.md, workload.md). ensembles: scripts need casts that grow with scope (sizes: the first row whose `below` is above the script's scope; [fewest, most] per tier) instead of three people. overlap: the narrow availability rule: anyone below starDraw can hold up to maxJobs at once, leads and co-leads still clash with each other, and ensemble and cameo parts are booked only shortBookingWeeks; stars take one job at a time. rivalCasts: rival films fill the same tiers. ALL OFF until measured and approved.",
-    "ensembles": false,
-    "overlap": false,
-    "rivalCasts": false,
-    "_scaleFees": "Bigger casts share the money two supporting players cost today, so a full cast costs about what three people do. Leads, cameos and stars (starDraw and up) are paid in full: a big name is never a bargain.",
+    "_readme": "Bigger casts (docs/proposals/casting.md, workload.md). ensembles: scripts need casts that grow with scope (sizes: the first row whose `below` is above the script's scope; [fewest, most] per tier) instead of three people. overlap: the narrow availability rule: anyone below starDraw can hold up to maxJobs at once, leads and co-leads still clash with each other, and ensemble and cameo parts are booked only shortBookingWeeks; stars take one job at a time. rivalCasts: rival films fill the same tiers. ON (owner approved after 300 paired games from 1985 and from 2005, with the director change; casting.md round 4).",
+    "ensembles": true,
+    "overlap": true,
+    "rivalCasts": true,
+    "_scaleFees": "In a bigger cast the co-leads, supporting and ensemble players share at most belowLeadPay times what two supporting players cost, each never above their own full rate: full rate on small and standard films, about 79% on big and 55% on event films. Leads, cameos and stars (starDraw and up) are paid in full: a big name is never a bargain.",
     "scaleFees": true,
+    "belowLeadPay": 2.2,
     "sizes": [
       { "below": 0.8, "coLead": [0, 0], "supporting": [2, 2], "ensemble": [0, 0], "cameo": [0, 1] },
       { "below": 1.3, "coLead": [0, 1], "supporting": [2, 3], "ensemble": [1, 2], "cameo": [0, 1] },
@@ -542,7 +543,7 @@
     "maxJobs": 2,
     "shortBookingWeeks": { "ensemble": 8, "cameo": 2 },
     "_coLead": "A co-lead counts toward star power at coLeadStarShare of a lead, and takes coLeadDrawChange of a lead's rise or fall after a hit or flop.",
-    "coLeadStarShare": 0.5,
+    "coLeadStarShare": 0.25,
     "coLeadDrawChange": 0.7,
     "_characterFit": "How well someone suits the CHARACTER moves their fit: agePerYear lost per year outside the playing age (up to ageMax), typeMatch gained when one of their tags is what the part wants, typeMiss lost when none is, plus centre so a sensible pick scores what it did before. Off: characters are information only.",
     "characterFit": { "enabled": false, "agePerYear": 1.0, "ageMax": 12, "typeMatch": 3, "typeMiss": 2, "centre": 0 },

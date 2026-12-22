@@ -52,13 +52,17 @@ describe('schedules', () => {
 });
 
 describe('bookings by stage', () => {
-  it('books actors to the wrap (at least personBusyWeeks) and the director to the end of post', () => {
+  it('books actors to the wrap (at least personBusyWeeks), small parts for a few weeks, and the director to the end of post', () => {
     const g0 = startGame(packBase, MID, 1985, 'book');
     const plan = simplePlan(ctxOf(g0), g0.play)!;
     const { game, production } = greenlight(packBase, g0, plan);
     const mine = game.play.bookings.filter((b) => b.filmId === production.id);
     expect(mine.find((b) => b.role === 'director')!.to).toBe(production.schedule.ready);
-    for (const b of mine.filter((x) => x.role !== 'director')) expect(b.to).toBe(Math.max(production.schedule.wrap, absWeek(production.greenlit) + defaultBalance.studioSim.personBusyWeeks));
+    for (const b of mine.filter((x) => x.role !== 'director')) {
+      const wrap = Math.max(production.schedule.wrap, absWeek(production.greenlit) + defaultBalance.studioSim.personBusyWeeks);
+      const short = b.role === 'ensemble' || b.role === 'cameo' ? defaultBalance.casting.shortBookingWeeks[b.role] : undefined;
+      expect(b.to).toBe(short === undefined ? wrap : Math.min(wrap, b.from + short));
+    }
     expect(production.schedule.shootStart).toBe(absWeek(game.play.date) + defaultBalance.pipeline.preProductionWeeks);
   });
 });

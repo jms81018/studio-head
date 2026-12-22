@@ -104,7 +104,8 @@ export function scriptParts(ctx: SimContext, script: Pick<Script, 'id' | 'genre'
 
 /**
  * What a bigger cast does to the fees below the lead's: more parts means fewer shooting days each, so
- * together they cost what the two supporting players of a three-person cast do. 1 for casts that small.
+ * together they cost at most casting.belowLeadPay times what the two supporting players of a three-person
+ * cast do. In practice full rate on small and standard films, less on big and event ones.
  * Cameos are extras on top.
  */
 export function castFeeScale(ctx: SimContext, roles: readonly PartRole[]): number {
@@ -112,7 +113,7 @@ export function castFeeScale(ctx: SimContext, roles: readonly PartRole[]): numbe
   const share = ctx.cfg.salary.roleShare;
   const below = roles.filter((r) => r === 'co_lead' || r === 'supporting' || r === 'ensemble').reduce((s, r) => s + share[r], 0);
   const usual = share.supporting * (roles.includes('voice') ? 1 : 2);
-  return below > usual ? usual / below : 1;
+  return below > usual ? Math.min(1, ctx.cfg.casting.belowLeadPay * usual / below) : 1;
 }
 
 /** That scale for one person: leads, voices and cameos are paid in full, and a star (casting.starDraw) never discounts. */

@@ -1,7 +1,7 @@
 # Directors as real specialists
 
-> **Status: measured, waiting for approval. Nothing here is on.** Drafts: `tools/data/director-specialties.json` (pack directors,
-> not loaded by the game) and `config/balance.json` → `talent.directorSpread` (newcomers, `enabled: false`).
+> **Status: on** (owner approved): wide pack data in `packs/base/directors.json` with skill −4, wide newcomers in
+> `config/balance.json` → `talent.directorSpread`. `tools/data/director-specialties.json` is the draft it came from.
 
 Today a typical director's best and worst genres are 6 points of handling apart, so the choice barely matters.
 
