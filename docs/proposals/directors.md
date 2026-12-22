@@ -1,6 +1,6 @@
 # Directors as real specialists
 
-> **Status: being measured. Nothing here is on.** Drafts: `tools/data/director-specialties.json` (pack directors,
+> **Status: measured, waiting for approval. Nothing here is on.** Drafts: `tools/data/director-specialties.json` (pack directors,
 > not loaded by the game) and `config/balance.json` → `talent.directorSpread` (newcomers, `enabled: false`).
 
 Today a typical director's best and worst genres are 6 points of handling apart, so the choice barely matters.
@@ -39,4 +39,27 @@ The pack directors' vision, craft and actor direction lowered by 3 or by 4 point
 | Most skilled person free, ignoring genre: quality | −0.3 | −1.5 |
 | … profit per $100 of cost | −$4 | −$8 |
 
-Skill −4 is the candidate. Still to come: games from 2005, after twenty years of newcomers.
+Skill −4 is the candidate.
+
+## Round 3: long games (300 paired ten-year games each, starting in 2005 after twenty years of newcomers)
+
+By then about 27 of the 44 working directors are newcomers. Pack directors: wide data, skill −4 in both trial columns.
+
+| | Today | Newcomers as today | Newcomers with the wide spread |
+|---|---|---|---|
+| Typical director, best genre against worst | 6 | 10.6 | 18.5 |
+| Strong director-genre pairings at the end (genre value 16+) | 0 | 30 | 70 |
+| Films the bot gives to newcomers | 42% | 43% (+0.5 ±1.0) | 56% (+13.8 ±1.6) |
+| Films to the top three directors | 72% | 67% | 62% |
+| Margin | 1.3% | 1.0% (−0.3 ±1.9) | 3.7% (+2.4 ±2.0) |
+| Profitable years | 52.4% | 51.1% (−1.3 ±1.9) | 53.0% (+0.5 ±1.8) |
+| Films losing money | 49.7% | 49.8% (+0.1 ±1.3) | 49.2% (−0.5 ±1.2) |
+| Critic score | 65.6 | 65.3 (−0.3 ±0.4) | 65.7 (+0.1 ±0.4) |
+| Wrong specialist: quality / critics | −1.9 / −2.3 | −3.0 / −3.2 | −7.0 / −7.3 |
+| … profit per $100 of cost | −$7 | −$10 | −$22 |
+| … chance of losing money | +4 points | +5 points | +12 points |
+
+Without the newcomer spread, specialists thin out and the wrong hire stops costing much. With it they hold. The
+margin rise is small but outside the noise (newcomers' general skill was not lowered), and inside the ±3 points allowed.
+
+**Recommendation:** skill −4, wide pack data and wide newcomers, together. Waiting for the user's approval.

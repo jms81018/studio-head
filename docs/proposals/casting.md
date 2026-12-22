@@ -137,3 +137,5 @@ Round 2 re-measures with both fixed. Everything stays off.
 
 Recommendation: switch on the normal size mix. Making every film 8–14 roles is a stress test, not a setting: about
 230 working actors can't fill it. Waiting for the owner.
+
+**Save size** (one 40-year game each): 0.69 MB compressed today, 0.96 MB with full casts; loading stays at about 0.1 to 0.3 seconds (goal: under 2 MB and 1 second).
