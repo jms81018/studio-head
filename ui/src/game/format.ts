@@ -25,6 +25,8 @@ export const personName = (p: { name: { first: string; last: string; billing?: s
 /** CSS class for a 0–100 stat. */
 export const statClass = (v: number) => (v >= 75 ? 'hi' : v >= 55 ? 'mid' : v >= 35 ? 'lo' : 'vlo');
 
+/** How full a weekend is. The figure counts the weekend after at half weight, so an ordinary one reads about 1.5. */
+export const crowdLevel = (crowding: number): 'open' | 'busy' | 'crowded' => (crowding > 1.9 ? 'crowded' : crowding > 1.5 ? 'busy' : 'open');
 export const seasonLabel = (s: number) => (s >= 1.25 ? 'Peak season' : s >= 1.1 ? 'Busy season' : s >= 0.95 ? 'Normal' : 'Quiet season');
 
 const luminance = (hex: string) => {

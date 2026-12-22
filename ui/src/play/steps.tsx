@@ -7,7 +7,7 @@ import {
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
 import { GenreCells, GenreHeads, RangeBar, SortHead, Stat } from '../components/bits';
-import { dateLabel, money, personName, seasonLabel, textOn } from '../game/format';
+import { crowdLevel, dateLabel, money, personName, seasonLabel, textOn } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 
 const scopeLabel = (s: number) => (s < 0.75 ? 'Small' : s < 1.25 ? 'Standard' : s < 1.75 ? 'Big' : 'Epic');
@@ -352,11 +352,11 @@ export function ReleaseStep() {
       <div className="calendar">
         {weeks.map((w) => {
           const on = sel === w;
-          const crowd = w.crowding;
+          const crowd = crowdLevel(w.crowding);
           return (
             <div key={`${w.date.year}-${w.date.week}`} className={`cal ${on ? 'on' : ''}`} onClick={() => g.setDraft({ release: w.date, marketing })}
               title={`${dateLabel(w.date)} · ${seasonLabel(w.season)} · ${w.rivals.length} rival release(s)${w.rivals.length ? ': ' + w.rivals.map((r) => r.record.title).join(', ') : ''}`}>
-              <div className="cal-bar" style={{ height: `${w.season * 50}px`, background: crowd > 1.25 ? 'var(--bad)' : crowd > 1.05 ? '#b08a2a' : 'var(--good)' }} />
+              <div className="cal-bar" style={{ height: `${w.season * 50}px`, background: crowd === 'crowded' ? 'var(--bad)' : crowd === 'busy' ? '#b08a2a' : 'var(--good)' }} />
               <div className="cal-n">{w.rivals.length || ''}</div>
               <div className="cal-d">{dateLabel(w.date).split(',')[0]}</div>
             </div>

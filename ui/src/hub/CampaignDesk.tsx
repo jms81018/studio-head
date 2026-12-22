@@ -3,7 +3,7 @@ import {
   absWeek, campaignOf, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
   trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming,
 } from '../../../engine';
-import { dateLabel, money, personName, seasonLabel } from '../game/format';
+import { crowdLevel, dateLabel, money, personName, seasonLabel } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 
 export const TRAILER_NOTE: Record<TrailerTiming, string> = {
@@ -112,7 +112,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
             {dates.map((w) => {
               const d = fromAbsWeek(w);
               const info = weeks.find((x) => absWeek(x.date) === w);
-              return <option key={w} value={w}>{dateLabel(d)}{info ? ` · ${seasonLabel(info.season)}, ${info.crowding > 1.25 ? 'crowded' : info.crowding > 1.05 ? 'busy' : 'open'}` : ''}{w === absWeek(p.release) ? ' (booked)' : ''}</option>;
+              return <option key={w} value={w}>{dateLabel(d)}{info ? ` · ${seasonLabel(info.season)}, ${crowdLevel(info.crowding)}` : ''}{w === absWeek(p.release) ? ' (booked)' : ''}</option>;
             })}
           </select>
           <p className="sub">Post-production ends {dateLabel(fromAbsWeek(p.schedule.ready))}.</p>

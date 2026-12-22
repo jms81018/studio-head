@@ -573,7 +573,7 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .h-greenlight td.gcell.cur, .h-greenlight th.gcell.cur { box-shadow: none; background: color-mix(in srgb, var(--brass) 28%, transparent); }
 
 /* ── Pages: dense tables on paper ── */
-.playing .sh { min-height: 100vh; }
+.playing .sh:not(.overlay-scope) { min-height: 100vh; }
 .h-page h1 { font-size: 28px; }
 .h-page .h-sheet-head { flex-wrap: wrap; gap: 8px 16px; margin-bottom: 8px; }
 .h-page h3.h-kicker { margin: 14px 0 3px; }
@@ -618,3 +618,23 @@ html[data-text-size="large"] body { zoom: 1.15; }
 /* The ticker runs beside the sidebar, not over it. */
 .playing .h-wire { left: 158px; } .playing.compact .h-wire { left: 44px; }
 @media (max-width: 1150px) { .playing .h-wire { left: 44px; } }
+
+/* ── Calendar page ── */
+.calyear { display: flex; align-items: center; gap: 8px; font: 700 20px var(--f-head); } .h-sheet-head .calyear .h-btn { margin: 0; min-height: 26px; padding: 0 10px; }
+.h-filters select { font: 13px var(--f-head); background: #fbf8ef; color: var(--ink); border: 1px solid var(--ink); padding: 3px 5px; }
+.calrow { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px; align-items: center; font: 13px var(--f-head); min-height: 20px; }
+.calrow > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calrow > div { position: relative; height: 15px; background: #0000000d; border-left: 1px solid var(--ink); }
+.calrow.months > div { display: flex; background: none; border: 0; height: auto; } .calrow.months > div span { border-left: 1px solid #0004; padding-left: 3px; font-size: 11px; text-transform: uppercase; }
+.calrow.bars > div { display: flex; align-items: flex-end; gap: 1px; height: 38px; } .calrow.bars i { flex: 1; background: var(--good); opacity: .75; } .calrow.bars i.busy { background: #b08a2a; } .calrow.bars i.crowded { background: var(--accent); }
+.calrow em { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #1d3f8a; }
+.calrow .span { position: absolute; top: 2px; bottom: 2px; }
+.calgantt .prep { background: #9b937e; } .calgantt .shoot { background: var(--accent); } .calgantt .post { background: #2b2b2b; } .calgantt .ready { background: #c9bfa6; } .calgantt .camp { background: var(--brass); } .calgantt .run { background: var(--good); }
+.calkey { font: 12px var(--f-head); margin: 6px 0 0; } .calkey i { display: inline-block; width: 12px; height: 9px; margin: 0 2px 0 8px; } .calkey span { margin-left: 18px; color: var(--mute); }
+.calmonths { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 18px; font: 13px/1.25 var(--f-head); }
+@media (max-width: 1250px) { .calmonths { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.calweek { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 5px; border-bottom: 1px solid #0000001f; padding: 2px 0; }
+.calweek .day { font-weight: 700; } .calweek .day sup { color: var(--accent); font-size: 9px; }
+.calweek .sub { font: 11px var(--f-head); color: #4d473b; } .calweek .big { font-weight: 700; }
+.calweek.now { background: color-mix(in srgb, var(--brass) 32%, transparent); } .calweek.past { opacity: .9; }
+.calweek .ours { color: var(--accent); } .calweek .ours .namelink { font-weight: 700; } .calweek .ours.opening { background: var(--accent); color: #fff; padding: 1px 4px; }

@@ -61,7 +61,8 @@ then the world is built), **Load Game**, **Database editor**, **Mods**, **Option
 
 **Getting around:** the sidebar on the left holds the game's pages; number keys 1 to 9 and 0 open them,
 Alt+Left and Alt+Right go back and forward. Click any name to open that person's page. Star people on the
-Talent page to keep a shortlist (saved with the game). Pages marked "soon" aren't built yet.
+Talent page to keep a shortlist (saved with the game). The Calendar draws your
+films across the year against every rival opening. Pages marked "soon" aren't built yet.
 
 **The campaign desk:** after greenlight, click a film on the slate board to see its hype, time the
 trailer, send people on a press tour, and change the spend or the release date. A standard trailer with no

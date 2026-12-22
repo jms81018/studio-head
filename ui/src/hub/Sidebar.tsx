@@ -18,7 +18,7 @@ const PAGES: Page[] = [
   { key: '4', label: 'Industry' },
   { key: '5', label: 'Finances' },
   { key: '6', label: 'Board' },
-  { key: '7', label: 'Calendar' },
+  { key: '7', label: 'Calendar', view: { kind: 'calendar' } },
   { key: '8', label: 'News and gossip' },
   { key: '9', label: 'History', view: { kind: 'records' } },
   { key: '0', label: 'Database', view: { kind: 'database' } },

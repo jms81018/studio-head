@@ -15,6 +15,7 @@ import { SkinScope, useSkin } from '../design/theme';
 import { HeatDial, HeatParts } from '../design/widgets';
 import { OpeningEvent } from './OpeningEvent';
 import { FilmResults, Records } from './Results';
+import { Calendar } from './Calendar';
 import { Projects } from './Projects';
 import { bookingOf, PersonLink, PersonPage, Talent } from './Talent';
 
@@ -39,6 +40,7 @@ export function Hub() {
       {g.view.kind === 'records' && <Records initialTab={g.view.tab} />}
       {g.view.kind === 'projects' && <Projects />}
       {g.view.kind === 'talent' && <Talent />}
+      {g.view.kind === 'calendar' && <Calendar />}
       {g.view.kind === 'person' && <PersonPage key={g.view.personId} personId={g.view.personId} />}
       {g.view.kind === 'event' && <OpeningEvent productionId={g.view.productionId} />}
       <Wire />

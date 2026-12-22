@@ -265,7 +265,7 @@ Next actions:
       specialties in the pack data, then double weight if needed, both being measured (not on).
    2. TEW-style sidebar with ten pages ([navigation.md](docs/proposals/navigation.md)): the frame,
       **Projects** and **Talent** (with a page per person and a shortlist) are **built**. Studio, History and
-      Database moved in. **Next:** Calendar, Finances, Board; then Industry, News and gossip. Awards joins as
+      Database moved in. **Calendar** is built. After item 4: Finances, Board, Industry, News and gossip. Awards joins as
       the eleventh page with step 9.
    3. Actors on several films at once, narrow version ([workload.md](docs/proposals/workload.md), round 3):
       **measured, not on.** Recommended with bigger rival casts, switched on together with item 4.
