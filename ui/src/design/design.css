@@ -666,3 +666,17 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .h-line figcaption { font: 12px var(--f-head); color: var(--ink); text-align: right; }
 .goalbar { display: block; height: 10px; border: 1px solid var(--ink); } .goalbar i { display: block; height: 100%; background: var(--ink); } .goalbar.met i { background: var(--good); }
 .past-goal { padding: 1px 0; } .h-table .r { white-space: nowrap; } .board-ice { display: block; margin: 0 0 8px; }
+
+/* ─── Industry, News and gossip ──────────────────────────────────────────── */
+.swatch { display: inline-block; width: 12px; height: 12px; border: 2px solid; margin-right: 6px; vertical-align: -2px; }
+.sharebar { display: inline-block; width: calc(100% - 48px); height: 9px; margin-right: 6px; background: #0000000f; } .sharebar i { display: block; height: 100%; background: var(--ink); }
+.industry tr.you .sharebar i { background: var(--accent); } .h-table tr.you .sub { color: var(--ink); }
+.studio-plate { font: 700 18px/1.05 var(--f-head); padding: 12px; max-width: 130px; text-align: center; align-self: center; }
+.comingrow { display: grid; grid-template-columns: 52px 1fr; gap: 6px; padding: 2px 0; border-bottom: 1px solid #0000001f; }
+.mixrow { display: grid; grid-template-columns: 80px 1fr 20px; gap: 6px; align-items: center; } .mixrow .sharebar { width: 100%; }
+.feudscore { font: 700 24px/1 var(--f-head); }
+.newsbar { margin: 0 0 8px; } .newsbar.h-filters input[type=search] { width: 200px; }
+.newsweeks { columns: 2; column-gap: 28px; } .newsweeks section { break-inside: avoid-column; margin-bottom: 10px; } .newsweeks p { margin: 0; padding: 3px 0; border-bottom: 1px solid #0000001f; font: 14px/1.35 var(--f-body); }
+.newsweeks .namelink, .rumors .namelink { text-decoration: underline; text-decoration-color: #0004; text-underline-offset: 2px; }
+.h-table .nm { white-space: nowrap; } .rumortext { font: 14px/1.35 var(--f-body); }
+@media (max-width: 1000px) { .newsweeks { columns: 1; } }

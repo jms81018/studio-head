@@ -1,4 +1,5 @@
-// Drives the casting screen with bigger casts on (dev server only: ?set=…): parts with characters, a locked
+// Drives the casting screen on an event-size cast for every script (dev server only: ?set=…; rivals keep small
+// casts, or they would book the whole town): parts with characters, a locked
 // pick, "Cast the rest" within a budget, a swap, keep, and greenlight.
 // Usage: npm run dev, then: node tools/dev/casting-check.cjs http://localhost:5173/ [screenshot dir]
 const { chromium } = require('playwright');
@@ -14,7 +15,7 @@ const must = (ok, what) => { console.log(ok ? 'ok   ' : 'FAIL ', what); if (!ok)
   page.on('dialog', (d) => d.accept());
   const btn = (name) => page.getByRole('button', { name });
   const big = JSON.stringify([{ below: 99, coLead: [1, 2], supporting: [4, 4], ensemble: [4, 6], cameo: [1, 2] }]);
-  await page.goto(`${url}?set=casting.ensembles=true&set=casting.overlap=true&set=casting.rivalCasts=true&set=casting.sizes=${encodeURIComponent(big)}`);
+  await page.goto(`${url}?set=casting.rivalCasts=false&set=casting.sizes=${encodeURIComponent(big)}`);
   await btn('New Game').click();
   await page.locator('.studio.pickable', { hasText: /major/i }).first().click();
   await btn(/^Run /).click();

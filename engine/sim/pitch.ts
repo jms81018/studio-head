@@ -65,6 +65,14 @@ export function generateTitle(ctx: SimContext, rng: Rng, genre: Genre, avoid?: S
     if (!words.some((w) => avoid.has(w)) && new Set(words).size === words.length) break;
     title = make();
   }
+  // A title a real film already has gets a few more words. No dice are rolled, so nothing else in the game moves.
+  if (list(db, 'titles.taken').some((t) => t.toLowerCase() === title.toLowerCase().replace(/^(the|a|an) /, ''))) {
+    const twists = list(db, 'titles.twist');
+    const at = [...title].reduce((n, c) => n + c.charCodeAt(0), 0);
+    const options = twists.map((_, i) => twists[(at + i) % twists.length]!);
+    const twist = options.find((t) => !titleWords(t).some((w) => avoid?.has(w))) ?? options[0];
+    if (twist) title = `${title} ${twist}`;
+  }
   if (avoid) for (const w of titleWords(title)) avoid.add(w);
   return title;
 }

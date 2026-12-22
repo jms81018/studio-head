@@ -182,6 +182,7 @@ export function CastStep() {
   const total = cast.reduce((t, c, i) => { const o = c && byId.get(c.personId); return t + (o ? partFee(ctx, o, parts[i]!, parts) : 0); }, 0);
   const draftCost = cast.reduce((t, c, i) => { const o = c && suggested.has(parts[i]!.id) && byId.get(c.personId); return t + (o ? partFee(ctx, o, parts[i]!, parts) : 0); }, 0);
   const missing = parts.filter((p, i) => !cast[i] && !p.optional).length;
+  const nobodyFree = parts.filter((p, i) => !cast[i] && !p.optional && !opts.some((o) => !partProblem(ctx, o, p) && !cast.some((c) => c?.personId === o.actor.id))).length;
   return (
     <div>
       <h1>Casting</h1>
@@ -221,6 +222,7 @@ export function CastStep() {
             <button type="button" onClick={() => put([...cast], new Set())}>Keep all {suggested.size} picks</button>
             <button type="button" onClick={() => put(locked, new Set())}>Discard picks</button>
             <span className="sub">{suggested.size} suggested, {money(draftCost)}. Click a part to swap someone.</span>
+            {nobodyFree > 0 && <span className="sub bad">Nobody is free for {nobodyFree} part{nobodyFree === 1 ? '' : 's'} right now. Wait a week or two, or try a smaller script.</span>}
           </>}
         </div>
         <div className="castrest-total"><span className="sub">Cast so far</span><b>{money(total)}</b></div>

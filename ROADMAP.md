@@ -265,7 +265,8 @@ Next actions:
       **on** (wide data, skill −4, wide newcomers; no doubled weight).
    2. TEW-style sidebar with ten pages ([navigation.md](docs/proposals/navigation.md)): the frame,
       **Projects** and **Talent** (with a page per person and a shortlist) are **built**. Studio, History and
-      Database moved in. **Calendar**, **Finances** and **Board** are built. Next: Industry, News and gossip. Awards joins as
+      Database moved in. **Calendar**, **Finances**, **Board**, **Industry** (with a page per
+      studio) and **News and gossip** are built, so all ten pages exist. Awards joins as
       the eleventh page with step 9.
    3. Actors on several films at once, narrow version ([workload.md](docs/proposals/workload.md), round 3):
       **on**, with bigger rival casts, since item 4.
@@ -288,7 +289,11 @@ Next actions:
 
 - The board judges yearly profit before bank interest; the Finances page counts interest. Shown as a note on the
   Board page; changing it would be a rule change (ask the owner).
-- Rival films' full totals are known the week they open, so records can show a final gross early.
+- Rival releases are dealt to studios at random, whatever their size or specialties, so in play indies make as many
+  films as majors and share the market evenly (one 5-year game: indies 28%, majors 24%; pack history 1980 to 1984:
+  11% and 44%). Weighting by size would move openings and crowding: a formula change (ask the owner, measure first).
+- Rival films' full totals are known the week they open, so records can show a final gross early. (Industry shows
+  only what a film has taken so far.)
 - Rival films don't change their actors' careers, and competition runs one way.
 - Rival posters can show a face when the tale of the tape says "Unknowns".
 - Chart re-entries show no last-week rank.

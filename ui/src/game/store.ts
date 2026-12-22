@@ -54,6 +54,9 @@ export type HubView =
   | { kind: 'talent' }
   | { kind: 'calendar' }
   | { kind: 'finances' }
+  | { kind: 'industry' }
+  | { kind: 'studio'; studioId: string }
+  | { kind: 'news' }
   | { kind: 'board' }
   | { kind: 'person'; personId: string }
   | { kind: 'database' }

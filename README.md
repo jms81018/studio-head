@@ -64,7 +64,8 @@ Alt+Left and Alt+Right go back and forward. Click any name to open that person's
 Talent page to keep a shortlist (saved with the game). The Calendar draws your
 films across the year against every rival opening. Finances shows cash over time, the books by year or week, money
 owed film by film, and profit by genre, lead and director. Board shows this year's goals, confidence over time and
-what could cost you the job. Pages marked "soon" aren't built yet.
+what could cost you the job. Industry ranks the studios by the year's box office; click one for its films, dates
+and your record against it. News and gossip keeps the trade headlines, every rumor and how each source has done.
 
 **Casting:** every part is a named character with a playing age and type. Pick the parts you care about, then
 **Cast the rest**: the casting director fills the others within the budget you set. Their picks are a draft:
@@ -157,6 +158,7 @@ node tools/dev/browser-check.cjs                               # with npm run de
                                                                # real browser, screenshots to reports/screens/
 node tools/dev/campaign-check.cjs                              # with npm run dev running: trailer, press tour, spend and date changes
 node tools/dev/casting-check.cjs                               # with npm run dev running: parts, Cast the rest, on a full event-size cast
+node tools/dev/industry-check.cjs                              # with npm run dev running: Industry, studio pages, News and gossip
 node tools/dev/pages-check.cjs                                 # with npm run dev running: the sidebar, Projects, Talent, Back/Forward
 node tools/dev/skills-check.cjs                                # with npm run dev running: genre columns, marks and sorting when casting
 node tools/dev/contrast-check.cjs                              # with npm run dev running: finds text that is too faint to read on any screen

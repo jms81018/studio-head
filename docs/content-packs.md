@@ -430,7 +430,8 @@ Patterns use `{adjective}`, `{noun}`, `{place}`, `{name}`, `{name2}` and `{thing
 both `titles.place` (common places, which get "the": *Escape from the Island*) and `titles.city`
 (proper names, which never do: *Escape from Paris*). Titles on one pitch desk,
 and in one year's rival releases, re-roll to avoid reusing a word, so bigger lists mean fewer odd
-combinations. Keep titles original: no real film titles or close copies.
+combinations. Keep titles original: no real film titles or close copies. `titles.taken` lists titles real films use
+(without "The"); when one comes up, a phrase from `titles.twist` is added (*The Verdict at Low Tide*).
 
 ## Where mods go
 

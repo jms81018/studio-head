@@ -15,11 +15,11 @@ const PAGES: Page[] = [
   { key: '1', label: 'Studio', view: { kind: 'hub' }, covers: ['event'] },
   { key: '2', label: 'Talent', view: { kind: 'talent' }, covers: ['person'] },
   { key: '3', label: 'Projects', view: { kind: 'projects' }, covers: ['greenlight', 'commission', 'campaign', 'results'] },
-  { key: '4', label: 'Industry' },
+  { key: '4', label: 'Industry', view: { kind: 'industry' }, covers: ['studio'] },
   { key: '5', label: 'Finances', view: { kind: 'finances' } },
   { key: '6', label: 'Board', view: { kind: 'board' } },
   { key: '7', label: 'Calendar', view: { kind: 'calendar' } },
-  { key: '8', label: 'News and gossip' },
+  { key: '8', label: 'News and gossip', view: { kind: 'news' } },
   { key: '9', label: 'History', view: { kind: 'records' } },
   { key: '0', label: 'Database', view: { kind: 'database' } },
 ];
