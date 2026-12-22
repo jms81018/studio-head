@@ -47,7 +47,7 @@ export const BalanceConfig = z.object({
       inconsistencySd: z.number().min(0),
     }),
     cast: z.object({
-      groupWeights: z.object({ lead: z.number(), voice: z.number(), supporting: z.number(), cameo: z.number() }),
+      groupWeights: z.object({ lead: z.number(), co_lead: z.number(), voice: z.number(), supporting: z.number(), ensemble: z.number(), cameo: z.number() }),
       genreAffinityPoints: z.number(),
       directorInfluence: z.number().min(0).max(1),
       neutral: z.number().min(0).max(100),
@@ -86,7 +86,7 @@ export const BalanceConfig = z.object({
     clampMin: z.number().min(0), clampMax: z.number().min(1),
     skillWeight: z.number().min(0).max(1),
     experienceYears: z.number().min(0), directorExperienceYears: z.number().min(0), unprovenReputation: z.number().min(0).max(100),
-    roleShare: z.object({ lead: z.number(), voice: z.number(), supporting: z.number(), cameo: z.number() }),
+    roleShare: z.object({ lead: z.number(), co_lead: z.number(), voice: z.number(), supporting: z.number(), ensemble: z.number(), cameo: z.number() }),
     directorMinFee: z.number().min(0), directorMaxFee: z.number().min(0), directorExponent: z.number().min(0.5),
   }),
   pitch: z.object({
@@ -271,6 +271,19 @@ export const BalanceConfig = z.object({
     inboxKeep: z.number().int().min(10).max(500), simUntilMaxWeeks: z.number().int().min(1).max(260),
     newActorsPerYear: z.number().int().min(0).max(200), newDirectorsPerYear: z.number().int().min(0).max(50),
     heatScale: z.number().min(1).max(60), crowdScale: z.number().min(1).max(60),
+  }),
+  casting: z.object({
+    ensembles: z.boolean(), overlap: z.boolean(), rivalCasts: z.boolean(), scaleFees: z.boolean(),
+    sizes: z.array(z.object({
+      below: z.number().positive(),
+      coLead: z.tuple([z.number().int().min(0), z.number().int().min(0)]), supporting: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+      ensemble: z.tuple([z.number().int().min(0), z.number().int().min(0)]), cameo: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
+    })).min(1),
+    starDraw: z.number().min(0).max(100), maxJobs: z.number().int().min(1),
+    shortBookingWeeks: z.object({ ensemble: z.number().int().min(1), cameo: z.number().int().min(1) }),
+    coLeadStarShare: z.number().min(0).max(1), coLeadDrawChange: z.number().min(0).max(1),
+    characterFit: z.object({ enabled: z.boolean(), agePerYear: z.number().min(0), ageMax: z.number().min(0), typeMatch: z.number().min(0), typeMiss: z.number().min(0), centre: z.number() }),
+    fill: z.object({ starValue: z.number().min(0), costWeight: z.number().min(0) }),
   }),
   rivalCasting: z.object({
     actorBusyShare: z.number().min(0).max(0.9), directorBusyShare: z.number().min(0).max(0.9),

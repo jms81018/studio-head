@@ -40,7 +40,7 @@ const ResultSchema = z.looseObject({
 });
 const ProductionSchema = z.object({
   id: z.string(), pitch: PitchSchema, directorId: z.string(),
-  cast: z.array(z.object({ personId: z.string(), role: z.enum(['lead', 'supporting', 'cameo', 'voice']), characterId: z.string().optional() })),
+  cast: z.array(z.object({ personId: z.string(), role: z.enum(['lead', 'co_lead', 'supporting', 'ensemble', 'cameo', 'voice']), characterId: z.string().optional(), partId: z.string().optional(), as: z.string().optional() })),
   budget: z.number(), beatIds: z.array(z.string()), marketing: z.number(), greenlit: GameDate, release: GameDate,
   content: z.object({ violence: z.number().int(), language: z.number().int(), sex: z.number().int(), drugs: z.number().int() }).partial().optional(),
   schedule: z.object({ shootStart: z.number().int(), wrap: z.number().int(), ready: z.number().int() }),
@@ -145,7 +145,7 @@ const FilmRecordSchema = z.object({
   id: z.string(), title: z.string(), year: z.number().int(), week: z.number().int(), studioId: z.string(), genre: z.string(),
   rating: Rating, budget: z.number(), opening: z.number(), domestic: z.number(), international: z.number(),
   criticScore: z.number(), audienceScore: z.number(), legacy: z.number(), franchiseId: z.string().optional(),
-  credits: z.array(z.object({ personId: z.string(), role: CreditRole, characterId: z.string().optional() })),
+  credits: z.array(z.object({ personId: z.string(), role: CreditRole, characterId: z.string().optional(), as: z.string().optional() })),
   source: z.enum(['player', 'background']),
 });
 

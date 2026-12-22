@@ -20,12 +20,13 @@ import { previewQuality, simulateFilm, type FilmResult } from '../sim/film';
 import { behindTheScenes, explainResult } from '../sim/explain';
 import { drawChanges } from '../sim/results';
 import { scriptPrice } from '../sim/pitch';
-import type { SimContext } from '../sim/quality';
+import { castShape, feeScaleOf, impliedScope, isLeadRole } from '../sim/parts';
+import { budgetNeeded, type SimContext } from '../sim/quality';
 import { actorFee, directorFee } from '../sim/salary';
 import { clamp } from '../sim/util';
 import { Rng } from '../rng/rng';
 import type { SaveWorld } from '../save/save';
-import { bookingClash, competitorsAround, newPlaySave, offerPitches, playContext, rivalSlate, type FilmChoices } from './desk';
+import { blocks, bookedUntil, bookingClash, competitorsAround, isStar, roleClash, shortBooking, newPlaySave, offerPitches, playContext, rivalSlate, type FilmChoices } from './desk';
 import { freshHeadline, listTitles, moneyText } from './text';
 import type { Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult, Submissions } from './state';
 import { actorsFreeAt, developmentCap, filmCap, filmsInProgress, scheduleFor } from './schedule';
@@ -123,8 +124,19 @@ export function castRivals(ctx: SimContext, play: PlaySave, now: number): Bookin
   const to = now + s.personBusyWeeks;
   const date = fromAbsWeek(now);
   const out: Booking[] = [];
-  const taken = (id: string) => out.some((b) => b.personId === id) || !!bookingClash(play, id, from, to);
-  const busyNow = (id: string) => out.some((b) => b.personId === id) || play.bookings.some((b) => b.personId === id && b.from <= now && b.to > now);
+  const c = ctx.cfg.casting;
+  let film0 = '';
+  // Bookings by person: this runs for every free actor and every part.
+  const byPerson = new Map<string, Booking[]>();
+  const index = (b: Booking) => { const l = byPerson.get(b.personId); if (l) l.push(b); else byPerson.set(b.personId, [b]); };
+  for (const b of play.bookings) if (b.to > from) index(b);
+  const book = (b: Booking) => { out.push(b); index(b); };
+  // Only this week's hires and the save's bookings count; nobody plays two parts in one film.
+  const taken = (id: string, role: Booking['role'], until = to) =>
+    byPerson.has(id) && (byPerson.get(id)!.some((b) => b.filmId === film0) || !!roleClash(ctx, { ...play, bookings: byPerson.get(id)! }, id, from, until, role, draw.get(id)));
+  // The share gate counts what keeps someone from a lead: with overlap on, a character actor's small parts don't.
+  const counts = (b: Booking) => !c.overlap || b.role === 'director' || isLeadRole(b.role) || (draw.get(b.personId) ?? 100) >= c.starDraw;
+  const busyNow = (id: string) => !!byPerson.get(id)?.some((b) => b.from <= now && b.to > now && counts(b));
 
   const actors = Object.values(ctx.db.actors).filter((a) => isWorking(ctx.cfg, a, rel.year));
   const directors = Object.values(ctx.db.directors).filter((d) => isWorking(ctx.cfg, d, rel.year, 0));
@@ -135,13 +147,14 @@ export function castRivals(ctx: SimContext, play: PlaySave, now: number): Bookin
     const want = share * pool.length;
     const busy = pool.filter((p) => busyNow(p.id)).length;
     if (!rng.chance(clamp((2 * (want - busy)) / Math.max(1, want), 0, 1))) return;
-    const free = pool.filter((p) => !taken(p.id));
+    const free = pool.filter((p) => !taken(p.id, role));
     if (!free.length) return;
     const pick = rng.weighted(free, weight);
-    out.push({ personId: pick.id, from, to, filmId: film.record.id, title: film.record.title, studioId: film.record.studioId, role });
+    book({ personId: pick.id, from, to, filmId: film.record.id, title: film.record.title, studioId: film.record.studioId, role });
   };
 
   for (const film of films) {
+    film0 = film.record.id;
     const target = clamp(50 + rc.drawSpread * Math.log2(Math.max(film.strength, 0.05)), 15, 95);
     const suits = (a: Actor, t: number) => {
       const d = draw.get(a.id)!;
@@ -150,6 +163,23 @@ export function castRivals(ctx: SimContext, play: PlaySave, now: number): Bookin
     };
     hire(actors, rc.actorBusyShare, (a) => suits(a, target), film, 'lead');
     if (rng.chance(rc.supportingChance)) hire(actors, rc.actorBusyShare, (a) => suits(a, target - 10), film, 'supporting');
+    if (c.rivalCasts) {
+      // The rest of a full cast, from people who aren't stars, in its own stream so the leads above are hired as before.
+      const r2 = new Rng(`${play.saveSeed}:castfull:${film.record.id}`);
+      const g0 = ctx.db.genres[film.record.genre]!;
+      const shape = castShape(ctx, film.record.genre, impliedScope(film.record.budget, budgetNeeded(ctx, g0, 1, film.record.year)), r2);
+      const got = out.filter((b) => b.filmId === film.record.id && b.role === 'supporting').length;
+      const rest = shape.slice(1).filter((x) => x !== 'voice');
+      for (let k = 0; k < got; k++) rest.splice(rest.indexOf('supporting'), 1);
+      const people = actors.filter((a) => draw.get(a.id)! < c.starDraw);
+      for (const role of rest) {
+        const until = Math.min(to, shortBooking(ctx, role, now) ?? to);
+        const free = people.filter((a) => !taken(a.id, role, until));
+        if (!free.length) continue;
+        const pick = r2.weighted(free, (a) => suits(a, target - (role === 'co_lead' ? 10 : 20)));
+        book({ personId: pick.id, from, to: until, filmId: film.record.id, title: film.record.title, studioId: film.record.studioId, role });
+      }
+    }
     hire(directors, rc.directorBusyShare, (d) => 0.5 + (personStatsAt(ctx.cfg, d, date, ctx.statChanges).stats.craft ?? 50) / 100, film, 'director');
   }
   return out;
@@ -251,7 +281,8 @@ export function greenlightCosts(ctx: SimContext, play: PlaySave, c: Pick<FilmCho
   const d = ctx.db.directors[c.directorId];
   // A script developed with a director comes with their fee locked when it was ordered.
   const dFee = held?.director?.id === c.directorId ? held.director.fee : d ? directorFee(ctx, d, play.date) : 0;
-  const fees = Math.round(c.cast.reduce((s, x) => s + actorFee(ctx, ctx.db.actors[x.personId]!, x.role, play.date), 0) + dFee);
+  const roles = c.cast.map((x) => x.role);
+  const fees = Math.round(c.cast.reduce((s, x) => s + actorFee(ctx, ctx.db.actors[x.personId]!, x.role, play.date, feeScaleOf(ctx, ctx.db.actors[x.personId], x.role, roles, play.date)), 0) + dFee);
   const production = Math.round(c.budget);
   const dueScript = held ? 0 : script;
   return { script, scriptPaid: !!held, production, fees, marketing: c.marketing, upfront: dueScript + production + fees, total: script + production + fees + c.marketing };
@@ -288,7 +319,8 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   if (new Set(people).size !== people.length) out.push('Someone is booked twice.');
   for (const id of people) {
     const [from, to] = id === c.directorId ? spans.director : spans.actors;
-    const b = bookingClash(play, id, from, to);
+    const role = c.cast.find((x) => x.personId === id)?.role;
+    const b = id === c.directorId || !role ? bookingClash(play, id, from, to) : roleClash(ctx, play, id, from, bookedUntil(ctx, role, from, to), role);
     if (!b) continue;
     const p = ctx.db.actors[id] ?? ctx.db.directors[id];
     out.push(`${p ? `${p.name.first} ${p.name.last}` : id} is busy on ‘${b.title}’.`);
@@ -341,7 +373,7 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   // Actors are needed through the shoot (and at least personBusyWeeks); the director stays through post.
   play.bookings.push({ personId: c.directorId, role: 'director', from: now, to: sc.ready, filmId: id, title: c.pitch.script.title, studioId: play.studioId });
   const actorsFree = actorsFreeAt(ctx, sc, now);
-  for (const x of c.cast) play.bookings.push({ personId: x.personId, role: x.role, from: now, to: actorsFree, filmId: id, title: c.pitch.script.title, studioId: play.studioId });
+  for (const x of c.cast) play.bookings.push({ personId: x.personId, role: x.role, from: now, to: bookedUntil(ctx, x.role, now, actorsFree), filmId: id, title: c.pitch.script.title, studioId: play.studioId });
   play.cash -= costs.upfront;
   ledgerYear(play, play.date.year).spent += costs.upfront;
   play.development = play.development.filter((h) => h.pitch.script.id !== c.pitch.script.id);
@@ -531,13 +563,13 @@ function delaySchedule(ctx: SimContext, play: PlaySave, p: Production, weeks: nu
   play.bookings = play.bookings.map((b) => {
     if (b.filmId !== p.id) return b;
     if (b.role === 'director') return { ...b, to: Math.max(b.to, p.schedule.ready) };
-    if (part !== 'shoot' || b.to >= wrap) return b;
+    if (part !== 'shoot' || b.to >= wrap || (ctx.cfg.casting.overlap && (b.role === 'ensemble' || b.role === 'cameo'))) return b;
     // The actor was booked to the old wrap: extend, unless their next job starts before the new one.
-    const next = play.bookings.find((x) => x.personId === b.personId && x.filmId !== p.id && x.from < wrap && x.to > b.to);
+    const next = play.bookings.find((x) => x.personId === b.personId && x.filmId !== p.id && x.from < wrap && x.to > b.to && blocks(ctx, x, b.role, isStar(ctx, play, b.personId)));
     if (!next) return { ...b, to: wrap };
     const actor = ctx.db.actors[b.personId];
     const slot = p.cast.find((x) => x.personId === b.personId);
-    const fee = actor && slot ? actorFee(ctx, actor, slot.role, p.greenlit) : 0;
+    const fee = actor && slot ? actorFee(ctx, actor, slot.role, p.greenlit, feeScaleOf(ctx, actor, slot.role, p.cast.map((x) => x.role), p.greenlit)) : 0;
     conflicts.push({
       id: `${play.saveSeed}.${p.id}-c${n0 + conflicts.length + 1}`, kind: 'conflict', week: now, people: [b.personId],
       amount: Math.round(ctx.cfg.production.post.conflict.buyoutFeeShare * fee), defaultChoice: 'around',
@@ -934,7 +966,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     const rcar = cfg.results.rivalCareers;
     if (rcar?.enabled && credits.length && f.record.budget > 0) {
       const roi = ((f.record.domestic + f.record.international) / f.record.budget) * rcar.roiPerGross;
-      const cast = credits.filter((c) => c.role === 'lead' || c.role === 'supporting').map((c) => ({ personId: c.personId, role: c.role as 'lead' | 'supporting' }));
+      const cast = credits.filter((c) => c.role === 'lead' || c.role === 'co_lead' || c.role === 'supporting').map((c) => ({ personId: c.personId, role: c.role as 'lead' | 'co_lead' | 'supporting' }));
       const changes = drawChanges(ctx, cast as unknown as CastSlot[], [], roi, date, f.record.id, f.record.title)
         .map((c) => ({ ...c, delta: Math.round(c.delta * (rcar.strength ?? 1)) })).filter((c) => c.delta !== 0);
       if (changes.length) {

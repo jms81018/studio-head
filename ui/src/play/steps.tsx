@@ -2,7 +2,7 @@ import { hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engin
 import { TRAILER_NOTE } from '../hub/CampaignDesk';
 import { useMemo, useState } from 'react';
 import {
-  actorOptions, beatOptions, buyProblems, castRoles, developmentCap, directorOptions, filmCap, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
+  actorOptions, beatOptions, buyProblems, castTheRest, castingBudgets, characterSuit, partFee, partProblem, scriptParts, slotFor, developmentCap, directorOptions, filmCap, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
   genreSkills, type GenreSkill, type ActorOption, type Booking, type CastSlot, CONTENT_TAGS, genreContent, ratingEffects, type ContentTag,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
@@ -32,7 +32,7 @@ export function PitchStep() {
     const on = sel?.pitch.script.id === o.pitch.script.id;
     const w = plannedWeeks(ctx, o.pitch.script);
     return (
-      <div key={o.pitch.script.id} className={`pitch ${on ? 'sel' : ''} ${bought ? 'held' : ''}`} onClick={() => g.setDraft({ offer: o, directorId: undefined, cast: [], beatIds: [], release: undefined })}>
+      <div key={o.pitch.script.id} className={`pitch ${on ? 'sel' : ''} ${bought ? 'held' : ''}`} onClick={() => g.setDraft({ offer: o, directorId: undefined, cast: [], suggested: undefined, beatIds: [], release: undefined })}>
         <div className="pitch-strip" style={{ background: genre.color, color: textOn(genre.color), textShadow: 'none' }}>{genre.name} · {scopeLabel(o.pitch.script.scope)}{bought ? ' · in development' : ''}</div>
         <div className="pitch-body">
           <div className="row">
@@ -125,7 +125,8 @@ export function DirectorStep() {
 
 // ─── Cast ───────────────────────────────────────────────────────────────────
 
-const roleName = (r: CastSlot['role']) => ({ lead: 'Lead', supporting: 'Supporting', voice: 'Voice lead', cameo: 'Cameo' })[r];
+const genderName = (x: 'male' | 'female' | 'any') => (x === 'any' ? '' : x === 'male' ? 'man, ' : 'woman, ');
+const roleName = (r: CastSlot['role']) => ({ lead: 'Lead', co_lead: 'Co-lead', supporting: 'Supporting', ensemble: 'Ensemble', voice: 'Voice lead', cameo: 'Cameo' })[r];
 
 export function CastStep() {
   const g = useGame();
@@ -133,61 +134,122 @@ export function CastStep() {
   const offer = g.draft.offer;
   const [slot, setSlot] = useState(0);
   const opts = useMemo(() => (ctx && g.save && offer ? actorOptions(ctx, g.save, draftPlan(g.save, offer.pitch, offer.budgetNeeded)) : []), [ctx?.db, g.save, offer]);
+  const parts = useMemo(() => (ctx && offer ? scriptParts(ctx, offer.pitch.script) : []), [ctx?.db, offer]);
   const [sort, setSort] = useState('fit');
   const skills = useMemo(() => new Map(ctx && g.save ? opts.map((o) => [o.actor.id, genreSkills(ctx, 'actor', o.actor, g.save!.date)]) : []), [opts]);
-  if (!ctx || !offer) return null;
+  const cast = parts.map((p, i) => (g.draft.cast[i]?.role === p.role ? g.draft.cast[i]! : null));
+  // Suggested picks aren't decided yet: they stay a draft until kept.
+  const suggested = new Set(g.draft.suggested ?? []);
+  const locked = cast.map((c, i) => (c && !suggested.has(parts[i]!.id) ? c : null));
+  const lockedKey = locked.map((c) => c?.personId ?? '').join();
+  const range = useMemo(() => (ctx && g.save && offer && opts.length ? castingBudgets(ctx, offer.pitch.script, opts, locked, offer.budgetNeeded, g.save.date) : { least: 0, usual: 0, most: 0 }), [opts, lockedKey]);
+  const [money0, setMoney] = useState<number | null>(null);
+  if (!ctx || !offer || !g.save || !parts.length) return null;
+  const year = g.save.date.year;
   const genre = ctx.db.genres[offer.pitch.script.genre]!;
   const genres = Object.values(ctx.db.genres);
-  const roles = castRoles(genre);
-  const cast = roles.map((_, i) => g.draft.cast[i] ?? null);
   const byId = new Map(opts.map((o) => [o.actor.id, o]));
-  const role = roles[slot]!;
-  const rows = sortRows(opts, (o) => sort === 'fit' ? o.fit : sort === 'fee' ? o.fees[role] : o.stats[sort] ?? skillAt(skills.get(o.actor.id), sort));
+  const sel = Math.min(slot, parts.length - 1);
+  const part = parts[sel]!;
+  const role = part.role;
+  const restBudget = Math.min(range.most, Math.max(range.least, money0 ?? range.usual));
+  const feeOf = (o: ActorOption) => partFee(ctx, o, part, parts);
+  const suitOf = (o: ActorOption) => characterSuit(ctx, o.actor, part.character, year);
+  const fitOf = (o: ActorOption) => Math.max(0, Math.min(100, Math.round(o.fit + suitOf(o).points)));
+  const suitScore = (o: ActorOption) => { const s = suitOf(o); return (s.type ? 3 : 0) - s.ageGap - (s.rewrite ? 4 : 0); };
+  const sorted = sortRows(opts, (o) => sort === 'fit' ? fitOf(o) : sort === 'fee' ? feeOf(o) : sort === 'suit' ? suitScore(o) * 100 + o.fit : o.stats[sort] ?? skillAt(skills.get(o.actor.id), sort));
+  // People who can't take this part go last.
+  const rows = [...sorted.filter((o) => !partProblem(ctx, o, part)), ...sorted.filter((o) => partProblem(ctx, o, part))];
+  const open = parts.filter((p, i) => !locked[i] && !p.optional).length;
+  const put = (next: (CastSlot | null)[], sugg: Set<string>) => g.setDraft({ cast: next, suggested: [...sugg] });
   const assign = (o: ActorOption) => {
     const next = [...cast];
+    const sugg = new Set(suggested);
     const already = next.findIndex((c) => c?.personId === o.actor.id);
-    if (already >= 0) next[already] = null;
-    next[slot] = { personId: o.actor.id, role };
-    g.setDraft({ cast: next });
-    const empty = next.findIndex((c) => c === null);
+    if (already >= 0) { next[already] = null; sugg.delete(parts[already]!.id); }
+    next[sel] = slotFor(part, o.actor.id);
+    sugg.delete(part.id);
+    put(next, sugg);
+    const empty = next.findIndex((c, i) => c === null && !parts[i]!.optional);
     if (empty >= 0) setSlot(empty);
   };
+  const clear = (i: number) => { const next = [...cast]; next[i] = null; const sg = new Set(suggested); sg.delete(parts[i]!.id); put(next, sg); setSlot(i); };
+  const keep = (i: number) => { const sg = new Set(suggested); sg.delete(parts[i]!.id); put([...cast], sg); };
+  const fill = (budget: number) => {
+    const out = castTheRest(ctx, offer.pitch.script, opts, locked, budget, g.save!.date);
+    put(out.cast, new Set(parts.filter((_, i) => out.cast[i] && !locked[i]).map((p) => p.id)));
+  };
+  const total = cast.reduce((t, c, i) => { const o = c && byId.get(c.personId); return t + (o ? partFee(ctx, o, parts[i]!, parts) : 0); }, 0);
+  const draftCost = cast.reduce((t, c, i) => { const o = c && suggested.has(parts[i]!.id) && byId.get(c.personId); return t + (o ? partFee(ctx, o, parts[i]!, parts) : 0); }, 0);
+  const missing = parts.filter((p, i) => !cast[i] && !p.optional).length;
   return (
     <div>
       <h1>Casting</h1>
-      <p className="lede">Fit is how well someone suits {genre.name.toLowerCase()} right now. Draw sells tickets; it doesn't make the film better. Casting against type is a gamble.</p>
-      <div className="slots">
-        {roles.map((r, i) => {
+      <p className="lede">Fit is how well someone suits {genre.name.toLowerCase()} right now. Draw sells tickets; it doesn't make the film better. Casting against type is a gamble.
+        {!ctx.cfg.casting.characterFit.enabled && ' Playing age and type are there to help you picture the part; they don\'t affect the result.'}</p>
+      <div className="parts">
+        {parts.map((p, i) => {
           const o = cast[i] ? byId.get(cast[i]!.personId) : undefined;
+          const sg = suggested.has(p.id);
           return (
-            <div key={i} className={`slot ${slot === i ? 'on' : ''}`} onClick={() => setSlot(i)}>
-              <div className="kicker">{roleName(r)}</div>
-              {o ? <div className="row"><Portrait person={o.actor} size={28} /><div><b>{personName(o.actor)}</b><div className="sub">fit {o.fit} · draw {Math.round(o.stats.draw!)} · {money(o.fees[r])}</div></div></div>
-                : <div className="sub">Pick someone below</div>}
+            <div key={p.id} className={`part ${sel === i ? 'on' : ''} ${sg ? 'sugg' : o ? 'done' : ''}`} onClick={() => setSlot(i)}>
+              <div className="part-top"><span className="kicker">{roleName(p.role)}{p.optional && ' · optional'}</span>
+                {o && <span className="part-act">
+                  {sg && <button type="button" onClick={(e) => { e.stopPropagation(); keep(i); }} title="Lock this pick">Keep</button>}
+                  <button type="button" onClick={(e) => { e.stopPropagation(); clear(i); }} aria-label={`Clear ${p.character.name}`}>×</button></span>}
+              </div>
+              <b className="part-name">{p.character.name}</b>
+              <div className="sub">{p.character.type} · {genderName(p.character.gender)}{p.character.age.min}–{p.character.age.max}</div>
+              {o ? <div className="part-who"><Portrait person={o.actor} size={24} /><span><b>{personName(o.actor)}</b> <span className="sub">fit {o.fit} · draw {Math.round(o.stats.draw!)} · {money(partFee(ctx, o, p, parts))}</span></span></div>
+                : <div className="part-who empty">{p.optional ? 'Nobody (fine)' : sel === i ? 'Pick someone below' : 'Open'}</div>}
             </div>
           );
         })}
       </div>
+      <div className="panel castrest">
+        <div>
+          <b>Cast the rest</b> <span className="sub">{open ? `The casting director fills the ${open} part${open === 1 ? '' : 's'} you haven't decided, within your budget.` : 'Every part is decided.'}</span>
+          {open > 0 && <div className="row">
+            <input type="range" aria-label="Budget for the open parts" min={range.least} max={range.most} step={Math.max(1, (range.most - range.least) / 40)} value={restBudget}
+              onChange={(e) => { const v = Number(e.target.value); setMoney(v); if (suggested.size) fill(v); }} />
+            <b>{money(restBudget)}</b><span className="sub">for the open parts</span>
+          </div>}
+        </div>
+        <div className="castrest-act">
+          <button type="button" className="primary" disabled={!open} onClick={() => fill(restBudget)}>{suggested.size ? 'Suggest again' : 'Cast the rest'}</button>
+          {suggested.size > 0 && <>
+            <button type="button" onClick={() => put([...cast], new Set())}>Keep all {suggested.size} picks</button>
+            <button type="button" onClick={() => put(locked, new Set())}>Discard picks</button>
+            <span className="sub">{suggested.size} suggested, {money(draftCost)}. Click a part to swap someone.</span>
+          </>}
+        </div>
+        <div className="castrest-total"><span className="sub">Cast so far</span><b>{money(total)}</b></div>
+      </div>
+      <h2>{part.character.name} <span className="sub">{roleName(role).toLowerCase()} · {part.character.type.toLowerCase()} · {genderName(part.character.gender)}{part.character.age.min}–{part.character.age.max} · {part.character.traits.join(', ')}</span></h2>
       <div className="tablewrap"><table className="dense pick">
         <thead>
-          <tr className="groups"><th colSpan={4} /><th colSpan={6}>Skills</th><th colSpan={genres.length}>Fit by genre · ▲ strength ▼ weakness</th><th colSpan={2} /></tr>
+          <tr className="groups"><th colSpan={5} /><th colSpan={6}>Skills</th><th colSpan={genres.length}>Fit by genre · ▲ strength ▼ weakness</th><th colSpan={2} /></tr>
           <tr><th></th><th>Actor</th><th>Age</th>
-            {([['fit', 'Fit'], ['draw', 'Draw'], ['charisma', 'Char'], ['range', 'Range'], ['action', 'Action'], ['comedy', 'Comedy'], ['drama', 'Drama']] as const).map(([id, label]) => <SortHead key={id} id={id} label={label} sort={sort} onSort={setSort} />)}
+            {([['suit', 'For the part'], ['fit', 'Fit'], ['draw', 'Draw'], ['charisma', 'Char'], ['range', 'Range'], ['action', 'Action'], ['comedy', 'Comedy'], ['drama', 'Drama']] as const).map(([id, label]) => <SortHead key={id} id={id} label={label} sort={sort} onSort={setSort} />)}
             <GenreHeads genres={genres} sort={sort} onSort={setSort} current={genre.id} />
             <SortHead id="fee" label={`Fee as ${roleName(role).toLowerCase()}`} sort={sort} onSort={setSort} /><th>What you know</th></tr>
         </thead>
         <tbody>
           {rows.map((o) => {
             const taken = cast.findIndex((c) => c?.personId === o.actor.id);
+            const problem = partProblem(ctx, o, part);
+            const b = problem?.startsWith('busy') ? o.busy ?? o.busySupporting ?? o.busySmall : undefined;
+            const s = suitOf(o);
             return (
-              <tr key={o.actor.id} className={taken === slot ? 'sel' : taken >= 0 || o.busy ? 'dim' : ''} onClick={() => !o.busy && assign(o)}>
+              <tr key={o.actor.id} className={taken === sel ? 'sel' : taken >= 0 || problem ? 'dim' : ''} onClick={() => !problem && assign(o)}>
                 <td><Portrait person={o.actor} size={24} /></td>
-                <td><b>{personName(o.actor)}</b>{taken >= 0 && <span className="tag">{roleName(roles[taken]!)}</span>}{o.busy && <Busy b={o.busy} />}</td>
+                <td><b>{personName(o.actor)}</b>{taken >= 0 && <span className="tag">{parts[taken]!.character.name}</span>}{b ? <Busy b={b} /> : problem && <span className="sub"> {problem}</span>}</td>
                 <td>{o.age}</td>
-                <td><Stat v={o.fit} /></td><td><Stat v={o.stats.draw!} /></td><td><Stat v={o.stats.charisma!} /></td><td><Stat v={o.stats.range!} /></td>
+                <td className="suitcol">{s.ageGap ? `${s.ageGap} yr too ${o.age < part.character.age.min ? 'young' : 'old'}` : s.type ? '✓ the type' : s.type === false ? 'not the type' : 'right age'}{s.rewrite && <span title="Written for another gender; casting them means a rewrite"> · rewrite</span>}</td>
+                <td><Stat v={fitOf(o)} /></td><td><Stat v={o.stats.draw!} /></td><td><Stat v={o.stats.charisma!} /></td><td><Stat v={o.stats.range!} /></td>
                 <td><Stat v={o.stats.action!} /></td><td><Stat v={o.stats.comedy!} /></td><td><Stat v={o.stats.drama!} /></td>
                 <GenreCells skills={skills.get(o.actor.id)!} current={genre.id} />
-                <td>{money(o.fees[role])}</td>
+                <td>{money(feeOf(o))}</td>
                 <td className="hiddencol">
                   {o.hidden.professionalism && <RangeBar label="Pro" r={o.hidden.professionalism} />}
                   {o.hidden.leakRisk && <RangeBar label="Leaks" r={o.hidden.leakRisk} bad />}
@@ -199,13 +261,13 @@ export function CastStep() {
       </table></div>
       <div className="next">
         <button onClick={() => g.setPhase('director')}>← Back</button>
-        <button className="primary" disabled={cast.some((c) => c === null)} onClick={() => g.setPhase('production')}>Into production →</button>
+        {suggested.size > 0 ? <span className="sub">Keep or discard the suggested picks to go on.</span> : missing > 0 && <span className="sub">{missing} part{missing === 1 ? '' : 's'} to fill</span>}
+        <button className="primary" disabled={missing > 0 || suggested.size > 0} onClick={() => g.setPhase('production')}>Into production →</button>
       </div>
     </div>
   );
 }
 
-/** Why someone can't be hired: who has them, and for how long. */
 function Busy({ b }: { b: Booking }) {
   const g = useGame();
   const ctx = ctxOf(g);

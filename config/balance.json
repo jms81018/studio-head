@@ -65,7 +65,7 @@
     },
     "cast": {
       "_readme": "Each actor gets a performance score (genre fit, scaled by the director's handling of actors, plus a consistency wobble). Performances are compared with `neutral` (a typical working professional). Each point BELOW costs impactBelow, each point ABOVE earns impactAbove: a bad performance hurts more than a good one helps. Actors are averaged within their role group, then the groups present are averaged using groupWeights (so a lone lead counts fully, and leads dominate supporting players).",
-      "groupWeights": { "lead": 1.0, "voice": 0.8, "supporting": 0.35, "cameo": 0.05 },
+      "groupWeights": { "lead": 1.0, "co_lead": 0.6, "voice": 0.8, "supporting": 0.35, "ensemble": 0.15, "cameo": 0.05 },
       "genreAffinityPoints": 0.3,
       "_directorInfluence": "A director's actorDirection scales performances by up to ±this share (100 → +15%, 0 → -15%).",
       "directorInfluence": 0.15,
@@ -124,7 +124,7 @@
     "egoPremium": 0.3,
     "clampMin": 0.6,
     "clampMax": 1.8,
-    "roleShare": { "lead": 1.0, "voice": 0.6, "supporting": 0.45, "cameo": 0.1 },
+    "roleShare": { "lead": 1.0, "co_lead": 0.7, "voice": 0.6, "supporting": 0.45, "ensemble": 0.15, "cameo": 0.1 },
     "_director": "Directors: quoted fee clamped the same way to a market rate driven by reputation = average of vision, craft and commercial.",
     "directorMinFee": 60000,
     "directorMaxFee": 5000000,
@@ -522,6 +522,30 @@
     "heatScale": 22,
     "_crowd": "Crowd reaction on opening weekend = 50 + crowdScale x log2(actual opening / tracking).",
     "crowdScale": 30
+  },
+  "casting": {
+    "_readme": "Bigger casts (docs/proposals/casting.md, workload.md). ensembles: scripts need casts that grow with scope (sizes: the first row whose `below` is above the script's scope; [fewest, most] per tier) instead of three people. overlap: the narrow availability rule: anyone below starDraw can hold up to maxJobs at once, leads and co-leads still clash with each other, and ensemble and cameo parts are booked only shortBookingWeeks; stars take one job at a time. rivalCasts: rival films fill the same tiers. ALL OFF until measured and approved.",
+    "ensembles": false,
+    "overlap": false,
+    "rivalCasts": false,
+    "_scaleFees": "Bigger casts share the money two supporting players cost today, so a full cast costs about what three people do. Leads, cameos and stars (starDraw and up) are paid in full: a big name is never a bargain.",
+    "scaleFees": true,
+    "sizes": [
+      { "below": 0.8, "coLead": [0, 0], "supporting": [2, 2], "ensemble": [0, 0], "cameo": [0, 1] },
+      { "below": 1.3, "coLead": [0, 1], "supporting": [2, 3], "ensemble": [1, 2], "cameo": [0, 1] },
+      { "below": 1.8, "coLead": [1, 1], "supporting": [3, 3], "ensemble": [3, 3], "cameo": [0, 2] },
+      { "below": 99, "coLead": [1, 2], "supporting": [4, 4], "ensemble": [4, 6], "cameo": [0, 3] }
+    ],
+    "starDraw": 60,
+    "maxJobs": 2,
+    "shortBookingWeeks": { "ensemble": 8, "cameo": 2 },
+    "_coLead": "A co-lead counts toward star power at coLeadStarShare of a lead, and takes coLeadDrawChange of a lead's rise or fall after a hit or flop.",
+    "coLeadStarShare": 0.5,
+    "coLeadDrawChange": 0.7,
+    "_characterFit": "How well someone suits the CHARACTER moves their fit: agePerYear lost per year outside the playing age (up to ageMax), typeMatch gained when one of their tags is what the part wants, typeMiss lost when none is, plus centre so a sensible pick scores what it did before. Off: characters are information only.",
+    "characterFit": { "enabled": false, "agePerYear": 1.0, "ageMax": 12, "typeMatch": 3, "typeMiss": 2, "centre": 0 },
+    "_fill": "Cast the rest: how the casting director trades fit, star power (points of fit per point of draw above 50, leads and co-leads) and money. Suggestions only; no effect on results.",
+    "fill": { "starValue": 0.15, "costWeight": 0.6 }
   },
   "rivalCasting": {
     "_readme": "Rival films hire real people, so they are busy. A rival film books its cast when its shoot starts (studioSim.leadTimeWeeks before release) for studioSim.personBusyWeeks. Rivals keep about this share of active actors and directors busy, preferring people whose draw suits the film; stars are in demand.",

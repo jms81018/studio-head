@@ -81,7 +81,7 @@ export function castingReaction(ctx: SimContext, plan: FilmPlan): { points: numb
 }
 
 /** People who could tour: the leads and supporting cast. */
-export const tourable = (p: Production) => p.cast.filter((x) => x.role !== 'cameo');
+export const tourable = (p: Production) => p.cast.filter((x) => x.role !== 'cameo' && x.role !== 'ensemble');
 
 /** Why this person can't tour (undefined = they can, as things stand). */
 export function tourProblem(ctx: SimContext, play: PlaySave, p: Production, personId: string): string | undefined {
@@ -92,7 +92,7 @@ export function tourProblem(ctx: SimContext, play: PlaySave, p: Production, pers
 
 export const tourPrice = (ctx: SimContext, p: Production, personId: string) => {
   const role = p.cast.find((x) => x.personId === personId)?.role;
-  return tourCost(ctx, ctx.db.genres[p.pitch.script.genre]!, p.pitch.script.scope, role === 'lead' || role === 'voice', p.release.year);
+  return tourCost(ctx, ctx.db.genres[p.pitch.script.genre]!, p.pitch.script.scope, role === 'lead' || role === 'voice' || role === 'co_lead', p.release.year);
 };
 
 export interface CampaignEvent {

@@ -1,4 +1,6 @@
-import { actorOptions, castRoles, directorOptions, draftPlan, releaseWeeks, suggestedMarketing, type FilmChoices } from '../play/desk';
+import { actorOptions, directorOptions, draftPlan, releaseWeeks, suggestedMarketing, type ActorOption, type FilmChoices } from '../play/desk';
+import { castTheRest, partProblem, slotFor } from '../play/casting';
+import { characterSuit, scriptParts } from '../sim/parts';
 import type { PlaySave } from '../play/state';
 import type { SimContext } from '../sim/quality';
 import { greenlightCosts } from '../play/week';
@@ -21,10 +23,26 @@ export function simplePlan(ctx: SimContext, play: PlaySave, maxShareOfCash = 0.6
     const director = directorOptions(ctx, play, plan).find((d) => !d.busy);
     if (!director) continue;
     const genre = ctx.db.genres[offer.pitch.script.genre]!;
-    const free = actorOptions(ctx, play, plan).filter((a) => !a.busy);
-    const roles = castRoles(genre);
-    if (free.length < roles.length) continue;
-    const cast = roles.map((role, i) => ({ personId: free[i]!.actor.id, role }));
+    // The best fit free for each part, from the lead down.
+    const options = actorOptions(ctx, play, plan);
+    const used = new Set<string>();
+    let cast = scriptParts(ctx, offer.pitch.script).filter((p) => !p.optional).flatMap((part) => {
+      const suited = ctx.cfg.casting.characterFit.enabled
+        ? (o: ActorOption) => o.fit + characterSuit(ctx, o.actor, part.character, play.date.year).points : (o: ActorOption) => o.fit;
+      let best: ActorOption | undefined;
+      for (const o of options) if (!used.has(o.actor.id) && !partProblem(ctx, o, part) && (!best || suited(o) > suited(best))) best = o;
+      if (!best) return [];
+      used.add(best.actor.id);
+      return [slotFor(part, best.actor.id)];
+    });
+    if (ctx.cfg.casting.ensembles && cast.length && !cast.some((c) => c.role === 'voice')) {
+      // A full cast: the lead as always, then the casting director fills the rest for what two supporting players would cost.
+      const parts = scriptParts(ctx, offer.pitch.script);
+      const lead = cast[0]!;
+      const usual = options.filter((o) => !o.busySupporting && o.actor.id !== lead.personId).slice(0, 2).reduce((t, o) => t + o.fees.supporting, 0);
+      cast = castTheRest(ctx, offer.pitch.script, options, parts.map((_, i) => (i === 0 ? lead : null)), usual, play.date).cast.filter((c) => c !== null);
+    }
+    if (cast.length < scriptParts(ctx, offer.pitch.script).filter((p) => !p.optional).length) continue;
     const weeks = releaseWeeks(ctx, play, offer.pitch.script).slice(0, 8);
     const week = weeks.reduce((best, w) => (w.season / w.crowding > best.season / best.crowding ? w : best));
     const choices: FilmChoices = {

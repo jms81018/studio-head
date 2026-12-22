@@ -1,7 +1,12 @@
 # Proposal: ensembles, characters and genre skills
 
-> **Status: proposal, not approved.** Nothing here is built. From the owner's playtest (2003, Silver
-> Harbor, Normal): "Casting is too thin."
+> **Status: approved to build; bigger casts are built and OFF until measured.** Characters, the new casting
+> screen and "Cast the rest" are on for today's three-part films. Settings: `config/balance.json` → `casting`.
+>
+> Built differently from the text below: event films have one lead and one or two co-leads (never two full
+> leads); fees below the lead shrink so a full cast costs what two supporting players do today, except that
+> stars (draw 60 and up) never discount, or an unknown lead with a star co-lead would be cheap star power;
+> stars won't take ensemble parts; ensemble parts are booked 8 weeks and cameos 2 under the overlap rule.
 
 ## Today
 

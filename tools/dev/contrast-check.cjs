@@ -87,8 +87,8 @@ const audit = () => {
     await step('greenlight-director', () => page.getByRole('button', { name: /Buy the script/ }).click());
     await step('greenlight-cast', async () => { await page.click('table.pick tbody tr:not(.dim) >> nth=0'); await page.getByRole('button', { name: /Cast the film/ }).click(); });
     await step('greenlight-production', async () => {
-      const n = await page.locator('.slot').count();
-      for (let i = 0; i < n; i++) { await page.locator('.slot').nth(i).click(); await page.locator('table.pick tbody tr:not(.dim):not(.sel)').first().click(); }
+      const n = await page.locator('.part').count();
+      for (let i = 0; i < n; i++) { await page.locator('.part').nth(i).click(); await page.locator('table.pick tbody tr:not(.dim):not(.sel)').first().click(); }
       await page.getByRole('button', { name: /Into production/ }).click();
       await page.locator('.beat:not(.dim)').first().click();
     });

@@ -13,6 +13,7 @@ my-pack/
 ├─ genres.json
 ├─ franchises.json
 ├─ characters.json
+├─ character_types.json the kinds of characters original scripts have (detective, usurper, nosy neighbor…)
 ├─ films.json           historical films (careers and records before the start year)
 ├─ critics.json         named critics with biases, tastes and signature quotes
 ├─ gossip_sources.json  columnists and tipsters for the gossip column
@@ -472,3 +473,16 @@ A bad record is skipped; the rest of the pack still loads.
 `hype_tour_flat`, `hype_tour_ego`, `hype_tour_spoil_good`, `hype_tour_spoil_bad`. They can use `{title}`,
 `{star}` (for tours, the person touring), `{director}`, `{studio}`, `{genre}` and `{date}`. The numbers are
 in `config/balance.json` under `hype`.
+
+## Character types (`character_types.json`)
+
+Original scripts draw their characters from this file. Add your own to change who a genre's films are about.
+
+```json
+{ "id": "mymod:chartype.space_monk", "name": "Space monk", "genres": ["base:genre.scifi"],
+  "roles": ["co_lead", "supporting"], "gender": "any", "age": { "min": 40, "max": 75 },
+  "traits": ["calm", "stubborn"], "suits": ["serious", "drama"], "names": ["Brother {last}", "{first} {last}"] }
+```
+
+- `genres`: empty means any genre. `roles`: `lead` (also voice leads), `co_lead`, `supporting`, `ensemble`, `cameo`.
+- `suits`: actor tags that suit the part. `names`: patterns; `{first}` and `{last}` come from `names.json`.

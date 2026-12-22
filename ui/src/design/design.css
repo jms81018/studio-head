@@ -638,3 +638,16 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .calweek .sub { font: 11px var(--f-head); color: #4d473b; } .calweek .big { font-weight: 700; }
 .calweek.now { background: color-mix(in srgb, var(--brass) 32%, transparent); } .calweek.past { opacity: .9; }
 .calweek .ours { color: var(--accent); } .calweek .ours .namelink { font-weight: 700; } .calweek .ours.opening { background: var(--accent); color: #fff; padding: 1px 4px; }
+
+/* ── Casting: parts and "Cast the rest" ── */
+.h-greenlight .parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 6px; margin: 8px 0; }
+.h-greenlight .part { border: 1px solid #0005; border-left: 5px solid #0005; background: #fbf8ef; padding: 5px 8px; cursor: pointer; font: 13px/1.25 var(--f-head); }
+.h-greenlight .part.done { border-left-color: var(--good); } .h-greenlight .part.sugg { border-left-color: var(--brass); border-style: dashed; border-left-style: solid; background: #f6ecd0; }
+.h-greenlight .part.on { outline: 2px solid var(--ink); }
+.h-greenlight .part .sub { color: #4d473b; } .h-greenlight .part-top { display: flex; justify-content: space-between; min-height: 20px; }
+.h-greenlight .part-top .kicker { margin: 0; } .h-greenlight .part-act button { font: 12px var(--f-head); padding: 0 6px; min-height: 18px; margin-left: 3px; }
+.h-greenlight .part-name { font-size: 15px; } .h-greenlight .part-who { display: flex; gap: 6px; align-items: center; margin-top: 3px; min-height: 28px; } .h-greenlight .part-who.empty { color: #4d473b; font-style: italic; }
+.h-greenlight .castrest { display: flex; gap: 18px; align-items: center; } .h-greenlight .castrest > :first-child { flex: 1; } .h-greenlight .castrest input[type=range] { flex: 1; max-width: 320px; }
+.h-greenlight .castrest-act { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 420px; } .h-greenlight .castrest-act .sub { flex-basis: 100%; }
+.h-greenlight .castrest-total { text-align: right; } .h-greenlight .castrest-total b { display: block; font-size: 18px; }
+.h-greenlight h2 .sub { font: 13px var(--f-head); text-transform: none; letter-spacing: 0; } .h-greenlight .suitcol { font: 12px var(--f-head); white-space: nowrap; }

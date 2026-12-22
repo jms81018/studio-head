@@ -1,6 +1,7 @@
 import type { FilmPlan } from '../model/production';
 import type { DiscoveredStats, FilmRecord, GameDate, StatChange } from '../model/world';
 import type { Rng } from '../rng/rng';
+import { feeScaleOf, starPower } from './parts';
 import { personStatsAt } from './aging';
 import { generateBackgroundSlate, type BackgroundFilm } from './background';
 import { applyBeats, type BeatsOutcome } from './beats';
@@ -118,12 +119,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const ratingFx = ratingEffects(ctx, genre, studio, input.content, input.beatIds, release.date.year);
 
   // 2. Who's on the poster (leads, else voice leads, else anyone)
-  const top = plan.cast.filter((c) => c.role === 'lead').length ? plan.cast.filter((c) => c.role === 'lead')
-    : plan.cast.filter((c) => c.role === 'voice').length ? plan.cast.filter((c) => c.role === 'voice') : plan.cast;
-  const leads = top.map((c) => db.actors[c.personId]).filter((a) => a !== undefined);
-  const leadNow = leads.map((a) => personStatsAt(ctx.cfg, a, release.date, ctx.statChanges).stats);
-  const leadDraw = mean(leadNow.map((s) => s.draw!), 40);
-  const leadCharisma = mean(leadNow.map((s) => s.charisma!), 50);
+  const { leads, draw: leadDraw, charisma: leadCharisma } = starPower(ctx, plan.cast, release.date);
   const leadName = leads[0] ? (leads[0].name.billing ?? `${leads[0].name.first} ${leads[0].name.last}`) : 'the cast';
   const dNow = personStatsAt(ctx.cfg, director, plan.shootDate, ctx.statChanges).stats;
   const inspired = quality.performances.some((p) => p.inspired);
@@ -154,10 +150,11 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const worldwide = boxOffice.domestic + boxOffice.international;
 
   // 6. Money
+  const roles = plan.cast.map((c) => c.role);
   const fees: Fee[] = plan.cast
     .map((c) => ({ personId: c.personId, role: c.role, actor: db.actors[c.personId] }))
     .filter((c) => c.actor)
-    .map((c) => ({ personId: c.personId, role: c.role, fee: actorFee(ctx, c.actor!, c.role as Parameters<typeof actorFee>[2], plan.shootDate) }));
+    .map((c) => ({ personId: c.personId, role: c.role, fee: actorFee(ctx, c.actor!, c.role, plan.shootDate, feeScaleOf(ctx, c.actor, c.role, roles, plan.shootDate)) }));
   fees.push({ personId: director.id, role: 'director', fee: directorFee(ctx, director, plan.shootDate) });
   const feesTotal = fees.reduce((s, f) => s + f.fee, 0);
   const scriptCost = input.scriptCost ?? 0;
@@ -204,7 +201,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     franchiseId: franchise?.id,
     credits: [
       { personId: director.id, role: 'director' },
-      ...plan.cast.map((c) => ({ personId: c.personId, role: c.role, characterId: c.characterId })),
+      ...plan.cast.map((c) => ({ personId: c.personId, role: c.role, characterId: c.characterId, ...(c.as ? { as: c.as } : {}) })),
     ],
     source: 'player',
   };

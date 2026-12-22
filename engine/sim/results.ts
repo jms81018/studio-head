@@ -13,7 +13,7 @@ export function verdictFor(ctx: SimContext, roi: number): string {
 
 /**
  * Draw falls after flops and rises (by less) after hits.
- * Leads take the full change, supporting players a share, cameos nothing.
+ * Leads take the full change, co-leads and supporting players a share, ensemble and cameos nothing.
  */
 export function drawChanges(
   ctx: SimContext, cast: readonly CastSlot[], performances: readonly PerformanceResult[], roi: number,
@@ -31,7 +31,7 @@ export function drawChanges(
   }
   const out: StatChange[] = [];
   for (const slot of cast) {
-    const share = slot.role === 'lead' || slot.role === 'voice' ? 1 : slot.role === 'supporting' ? r.supportingShare : 0;
+    const share = slot.role === 'lead' || slot.role === 'voice' ? 1 : slot.role === 'co_lead' ? ctx.cfg.casting.coLeadDrawChange : slot.role === 'supporting' ? r.supportingShare : 0;
     let delta = base * share;
     const perf = performances.find((p) => p.personId === slot.personId);
     const inspired = perf?.inspired ?? false;

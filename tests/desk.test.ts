@@ -20,7 +20,7 @@ function playOne(seed: string) {
   const director = directorOptions(ctx, save, plan)[0]!;
   const genre = db.genres[offer.pitch.script.genre]!;
   const actors = actorOptions(ctx, save, plan);
-  const cast = castRoles(genre).map((role, i) => ({ personId: actors[i]!.actor.id, role }));
+  const cast = castRoles(ctx, offer.pitch.script).map((role, i) => ({ personId: actors[i]!.actor.id, role }));
   const weeks = releaseWeeks(ctx, save);
   const choices = {
     pitch: offer.pitch, directorId: director.director.id, cast, budget: offer.budgetNeeded, beatIds: [],

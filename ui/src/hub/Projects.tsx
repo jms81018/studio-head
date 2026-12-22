@@ -21,7 +21,7 @@ export function Projects() {
   const inTheaters = making.filter((p) => p.result);
   const active = making.filter((p) => !p.result);
   const open = (o: PitchOffer & { director?: { id: string } }) => {
-    g.setDraft({ offer: o, directorId: o.director?.id, cast: [], beatIds: [], budgetRatio: 1, marketing: undefined, release: undefined });
+    g.setDraft({ offer: o, directorId: o.director?.id, cast: [], suggested: undefined, beatIds: [], budgetRatio: 1, marketing: undefined, release: undefined });
     g.setPhase('pitch');
     g.setView({ kind: 'greenlight' });
   };

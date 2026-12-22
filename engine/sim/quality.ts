@@ -6,6 +6,7 @@ import type { CastSlot, FilmPlan } from '../model/production';
 import type { Rng } from '../rng/rng';
 import { personStatsAt, type StatChangeIndex } from './aging';
 import { convertMoney } from './economy';
+import { characterSuit, slotCharacter } from './parts';
 
 /** What the simulation needs to read besides the plan itself. */
 export interface SimContext {
@@ -121,6 +122,7 @@ export function computeQuality(ctx: SimContext, plan: FilmPlan, rng: Rng, produc
 
   // 3. Cast performances, scored per actor (bad performances hurt more than good ones help).
   const c = q.cast;
+  const c0 = ctx.cfg.casting;
   const dStats = personStatsAt(ctx.cfg, director, plan.shootDate, ctx.statChanges).stats;
   const handling = 1 + c.directorInfluence * (dStats.actorDirection! - 50) / 50;
   const performances: PerformanceResult[] = [];
@@ -128,11 +130,12 @@ export function computeQuality(ctx: SimContext, plan: FilmPlan, rng: Rng, produc
   for (const slot of plan.cast) {
     const actor = ctx.db.actors[slot.personId];
     if (!actor) continue;
-    const fit = castFit(ctx, actor, genre, plan);
+    const ch = c0.characterFit.enabled ? slotCharacter(ctx, plan.script, slot) : undefined;
+    const fit = clamp(castFit(ctx, actor, genre, plan) + (ch ? characterSuit(ctx, actor, ch, year).points : 0), 0, 100);
     const now = personStatsAt(ctx.cfg, actor, plan.shootDate, ctx.statChanges);
     const sd = c.inconsistencySd * (100 - now.hidden.consistency!) / 100;
     let performance = fit * handling + rng.normal(0, sd);
-    const againstType = slot.role !== 'cameo' && fit < c.againstType.fitBelow;
+    const againstType = slot.role !== 'cameo' && slot.role !== 'ensemble' && fit < c.againstType.fitBelow;
     let inspired = false;
     if (againstType) {
       const at = c.againstType;

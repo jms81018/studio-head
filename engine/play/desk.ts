@@ -20,6 +20,7 @@ import { convertMoney } from '../sim/economy';
 import { simulateFilm, type FilmResult } from '../sim/film';
 import { generatePitch, scriptPrice, titleWords, type Pitch } from '../sim/pitch';
 import { budgetNeeded, castFit, directorExecution, type SimContext } from '../sim/quality';
+import { feeScaleOf, isLeadRole, scriptParts } from '../sim/parts';
 import { actorFee, directorFee } from '../sim/salary';
 import { Rng } from '../rng/rng';
 
@@ -98,6 +99,30 @@ export function bookingClash(play: PlaySave, personId: string, from: number, to:
   return play.bookings.find((b) => b.personId === personId && b.from < to && b.to > from);
 }
 
+/** Too big a name to juggle jobs (casting.starDraw), or not an actor at all. */
+export function isStar(ctx: SimContext, play: PlaySave, id: string, draw?: number): boolean {
+  const a = ctx.db.actors[id];
+  return !a || (draw ?? personStatsAt(ctx.cfg, a, play.date, ctx.statChanges).stats.draw ?? 0) >= ctx.cfg.casting.starDraw;
+}
+
+/** Does this booking stop someone taking `role`? Without casting.overlap any job does. With it, a star's does; anyone else's only lead against lead. */
+export const blocks = (ctx: SimContext, b: Booking, role: string, star: boolean): boolean =>
+  !ctx.cfg.casting.overlap || star || b.role === 'director' || role === 'director' || (isLeadRole(b.role) && isLeadRole(role));
+
+/** The booking that keeps someone from taking `role` over [from, to), if any. */
+export function roleClash(ctx: SimContext, play: PlaySave, id: string, from: number, to: number, role: string, draw?: number): Booking | undefined {
+  const during = play.bookings.filter((b) => b.personId === id && b.from < to && b.to > from);
+  if (!during.length || !ctx.cfg.casting.overlap) return during[0];
+  if (during.length >= ctx.cfg.casting.maxJobs) return during[0];
+  const star = isStar(ctx, play, id, draw);
+  return during.find((b) => blocks(ctx, b, role, star));
+}
+
+/** When a small part booked at `from` ends (casting.overlap only); undefined for the parts that last the shoot. */
+export const shortBooking = (ctx: SimContext, role: string, from: number): number | undefined =>
+  ctx.cfg.casting.overlap && (role === 'ensemble' || role === 'cameo') ? from + ctx.cfg.casting.shortBookingWeeks[role] : undefined;
+export const bookedUntil = (ctx: SimContext, role: string, from: number, wrap: number): number => Math.min(wrap, shortBooking(ctx, role, from) ?? wrap);
+
 /** Who can't take a job starting this week, and why: personId → the booking in the way. */
 export function unavailable(ctx: SimContext, play: PlaySave, to = absWeek(play.date) + ctx.cfg.studioSim.personBusyWeeks): Map<string, Booking> {
   const now = absWeek(play.date);
@@ -150,39 +175,47 @@ export function directorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan)
     .sort((a, b) => b.execution - a.execution);
 }
 
-/** The roles a film of this genre casts. */
-export function castRoles(genre: Genre): CastSlot['role'][] {
-  return genre.id.endsWith('.animation') ? ['voice', 'voice', 'supporting'] : ['lead', 'supporting', 'supporting'];
-}
+/** The roles this script must cast (cameos are extras). */
+export const castRoles = (ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope'>): CastSlot['role'][] =>
+  scriptParts(ctx, script).filter((p) => !p.optional).map((p) => p.role);
+
+const prune = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as { [K in keyof T]?: Exclude<T[K], undefined> };
 
 export interface ActorOption {
   actor: Actor;
   age: number;
   /** How well they suit this genre right now, 0–100. */
   fit: number;
-  /** What they'd ask for each role. */
+  /** What they'd ask for each role in a small cast (see partFee for bigger ones). */
   fees: Record<CastSlot['role'], number>;
   stats: Record<string, number>;
   hidden: Record<string, KnownRange>;
+  /** The job that keeps them from a lead; from a supporting part; from an ensemble part or cameo. */
   busy?: Booking;
+  busySupporting?: Booking;
+  busySmall?: Booking;
 }
 
 export function actorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): ActorOption[] {
   const genre = ctx.db.genres[plan.script.genre]!;
   const now = absWeek(save.date);
-  const busy = unavailable(ctx, save, actorsFreeAt(ctx, scheduleFor(ctx, plan.script, now), now));
+  const until = actorsFreeAt(ctx, scheduleFor(ctx, plan.script, now), now);
+  const any = unavailable(ctx, save, until);
+  const overlap = ctx.cfg.casting.overlap;
+  const clash = (id: string, role: CastSlot['role']) => {
+    const b = any.get(id);
+    return !b || !overlap ? b : roleClash(ctx, save, id, now, bookedUntil(ctx, role, now, until), role);
+  };
+  const roles = ['lead', 'co_lead', 'voice', 'supporting', 'ensemble', 'cameo'] as const;
   return Object.values(ctx.db.actors)
     .filter((a) => isWorking(ctx.cfg, a, save.date.year, 8))
     .map((a) => ({
       actor: a, age: ageAt(a, save.date.year),
       fit: Math.round(castFit(ctx, a, genre, plan)),
-      fees: {
-        lead: actorFee(ctx, a, 'lead', save.date), voice: actorFee(ctx, a, 'voice', save.date),
-        supporting: actorFee(ctx, a, 'supporting', save.date), cameo: actorFee(ctx, a, 'cameo', save.date),
-      },
+      fees: Object.fromEntries(roles.map((r) => [r, actorFee(ctx, a, r, save.date)])) as ActorOption['fees'],
       stats: personStatsAt(ctx.cfg, a, save.date, ctx.statChanges).stats as Record<string, number>,
       hidden: hiddenRanges(ctx, save, a),
-      ...(busy.has(a.id) ? { busy: busy.get(a.id)! } : {}),
+      ...(any.has(a.id) ? prune({ busy: clash(a.id, 'lead'), busySupporting: clash(a.id, 'supporting'), busySmall: clash(a.id, 'ensemble') }) : {}),
     }))
     .sort((a, b) => b.fit - a.fit);
 }
@@ -272,7 +305,8 @@ export interface FilmChoices {
 export function filmCost(ctx: SimContext, save: PlaySave, c: Pick<FilmChoices, 'pitch' | 'directorId' | 'cast' | 'budget' | 'marketing'>): number {
   const script = scriptPrice(ctx, c.pitch.script, c.pitch.coverage, save.date.year);
   const d = ctx.db.directors[c.directorId];
-  const fees = c.cast.reduce((s, x) => s + actorFee(ctx, ctx.db.actors[x.personId]!, x.role, save.date), 0) + (d ? directorFee(ctx, d, save.date) : 0);
+  const roles = c.cast.map((x) => x.role);
+  const fees = c.cast.reduce((s, x) => s + actorFee(ctx, ctx.db.actors[x.personId]!, x.role, save.date, feeScaleOf(ctx, ctx.db.actors[x.personId], x.role, roles, save.date)), 0) + (d ? directorFee(ctx, d, save.date) : 0);
   return script + c.budget + fees + c.marketing;
 }
 

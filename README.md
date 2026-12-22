@@ -64,6 +64,11 @@ Alt+Left and Alt+Right go back and forward. Click any name to open that person's
 Talent page to keep a shortlist (saved with the game). The Calendar draws your
 films across the year against every rival opening. Pages marked "soon" aren't built yet.
 
+**Casting:** every part is a named character with a playing age and type. Pick the parts you care about, then
+**Cast the rest**: the casting director fills the others within the budget you set. Their picks are a draft:
+swap anyone, keep some or all, then go on. To try bigger casts early (dev server only), open
+`http://localhost:5173/?set=casting.ensembles=true&set=casting.overlap=true&set=casting.rivalCasts=true`.
+
 **The campaign desk:** after greenlight, click a film on the slate board to see its hype, time the
 trailer, send people on a press tour, and change the spend or the release date. A standard trailer with no
 tour is the neutral choice; the rest are gambles.
@@ -148,6 +153,7 @@ npm run test:desktop                                           # drives the real
 node tools/dev/browser-check.cjs                               # with npm run dev running: plays the hub in a
                                                                # real browser, screenshots to reports/screens/
 node tools/dev/campaign-check.cjs                              # with npm run dev running: trailer, press tour, spend and date changes
+node tools/dev/casting-check.cjs                               # with npm run dev running: parts, Cast the rest, with bigger casts switched on
 node tools/dev/pages-check.cjs                                 # with npm run dev running: the sidebar, Projects, Talent, Back/Forward
 node tools/dev/skills-check.cjs                                # with npm run dev running: genre columns, marks and sorting when casting
 node tools/dev/contrast-check.cjs                              # with npm run dev running: finds text that is too faint to read on any screen

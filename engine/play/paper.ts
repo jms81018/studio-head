@@ -11,6 +11,7 @@ import type { BackgroundFilm } from '../sim/background';
 import { hypeMultiplier } from '../sim/hype';
 import { computeBoxOffice, crowding, weeklyRun } from '../sim/boxoffice';
 import { budgetNeeded, type SimContext } from '../sim/quality';
+import { starPower } from '../sim/parts';
 import { clamp, mean } from '../sim/util';
 import { Rng } from '../rng/rng';
 import { filmRecordFromPack } from '../world/history';
@@ -166,10 +167,7 @@ export interface Tracking {
 export function trackingFor(ctx: SimContext, play: PlaySave, p: Production): Tracking {
   const genre = ctx.db.genres[p.pitch.script.genre]!;
   const studio = ctx.db.studios[play.studioId]!;
-  const leads = p.cast.filter((c) => c.role === 'lead').length ? p.cast.filter((c) => c.role === 'lead')
-    : p.cast.filter((c) => c.role === 'voice').length ? p.cast.filter((c) => c.role === 'voice') : p.cast;
-  const leadDraw = mean(leads.map((c) => ctx.db.actors[c.personId]).filter((a) => a !== undefined)
-    .map((a) => personStatsAt(ctx.cfg, a, p.release, ctx.statChanges).stats.draw!), 40);
+  const leadDraw = starPower(ctx, p.cast, p.release).draw;
   const comps = competitorsAround(ctx, play, p.release);
   const crowd = crowding(ctx, comps.map((c) => ({ week: c.record.week, strength: c.strength })), p.release.week);
   const bo = computeBoxOffice(ctx, {

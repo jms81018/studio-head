@@ -52,7 +52,10 @@ export function GreenlightFlow() {
           <table className="kv"><tbody>
             <tr><td>Script</td><td>{d.offer.pitch.script.title} <span className="sub">({d.offer.pitch.coverage})</span></td></tr>
             <tr><td>Director</td><td>{d.directorId ? personName(ctx.db.directors[d.directorId]!) : '—'}</td></tr>
-            {d.cast.filter(Boolean).map((c) => <tr key={c!.personId}><td>{c!.role}</td><td>{personName(ctx.db.actors[c!.personId]!)}</td></tr>)}
+            {([['Lead', ['lead']], ['Voices', ['voice']], ['Co-lead', ['co_lead']], ['Supporting', ['supporting']], ['Ensemble', ['ensemble']], ['Cameo', ['cameo']]] as const).map(([label, roles]) => {
+              const names = d.cast.filter((c) => c && (roles as readonly string[]).includes(c.role)).map((c) => personName(ctx.db.actors[c!.personId]!));
+              return names.length > 0 && <tr key={label}><td>{label}</td><td>{names.join(', ')}</td></tr>;
+            })}
             <tr><td>Rating</td><td>{ratingEffects(ctx, ctx.db.genres[d.offer.pitch.script.genre]!, ctx.db.studios[g.save.studioId]!, d.content, d.beatIds, (d.release ?? g.save.date).year).rating}</td></tr>
             <tr><td>Beats</td><td>{d.beatIds.map((b) => ctx.db.story_beats[b]?.name).join(', ') || '—'}</td></tr>
             <tr><td>Schedule</td><td>{(() => {

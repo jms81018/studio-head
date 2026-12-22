@@ -27,8 +27,8 @@ require('fs').mkdirSync(out, { recursive: true });
   await side('Projects').click(); await btn('Greenlight a film').click();
   await page.click('.pitch >> nth=0'); await btn(/Buy the script/).click();
   await page.click('table.pick tbody tr:not(.dim) >> nth=0'); await btn(/Cast the film/).click();
-  const slots = await page.locator('.slot').count();
-  for (let i = 0; i < slots; i++) { await page.locator('.slot').nth(i).click(); await page.locator('table.pick tbody tr:not(.dim):not(.sel)').first().click(); }
+  const slots = await page.locator('.part').count();
+  for (let i = 0; i < slots; i++) { await page.locator('.part').nth(i).click(); await page.locator('table.pick tbody tr:not(.dim):not(.sel)').first().click(); }
   await btn(/Into production/).click(); await btn(/Plan the release/).click();
   const cals = page.locator('.cal');
   for (let i = 0; i < await cals.count(); i++) { await cals.nth(i).click(); if (await btn(/^Greenlight$/).isEnabled()) break; }

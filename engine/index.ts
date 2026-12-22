@@ -51,6 +51,8 @@ export * from './play/incidents';
 export * from './play/paper';
 export * from './play/campaign';
 export * from './play/calendar';
+export * from './play/casting';
+export * from './sim/parts';
 export * from './play/gossip';
 export * from './play/board';
 export * from './play/worldBuild';

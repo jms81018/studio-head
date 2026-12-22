@@ -1,4 +1,5 @@
 import { firingDue } from '../sim/board';
+import { bookedUntil } from '../play/desk';
 import { difficultyConfig, netLevel, type Difficulty } from '../play/difficulty';
 import { financeWeek, newFinance } from '../sim/finance';
 import type { Actor, Director } from '../model/entities';
@@ -238,7 +239,7 @@ export function runStudio(packCtx: SimContext, rng: Rng, opts: StudioRunOptions)
     const input = { ...plan.input, release: { date: rel, marketing: plan.input.release.marketing - marketingWaste } };
     const r = simulateFilm(ctx, { ...input, competitors, ...(production ? { production } : {}) }, rng);
     const sc = scheduleFor(ctx, plan.input.plan.script, now);
-    for (const c of plan.input.plan.cast) busyUntil.set(c.personId, actorsFreeAt(ctx, sc, now));
+    for (const c of plan.input.plan.cast) busyUntil.set(c.personId, bookedUntil(ctx, c.role, now, actorsFreeAt(ctx, sc, now)));
     busyUntil.set(plan.input.plan.directorId, Math.max(sc.ready, readyAt));
     changes.push(...r.statChanges);
     released.push(r.record);
@@ -328,7 +329,7 @@ export function runStudio(packCtx: SimContext, rng: Rng, opts: StudioRunOptions)
           pending.push({ plan, at });
           committed += plan.cost;
           const sc = scheduleFor(ctx, plan.input.plan.script, at);
-          for (const c of plan.input.plan.cast) busyUntil.set(c.personId, actorsFreeAt(ctx, sc, at));
+          for (const c of plan.input.plan.cast) busyUntil.set(c.personId, bookedUntil(ctx, c.role, at, actorsFreeAt(ctx, sc, at)));
           busyUntil.set(plan.input.plan.directorId, sc.ready);
         } else greenlight(plan, now, year, week);
       }

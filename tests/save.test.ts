@@ -20,7 +20,7 @@ function nextFilm(save: PlaySave) {
   const weeks = releaseWeeks(ctx, s2);
   return makeFilm(base, s2, {
     pitch: offer.pitch, directorId: directorOptions(ctx, s2, plan)[0]!.director.id,
-    cast: castRoles(genre).map((role, i) => ({ personId: actors[i]!.actor.id, role })),
+    cast: castRoles(ctx, offer.pitch.script).map((role, i) => ({ personId: actors[i]!.actor.id, role })),
     budget: offer.budgetNeeded, beatIds: [],
     marketing: suggestedMarketing(ctx, genre, offer.pitch.script.scope, weeks[3]!.date.year), release: weeks[3]!.date,
   });

@@ -15,14 +15,13 @@ function films(lead: 'unknown' | 'star', marketing = 1, n = 30) {
     const save = newPlaySave(base, 'base:studio.ninth_circle', 1985, `ex${i}`);
     const offer = offerPitches(base, save).offers[0]!;
     const plan = draftPlan(save, offer.pitch, offer.budgetNeeded);
-    const genre = db.genres[offer.pitch.script.genre]!;
     const actors = actorOptions(base, save, plan).sort((a, b) => a.stats.draw! - b.stats.draw!);
     const ordered = lead === 'unknown' ? actors : [...actors].reverse();
-    const cast = castRoles(genre).map((role, k) => ({ personId: ordered[k]!.actor.id, role }));
+    const cast = castRoles(base, offer.pitch.script).map((role, k) => ({ personId: ordered[k]!.actor.id, role }));
     const week = releaseWeeks(base, save)[6]!;
     const out = makeFilm(base, save, {
       pitch: offer.pitch, directorId: directorOptions(base, save, plan)[0]!.director.id, cast, budget: offer.budgetNeeded, beatIds: [],
-      marketing: suggestedMarketing(base, genre, offer.pitch.script.scope, week.date.year) * marketing, release: week.date,
+      marketing: suggestedMarketing(base, base.db.genres[offer.pitch.script.genre]!, offer.pitch.script.scope, week.date.year) * marketing, release: week.date,
     });
     return { r: out.result, why: explainResult(base, out.result) };
   });

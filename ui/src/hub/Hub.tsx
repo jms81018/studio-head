@@ -477,7 +477,7 @@ function SlateBoard({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin
   const used = filmsInProgress(save.slate);
   const cap = filmCap(ctx, studio);
   const submissions = submissionsSetting(ctx, save);
-  const open = (o: PitchOffer & { director?: { id: string } }) => { g.setDraft({ offer: o, directorId: o.director?.id, cast: [], beatIds: [], budgetRatio: 1, marketing: undefined, release: undefined }); g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); };
+  const open = (o: PitchOffer & { director?: { id: string } }) => { g.setDraft({ offer: o, directorId: o.director?.id, cast: [], suggested: undefined, beatIds: [], budgetRatio: 1, marketing: undefined, release: undefined }); g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); };
   return (
     <section className="h-cork">
       <h2>{skin.panels.slate.label}<span style={{ fontSize: 14 }}>{used} of {cap} production slots · {developmentUsed(save)} of {developmentCap(ctx, studio)} scripts held or being written</span></h2>

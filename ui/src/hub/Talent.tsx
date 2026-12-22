@@ -180,7 +180,7 @@ export function PersonPage({ personId }: { personId: string }) {
         <section>
           <h3 className="h-kicker">Asks for</h3>
           <div className="genrelist one">
-            {actor ? (['lead', 'supporting', 'voice', 'cameo'] as const).map((r) => <div key={r}><span>{r[0]!.toUpperCase() + r.slice(1)}</span><b>{money(actorFee(ctx, actor, r, save.date))}</b><i /></div>)
+            {actor ? (['lead', 'co_lead', 'supporting', 'ensemble', 'voice', 'cameo'] as const).filter((r) => ctx.cfg.casting.ensembles || (r !== 'co_lead' && r !== 'ensemble')).map((r) => <div key={r}><span>{r === 'co_lead' ? 'Co-lead' : r[0]!.toUpperCase() + r.slice(1)}</span><b>{money(actorFee(ctx, actor, r, save.date))}</b><i /></div>)
               : <div><span>Per film</span><b>{money(directorFee(ctx, director!, save.date))}</b><i /></div>}
           </div>
           <h3 className="h-kicker">Booked</h3>
@@ -206,7 +206,7 @@ export function PersonPage({ personId }: { personId: string }) {
             return (
               <tr key={f.id} className={`${mine ? 'link' : ''} ${f.studioId === save.studioId ? 'you' : ''}`} onClick={() => mine && g.setView({ kind: 'results', filmId: f.id })}>
                 <td title={dateLabel({ year: f.year, week: f.week })}>{f.year}</td><td><b>{f.title}</b></td>
-                <td>{[...new Set(f.credits.filter((c) => c.personId === personId).map((c) => c.role))].join(', ')}</td>
+                <td>{[...new Set(f.credits.filter((c) => c.personId === personId).map((c) => (c.as ? `${c.as} (${c.role.replace('_', '-')})` : c.role.replace('_', '-'))))].join(', ')}</td>
                 <td>{ctx.db.studios[f.studioId]?.shortName ?? 'Indie'}</td><td>{ctx.db.genres[f.genre]?.name}</td>
                 <td className="r">{showing ? 'in theaters' : money(f.domestic + f.international)}</td><td className="r">{f.criticScore}</td><td className="r">{f.audienceScore}</td>
               </tr>

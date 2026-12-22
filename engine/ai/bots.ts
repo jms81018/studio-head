@@ -1,4 +1,6 @@
 import type { Actor, Director, Genre } from '../model/entities';
+import { slotFor } from '../play/casting';
+import { characterSuit, feeScaleFor, feeScaleOf, scriptParts, takesRole } from '../sim/parts';
 import type { CastSlot, FilmPlan } from '../model/production';
 import type { GameDate } from '../model/world';
 import type { Rng } from '../rng/rng';
@@ -80,10 +82,6 @@ export function bookedElsewhere(ctx: SimContext, person: Actor | Director, date:
     : Math.max(st.draw!, (st.action! + st.comedy! + st.drama! + st.range!) / 4);
   const chance = m.maxBooked * clamp((reputation - m.reputationFrom) / (100 - m.reputationFrom), 0, 1);
   return rng.chance(chance);
-}
-
-function roleSlots(genre: Genre): CastSlot['role'][] {
-  return genre.id.endsWith('.animation') ? ['voice', 'voice', 'supporting'] : ['lead', 'supporting', 'supporting'];
 }
 
 /** The weeks a film greenlit now could open in: from the end of post, for four months (as in the weekly game). */
@@ -232,23 +230,27 @@ export function planFilm(view: BotView, skill: BotSkill, rng: Rng): BotPlan | nu
   stub.directorId = director.id;
 
   // 4. Cast.
-  const roles = roleSlots(genre);
+  const parts = scriptParts(ctx, pitch.script).filter((p) => !p.optional);
+  const roles = parts.map((p) => p.role);
   let actors = available(view, ctx.db.actors, 8, 90);
   if (actors.length < roles.length) return null;
   const cast: CastSlot[] = [];
-  for (const role of roles) {
+  for (const part of parts) {
+    const role = part.role;
+    const willing = role === 'ensemble' ? actors.filter((a) => takesRole(ctx, personStatsAt(cfg, a, date, ctx.statChanges).stats.draw!, role)) : actors;
+    if (!willing.length) return null;
     let pick: Actor;
-    if (skill === 'random') pick = rng.pick(actors);
+    if (skill === 'random') pick = rng.pick(willing);
     else {
       const b = cfg.bots[skill];
-      const starPart = role === 'lead' || role === 'voice' ? b.drawWeight : b.drawWeight * 0.2;
+      const starPart = role === 'lead' || role === 'voice' ? b.drawWeight : role === 'co_lead' ? b.drawWeight * 0.5 : b.drawWeight * 0.2;
       const score = (a: Actor) => {
         const draw = personStatsAt(cfg, a, date, ctx.statChanges).stats.draw!;
-        return castFit(ctx, a, genre, stub) + starPart * (draw - 50) - b.costWeight * 100 * actorFee(ctx, a, role, date) / budget;
+        return castFit(ctx, a, genre, stub) + (cfg.casting.characterFit.enabled ? characterSuit(ctx, a, part.character, date.year).points : 0) + starPart * (draw - 50) - b.costWeight * 100 * actorFee(ctx, a, role, date, feeScaleFor(ctx, role, roles, draw)) / budget;
       };
-      pick = actors.reduce((best, a) => (score(a) > score(best) ? a : best));
+      pick = willing.reduce((best, a) => (score(a) > score(best) ? a : best));
     }
-    cast.push({ personId: pick.id, role });
+    cast.push(slotFor(part, pick.id));
     actors = actors.filter((a) => a.id !== pick.id);
   }
 
@@ -264,7 +266,7 @@ export function planFilm(view: BotView, skill: BotSkill, rng: Rng): BotPlan | nu
   const releaseDate = chooseRelease(view, skill, pitch.script, rng);
 
   const plan: FilmPlan = { ...stub, cast };
-  const fees = cast.reduce((s, c) => s + actorFee(ctx, ctx.db.actors[c.personId]!, c.role, date), 0) + directorFee(ctx, director, date);
+  const fees = cast.reduce((s, c) => s + actorFee(ctx, ctx.db.actors[c.personId]!, c.role, date, feeScaleOf(ctx, ctx.db.actors[c.personId], c.role, roles, date)), 0) + directorFee(ctx, director, date);
   const scriptCost = scriptPrice(ctx, pitch.script, pitch.coverage, date.year);
   const cost = scriptCost + budget + fees + marketing;
   if (cost > view.available) return null;

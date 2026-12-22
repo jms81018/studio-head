@@ -353,15 +353,39 @@ export const Universe = z.object({
 });
 export type Universe = z.infer<typeof Universe>;
 
+// ─── Character types (who scripts are about) ────────────────────────────────
+
+/** A kind of character original scripts can have, e.g. "Burned-out detective". Names come from the pattern list. */
+export const CharacterType = z.object({
+  id: Id,
+  name: z.string().min(1),
+  /** Genres it belongs to; empty = any. */
+  genres: z.array(Id).default([]),
+  /** Tiers it can fill (voice leads use "lead"). */
+  roles: z.array(z.enum(['lead', 'co_lead', 'supporting', 'ensemble', 'cameo'])).min(1),
+  gender: z.enum(['male', 'female', 'any']).default('any'),
+  /** Playing age. */
+  age: z.object({ min: z.number().int().min(0).max(120), max: z.number().int().min(0).max(120) }).refine((a) => a.min <= a.max, 'age: min must not be above max'),
+  traits: z.array(z.string()).default([]),
+  /** Actor tags that suit the part ("tough", "clown"); empty = anyone. */
+  suits: z.array(z.string()).default([]),
+  /** Name patterns: {first} and {last} come from names.json. */
+  names: z.array(z.string().min(1)).default(['{first} {last}']),
+  ext: Ext,
+});
+export type CharacterType = z.infer<typeof CharacterType>;
+
 // ─── Historical films (pre-start-year history) ───────────────────────────────
 
-export const CreditRole = z.enum(['lead', 'supporting', 'cameo', 'voice', 'director']);
+export const CreditRole = z.enum(['lead', 'co_lead', 'supporting', 'ensemble', 'cameo', 'voice', 'director']);
 export type CreditRole = z.infer<typeof CreditRole>;
 
 export const Credit = z.object({
   personId: Id,
   role: CreditRole,
   characterId: Id.optional(),
+  /** The character's name, when it isn't one from the characters file. */
+  as: z.string().optional(),
 });
 export type Credit = z.infer<typeof Credit>;
 

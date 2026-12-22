@@ -21,8 +21,9 @@ export function actorMarketRate(ctx: SimContext, draw: number, ego: number, year
 /**
  * What an actor asks for a role right now: their quoted fee (from data, moved with their
  * draw since peak), clamped to the market rate for their current draw, times the role share.
+ * `scale`: feeScaleFor the whole cast (sim/parts.ts), 1 for today's three-person casts.
  */
-export function actorFee(ctx: SimContext, actor: Actor, role: CastSlot['role'], date: GameDate): number {
+export function actorFee(ctx: SimContext, actor: Actor, role: CastSlot['role'], date: GameDate, scale = 1): number {
   const s = ctx.cfg.salary;
   const now = personStatsAt(ctx.cfg, actor, date, ctx.statChanges);
   const basis = feeBasis(ctx, now.stats, experience(ctx.cfg.salary.experienceYears, actor.debutYear, date.year));
@@ -30,7 +31,7 @@ export function actorFee(ctx: SimContext, actor: Actor, role: CastSlot['role'], 
   const fromYear = ctx.currencyYears[parseId(actor.id)?.pack ?? 'base'] ?? ctx.cfg.economy.baseYear;
   const peakBasis = Math.max(1, feeBasis(ctx, actor.stats, 1));
   const quoted = convertMoney(ctx.cfg, actor.salary.base, fromYear, date.year, 'productionCost') * Math.pow(basis / peakBasis, s.drawExponent);
-  return Math.round(clamp(quoted, market * s.clampMin, market * s.clampMax) * s.roleShare[role]);
+  return Math.round(clamp(quoted, market * s.clampMin, market * s.clampMax) * s.roleShare[role] * scale);
 }
 
 /**

@@ -1,0 +1,149 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import {
+  actorOptions, advanceWeek, castFeeScale, castTheRest, castingBudgets, characterSuit, defaultBalance, draftPlan, gameContext, greenlight, partFee, partProblem,
+  playContext, readSaveFile, roleClash, saveToText, scriptParts, simplePlan, slotFor, starPower, startGame, toSaveFile, absWeek,
+  type BalanceConfig, type Game, type SimContext,
+} from '../engine';
+import { loadBase } from './helpers';
+
+let base: SimContext;
+const NINTH = 'base:studio.ninth_circle';
+const withCasting = (x: Partial<BalanceConfig['casting']>): SimContext => ({ ...base, cfg: { ...defaultBalance, casting: { ...defaultBalance.casting, ...x } } });
+const ON = { ensembles: true, overlap: true, rivalCasts: true };
+const script = (id: string, scope: number, genre = 'base:genre.action') => ({ id, scope, genre });
+const ctxOf = (b: SimContext, g: Game) => playContext(gameContext(b, g.world), g.play);
+beforeAll(async () => { const res = await loadBase(); base = { cfg: defaultBalance, db: res.db, currencyYears: res.currencyYears }; });
+
+describe('the parts of a script', () => {
+  it("asks for today's three people while bigger casts are off, each with a character", () => {
+    const off = withCasting({ ensembles: false });
+    expect(scriptParts(off, script('a', 2.4)).map((p) => p.role)).toEqual(['lead', 'supporting', 'supporting']);
+    expect(scriptParts(off, script('a', 1, 'base:genre.animation')).map((p) => p.role)).toEqual(['voice', 'voice', 'supporting']);
+    for (const p of scriptParts(off, script('a', 1))) expect(p.character.name.length).toBeGreaterThan(1);
+  });
+
+  it('grows the cast with the scope, one to fourteen parts to fill, and is the same every time', () => {
+    const on = withCasting(ON);
+    const need = (scope: number) => Array.from({ length: 60 }, (_, i) => scriptParts(on, script(`s${i}`, scope)).filter((p) => !p.optional).length);
+    expect(new Set(need(0.6))).toEqual(new Set([3]));
+    expect(Math.min(...need(1))).toBeGreaterThanOrEqual(4); expect(Math.max(...need(1))).toBeLessThanOrEqual(7);
+    expect(new Set(need(1.5))).toEqual(new Set([8]));
+    expect(Math.min(...need(2.2))).toBeGreaterThanOrEqual(10); expect(Math.max(...need(2.2))).toBeLessThanOrEqual(14);
+    expect(scriptParts(withCasting(ON), script('x', 2.2))).toEqual(scriptParts(withCasting(ON), script('x', 2.2)));
+    const names = scriptParts(on, script('x', 2.2)).map((p) => p.character.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('costs what three people do, whatever the size (cameos aside)', () => {
+    const on = withCasting(ON);
+    const share = on.cfg.salary.roleShare;
+    for (const scope of [0.6, 1, 1.5, 2.3]) {
+      const roles = scriptParts(on, script('fee', scope)).filter((p) => !p.optional).map((p) => p.role);
+      const below = roles.slice(1).reduce((s, r) => s + share[r], 0) * castFeeScale(on, roles);
+      expect(below).toBeCloseTo(2 * share.supporting, 6);
+    }
+    expect(castFeeScale(on, ['voice', 'voice', 'supporting'])).toBe(1);
+  });
+
+  it("knows who suits a character, and doesn't move fit while that is off", () => {
+    const ch = { name: 'X', type: 'Y', gender: 'female' as const, age: { min: 30, max: 40 }, traits: [], suits: ['tough'] };
+    const who = { birthYear: 1935, gender: 'male' as const, tags: ['clown'] };
+    expect(characterSuit(base, who, ch, 1985)).toEqual({ ageGap: 10, rewrite: true, type: false, points: 0 });
+    const on = withCasting({ characterFit: { ...defaultBalance.casting.characterFit, enabled: true } });
+    expect(characterSuit(on, who, ch, 1985).points).toBeLessThan(characterSuit(on, { ...who, birthYear: 1950, tags: ['tough'] }, ch, 1985).points);
+  });
+
+  it('counts a co-lead toward star power at the set share', () => {
+    const on = withCasting(ON);
+    const people = Object.values(on.db.actors).slice(0, 2).map((a) => a.id);
+    const d = { year: 1985, week: 1 };
+    const solo = (id: string) => starPower(on, [{ personId: id, role: 'lead' }], d).draw;
+    const both = starPower(on, [{ personId: people[0]!, role: 'lead' }, { personId: people[1]!, role: 'co_lead' }], d).draw;
+    expect(both).toBeCloseTo((solo(people[0]!) + 0.5 * solo(people[1]!)) / 1.5, 6);
+  });
+});
+
+describe('cast the rest', () => {
+  const setup = (seed: string) => {
+    const b = withCasting(ON);
+    const g = startGame(b, NINTH, 1985, seed);
+    const ctx = ctxOf(b, g);
+    const offer = g.play.desk.offers[0]!;
+    const s = { ...offer.pitch.script, scope: 2 };
+    const pitch = { ...offer.pitch, script: s };
+    const options = actorOptions(ctx, g.play, draftPlan(g.play, pitch, offer.budgetNeeded));
+    return { ctx, s, options, parts: scriptParts(ctx, s), g, need: offer.budgetNeeded };
+  };
+
+  it('keeps locked picks, stays inside the budget, never doubles anyone and leaves cameos alone', () => {
+    for (const seed of ['r1', 'r2', 'r3']) {
+      const { ctx, s, options, parts, g, need } = setup(seed);
+      const star = options.find((o) => !partProblem(ctx, o, parts[0]!))!;
+      const locked = parts.map((p, i) => (i === 0 ? slotFor(p, star.actor.id) : null));
+      const { least, usual, most } = castingBudgets(ctx, s, options, locked, need, g.play.date);
+      expect(least).toBeLessThanOrEqual(usual); expect(usual).toBeLessThanOrEqual(most);
+      for (const budget of [least, usual, (usual + most) / 2, most]) {
+        const out = castTheRest(ctx, s, options, locked, budget, g.play.date);
+        expect(out.spent).toBeLessThanOrEqual(budget + 1);
+        expect(out.cast[0]).toEqual(locked[0]);
+        const ids = out.cast.flatMap((c) => (c ? [c.personId] : []));
+        expect(new Set(ids).size).toBe(ids.length);
+        parts.forEach((p, i) => {
+          if (p.optional) expect(out.cast[i]).toBeNull(); else expect(out.cast[i]?.role).toBe(p.role);
+          const o = out.cast[i] && options.find((x) => x.actor.id === out.cast[i]!.personId);
+          if (o) expect(partProblem(ctx, o, p)).toBeUndefined();
+        });
+      }
+    }
+  });
+
+  it('leaves the smallest parts open when the money cannot stretch', () => {
+    const { ctx, s, options, parts, g } = setup('r4');
+    const cheapest = Math.min(...options.filter((o) => !partProblem(ctx, o, parts[0]!)).map((o) => partFee(ctx, o, parts[0]!, parts)));
+    const out = castTheRest(ctx, s, options, parts.map(() => null), cheapest * 1.05, g.play.date);
+    expect(out.cast[0]).not.toBeNull();
+    expect(out.spent).toBeLessThanOrEqual(cheapest * 1.05);
+    expect(out.cast.some((c, i) => !c && !parts[i]!.optional)).toBe(true);
+  });
+});
+
+describe('the narrow availability rule', () => {
+  it('lets a character actor overlap small parts, not two leads, and books stars as before', () => {
+    const b = withCasting(ON);
+    const g = startGame(b, NINTH, 1985, 'overlap');
+    const ctx = ctxOf(b, g);
+    const now = absWeek(g.play.date);
+    const by = actorOptions(ctx, g.play, draftPlan(g.play, g.play.desk.offers[0]!.pitch, 1e6));
+    const star = by.find((o) => o.stats.draw! >= 75)!.actor.id, small = by.find((o) => o.stats.draw! < 45)!.actor.id;
+    const job = (personId: string, role: 'lead' | 'supporting', filmId: string) => ({ personId, role, from: now, to: now + 20, filmId, title: 'T', studioId: 's' });
+    const play = (...l: ReturnType<typeof job>[]) => ({ ...g.play, bookings: l });
+    expect(roleClash(ctx, play(job(star, 'supporting', 'a')), star, now, now + 5, 'supporting')).toBeDefined();
+    expect(roleClash(ctx, play(job(small, 'supporting', 'a')), small, now, now + 5, 'lead')).toBeUndefined();
+    expect(roleClash(ctx, play(job(small, 'lead', 'a')), small, now, now + 5, 'supporting')).toBeUndefined();
+    expect(roleClash(ctx, play(job(small, 'lead', 'a')), small, now, now + 5, 'lead')).toBeDefined();
+    expect(roleClash(ctx, play(job(small, 'supporting', 'a'), job(small, 'supporting', 'b')), small, now, now + 5, 'ensemble')).toBeDefined();
+    const off = { ...ctx, cfg: { ...ctx.cfg, casting: { ...ctx.cfg.casting, overlap: false } } };
+    expect(roleClash(off, play(job(small, 'supporting', 'a')), small, now, now + 5, 'cameo')).toBeDefined();
+  });
+
+  it('plays two years with full casts, credits the characters, and saves them', () => {
+    const b = withCasting(ON);
+    let g = startGame(b, NINTH, 1985, 'full-casts');
+    const start = g.play.date.year;
+    while (g.play.date.year < start + 2) {
+      const c = gameContext(b, g.world);
+      const plan = simplePlan(playContext(c, g.play), g.play);
+      if (plan) g = greenlight(c, g, plan).game;
+      g = advanceWeek(c, g).game;
+    }
+    const mine = g.world.films.filter((f) => f.source === 'player');
+    expect(mine.length).toBeGreaterThan(2);
+    expect(mine.some((f) => f.credits.length > 5)).toBe(true);
+    for (const f of mine) for (const c of f.credits) if (c.role !== 'director') expect(c.as).toBeTruthy();
+    const rivals = g.world.films.filter((f) => f.source === 'background' && f.year === start + 1 && f.week > 30);
+    expect(rivals.reduce((t, f) => t + f.credits.length, 0) / rivals.length).toBeGreaterThan(4);
+    for (const f of rivals) { const ids = f.credits.map((c) => c.personId); expect(new Set(ids).size).toBe(ids.length); }
+    const back = readSaveFile(JSON.parse(saveToText(toSaveFile(g.play, [], new Date(0).toISOString(), 'x', g.world))), []);
+    expect(JSON.stringify(back)).toContain('"co_lead"');
+  }, 60_000);
+});

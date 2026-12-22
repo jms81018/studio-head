@@ -65,6 +65,8 @@ export interface Draft {
   offer?: PitchOffer;
   directorId?: string;
   cast: (CastSlot | null)[];
+  /** Parts holding the casting director's suggestions, not yet kept. */
+  suggested?: string[];
   /** Production budget as a multiple of what the script needs. */
   budgetRatio: number;
   beatIds: string[];

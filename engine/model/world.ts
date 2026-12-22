@@ -51,6 +51,8 @@ export interface FilmCredit {
   personId: string;
   role: CreditRole;
   characterId?: string;
+  /** The character's name. */
+  as?: string;
 }
 
 /**

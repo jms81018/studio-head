@@ -20,6 +20,10 @@ export interface CastSlot {
   personId: string;
   role: Exclude<CreditRole, 'director'>;
   characterId?: string;
+  /** Which of the script's parts this is (sim/parts.ts). */
+  partId?: string;
+  /** The character's name, kept for the credits. */
+  as?: string;
 }
 
 /** Everything the player decided for a film, as the engine sees it. */

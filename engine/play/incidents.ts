@@ -20,6 +20,7 @@
  */
 import type { FilmPlan } from '../model/production';
 import { personStatsAt } from '../sim/aging';
+import { feeScaleOf } from '../sim/parts';
 import { productionRisk, type SimContext } from '../sim/quality';
 import { actorFee } from '../sim/salary';
 import { clamp } from '../sim/util';
@@ -181,7 +182,7 @@ export function incidentChoices(ctx: SimContext, inc: Incident, film: IncidentFi
     case 'walkout': {
       const lead = ctx.db.actors[a ?? ''];
       const slot = film.cast.find((x) => x.personId === a);
-      const fee = lead && slot ? actorFee(ctx, lead, slot.role, film.greenlit) : 0;
+      const fee = lead && slot ? actorFee(ctx, lead, slot.role, film.greenlit, feeScaleOf(ctx, lead, slot.role, film.cast.map((x) => x.role), film.greenlit)) : 0;
       const pro = 50; // a player can't see professionalism, so the odds shown are the typical ones
       const talk = (pro / 100) * -P * k.walkout.talkSuccess + (1 - pro / 100) * -P;
       return [
