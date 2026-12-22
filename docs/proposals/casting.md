@@ -139,3 +139,21 @@ Recommendation: switch on the normal size mix. Making every film 8–14 roles is
 230 working actors can't fill it. Waiting for the owner.
 
 **Save size** (one 40-year game each): 0.69 MB compressed today, 0.96 MB with full casts; loading stays at about 0.1 to 0.3 seconds (goal: under 2 MB and 1 second).
+
+## Round 3: bigger casts and director specialties together (300 paired games each)
+
+Normal mix of sizes, narrow availability, bigger rival casts, plus the approved director change. The owner's limits:
+margin and profitable years within about 3 points of today, first choice for a lead at most about 6 points less often free.
+
+| | 1985 today | 1985 both | 2005 today | 2005 both |
+|---|---|---|---|---|
+| Margin | 28.0% | 33.8% (+5.8 ±3.3) | 1.4% | 1.4% (0.0 ±2.7) |
+| Profitable years | 68.7% | 71.3% (+2.7 ±1.9) | 53.0% | 51.9% (−1.1 ±2.2) |
+| First choice for a lead free | 47.7% | 42.6% (−5.1 ±1.1) | 52.3% | 47.0% (−5.4 ±1.2) |
+| Best star free for a lead | 52.9% | 51.8% (−1.1 ±1.2) | 66.8% | 67.4% (+0.6 ±1.5) |
+| First two supporting choices free | 54.6% | 58.4% (+3.8 ±0.9) | 54.7% | 64.1% (+9.4 ±1.0) |
+| Films a year, draw 40-59 | 1.2 | 3.6 | 1.2 | 3.3 |
+| Critic score | 68.1 | 67.6 (−0.5 ±0.3) | 65.4 | 65.2 (−0.2 ±0.5) |
+
+**The 1985 margin misses the limit, so both stay off.** Cost per film is unchanged there; openings are 3.4% bigger. Main
+suspect: a co-lead adds star power and never lowers it. Being tested: co-leads adding none, and directors alone.
