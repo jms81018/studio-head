@@ -267,7 +267,8 @@ Next actions:
       **Projects** and **Talent** (with a page per person and a shortlist) are **built**. Studio, History and
       Database moved in. **Next:** Calendar, Finances, Board; then Industry, News and gossip. Awards joins as
       the eleventh page with step 9.
-   3. Actors on several films at once, narrow version ([workload.md](docs/proposals/workload.md), round 3).
+   3. Actors on several films at once, narrow version ([workload.md](docs/proposals/workload.md), round 3):
+      **measured, not on.** Recommended with bigger rival casts, switched on together with item 4.
    4. Characters per script and bigger casts ([casting.md](docs/proposals/casting.md)), with
       "Cast the rest": lock roles, auto-fill within a budget, swap the draft, confirm.
    5. Owner playtest.

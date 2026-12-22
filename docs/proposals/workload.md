@@ -1,6 +1,6 @@
 # Proposal: actors on several films at once
 
-> **Status: proposal, not approved.** Nothing here is in the game. A prototype was built in a scratch
+> **Status: proposal, not approved; round 3 (at the end) is the current recommendation.** Nothing here is in the game. A prototype was built in a scratch
 > copy only to measure it (numbers below). Every rule that changes money or quality is a formula
 > question for the owner.
 
@@ -141,3 +141,31 @@ What this shows:
 Don't switch it on. If you want to pursue it, a round 3 would:
 1. Aim for **stars at 1–3 films a year and character actors at 3–5**, rather than 3–5 for stars.
 2. Lower the rivals' busy share for stars (today rivals keep about 30% of everyone busy) so your first choice gets back to about 52%. That's a formula change, which is your call.
+
+## Round 3: the narrow rule (prototype in a scratch copy, not switched on)
+
+The owner's narrower version: anyone with draw 60 or more is booked exactly as today, one job at a time.
+For everyone else a lead only clashes with another lead, so supporting parts and cameos overlap, up to
+two jobs at once. Variant F adds two more supporting parts and a cameo to every rival film, from non-stars.
+
+Weekly game, simple bot at Ninth Circle from 1985, **300 paired ten-year games per variant**. Availability
+by role comes from the first four years of the same 300 games.
+
+| | Today | N: narrow rule | F: narrow rule + bigger rival casts |
+|---|---|---|---|
+| Best-fitting star free for a lead | 55.4% | 56.6% (+1.2 ±1.6) | 52.1% (−3.4 ±1.6) |
+| First choice for a lead free (anyone) | 48.4% | 53.0% (+4.6 ±1.7) | 43.8% (−4.6 ±1.6) |
+| First two choices for supporting free (non-stars) | 52.6% | 86.1% (+33.5 ±1.2) | 62.0% (+9.4 ±1.4) |
+| Margin | 28.0% | +2.3 ±2.8 | +2.2 ±3.0 |
+| Profitable years | 68.7% | +0.2 ±1.7 | +0.5 ±1.8 |
+| Working actors with draw 40–59 making 3+ films a year | 0% | 6% | 47% |
+| Working actors with draw 80+: films a year | 1.19 | 1.14 | 1.20 |
+
+**Reading it.** N alone makes supporting players nearly always free, which takes the planning out of
+casting them, and hardly anyone gets busier. F keeps stars slightly scarcer than today, makes supporting
+parts a little easier to fill, and gives character actors the 3–5 film years that were the point. Neither
+moves money beyond the noise.
+
+**Recommendation: F, switched on together with bigger casts,** not before. The player's films had three
+parts in this test. With 8 to 14 parts per film, demand for supporting players rises on both sides, so F
+must be measured again with those casts before it goes on.
