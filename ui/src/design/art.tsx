@@ -46,7 +46,7 @@ export function FilmPoster({ title, genreId, year, studio, cast, director, ratin
     const billed = cast.length ? cast.map(portraitPerson) : [{ id: `${title}:lead`, name: '', gender: title.length % 2 ? 'male' : 'female', birthYear: year - 35 }];
     return PosterGen.svg({
       title, tagline, genre: genreSlug(genreId), year, studio: { name: studio }, cast: billed,
-      director: director ? nameOf(director) : 'a studio picture', rating, quote: quote?.text, quoteBy: quote?.by,
+      director: director ? nameOf(director) : '', rating, quote: quote?.text, quoteBy: quote?.by,
     });
   }, [title, genreId, year, studio, cast, director, rating, tagline, quote]);
   return <div className="h-poster" style={width ? { width } : undefined} role="img" aria-label={`Poster for ${title}`} dangerouslySetInnerHTML={{ __html: svg }} />;

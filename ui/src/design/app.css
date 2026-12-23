@@ -123,7 +123,8 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .hub > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-height: 0; } .hub-l { grid-template-rows: minmax(0, 1fr) auto; } .hub-c { grid-template-rows: auto minmax(0, 1fr); } .hub-r { grid-template-rows: auto minmax(0, 1fr); }
 .item { display: flex; gap: 8px; width: 100%; padding: 5px 10px; border: 0; border-bottom: 1px solid var(--rule); background: none; align-items: center; text-align: left; font: 500 13px/1.3 var(--f); }
 .item .d { color: var(--mut); width: 44px; flex: none; } .item .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .item.on { background: var(--pick); } .item.on .d { color: #fff; } .item.todo .t { font-weight: 700; } .item.todo::after { content: '!'; color: var(--on-acc); background: var(--acc); font: 800 11px var(--f); padding: 1px 5px; }
-.read { background: var(--panel); border-top: 1px solid var(--line); padding: 9px 10px; flex: none; max-height: 52%; overflow: auto; } .read .subj { color: var(--acc); font-weight: 700; font-size: 14px; } .read p { margin: 5px 0 7px; }
+/* The message scrolls; its buttons stay put underneath, always whole. */
+.read { background: var(--panel); border-top: 1px solid var(--line); padding: 9px 10px; flex: none; max-height: 56%; display: flex; flex-direction: column; } .read { overflow: auto; } .read-text { flex: 0 1 auto; min-height: 58px; overflow: auto; } .read > .h-stamps { flex: none; padding-top: 6px; } @media (max-height: 800px) { .read { max-height: 70%; } } .read .subj { color: var(--acc); font-weight: 700; font-size: 14px; } .read p { margin: 5px 0 7px; }
 .read .portrait { float: right; margin: 0 0 6px 10px; }
 .h-stamps, .h-choices { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .h-stamp { padding: 4px 9px; font-size: 12px; text-align: left; } .h-choices .h-stamp:first-child { border-color: var(--acc); color: var(--acc); }
 .h-contingency, .h-decided { flex-basis: 100%; color: var(--mut); font-size: 12px; }
@@ -138,7 +139,7 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .h-sched b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; }
 :is(.h-sched, .calrow, .calkey) { & .prep { background: #6f86b5; } & .shoot { background: var(--acc); } & .post { background: #4f8be0; } & .spare, & .ready { background: #2f4a7c; } & .camp { background: #e59a3c; } & .run { background: var(--good); } }
 .h-alert { color: var(--acc); font-weight: 700; } .busy-note { color: var(--bad); font-size: 12px; }
-.h-chart td { padding: 3px 6px; white-space: nowrap; } .h-chart td.t { white-space: normal; } .boxoffice .h-chart { table-layout: fixed; } .boxoffice .h-chart td { padding: 2px 6px; } .boxoffice th:nth-child(1) { width: 28px; } .boxoffice th:nth-child(3), .boxoffice th:nth-child(5) { width: 66px; } .boxoffice th:nth-child(4) { width: 46px; } .boxoffice td.t { line-height: 1.2; } .boxoffice td.t small { display: block; color: var(--mut); font-size: 11px; }
+.h-chart td { padding: 3px 6px; white-space: nowrap; } .h-chart td.t { white-space: normal; } .boxoffice .h-chart { table-layout: fixed; } .boxoffice .h-chart td { padding: 2px 6px; } .boxoffice th:nth-child(1) { width: 28px; } .boxoffice th:nth-child(3), .boxoffice th:nth-child(5) { width: 66px; } .boxoffice th:nth-child(4) { width: 46px; } .boxoffice td.t { line-height: 1.2; } .boxoffice .h-chart td.t b { overflow: visible; text-overflow: clip; white-space: normal; } .boxoffice td.t small { display: block; color: var(--mut); font-size: 11px; }
 .h-chart td.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .h-chart tr.you td { color: var(--acc); font-weight: 700; } .neu { color: var(--acc); font-weight: 700; }
 .story { padding: 7px 10px; border-bottom: 1px solid var(--rule); display: flow-root; } .story p { margin: 0; } .story .sub { display: block; } .settled { color: var(--mut); }
 .ourfilms .bar.scripts { border-top: 1px solid var(--line); } .ourfilms .grade { font-size: 14px; } .hub .tabs button { padding: 6px 9px; }
@@ -245,3 +246,14 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 @media (max-width: 1000px) { .ev-falls, .ev-under, .ev-reviews { grid-template-columns: 1fr 1fr; } .newsweeks { columns: 1; } }
 @media (max-width: 1100px) { .hub, .personpage { height: auto; grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .h-wire .run { padding-left: 0; } }
+/* Short windows (1280x720): casting gives its height to the list of actors. */
+@media (max-height: 800px) {
+  .casting .lede, .casting .skillkey, .casting h1 { display: none; } .casting .parts { gap: 4px; margin: 3px 0; }
+  .casting .part { padding: 2px 6px; } .casting .part-type { display: none; } .casting .part { display: grid; grid-template-columns: minmax(0, 1fr) auto; line-height: 1.2; } .casting .part-name { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; } .casting .part-top { grid-area: 1 / 2; min-height: 0; gap: 4px; font-size: 11px; } .casting .part-act button { padding: 0 4px; font-size: 11px; line-height: 1.1; } .casting .part-who { grid-area: 2 / 1 / 3 / 3; margin: 0; min-height: 0; font-size: 12px; } .casting .part-who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .casting .part-who .portrait { display: none; }
+  .casting .castrest { padding: 3px 10px; margin-bottom: 4px; } .casting .castrest-total b { font-size: 14px; } .h-greenlight .casting h2 { margin: 4px 0; }
+  .casting table.pick :is(th, td) { padding-top: 1px; padding-bottom: 1px; } .casting table.pick .hiddencol .rangebar { line-height: 1.05; white-space: nowrap; font-size: 10.5px; } .casting table.pick .tag { padding: 0 4px; }
+  .casting table.pick .suitcol { line-height: 1.05; max-width: 74px; font-size: 11px; } .casting table.pick th { line-height: 1.1; } .casting table.pick th:last-child { white-space: nowrap; }
+  .casting table.pick .portrait { width: 20px !important; height: 20px !important; }
+}
+@media (max-width: 1400px) { .boxoffice .h-chart td { padding: 1px 3px; font-size: 12px; } .boxoffice .h-chart th { padding-left: 3px; padding-right: 3px; } .boxoffice th:nth-child(1) { width: 22px; } .boxoffice th:nth-child(3), .boxoffice th:nth-child(5) { width: 54px; } .boxoffice th:nth-child(4) { width: 38px; } .boxoffice td.t { line-height: 1.12; } .boxoffice td.t small { font-size: 10.5px; } }
+@media (max-width: 1400px) { .hub-c .busyfor { display: none; } }

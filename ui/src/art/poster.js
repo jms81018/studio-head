@@ -21,7 +21,7 @@ import * as Portrait from './portrait.js';
     const fill = light ? '#f4efe6' : '#1a1a1a';
     return `<g font-family="'Oswald',sans-serif" fill="${fill}" text-anchor="middle" opacity=".88">
       <text x="${W / 2}" y="${H - 34}" font-size="7.4" font-weight="500" letter-spacing=".4">${esc(f.studio.name.toUpperCase())} PRESENTS   ${esc(names)}</text>
-      <text x="${W / 2}" y="${H - 24}" font-size="5.6" font-weight="300" letter-spacing=".3" transform="scale(1 1.5)" transform-origin="${W / 2} ${H - 24}">A ${esc(f.director.toUpperCase())} FILM   MUSIC BY HAL OSTROWSKI   PRODUCED BY MAE DUNMORE   DIRECTED BY ${esc(f.director.toUpperCase())}</text>
+      <text x="${W / 2}" y="${H - 24}" font-size="5.6" font-weight="300" letter-spacing=".3" transform="scale(1 1.5)" transform-origin="${W / 2} ${H - 24}">${f.director ? `A ${esc(f.director.toUpperCase())} FILM   ` : ''}MUSIC BY HAL OSTROWSKI   PRODUCED BY MAE DUNMORE${f.director ? `   DIRECTED BY ${esc(f.director.toUpperCase())}` : ''}</text>
       </g><g transform="translate(${W - 34},${H - 22})"><rect width="24" height="13" fill="none" stroke="${fill}" stroke-width=".8"/><text x="12" y="9.6" font-family="'Oswald',sans-serif" font-weight="700" font-size="8.5" fill="${fill}" text-anchor="middle">${esc(f.rating)}</text></g>`;
   }
   const chrome = (id, a = '#ffffff', b = '#6b7fa3', c = '#20263a') =>

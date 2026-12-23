@@ -209,7 +209,7 @@ export function CastStep() {
   const missing = parts.filter((p, i) => !cast[i] && !p.optional).length;
   const nobodyFree = parts.filter((p, i) => !cast[i] && !p.optional && !opts.some((o) => !partProblem(ctx, o, p) && !cast.some((c) => c?.personId === o.actor.id))).length;
   return (
-    <div>
+    <div className="casting">
       <h1>Casting</h1>
       <p className="lede">Fit is how well someone suits {genre.name.toLowerCase()} right now. Draw sells tickets; it doesn't make the film better. Casting against type is a gamble.
         {!ctx.cfg.casting.characterFit.enabled && ' Playing age and type are there to help you picture the part; they don\'t affect the result.'}</p>
@@ -225,7 +225,7 @@ export function CastStep() {
                   <button type="button" onClick={(e) => { e.stopPropagation(); clear(i); }} aria-label={`Clear ${p.character.name}`}>×</button></span>}
               </div>
               <b className="part-name">{p.character.name}</b>
-              <div className="sub">{p.character.type} · {genderName(p.character.gender)}{p.character.age.min}–{p.character.age.max}</div>
+              <div className="sub part-type">{p.character.type} · {genderName(p.character.gender)}{p.character.age.min}–{p.character.age.max}</div>
               {o ? <div className="part-who"><Portrait person={o.actor} size={24} /><span><b>{personName(o.actor)}</b> <span className="sub">fit {o.fit} · draw {Math.round(o.stats.draw!)} · {money(partFee(ctx, o, p, parts))}</span></span></div>
                 : <div className="part-who empty">{p.optional ? 'Nobody (fine)' : sel === i ? 'Pick someone below' : 'Open'}</div>}
             </div>

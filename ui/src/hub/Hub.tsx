@@ -345,7 +345,7 @@ function HottestNames({ ctx, save, rows }: { ctx: SimContext; save: PlaySave; ro
     <table className="h-chart num"><thead><tr><th>Hottest names</th><th className="r">Draw</th><th>Status</th></tr></thead><tbody>
       {list.map(({ a, draw }) => {
         const b = bookingOf(save, a.id, now);
-        return <tr key={a.id}><td><span className="who"><Portrait person={a} size={18} /><PersonLink id={a.id} /></span></td><td className="r">{draw}</td><td title={b?.title}>{b ? <span className="sub">{b.studioId === save.studioId ? 'Ours' : studioShort(ctx, b.studioId)}, {b.to - now} wk</span> : <span className="good">Free</span>}</td></tr>;
+        return <tr key={a.id}><td><span className="who"><Portrait person={a} size={18} /><PersonLink id={a.id} /></span></td><td className="r">{draw}</td><td title={b && `${studioShort(ctx, b.studioId)}, ${b.title}`}>{b ? <span className="sub"><span className="busyfor">{b.studioId === save.studioId ? 'Ours' : studioShort(ctx, b.studioId)}, </span>{b.to - now} wk</span> : <span className="good">Free</span>}</td></tr>;
       })}
     </tbody></table>
   );
@@ -541,10 +541,12 @@ function InTray({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
       {sel && (
         // An answered message stays on screen, so its outcome can be read.
         <div className={`read h-memo ${sel.kind}`} onClickCapture={() => setPicked(sel.id)}>
-          {about && <Portrait person={about} size={54} />}
-          <div className="subj">{sel.title}</div>
-          <div className="sub">{senderOf(ctx, sel)} · {dateLabel(sel.date)}</div>
-          <p>{sel.body}</p>
+          <div className="read-text">
+            {about && <Portrait person={about} size={54} />}
+            <div className="subj">{sel.title}</div>
+            <div className="sub">{senderOf(ctx, sel)} · {dateLabel(sel.date)}</div>
+            <p>{sel.body}</p>
+          </div>
           {action(sel) && <div className="h-stamps">{action(sel)}</div>}
         </div>
       )}
