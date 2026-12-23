@@ -89,8 +89,9 @@ export class Net {
 
   /** Download one picture. Not cached here: it goes straight into the art pack. */
   async image(url: string): Promise<{ bytes: Uint8Array; type: string | null }> {
-    const res = await this.get('pictures', url, {});
+    const res = await this.get('pictures', url, {}, true);
     this.downloads++;
+    if (res.status === 404) return { bytes: new Uint8Array(), type: null };
     return { bytes: new Uint8Array(await res.arrayBuffer()), type: res.headers.get('content-type') };
   }
 
@@ -110,7 +111,7 @@ export class Net {
   }
 
   /** One request at a time per site, waiting when told to and trying again after a hiccup. */
-  private async get(site: Site, url: string, init: RequestInit): Promise<Response> {
+  private async get(site: Site, url: string, init: RequestInit, mayBeGone = false): Promise<Response> {
     let why = '';
     // Being asked to slow down isn't a failure: wait as told, for up to about an hour in all. Anything else gets eight tries.
     let slowed = 0;
@@ -121,6 +122,7 @@ export class Net {
       try {
         const res = await fetch(url, { ...init, headers: { 'User-Agent': UA, Accept: 'application/sparql-results+json, application/json, image/*' }, signal: AbortSignal.timeout(90_000) });
         if (res.ok) return new Response(await res.arrayBuffer(), { headers: res.headers.get('content-type') ? { 'content-type': res.headers.get('content-type')! } : {} });
+        if (mayBeGone && res.status === 404) return new Response(null, { status: 404 });
         why = `HTTP ${res.status}`;
         if (res.status === 400 || res.status === 403 || res.status === 404) break;
         const after = Number(res.headers.get('retry-after')) || 10 * (attempt + 1);

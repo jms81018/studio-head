@@ -285,9 +285,10 @@ Next actions:
       1. Engine: replacement universes. **Done.**
       2. Importer: one command, cached downloads, an "always include" file.
       3. Stats by written formula, with the top names shown to the owner. **Stop there for corrections.**
-      4. Pictures: art pack, folder importer, missing list, review screen.
+      4. Pictures: art pack, free-photo fetch, folder importer, missing list, review screen: **built**.
       5. Checks: no base names, balance comparison, a played first year, screenshots.
-      6. Second batch: people who debut later.
+      6. Second batch, people who debut later: **built**. Open: their potential is the same in every save (a per-save roll is proposed).
+      - Fame change (`docs/proposals/fame.md`): **off**; it raised the margin 5.7 points, so breakouts need to be rarer first.
    7. **Contracts, next** (owner: ahead of release and production). A short design first, then measurements over 300
       or more paired games, shown to the owner before anything is switched on.
    8. Later from the same proposal, not scheduled: morale and demands; relationships and chemistry (at most about

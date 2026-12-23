@@ -40,5 +40,7 @@ The first version was too fast (1.5 of the ten biggest stars left after six year
 
 ## Still open
 
-- The effect on money, over 300 paired games.
+- **It makes the base game easier.** 300 paired ten-year games from 1985 at a mini-major: margin 28.4% to 34.1% (+5.7 ±2.6), profitable years
+  68.1% to 71.0% (+2.9 ±1.6), losing films 35.7% to 34.4% (-1.3 ±0.9), films made unchanged. Probable cause: more actors at 60 or more (19.8%
+  against 15.6% by 1995, two games). So it stays off. Suggested: rarer breakouts so the number of stars stays level, then measure again.
 - A star's change should make the trade headlines (breakouts, comebacks); not built.
