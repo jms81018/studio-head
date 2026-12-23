@@ -296,6 +296,7 @@ Next actions:
       **Main menu and player character**, next: marquee logo A, Continue card and star photo on the menu; then
       `docs/proposals/player-character.md` (approved, including producers and executives; background bonuses and casting yourself
       stay proposals; rivals can't hire you).
+      **Character pool** (any character in any part, crossovers, profiles, rights): `docs/proposals/character-pool.md`, waiting for the owner.
       **Opening luck** for action, sci-fi and fantasy: `docs/proposals/opening-luck.md`, waiting for the owner.
    7. **Contracts, next** (owner: ahead of release and production). A short design first, then measurements over 300
       or more paired games, shown to the owner before anything is switched on.
