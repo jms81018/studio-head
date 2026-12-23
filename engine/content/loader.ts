@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import { parseId } from '../model/common';
 import {
   COLLECTIONS, COLLECTION_NAMES, LIST_FILES, ListFile, Patch, PackManifest, RESERVED_FILES, emptyDatabase,
-  type CollectionName, type Database,
+  UNIVERSE_COLLECTIONS, type CollectionName, type Database, type UniverseRules,
 } from '../model/pack';
 import type { PackSource } from './source';
 import { validateReferences } from './references';
@@ -53,6 +53,17 @@ export interface LoadedPack {
   /** Word lists this pack contributed to. */
   listCount: number;
   imageFiles: string[];
+  /** The base pack under a replacement universe: only its neutral content is in use. */
+  neutralOnly?: boolean;
+}
+
+/** A universe a game can be played in: the base pack, or a pack with a `universe` block. */
+export interface UniverseInfo {
+  id: string;
+  name: string;
+  description: string;
+  /** Absent for the base universe. */
+  rules?: UniverseRules;
 }
 
 export interface RecordOrigin {
@@ -69,6 +80,9 @@ export interface LoadResult {
   issues: LoadIssue[];
   conflicts: Conflict[];
   origins: Record<string, RecordOrigin>;
+  /** The universe that was loaded, and every one that could be. */
+  universe?: UniverseInfo;
+  universes: UniverseInfo[];
   /** Pack id → currencyYear, for converting that pack's money values. */
   currencyYears: Record<string, number>;
   hasErrors: boolean;
@@ -77,6 +91,8 @@ export interface LoadResult {
 export interface LoadOptions {
   /** If given, only these pack ids are loaded (dependencies must be listed too). */
   enabled?: string[];
+  /** The universe to load (a pack id). Default: the base pack. Unknown: the base pack, with an error. */
+  universe?: string;
 }
 
 /** Media files: images, plus fonts that era skins bring (images/fonts/). */
@@ -127,6 +143,30 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
   };
   if (options.enabled) {
     for (const p of packs) if (!options.enabled.includes(p.manifest.id)) skip(p, 'not enabled', 'info');
+  }
+  // One universe at a time. A pack made for another universe (it depends on it) sits this one out.
+  const universes: UniverseInfo[] = packs.filter((p) => p.status === 'loaded' && (p.manifest.id === 'base' || p.manifest.universe))
+    .sort((a, b) => Number(b.manifest.id === 'base') - Number(a.manifest.id === 'base') || a.manifest.name.localeCompare(b.manifest.name))
+    .map((p) => ({ id: p.manifest.id, name: p.manifest.name, description: p.manifest.description, ...(p.manifest.universe ? { rules: p.manifest.universe } : {}) }));
+  const wanted = options.universe ?? 'base';
+  const universe = universes.find((u) => u.id === wanted) ?? universes.find((u) => u.id === 'base');
+  if (options.universe && universe?.id !== wanted) issues.push({ severity: 'error', message: `the universe "${wanted}" is not installed` });
+  if (universes.length > 1 || universe?.rules) {
+    const byId = new Map(packs.map((p) => [p.manifest.id, p]));
+    /** The universe a pack was made for; undefined = any. */
+    const homeOf = (p: LoadedPack, seen = new Set<string>()): string | undefined => {
+      if (p.manifest.universe || p.manifest.id === 'base') return p.manifest.id;
+      if (seen.has(p.manifest.id)) return undefined;
+      seen.add(p.manifest.id);
+      const homes = p.manifest.dependencies.map((d) => byId.get(d)).map((d) => d && homeOf(d, seen)).filter((h): h is string => !!h);
+      return homes.find((h) => h !== 'base') ?? homes[0];
+    };
+    for (const p of packs) {
+      if (p.status !== 'loaded') continue;
+      if (p.manifest.id === 'base') { if (universe?.rules) p.neutralOnly = true; continue; }
+      const home = homeOf(p);
+      if (home && home !== universe?.id) skip(p, p.manifest.universe ? 'another universe (choose it in New Game)' : `made for another universe (${universes.find((u) => u.id === home)?.name ?? home})`, 'info');
+    }
   }
   for (let changed = true; changed; ) {
     changed = false;
@@ -189,6 +229,7 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
         issues.push({ severity: 'error', pack: pid, file, message: 'expected a JSON array of records' });
         continue;
       }
+      if (pack.neutralOnly && UNIVERSE_COLLECTIONS.includes(collection)) continue;
       const { schema, idType } = COLLECTIONS[collection];
       items.forEach((item, index) => {
         const parsed = (schema as z.ZodType).safeParse(item);
@@ -254,13 +295,19 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
     }
   }
 
+  // The base pack's sources and agents may name base studios and people that aren't here.
+  if (universe?.rules) {
+    for (const s of Object.values(db.gossip_sources)) s.leanings = Object.fromEntries(Object.entries(s.leanings).filter(([id]) => db.studios[id]));
+    for (const a of Object.values(db.agents)) a.clients = a.clients.filter((id) => db.actors[id] || db.directors[id]);
+  }
+
   // 5. Cross-references (cast ids exist, genres exist, birth/debut years make sense...)
   issues.push(...validateReferences(db));
 
   const currencyYears: Record<string, number> = {};
   for (const p of packs) currencyYears[p.manifest.id] = p.manifest.currencyYear;
 
-  return { db, packs, issues, conflicts, origins, currencyYears, hasErrors: issues.some((i) => i.severity === 'error') };
+  return { db, packs, issues, conflicts, origins, ...(universe ? { universe } : {}), universes, currencyYears, hasErrors: issues.some((i) => i.severity === 'error') };
 }
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
@@ -282,13 +329,14 @@ function orderPacks(active: LoadedPack[], onCycle: (p: LoadedPack, reason: strin
     const deps = [...p.manifest.dependencies, ...p.manifest.loadAfter].filter((d) => byId.has(d) && d !== p.manifest.id);
     before.set(p.manifest.id, new Set(deps));
   }
-  const rank = (id: string) => (id === 'base' ? '' : id);
+  // Ties: base first, then by id; the player's own edits (the database editor's mods) last, so nothing overwrites them.
+  const rank = (p: LoadedPack) => (p.manifest.id === 'base' ? '0' : p.manifest.ext?.editor === true ? `2${p.manifest.id}` : `1${p.manifest.id}`);
   const out: LoadedPack[] = [];
   const done = new Set<string>();
   while (out.length < active.length) {
     const ready = active
       .filter((p) => !done.has(p.manifest.id) && [...before.get(p.manifest.id)!].every((d) => done.has(d)))
-      .sort((a, b) => rank(a.manifest.id).localeCompare(rank(b.manifest.id)));
+      .sort((a, b) => rank(a).localeCompare(rank(b)));
     if (!ready.length) {
       const stuck = active.filter((p) => !done.has(p.manifest.id));
       for (const p of stuck) onCycle(p, `load order cycle between: ${stuck.map((s) => s.manifest.id).join(', ')}`);

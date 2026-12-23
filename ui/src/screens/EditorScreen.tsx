@@ -1,3 +1,4 @@
+import { useGame } from '../game/store';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ACTOR_HIDDEN, ACTOR_STATS, BRAND_AXES, CareerCurve, DIRECTOR_HIDDEN, DIRECTOR_STATS, EDITABLE, Gender, PROPERTY_KINDS,
@@ -142,7 +143,10 @@ function template(c: Editable, id: string, name: string, db: Database): Rec {
 interface Props { res: LoadResult; onBack: () => void; onSaved: () => Promise<void> }
 
 export function EditorScreen({ res, onBack, onSaved }: Props) {
-  const editMods = res.packs.filter((p) => isEditMod(p.manifest) && p.dir.startsWith(MOD_DIR_PREFIX));
+  const editMods = res.packs.filter((p) => p.status === 'loaded' && isEditMod(p.manifest) && p.dir.startsWith(MOD_DIR_PREFIX));
+  const { universes, switchUniverse } = useGame();
+  const home = { id: res.universe?.id ?? 'base', currencyYear: res.currencyYears[res.universe?.id ?? 'base'] ?? 1985 };
+  const newMod = () => newEditMod('My edits', 'me', res.packs.map((p) => p.manifest.id), home);
   const [mod, setMod] = useState<EditMod | null>(null);
   /** On disk (or in the browser's storage) already: false until the first save. */
   const [stored, setStored] = useState(false);
@@ -162,7 +166,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
     if (mod) return;
     const first = editMods[0];
     if (first) void open(first.dir);
-    else setMod(newEditMod('My edits', 'me', res.packs.map((p) => p.manifest.id)));
+    else setMod(newMod());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -174,7 +178,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
     if (!loaded.includes(modId)) { setBase(res.db); return; }
     let live = true;
     setBase(null);
-    void loadPacks(latestPackSource(), { enabled: loaded.filter((id) => id !== modId) }).then((r) => { if (live) setBase(r.db); });
+    void loadPacks(latestPackSource(), { enabled: loaded.filter((id) => id !== modId), universe: res.universe?.id }).then((r) => { if (live) setBase(r.db); });
     return () => { live = false; };
   }, [res, modId]);
 
@@ -378,10 +382,17 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
       </div>
 
       <div className="ed-bar">
+        {universes.length > 1 && (
+          <label>Universe
+            <select value={home.id} onChange={(e) => { if (confirmLeave()) void switchUniverse?.(e.target.value); }}>
+              {universes.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+            </select>
+          </label>
+        )}
         <label>Editing
           <select value={stored ? `${MOD_DIR_PREFIX}${mod.dir}` : ''} onChange={(e) => {
             if (!confirmLeave()) return;
-            if (e.target.value === '__new') { setMod(newEditMod('My edits', 'me', res.packs.map((p) => p.manifest.id))); setStored(false); setDirty(false); setSel(null); }
+            if (e.target.value === '__new') { setMod(newMod()); setStored(false); setDirty(false); setSel(null); }
             else void open(e.target.value);
           }}>
             {!stored && <option value="">{mod.manifest.name} (not saved yet)</option>}

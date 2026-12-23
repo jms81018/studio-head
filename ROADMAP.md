@@ -281,7 +281,13 @@ Next actions:
    6. **Agents' inbox. Built and on**, from [talent-life.md](docs/proposals/talent-life.md). **Stop here for the owner's playtest.**
       **New priority (owner), ahead of everything below:** let a content pack replace the whole base universe, with its own
       start year and history, plus an importer that builds such a pack from open data onto the player's own computer. Plan first,
-      build after the owner's OK. No imported data, names or images go in this repo, which is public.
+      build after the owner's OK. No imported data, names or images go in this repo, which is public. **Plan approved.** Stages:
+      1. Engine: replacement universes. **Done.**
+      2. Importer: one command, cached downloads, an "always include" file.
+      3. Stats by written formula, with the top names shown to the owner. **Stop there for corrections.**
+      4. Pictures: art pack, folder importer, missing list, review screen.
+      5. Checks: no base names, balance comparison, a played first year, screenshots.
+      6. Second batch: people who debut later.
    7. **Contracts, next** (owner: ahead of release and production). A short design first, then measurements over 300
       or more paired games, shown to the owner before anything is switched on.
    8. Later from the same proposal, not scheduled: morale and demands; relationships and chemistry (at most about

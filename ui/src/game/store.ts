@@ -1,7 +1,7 @@
 import { create } from 'zustand';
-import { answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
+import { type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
   absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Submissions, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
-  restoreSave, SaveError, createWorldBuilder, FIRST_START_YEAR, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
+  restoreSave, SaveError, createWorldBuilder, firstStartYear, contextFor, saveUniverse, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
   type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
 } from '../../../engine';
@@ -100,6 +100,11 @@ interface GameState {
   packBase: SimContext | null;
   /** Pack content plus people who entered the business during this game. */
   base: SimContext | null;
+  /** The universe in play or about to be, and every one installed. */
+  universe: UniverseInfo | null;
+  universes: UniverseInfo[];
+  /** Load another universe's packs (set by the app shell, which owns loading). */
+  switchUniverse: ((id: string) => Promise<void>) | null;
   packs: LoadedPack[];
   world: SaveWorld;
   /** Every save on this computer, newest first. */
@@ -192,7 +197,7 @@ function currentFile(g: GameState, kind: SaveSummary['kind'] = 'auto', name?: st
   const n = save.films.length;
   const studioName = studio?.name ?? save.studioId;
   const label = name ?? `${studio?.shortName ?? studioName}, ${dateLabel(save.date)} · ${n} film${n === 1 ? '' : 's'}`;
-  return toSaveFile(save, packs, new Date().toISOString(), label, world, summarize(save, world, studioName, kind, name));
+  return toSaveFile(save, packs, new Date().toISOString(), label, world, { ...summarize(save, world, studioName, kind, name), ...(g.universe?.rules ? { universe: g.universe.name } : {}) });
 }
 
 /** Slot names: "<game>-auto-<1..3>" for autosaves, "<game>-n-<stamp>" for named, "<game>-imp-<stamp>" for imports. */
@@ -228,6 +233,14 @@ function autosave(get: () => GameState, set: (p: Partial<GameState>) => void) {
 /** Put a game into the store: the engine context follows the game's people. */
 function gameState(packBase: SimContext, game: Game): Partial<GameState> {
   return { save: game.play, world: game.world, base: gameContext(packBase, game.world), offers: game.play.desk.offers };
+}
+
+/** Load the universe a save was made in, if another one is loaded now. */
+async function needUniverse(get: () => GameState, id: string) {
+  const { universe, universes, switchUniverse } = get();
+  if (id === (universe?.id ?? 'base')) return;
+  if (!universes.some((u) => u.id === id)) throw new SaveError(`This save is played in the universe "${id}", which isn't in your mods folder.`);
+  await switchUniverse?.(id);
 }
 
 /** Put a save (raw, as stored) into play. Throws SaveError if it can't be used. */
@@ -273,6 +286,9 @@ export const useGame = create<GameState>((set, get) => {
     packBase: null,
     base: null,
     packs: [],
+    universe: null,
+    universes: [],
+    switchUniverse: null,
     world: emptyWorld(),
     saves: [],
     autosave: null,
@@ -291,8 +307,8 @@ export const useGame = create<GameState>((set, get) => {
     dirty: false,
 
     init: (res) => {
-      const packBase = { cfg: devBalance(), db: res.db, currencyYears: res.currencyYears };
-      set({ packBase, base: packBase, packs: res.packs });
+      const packBase = contextFor(res, devBalance());
+      set({ packBase, base: packBase, packs: res.packs, universe: res.universe ?? null, universes: res.universes });
       void get().refreshSaves();
     },
 
@@ -314,6 +330,7 @@ export const useGame = create<GameState>((set, get) => {
       try {
         const raw = await saveStore.read(slot);
         if (!raw) { await get().refreshSaves(); set({ saveNotes: ['That save is gone.'] }); return; }
+        await needUniverse(get, saveUniverse(raw));
         load(get, set, raw);
       } catch (e) {
         set({ saveNotes: [e instanceof SaveError ? e.message : `Couldn't load the save: ${(e as Error).message}`] });
@@ -351,7 +368,8 @@ export const useGame = create<GameState>((set, get) => {
       if (!file) {
         const raw = await saveStore.read(slot ?? g.autosave?.slot ?? '');
         if (!raw) return null;
-        file = readSaveFile(raw, g.packs).save;
+        await needUniverse(get, saveUniverse(raw));
+        file = readSaveFile(raw, get().packs).save;
       }
       const slug = file.label.split(',')[0]!.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const d = file.play.date;
@@ -362,6 +380,7 @@ export const useGame = create<GameState>((set, get) => {
       try {
         let raw: unknown;
         try { raw = JSON.parse(text); } catch { throw new SaveError('That file is not a STUDIO HEAD save.'); }
+        await needUniverse(get, saveUniverse(raw));
         const { save: file } = readSaveFile(raw, get().packs);
         const studio = get().packBase?.db.studios[file.play.studioId];
         const summary = file.summary ? { ...file.summary, kind: 'imported' as const } : summarize(file.play, file.world, studio?.name ?? file.play.studioId, 'imported');
@@ -382,7 +401,7 @@ export const useGame = create<GameState>((set, get) => {
       // The UI may use real randomness for a new save's seed; the engine never does.
       const seed = Math.random().toString(36).slice(2, 10);
       let past;
-      if (startYear > FIRST_START_YEAR) {
+      if (startYear > firstStartYear(packBase)) {
         // Play the years in between in slices, so the page can show progress.
         const builder = createWorldBuilder(packBase, startYear, seed);
         set({ building: { year: builder.year(), target: startYear, progress: 0 } });

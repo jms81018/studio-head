@@ -197,6 +197,8 @@ const SummarySchema = z.object({
   cash: z.number(),
   films: z.number().int(),
   headline: z.string().optional(),
+  /** The universe's name, when it isn't the base pack's. */
+  universe: z.string().optional(),
   kind: z.enum(['auto', 'named', 'imported']),
   /** The player's name for a named save. */
   name: z.string().optional(),
@@ -211,6 +213,8 @@ const SaveFileSchema = z.object({
   /** Shown in save lists, e.g. "Ninth Circle Films, Nov 1987". */
   label: z.string(),
   packs: z.array(z.object({ id: z.string(), version: z.string() })),
+  /** The universe the game is played in (a pack id). Absent = the base pack. */
+  universe: z.string().optional(),
   summary: SummarySchema.optional(),
   play: PlaySaveSchema,
   world: WorldSchema,
@@ -251,12 +255,23 @@ export function packList(packs: readonly LoadedPack[]): SaveFile['packs'] {
   return packs.filter((p) => p.status === 'loaded').sort((a, b) => a.order - b.order).map((p) => ({ id: p.manifest.id, version: p.manifest.version }));
 }
 
+const universeOfPacks = (packs: readonly LoadedPack[]) => {
+  const u = packs.find((p) => p.status === 'loaded' && p.manifest.universe)?.manifest.id;
+  return u ? { universe: u } : {};
+};
+
+/** The universe a raw save needs loaded before it can be read. */
+export const saveUniverse = (raw: unknown): string => {
+  const u = (raw as { universe?: unknown } | null)?.universe;
+  return typeof u === 'string' ? u : 'base';
+};
+
 export function toSaveFile(
   play: PlaySave, packs: readonly LoadedPack[], savedAt: string, label: string, world: SaveWorld = emptyWorld(), summary?: SaveSummary,
 ): SaveFile {
   // A deep copy, so later play can't change a save that is waiting to be written.
   const copy = JSON.parse(JSON.stringify({ play, world })) as { play: PlaySave; world: SaveWorld };
-  return { format: SAVE_FORMAT, version: SAVE_VERSION, savedAt, label, packs: packList(packs), ...(summary ? { summary } : {}), ...copy };
+  return { format: SAVE_FORMAT, version: SAVE_VERSION, savedAt, label, packs: packList(packs), ...universeOfPacks(packs), ...(summary ? { summary } : {}), ...copy };
 }
 
 /** A summary for a save made from this game state (for saves that were written without one). */
@@ -292,6 +307,8 @@ export function readSaveFile(raw: unknown, loadedPacks: readonly LoadedPack[]): 
   const parsed = SaveFileSchema.safeParse(obj);
   if (!parsed.success) throw new SaveError(`The save is damaged: ${parsed.error.issues[0]?.path.join('.')} ${parsed.error.issues[0]?.message}`);
 
+  const have = universeOfPacks(loadedPacks).universe ?? 'base';
+  if (saveUniverse(parsed.data) !== have) throw new SaveError(`This save is played in the universe "${saveUniverse(parsed.data)}", which isn't loaded.`);
   const warnings: string[] = [];
   const now = new Map(packList(loadedPacks).map((p) => [p.id, p.version]));
   for (const p of parsed.data.packs) {

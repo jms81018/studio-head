@@ -40,7 +40,7 @@
     "id": "base:source.rory_kettering",
     "name": "Rory Kettering",
     "outlet": "Kettering's Corner",
-    "bio": "A talent agent turned columnist who still takes his old clients to lunch. Very fond of Gilded Mile.",
+    "bio": "A talent agent turned columnist who still takes his old clients to lunch..",
     "activeFrom": 1976,
     "reliability": 55,
     "beats": [
@@ -79,7 +79,7 @@
     "id": "base:source.starlight_bulletin",
     "name": "Starlight Bulletin",
     "outlet": "Starlight Fan Club Bulletin",
-    "bio": "A mimeographed fan newsletter with enthusiastic friends at the studios and a soft spot for Silver Harbor.",
+    "bio": "A mimeographed fan newsletter with enthusiastic friends at the studios and a soft spot for the old-money lots.",
     "activeFrom": 1974,
     "reliability": 45,
     "beats": [

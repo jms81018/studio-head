@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { askText } from '../components/AskDialog';
-import { lettersSetting, type AgentLetters, difficultyOf, submissionsSetting, type Difficulty, type LoadResult, type SaveListing, type Submissions } from '../../../engine';
+import { firstStartYear, lettersSetting, type AgentLetters, difficultyOf, submissionsSetting, type Difficulty, type LoadResult, type SaveListing, type Submissions } from '../../../engine';
 import { money } from '../game/format';
 import { FolderButtons, useFolders } from '../components/FolderButtons';
 import { DEFAULT_OPTIONS, STOP_KINDS, useOptions, type AutosaveEvery, type TextSize } from '../game/options';
@@ -43,13 +43,13 @@ export function MainMenu({ res, brokenMods }: { res: LoadResult; brokenMods: str
         ) : (
           <div className="mm-card">
             <div className="h-kicker">Welcome</div>
-            <h2>Run a movie studio, from 1985 on.</h2>
+            <h2>Run a movie studio, from {g.base ? firstStartYear(g.base) : 1985} on.</h2>
             <p className="sub">Start with New Game. The game saves as you play.</p>
           </div>
         )}
         {g.saveNotes.length > 0 && <ul className="save-notes">{g.saveNotes.map((n) => <li key={n}>{n}</li>)}</ul>}
         <p className="mm-mods sub">
-          {loaded.length === 1 ? 'Base pack only' : `${loaded.length} packs loaded`}
+          {g.universe?.rules ? `${g.universe.name} · ` : ''}{loaded.length === 1 ? 'Base pack only' : `${loaded.length} packs loaded`}
           {contested > 0 && ` · ${contested} mod conflict${contested > 1 ? 's' : ''}`}
           {' · '}{res.db ? `${Object.keys(res.db.actors).length} actors, ${Object.keys(res.db.studios).length} studios` : ''}
         </p>

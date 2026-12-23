@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { loadPacks, type LoadResult } from '../../engine';
 import { freshPackSource, packSource } from './platform/desktop';
 import { ModListScreen } from './screens/ModListScreen';
@@ -27,9 +27,14 @@ export function App() {
   const overlay = useGame((g) => g.overlay);
   const setOverlay = useGame((g) => g.setOverlay);
 
-  useEffect(() => {
-    loadPacks(packSource).then((r) => { setRes(r); useGame.getState().init(r); }, (e) => setError(String(e)));
+  const loadUniverse = useCallback(async (universe: string) => {
+    const r = await loadPacks(freshPackSource(), { universe });
+    setRes(r);
+    useGame.getState().init(r);
   }, []);
+  useEffect(() => {
+    loadPacks(packSource).then((r) => { setRes(r); useGame.getState().init(r); useGame.setState({ switchUniverse: loadUniverse }); }, (e) => setError(String(e)));
+  }, [loadUniverse]);
   // Esc opens the in-game menu.
   useEffect(() => {
     if (screen !== 'game') return;
@@ -49,11 +54,7 @@ export function App() {
   const errors = res.issues.filter((i) => i.severity === 'error').length;
   const back = () => setScreen('menu');
   /** Load every pack again (after the editor saves a mod), so menus and new games see it. */
-  const reload = async () => {
-    const r = await loadPacks(freshPackSource());
-    setRes(r);
-    useGame.getState().init(r);
-  };
+  const reload = () => loadUniverse(useGame.getState().universe?.id ?? 'base');
 
   if (screen !== 'game') {
     return (
@@ -67,7 +68,7 @@ export function App() {
           {screen === 'mods' && (
             <div className="menu-page"><div className="menu-head"><h1>Mods</h1><button className="h-btn ghost" onClick={back}>Back to the menu</button></div><ModListScreen res={res} /></div>
           )}
-          {screen === 'editor' && <EditorScreen res={res} onBack={back} onSaved={reload} />}
+          {screen === 'editor' && <EditorScreen key={res.universe?.id} res={res} onBack={back} onSaved={reload} />}
           <AskHost />
         </SkinScope></main>
       </div>

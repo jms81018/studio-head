@@ -1,7 +1,7 @@
 import type { BalanceConfig } from '../config';
 import { parseId } from '../model/common';
 import type { Actor, Director, Genre } from '../model/entities';
-import type { Database } from '../model/pack';
+import type { Database, UniverseRules } from '../model/pack';
 import type { CastSlot, FilmPlan } from '../model/production';
 import type { Rng } from '../rng/rng';
 import { personStatsAt, type StatChangeIndex } from './aging';
@@ -15,6 +15,8 @@ export interface SimContext {
   /** Pack id → currencyYear (from LoadResult). */
   currencyYears: Record<string, number>;
   statChanges?: StatChangeIndex;
+  /** Set when a replacement universe is loaded (world/universe.ts). */
+  universe?: UniverseRules;
 }
 
 export interface PerformanceResult {

@@ -760,10 +760,12 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const generated = new Set(made.map((p) => p.id));
       return Object.entries(people).filter(([id, p]) => p.debutYear === date.year && !generated.has(id)).length;
     };
+    // A universe of real people invents nobody: only the pack's own debuts arrive.
+    const invent = ctx.universe && !ctx.universe.inventNewcomers ? 0 : 1;
     const fresh = generateTalent(ctx, new Rng(`${play.saveSeed}:talent:${date.year}`), {
       year: date.year, minAge: 18, maxAge: 26, batch: `y${date.year}`, debutNow: true,
-      actors: Math.max(0, cfg.pipeline.newActorsPerYear - packDebuts(ctx.db.actors, world.people.actors)),
-      directors: Math.max(0, cfg.pipeline.newDirectorsPerYear - packDebuts(ctx.db.directors, world.people.directors)),
+      actors: invent * Math.max(0, cfg.pipeline.newActorsPerYear - packDebuts(ctx.db.actors, world.people.actors)),
+      directors: invent * Math.max(0, cfg.pipeline.newDirectorsPerYear - packDebuts(ctx.db.directors, world.people.directors)),
     });
     if (fresh.actors.length || fresh.directors.length) {
       world.people = { actors: [...world.people.actors, ...fresh.actors], directors: [...world.people.directors, ...fresh.directors] };

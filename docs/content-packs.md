@@ -53,6 +53,7 @@ Unlike records, they merge: every pack's words are added to the pool. Templates 
 | `loadAfter` | optional | pack ids that load first *if present* |
 | `currencyYear` | optional, default 1985 | which year's dollars salaries, cash and typical budgets use |
 | `historyThroughYear` | optional | last year covered by `films.json` |
+| `universe` | optional | makes the pack a replacement universe (see below) |
 | `ext` | optional | free-form extension data |
 
 ## Ids
@@ -73,6 +74,30 @@ id; to **replace** a record from another pack, reuse its id exactly.
 
 Every replace, patch and removal is logged and shown in the in-game Mods tab. If two packs other
 than the record's owner change the same record (or the same field), it is flagged as a **conflict**.
+
+## Replacement universes
+
+A pack with a `universe` block replaces the base universe instead of adding to it:
+
+```json
+"dependencies": ["base"],
+"universe": { "startYear": 2008, "lastStartYear": 2025, "inventNewcomers": false, "rollHidden": true }
+```
+
+- **One universe is loaded at a time.** The player picks it in New Game, and every save remembers its own. The base
+  universe is the default.
+- **What is dropped from the base pack:** actors, directors, studios, films, franchises, characters, rights holders,
+  properties, arcs and universes. **What is kept:** genres, character types, story beats, rating rules, board goals,
+  era skins, word lists, and the invented critics, gossip sources and agents.
+- `startYear`: the first year a game can start. `films.json` covers the years before it; nothing is simulated up to it.
+  Later start years (up to `lastStartYear`) play the years in between, as in the base game. Slow-earned fame and early exits apply to
+  people who debut from `startYear` on (from 1985 in the base game).
+- `inventNewcomers`: `false` means only the pack's own people arrive, in their `debutYear`.
+- `rollHidden`: hidden traits left at exactly 50 are rolled for each save; any other value is kept.
+- **Other packs belong to the universe they depend on.** A mod with `"dependencies": ["base"]` sits out when another
+  universe is played; one with no dependencies loads everywhere. Mods made in the database editor belong to the
+  universe they were made in and load last, so rebuilding a pack never overwrites them.
+- Check one with `npm run validate-pack -- packs path/to/Mods --universe my_world`.
 
 ## Records
 

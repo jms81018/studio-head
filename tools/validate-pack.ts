@@ -4,6 +4,7 @@
  *   npm run validate-pack -- path/to/packs
  *   npm run validate-pack -- packs path/to/my-mods   # check mods against the base pack
  *   npm run validate-pack -- --only base,my-mod
+ *   npm run validate-pack -- packs path/to/Mods --universe my_world   # a replacement universe
  * Exits with code 1 if any error was found.
  */
 import { resolve } from 'node:path';
@@ -13,10 +14,12 @@ import { fsPackSource } from '../platform/node/fsPackSource';
 const args = process.argv.slice(2);
 const onlyIdx = args.indexOf('--only');
 const only = onlyIdx >= 0 ? args[onlyIdx + 1]?.split(',') : undefined;
-const rootArgs = args.filter((a, i) => !a.startsWith('--') && (onlyIdx < 0 || i !== onlyIdx + 1));
+const uniIdx = args.indexOf('--universe');
+const universe = uniIdx >= 0 ? args[uniIdx + 1] : undefined;
+const rootArgs = args.filter((a, i) => !a.startsWith('--') && (onlyIdx < 0 || i !== onlyIdx + 1) && (uniIdx < 0 || i !== uniIdx + 1));
 const roots = (rootArgs.length ? rootArgs : ['packs']).map((r) => resolve(r));
 
-const res = await loadPacks(combinePackSources(...roots.map(fsPackSource)), { enabled: only });
+const res = await loadPacks(combinePackSources(...roots.map(fsPackSource)), { enabled: only, universe });
 
 console.log(`\nPacks in ${roots.join(' + ')}\n`);
 for (const p of [...res.packs].sort((a, b) => (a.order < 0 ? 999 : a.order) - (b.order < 0 ? 999 : b.order))) {

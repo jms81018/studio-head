@@ -5,6 +5,22 @@ import { EraSkin } from './skin';
 
 export const PACK_FORMAT_VERSION = 1;
 
+/**
+ * Makes a pack a universe of its own: it replaces the base pack's people, studios and films instead of adding to
+ * them, and brings its own history and first year of play. See docs/content-packs.md, "Replacement universes".
+ */
+export const UniverseRules = z.object({
+  /** The first year a game can start. The pack's films cover the years before it; nothing is simulated up to it. */
+  startYear: Year,
+  /** The latest start year offered (years after startYear are played out first). Default 2025. */
+  lastStartYear: Year.optional(),
+  /** Invent newcomers each year to top up the pack's own debuts. */
+  inventNewcomers: z.boolean().default(false),
+  /** Hidden traits left at 50 are rolled for each save. */
+  rollHidden: z.boolean().default(false),
+});
+export type UniverseRules = z.infer<typeof UniverseRules>;
+
 export const PackManifest = z.object({
   /** Folder-independent pack id. Must match the prefix used in this pack's record ids. */
   id: z.string().regex(/^[a-z0-9_-]+$/, 'pack id: lowercase letters, digits, _ and -'),
@@ -21,6 +37,8 @@ export const PackManifest = z.object({
   currencyYear: Year.default(1985),
   /** Last year covered by this pack's hand-built history (films.json). */
   historyThroughYear: Year.optional(),
+  /** Set for a replacement universe. */
+  universe: UniverseRules.optional(),
   ext: Ext,
 });
 export type PackManifest = z.infer<typeof PackManifest>;
@@ -70,6 +88,11 @@ export const COLLECTIONS = {
 } as const;
 
 export type CollectionName = keyof typeof COLLECTIONS;
+
+/** What belongs to a universe. A replacement universe drops these from the base pack and keeps the rest. */
+export const UNIVERSE_COLLECTIONS: readonly CollectionName[] = [
+  'actors', 'directors', 'studios', 'films', 'franchises', 'characters', 'rights_holders', 'properties', 'arcs', 'universes',
+];
 export const COLLECTION_NAMES = Object.keys(COLLECTIONS) as CollectionName[];
 
 /**

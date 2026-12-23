@@ -1,5 +1,5 @@
 /**
- * Later start years: the world quietly plays itself from 1985 up to the year before the chosen
+ * Later start years: the world quietly plays itself from the universe's first year (1985 in the base pack) up to the year before the chosen
  * start, with the same weekly game the player uses. Rival releases, rival casting, newcomers and
  * the history book all come from the real simulation, so every start year has a believable past.
  *
@@ -15,12 +15,10 @@ import { absWeek } from '../ai/bots';
 import type { SimContext } from '../sim/quality';
 import type { StatChange } from '../model/world';
 import type { SaveWorld } from '../save/save';
+import { firstStartYear, lastStartYear } from '../world/universe';
 import { newPlaySave } from './desk';
 import { advanceWeek, emptyGameWorld, gameContext, type Game } from './week';
 
-/** The first year the weekly game can start: the base pack's hand-made history ends in 1984. */
-export const FIRST_START_YEAR = 1985;
-export const LAST_START_YEAR = 2025;
 
 const OBSERVER_ID = 'world:studio.observer';
 
@@ -59,19 +57,20 @@ export interface WorldBuilder {
 }
 
 /**
- * A builder for the world as it stands at the start of `startYear`. For 1985 there is nothing to
+ * A builder for the world as it stands at the start of `startYear`. For the first year there is nothing to
  * build. `seed` should be the new save's seed, so the same seed gives the same past.
  */
 export function createWorldBuilder(packBase: SimContext, startYear: number, seed: string): WorldBuilder {
-  if (startYear < FIRST_START_YEAR || startYear > LAST_START_YEAR) throw new Error(`start year must be ${FIRST_START_YEAR} to ${LAST_START_YEAR}`);
+  const FIRST = firstStartYear(packBase);
+  if (startYear < FIRST || startYear > lastStartYear(packBase)) throw new Error(`start year must be ${FIRST} to ${lastStartYear(packBase)}`);
   const base = observerBase(packBase);
-  const play = newPlaySave(base, OBSERVER_ID, FIRST_START_YEAR, `${seed}:world`);
+  const play = newPlaySave(base, OBSERVER_ID, FIRST, `${seed}:world`);
   let game: Game = { play: { ...play, cash: 0 }, world: emptyGameWorld() };
   const first = absWeek(play.date);
   // Stop at the last week of the year before the start; the player's game opens in week 10.
   const end = absWeek({ year: startYear - 1, week: 52 });
   const total = Math.max(1, end - first);
-  const done = () => startYear === FIRST_START_YEAR || absWeek(game.play.date) >= end;
+  const done = () => startYear === FIRST || absWeek(game.play.date) >= end;
   return {
     step(weeks) {
       for (let i = 0; i < weeks && !done(); i++) {
@@ -81,7 +80,7 @@ export function createWorldBuilder(packBase: SimContext, startYear: number, seed
       }
       return done();
     },
-    progress: () => (startYear === FIRST_START_YEAR ? 1 : Math.min(1, (absWeek(game.play.date) - first) / total)),
+    progress: () => (startYear === FIRST ? 1 : Math.min(1, (absWeek(game.play.date) - first) / total)),
     year: () => game.play.date.year,
     result() {
       if (!done()) throw new Error('the world is not built yet');

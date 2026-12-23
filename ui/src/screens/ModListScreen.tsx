@@ -43,7 +43,7 @@ export function ModListScreen({ res }: { res: LoadResult }) {
                     ...(p.patchCount ? [`${p.patchCount} patches`] : []),
                   ].join(', ') || '—'}
                 </td>
-                <td>{p.status === 'loaded' ? 'Loaded' : `Skipped: ${p.skipReason}`}</td>
+                <td>{p.status === 'loaded' ? (p.neutralOnly ? 'Loaded: rules and word lists only' : 'Loaded') : `Skipped: ${p.skipReason}`}</td>
               </tr>
             ))}
           </tbody>

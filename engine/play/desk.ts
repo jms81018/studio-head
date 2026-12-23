@@ -16,6 +16,7 @@ import { beatAllowed } from '../sim/beats';
 import { crowding, normalCrowding, seasonFactor, typicalMarketing } from '../sim/boxoffice';
 import { generateBackgroundSlate, type BackgroundFilm } from '../sim/background';
 import { knownRange } from '../sim/discovery';
+import { withRolledHidden } from '../world/universe';
 import { convertMoney } from '../sim/economy';
 import { simulateFilm, type FilmResult } from '../sim/film';
 import { generatePitch, scriptPrice, titleWords, type Pitch } from '../sim/pitch';
@@ -44,7 +45,7 @@ export function newPlaySave(ctx: SimContext, studioId: string, startYear: number
 
 /** The engine context with this save's permanent stat changes applied. */
 export function playContext(base: SimContext, save: PlaySave): SimContext {
-  return { ...base, cfg: difficultyConfig(base.cfg, difficultyOf(base.cfg, save.settings)), statChanges: indexStatChanges(save.statChanges) };
+  return { ...withRolledHidden(base, save.saveSeed), cfg: difficultyConfig(base.cfg, difficultyOf(base.cfg, save.settings)), statChanges: indexStatChanges(save.statChanges) };
 }
 
 export const releaseLeadWeeks = (ctx: SimContext) => ctx.cfg.studioSim.leadTimeWeeks;

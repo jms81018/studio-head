@@ -28,7 +28,7 @@ const VIEWS: [View, string][] = [
 export function DatabaseScreen({ res }: { res: LoadResult }) {
   const { db } = res;
   const [view, setView] = useState<View>('actors');
-  const [year, setYear] = useState(1985);
+  const [year, setYear] = useState(res.universe?.rules?.startYear ?? 1985);
   const history = useMemo(() => buildHistoryIndex(seedHistoryFromPacks(db, 3000)), [db]);
 
   /** Display name for any id in the database. */
@@ -177,7 +177,7 @@ function PersonCard({ person, kind, res, credits, year }: {
         <div>
           <div className="kicker">{profile?.specialty ?? person.tags.join(' · ')}</div>
           <h1>{person.name.first} {person.name.last}</h1>
-          <div className="sub">Born {person.birthYear} · debut {person.debutYear} · {person.nationality} · asks {`$${(person.salary.base / 1e6).toFixed(2)}M`} (1985 $)</div>
+          <div className="sub">Born {person.birthYear} · debut {person.debutYear} · {person.nationality} · asks {`$${(person.salary.base / 1e6).toFixed(2)}M`} ({res.currencyYears[person.id.split(':')[0]!] ?? 1985} $)</div>
           <p className="bio">{person.bio}</p>
         </div>
       </div>

@@ -40,14 +40,14 @@ export function slugify(s: string): string {
 }
 
 /** A new, empty edit mod whose id and folder don't clash with `taken` (pack ids and folder names). */
-export function newEditMod(name: string, author = 'me', taken: Iterable<string> = []): EditMod {
+export function newEditMod(name: string, author = 'me', taken: Iterable<string> = [], universe: { id: string; currencyYear: number } = { id: 'base', currencyYear: 1985 }): EditMod {
   const used = new Set(taken);
   const root = slugify(name);
   let dir = root;
   for (let n = 2; used.has(dir) || used.has(dir.replace(/-/g, '_')); n++) dir = `${root}-${n}`;
   const manifest = PackManifest.parse({
     id: dir.replace(/-/g, '_'), name: name.trim() || 'My edits', version: '1.0.0', formatVersion: PACK_FORMAT_VERSION, author,
-    description: 'Made with the Studio Head database editor.', dependencies: ['base'], loadAfter: [], currencyYear: 1985, ext: { editor: true },
+    description: 'Made with the Studio Head database editor.', dependencies: [universe.id], loadAfter: [], currencyYear: universe.currencyYear, ext: { editor: true },
   });
   return { dir, manifest, patches: {}, added: emptyAdded(), otherPatches: [] };
 }
@@ -57,7 +57,7 @@ export function newEditMod(name: string, author = 'me', taken: Iterable<string> 
  * id prefix, and so does every reference to them inside the mod.
  */
 export function renameEditMod(mod: EditMod, name: string, author: string, taken: Iterable<string> = []): EditMod {
-  const fresh = newEditMod(name, author, taken);
+  const fresh = newEditMod(name, author, taken, { id: mod.manifest.dependencies[0] ?? 'base', currencyYear: mod.manifest.currencyYear });
   if (fresh.manifest.id === mod.manifest.id) return { ...mod, manifest: { ...mod.manifest, name: fresh.manifest.name, author } };
   const swap = <T>(v: T): T => JSON.parse(JSON.stringify(v).split(`"${mod.manifest.id}:`).join(`"${fresh.manifest.id}:`)) as T;
   return { ...fresh, patches: swap(mod.patches), added: swap(mod.added), otherPatches: mod.otherPatches };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { convertMoney, defaultBalance, FIRST_START_YEAR, LAST_START_YEAR, presetDifficulty, type Difficulty, type Studio, type Submissions } from '../../../engine';
+import { convertMoney, defaultBalance, firstStartYear, lastStartYear, presetDifficulty, type Difficulty, type Studio, type Submissions } from '../../../engine';
 import { Stat } from '../components/bits';
 import { money, textOn } from '../game/format';
 import { useGame } from '../game/store';
@@ -9,8 +9,11 @@ import { useGame } from '../game/store';
  * then the world build with its progress bar.
  */
 export function NewGameScreen() {
-  const { base, packs, startStudio, building, setScreen } = useGame();
-  const [year, setYear] = useState(FIRST_START_YEAR);
+  const { base, packs, startStudio, building, setScreen, universe, universes, switchUniverse } = useGame();
+  const first = base ? firstStartYear(base) : 1985;
+  const last = base ? lastStartYear(base) : 2025;
+  const [pickedYear, setYear] = useState<number | null>(null);
+  const year = pickedYear ?? first;
   const [studioId, setStudioId] = useState<string | null>(null);
   const [subs, setSubs] = useState<Submissions | null>(null);
   const [diff, setDiff] = useState<Difficulty>(() => presetDifficulty(defaultBalance, 'normal'));
@@ -20,7 +23,7 @@ export function NewGameScreen() {
     return (
       <div className="menu-page building">
         <h1>Writing the history books</h1>
-        <p className="lede">Playing {FIRST_START_YEAR} to {building.target - 1} so your {building.target} has a past: every rival release, every casting, every newcomer.</p>
+        <p className="lede">Playing {first} to {building.target - 1} so your {building.target} has a past: every rival release, every casting, every newcomer.</p>
         <div className="build-bar"><div style={{ width: `${Math.round(building.progress * 100)}%` }} /></div>
         <p className="sub">Now in {building.year} · {Math.round(building.progress * 100)}%</p>
       </div>
@@ -40,18 +43,27 @@ export function NewGameScreen() {
       </div>
 
       <section className="ng-step">
-        <h2><span>1</span> When</h2>
+        <h2><span>1</span> Universe</h2>
+        {universes.map((u) => (
+          <label key={u.id} className="opt-row"><input type="radio" name="universe" checked={universe?.id === u.id}
+            onChange={() => { setYear(null); setStudioId(null); void switchUniverse?.(u.id); }} /> <b>{u.name}</b> <span className="sub">{u.description}</span></label>
+        ))}
+        {universes.length < 2 && <p className="sub">A mod that replaces the whole universe shows up here once it's in your mods folder.</p>}
+      </section>
+
+      <section className="ng-step">
+        <h2><span>2</span> When</h2>
         <p className="lede">
           It's March{' '}
           <select className="year-pick" value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Start year">
-            {Array.from({ length: LAST_START_YEAR - FIRST_START_YEAR + 1 }, (_, i) => FIRST_START_YEAR + i).map((y) => <option key={y} value={y}>{y}</option>)}
+            {Array.from({ length: last - first + 1 }, (_, i) => first + i).map((y) => <option key={y} value={y}>{y}</option>)}
           </select>.
-          {year > FIRST_START_YEAR && <> The years since 1985 are played out first, so the business has a history (a few seconds).</>}
+          {year > first && <> The years since {first} are played out first, so the business has a history (a few seconds).</>}
         </p>
       </section>
 
       <section className="ng-step">
-        <h2><span>2</span> Your studio</h2>
+        <h2><span>3</span> Your studio</h2>
         <div className="studios">
           {studios.map((s: Studio) => (
             <button key={s.id} className={`studio pickable ${studioId === s.id ? 'sel' : ''}`} onClick={() => setStudioId(s.id)}
@@ -71,7 +83,7 @@ export function NewGameScreen() {
       </section>
 
       <section className="ng-step">
-        <h2><span>3</span> Scripts</h2>
+        <h2><span>4</span> Scripts</h2>
         {([['on', 'Scripts arrive on the desk', 'about 7 in 10 in the kinds of picture your studio is known for'], ['focus', 'Only our kind of picture', 'every script that arrives fits the studio'], ['off', 'Off', 'nothing arrives unasked; you commission every script']] as [Submissions, string, string][]).map(([v, l, n]) => (
           <label key={v} className="opt-row"><input type="radio" name="subs" checked={(subs ?? chosen?.submissions ?? 'on') === v} onChange={() => setSubs(v)} /> <b>{l}</b> <span className="sub">{n}</span></label>
         ))}
@@ -79,12 +91,12 @@ export function NewGameScreen() {
       </section>
 
       <section className="ng-step">
-        <h2><span>4</span> Difficulty</h2>
+        <h2><span>5</span> Difficulty</h2>
         <DifficultyPicker value={diff} onChange={setDiff} />
       </section>
 
       <section className="ng-step">
-        <h2><span>5</span> Content</h2>
+        <h2><span>6</span> Content</h2>
         <p className="sub">This game uses {loaded.length === 1 ? 'the base pack only' : `${loaded.length} packs, in this order`}: {loaded.map((p) => `${p.manifest.name} ${p.manifest.version}`).join(' · ')}.
           {' '}<button className="link" onClick={() => setScreen('mods')}>Mods…</button></p>
       </section>
