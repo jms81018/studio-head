@@ -100,6 +100,22 @@ const fail = (msg) => { console.error('FAIL:', msg); process.exitCode = 1; };
   if (!img.ok || img.bytes < 50) fail('mod image not served');
   if (img.escape === 200) fail('protocol served a path outside the mods folder');
 
+  // Pictures: import a file by name; it is written to Mods/my-pictures and served back.
+  const png = Buffer.from(await win.evaluate(() => { const c = document.createElement('canvas'); c.width = 300; c.height = 400; const x = c.getContext('2d'); x.fillStyle = '#2b6a9a'; x.fillRect(0, 0, 300, 400); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+  await win.click('.mm-btn >> text=Pictures');
+  await win.waitForSelector('.pictures .pic-list li');
+  const who = await win.locator('.pic-list li span').first().innerText();
+  const chooser = win.waitForEvent('filechooser');
+  await win.click('text=Import files');
+  await (await chooser).setFiles([{ name: `${who}.png`, mimeType: 'image/png', buffer: png }, { name: 'Nobody Atall.png', mimeType: 'image/png', buffer: png }]);
+  await win.waitForSelector('.pic-report');
+  const saved = fs.readdirSync(path.join(mods, 'my-pictures', 'images', 'people'));
+  await win.click('text=Back to the menu');
+  await win.waitForSelector('.main-menu');
+  const served = await win.evaluate((f) => fetch(`studio-mod://pack/my-pictures/images/people/${f}`).then((r) => r.ok), saved[0]);
+  console.log('picture saved for', who + ':', saved.join(', '), '| served:', served);
+  if (saved.length !== 1 || !served) fail('picture not saved or not served');
+
   // Database: the mod's actor is there.
   await win.click('.mm-btn >> text=Database editor');
   await win.waitForSelector('.editor .ed-list', { timeout: 30000 });

@@ -86,7 +86,8 @@ function ActorsView({ res, year, history }: { res: LoadResult; year: number; his
   const ctx = { cfg: defaultBalance, db, currencyYears: res.currencyYears };
   const skill = (p: Actor) => genreSkills(ctx, 'actor', p, { year, week: 1 }).find((k) => k.genreId === sort)?.value ?? 0;
   const byGenre = !!db.genres[sort];
-  const rows = Object.values(db.actors)
+  // In a universe of real people, those still to arrive are a surprise.
+  const rows = Object.values(db.actors).filter((a) => !res.universe?.rules || a.debutYear <= year)
     .map((a) => ({ a, s: personStatsAt(defaultBalance, a, { year, week: 1 }).stats, g: byGenre ? skill(a) : 0 }))
     .filter(({ a }) => !q || `${a.name.first} ${a.name.last}`.toLowerCase().includes(q.toLowerCase()))
     .sort((x, y) => (byGenre ? y.g - x.g : sort === 'draw' ? (y.s.draw ?? 0) - (x.s.draw ?? 0) : x.a.name.last.localeCompare(y.a.name.last)));
@@ -132,7 +133,7 @@ function ActorsView({ res, year, history }: { res: LoadResult; year: number; his
 function DirectorsView({ res, year, history }: { res: LoadResult; year: number; history: History }) {
   const { db } = res;
   const [selected, setSelected] = useState<string | null>(null);
-  const rows = Object.values(db.directors).sort((a, b) => a.name.last.localeCompare(b.name.last));
+  const rows = Object.values(db.directors).filter((d) => !res.universe?.rules || d.debutYear <= year).sort((a, b) => a.name.last.localeCompare(b.name.last));
   const sel = (selected && db.directors[selected]) || rows[0];
   return (
     <div className="db">

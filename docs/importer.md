@@ -50,7 +50,18 @@ Films: American films and co-productions covered by at least 10 Wikipedia langua
   actor places goes to people whose fame grows most in the four years after the start: names about to break out. They need
   only one earlier film, and must be 32 or younger or within 14 years of their first film here.
 - Someone who acts and directs is in as both if each career earns a place (two records, one source id). A director who only takes small parts is in once.
-- Anyone on the always-include list who isn't 18 by the start, or hasn't made a film yet, is listed as waiting for the second batch with the year they arrive.
+
+### The second batch
+
+People whose careers begin after the start arrive during the game, up to the last full year of real films. After that nobody new comes: the mod never invents people.
+
+- **When:** the year of their first billed film, or the January after they turn 18 if that is later. Someone who only worked as a child before the start comes back
+  as an adult. Someone who had only unbilled bits before the start arrives with their first billed part.
+- **Who:** 20 actors and 3 directors a year (`--new-actors`, `--new-directors`), those who became most famous by the measure above, with at least two billed films. Anyone on the
+  always-include list comes whatever their fame.
+- **Promise:** how far they really went, compared with people who arrived within two years of them, gives each a rank. The rank gets the peak draw it has among the newcomers the base
+  game invents (most around 45, about one in twelve a star in the making). They start small and have to earn it, so nobody is sure to become who they did in real life.
+- Skills, genre fit and tags follow the tables below, from their whole career, ranked among the second batch.
 
 ## Numbers
 

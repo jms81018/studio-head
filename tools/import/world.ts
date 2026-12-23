@@ -16,6 +16,7 @@ import { ACTOR_MIX, DIRECTOR_MIX, billing, creditsByPerson, fameAt, type FameMix
 import { filmMaker } from './films';
 import { GENRES, type G } from './genres';
 import { Net } from './net';
+import { rateNewActors, rateNewDirectors, selectArrivals, type Arrival } from './arrivals';
 import { select, type Candidate, type Selection } from './select';
 import { fetchFilms, fetchPeople, findPeople, type SourceFilm } from './sources';
 import { baseSpread, debutOf, rateActors, rateDirectors, summarize, type Rated } from './stats';
@@ -25,6 +26,11 @@ const START = Number(arg('start') ?? 2008);
 const ACTORS = Number(arg('actors') ?? 500);
 const DIRECTORS = Number(arg('directors') ?? 60);
 const STUDIOS = 18;
+/** New people a year, keeping the working pool about level (docs/importer.md). */
+const NEW_ACTORS = Number(arg('new-actors') ?? 20);
+const NEW_DIRECTORS = Number(arg('new-directors') ?? 3);
+/** The last full year of real films. */
+const END = Math.max(START + 4, new Date().getUTCFullYear() - 1);
 const FILMS_PER_YEAR = 150;
 const MIN_LINKS = 10;
 
@@ -85,6 +91,16 @@ async function main() {
   for (const [id, l] of directorCredits) if (l.filter((c) => c.film.year >= 1990).length >= 2) look.add(id);
   const people = await fetchPeople(net, [...look]);
 
+  // The second batch: films since, and the people whose careers began in them. Asked for separately, so the first batch stays as it is.
+  const known = new Set(films.map((f) => f.id));
+  const allFilms = END > START + 4 ? [...films, ...(await fetchFilms(net, START + 5, END, MIN_LINKS)).filter((f) => !known.has(f.id))] : films;
+  const allCast = creditsByPerson(cfg, allFilms, 'cast', START);
+  const allCrew = creditsByPerson(cfg, allFilms, 'directors', START);
+  const extra = new Set<string>();
+  for (const [id, l] of allCast) if (!people.has(id) && l.filter((c) => c.weight > 0.1 && c.film.year >= START).length >= 2) extra.add(id);
+  for (const [id, l] of allCrew) if (!people.has(id) && l.filter((c) => c.film.year >= START).length >= 2) extra.add(id);
+  const allPeople = new Map([...people, ...(await fetchPeople(net, [...extra]))]);
+
   // 3. Fame at the start, and four years on; directors first, so nobody is in twice.
   const rank = (credits: typeof actorCredits, count: number, rising: number, exclude: ReadonlySet<string>, who: ReadonlySet<string>, minBilled: number, mix: FameMix): Selection =>
     select(credits, people, fameAt(credits, people, START - 1, mix), fameAt(credits, people, START + 4, mix), { count, rising, startYear: START, always: who, exclude, activeSince: START - 5, minBilled, voices: credits === directorCredits });
@@ -100,6 +116,15 @@ async function main() {
   const directors = rank(directorCredits, DIRECTORS, 4, never, new Set([...always].filter((i) => asDirector.has(i) || mostlyDirects.has(i) || (directorCredits.has(i) && !actorCredits.has(i)))), 2, DIRECTOR_MIX);
   const taken = new Set([...never, ...mostlyDirects]);
   const actors = rank(actorCredits, ACTORS, Math.round(ACTORS * 0.2), taken, new Set([...always].filter((i) => !taken.has(i))), 3, ACTOR_MIX);
+
+  // The second batch, by year of arrival. Someone who arrives as both is in as the one they are best known for.
+  const inAlready = new Set([...never, ...actors.chosen.map((c) => c.id), ...directors.chosen.map((c) => c.id)]);
+  const arrive = (credits: typeof allCast, mix: FameMix, perYear: number, exclude: ReadonlySet<string>) =>
+    selectArrivals(credits, allPeople, mix, { startYear: START, endYear: END, perYear, always, exclude });
+  const ownDirecting = new Set([...allCrew].filter(([id, l]) => l.length > (allCast.get(id)?.filter((c) => c.weight > 0.1).length ?? 0)).map(([id]) => id));
+  const actorsDirecting = new Set([...allCrew.keys()].filter((id) => allCast.has(id) && !ownDirecting.has(id) && !asDirector.has(id)));
+  const newDirectors = arrive(allCrew, DIRECTOR_MIX, NEW_DIRECTORS, new Set([...inAlready, ...actorsDirecting]));
+  const newActors = arrive(allCast, ACTOR_MIX, NEW_ACTORS, new Set([...inAlready, ...newDirectors.map((c) => c.id)]));
 
   // 4. Studios.
   const { picks, byFilm, left } = pickStudios(cfg, past, START, settings, STUDIOS);
@@ -121,29 +146,41 @@ async function main() {
   const aRated = rateActors(actors.chosen, aSum, input);
   const dRated = rateDirectors(directors.chosen, dSum, input);
 
-  const person = (c: Candidate, r: Rated, kind: 'actor' | 'director', hidden: string[]) => {
-    const s = (kind === 'actor' ? aSum : dSum).get(c.id)!;
+  const allMid = { critic: mean(allFilms.map((f) => f.critic)), audience: mean(allFilms.map((f) => f.audience)) };
+  const sumLater = (l: Arrival[], credits: typeof allCast) => new Map(l.map((c) => [c.id, summarize(c, credits.get(c.id)!, END + 1, allMid)]));
+  const naSum = sumLater(newActors, allCast);
+  const ndSum = sumLater(newDirectors, allCrew);
+  const naRated = rateNewActors(newActors, naSum, { endYear: END, feeYear: START, universe: ctx, base: spread });
+  const ndRated = rateNewDirectors(newDirectors, ndSum, { endYear: END, base: spread });
+
+  const person = (c: Candidate, r: Rated, kind: 'actor' | 'director', hidden: string[], arrives?: number) => {
+    const s = (kind === 'actor' ? [aSum, naSum] : [dSum, ndSum]).map((m) => m.get(c.id)).find((x) => x)!;
     const [first, ...rest] = c.person.name.replace(/\s*\(.*\)$/, '').split(' ');
     const estimated = [!c.person.gender && 'gender', !c.person.countries.length && 'nationality', !c.person.firstFilm && 'debutYear', c.person.born!.length <= 4 && 'birthYear'].filter(Boolean);
     return {
       id: pid(kind, c.id), name: { first: first!, last: rest.join(' ') || first! },
       gender: /female|woman/.test(c.person.gender ?? '') ? 'female' : /^(male|man|cisgender man|trans man)/.test(c.person.gender ?? '') ? 'male' : 'nonbinary',
-      birthYear: Number(c.person.born!.slice(0, 4)), debutYear: Math.min(START - 1, debutOf(c, s, kind === 'actor' ? 5 : 16)),
+      birthYear: Number(c.person.born!.slice(0, 4)), debutYear: arrives ?? Math.min(START - 1, debutOf(c, s, kind === 'actor' ? 5 : 16)),
       nationality: c.person.countries.includes('US') ? 'US' : c.person.countries[0] ?? 'US', bio: '',
       career: r.career, salary: { base: r.fee }, genres: Object.fromEntries(GENRES.filter((g) => r.genres[g] !== 0).map((g) => [genreId(g), r.genres[g]])), tags: r.tags,
       stats: r.stats, hidden: Object.fromEntries(hidden.map((k) => [k, 50])),
       ext: { source: c.id, ...(estimated.length ? { estimated } : {}) },
     };
   };
-  const actorRecs = actors.chosen.map((c) => person(c, aRated.get(c.id)!, 'actor', ['consistency', 'ego', 'leakRisk', 'professionalism']) as unknown as Actor);
-  const directorRecs = directors.chosen.map((c) => {
-    const d = person(c, dRated.get(c.id)!, 'director', ['consistency', 'ego', 'budgetDiscipline', 'professionalism']) as unknown as Director;
+  const ACTOR_TRAITS = ['consistency', 'ego', 'leakRisk', 'professionalism'];
+  const DIRECTOR_TRAITS = ['consistency', 'ego', 'budgetDiscipline', 'professionalism'];
+  const actorRecs = [
+    ...actors.chosen.map((c) => person(c, aRated.get(c.id)!, 'actor', ACTOR_TRAITS)),
+    ...newActors.map((c) => person(c, naRated.get(c.id)!, 'actor', ACTOR_TRAITS, c.arrives)),
+  ] as unknown as Actor[];
+  const directorRecs = [...directors.chosen.map((c) => ({ c, r: dRated.get(c.id)!, at: undefined as number | undefined })), ...newDirectors.map((c) => ({ c: c as Candidate, r: ndRated.get(c.id)!, at: c.arrives as number | undefined }))].map(({ c, r, at }) => {
+    const d = person(c, r, 'director', DIRECTOR_TRAITS, at) as unknown as Director;
     // The going rate for what they deliver: ask the game itself, with an open price.
     const probe = { ...ctx, currencyYears: { ...ctx.currencyYears, [PACK]: START } };
-    const [lo, hi] = [0, 1e12].map((baseFee) => directorFee(probe, { ...d, id: d.id, salary: { base: baseFee } }, { year: START, week: 1 }));
+    const [lo, hi] = [0, 1e12].map((baseFee) => directorFee(probe, { ...d, id: d.id, debutYear: Math.min(d.debutYear, START - 1), salary: { base: baseFee } }, { year: START, week: 1 }));
     const market = lo! / cfg.salary.clampMin;
     d.salary = { base: Math.round(Math.min(hi!, market) / 1000) * 1000 };
-    dRated.get(c.id)!.fee = d.salary.base;
+    r.fee = d.salary.base;
     return d;
   });
 
@@ -172,7 +209,7 @@ async function main() {
   write(join(mod, 'directors.json'), directorRecs);
   write(join(mod, 'studios.json'), studios);
   write(join(mod, 'films.json'), history);
-  write(join(mod, 'titles.json'), { taken: [...new Set(films.map((f) => f.title.replace(/^(The|A|An) /, '')))].sort() });
+  write(join(mod, 'titles.json'), { taken: [...new Set(allFilms.map((f) => f.title.replace(/^(The|A|An) /, '')))].sort() });
   write(join(mod, 'SOURCES.txt'), 'Facts from Wikidata (public domain, CC0) and English Wikipedia (CC BY-SA 4.0, https://en.wikipedia.org).\nRatings, fees and studio numbers are worked out by formula and are not anyone\'s opinion of a real person. Hidden traits are random in every save.\nFor private use: do not publish this folder.\n');
   write(join(mod, 'pack.json'), {
     id: PACK, name: `Real world, ${START}`, version: '1.0.0', formatVersion: 1, author: 'importer', description: `Real studios, people and films up to the end of ${START - 1}. Private.`,
@@ -184,14 +221,15 @@ async function main() {
   const check = await loadPacks(combinePackSources(fsPackSource(fileURLToPath(new URL('../../packs', import.meta.url))), fsPackSource(join(root, 'Mods'))), { universe: PACK, enabled: ['base', PACK] });
   const bad = check.issues.filter((i) => i.severity !== 'info');
 
-  const report = { START, actors, directors, aRated, dRated, picks, left, notFound, history, genres: GENRES };
+  const report = { START, newActors, newDirectors, naRated, ndRated, actors, directors, aRated, dRated, picks, left, notFound, history, genres: GENRES };
   write(join(work, 'who-made-the-cut.txt'), cutReport(report));
   write(join(work, 'ratings.txt'), ratingsReport(report));
   if (!existsSync(studioFile)) write(join(work, 'studios-suggested.json'), { _readme: 'Rename to studios.json to choose studios yourself: list them, merge labels with "aliases", set "tier" (major, mini_major, indie).', studios: picks.map((p) => ({ name: p.choice.name, tier: p.tier, aliases: [] })) });
 
-  console.log(`\n${actorRecs.length} actors, ${directorRecs.length} directors, ${studios.length} studios, ${history.length} films (${net.downloads} downloads, ${net.cached} from the cache).`);
+  console.log(`\n${actors.chosen.length} actors and ${directors.chosen.length} directors at the start, ${newActors.length} actors and ${newDirectors.length} directors arriving by ${END}, ${studios.length} studios, ${history.length} films (${net.downloads} downloads, ${net.cached} from the cache).`);
   if (notFound.length) console.log(`Not found on the always-include list: ${notFound.join(', ')}`);
-  for (const r of [...actors.refused, ...directors.refused]) console.log(r.arrives ? `${r.name} waits for the second batch (${r.arrives}): ${r.why}` : `Can't include ${r.name}: ${r.why}`);
+  const arriving = new Map([...newActors, ...newDirectors].map((c) => [c.person.name, c.arrives]));
+  for (const r of [...actors.refused, ...directors.refused]) console.log(arriving.has(r.name) ? `${r.name} arrives in ${arriving.get(r.name)}: ${r.why}` : `Can't include ${r.name}: ${r.why}`);
   console.log(bad.length ? `The pack checker found ${bad.length} problems:\n${bad.slice(0, 10).map((i) => `  ${i.path ?? i.file}: ${i.message}`).join('\n')}` : 'The pack checker found no problems.');
   console.log(`\nThe mod:   ${mod}\nReports:   ${join(work, 'who-made-the-cut.txt')} and ratings.txt\nAdd names: ${alwaysFile}`);
   if (bad.some((i) => i.severity === 'error')) process.exitCode = 1;
@@ -207,12 +245,13 @@ async function foundedYears(net: Net, names: string[]): Promise<Map<string, numb
   return out;
 }
 
-interface Report { START: number; actors: Selection; directors: Selection; aRated: Map<string, Rated>; dRated: Map<string, Rated>; picks: ReturnType<typeof pickStudios>['picks']; left: ReturnType<typeof pickStudios>['left']; notFound: string[]; genres: readonly G[] }
+interface Report { START: number; newActors: Arrival[]; newDirectors: Arrival[]; naRated: Map<string, Rated>; ndRated: Map<string, Rated>; actors: Selection; directors: Selection; aRated: Map<string, Rated>; dRated: Map<string, Rated>; picks: ReturnType<typeof pickStudios>['picks']; left: ReturnType<typeof pickStudios>['left']; notFound: string[]; genres: readonly G[] }
 
 function cutReport(r: Report): string {
   const line = (c: Candidate, i: number) => `${String(i + 1).padStart(4)}  ${c.person.name.padEnd(30)} fame ${(100 * c.fame.score).toFixed(0).padStart(3)}  age ${r.START - Number(c.person.born!.slice(0, 4))}  ${c.why}${c.person.died?.startsWith(String(r.START)) ? `  (died during ${r.START}: put a minus in front of the name in always-include.txt to leave them out)` : ''}`;
   const part = (title: string, s: Selection) => [`${title}: ${s.chosen.length} IN`, ...s.chosen.map(line), '', `${title}: JUST MISSED (most famous first)`, ...s.missed.map(line), ''];
-  return [...part('ACTORS', r.actors), ...part('DIRECTORS', r.directors), 'WAITING FOR THE SECOND BATCH (from your always-include list)', ...[...r.actors.refused, ...r.directors.refused].filter((x) => x.arrives).map((x) => `  ${x.name.padEnd(30)} arrives ${x.arrives}: ${x.why}`), '', 'STUDIOS IN', ...r.picks.map((p) => `  ${p.choice.name.padEnd(34)} ${p.tier.padEnd(11)} ${(100 * p.share).toFixed(1)}% of takings, ${p.films.length} films`), '', 'DISTRIBUTORS LEFT OUT', ...r.left.map((l) => `  ${l.name.padEnd(34)} ${(100 * l.share).toFixed(1)}%, ${l.films} films in 5 years`), '', ...(r.notFound.length ? ['NOT FOUND', ...r.notFound] : [])].join('\n');
+  const later = (title: string, l: Arrival[], rated: Map<string, Rated>, stat: string) => [`${title}: ${l.length}`, ...l.map((c) => `  ${c.arrives}  ${c.person.name.padEnd(30)} age ${c.arrives - Number(c.person.born!.slice(0, 4))}  promise ${String(rated.get(c.id)!.stats[stat]).padStart(2)}${c.why === 'always include' ? '  (you asked)' : ''}`), ''];
+  return [...part('ACTORS', r.actors), ...part('DIRECTORS', r.directors), ...later('ACTORS ARRIVING LATER', r.newActors, r.naRated, 'draw'), ...later('DIRECTORS ARRIVING LATER', r.newDirectors, r.ndRated, 'commercial'), 'STUDIOS IN', ...r.picks.map((p) => `  ${p.choice.name.padEnd(34)} ${p.tier.padEnd(11)} ${(100 * p.share).toFixed(1)}% of takings, ${p.films.length} films`), '', 'DISTRIBUTORS LEFT OUT', ...r.left.map((l) => `  ${l.name.padEnd(34)} ${(100 * l.share).toFixed(1)}%, ${l.films} films in 5 years`), '', ...(r.notFound.length ? ['NOT FOUND', ...r.notFound] : [])].join('\n');
 }
 
 function ratingsReport(r: Report): string {
@@ -220,7 +259,7 @@ function ratingsReport(r: Report): string {
     const rows = s.chosen.map((c) => ({ c, r: rated.get(c.id)! })).sort((a, b) => b.c.fame.score - a.c.fame.score);
     const keys = Object.keys(rows[0]!.r.now);
     return [['name'.padEnd(28), 'age', ...keys.map((k) => k.slice(0, 6).padStart(6)), 'fee $M', ...r.genres.map((g) => g.slice(0, 5).padStart(5)), 'curve/peak', 'tags'].join(' '),
-      ...rows.map(({ c, r: x }) => [c.person.name.slice(0, 28).padEnd(28), String(r.START - Number(c.person.born!.slice(0, 4))).padStart(3), ...keys.map((k) => String(Math.round(x.now[k]!)).padStart(6)), (x.fee / 1e6).toFixed(1).padStart(6), ...r.genres.map((g) => String(x.genres[g]).padStart(5)), `${x.career.curve.slice(0, 5)}/${x.career.peakAge}`, x.tags.join(',')].join(' '))];
+      ...rows.map(({ c, r: x }) => [c.person.name.slice(0, 28).padEnd(28), String(r.START - Number(c.person.born!.slice(0, 4))).padStart(3), ...keys.map((k) => String(Math.round(x.now[k]!)).padStart(6)), (x.fee / 1e6).toFixed(1).padStart(6), ...r.genres.map((g) => String(x.genres[g]).padStart(5)), `${x.career.curve.slice(0, 5)}/${x.career.peakAge ?? '-'}`, x.tags.join(',')].join(' '))];
   };
   return ['Numbers as of the start of the game. Genre columns are fit: above 0 is a strength.', '', 'ACTORS', ...table(r.actors, r.aRated), '', 'DIRECTORS', ...table(r.directors, r.dRated), ''].join('\n');
 }

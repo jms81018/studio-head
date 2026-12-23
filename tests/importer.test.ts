@@ -6,9 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { dollars, field, names, parseInfobox } from '../tools/import/infobox';
 import { contextFor, defaultBalance, loadPacks, Rng, universeConfig } from '../engine';
 import { fsPackSource } from '../platform/node/fsPackSource';
-import { creditsByPerson, fameAt } from '../tools/import/fame';
+import { ACTOR_MIX, creditsByPerson, fameAt } from '../tools/import/fame';
 import { barred, select } from '../tools/import/select';
 import { baseSpread, quantile, rateActors, rateDirectors, summarize } from '../tools/import/stats';
+import { arrivalYear, newcomerDraw, selectArrivals } from '../tools/import/arrivals';
 import { insideRepo } from '../tools/import/paths';
 import { isStudioList, readScores, type SourceFilm, type SourcePerson } from '../tools/import/sources';
 
@@ -132,6 +133,25 @@ describe('importer: choosing people and working out numbers', () => {
     const s = pick(cast, 30, 8, ['Q5', 'Q7']);
     expect(s.refused.find((r) => r.name === 'Person 5')!.arrives).toBe(2009);
     expect(s.refused.find((r) => r.name === 'Person 7')!.arrives).toBeUndefined();
+  });
+
+  it('brings people in when their careers really begin, once they are adults', () => {
+    const film = (id: string, year: number, who: string[]): SourceFilm => ({ id, title: id, links: 30, year, month: 5, day: 9, directors: [], cast: who, billed: who.length, genres: ['drama film'], distributors: [], producers: [], budget: 40e6, worldwide: 150e6 });
+    const who = (id: string, born: string, more: Partial<SourcePerson> = {}): [string, SourcePerson] => [id, { id, name: id, links: 1, born, gender: 'female', countries: [], awards: [], occupations: [], ...more }];
+    const folk = new Map([who('child', '1990-04-15'), who('fresh', '1986'), who('teen', '1999'), who('old', '1970'), who('gone', '1985', { died: '2009-01-01' }), ...Array.from({ length: 9 }, (_, i) => who(`x${i}`, '1985'))]);
+    const list = [film('a', 2004, ['child', 'old']), film('b', 2009, ['child', 'fresh', 'gone']), film('c', 2011, ['fresh', 'teen', 'old']), film('d', 2012, ['fresh', 'gone', 'teen']), ...[2010, 2012].map((y) => film(`e${y}`, y, ['x0', 'x1', 'x2'])), ...[2010, 2012].map((y) => film(`f${y}`, y, ['x3', 'x4', 'x5'])), ...[2010, 2012].map((y) => film(`g${y}`, y, ['x6', 'x7', 'x8']))];
+    const credits = creditsByPerson(cfg, list, 'cast', 2008);
+    const year = (id: string) => arrivalYear(folk.get(id)!, credits.get(id)!, 2008);
+    expect(['child', 'fresh', 'teen', 'old', 'gone'].map(year)).toEqual([2009, 2009, 2018, undefined, undefined]);
+    const arrivals = selectArrivals(credits, folk, ACTOR_MIX, { startYear: 2008, endYear: 2020, perYear: 4, always: new Set(['teen']), exclude: new Set() });
+    expect(arrivals.filter((a) => a.arrives === 2010)).toHaveLength(4);
+    expect(arrivals.map((a) => a.id)).toContain('teen');
+    expect(arrivals.map((a) => a.id)).not.toContain('old');
+    // As many stars in the making as the base game invents: a few, and mostly ordinary people.
+    const d = newcomerDraw(cfg);
+    expect(d.filter((v) => v >= 75).length / d.length).toBeGreaterThan(0.05);
+    expect(d.filter((v) => v >= 75).length / d.length).toBeLessThan(0.13);
+    expect(Math.abs(d[100]! - 47)).toBeLessThan(4);
   });
 
   it("gives the base pack's spread, all nine genres and real specialists", async () => {

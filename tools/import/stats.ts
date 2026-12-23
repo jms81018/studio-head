@@ -165,7 +165,7 @@ export function baseSpread(ctx: SimContext, year: number): BaseSpread {
   return { actor: now(Object.values(ctx.db.actors)), director: now(Object.values(ctx.db.directors)) };
 }
 
-export interface Rated { stats: Record<string, number>; genres: Record<G, number>; career: { curve: Curve; peakAge: number; retireAge?: number }; tags: string[]; fee: number; now: Record<string, number> }
+export interface Rated { stats: Record<string, number>; genres: Record<G, number>; career: { curve: Curve; peakAge?: number; retireAge?: number }; tags: string[]; fee: number; now: Record<string, number> }
 export interface RateInput { startYear: number; feeYear: number; universe: SimContext; base: BaseSpread }
 
 /** From the value now to the value at the career's peak, which is what the game stores. */
@@ -187,12 +187,11 @@ export const debutOf = (c: Candidate, s: PersonSummary, youngest = 5) => {
   return Math.max(start, bornIn(c) + youngest);
 };
 
-export function rateActors(list: readonly Candidate[], sums: ReadonlyMap<string, PersonSummary>, o: RateInput): Map<string, Rated> {
-  const cfg = o.universe.cfg;
+/** How people compare on each acting stat, and their ranks (0–1) on the kinds of work behind them. */
+export function actorMeasures(list: readonly Candidate[], sums: ReadonlyMap<string, PersonSummary>, age: (id: string) => number) {
   const ids = list.map((c) => c.id);
   const by = new Map(list.map((c) => [c.id, c]));
   const S = (id: string) => sums.get(id)!;
-  const pool = poolShare(sums.values());
   const pct = (f: (id: string) => number) => { const p = percentiles(ids.map(f)); return (id: string) => p(f(id)); };
   const fame = pct((id) => by.get(id)!.fame.score);
   const awards = pct((id) => S(id).acting);
@@ -204,8 +203,6 @@ export function rateActors(list: readonly Candidate[], sums: ReadonlyMap<string,
   const drama = lean((s) => s.share.drama + 0.4 * s.share.thriller + 0.3 * s.share.romance);
   const comedy = lean((s) => s.share.comedy + 0.2 * s.share.romance + 0.25 * s.share.animation);
   const action = lean((s) => s.actionWork);
-  const age = (id: string) => o.startYear - bornIn(by.get(id)!);
-
   const measures: Record<string, (id: string) => number> = {
     draw: (id) => by.get(id)!.fame.score,
     range: (id) => 0.45 * awards(id) + 0.3 * critic(id) + 0.25 * variety(id),
@@ -214,6 +211,17 @@ export function rateActors(list: readonly Candidate[], sums: ReadonlyMap<string,
     comedy: (id) => 0.75 * comedy(id) + 0.15 * audience(id) + 0.1 * fame(id),
     action: (id) => 0.75 * action(id) + 0.15 * fame(id) - 0.012 * Math.max(0, age(id) - 45),
   };
+  return { measures, rank: { fame, lead, drama, comedy, action } };
+}
+
+export function rateActors(list: readonly Candidate[], sums: ReadonlyMap<string, PersonSummary>, o: RateInput): Map<string, Rated> {
+  const cfg = o.universe.cfg;
+  const ids = list.map((c) => c.id);
+  const by = new Map(list.map((c) => [c.id, c]));
+  const S = (id: string) => sums.get(id)!;
+  const pool = poolShare(sums.values());
+  const age = (id: string) => o.startYear - bornIn(by.get(id)!);
+  const { measures, rank: { fame, lead, drama, comedy, action } } = actorMeasures(list, sums, age);
   const now = Object.fromEntries(Object.entries(measures).map(([k, m]) => [k, rankMap(ids, m, o.base.actor[k]!)]));
   // What the next four years made of them, on the same scale: where someone on the way up is heading.
   const later = rankMap(ids, (id) => by.get(id)!.later, o.base.actor.draw!);
@@ -258,12 +266,11 @@ export function actorTags(s: PersonSummary, r: { action: number; comedy: number;
   return tags.slice(0, 4);
 }
 
-export function rateDirectors(list: readonly Candidate[], sums: ReadonlyMap<string, PersonSummary>, o: RateInput): Map<string, Rated> {
-  const cfg = o.universe.cfg;
+/** How directors compare on each stat, and their ranks (0–1) on the record behind them. */
+export function directorMeasures(list: readonly Candidate[], sums: ReadonlyMap<string, PersonSummary>) {
   const ids = list.map((c) => c.id);
   const by = new Map(list.map((c) => [c.id, c]));
   const S = (id: string) => sums.get(id)!;
-  const pool = poolShare(sums.values());
   const pct = (f: (id: string) => number) => { const p = percentiles(ids.map(f)); return (id: string) => p(f(id)); };
   const critic = pct((id) => S(id).critic);
   const audience = pct((id) => S(id).audience);
@@ -279,8 +286,22 @@ export function rateDirectors(list: readonly Candidate[], sums: ReadonlyMap<stri
     actorDirection: (id) => 0.45 * performances(id) + 0.4 * awards(id) + 0.15 * films(id),
     commercial: (id) => 0.6 * box(id) + 0.3 * returns(id) + 0.1 * audience(id),
   };
+  return { measures, rank: { critic, awards, box, films } };
+}
+
+export const directorTag = (r: ReturnType<typeof directorMeasures>['rank'], id: string) =>
+  r.critic(id) + r.awards(id) > 1.4 && r.box(id) < 0.75 ? 'auteur' : r.box(id) > 0.75 ? 'commercial' : r.films(id) > 0.6 ? 'craftsman' : 'journeyman';
+
+export function rateDirectors(list: readonly Candidate[], sums: ReadonlyMap<string, PersonSummary>, o: RateInput): Map<string, Rated> {
+  const cfg = o.universe.cfg;
+  const ids = list.map((c) => c.id);
+  const by = new Map(list.map((c) => [c.id, c]));
+  const S = (id: string) => sums.get(id)!;
+  const pool = poolShare(sums.values());
+  const { measures, rank } = directorMeasures(list, sums);
   const now = Object.fromEntries(Object.entries(measures).map(([k, m]) => [k, rankMap(ids, m, o.base.director[k]!)]));
-  const fame = pct((id) => by.get(id)!.fame.score);
+  const byFame = percentiles(ids.map((id) => by.get(id)!.fame.score));
+  const fame = (id: string) => byFame(by.get(id)!.fame.score);
   return new Map(list.map((c) => {
     const s = S(c.id);
     const a = o.startYear - bornIn(c);
@@ -289,10 +310,9 @@ export function rateDirectors(list: readonly Candidate[], sums: ReadonlyMap<stri
     const centre = peakAge(s, bornIn(c)) ?? a;
     const curve = { curve: (centre < 36 ? 'early_bloomer' : centre > 48 ? 'late_bloomer' : 'steady') as Curve, peakAge: Math.round(clamp(centre, 30, 60)) };
     const peak = atPeak(cfg, stats, curve, a, debut - bornIn(c));
-    const vision = critic(c.id) + awards(c.id);
     return [c.id, {
       stats: peak, now: stats, genres: genreFit(s, pool, 45, 0), fee: 0,
-      tags: [vision > 1.4 && box(c.id) < 0.75 ? 'auteur' : box(c.id) > 0.75 ? 'commercial' : films(c.id) > 0.6 ? 'craftsman' : 'journeyman'],
+      tags: [directorTag(rank, c.id)],
       career: { ...curve, ...retire(a, fame(c.id)) },
     }];
   }));

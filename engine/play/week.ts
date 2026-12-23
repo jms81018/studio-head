@@ -770,6 +770,11 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       actors: invent * Math.max(0, cfg.pipeline.newActorsPerYear - packDebuts(ctx.db.actors, world.people.actors)),
       directors: invent * Math.max(0, cfg.pipeline.newDirectorsPerYear - packDebuts(ctx.db.directors, world.people.directors)),
     });
+    // Real people arriving get the same welcome, the most promising first.
+    if (!invent) {
+      const arrivals = Object.values(ctx.db.actors).filter((a) => a.debutYear === date.year).sort((a, b) => b.stats.draw - a.stats.draw || a.id.localeCompare(b.id));
+      for (const a of arrivals.slice(0, 2)) news('newcomer', { name: `${a.name.first} ${a.name.last}`, age: date.year - a.birthYear, first: a.name.first });
+    }
     if (fresh.actors.length || fresh.directors.length) {
       world.people = { actors: [...world.people.actors, ...fresh.actors], directors: [...world.people.directors, ...fresh.directors] };
       for (const a of fresh.actors.slice(0, 2)) {
