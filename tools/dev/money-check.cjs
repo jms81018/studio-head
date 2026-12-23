@@ -20,7 +20,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await btn('New Game').click();
   await page.locator('.studio.pickable').first().click();
   await btn(/^Run /).click();
-  await page.waitForSelector('.h-paper');
+  await page.waitForSelector('.hub');
   await page.keyboard.press('5');
   must((await title()) === 'Finances', 'number key 5 opens Finances');
   await fits('Finances on day one');
@@ -31,7 +31,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await btn('Strike this one').first().click();
   must(await page.locator('.goals tbody tr').count() === 3, 'three goals after striking one');
   // One film, then play on; with money only going out the books still have to add up.
-  await page.keyboard.press('3'); await btn('Greenlight a film').click();
+  await page.keyboard.press('3'); await btn('Greenlight a film').first().click();
   await page.click('.pitch >> nth=0'); await btn(/Buy the script/).click();
   await page.click('table.pick tbody tr:not(.dim) >> nth=0'); await btn(/Cast the film/).click();
   const slots = await page.locator('.part').count();
@@ -46,7 +46,7 @@ require('fs').mkdirSync(out, { recursive: true });
     const next = btn('Next week');
     if (!(await next.isEnabled())) break;
     await next.click();
-    if (await page.locator('.h-paper').count() === 0) await page.keyboard.press('1');
+    if (await page.locator('.hub').count() === 0) await page.keyboard.press('1');
     if (!owed && i > 20 && i % 4 === 0) {
       await page.keyboard.press('5');
       if (await page.locator('.finpage tfoot').count() === 2 || (await page.locator('.finpage tfoot').count() === 1 && (await page.locator('.finpage').textContent()).includes('No campaigns waiting'))) { owed = true; await page.screenshot({ path: out + 'page-finances-owed.png', fullPage: true }); }

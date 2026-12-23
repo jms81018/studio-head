@@ -8,7 +8,7 @@ import { PicturesScreen } from './screens/PicturesScreen';
 import { NewGameScreen } from './screens/NewGameScreen';
 import { CreditsScreen, GameMenu, LoadScreen, MainMenu, OptionsScreen } from './screens/MenuScreens';
 import { Hub } from './hub/Hub';
-import { Sidebar } from './hub/Sidebar';
+import { CommandBar, TopBar } from './hub/Shell';
 import { useGame } from './game/store';
 import { SkinScope } from './design/theme';
 import { AskHost } from './components/AskDialog';
@@ -78,9 +78,9 @@ export function App() {
   }
 
   return (
-    <div className={`app playing${view === 'greenlight' ? ' compact' : ''}`}>
-      <Sidebar alerts={contested + errors} />
-      <main>
+    <div className="app playing">
+      <TopBar alerts={contested + errors} />
+      <main key={view}>
         {errors > 0 && view !== 'mods' && (
           <div className="mod-alert" role="alert">
             {errors === 1 ? 'A pack has an error' : `Packs have ${errors} errors`}: {brokenPacks(res).join(', ')}. The broken parts were skipped and the rest of the game loaded.
@@ -89,6 +89,7 @@ export function App() {
         )}
         {view === 'database' ? <DatabaseScreen res={res} /> : view === 'mods' ? <ModListScreen res={res} /> : <Hub />}
       </main>
+      <CommandBar />
       {overlay && <SkinScope className="overlay-scope">{overlay === 'menu' ? <GameMenu /> : <div className="overlay"><div className="overlay-page"><OptionsScreen onClose={() => setOverlay('menu')} /></div></div>}</SkinScope>}
       <SkinScope className="overlay-scope"><AskHost /></SkinScope>
     </div>

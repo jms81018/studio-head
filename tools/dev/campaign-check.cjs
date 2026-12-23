@@ -18,8 +18,8 @@ require('fs').mkdirSync(out, { recursive: true });
   await btn('New Game').click();
   await page.locator('.studio.pickable').first().click();
   await btn(/^Run /).click();
-  await page.waitForSelector('.h-paper');
-  await page.click('.h-card.add'); await page.click('.pitch >> nth=0'); await btn(/Buy the script/).click();
+  await page.waitForSelector('.hub');
+  await page.click('.tb-tools button >> text=Greenlight a film'); await page.click('.pitch >> nth=0'); await btn(/Buy the script/).click();
   await page.click('table.pick tbody tr:not(.dim) >> nth=0'); await btn(/Cast the film/).click();
   const slots = await page.locator('.part').count();
   for (let i = 0; i < slots; i++) { await page.locator('.part').nth(i).click(); await page.locator('table.pick tbody tr:not(.dim):not(.sel)').first().click(); }
@@ -28,10 +28,10 @@ require('fs').mkdirSync(out, { recursive: true });
   for (let i = 0; i < await cals.count(); i++) { await cals.nth(i).click(); if (await btn(/^Greenlight$/).isEnabled()) break; }
   await page.locator('label', { hasText: 'Early' }).locator('input').check();
   await btn(/^Greenlight$/).click();
-  await page.waitForSelector('.h-paper');
+  await page.waitForSelector('.hub');
 
-  const card = page.locator('.h-card', { hasText: /hype \d+/ }).first();
-  const note = (await card.innerText()).match(/hype \d+/)?.[0];
+  const card = page.locator('.ourfilms tr.film', { has: page.locator('.h-sched') }).first();
+  const note = `hype ${await card.locator('td').nth(5).innerText()}`;
   await card.click();
   await page.waitForSelector('.hype');
   if (!(await page.locator('label', { hasText: 'Early' }).locator('input').isChecked())) errors.push('the early trailer was not kept');
@@ -51,7 +51,7 @@ require('fs').mkdirSync(out, { recursive: true });
   for (let i = 0; i < 90 && !(await btn('Open the books').count()); i++) {
     if (await page.locator('.ev').count()) { await btn('Back to the office').click().catch(() => {}); }
     // The film's desk each week from week 6 until it opens; the last look has the trailer and the tour on it.
-    const live = page.locator('.h-card', { hasText: /hype \d+/ });
+    const live = page.locator('.ourfilms tr.film', { has: page.locator('.h-sched') });
     if (i >= 6 && await live.count()) {
       await live.first().click(); await page.waitForSelector('.hype');
       mid = await page.locator('.h-greenlight').innerText();
@@ -63,6 +63,7 @@ require('fs').mkdirSync(out, { recursive: true });
   }
   if (!/trailer (played|met)/.test(mid)) errors.push('no trailer reaction on the desk');
   if (!/(couch|tour|interviewer|ending|secret)/.test(mid)) errors.push('no tour outcome on the desk');
+  if (await page.locator('.item.results').count()) await page.locator('.item.results').first().click();
   if (!(await btn('Open the books').count())) errors.push('books never closed');
   console.log(`card: ${note}; desk lines: ${(mid.match(/moves the opening/g) ?? []).length}`);
   console.log(`errors: ${errors.length ? errors.join(' | ') : 'none'}`);

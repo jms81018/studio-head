@@ -16,10 +16,10 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.getByRole('button', { name: 'New Game' }).click();
   await page.locator('.studio.pickable').first().click();
   await page.getByRole('button', { name: /^Run / }).click();
-  await page.waitForSelector('.h-paper');
+  await page.waitForSelector('.hub');
 
   // Greenlight a film from the slate board.
-  await page.click('.h-card.add');
+  await page.click('.tb-tools button >> text=Greenlight a film');
   await page.click('.pitch >> nth=0');
   await page.getByRole('button', { name: /Buy the script/ }).click();
   await page.click('table.pick tbody tr:not(.dim) >> nth=0');
@@ -45,13 +45,14 @@ require('fs').mkdirSync(out, { recursive: true });
   for (let i = 0; i < n; i++) { await cals.nth(i).click(); if (await go.isEnabled()) break; }
   const sheet = await page.locator('.sheet').innerText();
   await go.click();
-  await page.waitForSelector('.h-paper');
+  await page.waitForSelector('.hub');
   for (let i = 0; i < 30 && !(await page.getByRole('button', { name: 'Open the books' }).count()); i++) {
     if (await page.locator('.ev').count()) { await page.click('.ev'); await page.waitForTimeout(200); await page.getByRole('button', { name: 'Back to the office' }).click().catch(() => {}); }
     await page.getByRole('button', { name: /Sim until/ }).click().catch(() => {});
     await page.waitForTimeout(150);
   }
   let results = '';
+  if (await page.locator('.item.results').count()) await page.locator('.item.results').first().click();
   if (await page.getByRole('button', { name: 'Open the books' }).count()) {
     await page.getByRole('button', { name: 'Open the books' }).first().click();
     await page.waitForTimeout(1400);

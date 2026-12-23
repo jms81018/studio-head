@@ -30,7 +30,7 @@ function CastSoFar({ onPick }: { onPick?: (part: number) => void }) {
       {picked.map(({ p, i, a }) => {
         const body = <><Portrait person={a} size={24} /><span>{personName(a)}<em>{suggested?.includes(p.id) ? 'suggested' : roleName(p.role).toLowerCase()}</em></span></>;
         const title = `${personName(a)} as ${p.character.name}`;
-        return onPick ? <button type="button" key={p.id} className="sofar-who" title={title} onClick={() => { onPick(i); scrollTo({ top: 0 }); }}>{body}</button> : <span key={p.id} className="sofar-who" title={title}>{body}</span>;
+        return onPick ? <button type="button" key={p.id} className="sofar-who" title={title} onClick={() => { onPick(i); document.querySelector('.app main')?.scrollTo({ top: 0 }); }}>{body}</button> : <span key={p.id} className="sofar-who" title={title}>{body}</span>;
       })}
       {open > 0 && <span className="sub">{open} part{open === 1 ? '' : 's'} open</span>}
     </div>
@@ -57,10 +57,10 @@ export function PitchStep() {
     const w = plannedWeeks(ctx, o.pitch.script);
     return (
       <div key={o.pitch.script.id} className={`pitch ${on ? 'sel' : ''} ${bought ? 'held' : ''}`} onClick={() => g.setDraft({ offer: o, directorId: undefined, cast: [], suggested: undefined, beatIds: [], release: undefined })}>
-        <div className="pitch-strip" style={{ background: genre.color, color: textOn(genre.color), textShadow: 'none' }}>{genre.name} · {scopeLabel(o.pitch.script.scope)}{bought ? ' · in development' : ''}</div>
+        <div className="pitch-strip" style={{ background: genre.color, color: textOn(genre.color) }}>{genre.name} · {scopeLabel(o.pitch.script.scope)}{bought ? ' · in development' : ''}</div>
         <div className="pitch-body">
           <div className="row">
-            <h3 className="pitch-title" style={{ fontFamily: `${genre.posterFont}, Georgia, serif` }}>{o.pitch.script.title}</h3>
+            <h3 className="pitch-title">{o.pitch.script.title}</h3>
             <span className={`grade stat ${gradeClass(o.pitch.coverage)}`}>{o.pitch.coverage}</span>
           </div>
           <p className="logline">{o.pitch.script.logline}</p>

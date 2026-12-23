@@ -70,7 +70,7 @@ export function Finances() {
   ) : <p className="h-empty">{empty}</p>;
 
   return (
-    <div className="h-sheet tex h-page finpage">
+    <div className="h-sheet h-page finpage">
       <div className="h-sheet-head"><h1>Finances</h1><span className="sub">{studio.name} · week {save.date.week}, {save.date.year}</span></div>
       <div className="fin-top">
         <section>

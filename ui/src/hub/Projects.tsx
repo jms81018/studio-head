@@ -28,7 +28,7 @@ export function Projects() {
   const lead = (p: Production) => p.cast.find((c) => c.role === 'lead' || c.role === 'voice')?.personId;
   const cost = (p: Production) => p.costs.script + p.costs.production + p.costs.fees + p.costs.marketing;
   return (
-    <div className="h-sheet tex h-page">
+    <div className="h-sheet h-page">
       <div className="h-sheet-head">
         <h1>Projects</h1>
         <span className="sub">{filmsInProgress(save.slate)} of {filmCap(ctx, studio)} production slots · {developmentUsed(save)} of {developmentCap(ctx, studio)} scripts held or being written</span>

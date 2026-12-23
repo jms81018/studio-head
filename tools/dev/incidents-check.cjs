@@ -8,7 +8,7 @@ const out = (process.argv[3] ?? 'reports/screens') + '/';
 require('fs').mkdirSync(out, { recursive: true });
 const fail = (m) => { console.error('INCIDENTS CHECK FAILED: ' + m); process.exit(1); };
 async function greenlightOne(page) {
-  await page.click('.h-card.add');
+  await page.click('.tb-tools button >> text=Greenlight a film');
   const pitches = page.locator('.pitch:not(.held)');
   if (!(await pitches.count())) return false;
   await pitches.first().click();
@@ -29,7 +29,7 @@ async function greenlightOne(page) {
   for (let i = 0; i < (await cals.count()); i++) { await cals.nth(i).click(); if (await go.isEnabled()) break; }
   if (!(await go.isEnabled())) return false;
   await go.click();
-  await page.waitForSelector('.h-cork');
+  await page.waitForSelector('.ourfilms');
   return true;
 }
 (async () => {
@@ -44,7 +44,7 @@ async function greenlightOne(page) {
   const major = page.locator('.studio.pickable', { hasText: /major/i }).first();
   await ((await major.count()) ? major : page.locator('.studio.pickable').first()).click();
   await page.getByRole('button', { name: /^Run / }).click();
-  await page.waitForSelector('.h-paper');
+  await page.waitForSelector('.hub');
   let made = 0;
   for (let i = 0; i < 3; i++) if (await greenlightOne(page)) made++;
   console.log('films greenlit:', made);
@@ -53,18 +53,20 @@ async function greenlightOne(page) {
   for (let w = 0; w < 40 && !found; w++) {
     await page.getByRole('button', { name: 'Next week' }).click();
     await page.waitForTimeout(80);
+    const problem = page.locator('.item.todo:not(.agent)').first();
+    if (await problem.count()) await problem.click();
     // The board's January memo also offers choices; strike one and wait for a shoot problem.
     const strike = page.locator('.h-choices .h-stamp', { hasText: /^Strike:/i });
-    if (await strike.count()) await strike.first().click();
+    if (await strike.count()) { await strike.first().click(); continue; }
     found = (await page.locator('.h-memo:not(.agent) .h-choices').count()) > 0;
   }
   if (!found) fail('no problem surfaced in 40 weeks');
   const memo = page.locator('.h-memo:not(.agent)', { has: page.locator('.h-choices') }).first();
-  console.log('memo:', (await memo.locator('.subj').innerText()), '·', (await memo.locator('p').innerText()).slice(0, 90));
+  console.log('memo:', (await memo.locator('.subj').innerText()), '·', (await memo.locator('p').first().innerText()).slice(0, 90));
   const buttons = memo.locator('.h-choices .h-stamp');
   const labels = await buttons.allInnerTexts();
   console.log('choices:', labels.join(' | '));
-  if (!(await page.locator('.h-card .h-alert').count())) fail('board shows no decision badge');
+  if (!(await page.locator('.ourfilms .h-alert').count())) fail('board shows no decision badge');
   await page.locator('.h-tray').screenshot({ path: out + 'incident-1-memo.png' });
   await buttons.nth(labels.length > 1 ? 1 : 0).click();
   await page.waitForTimeout(150);

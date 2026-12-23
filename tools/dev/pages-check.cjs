@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-// The sidebar in a browser: every built page by click and by number key, Back and Forward, Projects with a
+// The command bar in a browser: every built page by click and by number key, Back and Forward, Projects with a
 // film on it, Talent sorting, filters and shortlist, a person's page, and the shortlist after a reload.
 //   node tools/dev/pages-check.cjs [url] [screenshot folder]
 const url = process.argv[2] ?? 'http://localhost:5173/';
@@ -16,15 +16,15 @@ require('fs').mkdirSync(out, { recursive: true });
   const btn = (name) => page.getByRole('button', { name });
   const must = (ok, what) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) errors.push(what); };
   const title = () => page.locator('.h-sheet h1').first().textContent();
-  const side = (t) => page.locator('.sidebar nav button', { hasText: t });
+  const side = (t) => page.locator('.cmd nav button', { hasText: t });
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   await page.goto(url);
   await btn('New Game').click();
   await page.locator('.studio.pickable').first().click();
   await btn(/^Run /).click();
-  await page.waitForSelector('.h-paper');
+  await page.waitForSelector('.hub');
   // Greenlight a film so Projects has something to show.
-  await side('Projects').click(); await btn('Greenlight a film').click();
+  await side('Projects').click(); await btn('Greenlight a film').first().click();
   await page.click('.pitch >> nth=0'); await btn(/Buy the script/).click();
   await page.click('table.pick tbody tr:not(.dim) >> nth=0'); await btn(/Cast the film/).click();
   const slots = await page.locator('.part').count();
@@ -56,6 +56,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.getByLabel('Year after').click();
   must(await page.locator('.calweek').count() === 52, 'next year opens');
   await side('Talent').click();
+  await page.locator('.ig-tabs button', { hasText: 'Actors' }).click();
   const draws = await page.locator('.talent tbody tr td:nth-child(5) .stat').evaluateAll((x) => x.map((e) => Number(e.textContent)));
   must(draws.length > 200 && draws.every((v, i) => !i || draws[i - 1] >= v), `${draws.length} actors, biggest draw first`);
   await page.locator('.talent .starbtn').first().click();
@@ -77,12 +78,12 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.locator('.talent tbody tr').first().click();
   await page.screenshot({ path: out + 'page-person.png' });
   must(await overflow() <= 0, 'the person page fits at 1440');
-  for (const [k, sel] of [['9', '.ig-tabs'], ['0', '.dbbar'], ['1', '.h-paper']]) { await page.keyboard.press(k); must(await page.locator(sel).count() > 0, `key ${k}`); }
+  for (const [k, sel] of [['9', '.ig-tabs'], ['0', '.dbbar'], ['1', '.hub']]) { await page.keyboard.press(k); must(await page.locator(sel).count() > 0, `key ${k}`); }
   await page.screenshot({ path: out + 'page-studio.png' });
   await btn('Next week').click();
   await page.keyboard.press('Escape'); await page.locator('.game-menu .mm-btn', { hasText: /^Save$/ }).click(); await page.waitForTimeout(600);
-  await page.reload(); await btn(/^Continue/).click(); await page.waitForSelector('.h-paper');
-  must((await side('Talent').textContent()).includes('★ 1'), 'the shortlist survives a reload');
+  await page.reload(); await btn(/^Continue/).click(); await page.waitForSelector('.hub');
+  must((await page.locator('.tb-tools').textContent()).includes('Shortlist (1)'), 'the shortlist survives a reload');
   await page.setViewportSize({ width: 1100, height: 800 }); await page.keyboard.press('2');
   await page.screenshot({ path: out + 'page-talent-1100.png' });
   must(await overflow() <= 0, 'Talent fits at 1100');

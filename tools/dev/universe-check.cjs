@@ -45,7 +45,7 @@ const baseNames = [...read('actors'), ...read('directors')].map((p) => `${p.name
   await page.screenshot({ path: out + 'universe-new-game.png' });
   await page.locator('.studio.pickable').first().click();
   await page.getByRole('button', { name: /^Run / }).click();
-  await page.waitForSelector('.h-paper', { timeout: 15000 });
+  await page.waitForSelector('.hub', { timeout: 15000 });
   for (let i = 0; i < 6; i++) await page.getByRole('button', { name: /^Next week$/i }).click();
   await clean('the hub');
   for (const k of ['2', '4', '7', '8', '9']) { await page.keyboard.press(k); await page.waitForTimeout(250); await clean('page ' + k); }
@@ -53,7 +53,7 @@ const baseNames = [...read('actors'), ...read('directors')].map((p) => `${p.name
   await page.reload();
   await page.waitForSelector('.main-menu');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.waitForSelector('.h-paper', { timeout: 15000 });
+  await page.waitForSelector('.hub', { timeout: 15000 });
   await clean('the continued game');
   need(await page.getByText('2008').count(), 'the continued game is in 2008');
   console.log('errors:', errors.length ? errors.join('\n') : 'none');

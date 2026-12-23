@@ -17,8 +17,8 @@ require('fs').mkdirSync(out, { recursive: true });
   await btn('New Game').click();
   await page.locator('.studio.pickable').first().click();
   await btn(/^Run /).click();
-  await page.waitForSelector('.h-paper');
-  await page.click('.h-card.add'); await page.click('.pitch >> nth=0'); await btn(/Buy the script/).click();
+  await page.waitForSelector('.hub');
+  await page.click('.tb-tools button >> text=Greenlight a film'); await page.click('.pitch >> nth=0'); await btn(/Buy the script/).click();
   const col = async (n) => (await page.locator('table.pick tbody tr').evaluateAll((rows, i) => rows.map((r) => Number(r.children[i].querySelector('.stat')?.textContent)), n));
   const check = async (what, file) => {
     const heads = await page.locator('th.gcell').count();

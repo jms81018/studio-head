@@ -54,7 +54,7 @@ export function AgentsPage({ agentId }: { agentId?: string }) {
   const word = (c: AgentCard) => { const n = c.record.right + c.record.wrong; return n ? `${c.record.right} of ${n}` : '—'; };
   const letters = (save.agents?.offers ?? []).filter((o) => o.agentId === agentId).reverse();
   return (
-    <div className="h-sheet tex h-page">
+    <div className="h-sheet h-page">
       <div className="h-sheet-head"><h1>Agents</h1><span className="h-actions"><button className="h-btn ghost" onClick={() => g.setView({ kind: 'talent' })}>All talent</button></span></div>
       <p className="skillkey"><span><b>Their word</b> is how often what they told you about a client's temperament has held up, going by what you've since learned about them.</span></p>
       <table className="h-table num agents">

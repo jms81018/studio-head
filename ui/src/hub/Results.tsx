@@ -4,7 +4,9 @@ import {
 } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
+import { starOf } from './Hub';
 import { FilmPoster } from '../design/art';
+import { RecordBanner } from '../design/Banner';
 import { PersonLink } from './Talent';
 import { Bars, CountUp, WeekColumns, type BarRow } from '../design/widgets';
 
@@ -46,7 +48,7 @@ export function FilmResults({ filmId }: { filmId: string }) {
   const saved = theatrical < f.cost && f.profit >= 0;
   const ok = f.profit >= 0;
   return (
-    <div className="h-sheet tex">
+    <div className="h-sheet">
       <div className="h-sheet-head">
         <div>
           <div className="h-kicker">The books · {studio.name}</div>
@@ -138,6 +140,7 @@ export function Records({ initialTab = 'topWorldwide' }: { initialTab?: Tab }) {
   const rows: RecordRow[] = tab === 'lineage' || tab === 'ours' ? [] : tab === 'numberOnes' ? [...recs.numberOnes].reverse().slice(0, 15) : recs[tab];
   const isScore = tab === 'topCritic' || tab === 'topAudience';
   const name = (r: FilmRecord) => ctx.db.studios[r.studioId]?.shortName ?? 'Indie';
+  const holder = tab === 'topWorldwide' || tab === 'topOpening' || isScore ? rows[0] : undefined;
   const bars: BarRow[] = rows.map((r) => ({
     label: <><b>{r.film.title}</b> {r.film.studioId === save.studioId && '★'}</>,
     sub: `${r.film.year} · ${name(r.film)} · ${ctx.db.genres[r.film.genre]?.name ?? ''}`,
@@ -146,17 +149,21 @@ export function Records({ initialTab = 'topWorldwide' }: { initialTab?: Tab }) {
     tone: r.film.studioId === save.studioId ? 'hi' : tab === 'biggestFlops' ? 'neg' : 'soft',
   }));
   return (
-    <div className="h-sheet tex">
+    <div className="h-sheet">
       <div className="h-sheet-head">
         <div><div className="h-kicker">The history book</div><h1 style={{ margin: 0 }}>All-time records</h1></div>
         <button className="h-btn ghost" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>
       </div>
+      {holder && <RecordBanner kick={`${TABS.find(([k]) => k === tab)![1]}: ${adjusted && !isScore ? `the record, in ${save.date.year} dollars` : 'the record'}`} title={holder.film.title}
+        figure={isScore ? String(holder.value) : money(holder.value)} star={starOf(ctx, save, holder.film)} year={holder.film.year}>
+        {name(holder.film)}, {holder.film.year}. {rows[1] && <>Next is {rows[1].film.title} with {isScore ? rows[1].value : money(rows[1].value)}.</>}
+      </RecordBanner>}
       <div className="ig-tabs">
         {TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
-        {tab !== 'lineage' && tab !== 'ours' && <label style={{ marginLeft: 'auto', fontFamily: 'var(--f-head)' }}><input type="checkbox" checked={adjusted} onChange={(e) => setAdjusted(e.target.checked)} /> In {save.date.year} dollars</label>}
+        {tab !== 'lineage' && tab !== 'ours' && <label style={{ marginLeft: 'auto' }}><input type="checkbox" checked={adjusted} onChange={(e) => setAdjusted(e.target.checked)} /> In {save.date.year} dollars</label>}
       </div>
       {tab === 'lineage' ? <Lineage /> : tab === 'ours' ? <OurFilms /> : <Bars key={tab + adjusted} rows={bars} wide />}
-      <p className="sub" style={{ marginTop: 10 }}>★ and red bars are your studio's films. {g.world.films.length + Object.values(ctx.db.films).filter((f) => f.year < save.startYear).length} films in the book.</p>
+      <p className="sub" style={{ marginTop: 10 }}>★ and yellow bars are your studio's films. {g.world.films.length + Object.values(ctx.db.films).filter((f) => f.year < save.startYear).length} films in the book.</p>
     </div>
   );
 }

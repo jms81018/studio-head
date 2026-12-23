@@ -35,7 +35,7 @@ export function Calendar() {
   };
   const inYear = now >= first && now < first + WEEKS;
   return (
-    <div className="h-sheet tex h-page calpage">
+    <div className="h-sheet h-page calpage">
       <div className="h-sheet-head">
         <h1>Calendar</h1>
         <span className="calyear">
@@ -83,7 +83,7 @@ export function Calendar() {
                       </div>
                     ))}
                     {rivals.slice(0, SHOWN).map((r) => (
-                      <div key={r.record.id} className={r.strength >= 1.5 ? 'big' : ''} title={`${r.record.title}: ${ctx.db.studios[r.record.studioId]?.name ?? 'Independent'}, ${ctx.db.genres[r.record.genre]?.name}, ${money(r.record.budget)} budget`}>
+                      <div key={r.record.id} className={r.strength >= 1.5 ? 'big' : ''} title={`${r.record.title}: ${ctx.db.studios[r.record.studioId]?.name ?? 'Independent'}, ${ctx.db.genres[r.record.genre]?.name}`}>
                         {r.record.title} <span className="sub">{studioShort(ctx, r.record.studioId)} · {ctx.db.genres[r.record.genre]?.name}</span>
                       </div>
                     ))}

@@ -76,14 +76,14 @@ const audit = () => {
   };
   const game = async (page, look, step, menu) => {
     await menu('New Game'); await page.locator('.studio.pickable').first().click(); await page.getByRole('button', { name: /^Run / }).click();
-    await page.waitForSelector('.h-paper');
+    await page.waitForSelector('.hub');
     await look('hub');
-    await step('records', () => page.locator('.sidebar nav button', { hasText: 'History' }).click());
+    await step('records', () => page.locator('.cmd nav button', { hasText: 'History' }).click());
     const rt = await page.locator('.ig-tabs button').count();
     for (let i = 0; i < rt; i++) await step(`records-${i}`, () => page.locator('.ig-tabs button').nth(i).click());
     await page.getByRole('button', { name: 'Back to the office' }).click();
-    await step('commission', () => page.click('.h-card.add >> text=Commission')); await page.getByRole('button', { name: /Back/ }).first().click();
-    await step('greenlight-pitch', async () => { await page.click('.h-card.add >> nth=0'); await page.click('.pitch >> nth=0'); });
+    await step('commission', () => page.click('.tb-tools button >> text=Commission')); await page.getByRole('button', { name: /Back/ }).first().click();
+    await step('greenlight-pitch', async () => { await page.click('.tb-tools button >> text=Greenlight a film'); await page.click('.pitch >> nth=0'); });
     await step('greenlight-director', () => page.getByRole('button', { name: /Buy the script/ }).click());
     await step('greenlight-cast', async () => { await page.click('table.pick tbody tr:not(.dim) >> nth=0'); await page.getByRole('button', { name: /Cast the film/ }).click(); });
     await step('greenlight-production', async () => {
@@ -93,10 +93,10 @@ const audit = () => {
       await page.locator('.beat:not(.dim)').first().click();
     });
     await step('greenlight-release', () => page.getByRole('button', { name: /Plan the release/ }).click());
-    const nav = page.locator('.sidebar nav button:not(:disabled)'); const n = await nav.count();
+    const nav = page.locator('.cmd nav button:not(:disabled)'); const n = await nav.count();
     for (let i = 0; i < n; i++) await step(`tab-${(await nav.nth(i).innerText()).replace(/\W+/g, '-').toLowerCase()}`, () => nav.nth(i).click());
     const sub = page.locator('.dbbar .subnav button');
-    if (n) { await page.locator('.sidebar nav button', { hasText: /database/i }).click().catch(() => {}); for (let i = 0; i < await sub.count(); i++) await step(`database-${i}`, () => sub.nth(i).click()); }
+    if (n) { await page.locator('.cmd nav button', { hasText: /database/i }).click().catch(() => {}); for (let i = 0; i < await sub.count(); i++) await step(`database-${i}`, () => sub.nth(i).click()); }
   };
   await Promise.all([walk(menus), walk(game)]);
   console.log(lines.join('\n'));

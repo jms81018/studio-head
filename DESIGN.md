@@ -76,11 +76,11 @@ a main event.
 13. **Creation tools:** create an actor, director, studio and franchise in game, saved in the content pack
     format. Actors can have a portrait image (a user-supplied file, with a generated placeholder).
 
-**Interface:** a weekly hub styled as a studio office with a trade paper on the desk, a slate board and an
-in-tray; a news ticker of generated headlines; magazine-style actor profiles; posters built from fonts and
-colours; animated hype and box office bars; named critics with review quotes; a weekly inbox with news,
-offers, demands and leaks; opening weekends as a pay-per-view style main event with a crowd reaction meter
-and rivalry callouts; era skins as data. A short interactive tutorial for the first film.
+**Interface:** one look on every screen, in the manner of Total Extreme Wrestling: flat navy panels, solid heading bars,
+black lists, one yellow accent, real photos. A weekly hub with an in-tray, the next opening, our films, the box office
+and the headlines; posters built from fonts and colours; named critics with review quotes. Only opening weekends and
+records (awards later) get the big photo banner. An era supplies words and poster fonts, not a different look. A short
+interactive tutorial for the first film.
 
 **Balance tooling:** a headless report that runs bot players and thousands of films and breaks results down
 by genre, budget, star power, rating and era. Outcomes should be believable: great casts don't guarantee

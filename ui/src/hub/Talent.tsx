@@ -1,12 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { create } from 'zustand';
 import {
   absWeek, agentOf, agentsEnabled, actorFee, directorFee, genreSkills, hiddenRanges, historyFilms, isWorking, personStatsAt,
   type Actor, type Booking, type Director, type PlaySave,
 } from '../../../engine';
-import { GENRE_NOTE, SKILL_NOTE, SkillKey, GenreCells, GenreHeads, GenreList, RangeBar, SortHead, Stat } from '../components/bits';
+import { GENRE_NOTE, SKILL_NOTE, SkillKey, GenreCells, GenreHeads, RangeBar, SortHead, Stat } from '../components/bits';
 import { Portrait } from '../components/Portrait';
+import { Photo } from '../design/art';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
+
+type Kind = 'actor' | 'director';
+/** One set of search and filters, shared by the Talent page and the list beside a person, so moving between them keeps your place. */
+export const useTalentFilter = create<{ kind: Kind; q: string; free: boolean; starred: boolean }>(() => ({ kind: 'actor', q: '', free: false, starred: false }));
 
 /** What someone is booked on now, or else next. */
 export const bookingOf = (save: PlaySave, id: string, now = absWeek(save.date)): Booking | undefined =>
@@ -47,11 +53,9 @@ export function Talent() {
   const g = useGame();
   const ctx = ctxOf(g)!;
   const save = g.save!;
-  const [kind, setKind] = useState<'actor' | 'director'>('actor');
+  const { kind, q, free: freeOnly, starred } = useTalentFilter();
+  const set = useTalentFilter.setState;
   const [sort, setSort] = useState('');
-  const [q, setQ] = useState('');
-  const [freeOnly, setFree] = useState(false);
-  const [starred, setStarred] = useState(false);
   const cols = kind === 'actor' ? ACTOR_COLS : DIRECTOR_COLS;
   const key = sort || (kind === 'actor' ? 'draw' : 'craft');
   const genres = Object.values(ctx.db.genres);
@@ -75,9 +79,9 @@ export function Talent() {
   const rows = all
     .filter((r) => (!q || personName(r.p).toLowerCase().includes(q.toLowerCase())) && (!freeOnly || !busy.has(r.p.id)) && (!starred || save.shortlist?.includes(r.p.id)))
     .sort((a, b) => value(b) - value(a));
-  const pick = (k: 'actor' | 'director') => { setKind(k); setSort(''); };
+  const pick = (k: Kind) => { set({ kind: k }); setSort(''); };
   return (
-    <div className="h-sheet tex h-page">
+    <div className="h-sheet h-page talentpage">
       <div className="h-sheet-head">
         <h1>Talent</h1>
         <div className="ig-tabs inline">
@@ -86,16 +90,16 @@ export function Talent() {
           {agentsEnabled(ctx) && <button onClick={() => g.setView({ kind: 'agents' })}>Agents</button>}
         </div>
         <span className="h-filters">
-          <input type="search" placeholder="Find a name" aria-label="Find a name" value={q} onChange={(e) => setQ(e.target.value)} />
-          <label><input type="checkbox" checked={freeOnly} onChange={(e) => setFree(e.target.checked)} /> Free now</label>
-          <label><input type="checkbox" checked={starred} onChange={(e) => setStarred(e.target.checked)} /> ★ Shortlist</label>
+          <input type="search" placeholder="Find a name" aria-label="Find a name" value={q} onChange={(e) => set({ q: e.target.value })} />
+          <label><input type="checkbox" checked={freeOnly} onChange={(e) => set({ free: e.target.checked })} /> Free now</label>
+          <label><input type="checkbox" checked={starred} onChange={(e) => set({ starred: e.target.checked })} /> ★ Shortlist</label>
           <span className="sub">{rows.length} of {all.length}</span>
         </span>
       </div>
       <SkillKey kind={kind} />
       <div className="h-scrollbox">
         <table className="h-table num talent">
-          <thead>
+          <thead className="stick">
             <tr className="groups">
               <th colSpan={kind === 'actor' ? 5 : 4} /><th colSpan={cols.length - (kind === 'actor' ? 1 : 0)}>{kind === 'actor' ? 'Acting skills' : 'Directing skills'}</th>
               <th colSpan={genres.length}>Genre fit · ▲ strength ▼ weakness</th><th colSpan={3} />
@@ -113,7 +117,7 @@ export function Talent() {
             {rows.map((r) => (
               <tr key={r.p.id} className="link" onClick={() => g.setView({ kind: 'person', personId: r.p.id })}>
                 <td><ShortlistStar id={r.p.id} /></td>
-                <td><Portrait person={r.p} size={20} /></td>
+                <td><Portrait person={r.p} size={26} /></td>
                 <td className="nm"><b><PersonLink id={r.p.id} /></b></td>
                 <td>{r.age}</td>
                 {cols.map(([id]) => <td key={id}><Stat v={r.stats[id]!} />{id === 'draw' && r.trend !== 0 && <i className={`trend ${r.trend > 0 ? 'good' : 'bad'}`} title="Change over the last year">{r.trend > 0 ? '+' : ''}{r.trend}</i>}</td>)}
@@ -147,7 +151,7 @@ export function PersonPage({ personId }: { personId: string }) {
   const p = actor ?? director;
   const films = useMemo(() => historyFilms(ctx.db, g.world, save.startYear)
     .filter((f) => f.credits.some((c) => c.personId === personId)).sort((a, b) => b.year - a.year || b.week - a.week), [ctx.db, g.world, save.startYear, personId]);
-  if (!p) return <div className="h-sheet tex"><p>No such person in this game.</p></div>;
+  if (!p) return <div className="h-sheet"><p>No such person in this game.</p></div>;
   const kind = actor ? 'actor' : 'director';
   const stats = personStatsAt(ctx.cfg, p, save.date, ctx.statChanges).stats as Record<string, number>;
   const hidden = hiddenRanges(ctx, save, p);
@@ -161,55 +165,39 @@ export function PersonPage({ personId }: { personId: string }) {
     return { year, draw: personStatsAt(ctx.cfg, p, { year, week: year === save.date.year ? save.date.week : 52 }, ctx.statChanges).stats.draw ?? 0 };
   }) : [];
   const ours = films.filter((f) => f.studioId === save.studioId).length;
+  const skills = genreSkills(ctx, kind, p, save.date);
+  const met = new Map<string, number>();
+  for (const f of films) for (const id of new Set(f.credits.map((c) => c.personId))) if (id !== personId && (ctx.db.actors[id] ?? ctx.db.directors[id])) met.set(id, (met.get(id) ?? 0) + 1);
+  const often = [...met].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const bar = (k: string, label: string, v: number, mark?: React.ReactNode) => [
+    <span key={k}>{label} {mark}</span>, <div key={`${k}b`} className={`meter${v >= 80 ? ' hot' : ''}`}><i style={{ width: `${Math.min(100, v)}%` }} /></div>, <b key={`${k}v`}>{Math.round(v)}</b>];
   return (
-    <div className="h-sheet tex h-page person">
-      <div className="h-sheet-head">
-        <Portrait person={p} size={72} />
-        <div>
-          <div className="h-kicker">{kind === 'actor' ? 'Actor' : 'Director'}{!working && ' · not working now'}</div>
-          <h1>{personName(p)} <ShortlistStar id={p.id} /></h1>
-          <div className="sub">{save.date.year - p.birthYear} years old · debut {p.debutYear} · {films.length} film{films.length === 1 ? '' : 's'}{ours > 0 && `, ${ours} with us`} · <Status save={save} id={p.id} /></div>
-          {typeof p.ext?.photo === 'string' && <div className="sub photo-credit">{p.ext.photo}</div>}
-        </div>
-        <button className="h-btn ghost" onClick={() => g.setView({ kind: 'talent' })}>All talent</button>
-      </div>
-      {p.bio && <p className="h-deck">{p.bio}</p>}
-      <div className="person-grid">
-        <section>
-          {stats.draw !== undefined && <><h3 className="h-kicker">Fame</h3><div className="genrelist one"><div><span>Draw</span><Stat v={stats.draw} /><i /></div></div></>}
-          <h3 className="h-kicker">{kind === 'actor' ? 'Acting skills' : 'Directing skills'}</h3>
-          <p className="skillnote">{SKILL_NOTE[kind]}</p>
-          <div className="genrelist one">{Object.entries(stats).filter(([k]) => k !== 'draw').map(([k, v]) => <div key={k}><span>{LABEL[k] ?? k}</span><Stat v={v} /><i /></div>)}</div>
-          <h3 className="h-kicker">What you know about them</h3>
-          {Object.entries(hidden).map(([k, r]) => <RangeBar key={k} label={LABEL[k] ?? k} r={r} bad={k === 'ego' || k === 'leakRisk'} />)}
-        </section>
-        <section>
-          <h3 className="h-kicker">Genre fit</h3>
-          <p className="skillnote">{GENRE_NOTE[kind]}</p>
-          <GenreList skills={genreSkills(ctx, kind, p, save.date)} />
-        </section>
-        <section>
-          <h3 className="h-kicker">Asks for</h3>
-          <div className="genrelist one">
-            {actor ? (['lead', 'co_lead', 'supporting', 'ensemble', 'voice', 'cameo'] as const).filter((r) => ctx.cfg.casting.ensembles || (r !== 'co_lead' && r !== 'ensemble')).map((r) => <div key={r}><span>{r === 'co_lead' ? 'Co-lead' : r[0]!.toUpperCase() + r.slice(1)}</span><b>{money(actorFee(ctx, actor, r, save.date))}</b><i /></div>)
-              : <div><span>Per film</span><b>{money(directorFee(ctx, director!, save.date))}</b><i /></div>}
+    <div className="personpage">
+      <PeopleList kind={kind} personId={personId} />
+      <div className="mid">
+        <section className="pn person">
+          <h1 className="bar">{personName(p)} <ShortlistStar id={p.id} /><small>{kind === 'actor' ? 'Actor' : 'Director'}{!working && ', not working now'} · {save.date.year - p.birthYear} years old · debut {p.debutYear} · {films.length} film{films.length === 1 ? '' : 's'}{ours > 0 && `, ${ours} with us`}</small></h1>
+          <div className="pcard">
+            <div><div className="frame"><Photo person={p} year={save.date.year} /><b><Status save={save} id={p.id} /></b></div>
+              {typeof p.ext?.photo === 'string' && <p className="sub photo-credit">{p.ext.photo}</p>}</div>
+            <div>
+              {stats.draw !== undefined && <><h3>Fame</h3><div className="sk">{bar('draw', 'Draw', stats.draw)}</div></>}
+              <h3 title={SKILL_NOTE[kind]}>{kind === 'actor' ? 'Acting skills' : 'Directing skills'}</h3>
+              <div className="sk">{Object.entries(stats).filter(([k]) => k !== 'draw').map(([k, v]) => bar(k, LABEL[k] ?? k, v))}</div>
+              <h3>What you know about them</h3>
+              {Object.entries(hidden).map(([k, r]) => <RangeBar key={k} label={LABEL[k] ?? k} r={r} bad={k === 'ego' || k === 'leakRisk'} />)}
+            </div>
+            <div>
+              <h3 title={GENRE_NOTE[kind]}>Genre fit</h3>
+              <div className="sk">{skills.map((k) => bar(k.genreId, ctx.db.genres[k.genreId]?.name ?? k.genreId, k.value, k.mark && <i className={`gmark ${k.mark}`} title={k.mark}>{k.mark === 'strength' ? '▲' : '▼'}</i>))}</div>
+              <p className="skillnote">{GENRE_NOTE[kind]}</p>
+            </div>
           </div>
-          {agent && <p className="skillnote">Agent: <button type="button" className="namelink" onClick={() => g.setView({ kind: 'agents', agentId: agent.id })}>{agent.name}</button>, {agent.agency}</p>}
-          <h3 className="h-kicker">Booked</h3>
-          {booked.length ? booked.map((b) => <div key={b.filmId + b.from}>‘{b.title}’, {ctx.db.studios[b.studioId]?.shortName ?? 'Indie'} <span className="sub">{b.from <= now ? `until week ${b.to - now} from now` : `starts in ${b.from - now} wk`}</span></div>) : <p className="h-empty">Nothing on the books.</p>}
-          {drawYears.length > 1 && (
-            <>
-              <h3 className="h-kicker">Draw by year</h3>
-              <div className="drawbars" role="img" aria-label={`Draw from ${drawYears[0]!.year} to ${drawYears.at(-1)!.year}: ${drawYears.map((d) => Math.round(d.draw)).join(', ')}`}>
-                {drawYears.map((d) => <i key={d.year} style={{ height: `${Math.max(3, d.draw)}%` }} title={`${d.year}: ${Math.round(d.draw)}`} />)}
-              </div>
-              <div className="drawaxis"><span>{drawYears[0]!.year}</span><span>{drawYears.at(-1)!.year}</span></div>
-            </>
-          )}
+          {p.bio && <p className="pbio">{p.bio}</p>}
         </section>
-      </div>
-      <h3 className="h-kicker">Filmography</h3>
-      {films.length ? (
+        <section className="pn">
+          <h3 className="bar">Filmography<small>{films.length} film{films.length === 1 ? '' : 's'}</small></h3>
+          <div className="well scrolltable">{films.length ? (
         <table className="h-table num">
           <thead><tr><th>Year</th><th>Film</th><th>Part</th><th>Studio</th><th>Genre</th><th className="r">Worldwide</th><th className="r">Critics</th><th className="r">Audiences</th></tr></thead>
           <tbody>{films.map((f) => {
@@ -225,7 +213,84 @@ export function PersonPage({ personId }: { personId: string }) {
             );
           })}</tbody>
         </table>
-      ) : <p className="h-empty">No films yet.</p>}
+      ) :<p className="story">No films yet.</p>}</div>
+        </section>
+      </div>
+      <div className="side">
+        <section className="pn">
+          <h3 className="bar">Asks for</h3>
+          <div className="sec">
+            <table className="kv"><tbody>
+              {actor ? (['lead', 'co_lead', 'supporting', 'ensemble', 'voice', 'cameo'] as const).filter((r) => ctx.cfg.casting.ensembles || (r !== 'co_lead' && r !== 'ensemble')).map((r) => <tr key={r}><td>{r === 'co_lead' ? 'Co-lead' : r[0]!.toUpperCase() + r.slice(1)}</td><td><b>{money(actorFee(ctx, actor, r, save.date))}</b></td></tr>)
+                : <tr><td>Per film</td><td><b>{money(directorFee(ctx, director!, save.date))}</b></td></tr>}
+              {agent && <tr><td>Agent</td><td><button type="button" className="namelink" onClick={() => g.setView({ kind: 'agents', agentId: agent.id })}>{agent.name}</button><div className="sub">{agent.agency}</div></td></tr>}
+            </tbody></table>
+          </div>
+        </section>
+        <section className="pn">
+          <h3 className="bar">Booked</h3>
+          <div className="sec">{booked.length ? booked.map((b) => <p key={b.filmId + b.from}><b>{b.title}</b>, {ctx.db.studios[b.studioId]?.shortName ?? 'Indie'} <span className="sub">{b.from <= now ? `for another ${b.to - now} wk` : `starts in ${b.from - now} wk`}</span></p>) : <p className="h-empty">Nothing on the books.</p>}</div>
+        </section>
+        {drawYears.length > 1 && (
+          <section className="pn">
+            <h3 className="bar">Draw by year</h3>
+            <div className="sec">
+              <div className="drawbars" role="img" aria-label={`Draw from ${drawYears[0]!.year} to ${drawYears.at(-1)!.year}: ${drawYears.map((d) => Math.round(d.draw)).join(', ')}`}>
+                {drawYears.map((d) => <i key={d.year} style={{ height: `${Math.max(3, d.draw)}%` }} title={`${d.year}: ${Math.round(d.draw)}`} />)}
+              </div>
+              <div className="drawaxis"><span>{drawYears[0]!.year}</span><span>{drawYears.at(-1)!.year}</span></div>
+            </div>
+          </section>
+        )}
+        {often.length > 0 && (
+          <section className="pn">
+            <h3 className="bar">Works with most</h3>
+            <table className="h-chart num"><tbody>{often.map(([id, n]) => <tr key={id}><td><span className="who"><Portrait person={(ctx.db.actors[id] ?? ctx.db.directors[id])!} size={20} /><PersonLink id={id} /></span></td><td className="r">{n} films</td></tr>)}</tbody></table>
+          </section>
+        )}
+      </div>
     </div>
+  );
+}
+
+/** Everyone in the business down the left of a person's page: search, filter, and click through. */
+function PeopleList({ kind, personId }: { kind: Kind; personId: string }) {
+  const g = useGame();
+  const ctx = ctxOf(g)!;
+  const save = g.save!;
+  const f = useTalentFilter();
+  const set = useTalentFilter.setState;
+  const picked = useRef<HTMLButtonElement>(null);
+  // Following a link to a director while the list shows actors brings the list along.
+  useEffect(() => { if (f.kind !== kind) set({ kind }); }, [personId]);
+  useEffect(() => { picked.current?.scrollIntoView({ block: 'nearest' }); }, [personId, f.kind]);
+  const all = useMemo(() => {
+    const people: (Actor | Director)[] = Object.values(f.kind === 'actor' ? ctx.db.actors : ctx.db.directors);
+    return people.filter((p) => isWorking(ctx.cfg, p, save.date.year, f.kind === 'actor' ? 8 : 0)).map((p) => {
+      const st = personStatsAt(ctx.cfg, p, save.date, ctx.statChanges).stats as Record<string, number>;
+      return { p, v: Math.round((f.kind === 'actor' ? st.draw : st.craft) ?? 0), best: genreSkills(ctx, f.kind, p, save.date).filter((k) => k.mark === 'strength').map((k) => ctx.db.genres[k.genreId]?.name).join(', ') };
+    }).sort((a, b) => b.v - a.v);
+  }, [ctx.db, ctx.cfg, save.date, save.statChanges, f.kind]);
+  const now = absWeek(save.date);
+  const busy = useMemo(() => new Set(save.bookings.filter((b) => b.from <= now && b.to > now).map((b) => b.personId)), [save.bookings, now]);
+  const rows = all.filter((r) => (!f.q || personName(r.p).toLowerCase().includes(f.q.toLowerCase())) && (!f.free || !busy.has(r.p.id)) && (!f.starred || save.shortlist?.includes(r.p.id)));
+  return (
+    <section className="pn plist">
+      <h3 className="bar">Talent<small>{rows.length} of {all.length}</small></h3>
+      <div className="plist-tools">
+        <input type="search" placeholder="Find a name" aria-label="Find a name" value={f.q} onChange={(e) => set({ q: e.target.value })} />
+        <select aria-label="Who to list" value={f.kind} onChange={(e) => set({ kind: e.target.value as Kind })}><option value="actor">Actors, by draw</option><option value="director">Directors, by craft</option></select>
+        <label><input type="checkbox" checked={f.free} onChange={(e) => set({ free: e.target.checked })} /> Free now</label>
+        <label><input type="checkbox" checked={f.starred} onChange={(e) => set({ starred: e.target.checked })} /> Shortlist</label>
+      </div>
+      <div className="well">
+        {rows.map(({ p, v, best }) => (
+          <button key={p.id} ref={p.id === personId ? picked : undefined} className={`pitem ${p.id === personId ? 'on' : ''}`} aria-current={p.id === personId ? 'true' : undefined} onClick={() => g.setView({ kind: 'person', personId: p.id })}>
+            <Portrait person={p} size={32} /><span>{personName(p)}<small>{busy.has(p.id) ? 'Busy' : 'Free'}{best && ` · ${best}`}</small></span><b>{v}</b>
+          </button>
+        ))}
+        {!rows.length && <p className="story">Nobody matches.</p>}
+      </div>
+    </section>
   );
 }

@@ -48,7 +48,7 @@ export function Industry() {
   const top = Math.max(1, ...rows.map((r) => r.gross));
   const now = year === save.date.year;
   return (
-    <div className="h-sheet tex h-page industry">
+    <div className="h-sheet h-page industry">
       <div className="h-sheet-head">
         <h1>Industry</h1>
         <span className="calyear">
@@ -118,14 +118,14 @@ export function StudioPage({ studioId }: { studioId: string }) {
       people: [...count].filter(([id, x]) => x.n > 1 && working(id)).sort((a, b) => b[1].n - a[1].n || b[1].last - a[1].last).slice(0, 8),
     };
   }, [ctx.db, save, g.world, studioId]);
-  if (!studio) return <div className="h-sheet tex"><p>No such studio in this game.</p></div>;
+  if (!studio) return <div className="h-sheet"><p>No such studio in this game.</p></div>;
   const profile = (studio.ext as { profile?: { signature?: string; reputation?: string } } | undefined)?.profile;
   const by: Record<string, (f: FilmToDate) => number> = { date: (f) => f.film.year * 100 + f.film.week, gross: (f) => f.worldwide, critics: (f) => f.film.criticScore, audiences: (f) => f.film.audienceScore };
   const rows = [...films].sort((a, b) => by[sort]!(b) - by[sort]!(a));
   const genres = [...films.filter((f) => f.film.year > save.date.year - 5).reduce((m, f) => m.set(f.film.genre, (m.get(f.film.genre) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]).slice(0, 5);
   const most = genres[0]?.[1] ?? 1;
   return (
-    <div className="h-sheet tex h-page person studiopage">
+    <div className="h-sheet h-page person studiopage">
       <div className="h-sheet-head">
         <span className="studio-plate" style={{ background: studio.colors.primary, color: textOn(studio.colors.primary, studio.colors.secondary) }}>{studio.shortName}</span>
         <div>

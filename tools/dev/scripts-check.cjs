@@ -18,20 +18,20 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.locator('input[name="subs"]').nth(2).check();
   await page.screenshot({ path: out + 'scripts-1-newgame.png', fullPage: true });
   await page.getByRole('button', { name: /^Run / }).click();
-  await page.waitForSelector('.h-cork');
-  const offNote = await page.locator('.h-card', { hasText: 'Submissions are off' }).count();
-  await page.locator('.h-card', { hasText: 'Commission a script' }).click();
+  await page.waitForSelector('.ourfilms');
+  const offNote = await page.locator('.ourfilms', { hasText: 'Submissions are off' }).count();
+  await page.locator('.tb-tools button', { hasText: 'Commission a script' }).click();
   await page.waitForSelector('text=What kind of picture');
   await page.locator('input[name="scope"]').nth(2).check();
   await page.screenshot({ path: out + 'scripts-2-commission.png' });
   await page.getByRole('button', { name: 'Commission it' }).click();
-  await page.waitForSelector('.h-card.writing');
+  await page.waitForSelector('.ourfilms tr.writing');
   await page.screenshot({ path: out + 'scripts-3-writing.png' });
   let arrived = 0;
   for (let i = 0; i < 25 && !arrived; i++) {
     await page.getByRole('button', { name: /^Next week/ }).click();
     await page.waitForTimeout(150);
-    arrived = await page.locator('.h-card.held', { hasText: 'Commissioned' }).count();
+    arrived = await page.locator('.ourfilms tr.held', { hasText: 'Commissioned' }).count();
   }
   await page.screenshot({ path: out + 'scripts-4-arrived.png' });
   const writersRoom = await page.locator('text=Writers\' room').count();

@@ -16,12 +16,14 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.getByRole('button', { name: 'New Game' }).click();
   await page.locator('.studio.pickable').first().click();
   await page.getByRole('button', { name: /^Run / }).click();
-  await page.waitForSelector('.h-paper');
+  await page.waitForSelector('.hub');
   const no = page.locator('.h-memo.agent').getByRole('button', { name: 'No, thank you' });
   const yes = page.locator('.h-memo.agent').getByRole('button', { name: /^(Cast |Buy it)/ });
   let passed = false, accepted = false;
   for (let i = 0; i < 60 && !(passed && accepted); i++) {
     await page.getByRole('button', { name: /^Next week$/i }).click();
+    const letter = page.locator('.item.todo.agent').first();
+    if (await letter.count()) await letter.click();
     if (!passed && await no.count()) {
       await page.locator('.h-memo.agent').first().screenshot({ path: out + 'agent-letter.png' });
       await no.first().click(); passed = true;
@@ -31,13 +33,13 @@ require('fs').mkdirSync(out, { recursive: true });
       await page.waitForSelector('.castbar, .next', { timeout: 10000 });
       await page.screenshot({ path: out + 'agent-yes.png' });
       const bar = await page.locator('.h-greenlight .next').boundingBox();
-      const wire = await page.locator('.h-wire').boundingBox();
-      need(bar && wire && bar.y + bar.height <= wire.y + 1, 'the greenlight bar clear of the news wire');
+      const cmd = await page.locator('.cmd').boundingBox();
+      need(bar && cmd && bar.y + bar.height <= cmd.y + 1, 'the greenlight bar clear of the command bar');
     }
   }
   need(passed, 'a letter to turn down'); need(accepted, 'a letter to accept');
-  await page.locator('.sidebar button', { has: page.locator('kbd', { hasText: /^2$/ }) }).click();
-  await page.getByRole('button', { name: 'Agents', exact: true }).click();
+  await page.keyboard.press('2');
+  await page.getByRole('button', { name: 'Agents', exact: true }).last().click();
   await page.waitForSelector('table.agents');
   need((await page.locator('table.agents tbody tr').count()) >= 6, 'agents in business');
   await page.locator('table.agents tbody tr td:first-child').first().click();

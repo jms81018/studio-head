@@ -44,7 +44,7 @@ const fail = (m) => { console.error('PICTURES CHECK FAILED: ' + m); process.exit
   await page.click('.mm-btn >> text=New Game');
   await page.locator('.studio.pickable').first().click();
   await page.locator('.menu-page > .next button').last().click();
-  await page.waitForSelector('.h-paper', { timeout: 60000 });
+  await page.waitForSelector('.hub', { timeout: 60000 });
   await page.keyboard.press('2');
   await page.waitForSelector('img.portrait');
   await page.waitForTimeout(500);

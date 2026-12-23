@@ -59,8 +59,10 @@ then the world is built), **Load Game**, **Database editor**, **Mods**, **Option
 "Sim until", how often to autosave, text size), **Credits** and, on desktop, **Quit**. In a game, **Menu**
 (top bar, or Esc) offers Save, Save as…, Export save, Load Game, Options, Main menu and Quit; leaving always saves.
 
-**Getting around:** the sidebar on the left holds the game's pages; number keys 1 to 9 and 0 open them,
-Alt+Left and Alt+Right go back and forward. Click any name to open that person's page. Star people on the
+**Getting around:** the bar along the bottom holds the game's ten pages, then **Next week** and **Sim until something
+needs me**; number keys 1 to 9 and 0 open the pages, Alt+Left and Alt+Right go back and forward. The top line shows
+your cash, what's owed and the board's mood; under it are the headlines and the smaller commands (greenlight, commission,
+agents, shortlist, mods, menu). Click any name to open that person's page, with the talent list beside it to search, filter and click through. Star people on the
 Talent page to keep a shortlist (saved with the game). The Calendar draws your
 films across the year against every rival opening. Finances shows cash over time, the books by year or week, money
 owed film by film, and profit by genre, lead and director. Board shows this year's goals, confidence over time and
@@ -75,7 +77,7 @@ swap anyone, keep some or all, then go on. Casts grow with the
 film: 3 parts on a small one, up to 13 or so on an event film. People below star level can hold two jobs at once, but
 nobody leads two films at a time.
 
-**The campaign desk:** after greenlight, click a film on the slate board to see its hype, time the
+**The campaign desk:** after greenlight, click a film under Our films to see its hype, time the
 trailer, send people on a press tour, and change the spend or the release date. A standard trailer with no
 tour is the neutral choice; the rest are gambles.
 
@@ -92,12 +94,12 @@ game running. Search and sort on the left, a profile form on the right; New, Dup
 - New games use the mod straight away. A running game keeps the packs it was started with.
 
 **Playing:** the **Studio** tab. You start in the office, in March of the year you chose (a replacement mod can open in another week):
-- **The trade paper** (The Reel Ledger) leads with your next opening when one is close: a tale of the
-  tape against the strongest rival film that weekend, exhibitor heat (what tracking expects, and why),
-  and your head-to-head record with that studio. Below it: the weekend top 10 and the week's headlines.
-- **The slate** is a production board: Development, Prep & shooting, Post & campaign, In theaters.
-  Each film shows a schedule strip (prep, shoot, post, weeks to spare) with today marked. The
-  **+ Greenlight a film** card opens the scripts on the desk; pick one, hire a director and cast (busy
+- **The middle** leads with your next opening: both stars, tracking, draw, and what is moving it (rival costs are never
+  shown). In the week one of your films opens, a big banner takes over the page until you watch it or close it.
+- **The right** has the weekend top 10, then tabs for headlines, gossip, films opening soon and the hottest names.
+- **The left** is the in-tray: messages waiting for an answer are marked **!**, and the one you pick opens below the list.
+- **Our films** lists everything in production, in theaters and finished, with a schedule strip (prep, shoot, post,
+  weeks to spare) and today marked, then the scripts on the desk. **Greenlight a film** opens those scripts; pick one, hire a director and cast (busy
   people are marked with whose film they're on and when they're free), set the budget, beats, release
   date and marketing, and greenlight it. The budget and fees are paid at greenlight; the campaign four
   weeks before release.
@@ -165,9 +167,10 @@ npm run import:world                                          # build a private 
 node tools/dev/universe-check.cjs                              # with npm run dev running: play in a replacement universe
 node tools/dev/agents-check.cjs                                # with npm run dev running: agents' letters, answers and the Agents page
 node tools/dev/industry-check.cjs                              # with npm run dev running: Industry, studio pages, News and gossip
-node tools/dev/pages-check.cjs                                 # with npm run dev running: the sidebar, Projects, Talent, Back/Forward
+node tools/dev/pages-check.cjs                                 # with npm run dev running: the pages, Projects, Talent, Back/Forward
 node tools/dev/skills-check.cjs                                # with npm run dev running: genre columns, marks and sorting when casting
 node tools/dev/contrast-check.cjs                              # with npm run dev running: finds text that is too faint to read on any screen
+node tools/dev/screens.cjs                                     # with npm run dev running: pictures of every screen at 1440x900 and 1280x720, and checks they fit
 node tools/dev/database-check.cjs                              # with npm run dev running: every Database view
 node tools/dev/start-year-check.cjs                            # with npm run dev running: start in 2005, reload, continue
 node tools/dev/records-check.cjs                               # with npm run dev running: this week in history, every record lineage
@@ -216,7 +219,7 @@ tools/                validate-pack, balance report (tools/balance), dev scripts
 tests/                engine tests
 ui/                   React + Vite front end
   src/hub/            the weekly hub, opening-weekend event, results and records screens
-  src/design/         the design system: theme (era skin to CSS), shared widgets, posters and portraits
+  src/design/         the design system: app.css (the one look), the opening and record banner, shared widgets, posters and portraits
   src/art/            the layered portrait and poster generators (placeholder art until an artist draws parts)
 examples/mods/        two small example mods (they deliberately conflict, to show the mod list)
 docs/                 content pack format, desktop and Steam plan
@@ -249,8 +252,8 @@ Portraits: put images in `images/actors/` and set `"portrait": "images/actors/ja
 one, a layered placeholder face is generated from the person's id, age and the era; pin any part of it
 with `"ext": { "look": { "style": "mullet", "beard": "stubble", "hair": "#4a2f1d" } }`.
 
-Era skins (`eras.json`) set how the game looks in a span of years: fonts (bundled in the pack), colours,
-the trade paper's name, panel names and the opening-weekend card. See
+Era skins (`eras.json`) set the words of a span of years (the trade paper's name, the in-tray, the crowd meter)
+and bring the fonts posters are set in. The screens themselves have one look in every era. See
 [docs/content-packs.md](docs/content-packs.md#era-skin-erasjson).
 
 ## Design notes

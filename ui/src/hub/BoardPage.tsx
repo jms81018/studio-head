@@ -17,7 +17,7 @@ export function BoardPage() {
   const d = difficultyOf(ctx.cfg, save.settings);
   if (d.freePlay || !b) {
     return (
-      <div className="h-sheet tex h-page boardpage">
+      <div className="h-sheet h-page boardpage">
         <div className="h-sheet-head"><h1>Board</h1></div>
         <p className="h-empty">{d.freePlay ? 'This is a Free Play game: no board, no goals and no firing.' : 'The board meets in January.'}</p>
       </div>
@@ -39,7 +39,7 @@ export function BoardPage() {
   ];
   const twoYears = b.history.slice(-2);
   return (
-    <div className="h-sheet tex h-page boardpage">
+    <div className="h-sheet h-page boardpage">
       <div className="h-sheet-head"><h1>Board</h1><span className="sub">Confidence <b>{b.confidence}</b> of 100: the board is <b>{boardMood(b.confidence)}</b></span></div>
       {b.thinIce && <p className="h-alert board-ice">You are on thin ice. {rule === 'warned' ? `Get above ${line} by the January verdict.` : ''}</p>}
 

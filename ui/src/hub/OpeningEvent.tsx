@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { heatZone, openingStory, personStatsAt, type OpeningStory, type RecordNote } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
+import { openingKey, useSeen } from '../game/seen';
 import { ctxOf, gameOf, useGame } from '../game/store';
-import { FilmPoster, RecordPoster } from '../design/art';
+import { starOf, studioShort } from './Hub';
+import { FightBanner, RecordBanner, type TapeRow } from '../design/Banner';
+import { RecordPoster } from '../design/art';
 import { useSkin } from '../design/theme';
 
 const STAGES = ['Friday night', 'The reviews', 'The weekend', 'The fallout'] as const;
 const REVIEWS_SHOWN = 6;
 const STAT: Record<string, string> = { draw: 'draw', range: 'range', charisma: 'charisma', action: 'action', comedy: 'comedy', drama: 'drama', vision: 'vision', craft: 'craft' };
+const SCOPE = { 'all time': 'All-time', genre: 'Genre', studio: 'Studio' } as const;
 const KIND: Record<string, string> = { opening: 'opening weekend', critic: 'reviews', audience: 'audience score' };
 
 /** Counts up to `steps`, one beat at a time; `finish` jumps to the end. Still for players who ask for less motion. */
@@ -25,7 +29,7 @@ function useBeats(steps: number, delay: (step: number) => number, key: string) {
 
 /**
  * Opening weekend as a main event, in four stages the player steps through: Friday's estimate and the exit polls,
- * the reviews, the weekend against the rival, and the fallout. Colours and fonts come from the era skin's event block.
+ * the reviews, the weekend against the rival, and the fallout. The words for the crowd meter come from the era skin.
  */
 export function OpeningEvent({ productionId }: { productionId: string }) {
   const g = useGame();
@@ -41,66 +45,55 @@ export function OpeningEvent({ productionId }: { productionId: string }) {
   const steps = [lit + 3, Math.min(REVIEWS_SHOWN, r?.reviews.length ?? 0) + 2, 3, 4][stage]!;
   const beat = useBeats(steps, (n) => (stage === 0 ? (n === 0 ? 900 : n > 1 && n <= lit + 1 ? 60 : 500) : stage === 1 ? 600 : stage === 2 ? 900 : 350), `${productionId}:${stage}`);
   useEffect(() => { next.current?.focus({ preventScroll: true }); }, [stage]);
+  const see = useSeen((x) => x.see);
+  useEffect(() => { if (r) see(openingKey(game.play.saveSeed, productionId)); }, [productionId, !!r]);
 
   if (!p || !r || !story || !skin) return null;
   const studio = ctx.db.studios[game.play.studioId]!;
   const e = skin.event;
   const leads = p.cast.filter((c) => c.role === 'lead' || c.role === 'voice').map((c) => ctx.db.actors[c.personId]!).filter(Boolean);
   const rv = story.rival;
-  const rStudio = rv ? ctx.db.studios[rv.film.studioId] : undefined;
-  const rLead = ctx.db.actors[rv?.film.credits.find((c) => c.role === 'lead' || c.role === 'voice')?.personId ?? ''];
+  const rLead = rv && starOf(ctx, game.play, rv.film);
   const lead = leads[0];
   // Draw as it stood going in; the fallout shows where it went.
   const draw = (a: typeof lead) => (a ? story.stars.find((x) => x.personId === a.id && x.stat === 'draw')?.from ?? Math.round(personStatsAt(ctx.cfg, a, p.release, ctx.statChanges).stats.draw!) : '—');
   const known = stage > 2 || (stage === 2 && beat.n >= 2);
+  const rows: TapeRow[] = [
+    [known ? money(r.boxOffice.openingWeekend) : '…', 'Opened to', rv ? (known ? money(rv.film.opening) : '…') : '–'],
+    [money(story.tracking.opening), 'Tracking', rv ? money(rv.tracking) : '–'],
+    [draw(lead), 'Star draw', rv ? draw(rLead) : '–'],
+    [stage > 1 || (stage === 1 && beat.done) ? `${r.criticScore} / ${r.audienceScore}` : '…', 'Critics / audiences', rv ? (stage > 1 ? `${rv.film.criticScore} / ${rv.film.audienceScore}` : '…') : '–'],
+  ];
+  const fell = stage === 3 ? story.records[0] : undefined;
   const finished = game.play.films.find((f) => f.id === p.id);
   const last = stage === STAGES.length - 1;
   const go = () => (beat.done ? setStage(stage + 1) : beat.finish());
 
   return (
-    <div className={`ev ${e.grid ? 'grid' : ''} ${e.scanlines ? 'scan' : ''}`} role="dialog" aria-label={`${e.title}: ${p.pitch.script.title}`}>
-      <div className="ev-in" onClick={() => !beat.done && beat.finish()}>
-        <div className="ev-top"><span className="live">Live</span><span>{e.title} · {dateLabel(p.release)}</span><span>{skin.trade.name}</span></div>
-        <h1 className="ev-title">{e.title}</h1>
-        <div className="ev-card">
-          <div className="ev-fighter" style={{ ['--side' as string]: 'var(--ev-home)' }}>
-            <FilmPoster title={p.pitch.script.title} genreId={p.pitch.script.genre} year={p.release.year} studio={studio.name} cast={leads} director={ctx.db.directors[p.directorId]} />
-            <div className="nm">{p.pitch.script.title}</div>
-            <div className="stu">{studio.name}</div>
-          </div>
-          <div className="ev-mid">
-            <div className="ev-vs">{rv ? 'VS' : 'LIVE'}</div>
-            <div className="ev-tale">
-              <div><b>{lead ? personName(lead) : '—'}</b><span>Star</span><b>{rLead ? personName(rLead) : rv ? 'Unknowns' : '—'}</b></div>
-              <div><b>{draw(lead)}</b><span>Draw</span><b>{rv ? draw(rLead) : '—'}</b></div>
-              <div><b>{money(p.budget + p.costs.fees)}</b><span>Budget</span><b>{rv ? money(rv.film.budget) : '—'}</b></div>
-              <div><b>{money(story.tracking.opening)}</b><span>Tracking</span><b>{rv ? money(rv.tracking) : '—'}</b></div>
-              <div><b>{known ? money(r.boxOffice.openingWeekend) : '…'}</b><span>Opened</span><b>{rv ? (known ? money(rv.film.opening) : '…') : '—'}</b></div>
-            </div>
-          </div>
-          <div className="ev-fighter" style={{ ['--side' as string]: 'var(--ev-away)' }}>
-            {rv ? <RecordPoster film={rv.film} db={ctx.db} studio={rStudio?.name ?? 'Independent'} />
-              : <div className="h-poster ev-nobody">NO CHALLENGER</div>}
-            <div className="nm">{rv?.film.title ?? 'Open weekend'}</div>
-            <div className="stu">{rv ? rStudio?.name ?? 'Independent' : 'Nobody dated a film against you'}</div>
-          </div>
-        </div>
-
-        <ol className="ev-stages">
+    <div className="ev" role="dialog" aria-label={`${e.title}: ${p.pitch.script.title}`}>
+      <ol className="ev-stages">
           {STAGES.map((s, i) => <li key={s} className={i === stage ? 'on' : i < stage ? 'done' : ''} aria-current={i === stage ? 'step' : undefined}>{i < stage ? <button type="button" onClick={() => setStage(i)}>{s}</button> : s}</li>)}
         </ol>
+      <div className="ev-in" onClick={() => !beat.done && beat.finish()}>
+        {fell
+          ? <RecordBanner kick={`${SCOPE[fell.scope]} record, ${KIND[fell.kind]}`} title={p.pitch.script.title} figure={fell.kind === 'opening' ? money(fell.value) : String(fell.value)} star={lead} year={p.release.year}>
+              Past {fell.old.title}, which held it from {fell.old.year} with {fell.kind === 'opening' ? money(fell.old.value) : fell.old.value}.
+            </RecordBanner>
+          : <FightBanner kick={`Opening weekend · ${dateLabel(p.release)}`} year={p.release.year} rows={rows}
+              us={{ title: p.pitch.script.title, studio: studio.name, star: lead }} them={rv && { title: rv.film.title, studio: studioShort(ctx, rv.film.studioId), star: rLead, poster: <RecordPoster film={rv.film} db={ctx.db} studio={studioShort(ctx, rv.film.studioId)} /> }} />}
+        <div className="ev-body">
         <section className="ev-stage" aria-live="polite" key={stage}>
           {stage === 0 && <Friday story={story} n={beat.n} lit={lit} />}
           {stage === 1 && <Reviews reviews={r.reviews.slice(0, REVIEWS_SHOWN)} critics={r.criticScore} audiences={r.audienceScore} n={beat.n} />}
           {stage === 2 && <Weekend story={story} n={beat.n} title={p.pitch.script.title} opening={r.boxOffice.openingWeekend} studioName={studio.shortName} />}
           {stage === 3 && <Fallout story={story} n={beat.n} />}
         </section>
-
+        </div>
       </div>
       <div className="ev-actions">
-        <button type="button" className="ev-btn alt" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>
-        {last && finished?.id && <button type="button" className="ev-btn alt" onClick={() => g.setView({ kind: 'results', filmId: finished.id! })}>Final results</button>}
-        {!last && <button type="button" ref={next} className="ev-btn" onClick={go}>{beat.done ? `${STAGES[stage + 1]} →` : 'Skip ahead'}</button>}
+        <button type="button" className="big" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>
+        {last && finished?.id && <button type="button" className="big" onClick={() => g.setView({ kind: 'results', filmId: finished.id! })}>Final results</button>}
+        {!last && <button type="button" ref={next} className="go big" onClick={go}>{beat.done ? `Next: ${STAGES[stage + 1]!.toLowerCase()}` : 'Skip ahead'}</button>}
       </div>
     </div>
   );
@@ -162,8 +155,8 @@ function Weekend({ story, n, title, opening, studioName }: { story: OpeningStory
   const beatTracking = opening >= story.tracking.opening;
   const vs = Math.round((opening / Math.max(1, story.tracking.opening) - 1) * 100);
   const stamp = rv ? (won ? `${studioName} takes the weekend` : `${rv.film.title} wins the weekend`) : beatTracking ? 'Beat the tracking' : 'Under the tracking';
-  const row = (label: string, value: number, projected: number | undefined, side: string) => (
-    <div className="ev-race" style={{ ['--side' as string]: side }}>
+  const row = (label: string, value: number, projected: number | undefined, away = false) => (
+    <div className={`ev-race${away ? ' away' : ''}`}>
       <span>{label}</span>
       <span className="track"><i style={{ width: `${n >= 2 ? (100 * value) / top : n >= 1 ? (70 * (projected ?? value)) / top : 0}%` }} /></span>
       <b>{n >= 2 ? money(value) : '…'}</b>
@@ -174,13 +167,13 @@ function Weekend({ story, n, title, opening, studioName }: { story: OpeningStory
     <div className="ev-under">
       <div className="ev-meter">
         <h3>The weekend</h3>
-        {row(title, opening, story.ours.projected, 'var(--ev-home)')}
-        {rv && row(rv.film.title, rv.film.opening, story.theirs?.projected, 'var(--ev-away)')}
+        {row(title, opening, story.ours.projected)}
+        {rv && row(rv.film.title, rv.film.opening, story.theirs?.projected, true)}
         <div className="ev-figs">
           <div>Against tracking<b>{n >= 2 ? `${vs >= 0 ? '+' : '−'}${Math.abs(vs)}%` : '…'}</b></div>
           <div>On the chart<b>{n >= 2 ? (story.rank ? `No. ${story.rank}` : 'Off it') : '…'}</b></div>
         </div>
-        <div className={`ev-winner ${n >= 3 ? '' : 'wait'}`}><span className="stamp" style={{ color: won && opening >= story.tracking.opening * 0.85 ? '#5dffc8' : 'var(--ev-glow)' }}>{stamp}</span></div>
+        <div className={`ev-winner ${n >= 3 ? '' : 'wait'}`}><span className={`stamp${won && opening >= story.tracking.opening * 0.85 ? '' : ' lost'}`}>{stamp}</span></div>
       </div>
       {story.feud && story.feud.bouts.length > 0 ? (
         <div className="ev-feud">

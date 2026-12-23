@@ -20,11 +20,11 @@ const fail = (m) => { console.error('PRODUCTION CHECK FAILED: ' + m); process.ex
   const indie = page.locator('.studio.pickable', { hasText: /indie/i }).first();
   await ((await indie.count()) ? indie : page.locator('.studio.pickable').last()).click();
   await page.getByRole('button', { name: /^Run / }).click();
-  await page.waitForSelector('.h-paper');
-  console.log('board:', await page.locator('.h-cork h2').innerText());
+  await page.waitForSelector('.hub');
+  console.log('board:', await page.locator('.ourfilms .bar >> nth=0').innerText());
 
   // Buy and hold the first script.
-  await page.click('.h-card.add');
+  await page.click('.tb-tools button >> text=Greenlight a film');
   console.log('slots:', await page.locator('.pitch-slots').innerText());
   await page.click('.pitch >> nth=0');
   const title = await page.locator('.pitch.sel .pitch-title').innerText();
@@ -33,8 +33,8 @@ const fail = (m) => { console.error('PRODUCTION CHECK FAILED: ' + m); process.ex
   console.log('held:', title, '·', await page.locator('.pitch-slots').innerText());
   await page.screenshot({ path: out + 'prod-1-held.png' });
   await page.getByRole('button', { name: /Back to the office|Back/ }).first().click().catch(() => {});
-  await page.waitForSelector('.h-cork');
-  const heldCard = page.locator('.h-card.held', { hasText: title });
+  await page.waitForSelector('.ourfilms');
+  const heldCard = page.locator('.ourfilms tr.held', { hasText: title });
   if (!(await heldCard.count())) fail('held script not on the board');
   console.log('development lane shows it: yes');
 
@@ -58,12 +58,12 @@ const fail = (m) => { console.error('PRODUCTION CHECK FAILED: ' + m); process.ex
   if (!/already paid/.test(sheet)) fail('sheet does not show the script as paid');
   await page.screenshot({ path: out + 'prod-2-sheet.png' });
   await go.click();
-  await page.waitForSelector('.h-cork .h-sched');
-  console.log('board after greenlight:', await page.locator('.h-cork h2').innerText());
+  await page.waitForSelector('.ourfilms .h-sched');
+  console.log('board after greenlight:', await page.locator('.ourfilms .bar >> nth=0').innerText());
   for (let i = 0; i < 8; i++) { await page.getByRole('button', { name: 'Next week' }).click(); await page.waitForTimeout(120); }
-  const card = page.locator('.h-cork .h-card', { hasText: title });
+  const card = page.locator('.ourfilms tbody tr', { hasText: title });
   console.log('card after 8 weeks:', (await card.innerText()).replace(/\n/g, ' · '));
-  await page.locator('.h-cork').screenshot({ path: out + 'prod-3-board.png' });
+  await page.locator('.ourfilms').screenshot({ path: out + 'prod-3-board.png' });
 
   console.log('errors:', errors.length ? errors : 'none');
   if (errors.length) fail('page errors');

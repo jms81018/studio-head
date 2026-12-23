@@ -175,6 +175,11 @@ ones; where a later decision changed an earlier one, the entry says so. The game
 | Decision | Reason |
 |---|---|
 | **Text contrast is checked by a script** (`tools/dev/contrast-check.cjs`): every visible text must reach 4.5:1, or 3:1 when large. | The owner couldn't read the Mods and New Game screens or the editor's selected tab. 35 spots fixed, contrast only, no redesign. |
+| **One look, "Front Office", on every screen** (owner; replaces the trade paper, corkboard and neon looks below): flat navy, solid heading bars, one yellow accent, square corners, real photos. No textures, shadows, gradients, tilts or handwriting. All of it lives in `ui/src/design/app.css`. | The old screens read as three looks at once and as machine-made. TEW is the reference: information first. |
+| **The big photo banner is for opening weekends and records only.** It takes over the hub in the opening week until watched or closed, then shrinks to a normal panel. | Big moments stay big because nothing else looks like them. |
+| **Rival costs are never shown**, including on the head to head and the calendar. | Rivals keep their costs to themselves; the old screens leaked them. |
+| **Every screen must work at 1440x900 and 1280x720**, main action visible, checked by `tools/dev/screens.cjs`. | Owner's rule. |
+| Era skins now supply words, heat zones and poster fonts; their palettes, textures and panel styles are no longer drawn. | One look everywhere rules out a different look per era. The data stays valid, so no mod breaks. |
 | **Design direction is a mix:** A (trade paper and studio office) as the base for the weekly hub; B's pay-per-view treatment as an event layer for opening weekends and premieres; C's infographic bars for results and records. One design system with shared typography and colour logic. | The trade paper suits TEW's news-heavy depth and changes most convincingly across eras; the PPV layer makes openings a main event; the bars make results readable. |
 | Avoid grids of identical cards, default fonts and the default dark theme. | Dense like TEW, but with typography, texture and personality. |
 | **Era skins are data** (`eras.json`): fonts, palette, trade paper name, panel names, heat zones and the event card. The event layer draws on the active skin. | Moddable; the same screen can look like 1985 or 2015. |

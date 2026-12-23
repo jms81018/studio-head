@@ -46,7 +46,7 @@ export function News() {
   const hasGossip = !!g.save!.gossip;
   const [source, setSource] = useState('');
   return (
-    <div className="h-sheet tex h-page newspage">
+    <div className="h-sheet h-page newspage">
       <div className="h-sheet-head">
         <h1>News and gossip</h1>
         <div className="ig-tabs inline">

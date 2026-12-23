@@ -405,8 +405,9 @@ Content levels are 0 none, 1 mild, 2 strong, 3 graphic or explicit; their names 
 ### Era skin (`eras.json`)
 
 The weekly hub, the opening-weekend event and the results screens are drawn by one set of components.
-An era skin decides how they look: fonts, colours, the trade paper's name, what each panel is called,
-the five crowd heat zones, and the pay-per-view card for opening weekends. The skin whose `years`
+They have one look in every era. An era skin supplies the words and the poster fonts: the trade paper's name, the
+gossip column's title, what the in-tray is called, the five crowd heat zones, and the labels of the opening weekend.
+`palette`, `texture`, `case`, `fonts` and the `event` colours are still read and checked but no longer drawn. The skin whose `years`
 contain the current year is used, otherwise the nearest one. The base pack ships one skin, the 1980s
 (`base:era.1980s`); add a skin for another decade, or replace the 1980s one, in your own pack.
 

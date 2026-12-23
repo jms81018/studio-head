@@ -16,13 +16,13 @@ const nameOf = (p: Person) => p.name.billing ?? `${p.name.first} ${p.name.last}`
 const lookOf = (p: Person) => (p.ext?.look && typeof p.ext.look === 'object' ? (p.ext.look as Record<string, unknown>) : undefined);
 export const portraitPerson = (p: Person) => ({ id: p.id, name: nameOf(p), gender: p.gender, birthYear: p.birthYear, look: lookOf(p), photo: assetUrl(p.portrait) });
 
-/** A headshot as it would look in a given year (age and the era's photography). */
-export function Face({ person, year, size, round }: { person: Person; year: number; size: number; round?: boolean }) {
-  const url = assetUrl(person.portrait);
-  const svg = useMemo(() => (url ? '' : PortraitGen.svg(portraitPerson(person), { year })), [person, year, url]);
-  const style = { width: size, height: size * 1.25, borderRadius: round ? '50%' : 2 };
-  if (url) return <img className="h-face" src={url} style={{ ...style, objectFit: 'cover' }} alt={nameOf(person)} />;
-  return <span className="h-face" style={style} role="img" aria-label={nameOf(person)} dangerouslySetInnerHTML={{ __html: svg }} />;
+/** A person's photo filling its frame: their picture, or the generated face for the year. */
+export function Photo({ person, year }: { person?: Person; year: number }) {
+  const url = person ? assetUrl(person.portrait) : undefined;
+  const svg = useMemo(() => (url || !person ? '' : PortraitGen.svg(portraitPerson(person), { year }).replace('<svg ', '<svg preserveAspectRatio="xMidYMin slice" ')), [person, year, url]);
+  if (!person) return <span className="photo none">No star name</span>;
+  if (url) return <img className="photo" src={url} alt={nameOf(person)} />;
+  return <span className="photo" role="img" aria-label={nameOf(person)} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 const genreSlug = (id: string) => id.slice(id.indexOf('.') + 1);

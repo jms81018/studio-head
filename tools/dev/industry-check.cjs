@@ -20,7 +20,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await btn('New Game').click();
   await page.locator('.studio.pickable').first().click();
   await btn(/^Run /).click();
-  await page.waitForSelector('.h-paper');
+  await page.waitForSelector('.hub');
   await page.keyboard.press('4');
   must((await title()) === 'Industry', 'number key 4 opens Industry');
   must(await page.locator('.industry tbody tr').count() === 12, 'all twelve studios on day one');
@@ -31,7 +31,7 @@ require('fs').mkdirSync(out, { recursive: true });
     const next = btn('Next week');
     if (!(await next.isEnabled())) break;
     await next.click();
-    if (await page.locator('.h-paper').count() === 0) await page.keyboard.press('1');
+    if (await page.locator('.hub').count() === 0) await page.keyboard.press('1');
   }
   await page.keyboard.press('4');
   await page.screenshot({ path: out + 'page-industry.png', fullPage: true });

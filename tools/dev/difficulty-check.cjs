@@ -19,7 +19,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.locator('.ng-diff label', { hasText: 'Job security' }).locator('input').check();
   await page.locator('.ng-diff').scrollIntoViewIfNeeded(); await page.screenshot({ path: out + 'difficulty-1-newgame.png', fullPage: true });
   await page.getByRole('button', { name: /^Run / }).click();
-  await page.waitForSelector('.h-cork');
+  await page.waitForSelector('.ourfilms');
   await page.getByRole('button', { name: 'Next week' }).click();
   await page.getByRole('button', { name: 'Menu' }).first().click();
   await page.getByRole('button', { name: 'Options' }).click();

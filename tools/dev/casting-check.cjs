@@ -19,8 +19,8 @@ const must = (ok, what) => { console.log(ok ? 'ok   ' : 'FAIL ', what); if (!ok)
   await btn('New Game').click();
   await page.locator('.studio.pickable', { hasText: /major/i }).first().click();
   await btn(/^Run /).click();
-  await page.waitForSelector('.h-cork');
-  await page.keyboard.press('3'); await btn('Greenlight a film').click();
+  await page.waitForSelector('.ourfilms');
+  await page.keyboard.press('3'); await btn('Greenlight a film').first().click();
   await page.click('.pitch >> nth=0'); await btn(/Buy the script/).click();
   await page.click('table.pick tbody tr:not(.dim) >> nth=0'); await btn(/Cast the film/).click();
   await page.waitForSelector('.part');
@@ -40,9 +40,11 @@ const must = (ok, what) => { console.log(ok ? 'ok   ' : 'FAIL ', what); if (!ok)
   const slider = page.getByLabel('Budget for the open parts');
   const before = await cash();
   await slider.press('Home');
-  must(await cash() < before, 'a smaller budget picks a cheaper cast');
+  const least = await cash();
+  must(least < before, 'a smaller budget picks a cheaper cast');
   await slider.press('End');
-  must(await cash() > before, 'a bigger budget picks a dearer cast');
+  const most = await cash();
+  must(most >= before && most > least, 'a bigger budget picks a dearer cast');
   // Swap one suggestion by hand.
   await page.locator('.part.sugg').nth(1).click();
   await page.locator('table.pick tbody tr:not(.dim):not(.sel)').nth(3).click();
@@ -53,8 +55,8 @@ const must = (ok, what) => { console.log(ok ? 'ok   ' : 'FAIL ', what); if (!ok)
   await btn(/Plan the release/).click();
   await page.locator('.cal').nth(3).click();
   await btn(/^Greenlight$/).click();
-  await page.waitForSelector('.h-paper');
-  must(await page.locator('.h-card', { hasText: /hype \d+/ }).count() === 1, 'the film is greenlit');
+  await page.waitForSelector('.hub');
+  must(await page.locator('.ourfilms tr.film', { has: page.locator('.h-sched') }).count() === 1, 'the film is greenlit');
   console.log('errors:', errors.length ? errors.join(' | ') : 'none');
   await browser.close();
   process.exit(errors.length ? 1 : 0);

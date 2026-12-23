@@ -16,7 +16,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.getByRole('button', { name: 'New Game' }).click();
   await page.locator('.studio.pickable').first().click();
   await page.getByRole('button', { name: /^Run / }).click();
-  await page.waitForSelector('.h-paper');
+  await page.waitForSelector('.hub');
   await page.screenshot({ path: out + 'hub-1-start.png', fullPage: true });
 
   // Back and Next stay in view at the top of every greenlight step, without scrolling.
@@ -27,7 +27,7 @@ require('fs').mkdirSync(out, { recursive: true });
     await page.screenshot({ path: out + `green-${step}.png` });
   };
   // Greenlight a film from the slate board.
-  await page.click('.h-card.add');
+  await page.click('.tb-tools button >> text=Greenlight a film');
   await page.click('.pitch >> nth=0');
   await pinned('pitch');
   await page.getByRole('button', { name: /Buy the script/ }).click();
@@ -51,7 +51,7 @@ require('fs').mkdirSync(out, { recursive: true });
   for (let i = 0; i < n; i++) { await cals.nth(i).click(); if (await go.isEnabled()) break; }
   await page.screenshot({ path: out + 'hub-2-greenlight.png' });
   await go.click();
-  await page.waitForSelector('.h-paper');
+  await page.waitForSelector('.hub');
   await page.screenshot({ path: out + 'hub-3-slate.png', fullPage: true });
 
   // Sim until the opening; may need several stops.
@@ -72,7 +72,7 @@ require('fs').mkdirSync(out, { recursive: true });
       await page.waitForTimeout(900);
       if (await page.locator('.ev .wait').count()) errors.push(`opening stage ${i + 1} still hides something after skipping`);
       await page.screenshot({ path: out + `hub-6-event-${i + 1}.png` });
-      if (i < 3) await page.locator('.ev-actions .ev-btn').last().click();
+      if (i < 3) await page.locator('.ev-actions button').last().click();
     }
     await page.getByRole('button', { name: 'Back to the office' }).click();
   } else errors.push('no opening event reached');
@@ -83,6 +83,7 @@ require('fs').mkdirSync(out, { recursive: true });
     await page.waitForTimeout(150);
     if (await page.locator('.ev').count()) await page.getByRole('button', { name: 'Back to the office' }).click().catch(() => {});
   }
+  if (await page.locator('.item.results').count()) await page.locator('.item.results').first().click();
   if (await page.getByRole('button', { name: 'Open the books' }).count()) {
     await page.getByRole('button', { name: 'Open the books' }).first().click();
     await page.waitForTimeout(1400);
@@ -90,16 +91,16 @@ require('fs').mkdirSync(out, { recursive: true });
     await page.getByRole('button', { name: 'Back to the office' }).click();
   } else errors.push('books never closed');
 
-  await page.locator('.sidebar nav button', { hasText: 'History' }).click();
+  await page.locator('.cmd nav button', { hasText: 'History' }).click();
   await page.waitForTimeout(900);
   await page.screenshot({ path: out + 'hub-8-records.png', fullPage: true });
 
-  const before = await page.locator('.h-ledger').innerText().catch(() => '');
+  const before = await page.locator('.tb-line').innerText().catch(() => '');
   await page.waitForTimeout(500);
   await page.reload();
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.waitForSelector('.h-paper');
-  const after = await page.locator('.h-ledger').innerText();
+  await page.waitForSelector('.hub');
+  const after = await page.locator('.tb-line').innerText();
   console.log('ledger before reload:', before.replace(/\n/g, ' '));
   console.log('ledger after reload: ', after.replace(/\n/g, ' '));
   console.log('errors:', errors.length ? errors : 'none');
