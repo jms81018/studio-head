@@ -1,6 +1,7 @@
 # Proposal: television, and stories that cross between shows and films
 
-> Status: **proposal, nothing built.** The owner has moved TV up from version three. It uses the node model in
+> Status: **approved, in the order of section 8; nothing built.** Selling to networks comes first; owning a network or a
+> streaming service stays on the roadmap for later. The owner moved TV up from version three. It uses the node model in
 > [universes.md](universes.md) and the characters in [character-pool.md](character-pool.md). Every number is a starting
 > guess; none is switched on without 300 or more paired games and the owner's approval.
 

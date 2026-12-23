@@ -31,7 +31,7 @@ function createWindow() {
     minWidth: 1100,
     minHeight: 700,
     title: GAME_TITLE,
-    backgroundColor: '#0e1b36',
+    backgroundColor: '#0a0808',
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),

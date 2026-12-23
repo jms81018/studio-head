@@ -301,8 +301,9 @@ Next actions:
       **Character pool** (any character in any part, crossovers, profiles, rights): `docs/proposals/character-pool.md`, **approved**: the half
       without money effects after the player character, then contracts, then buying rights with popularity and crossover effects.
       **Television and crossovers between shows and films**, moved up from version three (owner): `docs/proposals/television.md`,
-      **waiting for the owner**. Proposed place: after contracts, before release patterns.
-      **Colours:** three schemes shown to the owner on real screens; nothing changes until one is picked.
+      **approved**, in its section 8 order: after contracts, before release patterns. You sell to networks first.
+      Owning a network or a streaming service is for later, on this list.
+      **Colours:** "premiere night" (near-black, gold, theater red), **on**.
       **Opening luck** for action, sci-fi and fantasy: `docs/proposals/opening-luck.md`: **on**.
    7. **Contracts, next** (owner: ahead of release and production). A short design first, then measurements over 300
       or more paired games, shown to the owner before anything is switched on.

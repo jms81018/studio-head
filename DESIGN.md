@@ -76,7 +76,7 @@ a main event.
 13. **Creation tools:** create an actor, director, studio and franchise in game, saved in the content pack
     format. Actors can have a portrait image (a user-supplied file, with a generated placeholder).
 
-**Interface:** one look on every screen, in the manner of Total Extreme Wrestling: flat navy panels, solid heading bars,
+**Interface:** one look on every screen, in the manner of Total Extreme Wrestling: near-black panels, solid theater red heading bars, gold accent, losses in orange,
 black lists, one yellow accent, real photos. A weekly hub with an in-tray, the next opening, our films, the box office
 and the headlines; posters built from fonts and colours; named critics with review quotes. Only opening weekends and
 records (awards later) get the big photo banner. An era supplies words and poster fonts, not a different look. A short
