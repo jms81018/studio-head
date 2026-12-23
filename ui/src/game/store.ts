@@ -39,7 +39,7 @@ import { stopSet, useOptions } from './options';
 export type Phase = 'pitch' | 'director' | 'cast' | 'production' | 'release';
 
 /** Which screen the app shows: the main menu and its screens, or the running game. */
-export type Screen = 'menu' | 'new' | 'load' | 'editor' | 'mods' | 'options' | 'credits' | 'game';
+export type Screen = 'menu' | 'new' | 'load' | 'editor' | 'pictures' | 'mods' | 'options' | 'credits' | 'game';
 
 /** What the hub is showing. */
 export type HubView =

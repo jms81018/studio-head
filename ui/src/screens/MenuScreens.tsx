@@ -18,6 +18,7 @@ export function MainMenu({ res, brokenMods }: { res: LoadResult; brokenMods: str
     { label: 'New Game', go: () => g.setScreen('new') },
     { label: 'Load Game', go: () => g.setScreen('load') },
     { label: 'Database editor', go: () => g.setScreen('editor') },
+    { label: 'Pictures', go: () => g.setScreen('pictures') },
     { label: 'Mods', go: () => g.setScreen('mods') },
     { label: 'Options', go: () => g.setScreen('options') },
     { label: 'Credits', go: () => g.setScreen('credits') },

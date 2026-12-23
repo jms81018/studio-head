@@ -103,3 +103,18 @@ A value the source lacks is worked out by a fixed rule and listed in the record'
 Debut year is the first film in the source, or a recorded start of work up to eight years before it.
 
 The mod opens in the first week of January (`startWeek: 1`), so nothing from the start year has happened yet.
+
+## Pictures
+
+```
+npm run import:pictures
+```
+
+Run it after `import:world`. For each person, Wikidata names a photo and Wikimedia Commons supplies it with its author and licence.
+
+- **Only free licences** are taken (public domain, CC0, CC BY, CC BY-SA and similar). A "non-commercial" or "no changes" photo is left alone and listed.
+- **Kept apart:** the photos go to `Mods/real-2008-portraits`, matched by source id, so rebuilding the universe never touches them. Authors and licences are in its `CREDITS.txt`.
+- **Reruns** only fetch who is still missing.
+- **`Importer/missing-portraits.txt`** lists who has no picture, most famous first.
+
+To add your own, use the main menu's **Pictures** screen: import a folder of files named after people, or go one person at a time with a search link, paste or drop, crop, next. Yours are kept in `Mods/my-pictures` and always win.

@@ -8,7 +8,11 @@ import { gunzipSync, gzipSync } from 'node:zlib';
  * nothing it already has. One request at a time per site; a "slow down" answer is obeyed.
  */
 const UA = 'film-data-importer/1.0 (generic script)';
-const PAUSE = { wikidata: 400, wikipedia: 2500 };
+const PAUSE = { wikidata: 400, wikipedia: 2500, commons: 2500, pictures: 700 };
+type Site = keyof typeof PAUSE;
+
+/** A photo on Wikimedia Commons: where to get it at the size asked for, and who to thank. */
+export interface CommonsFile { url?: string; page: string; author?: string; license?: string; licenseUrl?: string }
 
 export class Net {
   downloads = 0;
@@ -55,28 +59,68 @@ export class Net {
     return out;
   }
 
+  /** Details of Commons files: name asked for → file. */
+  async commons(names: readonly string[], width: number): Promise<Map<string, CommonsFile>> {
+    const out = new Map<string, CommonsFile>();
+    const file = (n: string) => this.file(`photo:${width}:${n}`);
+    const missing = names.filter((n) => {
+      if (!existsSync(file(n))) return true;
+      out.set(n, JSON.parse(gunzipSync(readFileSync(file(n))).toString('utf8')) as CommonsFile);
+      this.cached++;
+      return false;
+    });
+    for (const part of chunks(missing, 50)) {
+      const params = new URLSearchParams({ action: 'query', titles: part.map((n) => `File:${n}`).join('|'), prop: 'imageinfo', iiprop: 'url|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl', iiurlwidth: String(width), format: 'json', formatversion: '2', maxlag: '5' });
+      const raw = await this.fetch('commons', `https://commons.wikimedia.org/w/api.php?${params}`, {}) as {
+        query: { pages: { title: string; imageinfo?: { thumburl?: string; descriptionurl: string; extmetadata?: Record<string, { value: string }> }[] }[]; normalized?: { from: string; to: string }[] };
+      };
+      const to = new Map((raw.query.normalized ?? []).map((n) => [n.from, n.to]));
+      const page = new Map(raw.query.pages.map((p) => [p.title, p.imageinfo?.[0]]));
+      for (const n of part) {
+        const i = page.get(to.get(`File:${n}`) ?? `File:${n}`);
+        const m = (k: string) => i?.extmetadata?.[k]?.value;
+        const f: CommonsFile = { page: i?.descriptionurl ?? '', ...(i?.thumburl ? { url: i.thumburl } : {}), ...(m('Artist') ? { author: m('Artist')! } : {}), ...(m('LicenseShortName') ? { license: m('LicenseShortName')! } : {}), ...(m('LicenseUrl') ? { licenseUrl: m('LicenseUrl')! } : {}) };
+        out.set(n, f);
+        this.save(file(n), JSON.stringify(f));
+      }
+    }
+    return out;
+  }
+
+  /** Download one picture. Not cached here: it goes straight into the art pack. */
+  async image(url: string): Promise<{ bytes: Uint8Array; type: string | null }> {
+    const res = await this.get('pictures', url, {});
+    this.downloads++;
+    return { bytes: new Uint8Array(await res.arrayBuffer()), type: res.headers.get('content-type') };
+  }
+
   private file(key: string) { return join(this.dir, `${createHash('sha1').update(key).digest('hex')}.gz`); }
   /** Written whole or not at all, so stopping halfway never leaves a damaged cache file. */
   private save(file: string, body: string) { writeFileSync(`${file}.tmp`, gzipSync(body)); renameSync(`${file}.tmp`, file); }
 
-  private async fetch(site: 'wikidata' | 'wikipedia', url: string, init: RequestInit): Promise<unknown> {
+  private async fetch(site: Site, url: string, init: RequestInit): Promise<unknown> {
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const json = await (await this.get(site, url, init)).json() as { error?: { code: string } };
+      if (json.error?.code === 'maxlag') { await sleep(8000); continue; }
+      if (json.error) throw new Error(`${site} answered: ${json.error.code}`);
+      this.downloads++;
+      return json;
+    }
+    throw new Error(`${site} is too busy right now. Run the same command again later: everything downloaded so far is kept.`);
+  }
+
+  /** One request at a time per site, waiting when told to and trying again after a hiccup. */
+  private async get(site: Site, url: string, init: RequestInit): Promise<Response> {
     let why = '';
     for (let attempt = 0; attempt < 8; attempt++) {
       const wait = (this.last[site] ?? 0) + PAUSE[site] - Date.now();
       if (wait > 0) await sleep(wait);
       this.last[site] = Date.now();
       try {
-        const res = await fetch(url, { ...init, headers: { 'User-Agent': UA, Accept: 'application/sparql-results+json, application/json' }, signal: AbortSignal.timeout(90_000) });
-        if (res.ok) {
-          const body = await res.text();
-          const json = JSON.parse(body) as { error?: { code: string } };
-          if (json.error?.code === 'maxlag') { await sleep(8000); continue; }
-          if (json.error) throw new Error(`the site answered: ${json.error.code}`);
-          this.downloads++;
-          return json;
-        }
+        const res = await fetch(url, { ...init, headers: { 'User-Agent': UA, Accept: 'application/sparql-results+json, application/json, image/*' }, signal: AbortSignal.timeout(90_000) });
+        if (res.ok) return new Response(await res.arrayBuffer(), { headers: res.headers.get('content-type') ? { 'content-type': res.headers.get('content-type')! } : {} });
         why = `HTTP ${res.status}`;
-        if (res.status === 400 || res.status === 403) break;
+        if (res.status === 400 || res.status === 403 || res.status === 404) break;
         const after = Number(res.headers.get('retry-after')) || 10 * (attempt + 1);
         if (after > 20) process.stdout.write(`\n  ${site} asked us to wait ${Math.min(after, 120)} s\n`);
         await sleep(Math.min(after, 120) * 1000);

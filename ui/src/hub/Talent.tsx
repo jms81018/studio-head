@@ -169,6 +169,7 @@ export function PersonPage({ personId }: { personId: string }) {
           <div className="h-kicker">{kind === 'actor' ? 'Actor' : 'Director'}{!working && ' · not working now'}</div>
           <h1>{personName(p)} <ShortlistStar id={p.id} /></h1>
           <div className="sub">{save.date.year - p.birthYear} years old · debut {p.debutYear} · {films.length} film{films.length === 1 ? '' : 's'}{ours > 0 && `, ${ours} with us`} · <Status save={save} id={p.id} /></div>
+          {typeof p.ext?.photo === 'string' && <div className="sub photo-credit">{p.ext.photo}</div>}
         </div>
         <button className="h-btn ghost" onClick={() => g.setView({ kind: 'talent' })}>All talent</button>
       </div>

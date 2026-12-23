@@ -40,6 +40,7 @@ export function ModListScreen({ res }: { res: LoadResult }) {
                 <td className="sub">
                   {[
                     ...COLLECTION_NAMES.filter((c) => p.recordCounts[c]).map((c) => `${p.recordCounts[c]} ${c}`),
+                    ...(p.pictures ? [`${p.pictures} pictures`] : []),
                     ...(p.patchCount ? [`${p.patchCount} patches`] : []),
                   ].join(', ') || '—'}
                 </td>

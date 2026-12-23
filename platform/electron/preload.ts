@@ -12,6 +12,7 @@ const bridge: StudioHeadBridge = {
     listFiles: (dir) => call('sh:mods:files', dir),
     readText: (dir, path) => call('sh:mods:read', dir, path),
     writeEditMod: (dir, files, images) => call('sh:mods:write-edit', dir, files, images),
+    writeMyPictures: (images, credits, remove) => call('sh:mods:write-pictures', images, credits, remove),
   },
   saves: {
     list: () => call('sh:saves:list'),

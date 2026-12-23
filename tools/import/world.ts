@@ -5,15 +5,13 @@
  * Nothing it writes may be put in this repo (which is public); it refuses to write inside a git checkout.
  * How every number is worked out: docs/importer.md.
  */
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contextFor, convertMoney, defaultBalance, directorFee, loadPacks, type Actor, type Director, type Film } from '../../engine';
 import { universeConfig } from '../../engine/world/universe';
 import { fsPackSource } from '../../platform/node/fsPackSource';
-import { FOLDER_NAME } from '../../platform/desktop/folders';
+import { arg, dataRoot } from './paths';
 import { ACTOR_MIX, DIRECTOR_MIX, billing, creditsByPerson, fameAt, type FameMix } from './fame';
 import { filmMaker } from './films';
 import { GENRES, type G } from './genres';
@@ -23,32 +21,12 @@ import { fetchFilms, fetchPeople, findPeople, type SourceFilm } from './sources'
 import { baseSpread, debutOf, rateActors, rateDirectors, summarize, type Rated } from './stats';
 import { pickStudios, rateStudios, type StudioChoice } from './studios';
 
-const arg = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : undefined; };
 const START = Number(arg('start') ?? 2008);
 const ACTORS = Number(arg('actors') ?? 500);
 const DIRECTORS = Number(arg('directors') ?? 60);
 const STUDIOS = 18;
 const FILMS_PER_YEAR = 150;
 const MIN_LINKS = 10;
-
-/** Is this folder inside a git checkout (this repo or any other)? */
-export function insideRepo(dir: string): boolean {
-  for (let d = resolve(dir); ; d = dirname(d)) {
-    if (existsSync(join(d, '.git'))) return true;
-    if (dirname(d) === d) return false;
-  }
-}
-
-/** The Documents folder, wherever Windows has moved it (OneDrive does). */
-function documents(): string {
-  if (process.platform === 'win32') {
-    try {
-      const d = execFileSync('powershell.exe', ['-NoProfile', '-Command', "[Console]::OutputEncoding=[Text.Encoding]::UTF8; [Environment]::GetFolderPath('MyDocuments')"], { encoding: 'utf8' }).trim();
-      if (d) return d;
-    } catch { /* fall through */ }
-  }
-  return join(homedir(), 'Documents');
-}
 
 const write = (file: string, data: unknown) => writeFileSync(file, typeof data === 'string' ? data : `${JSON.stringify(data, null, 1)}\n`, 'utf8');
 /** A text file someone may have saved from Notepad. */
@@ -69,8 +47,7 @@ const ALWAYS = `# Always include
 const DIRECTOR = /\s*,\s*director$/i;
 
 async function main() {
-  const root = resolve(arg('out') ?? join(documents(), FOLDER_NAME));
-  if (insideRepo(root)) throw new Error(`${root} is inside a code repository. This data must stay out of it: choose another folder with --out.`);
+  const { root } = dataRoot();
   const work = join(root, 'Importer');
   const mod = join(root, 'Mods', `real-${START}`);
   mkdirSync(work, { recursive: true });

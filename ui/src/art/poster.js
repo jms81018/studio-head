@@ -9,7 +9,9 @@ import * as Portrait from './portrait.js';
   let uid = 0;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const W = 270, H = 400;
-  const face = (p, x, y, w, opts = {}) => Portrait.svg(p, { backdrop: false, treatment: false, ...opts })
+  /** A supplied picture, faded out at the edges so it sits in the artwork. */
+  const photo = (p, x, y, w) => { const m = `ph${uid++}`; return `<svg x="${x}" y="${y}" width="${w}" height="${w * 1.25}" viewBox="0 0 200 250"><defs><radialGradient id="${m}g" cx="50%" cy="42%" r="58%"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="${m}"><rect width="200" height="250" fill="url(#${m}g)"/></mask></defs><image href="${esc(p.photo)}" width="200" height="250" preserveAspectRatio="xMidYMin slice" mask="url(#${m})"/></svg>`; };
+  const face = (p, x, y, w, opts = {}) => p.photo ? photo(p, x, y, w) : Portrait.svg(p, { backdrop: false, treatment: false, ...opts })
     .replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${w * 1.25}" preserveAspectRatio="xMidYMid slice" `);
   const family = (year) => (year >= 2005 ? 'modern' : year >= 1993 ? 'nineties' : 'classic');
   const FAMILY_OF_GENRE = { action: 'action', thriller: 'horror', horror: 'horror', comedy: 'comedy', animation: 'comedy', romance: 'romance', drama: 'drama', 'sci-fi': 'scifi', scifi: 'scifi', fantasy: 'scifi' };

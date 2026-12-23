@@ -2,7 +2,7 @@
  * The shape of window.studioHead, shared by the preload script (which builds it) and the UI
  * (which uses it when present). Types plus small pure helpers, so the UI can import it.
  */
-import type { SaveListing } from '../../engine';
+import type { ArtCredit, SaveListing } from '../../engine';
 
 export const MOD_SCHEME = 'studio-mod';
 /** Pack folders from the mods folder get this prefix in the game, so they never clash with bundled packs. */
@@ -17,6 +17,8 @@ export interface StudioHeadBridge {
     readText(dir: string, path: string): Promise<string>;
     /** The database editor's mod: only into a new folder or one the editor made (see editModWriter.ts). */
     writeEditMod(dir: string, files: Record<string, string>, images: Record<string, Uint8Array>): Promise<void>;
+    /** The player's own portraits: Mods/my-pictures (see artWriter.ts). */
+    writeMyPictures(images: Record<string, Uint8Array>, credits: Record<string, ArtCredit | null>, remove: string[]): Promise<void>;
   };
   saves: {
     list(): Promise<SaveListing[]>;

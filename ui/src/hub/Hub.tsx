@@ -2,7 +2,7 @@ import { AgentsPage, OfferActions } from './Agents';
 import { BoardPage } from './BoardPage';
 import { Finances } from './Finances';
 import { Industry, StudioPage } from './Industry';
-import { News } from './News';
+import { News, useNewsFace } from './News';
 import { useMemo } from 'react';
 import {
   agentMemoSender,
@@ -169,6 +169,7 @@ const studioName = (ctx: SimContext, id: string) => ctx.db.studios[id]?.name ?? 
 export const studioShort = (ctx: SimContext, id: string) => ctx.db.studios[id]?.shortName ?? 'Indie';
 
 function FrontPage({ ctx, save, page, skin }: { ctx: SimContext; save: PlaySave; page: Paper; skin: EraSkin }) {
+  const face = useNewsFace();
   const m = page.main;
   const rng = new Rng(`${save.saveSeed}:paper:${absWeek(save.date)}`);
   const studio = ctx.db.studios[save.studioId]!;
@@ -215,7 +216,7 @@ function FrontPage({ ctx, save, page, skin }: { ctx: SimContext; save: PlaySave;
           {(() => {
             // This week's stories first, then the last few weeks', never repeating the banner.
             const stories = [...new Set([...page.headlines, ...page.wire])].filter((h) => h !== banner).slice(0, m ? 4 : 6);
-            return stories.length ? stories.map((h, i) => <article key={i}><h4>{h}</h4></article>)
+            return stories.length ? stories.map((h, i) => <article key={i} style={{ overflow: 'hidden' }}>{face(h)}<h4>{h}</h4></article>)
               : <p className="h-empty">Press "Next week" and the trade will have something to say.</p>;
           })()}
           {page.history && (

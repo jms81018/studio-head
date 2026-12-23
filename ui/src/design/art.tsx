@@ -14,7 +14,7 @@ type Person = Actor | Director;
 
 const nameOf = (p: Person) => p.name.billing ?? `${p.name.first} ${p.name.last}`;
 const lookOf = (p: Person) => (p.ext?.look && typeof p.ext.look === 'object' ? (p.ext.look as Record<string, unknown>) : undefined);
-export const portraitPerson = (p: Person) => ({ id: p.id, name: nameOf(p), gender: p.gender, birthYear: p.birthYear, look: lookOf(p) });
+export const portraitPerson = (p: Person) => ({ id: p.id, name: nameOf(p), gender: p.gender, birthYear: p.birthYear, look: lookOf(p), photo: assetUrl(p.portrait) });
 
 /** A headshot as it would look in a given year (age and the era's photography). */
 export function Face({ person, year, size, round }: { person: Person; year: number; size: number; round?: boolean }) {

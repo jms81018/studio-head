@@ -1,4 +1,4 @@
-import { EDIT_IMAGE_RE, EDIT_MOD_FILES, type PackSource } from '../../../engine';
+import { ART_IMAGE_RE, artManifest, EDIT_IMAGE_RE, EDIT_MOD_FILES, MY_PICTURES, type ArtCredit, type ArtCredits, type PackSource } from '../../../engine';
 import { zipFiles } from './zip';
 
 /**
@@ -86,6 +86,20 @@ export async function saveBrowserMod(dir: string, files: Record<string, string>,
   for (const p of Object.keys(images)) if (!EDIT_IMAGE_RE.test(p)) throw new Error(`bad image path ${p}`);
   const old = (await all()).get(dir);
   await tx('readwrite', (s) => s.put({ dir, files, images: { ...old?.images, ...images } } satisfies StoredMod));
+  cache = null;
+}
+
+/** Add to the player's own pictures (a null credit forgets it; `remove` drops a person's picture). */
+export async function saveBrowserPictures(images: Record<string, Uint8Array>, credits: Record<string, ArtCredit | null>, remove: readonly string[]): Promise<void> {
+  for (const p of Object.keys(images)) if (!ART_IMAGE_RE.test(p)) throw new Error(`bad image path ${p}`);
+  const old = (await all()).get(MY_PICTURES);
+  const key = (p: string) => p.slice(p.lastIndexOf('/') + 1, p.lastIndexOf('.'));
+  const gone = new Set([...Object.keys(images).map(key), ...remove]);
+  const kept = Object.fromEntries(Object.entries(old?.images ?? {}).filter(([p]) => !gone.has(key(p))));
+  const next = { ...(JSON.parse(old?.files['credits.json'] ?? '{}') as ArtCredits) };
+  for (const [k, c] of Object.entries(credits)) if (c) next[k] = c; else delete next[k];
+  const files = { 'pack.json': JSON.stringify(artManifest('my_pictures', 'My pictures', 'Portraits you added in the game.', true)), 'credits.json': JSON.stringify(next) };
+  await tx('readwrite', (s) => s.put({ dir: MY_PICTURES, files, images: { ...kept, ...images } } satisfies StoredMod));
   cache = null;
 }
 

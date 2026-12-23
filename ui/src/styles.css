@@ -218,3 +218,27 @@ td.gcell.cur, th.gcell.cur { box-shadow: inset 1px 0 currentColor, inset -1px 0 
   .playing .side-history { flex-direction: column; } .playing .side-note.hot { position: absolute; left: 26px; font-size: 0; width: 8px; height: 8px; padding: 0; }
 }
 .sidebar nav button:disabled, .side-history button:disabled { opacity: 1; color: #8d929b; }
+
+/* Pictures: portraits, one person at a time */
+.portrait, .h-face { object-position: 50% 12%; }
+.pictures .pic-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pictures .pic-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.pictures .pic-grid { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 20px; align-items: start; margin-top: 8px; }
+.pictures .pic-list { border: 1px solid var(--ink); background: #fbf8ef; }
+.pictures .pic-tools { display: flex; gap: 6px; padding: 6px; border-bottom: 1px solid var(--ink); }
+.pictures .pic-tools input { flex: 1; min-width: 0; }
+.pictures .pic-list ul { list-style: none; margin: 0; padding: 0; overflow: auto; max-height: 62vh; }
+.pictures .pic-list li button { display: flex; justify-content: space-between; width: 100%; background: none; border: 0; padding: 3px 8px; font: 14px var(--f-body); color: var(--ink); cursor: pointer; text-align: left; }
+.pictures .pic-list li button.on { background: var(--ink); color: var(--paper); }
+.pictures .pic-one { display: flex; gap: 24px; flex-wrap: wrap; }
+.pictures .pic-frame { width: 288px; height: 360px; background: #e4dcc6; border: 1px solid var(--ink); flex-shrink: 0; }
+.pictures .pic-frame canvas, .pictures .pic-frame img { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0; display: block; }
+.pictures .pic-empty { height: 100%; display: grid; place-content: center; text-align: center; color: #4a4335; }
+.pictures .pic-side { flex: 1; min-width: 260px; }
+.pictures .pic-side h2 { margin-top: 0; font-size: 26px; }
+.pictures .pic-side a { color: var(--accent); }
+.pictures .pic-crop label { display: grid; grid-template-columns: 110px 1fr; max-width: 420px; margin: 4px 0; }
+.pictures .pic-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.pictures .pic-report ul { max-height: 160px; overflow: auto; margin: 4px 0; }
+.news-face { float: left; margin: 2px 8px 2px 0; }
+.photo-credit { font-size: 11px; }

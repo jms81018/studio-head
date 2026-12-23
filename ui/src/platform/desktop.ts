@@ -1,8 +1,8 @@
-import { combinePackSources, prefixedPackSource, type PackSource, type SaveStore } from '../../../engine';
+import { combinePackSources, prefixedPackSource, type ArtCredit, type PackSource, type SaveStore } from '../../../engine';
 import { MOD_DIR_PREFIX, type StudioHeadBridge } from '../../../platform/desktop/bridge';
 import { globPackSource } from './globPackSource';
 import { idbSaves } from './idbSaves';
-import { browserModsSource, refreshBrowserMods, saveBrowserMod } from './browserMods';
+import { browserModsSource, refreshBrowserMods, saveBrowserMod, saveBrowserPictures } from './browserMods';
 
 /**
  * Which platform the game is running on. In the desktop build the preload script puts
@@ -32,6 +32,11 @@ export const latestPackSource = () => latest;
 /** Write the database editor's mod: into the Mods folder on desktop, into the browser's storage otherwise. */
 export function writeEditMod(dir: string, files: Record<string, string>, images: Record<string, Uint8Array>): Promise<void> {
   return desktop ? desktop.mods.writeEditMod(dir, files, images) : saveBrowserMod(dir, files, images);
+}
+
+/** Add to the player's own pictures (Mods/my-pictures on desktop). */
+export function writeMyPictures(images: Record<string, Uint8Array>, credits: Record<string, ArtCredit | null>, remove: string[] = []): Promise<void> {
+  return desktop ? desktop.mods.writeMyPictures(images, credits, remove) : saveBrowserPictures(images, credits, remove);
 }
 
 /** Saves: files in the Saves folder on desktop, IndexedDB in the browser. */

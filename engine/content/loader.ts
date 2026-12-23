@@ -1,3 +1,4 @@
+import { applyArt, ArtCredits, ART_IMAGE_RE, isArtPack } from './art';
 import type { z } from 'zod';
 import { parseId } from '../model/common';
 import {
@@ -41,6 +42,8 @@ export interface Conflict {
 }
 
 export interface LoadedPack {
+  /** Portraits in an art pack. */
+  pictures?: number;
   dir: string;
   manifest: PackManifest;
   status: 'loaded' | 'skipped';
@@ -185,6 +188,7 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
   const ordered = orderPacks(packs.filter((p) => p.status === 'loaded'), (p, reason) => skip(p, reason));
   ordered.forEach((p, i) => (p.order = i));
 
+  const art: Parameters<typeof applyArt>[1][number][] = [];
   // 4. Records and patches, pack by pack
   for (const pack of ordered) {
     const pid = pack.manifest.id;
@@ -200,7 +204,7 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
     const seenInPack = new Set<string>();
 
     for (const file of files) {
-      if (file === 'pack.json' || file === 'patches.json' || IMAGE_RE.test(file)) continue;
+      if (file === 'pack.json' || file === 'patches.json' || IMAGE_RE.test(file) || (file === 'credits.json' && isArtPack(pack.manifest))) continue;
       const collection = collectionForFile(file);
       if (collection === 'reserved') continue;
       if (collection !== null && typeof collection === 'object') {
@@ -281,6 +285,13 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
       });
     }
 
+    if (files.some((f) => ART_IMAGE_RE.test(f)) || isArtPack(pack.manifest)) {
+      const credits = ArtCredits.safeParse(fileSet.has('credits.json') ? await readJson(source, pack.dir, 'credits.json', pid, issues) : {});
+      if (!credits.success) issues.push({ severity: 'warning', pack: pid, file: 'credits.json', message: 'not a list of picture credits; ignored' });
+      art.push({ dir: pack.dir, files, credits: credits.success ? credits.data : {}, mine: pack.manifest.ext?.mine === true });
+      pack.pictures = files.filter((f) => ART_IMAGE_RE.test(f)).length;
+    }
+
     if (fileSet.has('patches.json')) {
       const data = await readJson(source, pack.dir, 'patches.json', pid, issues);
       if (data !== undefined) {
@@ -294,6 +305,8 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
       }
     }
   }
+
+  applyArt(db, art);
 
   // The base pack's sources and agents may name base studios and people that aren't here.
   if (universe?.rules) {
@@ -330,7 +343,7 @@ function orderPacks(active: LoadedPack[], onCycle: (p: LoadedPack, reason: strin
     before.set(p.manifest.id, new Set(deps));
   }
   // Ties: base first, then by id; the player's own edits (the database editor's mods) last, so nothing overwrites them.
-  const rank = (p: LoadedPack) => (p.manifest.id === 'base' ? '0' : p.manifest.ext?.editor === true ? `2${p.manifest.id}` : `1${p.manifest.id}`);
+  const rank = (p: LoadedPack) => (p.manifest.id === 'base' ? '0' : p.manifest.ext?.editor === true || p.manifest.ext?.mine === true ? `2${p.manifest.id}` : `1${p.manifest.id}`);
   const out: LoadedPack[] = [];
   const done = new Set<string>();
   while (out.length < active.length) {

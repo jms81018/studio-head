@@ -69,6 +69,7 @@ app.whenReady().then(async () => {
   ipcMain.handle('sh:mods:files', (_e, dir: string) => api.mods.listFiles(dir));
   ipcMain.handle('sh:mods:read', (_e, dir: string, path: string) => api.mods.readText(dir, path));
   ipcMain.handle('sh:mods:write-edit', (_e, dir: string, files: Record<string, string>, images: Record<string, Uint8Array>) => api.writeEditMod(dir, files, images ?? {}));
+  ipcMain.handle('sh:mods:write-pictures', (_e, images: Record<string, Uint8Array>, credits: Parameters<typeof api.writeMyPictures>[1], remove: string[]) => api.writeMyPictures(images ?? {}, credits ?? {}, remove ?? []));
   ipcMain.handle('sh:saves:list', () => api.saves.list());
   ipcMain.handle('sh:saves:read', (_e, slot: string) => api.saves.read(slot));
   ipcMain.handle('sh:saves:write', (_e, slot: string, save) => api.saves.write(slot, save));

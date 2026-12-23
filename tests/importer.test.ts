@@ -9,7 +9,7 @@ import { fsPackSource } from '../platform/node/fsPackSource';
 import { creditsByPerson, fameAt } from '../tools/import/fame';
 import { barred, select } from '../tools/import/select';
 import { baseSpread, quantile, rateActors, rateDirectors, summarize } from '../tools/import/stats';
-import { insideRepo } from '../tools/import/world';
+import { insideRepo } from '../tools/import/paths';
 import { isStudioList, readScores, type SourceFilm, type SourcePerson } from '../tools/import/sources';
 
 /** Invented articles only: this repo holds no real-world data. */

@@ -4,6 +4,7 @@ import { freshPackSource, packSource } from './platform/desktop';
 import { ModListScreen } from './screens/ModListScreen';
 import { DatabaseScreen } from './screens/DatabaseScreen';
 import { EditorScreen } from './screens/EditorScreen';
+import { PicturesScreen } from './screens/PicturesScreen';
 import { NewGameScreen } from './screens/NewGameScreen';
 import { CreditsScreen, GameMenu, LoadScreen, MainMenu, OptionsScreen } from './screens/MenuScreens';
 import { Hub } from './hub/Hub';
@@ -69,6 +70,7 @@ export function App() {
             <div className="menu-page"><div className="menu-head"><h1>Mods</h1><button className="h-btn ghost" onClick={back}>Back to the menu</button></div><ModListScreen res={res} /></div>
           )}
           {screen === 'editor' && <EditorScreen key={res.universe?.id} res={res} onBack={back} onSaved={reload} />}
+          {screen === 'pictures' && <PicturesScreen res={res} onBack={back} onSaved={reload} />}
           <AskHost />
         </SkinScope></main>
       </div>

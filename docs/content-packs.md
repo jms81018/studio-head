@@ -511,6 +511,23 @@ The in-game database editor (main menu) saves ordinary packs, marked as its own 
   `remove` patch) as they are. It only ever writes into a new folder or one marked `"editor": true`,
   so it never overwrites a mod you wrote yourself.
 
+## Art packs
+
+Portraits can live in a pack of their own, apart from the people they show. Mark the pack with `"ext": { "art": true }` and name each file after the person:
+
+```
+Mods/my-faces/
+  pack.json
+  images/people/q123.jpg                       the person's source id (ext.source), the same in every pack that has them
+  images/people/base__actor.dana_whitlock.png  or the record id, with ":" written "__"
+  credits.json                                 { "q123": { "name", "author", "license", "licenseUrl", "source" } }
+```
+
+- PNG, JPEG or WebP, upright 4:5 (480 × 600 is plenty).
+- The picture shows everywhere the person does: Talent, their page, casting, posters and news. The credit shows on their page.
+- A portrait that a data pack sets itself stays. Between art packs, the later one wins.
+- `Mods/my-pictures` is written by the game's Pictures screen and beats every other pack. An entry with `"hidden": true` turns down another pack's picture.
+
 ## Checking a pack
 
 ```bash

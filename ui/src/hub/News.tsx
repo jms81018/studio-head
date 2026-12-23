@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { absWeek, activeSources, fromAbsWeek, sourceCards, type Rumor } from '../../../engine';
 import { dateLabel, personName } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
+import { Portrait } from '../components/Portrait';
 import { StudioLink } from './Industry';
 import { PersonLink } from './Talent';
 
@@ -23,6 +24,18 @@ export function useLinked(): (text: string) => ReactNode {
     if (!names.size) return (t: string) => t;
     const re = new RegExp(`(?<![\\p{L}])(${[...names.keys()].sort((a, b) => b.length - a.length).map(escape).join('|')})(?![\\p{L}])`, 'gu');
     return (text: string) => text.split(re).map((part, i) => (i % 2 ? <span key={i}>{names.get(part) ?? part}</span> : part));
+  }, [db]);
+}
+
+/** A small picture of the first person a story names, when a pack has one. */
+export function useNewsFace(): (text: string) => ReactNode {
+  const db = useGame((g) => ctxOf(g)?.db);
+  return useMemo(() => {
+    const people = db ? [...Object.values(db.actors), ...Object.values(db.directors)].filter((p) => p.portrait) : [];
+    if (!people.length) return () => null;
+    const byName = new Map(people.map((p) => [personName(p), p]));
+    const re = new RegExp(`(?<![\\p{L}])(${[...byName.keys()].sort((a, b) => b.length - a.length).map(escape).join('|')})(?![\\p{L}])`, 'u');
+    return (text: string) => { const p = byName.get(re.exec(text)?.[1] ?? ''); return p ? <span className="news-face"><Portrait person={p} size={30} /></span> : null; };
   }, [db]);
 }
 
@@ -49,6 +62,7 @@ export function News() {
 
 function Archive() {
   const g = useGame();
+  const face = useNewsFace();
   const ctx = ctxOf(g)!;
   const save = g.save!;
   const linked = useLinked();
@@ -88,7 +102,7 @@ function Archive() {
       </div>
       <div className="newsweeks">
         {weeks.slice(0, shown).map(([w, lines]) => (
-          <section key={w}><h3 className="h-kicker">{dateLabel(fromAbsWeek(w))}</h3>{lines.map((t, i) => <p key={i}>{linked(t)}</p>)}</section>
+          <section key={w}><h3 className="h-kicker">{dateLabel(fromAbsWeek(w))}</h3>{lines.map((t, i) => <p key={i} style={{ overflow: 'hidden' }}>{face(t)}{linked(t)}</p>)}</section>
         ))}
       </div>
       {!weeks.length && <p className="h-empty">{weekly.length ? (star && !save.shortlist?.length ? 'Your shortlist is empty.' : 'Nothing matches.') : 'The first edition comes out next week.'}</p>}
