@@ -1,6 +1,6 @@
 # Proposal: the character pool
 
-> Status: **proposed**. Nothing here is built. It brings part of [universes.md](universes.md) forward: persistent characters and
+> Status: **approved, in the order below** (section 5 and license prices still need their own approval and measurements). Nothing here is built yet. It brings part of [universes.md](universes.md) forward: persistent characters and
 > simple crossovers. Every number is a starting guess, and none is switched on without the owner's approval.
 
 ## What exists today
@@ -104,7 +104,7 @@ Contracts should be designed knowing characters exist, so a deal can say "three 
 5. Real characters in the private mod: any time after 2.
 6. Release and production work. Recasting penalties, continuity and rival crossovers stay in versions 1.1 and 2.
 
-## Questions for the owner
+## Decided
 
-1. Is this order right, with the first half before contracts?
-2. With rights on, should other studios' characters be locked completely until buying exists?
+- The order above.
+- With rights on, other studios' characters stay locked until buying exists. New Game can turn rights off.

@@ -88,10 +88,14 @@ describe('the studio caps', () => {
     const offer = g.play.desk.offers[0]!;
     const any = { ...g.play.slate[0]!, pitch: offer.pitch, release: { year: 1987, week: 30 } };
     expect(greenlightProblems(packBase, { ...g.play, bookings: [] }, { ...any, budget: offer.budgetNeeded } as never).join(' ')).toMatch(/limit/);
-    // Play until the first film opens: its slot frees.
-    const first = Math.min(...g.play.slate.map((p) => absWeek(p.release)));
-    while (absWeek(g.play.date) < first && !g.play.over) g = advanceWeek(gameContext(packBase, g.world), g).game;
-    expect(filmsInProgress(g.play.slate)).toBe(2);
+    // Play until the first film opens (dates can slip): its slot frees that very week.
+    const opened = () => g.play.slate.filter((p) => p.result).length + g.play.films.length;
+    for (let k = 0; !opened() && k < 80 && !g.play.over; k++) {
+      expect(filmsInProgress(g.play.slate)).toBe(3);
+      g = advanceWeek(gameContext(packBase, g.world), g).game;
+    }
+    expect(opened()).toBeGreaterThan(0);
+    expect(filmsInProgress(g.play.slate)).toBe(3 - opened());
   });
 });
 

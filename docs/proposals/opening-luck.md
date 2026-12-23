@@ -1,6 +1,6 @@
 # Openings against tracking: taming luck for action, sci-fi and fantasy
 
-Status: **proposed, not applied**. Owner's question: is luck (`luckSigma` 0.5 x `volatility` 1.4) too wild for these genres?
+Status: **on** at 1.0 (owner approved). Owner's question: is luck (`luckSigma` 0.5 x `volatility` 1.4) too wild for these genres?
 
 **Yes.** How the player's openings land against tracking (weekly game, simple bot, Ninth Circle from 1985):
 

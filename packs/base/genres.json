@@ -4,7 +4,7 @@
     "name": "Action",
     "color": "#d7402b",
     "posterFont": "Impact",
-    "audienceSize": 1.0,
+    "audienceSize": 1.13,
     "internationalAppeal": 1.3,
     "familyAppeal": 25,
     "criticBias": -8,
@@ -17,7 +17,7 @@
       "drama": 0.1,
       "comedy": 0.1
     },
-    "volatility": 1.4,
+    "volatility": 1.0,
     "breakout": 0.8,
     "content": {
       "violence": 2,
@@ -116,7 +116,7 @@
     "name": "Sci-Fi",
     "color": "#2bb3c0",
     "posterFont": "Eurostile",
-    "audienceSize": 0.9,
+    "audienceSize": 1.015,
     "internationalAppeal": 1.2,
     "familyAppeal": 35,
     "criticBias": 0,
@@ -129,7 +129,7 @@
       "range": 0.2,
       "charisma": 0.15
     },
-    "volatility": 1.4,
+    "volatility": 1.0,
     "breakout": 0.8,
     "content": {
       "violence": 2,
@@ -143,7 +143,7 @@
     "name": "Fantasy",
     "color": "#7b4bb7",
     "posterFont": "Trajan",
-    "audienceSize": 0.88,
+    "audienceSize": 0.992,
     "internationalAppeal": 1.2,
     "familyAppeal": 60,
     "criticBias": -2,
@@ -156,7 +156,7 @@
       "charisma": 0.25,
       "range": 0.15
     },
-    "volatility": 1.4,
+    "volatility": 1.0,
     "breakout": 0.8,
     "content": {
       "violence": 1,

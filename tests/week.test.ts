@@ -62,7 +62,9 @@ describe('weekly game: several projects at once', () => {
     const ids: string[] = [];
     for (let i = 0; i < 3; i++) {
       if (i) g = weeks(g, 6); // stagger them so they sit in different stages
-      const plan = simplePlan(ctxOf(g), g.play)!;
+      // Some weeks the desk has nothing worth making: wait for a script, but not for long.
+      let plan = simplePlan(ctxOf(g), g.play)!;
+      for (let k = 0; !plan && k < 6; k++) { g = weeks(g, 1); plan = simplePlan(ctxOf(g), g.play)!; }
       expect(plan, `film ${i + 1} has a plan`).toBeTruthy();
       const r = greenlight(packBase, g, plan);
       g = r.game;
