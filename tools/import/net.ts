@@ -59,6 +59,23 @@ export class Net {
     return out;
   }
 
+  /** Whole Wikipedia articles (lists and tables): title asked for → wikitext, '' when there is no such page. */
+  async articles(titles: readonly string[]): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    for (const part of chunks(titles, 10)) {
+      const params = new URLSearchParams({ action: 'query', titles: part.join('|'), prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', format: 'json', formatversion: '2', maxlag: '5' });
+      const key = `pages:${part.join('|')}`;
+      const have = existsSync(this.file(key));
+      const raw = have ? gunzipSync(readFileSync(this.file(key))).toString('utf8') : JSON.stringify(await this.fetch('wikipedia', `https://en.wikipedia.org/w/api.php?${params}`, {}));
+      if (have) this.cached++; else this.save(this.file(key), raw);
+      const q = (JSON.parse(raw) as { query: { pages: { title: string; revisions?: { slots: { main: { content: string } } }[] }[]; redirects?: { from: string; to: string }[] } }).query;
+      const text = new Map(q.pages.map((x) => [x.title, x.revisions?.[0]?.slots.main.content ?? '']));
+      const to = new Map((q.redirects ?? []).map((r) => [r.from, r.to]));
+      for (const t of part) out.set(t, text.get(to.get(t) ?? t) ?? '');
+    }
+    return out;
+  }
+
   /** Details of Commons files: name asked for → file. */
   async commons(names: readonly string[], width: number): Promise<Map<string, CommonsFile>> {
     const out = new Map<string, CommonsFile>();

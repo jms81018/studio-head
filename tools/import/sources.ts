@@ -135,6 +135,8 @@ export async function fetchFilms(net: Net, from: number, to: number, minLinks: n
       if (box.budget) f.budget = box.budget;
       if (box.worldwide) f.worldwide = box.worldwide;
       if (box.domestic) f.domestic = box.domestic;
+      // Wikidata often gives the American gross as the only one: then nobody has reported the rest of the world.
+      if (f.domestic && f.worldwide && f.worldwide <= f.domestic * 1.02) delete f.worldwide;
       // Wikidata mixes in foreign distributors, so the article's list wins.
       if (box.distributors.length) f.distributors = box.distributors;
       if (box.starring.length) stars.set(f.id, box.starring);

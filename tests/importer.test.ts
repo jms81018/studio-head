@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { applyTopGrosses, openingsFrom, topGrosses, topWeekends } from '../tools/import/openings';
 import { dollars, field, names, parseInfobox } from '../tools/import/infobox';
 import { contextFor, defaultBalance, loadPacks, Rng, universeConfig } from '../engine';
 import { fsPackSource } from '../platform/node/fsPackSource';
@@ -38,6 +39,15 @@ describe('importer: reading an infobox', () => {
     expect(field(article, 'music')).toBe('');
     expect(parseInfobox('no infobox here')).toEqual({ starring: [], distributors: [] });
   });
+  it('ignores notes to editors, footnotes and rentals when it reads a gross', () => {
+    const gross = (g: string) => { const b = parseInfobox(`{{Infobox film\n| gross = ${g}\n}}\nIt made $77 million (domestic) at first.`); return [b.domestic, b.worldwide]; };
+    expect(gross('<!-- NOTE: see [[Some page#Domestic totals for details.-->$1.2&nbsp;billion')).toEqual([undefined, 1.2e9]);
+    expect(gross('$25 million{{efn|Sources vary {{sfn|Pell|1998}} about the United States.}}')).toEqual([undefined, 25e6]);
+    expect(gross('$38.2 million (US/Canada gross)<br>$30.8 million (worldwide [[theatrical rental|rentals]])')).toEqual([38.2e6, undefined]);
+    expect(gross('$13.1 million or $3.5 million (North America)')).toEqual([3.5e6, 13.1e6]);
+    expect(gross('$40 million (domestic)<br>$40 million (worldwide)')).toEqual([40e6, undefined]);
+  });
+
   it('does not call an American-only figure worldwide', () => {
     expect(parseInfobox('{{Infobox film\n| gross = $12 million (US)\n}}')).toMatchObject({ domestic: 12e6 });
     expect(parseInfobox('{{Infobox film\n| gross = $12 million (US)\n}}').worldwide).toBeUndefined();
@@ -174,5 +184,32 @@ describe('importer: choosing people and working out numbers', () => {
     const d = rateDirectors(directors, new Map(directors.map((c) => [c.id, summarize(c, crew.get(c.id)!, 2008, mid)])), input);
     const gaps = [...d.values()].map((r) => Math.max(...Object.values(r.genres)) - Math.min(...Object.values(r.genres))).sort((a, b) => a - b);
     expect(gaps[5]!).toBeGreaterThan(28);
+  });
+});
+
+describe('real opening weekends', () => {
+  const page = `{| class="wikitable"\n! # !! Weekend !! Film !! Gross\n|-\n| 1 || {{dts|1994|June|5}} || rowspan="2" | ''[[Night Ferry (1994 film)|Night Ferry]]'' || $20,500,000 || ''[[Old Hit]]'' made $9,000,000<ref>{{cite web|date=$1}}</ref>
+|-\n| 2 || {{dts|link=off|1994|6|12}} || $15,000,000 || \n|-\n| 3 || {{dts|1994|June|19}} || ''[[Paper Moon Bay]]'' || $18,000,000 ||\n|}`;
+  const film = (title: string, day: number, article?: string) => ({ id: title, title, article, links: 9, year: 1994, month: 6, day, directors: [], cast: [], billed: 0, genres: [], distributors: [], producers: [] }) as SourceFilm;
+
+  it('reads the number-one list, including films that stay on top', () => {
+    expect(topWeekends(page).map((w) => [w.film, w.gross])).toEqual([['Night Ferry (1994 film)', 20.5e6], ['Night Ferry (1994 film)', 15e6], ['Paper Moon Bay', 18e6]]);
+  });
+
+  it('uses real first runs for the biggest films, and leaves reissues out', () => {
+    const list = topGrosses(`{| class="wikitable"\n! Title !! Initial !! Lifetime !! Year\n|-\n| 1\n| ''[[Night Ferry (1994 film)|Night Ferry]]'' †\n| align="right" | $300,000,000\n| $340,000,000\n| [[List of American films of 1994|1994]]\n|}\n{| other\n|}`);
+    expect(list).toEqual([{ film: 'Night Ferry (1994 film)', year: 1994, first: 300e6, lifetime: 340e6 }]);
+    const f = { ...film('Night Ferry', 3), worldwide: 900e6 };
+    expect(applyTopGrosses([f, film('Paper Moon Bay', 10)], list)).toBe(1);
+    expect([f.domestic, f.worldwide]).toEqual([300e6, 860e6]);
+  });
+
+  it('knows who opened on top, and caps everyone else', () => {
+    const o = openingsFrom(topWeekends(page));
+    expect(o.known(film('Night Ferry', 3))).toBe(20.5e6);
+    // Reached number one later, so that weekend isn't its opening.
+    expect(o.known(film('Paper Moon Bay', 1))).toBeUndefined();
+    expect(o.ceiling(film('Paper Moon Bay', 10))).toBe(15e6);
+    expect(o.known(film('Night Ferry', 28))).toBeUndefined();
   });
 });

@@ -14,6 +14,23 @@ export function field(text: string, name: string): string {
   return text.slice(start, i).trim();
 }
 
+/** Notes to editors, footnotes and citations out: they may hold unclosed brackets, and words like "domestic" that aren't labels. */
+export function withoutNotes(raw: string): string {
+  const s = raw.replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/gi, '').replace(/<ref[\s\S]*?<\/ref>/gi, '');
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    if (!/^\{\{\s*(?:efn|refn|sfn|cite|citation|r\|)/i.test(s.slice(i, i + 16))) { out += s[i]; continue; }
+    let depth = 0;
+    let j = i;
+    for (; j < s.length; j++) {
+      const two = s.slice(j, j + 2);
+      if (two === '{{') { depth++; j++; } else if (two === '}}') { depth--; j++; if (!depth) break; }
+    }
+    i = j;
+  }
+  return out;
+}
+
 const clean = (s: string) => s.replace(/<ref[^>]*\/>/gi, '').replace(/<ref[\s\S]*?<\/ref>/gi, '').replace(/<!--[\s\S]*?-->/g, '').replace(/&nbsp;/g, ' ').replace(/\{\{(?:nbsp|efn|refn|cite)[^{}]*\}\}/gi, ' ');
 
 /** Dollar amounts in a field, in order. A range ("$90–100 million") counts as its middle. Other currencies are ignored. */
@@ -57,18 +74,23 @@ export function names(raw: string): string[] {
   return (us.length ? us : items).map((x) => x.replace(/\s*\(.*$/, '').trim()).filter((x) => x.length > 1 && x.length < 60 && !/^\(/.test(x));
 }
 
-export function parseInfobox(text: string): Infobox {
-  const gross = clean(field(text, 'gross'));
-  const all = dollars(gross);
-  const parts = gross.split(/<br\s*\/?>|\n|;|\*/i);
+export function parseInfobox(article: string): Infobox {
+  const text = withoutNotes(article);
+  // Rentals are the studio's share of the tickets, not the gross: only used when nothing else is given.
+  const pieces = clean(field(text, 'gross')).split(/<br\s*\/?>|\n|;|\*|\bor\b/i);
+  const tickets = pieces.filter((p) => !/rental/i.test(p));
+  const parts = tickets.some((p) => dollars(p).length) ? tickets : pieces;
+  const all = parts.flatMap(dollars);
   const near = (re: RegExp) => { for (const p of parts) if (re.test(p)) { const d = dollars(p); if (d.length) return d[0]; } return undefined; };
-  const domestic = near(/domestic|united states|north america|\bU\.?S\.?\b(?!\$)/i);
-  const worldwide = near(/world|total|international/i) ?? (all.length ? Math.max(...all) : undefined);
+  const domestic = near(/domestic|united states|north america|\bU\.?S\.?\b(?!\s*\$)/i);
+  const stated = near(/world|total|international/i) ?? (all.length ? Math.max(...all) : undefined);
+  // A "worldwide" figure no bigger than the American one only repeats it.
+  const worldwide = stated && domestic && stated <= domestic * 1.02 ? undefined : stated;
   const budget = dollars(field(text, 'budget'))[0];
   return {
     ...(budget ? { budget } : {}),
     // Only an American figure: the rest of the world is unknown, so no worldwide total.
-    ...(worldwide && !(domestic && all.length === 1) ? { worldwide } : {}), ...(domestic ? { domestic } : {}),
+    ...(worldwide ? { worldwide } : {}), ...(domestic ? { domestic } : {}),
     starring: credited(field(text, 'starring')), distributors: names(field(text, 'distributor')),
   };
 }

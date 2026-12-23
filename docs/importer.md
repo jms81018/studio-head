@@ -106,8 +106,8 @@ A value the source lacks is worked out by a fixed rule and listed in the record'
 |---|---|
 | Budget | takings divided by the genre's usual return; without takings, 70% of the genre's usual cost that year |
 | Takings | budget times the genre's usual return |
-| American share | the year's usual split between America and abroad |
-| Opening weekend (always) | a fixed share of American takings by genre |
+| American share | real for films on Wikipedia's list of the biggest American grosses (first run only); otherwise the year's usual split between America and abroad |
+| Opening weekend | real for films that opened at number one from 1982 (Wikipedia's yearly lists); otherwise the genre's usual share of American takings, at the level known openings around that year show, and never above that weekend's number one |
 | Critic or audience score | the other score, else the genre's middle score |
 | Rating | the genre's most common |
 
