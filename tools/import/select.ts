@@ -1,0 +1,57 @@
+import type { Fame, CareerCredit } from './fame';
+import type { SourcePerson } from './sources';
+
+export interface Candidate {
+  id: string;
+  person: SourcePerson;
+  fame: Fame;
+  /** Fame four years later, from films released after the start: used only to spot people about to break out. */
+  later: number;
+  why: 'always include' | 'known name' | 'about to break out';
+}
+export interface Selection { chosen: Candidate[]; missed: Candidate[]; refused: { name: string; why: string }[] }
+
+/** Why someone can't be in the game, or nothing. Adults only, alive when the game opens, and working. */
+export function barred(p: SourcePerson, startYear: number): string | undefined {
+  if (!p.born) return 'no birth date in the source';
+  if (Number(p.born.slice(0, 4)) > startYear - 19) return 'under 18 at some point in the first year, or no more than 18';
+  if (p.died && p.died < `${startYear}-01-01`) return 'died before the game opens';
+  return undefined;
+}
+
+/**
+ * Who makes the cut. Everyone on the always-include list, then the most famous as of the start, then a share of places
+ * kept for people whose careers took off in the next few years.
+ */
+export function select(
+  credits: Map<string, CareerCredit[]>, people: ReadonlyMap<string, SourcePerson>, now: Map<string, Fame>, later: Map<string, Fame>,
+  o: { count: number; rising: number; startYear: number; always: ReadonlySet<string>; exclude?: ReadonlySet<string>; activeSince: number; minBilled: number },
+): Selection {
+  const refused: Selection['refused'] = [];
+  const pool: Candidate[] = [];
+  for (const [id, person] of people) {
+    const list = credits.get(id);
+    if (!list || o.exclude?.has(id)) continue;
+    const always = o.always.has(id);
+    const why = barred(person, o.startYear);
+    if (why) { if (always) refused.push({ name: person.name, why }); continue; }
+    const before = list.filter((c) => c.film.year < o.startYear);
+    if (!before.length) { if (always) refused.push({ name: person.name, why: 'no film in the source before the game opens (they can arrive in the second batch)' }); continue; }
+    if (!always && (!before.some((c) => c.film.year >= o.activeSince) || before.filter((c) => c.weight > 0.1).length < o.minBilled)) continue;
+    pool.push({ id, person, fame: now.get(id)!, later: later.get(id)?.score ?? 0, why: always ? 'always include' : 'known name' });
+  }
+  const score = (c: Candidate) => c.fame.score;
+  pool.sort((a, b) => score(b) - score(a) || a.id.localeCompare(b.id));
+  const chosen = pool.filter((c) => c.why === 'always include');
+  const known = pool.filter((c) => c.why === 'known name');
+  chosen.push(...known.splice(0, Math.max(0, o.count - o.rising - chosen.length)));
+  // Rising: biggest gain in the four years after the start, young or new enough for it to be a breakthrough.
+  const gain = (c: Candidate) => c.later - c.fame.score;
+  const rising = known.filter((c) => o.startYear - (c.person.firstFilm ?? 0) <= 14 || o.startYear - Number(c.person.born!.slice(0, 4)) <= 32)
+    .sort((a, b) => gain(b) - gain(a) || a.id.localeCompare(b.id)).slice(0, Math.max(0, o.count - chosen.length));
+  for (const c of rising) chosen.push({ ...c, why: 'about to break out' });
+  const have = new Set(chosen.map((c) => c.id));
+  // Places no rising name could fill go to the next most famous.
+  for (const c of known) if (chosen.length < o.count && !have.has(c.id)) { chosen.push(c); have.add(c.id); }
+  return { chosen, missed: known.filter((c) => !have.has(c.id)).slice(0, 80), refused };
+}

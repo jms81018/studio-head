@@ -160,6 +160,7 @@ node tools/dev/browser-check.cjs                               # with npm run de
                                                                # real browser, screenshots to reports/screens/
 node tools/dev/campaign-check.cjs                              # with npm run dev running: trailer, press tour, spend and date changes
 node tools/dev/casting-check.cjs                               # with npm run dev running: parts, Cast the rest, on a full event-size cast
+npm run import:world                                          # build a private real-world universe (docs/importer.md)
 node tools/dev/universe-check.cjs                              # with npm run dev running: play in a replacement universe
 node tools/dev/agents-check.cjs                                # with npm run dev running: agents' letters, answers and the Agents page
 node tools/dev/industry-check.cjs                              # with npm run dev running: Industry, studio pages, News and gossip

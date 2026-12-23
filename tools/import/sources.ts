@@ -1,0 +1,215 @@
+import { chunks, type Net } from './net';
+import { parseInfobox } from './infobox';
+
+/** What the sources say, before any selection or estimating. Ids are Wikidata's (Q numbers). */
+export interface SourceFilm {
+  id: string;
+  title: string;
+  article?: string;
+  /** How many Wikipedia languages cover it: a rough measure of how well known it is today. */
+  links: number;
+  year: number;
+  month: number;
+  day: number;
+  directors: string[];
+  /** Billing order where the infobox gives one, then the rest of the listed cast. */
+  cast: string[];
+  billed: number;
+  genres: string[];
+  distributors: string[];
+  producers: string[];
+  series?: string;
+  mpa?: string;
+  critic?: number;
+  audience?: number;
+  /** Dollars of the year. */
+  budget?: number;
+  worldwide?: number;
+  domestic?: number;
+}
+
+export interface SourcePerson {
+  id: string;
+  name: string;
+  article?: string;
+  links: number;
+  born?: string;
+  died?: string;
+  gender?: string;
+  countries: string[];
+  image?: string;
+  workStart?: number;
+  firstFilm?: number;
+  /** Major awards won and nominations, by year. */
+  awards: { year?: number; name: string; won: boolean }[];
+  occupations: string[];
+}
+
+const ANIMATED = 'wd:Q29168811 wd:Q202866 wd:Q20650540';
+const usa = 'wd:Q30';
+const say = (s: string) => process.stdout.write(`\r  ${s.padEnd(70)}`);
+const values = (ids: readonly string[]) => ids.map((i) => `wd:${i}`).join(' ');
+const push = <T>(m: Map<string, T[]>, k: string, v: T) => { const l = m.get(k); if (!l) m.set(k, [v]); else if (!l.includes(v)) l.push(v); };
+
+/** Theatrical-scale American films (including co-productions) first shown in these years. */
+export async function fetchFilms(net: Net, from: number, to: number, minLinks: number): Promise<SourceFilm[]> {
+  const films = new Map<string, SourceFilm>();
+  // Two quick lists: live-action films year by year (by date, which the service can look up fast), then all animated ones.
+  const found = new Map<string, { links: number; date: string }>();
+  const note = (rows: Record<string, string>[]) => {
+    for (const r of rows) { const h = found.get(r.f!); if (!h || r.dt! < h.date) found.set(r.f!, { links: Number(r.sl), date: r.dt! }); }
+  };
+  for (let y = from; y <= to; y++) {
+    say(`film list ${y}`);
+    note(await net.sparql(`SELECT DISTINCT ?f ?sl ?dt WHERE { ?f wdt:P577 ?dt. hint:Prior hint:rangeSafe true.
+      FILTER(?dt >= "${y}-01-01T00:00:00Z"^^xsd:dateTime && ?dt < "${y + 1}-01-01T00:00:00Z"^^xsd:dateTime)
+      ?f wdt:P495 ${usa}; wdt:P31 wd:Q11424; wikibase:sitelinks ?sl. FILTER(?sl >= ${minLinks}) }`));
+  }
+  note(await net.sparql(`SELECT DISTINCT ?f ?sl ?dt WHERE { VALUES ?k { ${ANIMATED} } ?f wdt:P31 ?k; wdt:P495 ${usa}; wikibase:sitelinks ?sl; wdt:P577 ?dt. FILTER(?sl >= ${minLinks}) }`));
+  const inRange = [...found].filter(([, f]) => { const y = new Date(f.date).getUTCFullYear(); return y >= from && y <= to; });
+  let n = 0;
+  for (const part of chunks(inRange.map(([id]) => id).sort(), 200)) {
+    say(`film titles ${(n += part.length)} of ${inRange.length}`);
+    // Television films, shorts and documentaries are left out.
+    const rows = await net.sparql(`SELECT ?f ?title ?article WHERE { VALUES ?f { ${values(part)} } ?f rdfs:label ?title. FILTER(lang(?title) = "en")
+      FILTER NOT EXISTS { ?f wdt:P31 wd:Q506240 } FILTER NOT EXISTS { ?f wdt:P31 wd:Q24862 } FILTER NOT EXISTS { ?f wdt:P136 wd:Q93204 }
+      OPTIONAL { ?a schema:about ?f; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?article } }`);
+    for (const r of rows) {
+      const { links, date } = found.get(r.f!)!;
+      const d = new Date(date);
+      films.set(r.f!, { id: r.f!, title: r.title!, article: r.article, links, year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate(), directors: [], cast: [], billed: 0, genres: [], distributors: [], producers: [] });
+    }
+  }
+  const ids = [...films.keys()].sort();
+  const usDate = new Map<string, string>();
+  const scores = new Map<string, { by: string; how: string; v: string }[]>();
+  n = 0;
+  for (const part of chunks(ids, 120)) {
+    say(`film details ${(n += part.length)} of ${ids.length}`);
+    const v = values(part);
+    const facts = await net.sparql(`SELECT ?f ?p ?v ?vl WHERE { VALUES ?f { ${v} } VALUES ?p { wdt:P57 wdt:P161 wdt:P725 wdt:P136 wdt:P750 wdt:P272 wdt:P179 wdt:P1657 } ?f ?p ?v. OPTIONAL { ?v rdfs:label ?vl FILTER(lang(?vl) = "en") } }`);
+    for (const r of facts) {
+      const f = films.get(r.f!)!;
+      const add = (l: string[], x: string | undefined) => { if (x && !l.includes(x)) l.push(x); };
+      switch (r.p!.split('/').pop()) {
+        case 'P57': add(f.directors, r.v); break;
+        case 'P161': case 'P725': add(f.cast, r.v); break;
+        case 'P136': add(f.genres, r.vl); break;
+        case 'P750': add(f.distributors, r.vl); break;
+        case 'P272': add(f.producers, r.vl); break;
+        case 'P179': f.series ??= r.vl; break;
+        case 'P1657': f.mpa ??= r.vl; break;
+      }
+    }
+    for (const r of await net.sparql(`SELECT ?f ?by ?how ?v WHERE { VALUES ?f { ${v} } VALUES ?by { wd:Q105584 wd:Q150248 wd:Q37312 wd:Q2972775 } ?f p:P444 ?s. ?s ps:P444 ?v; pq:P447 ?by. OPTIONAL { ?s pq:P459 ?how } }`)) {
+      push(scores as Map<string, unknown[]>, r.f!, { by: r.by!, how: r.how ?? '', v: r.v! });
+    }
+    for (const r of await net.sparql(`SELECT ?f (MIN(?d) AS ?date) WHERE { VALUES ?f { ${v} } ?f p:P577 ?s. ?s ps:P577 ?d; pq:P291 ${usa} } GROUP BY ?f`)) usDate.set(r.f!, r.date!);
+    for (const r of await net.sparql(`SELECT ?f ?p (MAX(?a) AS ?amount) WHERE { VALUES ?f { ${v} } VALUES (?p ?n) { (p:P2142 psv:P2142) (p:P2130 psv:P2130) } ?f ?p ?s. ?s ?n ?x. ?x wikibase:quantityAmount ?a; wikibase:quantityUnit wd:Q4917 } GROUP BY ?f ?p`)) {
+      const f = films.get(r.f!)!;
+      if (r.p!.endsWith('P2142')) f.worldwide = Number(r.amount); else f.budget = Number(r.amount);
+    }
+  }
+  for (const f of films.values()) {
+    const d = usDate.get(f.id);
+    if (d && Math.abs(new Date(d).getUTCFullYear() - f.year) <= 1) { const x = new Date(d); f.year = x.getUTCFullYear(); f.month = x.getUTCMonth() + 1; f.day = x.getUTCDate(); }
+    Object.assign(f, readScores(scores.get(f.id) ?? []));
+  }
+
+  // Wikipedia's infobox: money, billing order, distributor.
+  const withArticle = [...films.values()].filter((f) => f.article).sort((a, b) => a.id.localeCompare(b.id));
+  const stars = new Map<string, string[]>();
+  n = 0;
+  for (const part of chunks(withArticle, 50)) {
+    say(`film articles ${(n += part.length)} of ${withArticle.length}`);
+    const text = await net.intros(part.map((f) => f.article!));
+    for (const f of part) {
+      const box = parseInfobox(text.get(f.article!) ?? '');
+      if (box.budget) f.budget = box.budget;
+      if (box.worldwide) f.worldwide = box.worldwide;
+      if (box.domestic) f.domestic = box.domestic;
+      // Wikidata mixes in foreign distributors, so the article's list wins.
+      if (box.distributors.length) f.distributors = box.distributors;
+      if (box.starring.length) stars.set(f.id, box.starring);
+    }
+  }
+  const titles = [...new Set([...stars.values()].flat())].sort();
+  const people = new Map<string, string>();
+  n = 0;
+  for (const part of chunks(titles, 150)) {
+    say(`matching cast names ${(n += part.length)} of ${titles.length}`);
+    for (const r of await net.sparql(`SELECT ?t ?p WHERE { VALUES ?n { ${part.map((t) => `${JSON.stringify(t)}@en`).join(' ')} } ?a schema:name ?n; schema:isPartOf <https://en.wikipedia.org/>; schema:about ?p. BIND(STR(?n) AS ?t) }`)) people.set(r.t!, r.p!);
+  }
+  for (const [id, names] of stars) {
+    const f = films.get(id)!;
+    const billed = [...new Set(names.map((t) => people.get(t)).filter((p): p is string => !!p))];
+    f.cast = [...billed, ...f.cast.filter((c) => !billed.includes(c))];
+    f.billed = billed.length;
+  }
+  say('');
+  return [...films.values()].sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** Critics: the review aggregators' percentages, averaged. Audience: the user rating or the exit-poll grade. */
+export function readScores(rows: { by: string; how: string; v: string }[]): { critic?: number; audience?: number } {
+  const critic: number[] = [];
+  const audience: number[] = [];
+  for (const { by, v } of rows) {
+    const pct = /^(\d{1,3})\s*%$/.exec(v);
+    const of = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+)$/.exec(v);
+    const grade = /^([A-F])([+-]?)$/.exec(v);
+    if (grade) audience.push(Math.max(20, 92 - (grade[1]!.charCodeAt(0) - 65) * 15 + (grade[2] === '+' ? 5 : grade[2] === '-' ? -5 : 0)));
+    else if (by === 'Q37312' && of) audience.push((Number(of[1]) / Number(of[2])) * 100);
+    else if (pct && Number(pct[1]) <= 100) critic.push(Number(pct[1]));
+    else if (of && Number(of[2]) === 100) critic.push(Number(of[1]));
+  }
+  const mean = (l: number[]) => (l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length) : undefined);
+  return { ...(critic.length ? { critic: mean(critic) } : {}), ...(audience.length ? { audience: mean(audience) } : {}) };
+}
+
+export async function fetchPeople(net: Net, ids: readonly string[]): Promise<Map<string, SourcePerson>> {
+  const out = new Map<string, SourcePerson>();
+  let n = 0;
+  for (const part of chunks([...ids].sort(), 150)) {
+    say(`people ${(n += part.length)} of ${ids.length}`);
+    const v = values(part);
+    for (const r of await net.sparql(`SELECT ?p ?name ?article ?links ?human WHERE { VALUES ?p { ${v} } ?p wikibase:sitelinks ?links. BIND(EXISTS { ?p wdt:P31 wd:Q5 } AS ?human) OPTIONAL { ?p rdfs:label ?name FILTER(lang(?name) = "en") } OPTIONAL { ?a schema:about ?p; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?article } }`)) {
+      if (r.name && r.human === 'true') out.set(r.p!, { id: r.p!, name: r.name, article: r.article, links: Number(r.links), countries: [], awards: [], occupations: [] });
+    }
+    for (const r of await net.sparql(`SELECT ?p ?k ?v ?vl ?prec WHERE { VALUES ?p { ${v} } { VALUES ?k { wdt:P21 wdt:P18 wdt:P2031 wdt:P106 wdt:P570 } ?p ?k ?v. OPTIONAL { ?v rdfs:label ?vl FILTER(lang(?vl) = "en") } } UNION { ?p wdt:P27 ?c. ?c wdt:P297 ?v. BIND(wdt:P27 AS ?k) } UNION { ?p p:P569/psv:P569 ?b. ?b wikibase:timeValue ?v; wikibase:timePrecision ?prec. BIND(wdt:P569 AS ?k) } }`)) {
+      const p = out.get(r.p!);
+      if (!p) continue;
+      switch (r.k!.split('/').pop()) {
+        case 'P21': p.gender ??= r.vl; break;
+        case 'P18': p.image ??= decodeURIComponent(r.v!.split('/').pop()!); break;
+        case 'P2031': p.workStart = Math.min(p.workStart ?? 9999, new Date(r.v!).getUTCFullYear()); break;
+        case 'P106': if (r.vl && !p.occupations.includes(r.vl)) p.occupations.push(r.vl); break;
+        case 'P27': if (!p.countries.includes(r.v!)) p.countries.push(r.v!); break;
+        // A birth year is enough; vaguer dates (precision below 9) are not used.
+        case 'P569': if (Number(r.prec) >= 9) p.born = !p.born || r.v! < p.born ? r.v!.slice(0, Number(r.prec) >= 11 ? 10 : 4) : p.born; break;
+        case 'P570': p.died = r.v!.slice(0, 10); break;
+      }
+    }
+    for (const r of await net.sparql(`SELECT ?p (MIN(YEAR(?d)) AS ?first) WHERE { VALUES ?p { ${v} } { ?f wdt:P161 ?p } UNION { ?f wdt:P57 ?p } UNION { ?f wdt:P725 ?p } ?f wdt:P577 ?d } GROUP BY ?p`)) {
+      const p = out.get(r.p!);
+      if (p) p.firstFilm = Number(r.first);
+    }
+    // The big four film awards: anything whose award belongs to them (Q19020 Academy, Q1011547 Golden Globe, Q732997 BAFTA, Q268200 SAG).
+    for (const r of await net.sparql(`SELECT ?p ?won ?name ?year WHERE { VALUES ?p { ${v} } { ?p p:P166 ?s. ?s ps:P166 ?a. BIND(1 AS ?won) } UNION { ?p p:P1411 ?s. ?s ps:P1411 ?a. BIND(0 AS ?won) }
+      ?a (wdt:P31|wdt:P361|wdt:P279) ?body. VALUES ?body { wd:Q19020 wd:Q1011547 wd:Q732997 wd:Q268200 } ?a rdfs:label ?name FILTER(lang(?name) = "en") OPTIONAL { ?s pq:P585 ?t. BIND(YEAR(?t) AS ?year) } }`)) {
+      if (/\b(Act(or|ress)|Direct(or|ing))\b/.test(r.name!)) out.get(r.p!)?.awards.push({ ...(r.year ? { year: Number(r.year) } : {}), name: r.name!, won: r.won === '1' });
+    }
+  }
+  say('');
+  return out;
+}
+
+/** People by typed name (the "always include" list): the best-known person with exactly that English name and a film job. */
+export async function findPeople(net: Net, names: readonly string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (const part of chunks([...new Set(names)].sort(), 40)) {
+    const rows = await net.sparql(`SELECT ?n ?p ?links WHERE { VALUES ?n { ${part.map((t) => `${JSON.stringify(t)}@en`).join(' ')} } ?p rdfs:label ?n; wdt:P31 wd:Q5; wikibase:sitelinks ?links. FILTER(EXISTS { ?f wdt:P161 ?p } || EXISTS { ?f wdt:P57 ?p }) } ORDER BY DESC(?links)`);
+    for (const r of rows) if (!out.has(r.n!)) out.set(r.n!, r.p!);
+  }
+  return out;
+}

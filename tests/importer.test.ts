@@ -1,0 +1,127 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { dollars, field, names, parseInfobox } from '../tools/import/infobox';
+import { contextFor, defaultBalance, loadPacks, Rng, universeConfig } from '../engine';
+import { fsPackSource } from '../platform/node/fsPackSource';
+import { creditsByPerson, fameAt } from '../tools/import/fame';
+import { barred, select } from '../tools/import/select';
+import { baseSpread, quantile, rateActors, rateDirectors, summarize } from '../tools/import/stats';
+import { insideRepo } from '../tools/import/world';
+import { readScores, type SourceFilm, type SourcePerson } from '../tools/import/sources';
+
+/** Invented articles only: this repo holds no real-world data. */
+const article = `{{Infobox film
+| name = The Paper Lighthouse
+| starring = {{Plainlist|
+* [[Ada Quill]]
+* [[Tom Brask (actor)|Tom Brask]]
+* [[ivo Lund#Career|Ivo]]
+}}
+| distributor = {{ubl|[[Bluebell Pictures]] (United States)|Overseas Films (International)}}
+| budget = $90–100 million<ref>{{cite web|title=x|cost=$5}}</ref>
+| gross = $120.5 million (domestic)<br/>$301,250,000 (worldwide)
+}} '''The Paper Lighthouse''' is a film.`;
+
+describe('importer: reading an infobox', () => {
+  it('reads money, billing order and the American distributor', () => {
+    expect(parseInfobox(article)).toEqual({ budget: 95e6, worldwide: 301250000, domestic: 120.5e6, starring: ['Ada Quill', 'Tom Brask (actor)', 'Ivo Lund'], distributors: ['Bluebell Pictures'] });
+  });
+  it('ignores other currencies and references, and copes with a missing field', () => {
+    expect(dollars('£20 million (C$30 million)')).toEqual([]);
+    expect(dollars('US$2.5 million')).toEqual([2.5e6]);
+    expect(dollars('{{US$|64 million}}')).toEqual([64e6]);
+    expect(field(article, 'music')).toBe('');
+    expect(parseInfobox('no infobox here')).toEqual({ starring: [], distributors: [] });
+  });
+  it('does not call an American-only figure worldwide', () => {
+    expect(parseInfobox('{{Infobox film\n| gross = $12 million (US)\n}}')).toMatchObject({ domestic: 12e6 });
+    expect(parseInfobox('{{Infobox film\n| gross = $12 million (US)\n}}').worldwide).toBeUndefined();
+  });
+  it('splits plain lists', () => { expect(names('Bluebell<br />[[Redwood (company)|Redwood]]')).toEqual(['Bluebell', 'Redwood']); });
+  it('turns review scores into critic and audience numbers', () => {
+    expect(readScores([{ by: 'Q105584', how: '', v: '80%' }, { by: 'Q150248', how: '', v: '70/100' }, { by: 'Q37312', how: '', v: '7.4/10' }])).toEqual({ critic: 75, audience: 74 });
+    expect(readScores([{ by: 'Q2972775', how: '', v: 'A-' }])).toEqual({ audience: 87 });
+  });
+});
+
+describe('importer: keeping its output out of the repo', () => {
+  it('knows a code folder from an ordinary one', () => {
+    expect(insideRepo(process.cwd())).toBe(true);
+    expect(insideRepo(join(process.cwd(), 'not', 'there', 'yet'))).toBe(true);
+    expect(insideRepo(mkdtempSync(join(tmpdir(), 'sh-out-')))).toBe(false);
+  });
+  it('no tracked file holds imported records', () => {
+    const files = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter((f) => f.endsWith('.json') && !f.startsWith('package'));
+    expect(files.length).toBeGreaterThan(20);
+    for (const f of files) expect(/"real_\d{4}:|"source":\s*"Q\d+"/.test(readFileSync(f, 'utf8')), f).toBe(false);
+  });
+  it('git ignores the output folders', () => {
+    for (const f of ['Mods/real-2008/actors.json', 'packs/real-2008/pack.json', 'Importer/cache/x.json.gz', 'examples/real-1999/films.json']) {
+      expect(() => execFileSync('git', ['check-ignore', '-q', f])).not.toThrow();
+    }
+  });
+});
+
+describe('importer: choosing people and working out numbers', () => {
+  // An invented industry: 60 actors, 12 directors, 400 films.
+  const rng = new Rng('industry');
+  const KINDS = ['action film', 'comedy film', 'drama film', 'horror film', 'science fiction film', 'fantasy film', 'thriller film', 'romance film', 'animated film'];
+  const people = new Map<string, SourcePerson>(Array.from({ length: 72 }, (_, i) => {
+    const born = i === 5 ? 1990 : i === 6 ? 1989 : 1935 + rng.int(0, 48);
+    return [`Q${i}`, { id: `Q${i}`, name: `Person ${i}`, links: 10, born: String(born), ...(i === 7 ? { died: '2006-05-05' } : {}), gender: 'female', countries: ['US'], firstFilm: Math.max(1980, born + 18), awards: i % 9 === 0 ? [{ year: 2001, name: 'Academy Award for Best Actress', won: true }] : [], occupations: [] }] as const;
+  }));
+  const films: SourceFilm[] = Array.from({ length: 400 }, (_, i) => {
+    const cast = [...new Set([0, 1, 2, 3].map(() => `Q${Math.floor(60 * rng.next() ** 1.7)}`))];
+    const kind = Number(cast[0]!.slice(1)) % 9;
+    return { id: `Q${1000 + i}`, title: `Film ${i}`, links: rng.int(10, 60), year: rng.int(1985, 2011), month: 5, day: 9, directors: [`Q${60 + (kind + rng.int(0, 1) * 3) % 12}`], cast, billed: cast.length, genres: [KINDS[kind]!], distributors: ['Bluebell'], producers: [], budget: 40e6, worldwide: rng.int(5, 400) * 1e6, critic: rng.int(10, 95), audience: rng.int(40, 85) };
+  });
+  const universe = { startYear: 2008, inventNewcomers: false, rollHidden: true };
+  const cfg = universeConfig(defaultBalance, universe);
+  const cast = creditsByPerson(cfg, films, 'cast', 2008);
+  const crew = creditsByPerson(cfg, films, 'directors', 2008);
+  const pick = (credits: typeof cast, count: number, rising: number, always: string[] = []) =>
+    select(credits, people, fameAt(credits, people, 2007), fameAt(credits, people, 2012), { count, rising, startYear: 2008, always: new Set(always), activeSince: 2003, minBilled: 3 });
+
+  it('takes adults only, the living, and everyone asked for', () => {
+    const s = pick(cast, 30, 8, ['Q5', 'Q7', 'Q44']);
+    const ids = s.chosen.map((c) => c.id);
+    expect(ids).toHaveLength(30);
+    expect(ids).toContain('Q44');
+    expect(ids).not.toContain('Q5');
+    expect(ids).not.toContain('Q7');
+    expect(s.refused.map((r) => r.name).sort()).toEqual(['Person 5', 'Person 7']);
+    expect(s.chosen.filter((c) => c.why === 'about to break out').length).toBeGreaterThan(3);
+    expect(barred(people.get('Q6')!, 2008)).toBeUndefined();
+  });
+
+  it('fame never uses films from after the start', () => {
+    const before = fameAt(cast, people, 2007);
+    const only = fameAt(creditsByPerson(cfg, films.filter((f) => f.year < 2008), 'cast', 2008), people, 2007);
+    expect(before).toEqual(only);
+  });
+
+  it("gives the base pack's spread, all nine genres and real specialists", async () => {
+    const base = await loadPacks(fsPackSource('packs'));
+    const spread = baseSpread(contextFor(base, defaultBalance), 1985);
+    const input = { startYear: 2008, feeYear: 2008, universe: { ...contextFor(base, cfg), universe }, base: spread };
+    const mid = { critic: 55, audience: 63 };
+    const chosen = pick(cast, 40, 8).chosen;
+    const rated = rateActors(chosen, new Map(chosen.map((c) => [c.id, summarize(c, cast.get(c.id)!, 2008, mid)])), input);
+    const draws = chosen.map((c) => rated.get(c.id)!.now.draw!);
+    expect(Math.max(...draws)).toBe(Math.max(...spread.actor.draw!));
+    expect(Math.abs(quantile([...draws].sort((a, b) => a - b), 0.5) - quantile([...spread.actor.draw!].sort((a, b) => a - b), 0.5))).toBeLessThan(2);
+    for (const c of chosen) {
+      const r = rated.get(c.id)!;
+      expect(Object.keys(r.genres)).toHaveLength(9);
+      expect(r.fee).toBeGreaterThan(0);
+      for (const v of Object.values(r.stats)) { expect(v).toBeGreaterThanOrEqual(1); expect(v).toBeLessThanOrEqual(99); }
+    }
+    const directors = pick(crew, 10, 1).chosen;
+    const d = rateDirectors(directors, new Map(directors.map((c) => [c.id, summarize(c, crew.get(c.id)!, 2008, mid)])), input);
+    const gaps = [...d.values()].map((r) => Math.max(...Object.values(r.genres)) - Math.min(...Object.values(r.genres))).sort((a, b) => a - b);
+    expect(gaps[5]!).toBeGreaterThan(14);
+  });
+});

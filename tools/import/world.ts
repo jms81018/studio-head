@@ -1,0 +1,247 @@
+/**
+ * Builds a private "replacement universe" mod from open data: real studios, people and film history up to a start year.
+ *   npm run import:world                     # first run and every rerun
+ *   npm run import:world -- --start 2008 --out "D:\Somewhere"
+ * Nothing it writes may be put in this repo (which is public); it refuses to write inside a git checkout.
+ * How every number is worked out: docs/importer.md.
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { contextFor, convertMoney, defaultBalance, directorFee, loadPacks, type Actor, type Director, type Film } from '../../engine';
+import { universeConfig } from '../../engine/world/universe';
+import { fsPackSource } from '../../platform/node/fsPackSource';
+import { FOLDER_NAME } from '../../platform/desktop/folders';
+import { billing, creditsByPerson, fameAt } from './fame';
+import { filmMaker } from './films';
+import { GENRES, type G } from './genres';
+import { Net } from './net';
+import { select, type Candidate, type Selection } from './select';
+import { fetchFilms, fetchPeople, findPeople, type SourceFilm } from './sources';
+import { baseSpread, debutOf, rateActors, rateDirectors, summarize, type Rated } from './stats';
+import { pickStudios, rateStudios, type StudioChoice } from './studios';
+
+const arg = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : undefined; };
+const START = Number(arg('start') ?? 2008);
+const ACTORS = Number(arg('actors') ?? 300);
+const DIRECTORS = Number(arg('directors') ?? 50);
+const STUDIOS = 16;
+const FILMS_PER_YEAR = 150;
+const MIN_LINKS = 10;
+
+/** Is this folder inside a git checkout (this repo or any other)? */
+export function insideRepo(dir: string): boolean {
+  for (let d = resolve(dir); ; d = dirname(d)) {
+    if (existsSync(join(d, '.git'))) return true;
+    if (dirname(d) === d) return false;
+  }
+}
+
+/** The Documents folder, wherever Windows has moved it (OneDrive does). */
+function documents(): string {
+  if (process.platform === 'win32') {
+    try {
+      const d = execFileSync('powershell.exe', ['-NoProfile', '-Command', "[Console]::OutputEncoding=[Text.Encoding]::UTF8; [Environment]::GetFolderPath('MyDocuments')"], { encoding: 'utf8' }).trim();
+      if (d) return d;
+    } catch { /* fall through */ }
+  }
+  return join(homedir(), 'Documents');
+}
+
+const write = (file: string, data: unknown) => writeFileSync(file, typeof data === 'string' ? data : `${JSON.stringify(data, null, 1)}\n`, 'utf8');
+/** A text file someone may have saved from Notepad. */
+const read = (file: string) => readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+
+const ALWAYS = `# Always include
+#
+# Type one name per line, spelled as on the person's English Wikipedia page, then run
+#   npm run import:world
+# again. Everyone here is added whatever their fame, taking a place from the least famous.
+# To be sure of the right person, use the page's exact title (for example "Pat Smith (actor)") or their Wikidata number (Q123).
+# Put a minus in front of a name to leave that person out.
+#
+`;
+
+async function main() {
+  const root = resolve(arg('out') ?? join(documents(), FOLDER_NAME));
+  if (insideRepo(root)) throw new Error(`${root} is inside a code repository. This data must stay out of it: choose another folder with --out.`);
+  const work = join(root, 'Importer');
+  const mod = join(root, 'Mods', `real-${START}`);
+  mkdirSync(work, { recursive: true });
+  const alwaysFile = join(work, 'always-include.txt');
+  if (!existsSync(alwaysFile)) write(alwaysFile, ALWAYS);
+  const studioFile = join(work, 'studios.json');
+  const settings: StudioChoice[] = existsSync(studioFile) ? (JSON.parse(read(studioFile)) as { studios: StudioChoice[] }).studios : [];
+
+  console.log(`Building the ${START} universe. The first run downloads for a while; reruns reuse it.\n`);
+  const net = new Net(join(work, 'cache'));
+  const base = await loadPacks(fsPackSource(fileURLToPath(new URL('../../packs', import.meta.url))));
+  const universe = { startYear: START, inventNewcomers: false, rollHidden: true };
+  const ctx = { ...contextFor(base, universeConfig(defaultBalance, universe)), universe };
+  const cfg = ctx.cfg;
+
+  // 1. Films, from well before the start (so careers have a past) to four years after (to spot rising names).
+  const films = await fetchFilms(net, 1980, START + 4, MIN_LINKS);
+  const past = films.filter((f) => f.year < START);
+  const actorCredits = creditsByPerson(cfg, films, 'cast', START);
+  const directorCredits = creditsByPerson(cfg, films, 'directors', START);
+
+  // 2. The people worth looking up, and the ones asked for by name.
+  const lines = read(alwaysFile).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const wanted = lines.filter((l) => !l.startsWith('-'));
+  const unwanted = lines.filter((l) => l.startsWith('-')).map((l) => l.slice(1).trim());
+  const named = await findPeople(net, lines.map((l) => l.replace(/^-\s*/, '')).filter((l) => !/^Q\d+$/.test(l)));
+  const idOf = (l: string) => (/^Q\d+$/.test(l) ? l : named.get(l));
+  const always = new Set(wanted.map(idOf).filter((x): x is string => !!x));
+  const never = new Set(unwanted.map(idOf).filter((x): x is string => !!x));
+  const notFound = lines.map((l) => l.replace(/^-\s*/, '')).filter((l) => !idOf(l));
+  const look = new Set(always);
+  for (const [id, l] of actorCredits) if (l.filter((c) => c.weight > 0.1 && c.film.year >= 1990).length >= 2) look.add(id);
+  for (const [id, l] of directorCredits) if (l.filter((c) => c.film.year >= 1990).length >= 2) look.add(id);
+  const people = await fetchPeople(net, [...look]);
+
+  // 3. Fame at the start, and four years on; directors first, so nobody is in twice.
+  const rank = (credits: typeof actorCredits, count: number, rising: number, exclude: ReadonlySet<string>, who: ReadonlySet<string>, minBilled: number): Selection =>
+    select(credits, people, fameAt(credits, people, START - 1), fameAt(credits, people, START + 4), { count, rising, startYear: START, always: who, exclude, activeSince: START - 5, minBilled });
+  const actorFame = fameAt(actorCredits, people, START - 1);
+  const directorFame = fameAt(directorCredits, people, START - 1);
+  // Someone who does both is in as whichever they are better known for (their share of billed work, then fame).
+  const mostlyActs = new Set<string>();
+  const mostlyDirects = new Set<string>();
+  for (const id of directorCredits.keys()) {
+    const a = actorFame.get(id)?.score ?? 0;
+    const d = directorFame.get(id)?.score ?? 0;
+    if (a > 0 && d > 0) (a * 1.5 > d ? mostlyActs : mostlyDirects).add(id);
+  }
+  const directors = rank(directorCredits, DIRECTORS, 4, new Set([...never, ...mostlyActs]), new Set([...always].filter((i) => mostlyDirects.has(i) || (directorCredits.has(i) && !actorCredits.has(i)))), 2);
+  const taken = new Set([...never, ...directors.chosen.map((c) => c.id), ...mostlyDirects]);
+  const actors = rank(actorCredits, ACTORS, Math.round(ACTORS * 0.2), taken, new Set([...always].filter((i) => !taken.has(i))), 3);
+
+  // 4. Studios.
+  const { picks, byFilm, left } = pickStudios(cfg, past, START, settings, STUDIOS);
+  if (!picks.length) throw new Error('No studios found in the downloaded films.');
+  const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'x';
+  const PACK = `real_${START}`;
+  const pid = (kind: 'actor' | 'director', id: string) => `${PACK}:${kind}.${id.toLowerCase()}`;
+  const genreId = (g: G) => `base:genre.${g}`;
+  const founded = await foundedYears(net, picks.map((p) => p.choice.name));
+  const studios = rateStudios(cfg, picks, Object.values(base.db.studios), { startYear: START, id: (k) => `${PACK}:studio.${slug(k)}`, genreId, founded, toFeeYear: (v) => convertMoney(cfg, v, 1985, START, 'productionCost') });
+
+  // 5. Stats.
+  const mid = { critic: mean(past.map((f) => f.critic)), audience: mean(past.map((f) => f.audience)) };
+  const sumUp = (l: Candidate[], credits: typeof actorCredits) => new Map(l.map((c) => [c.id, summarize(c, credits.get(c.id)!, START, mid)]));
+  const aSum = sumUp(actors.chosen, actorCredits);
+  const dSum = sumUp(directors.chosen, directorCredits);
+  const spread = baseSpread(contextFor(base, defaultBalance), 1985);
+  const input = { startYear: START, feeYear: START, universe: ctx, base: spread };
+  const aRated = rateActors(actors.chosen, aSum, input);
+  const dRated = rateDirectors(directors.chosen, dSum, input);
+
+  const person = (c: Candidate, r: Rated, kind: 'actor' | 'director', hidden: string[]) => {
+    const s = (kind === 'actor' ? aSum : dSum).get(c.id)!;
+    const [first, ...rest] = c.person.name.replace(/\s*\(.*\)$/, '').split(' ');
+    const estimated = [!c.person.gender && 'gender', !c.person.countries.length && 'nationality', !c.person.firstFilm && 'debutYear', c.person.born!.length <= 4 && 'birthYear'].filter(Boolean);
+    return {
+      id: pid(kind, c.id), name: { first: first!, last: rest.join(' ') || first! },
+      gender: /female|woman/.test(c.person.gender ?? '') ? 'female' : /^(male|man|cisgender man|trans man)/.test(c.person.gender ?? '') ? 'male' : 'nonbinary',
+      birthYear: Number(c.person.born!.slice(0, 4)), debutYear: Math.min(START - 1, debutOf(c, s)),
+      nationality: c.person.countries.includes('US') ? 'US' : c.person.countries[0] ?? 'US', bio: '',
+      career: r.career, salary: { base: r.fee }, genres: Object.fromEntries(GENRES.filter((g) => r.genres[g] !== 0).map((g) => [genreId(g), r.genres[g]])), tags: r.tags,
+      stats: r.stats, hidden: Object.fromEntries(hidden.map((k) => [k, 50])),
+      ext: { source: c.id, ...(estimated.length ? { estimated } : {}) },
+    };
+  };
+  const actorRecs = actors.chosen.map((c) => person(c, aRated.get(c.id)!, 'actor', ['consistency', 'ego', 'leakRisk', 'professionalism']) as unknown as Actor);
+  const directorRecs = directors.chosen.map((c) => {
+    const d = person(c, dRated.get(c.id)!, 'director', ['consistency', 'ego', 'budgetDiscipline', 'professionalism']) as unknown as Director;
+    // The going rate for what they deliver: ask the game itself, with an open price.
+    const probe = { ...ctx, currencyYears: { ...ctx.currencyYears, [PACK]: START } };
+    const [lo, hi] = [0, 1e12].map((baseFee) => directorFee(probe, { ...d, id: d.id, salary: { base: baseFee } }, { year: START, week: 1 }));
+    const market = lo! / cfg.salary.clampMin;
+    d.salary = { base: Math.round(Math.min(hi!, market) / 1000) * 1000 };
+    return d;
+  });
+
+  // 6. Film history: the best known and biggest films of each year from the chosen studios, crediting the people who are in.
+  const inA = new Set(actors.chosen.map((c) => c.id));
+  const inD = new Set(directors.chosen.map((c) => c.id));
+  const make = filmMaker(ctx, cfg, past);
+  const byYear = new Map<number, SourceFilm[]>();
+  for (const f of past) if (byFilm.has(f.id)) { const l = byYear.get(f.year); if (l) l.push(f); else byYear.set(f.year, [f]); }
+  const history: Film[] = [];
+  for (const list of byYear.values()) {
+    const worth = (f: SourceFilm) => Math.log1p((f.worldwide ?? f.domestic ?? 0) / 1e6) + Math.log1p(f.links) + 0.6 * f.cast.filter((c, i) => inA.has(c) && billing(f, i) > 0.1).length + (f.directors.some((d) => inD.has(d)) ? 0.6 : 0);
+    for (const f of [...list].sort((a, b) => worth(b) - worth(a) || a.id.localeCompare(b.id)).slice(0, FILMS_PER_YEAR)) {
+      const voice = (mainShare(f) ?? 0) > 0.4;
+      const cast = f.cast.map((id, i) => ({ id, i })).filter((c) => inA.has(c.id)).slice(0, 10).map(({ id, i }) => ({ personId: pid('actor', id), role: voice ? 'voice' as const : i < (f.billed ? 1 : 0) ? 'lead' as const : 'supporting' as const }));
+      const crew = f.directors.filter((d) => inD.has(d)).map((id) => ({ personId: pid('director', id), role: 'director' as const }));
+      history.push(make(f, `${PACK}:film.${f.id.toLowerCase()}`, `${PACK}:studio.${slug(byFilm.get(f.id)!.key)}`, [...cast, ...crew], genreId));
+    }
+  }
+  history.sort((a, b) => a.year - b.year || (a.week ?? 0) - (b.week ?? 0) || a.id.localeCompare(b.id));
+
+  // 7. Write the mod. Only the importer's own files are replaced; edits live in their own mod and load on top.
+  mkdirSync(mod, { recursive: true });
+  for (const f of ['actors.json', 'directors.json', 'studios.json', 'films.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
+  write(join(mod, 'actors.json'), actorRecs);
+  write(join(mod, 'directors.json'), directorRecs);
+  write(join(mod, 'studios.json'), studios);
+  write(join(mod, 'films.json'), history);
+  write(join(mod, 'titles.json'), { taken: [...new Set(films.map((f) => f.title.replace(/^(The|A|An) /, '')))].sort() });
+  write(join(mod, 'SOURCES.txt'), 'Facts from Wikidata (public domain, CC0) and English Wikipedia (CC BY-SA 4.0, https://en.wikipedia.org).\nRatings, fees and studio numbers are worked out by formula and are not anyone\'s opinion of a real person. Hidden traits are random in every save.\nFor private use: do not publish this folder.\n');
+  write(join(mod, 'pack.json'), {
+    id: PACK, name: `Real world, ${START}`, version: '1.0.0', formatVersion: 1, author: 'importer', description: `Real studios, people and films up to the end of ${START - 1}. Private.`,
+    dependencies: ['base'], loadAfter: [], currencyYear: START, historyThroughYear: START - 1, universe,
+  });
+
+  // 8. Check it the way the game will.
+  const { combinePackSources } = await import('../../engine');
+  const check = await loadPacks(combinePackSources(fsPackSource(fileURLToPath(new URL('../../packs', import.meta.url))), fsPackSource(join(root, 'Mods'))), { universe: PACK, enabled: ['base', PACK] });
+  const bad = check.issues.filter((i) => i.severity !== 'info');
+
+  const report = { START, actors, directors, aRated, dRated, picks, left, notFound, history, genres: GENRES };
+  write(join(work, 'who-made-the-cut.txt'), cutReport(report));
+  write(join(work, 'ratings.txt'), ratingsReport(report));
+  if (!existsSync(studioFile)) write(join(work, 'studios-suggested.json'), { _readme: 'Rename to studios.json to choose studios yourself: list them, merge labels with "aliases", set "tier" (major, mini_major, indie).', studios: picks.map((p) => ({ name: p.choice.name, tier: p.tier, aliases: [] })) });
+
+  console.log(`\n${actorRecs.length} actors, ${directorRecs.length} directors, ${studios.length} studios, ${history.length} films (${net.downloads} downloads, ${net.cached} from the cache).`);
+  if (notFound.length) console.log(`Not found on the always-include list: ${notFound.join(', ')}`);
+  for (const r of [...actors.refused, ...directors.refused]) console.log(`Can't include ${r.name}: ${r.why}`);
+  console.log(bad.length ? `The pack checker found ${bad.length} problems:\n${bad.slice(0, 10).map((i) => `  ${i.path ?? i.file}: ${i.message}`).join('\n')}` : 'The pack checker found no problems.');
+  console.log(`\nThe mod:   ${mod}\nReports:   ${join(work, 'who-made-the-cut.txt')} and ratings.txt\nAdd names: ${alwaysFile}`);
+  if (bad.some((i) => i.severity === 'error')) process.exitCode = 1;
+}
+
+const mean = (l: (number | undefined)[]) => { const v = l.filter((x): x is number => x !== undefined); return v.reduce((a, b) => a + b, 0) / Math.max(1, v.length); };
+const mainShare = (f: SourceFilm) => (f.genres.some((g) => /animat/i.test(g)) ? 1 : 0);
+
+async function foundedYears(net: Net, names: string[]): Promise<Map<string, number>> {
+  const rows = await net.sparql(`SELECT ?n ?y ?links WHERE { VALUES ?n { ${names.map((n) => `${JSON.stringify(n)}@en`).join(' ')} } ?s rdfs:label|skos:altLabel ?n; wdt:P571 ?d; wikibase:sitelinks ?links. BIND(YEAR(?d) AS ?y) } ORDER BY DESC(?links)`);
+  const out = new Map<string, number>();
+  for (const r of rows) if (!out.has(r.n!)) out.set(r.n!, Number(r.y));
+  return out;
+}
+
+interface Report { START: number; actors: Selection; directors: Selection; aRated: Map<string, Rated>; dRated: Map<string, Rated>; picks: ReturnType<typeof pickStudios>['picks']; left: ReturnType<typeof pickStudios>['left']; notFound: string[]; genres: readonly G[] }
+
+function cutReport(r: Report): string {
+  const line = (c: Candidate, i: number) => `${String(i + 1).padStart(4)}  ${c.person.name.padEnd(30)} fame ${(100 * c.fame.score).toFixed(0).padStart(3)}  age ${r.START - Number(c.person.born!.slice(0, 4))}  ${c.why}`;
+  const part = (title: string, s: Selection) => [`${title}: ${s.chosen.length} IN`, ...s.chosen.map(line), '', `${title}: JUST MISSED (most famous first)`, ...s.missed.map(line), ''];
+  return [...part('ACTORS', r.actors), ...part('DIRECTORS', r.directors), 'STUDIOS IN', ...r.picks.map((p) => `  ${p.choice.name.padEnd(34)} ${p.tier.padEnd(11)} ${(100 * p.share).toFixed(1)}% of takings, ${p.films.length} films`), '', 'DISTRIBUTORS LEFT OUT', ...r.left.map((l) => `  ${l.name.padEnd(34)} ${(100 * l.share).toFixed(1)}%, ${l.films} films in 5 years`), '', ...(r.notFound.length ? ['NOT FOUND', ...r.notFound] : [])].join('\n');
+}
+
+function ratingsReport(r: Report): string {
+  const table = (s: Selection, rated: Map<string, Rated>) => {
+    const rows = s.chosen.map((c) => ({ c, r: rated.get(c.id)! })).sort((a, b) => b.c.fame.score - a.c.fame.score);
+    const keys = Object.keys(rows[0]!.r.now);
+    return [['name'.padEnd(28), 'age', ...keys.map((k) => k.slice(0, 6).padStart(6)), 'fee $M', ...r.genres.map((g) => g.slice(0, 5).padStart(5)), 'curve/peak', 'tags'].join(' '),
+      ...rows.map(({ c, r: x }) => [c.person.name.slice(0, 28).padEnd(28), String(r.START - Number(c.person.born!.slice(0, 4))).padStart(3), ...keys.map((k) => String(Math.round(x.now[k]!)).padStart(6)), (x.fee / 1e6).toFixed(1).padStart(6), ...r.genres.map((g) => String(x.genres[g]).padStart(5)), `${x.career.curve.slice(0, 5)}/${x.career.peakAge}`, x.tags.join(',')].join(' '))];
+  };
+  return ['Numbers as of the start of the game. Genre columns are fit: above 0 is a strength.', '', 'ACTORS', ...table(r.actors, r.aRated), '', 'DIRECTORS', ...table(r.directors, r.dRated), ''].join('\n');
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => { console.error(`\n${e instanceof Error ? e.message : e}`); process.exit(1); });
+}

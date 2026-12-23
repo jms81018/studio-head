@@ -9,6 +9,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p engine/tsconfig.json && tsc -p tsconfig.node.json && tsc -p ui/tsconfig.json",
     "validate-pack": "tsx tools/validate-pack.ts",
+    "import:world": "tsx tools/import/world.ts",
     "check": "npm run typecheck && npm test && npm run validate-pack",
     "balance": "tsx tools/balance/report.ts",
     "desktop:main": "node tools/build-electron.mjs",
