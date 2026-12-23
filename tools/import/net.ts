@@ -112,6 +112,8 @@ export class Net {
   /** One request at a time per site, waiting when told to and trying again after a hiccup. */
   private async get(site: Site, url: string, init: RequestInit): Promise<Response> {
     let why = '';
+    // Being asked to slow down isn't a failure: wait as told, for up to about an hour in all. Anything else gets eight tries.
+    let slowed = 0;
     for (let attempt = 0; attempt < 8; attempt++) {
       const wait = (this.last[site] ?? 0) + PAUSE[site] - Date.now();
       if (wait > 0) await sleep(wait);
@@ -124,6 +126,7 @@ export class Net {
         const after = Number(res.headers.get('retry-after')) || 10 * (attempt + 1);
         if (after > 20) process.stdout.write(`\n  ${site} asked us to wait ${Math.min(after, 120)} s\n`);
         await sleep(Math.min(after, 120) * 1000);
+        if (res.status === 429 && slowed++ < 60) attempt--;
       } catch (e) {
         why = e instanceof Error ? e.message : String(e);
         await sleep(4000 * (attempt + 1));
