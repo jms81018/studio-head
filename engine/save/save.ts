@@ -198,6 +198,11 @@ const SummarySchema = z.object({
   cash: z.number(),
   films: z.number().int(),
   headline: z.string().optional(),
+  /** The newest opening, for the main menu: its star's id finds the photo. */
+  opening: z.object({ title: z.string(), weekend: z.number(), year: z.number().int(), critics: z.number(), audience: z.number(), starId: z.string().optional() }).optional(),
+  /** Films between greenlight and release. */
+  making: z.number().int().optional(),
+  confidence: z.number().optional(),
   /** The universe's name, when it isn't the base pack's. */
   universe: z.string().optional(),
   kind: z.enum(['auto', 'named', 'imported']),
@@ -276,11 +281,24 @@ export function toSaveFile(
 }
 
 /** A summary for a save made from this game state (for saves that were written without one). */
+function lastOpening(play: PlaySave): SaveSummary['opening'] {
+  const week = (d: GameDateT) => d.year * 52 + d.week;
+  const all = [
+    ...play.slate.flatMap((p) => (p.result ? [{ at: p.release, title: p.pitch.script.title, weekend: p.result.boxOffice.openingWeekend, critics: p.result.criticScore, audience: p.result.audienceScore, starId: p.cast.find((c) => c.role === 'lead' || c.role === 'voice')?.personId }] : [])),
+    ...play.films.map((f) => ({ at: f.release, title: f.title, weekend: f.openingWeekend, critics: f.criticScore, audience: f.audienceScore, starId: f.leadIds[0] })),
+  ];
+  if (!all.length) return undefined;
+  const { at, starId, ...f } = all.reduce((a, b) => (week(b.at) > week(a.at) ? b : a));
+  return { ...f, weekend: Math.round(f.weekend), critics: Math.round(f.critics), audience: Math.round(f.audience), year: at.year, ...(starId ? { starId } : {}) };
+}
+
 export function summarize(play: PlaySave, world: SaveWorld, studioName: string, kind: SaveSummary['kind'], name?: string): SaveSummary {
   const headline = [...world.chronicle.weekly].reverse().find((e) => e.kind === 'headline')?.text;
+  const opening = lastOpening(play);
   return {
     gameId: play.saveSeed, studioId: play.studioId, studioName, year: play.date.year, week: play.date.week, cash: Math.round(play.cash),
-    films: play.films.length, ...(headline ? { headline } : {}), kind, ...(name ? { name } : {}),
+    films: play.films.length, ...(headline ? { headline } : {}), ...(opening ? { opening } : {}),
+    making: play.slate.filter((p) => !p.result).length, ...(play.board ? { confidence: Math.round(play.board.confidence) } : {}), kind, ...(name ? { name } : {}),
   };
 }
 

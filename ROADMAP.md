@@ -293,7 +293,7 @@ Next actions:
       **The visual redesign** (UI only, `redesign` branch): **built on every screen and merged.**
       **People's records** (`people_records.json`): **built**. Open question: starting totals for universes whose book starts late
       (`docs/proposals/people-records.md`); until then the screens say which year they count from.
-      **Main menu and player character**, next: marquee logo A, Continue card and star photo on the menu; then
+      **Main menu**: **built** (marquee logo A, Continue card, star photo). **Player character**, next:
       `docs/proposals/player-character.md` (approved, including producers and executives; background bonuses and casting yourself
       stay proposals; rivals can't hire you).
       **Character pool** (any character in any part, crossovers, profiles, rights): `docs/proposals/character-pool.md`, **approved**: the half

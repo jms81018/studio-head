@@ -1,15 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Portrait } from '../components/Portrait';
 import { askText } from '../components/AskDialog';
-import { firstStartYear, lettersSetting, type AgentLetters, difficultyOf, submissionsSetting, type Difficulty, type LoadResult, type SaveListing, type Submissions } from '../../../engine';
-import { money } from '../game/format';
+import { firstStartYear, lettersSetting, type AgentLetters, difficultyOf, submissionsSetting, isWorking, personStatsAt, type Actor, type Difficulty, type LoadResult, type SimContext, type SaveListing, type Submissions } from '../../../engine';
+import { Marquee } from '../design/Marquee';
+import { Photo } from '../design/art';
+import { dateLabel, money, personName } from '../game/format';
 import { FolderButtons, useFolders } from '../components/FolderButtons';
 import { DEFAULT_OPTIONS, STOP_KINDS, useOptions, type AutosaveEvery, type TextSize } from '../game/options';
 import { ctxOf, useGame } from '../game/store';
 import { desktop, isDesktop } from '../platform/desktop';
+import { assetUrl } from '../platform/globPackSource';
 import { GAME_TITLE } from '../../../platform/title';
 import { downloadText, pickTextFile } from '../platform/download';
 
-/** The first screen: TEW-style buttons on the left, the save Continue would load on the right. */
+/** The first screen: the marquee and buttons, a star's photo, and the save Continue would load. */
 export function MainMenu({ res, brokenMods }: { res: LoadResult; brokenMods: string[] }) {
   const g = useGame();
   const loaded = res.packs.filter((p) => p.status === 'loaded');
@@ -25,29 +29,32 @@ export function MainMenu({ res, brokenMods }: { res: LoadResult; brokenMods: str
     { label: 'Credits', go: () => g.setScreen('credits') },
   ];
   if (isDesktop) items.push({ label: 'Quit', go: () => void desktop!.quit() });
+  const sum = g.autosave?.summary;
+  const year = sum?.year ?? (g.base ? firstStartYear(g.base) : 1985);
+  const famous = useMemo(() => famousIn(g.base, year), [g.base, year]);
+  const star = useMemo(() => menuStar(res, famous, sum?.opening?.starId), [res, famous, sum?.opening?.starId]);
+  const fromOpening = !!star && star.id === sum?.opening?.starId;
+  // The newest save of every other game, so a second career is one click away.
+  const others = [...new Map([...g.saves].reverse().map((s) => [s.summary?.gameId ?? s.slot, s])).values()].reverse().filter((s) => s.summary && s.summary.gameId !== sum?.gameId).slice(0, 4);
   return (
     <div className="main-menu">
-      <nav className="mm-buttons">
-        <div className="mm-logo">STUDIO<span>HEAD</span></div>
-        {items.map((it) => (
-          <button key={it.label} className="mm-btn" onClick={it.go} disabled={it.disabled} title={it.hint}>{it.label}</button>
-        ))}
+      <div className="mm-left">
+        <h1 className="mm-logo"><Marquee /></h1>
+        <nav className="mm-buttons">
+          {items.map((it) => (
+            <button key={it.label} className={`mm-btn ${it.label === (g.autosave ? 'Continue' : 'New Game') ? 'go' : ''}`} onClick={it.go} disabled={it.disabled} title={it.hint}>{it.label}</button>
+          ))}
+        </nav>
+        {others.length > 0 && (
+          <section className="mm-others">
+            <h3 className="bar">Your other games</h3>
+            {others.map((s) => (
+              <button key={s.slot} onClick={() => void g.loadSlot(s.slot)}><b>{s.summary!.studioName}</b><span>Week {s.summary!.week}, {s.summary!.year}</span><span>{money(s.summary!.cash)}</span></button>
+            ))}
+          </section>
+        )}
         {brokenMods.length > 0 && (
           <p className="mm-alert">Broken mod{brokenMods.length > 1 ? 's' : ''}: {brokenMods.join(', ')}. <button className="link" onClick={() => g.setScreen('mods')}>See Mods</button></p>
-        )}
-      </nav>
-      <aside className="mm-side">
-        {g.autosave ? (
-          <div className="mm-continue">
-            <div className="h-kicker mm-kicker">Continue loads</div>
-            <SaveCard save={g.autosave} />
-          </div>
-        ) : (
-          <div className="mm-card">
-            <div className="h-kicker">Welcome</div>
-            <h2>Run a movie studio, from {g.base ? firstStartYear(g.base) : 1985} on.</h2>
-            <p className="sub">Start with New Game. The game saves as you play.</p>
-          </div>
         )}
         {g.saveNotes.length > 0 && <ul className="save-notes">{g.saveNotes.map((n) => <li key={n}>{n}</li>)}</ul>}
         <p className="mm-mods sub">
@@ -55,8 +62,90 @@ export function MainMenu({ res, brokenMods }: { res: LoadResult; brokenMods: str
           {contested > 0 && ` · ${contested} mod conflict${contested > 1 ? 's' : ''}`}
           {' · '}{res.db ? `${Object.keys(res.db.actors).length} actors, ${Object.keys(res.db.studios).length} studios` : ''}
         </p>
-      </aside>
+      </div>
+      <div className="mm-star">
+        <Photo person={star} year={year} />
+        {star && <div className="mm-name">{personName(star)}<small>{fromOpening ? `Star of ‘${sum!.opening!.title}’` : 'Now showing'}</small></div>}
+      </div>
+      <aside className="mm-card">{g.autosave ? <ContinueCard save={g.autosave} /> : (
+        <>
+          <h3 className="bar">Welcome</h3>
+          <p className="mm-title">Run a movie studio</p>
+          <table className="kv"><tbody>
+            <tr><td>Starts from</td><td><b>{g.base ? firstStartYear(g.base) : 1985}</b></td></tr>
+            <tr><td>Studios to run</td><td><b>{res.db ? Object.keys(res.db.studios).length : '—'}</b></td></tr>
+            <tr><td>Actors to sign</td><td><b>{res.db ? Object.keys(res.db.actors).length : '—'}</b></td></tr>
+          </tbody></table>
+          <p className="mm-text">Start with New Game. The game saves as you play.</p>
+        </>
+      )}<BiggestNames people={famous.filter((a) => a.id !== star?.id)} /></aside>
     </div>
+  );
+}
+
+/** The actors who are working in a year, biggest draw first, as the database has them. */
+function famousIn(ctx: SimContext | null, year: number): Actor[] {
+  if (!ctx) return [];
+  const date = { year, week: 1 };
+  return Object.values(ctx.db.actors).filter((a) => isWorking(ctx.cfg, a, year))
+    .map((a) => ({ a, draw: personStatsAt(ctx.cfg, a, date).stats.draw ?? 0 })).sort((x, y) => y.draw - x.draw).slice(0, 40).map((x) => x.a);
+}
+
+/** Whose photo fills the menu: the star of the last opening, else a different famous face each day, people with pictures first. */
+function menuStar(res: LoadResult, famous: Actor[], starId?: string) {
+  if (starId && res.db?.actors[starId]) return res.db.actors[starId];
+  const pictured = famous.filter((a) => assetUrl(a.portrait));
+  const pool = (pictured.length ? pictured : famous).slice(0, 20);
+  return pool[Math.floor(Date.now() / 864e5) % Math.max(1, pool.length)];
+}
+
+/** What Continue brings back: the studio, the week, the money and the last opening. */
+function ContinueCard({ save }: { save: SaveListing }) {
+  const s = save.summary;
+  const o = s?.opening;
+  return (
+    <>
+      <h3 className="bar">Continue</h3>
+      <p className="mm-title">{s?.studioName ?? save.label}</p>
+      {s && <table className="kv"><tbody>
+        <tr><td>Date</td><td><b>{dateLabel({ year: s.year, week: s.week })} · week {s.week}</b></td></tr>
+        <tr><td>Cash</td><td><b className={s.cash < 0 ? 'bad' : ''}>{money(s.cash)}</b></td></tr>
+        {s.confidence !== undefined && <tr><td>Board confidence</td><td><b>{s.confidence}</b></td></tr>}
+        <tr><td>Films released</td><td><b>{s.films}</b></td></tr>
+        {s.making !== undefined && <tr><td>In production</td><td><b>{s.making || 'Nothing yet'}</b></td></tr>}
+        {s.universe && <tr><td>Universe</td><td><b>{s.universe}</b></td></tr>}
+      </tbody></table>}
+      {o && <>
+        <h3 className="bar">Last opening</h3>
+        <p className="mm-title">{o.title}</p>
+        <p className="mm-big">{money(o.weekend)}</p>
+        <table className="kv"><tbody>
+          <tr><td>Critics</td><td><b>{o.critics}</b></td></tr>
+          <tr><td>Audiences</td><td><b>{o.audience}</b></td></tr>
+        </tbody></table>
+      </>}
+      {s?.headline && <><h3 className="bar">In the trades</h3><p className="mm-text">{s.headline}</p></>}
+      <p className="mm-text sub">{saveName(save)}{save.savedAt && ` · saved ${new Date(save.savedAt).toLocaleString()}`}</p>
+    </>
+  );
+}
+
+/** The database's most famous actors, in whatever room is left under the card. */
+function BiggestNames({ people }: { people: Actor[] }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [rows, setRows] = useState(0);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const watch = new ResizeObserver(() => setRows(Math.floor(el.clientHeight / 50)));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  return (
+    <section className="mm-names">
+      <h3 className="bar">Biggest names</h3>
+      <div ref={box}>{people.slice(0, rows).map((a) => <div key={a.id} className="mm-who"><Portrait person={a} size={36} /><b>{personName(a)}</b></div>)}</div>
+    </section>
   );
 }
 
@@ -135,7 +224,7 @@ export function saveName(s: SaveListing): string {
 function SaveCard({ save }: { save: SaveListing }) {
   const s = save.summary;
   return (
-    <aside className="mm-card load-card">
+    <aside className="load-card">
       <div className="h-kicker">{saveName(save)}</div>
       <h2>{s?.studioName ?? save.label}</h2>
       {s && <p><b>Week {s.week}, {s.year}</b> · cash <b className={s.cash < 0 ? 'bad' : ''}>{money(s.cash)}</b> · {s.films} film{s.films === 1 ? '' : 's'} released</p>}
