@@ -35,6 +35,8 @@
     "physicalPeakAgeCap": 32,
     "_fameRise": "Approved in step 7c (start 0.3). Set start to null to turn it off. When start is set, fame (draw) shows only start x peak at debut and reaches the normal curve over `years`, whatever the career curve. Applies to people who debut in fromDebutYear or later: earlier pack careers keep the fame their written history gives them.",
     "fameRise": { "start": 0.3, "years": 6, "fromDebutYear": 1985 },
+    "_fameLife": "TRIAL, OFF until approved. A yearly review of last year's films: a hit can make a young or little-known actor break out (chance breakout x hit size x luck of the save, landing between their draw and breakoutCeiling) or bring back a star who has fallen `fallen` points (comeback); draw above coolFrom cools by about `cool` of the excess a year, slower before coolAge and faster after, with an occasional cold spell; more than leadsAYear leads in a year costs overexposed each.",
+    "fameLife": { "enabled": false, "supportingShare": 0.6, "charismaPerSpark": 25, "sparkWeight": 0.8, "star": 60, "fallen": 15, "comeback": 0.05, "breakout": 0.17, "breakoutUntil": 42, "breakoutCeiling": 102, "cool": 0.035, "coolFrom": 50, "coolAge": 45, "coolPerYear": 0.04, "coldSpell": 0.035, "coldMin": 8, "coldMax": 20, "leadsAYear": 2, "overexposed": 3 },
     "floor": 0.30
   },
 

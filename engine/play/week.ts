@@ -23,6 +23,7 @@ import { drawChanges } from '../sim/results';
 import { scriptPrice } from '../sim/pitch';
 import { castShape, feeScaleOf, impliedScope, isLeadRole } from '../sim/parts';
 import { budgetNeeded, type SimContext } from '../sim/quality';
+import { fameReview } from '../sim/fameLife';
 import { actorFee, directorFee } from '../sim/salary';
 import { clamp } from '../sim/util';
 import { Rng } from '../rng/rng';
@@ -740,6 +741,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   // 1. The year turns: the board reads the books.
   if (date.week === 1) {
     if (gossip) driftReliability(ctx, gossip, date.year, play.saveSeed);
+    const fame = fameReview(ctx, world.films, date.year, play.saveSeed);
+    if (fame.length) { play.statChanges = [...play.statChanges, ...fame]; ctx = playContext(ctx, play); }
     const last = play.ledger.find((l) => l.year === date.year - 1);
     if (last) {
       const releases = play.films.filter((f) => f.release.year === date.year - 1).length + play.slate.filter((p) => p.release.year === date.year - 1 && p.result).length;
