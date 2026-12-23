@@ -12,12 +12,12 @@ tracked file holds imported records.
 1. `npm run import:world`. The first run downloads for 30 to 60 minutes. Stop it whenever you like: what it
    has is kept, and running it again carries on. A rerun with everything cached takes seconds.
 2. Read `Documents/Studio Head/Importer/who-made-the-cut.txt` (who is in, who just missed) and `ratings.txt`.
-3. To add people, type their names in `Importer/always-include.txt` and run the command again. A minus in front leaves someone out.
+3. To add people, type their names in `Importer/always-include.txt` and run the command again. A minus in front leaves someone out; `, director` after a name asks for the directing half of someone who also acts.
 4. To choose studios yourself, or merge several labels under one, rename `studios-suggested.json` to `studios.json` and edit it.
 5. Change numbers in the game's Database editor, not in the mod's files: a rerun rewrites the files, while the editor's
    changes live in their own mod and load on top.
 
-Options: `--start 2008`, `--actors 300`, `--directors 50`, `--out <folder>`.
+Options: `--start 2008`, `--actors 500`, `--directors 60`, `--out <folder>`.
 
 ## Sources
 
@@ -34,13 +34,21 @@ Films: American films and co-productions covered by at least 10 Wikipedia langua
 
 - **Barred:** no birth date in the source; born less than 19 years before the start year (so nobody is under 18 at any
   time in the first year); died before the start; no film before the start.
-- **Fame** = 60% box office + 25% how widely known the films are + 15% major acting or directing awards. Each film
-  counts by billing (first 1, second 0.7, third 0.45, fourth 0.3, fifth 0.22, other billed 0.12, unbilled 0.03) and halves every 8 years.
-  Only a person's best six films count, so hits make a star, not a long list of films. Takings are the square root of the start year's dollars, and count 60% in a film series, where the title sells tickets too.
-- **Places:** the always-include list, then the most famous with three billed films and one in the last five years. One in five
+- **Fame**, as of the last day before the start, is mostly box office: 86% box office, 10% how widely known the films are, 4% major
+  acting awards. For directors it is 40 / 35 / 25, because few people buy a ticket for a director's name.
+  - Each film counts by **billing** (first 1, second 0.55, third 0.32, then 0.2; further down 0.12, unbilled 0.03). A man and a woman billed first and
+    second carry the film together (0.95), whoever is named first.
+  - Its **takings** are the square root of American box office in the start year's dollars, times how far it **outdid its cost** (worldwide takings / budget,
+    against the usual 2.5; 0.5 to 1.7). Without this, people mostly cast in cheaper films, which in practice means women and comedians, score too low.
+  - Hits **fade**: 57% of a film's weight halves every 4 years, the other 43% every 20. Only the best six count.
+  - A **series** sells itself. Only the best film of each of up to three series counts, at 70%, and it proves at most $130M however big the brand is.
+    Someone known for one series and nothing else gets 1.2 times its best film instead, if that is more.
+  - A voice part counts half.
+- **Places:** the always-include list, then the most famous with three billed films and a billed live-action one in the last five years. One in five
   actor places goes to people whose fame grows most in the four years after the start: names about to break out. They need
   only one earlier film, and must be 32 or younger or within 14 years of their first film here.
-- Someone who acts and directs is in once, as whichever they are better known for.
+- Someone who acts and directs is in as both if each career earns a place (two records, one source id). A director who only takes small parts is in once.
+- Anyone on the always-include list who isn't 18 by the start, or hasn't made a film yet, is listed as waiting for the second batch with the year they arrive.
 
 ## Numbers
 
@@ -55,7 +63,7 @@ pack's working people in 1985. The order comes from the data and the spread from
 | Charisma | 45% fame, 30% share of leads, 25% audience scores |
 | Drama | 45% drama share (with some thriller and romance), 35% awards, 20% reviews |
 | Comedy | 75% comedy share, 15% audience scores, 10% fame |
-| Action | 75% action share (with some sci-fi, fantasy, thriller), 15% fame, less from age 45 |
+| Action | 75% screen action (film by film: action, some sci-fi and thriller; little in comedies and fairy tales, none in voice parts), 15% fame, less from age 45 |
 
 | Directors | Measure |
 |---|---|
@@ -64,8 +72,9 @@ pack's working people in 1985. The order comes from the data and the spread from
 | Actors | 45% drama share and reviews, 40% awards, 15% number of films |
 | Commercial | 60% box office, 30% takings against budget, 10% audience scores |
 
-- **Genre fit**, all nine: how much of the work is in the genre compared with everyone else's, moved by how those films
-  were received. About 13 points from weakest to strongest for an actor. Directors get up to 40 (half of it counts in a film), as in the base pack; less for short careers.
+- Films in one series together weigh as much as one and a half, in every rating.
+- **Genre fit**, all nine: how much of the work is in the genre compared with everyone else's (work in a neighbouring genre counts a little), more for what they make most, moved by how those films
+  were received. About 13 points from weakest to strongest for an actor. Directors get up to 45 (half of it counts in a film), as in the base pack; less for short careers.
 - **Career curve and peak age:** the age the box office centres on (under 30 early, over 42 late). The stored stats are the
   peak ones, worked back so that the first year shows the ranked values. Someone of 40 or less whose fame grows afterwards gets a peak
   60% of the way there, still ahead of them.
@@ -90,3 +99,5 @@ A value the source lacks is worked out by a fixed rule and listed in the record'
 | Rating | the genre's most common |
 
 Debut year is the first film in the source, or a recorded start of work up to eight years before it.
+
+The mod opens in the first week of January (`startWeek: 1`), so nothing from the start year has happened yet.

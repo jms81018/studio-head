@@ -47,6 +47,8 @@ export interface SourcePerson {
 
 const ANIMATED = 'wd:Q29168811 wd:Q202866 wd:Q20650540';
 const usa = 'wd:Q30';
+/** "Some Studio feature films" is a catalogue, not a series people follow. */
+export const isStudioList = (series: string | undefined) => !series || /feature films|animated (features|films)|films? by|list of|filmography|classics|canon\b/i.test(series);
 const say = (s: string) => process.stdout.write(`\r  ${s.padEnd(70)}`);
 /** The English name of ?v, or the "all languages" one that Wikidata now uses for most names of people and films. */
 const label = (v: string, as: string) => `OPTIONAL { ?${v} rdfs:label ?${as}En FILTER(lang(?${as}En) = "en") } OPTIONAL { ?${v} rdfs:label ?${as}Mul FILTER(lang(?${as}Mul) = "mul") } BIND(COALESCE(?${as}En, ?${as}Mul) AS ?${as})`;
@@ -67,7 +69,10 @@ export async function fetchFilms(net: Net, from: number, to: number, minLinks: n
       FILTER(?dt >= "${y}-01-01T00:00:00Z"^^xsd:dateTime && ?dt < "${y + 1}-01-01T00:00:00Z"^^xsd:dateTime)
       ?f wdt:P495 ${usa}; wdt:P31 wd:Q11424; wikibase:sitelinks ?sl. FILTER(?sl >= ${minLinks}) }`));
   }
-  note(await net.sparql(`SELECT DISTINCT ?f ?sl ?dt WHERE { VALUES ?k { ${ANIMATED} } ?f wdt:P31 ?k; wdt:P495 ${usa}; wikibase:sitelinks ?sl; wdt:P577 ?dt. FILTER(?sl >= ${minLinks}) }`));
+  const drawn = await net.sparql(`SELECT DISTINCT ?f ?sl ?dt WHERE { VALUES ?k { ${ANIMATED} } ?f wdt:P31 ?k; wdt:P495 ${usa}; wikibase:sitelinks ?sl; wdt:P577 ?dt. FILTER(?sl >= ${minLinks}) }`);
+  note(drawn);
+  // Often the only place the source says a film is animated.
+  const animated = new Set(drawn.map((r) => r.f!));
   const inRange = [...found].filter(([, f]) => { const y = new Date(f.date).getUTCFullYear(); return y >= from && y <= to; });
   let n = 0;
   for (const part of buckets(inRange.map(([id]) => id), 200)) {
@@ -79,7 +84,7 @@ export async function fetchFilms(net: Net, from: number, to: number, minLinks: n
       if (!r.title) continue;
       const { links, date } = found.get(r.f!)!;
       const d = new Date(date);
-      films.set(r.f!, { id: r.f!, title: r.title!, article: r.article, links, year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate(), directors: [], cast: [], billed: 0, genres: [], distributors: [], producers: [] });
+      films.set(r.f!, { id: r.f!, title: r.title!, article: r.article, links, year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate(), directors: [], cast: [], billed: 0, genres: animated.has(r.f!) ? ['animated film'] : [], distributors: [], producers: [] });
     }
   }
   const ids = [...films.keys()].sort();
@@ -99,7 +104,7 @@ export async function fetchFilms(net: Net, from: number, to: number, minLinks: n
         case 'P136': add(f.genres, r.vl); break;
         case 'P750': add(f.distributors, r.vl); break;
         case 'P272': add(f.producers, r.vl); break;
-        case 'P179': f.series ??= r.vl; break;
+        case 'P179': if (!isStudioList(r.vl)) f.series ??= r.vl; break;
         case 'P1657': f.mpa ??= r.vl; break;
       }
     }

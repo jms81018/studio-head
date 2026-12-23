@@ -33,6 +33,8 @@ export interface PersonSummary {
   weight: number;
   /** Share of the career in each genre, by billing. */
   share: Record<G, number>;
+  /** Share of the career that is physical screen action. */
+  actionWork: number;
   critic: number;
   audience: number;
   /** Critic and audience averages in one genre, pulled toward the person's own average when there are few films. */
@@ -43,7 +45,11 @@ export interface PersonSummary {
 
 /** Averages over a career up to the start, with few films pulled toward the ordinary film (60). */
 export function summarize(c: Candidate, credits: readonly CareerCredit[], startYear: number, all: { critic: number; audience: number }): PersonSummary {
-  const past = credits.filter((x) => x.film.year < startYear);
+  // Films in one series say one thing about a person, not five: together they weigh about as much as one and a half.
+  const inSeries = new Map<string, number>();
+  const before = credits.filter((x) => x.film.year < startYear);
+  for (const x of before) if (x.film.series) inSeries.set(x.film.series, (inSeries.get(x.film.series) ?? 0) + 1);
+  const past = before.map((x) => { const n = x.film.series ? inSeries.get(x.film.series)! : 1; return n > 1 ? { ...x, weight: (x.weight * Math.min(n, 1.5)) / n } : x; });
   const w = (x: CareerCredit) => x.weight;
   const weight = sum(past.map(w));
   const avg = (of: (x: CareerCredit) => number | undefined, prior: number, k: number, on: (x: CareerCredit) => number = w) => {
@@ -54,16 +60,22 @@ export function summarize(c: Candidate, credits: readonly CareerCredit[], startY
   };
   const share = Object.fromEntries(GENRES.map((g) => [g, 0])) as Record<G, number>;
   for (const x of past) for (const [g, s] of Object.entries(genreShares(x.film)) as [G, number][]) share[g] += (s * x.weight) / Math.max(1e-9, weight);
+  // Screen action, film by film: none in a voice part, little in a comedy or a fairy tale with chases in it.
+  const actionWork = sum(past.map((x) => {
+    const s = genreShares(x.film);
+    if ((s.animation ?? 0) > 0.4) return 0;
+    return x.weight * ((s.action ?? 0) + 0.3 * (s.scifi ?? 0) + 0.25 * (s.thriller ?? 0)) * (1 - 0.8 * (s.comedy ?? 0)) * (1 - 0.6 * (s.fantasy ?? 0));
+  })) / Math.max(1e-9, weight);
   const critic = avg((x) => x.film.critic, all.critic, 0.8);
   const audience = avg((x) => x.film.audience, all.audience, 0.8);
   return {
-    credits: past, weight, share, critic, audience,
+    credits: past, weight, share, actionWork, critic, audience,
     inGenre: (g) => {
       const on = (x: CareerCredit) => x.weight * (genreShares(x.film)[g] ?? 0);
       return { audience: avg((x) => x.film.audience, audience, 1, on), critic: avg((x) => x.film.critic, critic, 1, on) };
     },
     lead: sum(past.filter((x) => x.position === 0).map(w)) / Math.max(1e-9, weight),
-    acting: sum(c.person.awards.filter((a) => a.year === undefined || a.year <= startYear).map((a) => (a.won ? 2 : 1) * (/Academy/.test(a.name) ? 1.5 : 0.7))),
+    acting: sum(c.person.awards.filter((a) => a.year === undefined || a.year < startYear).map((a) => (a.won ? 2 : 1) * (/Academy/.test(a.name) ? 1.5 : 0.7))),
   };
 }
 
@@ -76,6 +88,11 @@ export function poolShare(list: Iterable<PersonSummary>): Record<G, number> {
   return t;
 }
 
+const NEAR: Partial<Record<G, [G, number][]>> = {
+  thriller: [['horror', 0.6], ['action', 0.2]], horror: [['thriller', 0.25]], action: [['scifi', 0.35], ['thriller', 0.15]], scifi: [['action', 0.15], ['fantasy', 0.15]],
+  fantasy: [['animation', 0.2], ['scifi', 0.15]], animation: [['fantasy', 0.25]], romance: [['drama', 0.15], ['comedy', 0.1]], drama: [['romance', 0.2]], comedy: [['romance', 0.2]],
+};
+
 /**
  * Genre fit for all nine genres. How much of their work is in it compared with everybody else's, plus how
  * well those films went over. `reach` is the span from weakest to strongest genre.
@@ -84,16 +101,23 @@ export function genreFit(s: PersonSummary, pool: Record<G, number>, reach: numbe
   // Someone with one or two films is mostly unknown, so mostly average.
   const known = s.weight / (s.weight + 1.2);
   const raw = Object.fromEntries(GENRES.map((g) => {
-    const lean = Math.log2((s.share[g] * known + pool[g] * (1 - known) + 0.015) / (pool[g] + 0.015));
+    // Work in a neighbouring genre counts a little: a ghost story says something about thrillers.
+    const near = (NEAR[g] ?? []).reduce((t, [n, k]) => t + k * s.share[n], 0);
+    const nearPool = (NEAR[g] ?? []).reduce((t, [n, k]) => t + k * pool[n], 0);
+    const mine = s.share[g] + near;
+    const usual = pool[g] + nearPool;
+    // Never having made one is a gap, not proof of being hopeless at it, so the low end stops sooner than the high end.
+    const lean = clamp(Math.log2((mine * known + usual * (1 - known) + 0.03) / (usual + 0.03)), -1.6, 2.5);
     const q = s.inGenre(g);
-    return [g, clamp(lean, -3, 3) + 0.05 * (q.audience - s.audience) + 0.02 * (q.critic - s.critic)];
+    // What they do most is a strength even when many others do it too.
+    return [g, lean + 3.5 * s.share[g] * known + 0.05 * (q.audience - s.audience) + 0.02 * (q.critic - s.critic)];
   })) as Record<G, number>;
   const v = Object.values(raw);
   const span = Math.max(0.5, Math.max(...v) - Math.min(...v));
   const avg = sum(v) / v.length;
   // Veterans with a clear pattern get the whole span; a thin or even career gets part of it.
   const scale = (reach * clamp(0.35 + 0.65 * known, 0, 1) * clamp(span / 3.5, 0.5, 1.15)) / span;
-  return Object.fromEntries(GENRES.map((g) => [g, Math.round(clamp((raw[g] - avg) * scale + mean, -28, 28))])) as Record<G, number>;
+  return Object.fromEntries(GENRES.map((g) => [g, Math.round(clamp((raw[g] - avg) * scale * (raw[g] < avg ? 0.8 : 1) + mean, -28, 28))])) as Record<G, number>;
 }
 
 type Curve = 'early_bloomer' | 'steady' | 'late_bloomer';
@@ -179,7 +203,7 @@ export function rateActors(list: readonly Candidate[], sums: ReadonlyMap<string,
   const lean = (g: (s: PersonSummary) => number) => pct((id) => { const s = S(id); return (g(s) * s.weight) / (s.weight + 0.8); });
   const drama = lean((s) => s.share.drama + 0.4 * s.share.thriller + 0.3 * s.share.romance);
   const comedy = lean((s) => s.share.comedy + 0.2 * s.share.romance + 0.25 * s.share.animation);
-  const action = lean((s) => s.share.action + 0.4 * s.share.scifi + 0.3 * s.share.fantasy + 0.25 * s.share.thriller);
+  const action = lean((s) => s.actionWork);
   const age = (id: string) => o.startYear - bornIn(by.get(id)!);
 
   const measures: Record<string, (id: string) => number> = {
@@ -267,7 +291,7 @@ export function rateDirectors(list: readonly Candidate[], sums: ReadonlyMap<stri
     const peak = atPeak(cfg, stats, curve, a, debut - bornIn(c));
     const vision = critic(c.id) + awards(c.id);
     return [c.id, {
-      stats: peak, now: stats, genres: genreFit(s, pool, 40, 0), fee: 0,
+      stats: peak, now: stats, genres: genreFit(s, pool, 45, 0), fee: 0,
       tags: [vision > 1.4 && box(c.id) < 0.75 ? 'auteur' : box(c.id) > 0.75 ? 'commercial' : films(c.id) > 0.6 ? 'craftsman' : 'journeyman'],
       career: { ...curve, ...retire(a, fame(c.id)) },
     }];

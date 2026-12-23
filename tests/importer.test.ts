@@ -10,7 +10,7 @@ import { creditsByPerson, fameAt } from '../tools/import/fame';
 import { barred, select } from '../tools/import/select';
 import { baseSpread, quantile, rateActors, rateDirectors, summarize } from '../tools/import/stats';
 import { insideRepo } from '../tools/import/world';
-import { readScores, type SourceFilm, type SourcePerson } from '../tools/import/sources';
+import { isStudioList, readScores, type SourceFilm, type SourcePerson } from '../tools/import/sources';
 
 /** Invented articles only: this repo holds no real-world data. */
 const article = `{{Infobox film
@@ -102,6 +102,36 @@ describe('importer: choosing people and working out numbers', () => {
     const before = fameAt(cast, people, 2007);
     const only = fameAt(creditsByPerson(cfg, films.filter((f) => f.year < 2008), 'cast', 2008), people, 2007);
     expect(before).toEqual(only);
+  });
+
+  it('judges stars by what they sell themselves', () => {
+    const film = (id: string, cast: string[], more: Partial<SourceFilm> = {}): SourceFilm => ({ id, title: id, links: 30, year: 2005, month: 5, day: 9, directors: [], cast, billed: cast.length, genres: ['action film'], distributors: [], producers: [], budget: 50e6, worldwide: 200e6, ...more });
+    const who = (id: string, gender = 'male'): [string, SourcePerson] => [id, { id, name: id, links: 1, born: '1970', gender, countries: [], awards: [], occupations: [] }];
+    const folk = new Map([who('star'), who('brand'), who('second'), who('lady', 'female'), who('cheap'), who('dear'), who('voice'), who('fan')]);
+    const list = [
+      ...[1, 2, 3, 4, 5].flatMap((i) => [
+        film(`own${i}`, ['star', 'second', 'fan']), film(`ser${i}`, ['brand'], { series: 'The Saga', worldwide: 900e6, budget: 150e6 }), film(`two${i}`, ['star', 'lady']),
+        film(`low${i}`, ['cheap'], { budget: 20e6, worldwide: 120e6 }), film(`big${i}`, ['dear'], { budget: 90e6, worldwide: 120e6 }), film(`toon${i}`, ['voice'], { genres: ['animated film', 'action film'] }),
+      ]),
+    ];
+    const credits = creditsByPerson(cfg, list, 'cast', 2008);
+    const fame = fameAt(credits, folk, 2007);
+    const f = (id: string) => fame.get(id)!.box;
+    expect(f('star')).toBeGreaterThan(1.5 * f('brand')); // five films in one huge series are one hit's worth
+    expect(f('lady')).toBeGreaterThan(1.5 * f('second')); // a film's leading man and woman carry it together
+    expect(f('cheap')).toBeGreaterThan(f('dear')); // the same takings from a cheaper film
+    expect(f('voice')).toBeLessThan(f('star'));
+    const action = (id: string) => summarize({ id, person: folk.get(id)!, fame: fame.get(id)!, later: 0, why: 'known name' }, credits.get(id)!, 2008, { critic: 55, audience: 63 }).actionWork;
+    expect(action('voice')).toBe(0);
+    expect(action('star')).toBeGreaterThan(0.5);
+    expect(isStudioList('Bluebell Animation feature films')).toBe(true);
+    expect(isStudioList('The Saga')).toBe(false);
+  });
+
+  it('says when someone too young or too new arrives', () => {
+    const s = pick(cast, 30, 8, ['Q5', 'Q7']);
+    expect(s.refused.find((r) => r.name === 'Person 5')!.arrives).toBe(2009);
+    expect(s.refused.find((r) => r.name === 'Person 7')!.arrives).toBeUndefined();
   });
 
   it("gives the base pack's spread, all nine genres and real specialists", async () => {

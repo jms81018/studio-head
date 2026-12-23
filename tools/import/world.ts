@@ -14,7 +14,7 @@ import { contextFor, convertMoney, defaultBalance, directorFee, loadPacks, type 
 import { universeConfig } from '../../engine/world/universe';
 import { fsPackSource } from '../../platform/node/fsPackSource';
 import { FOLDER_NAME } from '../../platform/desktop/folders';
-import { billing, creditsByPerson, fameAt } from './fame';
+import { ACTOR_MIX, DIRECTOR_MIX, billing, creditsByPerson, fameAt, type FameMix } from './fame';
 import { filmMaker } from './films';
 import { GENRES, type G } from './genres';
 import { Net } from './net';
@@ -25,8 +25,8 @@ import { pickStudios, rateStudios, type StudioChoice } from './studios';
 
 const arg = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : undefined; };
 const START = Number(arg('start') ?? 2008);
-const ACTORS = Number(arg('actors') ?? 300);
-const DIRECTORS = Number(arg('directors') ?? 50);
+const ACTORS = Number(arg('actors') ?? 500);
+const DIRECTORS = Number(arg('directors') ?? 60);
 const STUDIOS = 18;
 const FILMS_PER_YEAR = 150;
 const MIN_LINKS = 10;
@@ -60,9 +60,13 @@ const ALWAYS = `# Always include
 #   npm run import:world
 # again. Everyone here is added whatever their fame, taking a place from the least famous.
 # To be sure of the right person, use the page's exact title (for example "Pat Smith (actor)") or their Wikidata number (Q123).
+# Someone who acts and directs: add ", director" to make sure the directing half is in too (Pat Smith, director).
 # Put a minus in front of a name to leave that person out.
 #
 `;
+
+/** "Pat Smith, director": the directing record of someone who also acts. */
+const DIRECTOR = /\s*,\s*director$/i;
 
 async function main() {
   const root = resolve(arg('out') ?? join(documents(), FOLDER_NAME));
@@ -78,7 +82,7 @@ async function main() {
   console.log(`Building the ${START} universe. The first run downloads for a while; reruns reuse it.\n`);
   const net = new Net(join(work, 'cache'));
   const base = await loadPacks(fsPackSource(fileURLToPath(new URL('../../packs', import.meta.url))));
-  const universe = { startYear: START, inventNewcomers: false, rollHidden: true };
+  const universe = { startYear: START, startWeek: 1, inventNewcomers: false, rollHidden: true };
   const ctx = { ...contextFor(base, universeConfig(defaultBalance, universe)), universe };
   const cfg = ctx.cfg;
 
@@ -90,34 +94,35 @@ async function main() {
 
   // 2. The people worth looking up, and the ones asked for by name.
   const lines = read(alwaysFile).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
-  const wanted = lines.filter((l) => !l.startsWith('-'));
+  const wanted = lines.filter((l) => !l.startsWith('-')).map((l) => l.replace(DIRECTOR, ''));
   const unwanted = lines.filter((l) => l.startsWith('-')).map((l) => l.slice(1).trim());
-  const named = await findPeople(net, lines.map((l) => l.replace(/^-\s*/, '')).filter((l) => !/^Q\d+$/.test(l)));
+  const plain = lines.map((l) => l.replace(/^-\s*/, '').replace(DIRECTOR, ''));
+  const named = await findPeople(net, plain.filter((l) => !/^Q\d+$/.test(l)));
   const idOf = (l: string) => (/^Q\d+$/.test(l) ? l : named.get(l));
   const always = new Set(wanted.map(idOf).filter((x): x is string => !!x));
   const never = new Set(unwanted.map(idOf).filter((x): x is string => !!x));
-  const notFound = lines.map((l) => l.replace(/^-\s*/, '')).filter((l) => !idOf(l));
+  const asDirector = new Set(lines.filter((l) => DIRECTOR.test(l)).map((l) => idOf(l.replace(DIRECTOR, ''))).filter((x): x is string => !!x));
+  const notFound = plain.filter((l) => !idOf(l));
   const look = new Set(always);
   for (const [id, l] of actorCredits) if (l.filter((c) => c.weight > 0.1 && c.film.year >= 1990).length >= 2) look.add(id);
   for (const [id, l] of directorCredits) if (l.filter((c) => c.film.year >= 1990).length >= 2) look.add(id);
   const people = await fetchPeople(net, [...look]);
 
   // 3. Fame at the start, and four years on; directors first, so nobody is in twice.
-  const rank = (credits: typeof actorCredits, count: number, rising: number, exclude: ReadonlySet<string>, who: ReadonlySet<string>, minBilled: number): Selection =>
-    select(credits, people, fameAt(credits, people, START - 1), fameAt(credits, people, START + 4), { count, rising, startYear: START, always: who, exclude, activeSince: START - 5, minBilled });
+  const rank = (credits: typeof actorCredits, count: number, rising: number, exclude: ReadonlySet<string>, who: ReadonlySet<string>, minBilled: number, mix: FameMix): Selection =>
+    select(credits, people, fameAt(credits, people, START - 1, mix), fameAt(credits, people, START + 4, mix), { count, rising, startYear: START, always: who, exclude, activeSince: START - 5, minBilled, voices: credits === directorCredits });
   const actorFame = fameAt(actorCredits, people, START - 1);
-  const directorFame = fameAt(directorCredits, people, START - 1);
-  // Someone who does both is in as whichever they are better known for (their share of billed work, then fame).
-  const mostlyActs = new Set<string>();
+  const directorFame = fameAt(directorCredits, people, START - 1, DIRECTOR_MIX);
+  // An actor whose directing earns a place of its own is in as both. A director who only takes small parts is in once.
   const mostlyDirects = new Set<string>();
   for (const id of directorCredits.keys()) {
     const a = actorFame.get(id)?.score ?? 0;
     const d = directorFame.get(id)?.score ?? 0;
-    if (a > 0 && d > 0) (a * 1.5 > d ? mostlyActs : mostlyDirects).add(id);
+    if (a > 0 && d > 0 && a * 1.5 <= d) mostlyDirects.add(id);
   }
-  const directors = rank(directorCredits, DIRECTORS, 4, new Set([...never, ...mostlyActs]), new Set([...always].filter((i) => mostlyDirects.has(i) || (directorCredits.has(i) && !actorCredits.has(i)))), 2);
-  const taken = new Set([...never, ...directors.chosen.map((c) => c.id), ...mostlyDirects]);
-  const actors = rank(actorCredits, ACTORS, Math.round(ACTORS * 0.2), taken, new Set([...always].filter((i) => !taken.has(i))), 3);
+  const directors = rank(directorCredits, DIRECTORS, 4, never, new Set([...always].filter((i) => asDirector.has(i) || mostlyDirects.has(i) || (directorCredits.has(i) && !actorCredits.has(i)))), 2, DIRECTOR_MIX);
+  const taken = new Set([...never, ...mostlyDirects]);
+  const actors = rank(actorCredits, ACTORS, Math.round(ACTORS * 0.2), taken, new Set([...always].filter((i) => !taken.has(i))), 3, ACTOR_MIX);
 
   // 4. Studios.
   const { picks, byFilm, left } = pickStudios(cfg, past, START, settings, STUDIOS);
@@ -209,7 +214,7 @@ async function main() {
 
   console.log(`\n${actorRecs.length} actors, ${directorRecs.length} directors, ${studios.length} studios, ${history.length} films (${net.downloads} downloads, ${net.cached} from the cache).`);
   if (notFound.length) console.log(`Not found on the always-include list: ${notFound.join(', ')}`);
-  for (const r of [...actors.refused, ...directors.refused]) console.log(`Can't include ${r.name}: ${r.why}`);
+  for (const r of [...actors.refused, ...directors.refused]) console.log(r.arrives ? `${r.name} waits for the second batch (${r.arrives}): ${r.why}` : `Can't include ${r.name}: ${r.why}`);
   console.log(bad.length ? `The pack checker found ${bad.length} problems:\n${bad.slice(0, 10).map((i) => `  ${i.path ?? i.file}: ${i.message}`).join('\n')}` : 'The pack checker found no problems.');
   console.log(`\nThe mod:   ${mod}\nReports:   ${join(work, 'who-made-the-cut.txt')} and ratings.txt\nAdd names: ${alwaysFile}`);
   if (bad.some((i) => i.severity === 'error')) process.exitCode = 1;
@@ -230,7 +235,7 @@ interface Report { START: number; actors: Selection; directors: Selection; aRate
 function cutReport(r: Report): string {
   const line = (c: Candidate, i: number) => `${String(i + 1).padStart(4)}  ${c.person.name.padEnd(30)} fame ${(100 * c.fame.score).toFixed(0).padStart(3)}  age ${r.START - Number(c.person.born!.slice(0, 4))}  ${c.why}${c.person.died?.startsWith(String(r.START)) ? `  (died during ${r.START}: put a minus in front of the name in always-include.txt to leave them out)` : ''}`;
   const part = (title: string, s: Selection) => [`${title}: ${s.chosen.length} IN`, ...s.chosen.map(line), '', `${title}: JUST MISSED (most famous first)`, ...s.missed.map(line), ''];
-  return [...part('ACTORS', r.actors), ...part('DIRECTORS', r.directors), 'STUDIOS IN', ...r.picks.map((p) => `  ${p.choice.name.padEnd(34)} ${p.tier.padEnd(11)} ${(100 * p.share).toFixed(1)}% of takings, ${p.films.length} films`), '', 'DISTRIBUTORS LEFT OUT', ...r.left.map((l) => `  ${l.name.padEnd(34)} ${(100 * l.share).toFixed(1)}%, ${l.films} films in 5 years`), '', ...(r.notFound.length ? ['NOT FOUND', ...r.notFound] : [])].join('\n');
+  return [...part('ACTORS', r.actors), ...part('DIRECTORS', r.directors), 'WAITING FOR THE SECOND BATCH (from your always-include list)', ...[...r.actors.refused, ...r.directors.refused].filter((x) => x.arrives).map((x) => `  ${x.name.padEnd(30)} arrives ${x.arrives}: ${x.why}`), '', 'STUDIOS IN', ...r.picks.map((p) => `  ${p.choice.name.padEnd(34)} ${p.tier.padEnd(11)} ${(100 * p.share).toFixed(1)}% of takings, ${p.films.length} films`), '', 'DISTRIBUTORS LEFT OUT', ...r.left.map((l) => `  ${l.name.padEnd(34)} ${(100 * l.share).toFixed(1)}%, ${l.films} films in 5 years`), '', ...(r.notFound.length ? ['NOT FOUND', ...r.notFound] : [])].join('\n');
 }
 
 function ratingsReport(r: Report): string {

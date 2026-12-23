@@ -1,4 +1,4 @@
-import type { Fame, CareerCredit } from './fame';
+import { animated, type Fame, type CareerCredit } from './fame';
 import type { SourcePerson } from './sources';
 
 export interface Candidate {
@@ -9,7 +9,9 @@ export interface Candidate {
   later: number;
   why: 'always include' | 'known name' | 'about to break out';
 }
-export interface Selection { chosen: Candidate[]; missed: Candidate[]; refused: { name: string; why: string }[] }
+export interface Selection { chosen: Candidate[]; missed: Candidate[]; refused: Refused[] }
+/** Asked for by name but not able to work when the game opens. `arrives`: the year they can (second batch). */
+export interface Refused { name: string; why: string; arrives?: number }
 
 /** Why someone can't be in the game, or nothing. Adults only, alive when the game opens, and working. */
 export function barred(p: SourcePerson, startYear: number): string | undefined {
@@ -19,13 +21,21 @@ export function barred(p: SourcePerson, startYear: number): string | undefined {
   return undefined;
 }
 
+/** The year they can start: their first film from the start on, and never before the January after they turn 18. */
+function arrival(p: SourcePerson, list: readonly CareerCredit[], startYear: number): { arrives?: number } {
+  if (!p.born || p.died) return {};
+  const years = list.map((c) => c.film.year);
+  const next = years.some((y) => y < startYear) ? startYear : Math.min(...years);
+  return Number.isFinite(next) ? { arrives: Math.max(next, Number(p.born.slice(0, 4)) + 19) } : {};
+}
+
 /**
  * Who makes the cut. Everyone on the always-include list, then the most famous as of the start, then a share of places
  * kept for people whose careers took off in the next few years.
  */
 export function select(
   credits: Map<string, CareerCredit[]>, people: ReadonlyMap<string, SourcePerson>, now: Map<string, Fame>, later: Map<string, Fame>,
-  o: { count: number; rising: number; startYear: number; always: ReadonlySet<string>; exclude?: ReadonlySet<string>; activeSince: number; minBilled: number },
+  o: { count: number; rising: number; startYear: number; always: ReadonlySet<string>; exclude?: ReadonlySet<string>; activeSince: number; minBilled: number; /** A cartoon counts as recent work (for directors, not for voice parts). */ voices?: boolean },
 ): Selection {
   const refused: Selection['refused'] = [];
   const pool: Candidate[] = [];
@@ -37,10 +47,10 @@ export function select(
     if (!list || o.exclude?.has(id)) continue;
     const always = o.always.has(id);
     const why = barred(person, o.startYear);
-    if (why) { if (always) refused.push({ name: person.name, why }); continue; }
+    if (why) { if (always) refused.push({ name: person.name, why, ...arrival(person, list, o.startYear) }); continue; }
     const before = list.filter((c) => c.film.year < o.startYear);
-    if (!before.length) { if (always) refused.push({ name: person.name, why: 'no film in the source before the game opens (they can arrive in the second batch)' }); continue; }
-    if (!always && !before.some((c) => c.film.year >= o.activeSince)) continue;
+    if (!before.length) { if (always) refused.push({ name: person.name, why: 'no film in the source before the game opens', ...arrival(person, list, o.startYear) }); continue; }
+    if (!always && !before.some((c) => c.film.year >= o.activeSince && c.weight > 0.1 && (o.voices || !animated(c.film)))) continue;
     const c: Candidate = { id, person, fame: now.get(id)!, later: later.get(id)?.score ?? 0, why: always ? 'always include' : 'known name' };
     // Their career in films people saw, not a student short.
     if (o.startYear - Math.min(...before.map((x) => x.film.year)) <= 14 || o.startYear - Number(person.born!.slice(0, 4)) <= 32) fresh.add(id);

@@ -12,7 +12,7 @@ const RULES: [RegExp, G, number][] = [
   [/comedy|parody|satire|buddy|slapstick/, 'comedy', 2],
   [/science fiction|cyberpunk|dystopian|space|alien/, 'scifi', 2.4],
   [/fantasy|fairy tale|magic|sword/, 'fantasy', 2.2],
-  [/thriller|crime|neo-noir|mystery|heist|gangster|film noir/, 'thriller', 1.5],
+  [/thriller|psychological horror|suspense|crime|neo-noir|mystery|heist|gangster|film noir/, 'thriller', 1.5],
   [/drama|biographical|historical|melodrama|coming-of-age|sport|musical|legal/, 'drama', 1.3],
 ];
 
