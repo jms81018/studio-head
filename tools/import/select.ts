@@ -50,11 +50,13 @@ export function select(
     if (why) { if (always) refused.push({ name: person.name, why, ...arrival(person, list, o.startYear) }); continue; }
     const before = list.filter((c) => c.film.year < o.startYear);
     if (!before.length) { if (always) refused.push({ name: person.name, why: 'no film in the source before the game opens', ...arrival(person, list, o.startYear) }); continue; }
-    if (!always && !before.some((c) => c.film.year >= o.activeSince && c.weight > 0.1 && (o.voices || !animated(c.film)))) continue;
+    const recent = before.filter((c) => c.film.year >= o.activeSince && (o.voices || !animated(c.film)));
+    if (!always && !recent.length) continue;
     const c: Candidate = { id, person, fame: now.get(id)!, later: later.get(id)?.score ?? 0, why: always ? 'always include' : 'known name' };
     // Their career in films people saw, not a student short.
     if (o.startYear - Math.min(...before.map((x) => x.film.year)) <= 14 || o.startYear - Number(person.born!.slice(0, 4)) <= 32) fresh.add(id);
-    if (!always && before.filter((x) => x.weight > 0.1).length < o.minBilled) { newer.push(c); continue; }
+    // A small unbilled part keeps a rising name in the running, but doesn't make anyone a working star.
+    if (!always && (before.filter((x) => x.weight > 0.1).length < o.minBilled || !recent.some((c) => c.weight > 0.1))) { newer.push(c); continue; }
     pool.push(c);
   }
   const score = (c: Candidate) => c.fame.score;
