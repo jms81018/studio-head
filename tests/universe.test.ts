@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   advanceWeek, baseLeaks, combinePackSources, contextFor, createWorldBuilder, defaultBalance, emptyWorld, firstStartYear, gameContext, greenlight, loadPacks, memoryPackSource, newEditMod,
-  editModFiles, personStatsAt, playContext, putRecord, readSaveFile, saveUniverse, simplePlan, startGame, toSaveFile, weekendChart, type Game, type SimContext,
+  editModFiles, personStatsAt, playContext, putRecord, readSaveFile, rollPotential, saveUniverse, simplePlan, startGame, toSaveFile, weekendChart, type Game, type SimContext,
 } from '../engine';
 import { fsPackSource } from '../platform/node/fsPackSource';
 import { loadBase, PACKS_DIR } from './helpers';
@@ -141,5 +141,27 @@ describe('replacement universes: play', () => {
     const old = JSON.parse(JSON.stringify(toSaveFile(startGame(contextFor(base, defaultBalance), 'base:studio.ninth_circle', 1985, 'b').play, base.packs, 'now', 'l', emptyWorld())));
     expect(old.universe).toBeUndefined();
     expect(() => readSaveFile(old, res.packs)).toThrow(/universe/);
+  });
+});
+
+describe('newcomer potential rolled per save (trial, off by default)', () => {
+  const people = Object.fromEntries(Array.from({ length: 60 }, (_, i) => {
+    const a = structuredClone(Object.values(base.db.actors)[i]!);
+    return [`x:${i}`, { ...a, id: `x:${i}`, debutYear: 2008 + (i % 6), stats: { ...a.stats, draw: 20 + i } }];
+  }));
+  const roll = (seed: string) => rollPotential(people, seed, 2008, { luck: 0.3, years: 3 });
+  it('is off by default', () => expect(defaultBalance.aging.newcomerRoll!.enabled).toBe(false));
+  it('deals the same peaks out again, differently in each save, leaving skills alone', () => {
+    const draws = (r: typeof people) => Object.values(r).map((a) => a.stats.draw);
+    expect(draws(roll('a'))).toEqual(draws(roll('a')));
+    expect(draws(roll('a'))).not.toEqual(draws(roll('b')));
+    expect(draws(roll('a')).sort()).toEqual(draws(people).sort());
+    for (const [id, a] of Object.entries(roll('a'))) expect({ ...a.stats, draw: 0 }).toEqual({ ...people[id]!.stats, draw: 0 });
+  });
+  it('still favours the big names', () => {
+    const seeds = Array.from({ length: 40 }, (_, i) => `s${i}`);
+    const mean = (id: string) => seeds.reduce((s, x) => s + roll(x)[id]!.stats.draw, 0) / seeds.length;
+    expect(mean('x:59')).toBeGreaterThan(mean('x:3') + 20);
+    expect(Math.min(...seeds.map((x) => roll(x)['x:59']!.stats.draw))).toBeLessThan(60);
   });
 });

@@ -53,16 +53,19 @@ const rolledDbs = new WeakMap<Database, Map<string, Database>>();
  * A value a player sets in the editor (anything but 50) is kept.
  */
 export function withRolledHidden(ctx: SimContext, saveSeed: string): SimContext {
-  if (!ctx.universe?.rollHidden) return ctx;
+  const potential = ctx.universe && ctx.cfg.aging.newcomerRoll?.enabled ? ctx.cfg.aging.newcomerRoll : undefined;
+  if (!ctx.universe || (!ctx.universe.rollHidden && !potential)) return ctx;
+  const rollHidden = ctx.universe.rollHidden;
   // The past is built under "<seed>:world": the same people, so the same traits.
   const seed = saveSeed.replace(/:world$/, '');
+  const slot = potential ? `${seed}|potential:${potential.luck}:${potential.years}` : seed;
   let bySeed = rolledDbs.get(ctx.db);
   if (!bySeed) rolledDbs.set(ctx.db, (bySeed = new Map()));
-  let db = bySeed.get(seed);
+  let db = bySeed.get(slot);
   if (!db) {
     const roll = <P extends Actor | Director>(people: Record<string, P>): Record<string, P> =>
       Object.fromEntries(Object.entries(people).map(([id, p]) => {
-        if (id.startsWith('gen:')) return [id, p];
+        if (!rollHidden || id.startsWith('gen:')) return [id, p];
         const hidden = Object.fromEntries(Object.entries(p.hidden).map(([k, v]) => {
           if (v !== UNSET_HIDDEN) return [k, v];
           const [mean, sd] = SPREAD[k] ?? [50, 15];
@@ -70,12 +73,34 @@ export function withRolledHidden(ctx: SimContext, saveSeed: string): SimContext 
         }));
         return [id, { ...p, hidden } as P];
       }));
-    db = { ...ctx.db, actors: roll(ctx.db.actors), directors: roll(ctx.db.directors) };
+    const actors = roll(ctx.db.actors);
+    db = { ...ctx.db, actors: potential ? rollPotential(actors, seed, ctx.universe.startYear, potential) : actors, directors: roll(ctx.db.directors) };
     if (bySeed.size > 4) bySeed.clear();
-    bySeed.set(seed, db);
-    rolledDbs.set(db, new Map([[seed, db]]));
+    bySeed.set(slot, db);
+    rolledDbs.set(db, new Map([[slot, db]]));
   }
   return db === ctx.db ? ctx : { ...ctx, db };
+}
+
+/**
+ * Trial switch (aging.newcomerRoll, off by default): how famous the people who arrive after the start can get, rolled for this save.
+ * Within each group of arrival years the same peaks are handed out again in a new order: where the pack ranks someone, plus luck. So big
+ * names still tend to do well, some fizzle, some unknowns break out, and there are exactly as many future stars as before. Skills stay.
+ */
+export function rollPotential(actors: Record<string, Actor>, seed: string, from: number, o: { luck: number; years: number }): Record<string, Actor> {
+  const groups = new Map<number, Actor[]>();
+  for (const a of Object.values(actors)) {
+    if (a.debutYear < from || a.id.startsWith('gen:')) continue;
+    const g = Math.floor((a.debutYear - from) / o.years);
+    groups.set(g, [...(groups.get(g) ?? []), a]);
+  }
+  const out = { ...actors };
+  for (const group of groups.values()) {
+    const ranked = [...group].sort((a, b) => b.stats.draw - a.stats.draw || (a.id < b.id ? -1 : 1));
+    const place = new Map(ranked.map((a, i) => [a.id, i / ranked.length + new Rng(`${seed}:potential:${a.id}`).normal(0, o.luck)]));
+    [...ranked].sort((a, b) => place.get(a.id)! - place.get(b.id)!).forEach((a, i) => { out[a.id] = { ...a, stats: { ...a.stats, draw: ranked[i]!.stats.draw } }; });
+  }
+  return out;
 }
 
 /** Mean and spread of each trait, as for generated people (world/talent.ts), but never tied to fame. */

@@ -117,7 +117,9 @@ export function retireAge(cfg: BalanceConfig, person: Person): number {
   if (r.exemptProfiled && person.ext?.profile) return r.actorMaxAge;
   let byId = retireCache.get(cfg);
   if (!byId) retireCache.set(cfg, (byId = new Map()));
-  let age = byId.get(person.id);
+  // The same person can have another peak in another save (aging.newcomerRoll).
+  const key = `${person.id}|${(person.stats as Record<string, number>).draw ?? 0}`;
+  let age = byId.get(key);
   if (age === undefined) {
     const rng = new Rng(`retire:${person.id}`);
     // People who never break through (peak draw below lowDraw) drift out earlier, from lowFromDebutYear's debuts on.
@@ -125,7 +127,7 @@ export function retireAge(cfg: BalanceConfig, person: Person): number {
     const mean = low ? (r.lowMeanAge ?? r.actorMeanAge) : r.actorMeanAge;
     age = Math.round(Math.min(r.actorMaxAge, Math.max(low ? 30 : r.actorMinAge, rng.normal(mean, r.actorSd))));
     if (((person.stats as Record<string, number>).draw ?? 0) >= r.starDraw) age = Math.min(r.actorMaxAge, age + r.starExtraYears);
-    byId.set(person.id, age);
+    byId.set(key, age);
   }
   return age;
 }
