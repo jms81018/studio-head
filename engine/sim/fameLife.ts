@@ -28,8 +28,12 @@ export function fameReview(ctx: SimContext, films: readonly FilmRecord[], year: 
   }
   const out: StatChange[] = [];
   const date = { year, week: 1 };
-  for (const a of Object.values(ctx.db.actors)) {
-    if (!isWorking(ctx.cfg, a, year)) continue;
+  const actors = Object.values(ctx.db.actors).filter((a) => isWorking(ctx.cfg, a, year));
+  // The public has room for so many stars: when there are too many, fewer break out and more fade, and the other way round.
+  const stars = actors.filter((a) => (personStatsAt(ctx.cfg, a, date, ctx.statChanges).stats.draw ?? 0) >= f.star).length;
+  const crowd = Math.min(2, Math.max(0.5, stars / Math.max(1, actors.length * f.starShare)));
+  const room = 1 / crowd ** f.crowding;
+  for (const a of actors) {
     const { stats } = personStatsAt(ctx.cfg, a, date, ctx.statChanges);
     const draw = stats.draw ?? 0;
     const age = year - a.birthYear;
@@ -49,14 +53,14 @@ export function fameReview(ctx: SimContext, films: readonly FilmRecord[], year: 
     }
     if (w?.hit && draw < f.star && age <= f.breakoutUntil) {
       const young = Math.min(1, Math.max(0.15, (f.breakoutUntil - age) / 12));
-      if (luck < Math.min(0.6, f.breakout * w.hit * young * Math.exp(f.sparkWeight * spark))) {
+      if (luck < Math.min(0.6, f.breakout * room * w.hit * young * Math.exp(f.sparkWeight * spark))) {
         say((f.breakoutCeiling - draw) * (0.3 + 0.55 * size), 'fame', `broke out in ${w.title}`, true); continue;
       }
     }
     if (draw >= f.coolFrom) {
       const older = Math.max(0.4, 1 + (age - f.coolAge) * f.coolPerYear);
-      let loss = (draw - f.coolFrom + 5) * f.cool * older * 2 * calm * (w?.hit ? 0.4 : 1);
-      if (luck < f.coldSpell * older * (w?.hit ? 0.25 : 1) * (w?.flops ? 2 : 1)) loss += f.coldMin + (f.coldMax - f.coldMin) * size;
+      let loss = (draw - f.coolFrom + 5) * f.cool * crowd * older * 2 * calm * (w?.hit ? 0.4 : 1);
+      if (luck < f.coldSpell * crowd * older * (w?.hit ? 0.25 : 1) * (w?.flops ? 2 : 1)) loss += f.coldMin + (f.coldMax - f.coldMin) * size;
       say(-loss, 'fame', 'the public moved on');
       const extra = (w?.leads ?? 0) - f.leadsAYear;
       if (extra > 0) say(-extra * f.overexposed, 'fame', 'in everything last year');

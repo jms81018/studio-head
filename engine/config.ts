@@ -33,7 +33,7 @@ export const BalanceConfig = z.object({
     floor: z.number().min(0).max(1),
     fameRise: z.object({ start: z.number().min(0).max(1).nullable(), years: z.number().min(1).max(20), fromDebutYear: z.number().int().optional() }).optional(),
     fameLife: z.object({
-      enabled: z.boolean(), supportingShare: z.number(), charismaPerSpark: z.number(), sparkWeight: z.number(), star: z.number(), fallen: z.number(),
+      enabled: z.boolean(), supportingShare: z.number(), charismaPerSpark: z.number(), sparkWeight: z.number(), star: z.number(), starShare: z.number(), crowding: z.number(), fallen: z.number(),
       comeback: z.number(), breakout: z.number(), breakoutUntil: z.number(), breakoutCeiling: z.number(),
       cool: z.number(), coolFrom: z.number(), coolAge: z.number(), coolPerYear: z.number(), coldSpell: z.number(), coldMin: z.number(), coldMax: z.number(),
       leadsAYear: z.number(), overexposed: z.number(),

@@ -20,21 +20,25 @@ Once a year, in January, last year's films are reviewed:
 - **Overexposure.** More than two leads in a year costs 3 points for each extra one.
 - **Comebacks.** A star who has fallen 15 points or more may win back 40 to 90% of it with a hit. What age took is gone for good.
 
+- **Room for stars.** The public only has room for so many (about 15% of working actors at 60 or more). When there are too many, fewer break
+  out and more fade; when there are too few, the other way round. Without this, small casts filled up with stars and the game got much easier.
+
 Nothing else changes: the same draw feeds the same fee and box office formulas.
 
 ## Measured: eight games, 2008 to 2025
 
+The first version was too fast (1.5 of the ten biggest stars left after six years); this is the slower one the owner asked for.
+
 | | Today | Proposed |
 |---|---|---|
-| Of the ten biggest stars, still in the top ten after 6 / 12 / 17 years | 8.6 / 7.2 / 5.6 | 1.5 / 0.2 / 0.2 |
-| Top 20 who began below 45, after 6 / 12 / 17 years | 0 / 0 / 0 | 7.2 / 9.8 / 10.6 |
-| Actors at 80 or more, at the start and after 6 / 12 / 17 years | 3.4% / 2.0 / 1.4 / 1.2% | 3.4% / 3.9 / 3.4 / 2.2% |
-| Actors at 60 to 79, same years | 12.8% / 14.6 / 13.4 / 13.0% | 12.8% / 14.0 / 14.4 / 13.7% |
-| Comebacks a game | 0 | 4.5 |
-| How far one star's draw differs between games after 10 years (standard deviation) | 2.4 | 6.3 |
+| Of the ten biggest stars, still in the top ten after 6 / 12 / 17 years | 8.6 / 7.2 / 5.6 | 4.2 / 1.4 / 1.0 |
+| Top 20 who began below 45, after 6 / 12 / 17 years | 0 / 0 / 0 | 3.5 / 5.8 / 6.2 |
+| Actors at 80 or more, at the start and after 6 / 12 / 17 years | 3.4% / 2.0 / 1.4 / 1.2% | 3.4% / 2.4 / 2.1 / 2.0% |
+| Actors at 60 to 79, same years | 12.8% / 14.6 / 13.4 / 13.0% | 13.0% / 13.9 / 13.0 / 12.9% |
+| Comebacks a game | 0 | 2.2 |
+| How far one star's draw differs between games after 10 years (standard deviation) | 2.4 | 5.5 |
 
 ## Still open
 
-- The effect on money has to be measured over 300 paired games before it is switched on.
-- Turnover at the very top may be a little fast: `cool` and `breakout` set the pace.
+- The effect on money, over 300 paired games.
 - A star's change should make the trade headlines (breakouts, comebacks); not built.
