@@ -60,6 +60,7 @@ const audit = (hub) => {
     page.on('dialog', (d) => d.accept());
     const look = async (name, fits = false) => {
       await page.mouse.move(0, 0); await page.waitForTimeout(250);
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity), null, { timeout: 4000 }).catch(() => {});
       await page.screenshot({ path: `${out}${w}-${name}.png` });
       const bad = await page.evaluate(audit, fits);
       if (bad.length) log(`${name}: ${bad.join('; ')}`);
