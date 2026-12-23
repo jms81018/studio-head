@@ -305,10 +305,8 @@ Next actions:
 
 - The board judges yearly profit before bank interest; the Finances page counts interest. Shown as a note on the
   Board page; changing it would be a rule change (ask the owner).
-- Rival releases are dealt to studios at random, whatever their size or specialties, so in play indies make as many
-  films as majors and share the market evenly (one 5-year game: indies 28%, majors 24%; pack history 1980 to 1984:
-  11% and 44%). Weighting by size would move openings and crowding: a formula change. A rule by size and specialty is built and **off** (`boxOffice.rivalStudios`), and being
-  measured over 300 paired games from 1985 and 2005; the owner decides.
+- **Board goals, for later: rival goals are too easy.** The simple bot meets about 95% of them from 1985 (85% from 2005).
+  Make them harder: propose a target rate, then measure over 300 paired games before changing anything (owner).
 - Rival films' full totals are known the week they open, so records can show a final gross early. (Industry shows
   only what a film has taken so far.)
 - Rival films don't change their actors' careers, and competition runs one way.

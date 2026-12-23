@@ -231,8 +231,8 @@
     "backgroundDrawSd": 15,
     "_backgroundCriticMax": "Highest critic score a rival background release can get, so the history book never holds a perfect 100 and the critics' record can always fall. Your own films can still reach 100.",
     "backgroundCriticMax": 97,
-    "_rivalStudios": "Trial, off until the owner has seen the measurements: rival films go to studios by size (tierWeight) and specialty (genre points plus offGenre, the chance of stepping outside their own genres) instead of at random.",
-    "rivalStudios": { "enabled": false, "tierWeight": { "major": 1, "mini_major": 0.7, "indie": 0.33 }, "offGenre": 2 }
+    "_rivalStudios": "Approved after 300 paired games per start year: rival films go to studios by size (tierWeight) and specialty (genre points plus offGenre, the chance of stepping outside their own genres) instead of at random.",
+    "rivalStudios": { "enabled": true, "tierWeight": { "major": 1, "mini_major": 0.7, "indie": 0.33 }, "offGenre": 2 }
   },
 
   "results": {
