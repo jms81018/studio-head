@@ -141,6 +141,23 @@ export const BalanceConfig = z.object({
       enabled: z.boolean(),
       /** A lead who isn't in the pack's people files is at most this famous. */
       unknownLeadMax: z.number().min(1).max(100),
+      /** Your own studio's planned films (engine/play/own.ts). */
+      own: z.object({
+        /** Films opening within this many weeks of the start are already made; later ones arrive as projects this far ahead. */
+        inheritWeeks: z.number().int().min(0), arriveWeeks: z.number().int().min(1),
+        /** Weeks after its own date that an untouched project is dropped. */
+        lapseWeeks: z.number().int().min(1),
+        /** Made films may use up this share of the starting cash. */
+        maxShareOfCash: z.number().min(0).max(1),
+        /** Of a reported budget, at least this much is production rather than fees. */
+        minOnScreen: z.number().min(0).max(1),
+        /** Weeks a made film sat finished before its opening. */
+        slackWeeks: z.number().int().min(0),
+        /** Added to the usual script quality, so these films turn out as good on average as when a rival makes them. */
+        scriptShift: z.number(),
+        /** Films at once: this share of the studio's planned films a year, never below its size's usual limit. */
+        capShare: z.number().min(0), capMax: z.number().int().min(1),
+      }),
     }).optional(),
     rivalStudios: z.object({
       enabled: z.boolean(),

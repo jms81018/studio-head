@@ -54,6 +54,8 @@ const personBase = {
   salary: z.object({ base: Money }),
   /** Genre comfort zones: genre id → bonus. */
   genres: GenreBonusMap.default({}),
+  /** Set for someone who comes with particular planned films (their ids): they work on those only and can't be hired for others. */
+  attachedTo: z.array(Id).optional(),
   /** Persona/typecasting tags (wholesome, edgy, glamour, action_hero, tabloid...). Brand fit reads these. */
   tags: z.array(z.string()).default([]),
   ext: Ext,
@@ -442,7 +444,11 @@ export type Film = z.infer<typeof Film>;
 // ─── Planned films (a universe's own upcoming releases) ──────────────────────
 
 /** Somebody on a planned film. People who aren't in the pack's people files are named here and belong to this film only. */
-export const PlannedCredit = z.object({ personId: Id.optional(), name: z.string().min(1), role: CreditRole });
+export const PlannedCredit = z.object({
+  personId: Id.optional(), name: z.string().min(1), role: CreditRole,
+  /** For someone who isn't in the people files, when known. */
+  gender: Gender.optional(), birthYear: Year.optional(),
+});
 export type PlannedCredit = z.infer<typeof PlannedCredit>;
 
 /**

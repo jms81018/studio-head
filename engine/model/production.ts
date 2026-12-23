@@ -10,6 +10,8 @@ export interface Script {
   title: string;
   genre: string;
   logline: string;
+  /** The planned film this is (planned_films.json), when the studio is making one of its own. */
+  planId?: string;
   /** Hidden, 1–100. The ceiling a good production can reach (directors can lift it a little). */
   quality: number;
   /** Production scale: 1.0 = typical for the genre, 0.5 = small, 2.0+ = epic. Sets the budget it needs. */

@@ -12,7 +12,7 @@ import { FightBanner, Tape, type Corner, type TapeRow } from '../design/Banner';
 import { SkinScope, useSkin } from '../design/theme';
 import { dateLabel, money, personName } from '../game/format';
 import { openingKey, useSeen } from '../game/seen';
-import { ctxOf, gameOf, useGame } from '../game/store';
+import { ctxOf, draftFor, gameOf, useGame } from '../game/store';
 import { AgentsPage, OfferActions } from './Agents';
 import { BoardPage } from './BoardPage';
 import { Calendar } from './Calendar';
@@ -405,8 +405,12 @@ function OurFilms({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
   const now = absWeek(save.date);
   const studio = ctx.db.studios[save.studioId];
   const films = [...save.slate].sort((a, b) => Number(!!a.result) - Number(!!b.result) || absWeek(a.release) - absWeek(b.release));
-  const open = (o: PitchOffer & { director?: { id: string } }) => { g.setDraft({ offer: o, directorId: o.director?.id, cast: [], suggested: undefined, beatIds: [], budgetRatio: 1, marketing: undefined, release: undefined }); g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); };
-  const scripts = [...save.development, ...save.desk.offers];
+  const open = (o: PitchOffer) => { g.setDraft(draftFor(ctx, save, o)); g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); };
+  const scripts = [
+    ...(save.projects ?? []).map((o) => ({ o: o as PitchOffer, cls: 'held', status: `Our own, for ${dateLabel(o.release)}`, price: money(o.price) })),
+    ...save.development.map((o) => ({ o: o as PitchOffer, cls: 'held', status: o.commissioned ? 'Commissioned, ours' : 'Held, ours', price: 'paid' })),
+    ...save.desk.offers.map((o) => ({ o, cls: 'offer', status: 'Offered', price: money(o.price) })),
+  ];
   return (
     <section className="pn ourfilms">
       <h3 className="bar">Our films<small>{filmsInProgress(save.slate)} of {filmCap(ctx, studio)} production slots · {developmentUsed(save)} of {developmentCap(ctx, studio)} scripts held or being written</small></h3>
@@ -442,10 +446,10 @@ function OurFilms({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
         <h3 className="bar scripts">Scripts on the desk</h3>
         {scripts.length ? <table className="h-table num scripttable">
           <thead><tr><th>Script</th><th>Genre</th><th>Coverage</th><th>Status</th><th className="r">Price</th></tr></thead>
-          <tbody>{scripts.map((o, i) => (
-            <tr key={o.pitch.script.id} className={`link ${i < save.development.length ? 'held' : 'offer'}`} title={o.pitch.script.logline} onClick={() => open(o)}>
+          <tbody>{scripts.map(({ o, cls, status, price }) => (
+            <tr key={o.pitch.script.id} className={`link ${cls}`} title={o.pitch.script.logline} onClick={() => open(o)}>
               <td><b>{o.pitch.script.title}</b></td><td>{ctx.db.genres[o.pitch.script.genre]?.name}</td><td><b className="grade">{o.pitch.coverage}</b></td>
-              <td>{i < save.development.length ? (save.development[i]!.commissioned ? 'Commissioned, ours' : 'Held, ours') : 'Offered'}</td><td className="r">{i < save.development.length ? 'paid' : money((o as PitchOffer).price)}</td>
+              <td>{status}</td><td className="r">{price}</td>
             </tr>
           ))}</tbody>
         </table> : <p className="story">{submissionsSetting(ctx, save) === 'off' ? 'Submissions are off: commission what you want.' : 'Nothing on the desk this week.'}</p>}

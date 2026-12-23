@@ -236,7 +236,11 @@
     "_backgroundCriticMax": "Highest critic score a rival background release can get, so the history book never holds a perfect 100 and the critics' record can always fall. Your own films can still reach 100.",
     "backgroundCriticMax": 97,
     "_rivalStudios": "Approved after 300 paired games per start year: rival films go to studios by size (tierWeight) and specialty (genre points plus offGenre, the chance of stepping outside their own genres) instead of at random.",
-    "plannedFilms": { "enabled": false, "unknownLeadMax": 40 },
+    "_plannedFilms": "A universe's own upcoming films (planned_films.json). Off until measured over 300 paired games and approved. `own`: your studio's films. Ones opening within inheritWeeks are made when you start and paid from the starting cash; later ones arrive as projects arriveWeeks ahead. The limit on films at once grows to capShare of the studio's planned films a year.",
+    "plannedFilms": {
+      "enabled": false, "unknownLeadMax": 40,
+      "own": { "inheritWeeks": 35, "arriveWeeks": 52, "lapseWeeks": 26, "maxShareOfCash": 0.6, "minOnScreen": 0.6, "slackWeeks": 4, "scriptShift": 9, "capShare": 0.7, "capMax": 20 }
+    },
     "rivalStudios": { "enabled": true, "tierWeight": { "major": 1, "mini_major": 0.7, "indie": 0.33 }, "offGenre": 2 }
   },
 

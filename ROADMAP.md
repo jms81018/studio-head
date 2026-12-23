@@ -293,7 +293,7 @@ Next actions:
       **The visual redesign** (UI only, `redesign` branch): **built on every screen and merged.**
       **People's records** (`people_records.json`): **built**. Open question: starting totals for universes whose book starts late
       (`docs/proposals/people-records.md`); until then the screens say which year they count from.
-      **Planned slates** (a universe's own upcoming films, logos and posters): approved, plan in `docs/proposals/real-slate.md`. **Step 1 of 4 built, switched off until measured** (owner asked to start it before the box office fix). Next: step 2, your own studio's films. Before the player character. The limit on films at once grows with studio size.
+      **Planned slates** (a universe's own upcoming films, logos and posters): approved, plan in `docs/proposals/real-slate.md`. **Steps 1 and 2 of 4 built, switched off until measured** (owner asked to start before the box office fix). Next: step 3, rivals taking films you pass on or can't afford, and bids for theirs. Before the player character. The limit on films at once grows with studio size.
       **Break-even and a real payoff**, after that: a break-even figure and expected range on the greenlight sheet, campaign screen and opening night; the fallout screen shows projected profit or loss, the chairman's reaction, and what the film did to its stars and director.
       **Main menu**: **built** (marquee logo A, Continue card, star photo). **Player character**, next:
       `docs/proposals/player-character.md` (approved, including producers and executives; background bonuses and casting yourself

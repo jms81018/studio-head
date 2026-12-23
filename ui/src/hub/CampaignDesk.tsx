@@ -33,6 +33,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
   const save = g.save!;
   const p = save.slate.find((x) => x.id === productionId);
   const [draft, setDraft] = useState<CampaignChange>({});
+  const [ending, setEnding] = useState(false);
   const weeks = useMemo(() => (p ? rivalWeeks(ctx, save, Math.max(p.schedule.ready, absWeek(save.date)), 30) : []), [ctx.db, save, p]);
   const back = <button className="h-btn ghost" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>;
   if (!p || p.result) return <div className="h-greenlight"><div className="h-sheet-head"><h1>The campaign</h1>{back}</div><p>This film has opened.</p></div>;
@@ -123,6 +124,11 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
           </tbody></table>
           {quote.problems.map((x) => <p key={x} className="bad">{x}</p>)}
           <button className="primary" disabled={!changed || quote.problems.length > 0} onClick={() => { g.changeCampaign(p.id, draft); setDraft({}); }}>Confirm changes</button>
+          <h2>Shelve it</h2>
+          {ending ? (
+            <p><span className="bad">The {money(p.costs.script + p.costs.production + p.costs.fees)} spent on it is gone</span>, except any contingency left. It will never open.{' '}
+              <button onClick={() => { g.shelve(p.id); g.setView({ kind: 'hub' }); }}>Yes, shelve the film</button> <button onClick={() => setEnding(false)}>Keep it</button></p>
+          ) : <button onClick={() => setEnding(true)} title="Cancel the film before it opens">Shelve this film…</button>}
         </aside>
       </div>
     </div>

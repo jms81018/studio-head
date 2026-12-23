@@ -21,7 +21,7 @@ const film = (n: number, week: number, more: object = {}) => ({
   credits: [{ personId: LEAD, name: 'Known Lead', role: 'lead' }, { personId: SECOND, name: 'Known Second', role: 'supporting' }, { name: 'Outside Helmer', role: 'director' }], ...more,
 });
 const planned = [
-  film(1, 2), film(2, 45), film(3, 20, { studioId: ME }), film(4, 21, { partners: [ME, 'A company outside the game'] }), film(5, 40, { partners: [PARTNER, 'A company outside the game'], budget: undefined }),
+  film(1, 2), film(2, 45), film(3, 20, { studioId: ME, credits: [{ name: 'Own Star', role: 'lead' }, { name: 'Own Helmer', role: 'director' }] }), film(4, 21, { partners: [ME, 'A company outside the game'] }), film(5, 40, { partners: [PARTNER, 'A company outside the game'], budget: undefined }),
   film(6, 41, { credits: [{ name: 'Outside Star', role: 'lead' }, { personId: DIRECTOR, name: 'Known Director', role: 'director' }] }),
 ];
 const files = (plans: object[]) => ({
@@ -38,9 +38,9 @@ const titles = (c: SimContext, g: Game, year: number) => rivalSlate(playContext(
 
 describe('planned films', () => {
   const g = startGame(ctx, ME, 2008, 'plan');
-  it('fill the rivals\' calendar in the years they cover, without yours or the ones you made with a partner', () => {
+  it('fill the rivals\' calendar in the years they cover, without yours', () => {
     expect(res.issues.filter((i) => i.severity !== 'info')).toEqual([]);
-    expect(titles(ctx, g, 2008)).toEqual(['Planned 1', 'Planned 5', 'Planned 6', 'Planned 2']);
+    expect(titles(ctx, g, 2008)).toEqual(['Planned 1', 'Planned 4', 'Planned 5', 'Planned 6', 'Planned 2']);
     const after = titles(ctx, g, 2009);
     expect(after.length).toBeGreaterThan(80);
     expect(after.some((t) => t.startsWith('Planned'))).toBe(false);

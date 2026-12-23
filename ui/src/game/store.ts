@@ -1,6 +1,6 @@
 import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
-import { type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
+import { actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
   absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Submissions, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, firstStartYear, contextFor, saveUniverse, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
@@ -85,6 +85,22 @@ export interface Draft {
   release?: GameDate;
 }
 
+/** A fresh draft for a script. One of the studio's own projects brings its director, cast and date with it. */
+export function draftFor(ctx: SimContext, save: PlaySave, o: PitchOffer & Partial<HeldScript> & Partial<StudioProject>): Partial<Draft> {
+  const project = o.planId ? (o as StudioProject) : undefined;
+  if (!project) return { offer: o, directorId: o.director?.id, cast: [], suggested: undefined, beatIds: [], budgetRatio: 1, marketing: undefined, release: undefined };
+  const script = o.pitch.script;
+  const plan = draftPlan(save, o.pitch, o.budgetNeeded);
+  const director = directorOptions(ctx, save, plan).find((d) => d.director.id === project.directorId && !d.busy)?.director.id;
+  // Whoever has since been booked elsewhere leaves an open part.
+  const people = new Map(actorOptions(ctx, save, plan).map((x) => [x.actor.id, x]));
+  const free = (c: CastSlot) => { const x = people.get(c.personId); return !!x && !(isLeadRole(c.role) ? x.busy : c.role === 'supporting' ? x.busySupporting : x.busySmall); };
+  const cast = scriptParts(ctx, script).map((p) => project.cast.find((c) => c.partId === p.id && free(c)) ?? null);
+  const release = projectRelease(ctx, save, project);
+  const marketing = suggestedMarketing(ctx, ctx.db.genres[script.genre]!, script.scope, release.year);
+  return { offer: o, directorId: director, cast, suggested: undefined, beatIds: [], budgetRatio: 1, marketing, release };
+}
+
 const emptyDraft = (): Draft => ({ cast: [], budgetRatio: 1, beatIds: [] });
 
 /** Autosaves kept per game: the newest replaces the oldest. */
@@ -153,6 +169,10 @@ interface GameState {
   setPhase: (p: Phase) => void;
   setDraft: (patch: Partial<Draft>) => void;
   newPitches: () => void;
+  /** Pass on one of the studio's own projects. */
+  pass(planId: string): void;
+  /** Cancel a film that hasn't opened. */
+  shelve(filmId: string): void;
   /** Buy the drafted script and hold it in development. */
   buyDraftScript: () => void;
   /** Choose how to handle a problem on a film in production. */
@@ -457,6 +477,21 @@ export const useGame = create<GameState>((set, get) => {
       if (!packBase || !base || !save) return;
       const out = strikeGoal(base, { play: save, world }, goalId);
       set({ ...gameState(packBase, out), dirty: true });
+      autosave(get, set);
+    },
+
+    pass: (planId) => {
+      const { packBase, save, world, draft } = get();
+      if (!packBase || !save) return;
+      const gone = draft.offer?.pitch.script.planId === planId;
+      set({ ...gameState(packBase, passProject({ play: save, world }, planId)), ...(gone ? { draft: emptyDraft() } : {}), dirty: true });
+      autosave(get, set);
+    },
+
+    shelve: (filmId) => {
+      const { packBase, save, world } = get();
+      if (!packBase || !save) return;
+      set({ ...gameState(packBase, shelveFilm({ play: save, world }, filmId)), dirty: true });
       autosave(get, set);
     },
 

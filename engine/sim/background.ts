@@ -6,6 +6,8 @@ import { budgetNeeded, type SimContext } from './quality';
 import { clamp } from './util';
 import { personStatsAt } from './aging';
 import { impliedScope } from './parts';
+import type { PlannedFilm } from '../model/entities';
+import type { Database } from '../model/pack';
 import { Rng } from '../rng/rng';
 
 /**
@@ -85,6 +87,12 @@ export function generateBackgroundSlate(
   return out;
 }
 
+/** Whose planned film is it, in a game where you run this studio? A financing partner you play gets the films it shares. */
+export const ownsPlanned = (db: Pick<Database, 'studios'>, studioId: string, f: Pick<PlannedFilm, 'studioId' | 'partners'>): boolean => {
+  const p = db.studios[studioId]?.producer;
+  return f.studioId === studioId || (!!p && !p.owns && f.partners.includes(studioId));
+};
+
 /**
  * A year of the universe's own planned films, minus the player's studio's. Undefined when the pack plans nothing that
  * year: films are then generated as usual. Each film has its own dice, so one film never changes another's.
@@ -96,7 +104,7 @@ export function plannedSlate(ctx: SimContext, saveSeed: string, year: number, pl
   const b = ctx.cfg.boxOffice;
   const a = ctx.cfg.audience;
   return films
-    .filter((f) => f.studioId !== playerStudioId && !f.partners.includes(playerStudioId))
+    .filter((f) => !ownsPlanned(ctx.db, playerStudioId, f))
     .sort((x, y) => x.week - y.week || x.id.localeCompare(y.id))
     .map((f) => {
       const genre = ctx.db.genres[f.genre]!;

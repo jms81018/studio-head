@@ -29,13 +29,14 @@ import { actorFee, directorFee } from '../sim/salary';
 import { clamp } from '../sim/util';
 import { Rng } from '../rng/rng';
 import type { SaveWorld } from '../save/save';
-import { blocks, bookedUntil, bookingClash, competitorsAround, isStar, roleClash, shortBooking, newPlaySave, offerPitches, playContext, rivalSlate, type FilmChoices } from './desk';
+import { suggestedMarketing, blocks, bookedUntil, bookingClash, competitorsAround, isStar, roleClash, shortBooking, newPlaySave, offerPitches, playContext, rivalSlate, type FilmChoices } from './desk';
 import { freshHeadline, listTitles, moneyText, phrase } from './text';
-import type { AgentLetters, Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult, Submissions } from './state';
+import type { StudioProject, AgentLetters, Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult, Submissions } from './state';
 import { actorsFreeAt, developmentCap, filmCap, filmsInProgress, scheduleFor } from './schedule';
 import { difficultyOf, netLevel, type Difficulty } from './difficulty';
 import { creditLimit, financeWeek, newFinance } from '../sim/finance';
 import { agentsAtGreenlight, agentsEnabled, agentsWeek, answerOffer, newAgents } from './agents';
+import { attachedPeople, firstProjects, inheritedFilms, projectsWeek } from './own';
 import { deliverCommissions, developmentUsed, learnFocus, orderCommission, submissionsSetting, type CommissionRequest } from './scripts';
 import {
   contingencyFor, incidentChoices, incidentsEnabled, lateIncident, postEnabled, productionEffect, resolveIncident, rollIncidents,
@@ -266,9 +267,19 @@ export function startGame(
   play.statChanges = [...past.statChanges];
   if (opts.submissions || opts.difficulty) play.settings = { ...(opts.submissions ? { submissions: opts.submissions } : {}), ...(opts.difficulty ? { difficulty: opts.difficulty } : {}) };
   if (opts.difficulty && opts.difficulty.cash !== 1) play.cash = Math.round(play.cash * opts.difficulty.cash);
-  const ctx = playContext(base, play);
+  let ctx = playContext(base, play);
+  // Your own planned films: the people who come with them join first, so everyone else sees them.
+  if (play.planned) {
+    const extra = attachedPeople(ctx, play);
+    if (extra.actors.length || extra.directors.length) world = { ...world, people: { actors: [...world.people.actors, ...extra.actors], directors: [...world.people.directors, ...extra.directors] } };
+    ctx = playContext(gameContext(packBase, world), play);
+  }
   const offered = submissionsSetting(ctx, play) === 'off' ? { offers: [], save: play } : offerPitches(ctx, play);
   play = { ...offered.save, desk: { offers: offered.offers, arrived: play.date } };
+  if (play.planned) {
+    for (const x of inheritedFilms(ctx, play)) inherit(ctx, play, x);
+    play.projects = firstProjects(ctx, play);
+  }
   // Rival shoots that started before day one are already under way.
   const now = absWeek(play.date);
   for (let w = now - ctx.cfg.studioSim.personBusyWeeks; w <= now; w++) play.bookings.push(...castRivals(ctx, play, w));
@@ -281,6 +292,14 @@ export function startGame(
     studio: studio.name, year: startYear, cash: moneyText(play.cash), count: offered.offers.length,
     best: best?.pitch.script.title ?? 'nothing yet', grade: best?.pitch.coverage ?? '—',
   }, new Set()), false);
+  if (play.slate.length || play.projects?.length) {
+    const made = play.slate.map((p) => p.pitch.script.title);
+    const next = (play.projects ?? []).map((p) => p.pitch.script.title);
+    inbox(play, play.date, 'scripts', 'The slate you inherit', [
+      made.length ? `${made.length === 1 ? 'One film is' : `${made.length} films are`} already made and paid for: ${listTitles(made)}. You can move them, change their campaigns or shelve them.` : '',
+      next.length ? `Next in line, with people attached: ${listTitles(next)}. Greenlight them as they are, change them, or pass.` : '',
+    ].filter(Boolean).join(' '), false);
+  }
   // The board's first goals: for the start year if it is early enough, else from next January.
   if (boardEnabled(ctx)) {
     play.board = { ...newBoard(ctx, startYear), cushion: { cash: play.cash, year: startYear } };
@@ -339,6 +358,8 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   const ctx = playContext(base, play);
   const out: string[] = [];
   const costs = greenlightCosts(ctx, play, c);
+  const plan = c.pitch.script.planId;
+  if (plan && !play.projects?.some((x) => x.planId === plan)) out.push('That project is no longer yours to make.');
   if (costs.upfront > play.cash) out.push(`Not enough cash: ${moneyText(costs.upfront)} is due now and you have ${moneyText(play.cash)}.`);
   if (absWeek(c.release) < absWeek(earliestRelease(ctx, play, c.pitch.script))) out.push('That release date is too soon to finish the film.');
   const studio = ctx.db.studios[play.studioId];
@@ -350,6 +371,8 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   const people = [c.directorId, ...c.cast.map((x) => x.personId)];
   if (new Set(people).size !== people.length) out.push('Someone is booked twice.');
   for (const id of people) {
+    const tied = (ctx.db.actors[id] ?? ctx.db.directors[id])?.attachedTo;
+    if (tied && !(plan && tied.includes(plan))) { out.push(`${personName(ctx, id)} only comes with another film.`); continue; }
     const [from, to] = id === c.directorId ? spans.director : spans.actors;
     const role = c.cast.find((x) => x.personId === id)?.role;
     const b = id === c.directorId || !role ? bookingClash(play, id, from, to) : roleClash(ctx, play, id, from, bookedUntil(ctx, role, from, to), role);
@@ -367,10 +390,39 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   const ctx = playContext(base, game.play);
   const play: PlaySave = { ...game.play, slate: [...game.play.slate], bookings: [...game.play.bookings], flows: [...game.play.flows], ledger: game.play.ledger.map((l) => ({ ...l })) };
   const costs = greenlightCosts(ctx, play, c);
+  const production = setUp(ctx, play, c, costs, play.date);
+  play.development = play.development.filter((h) => h.pitch.script.id !== c.pitch.script.id);
+  if (play.projects) play.projects = play.projects.filter((x) => x.planId !== c.pitch.script.planId);
+  const learned = learnFocus(ctx, play, c.pitch.script.genre);
+  if (learned) play.focusLearned = learned;
+  // The script leaves the desk.
+  play.desk = { ...play.desk, offers: play.desk.offers.filter((o) => o.pitch.script.id !== c.pitch.script.id) };
+  agentsAtGreenlight(play, [c.directorId, ...c.cast.map((x) => x.personId)]);
+  return { game: { ...game, play }, production };
+}
+
+/** A film made before the game began: it goes on the slate as if greenlit back then, and is paid for now. */
+function inherit(ctx: SimContext, play: PlaySave, x: { project: StudioProject; release: number; greenlit: number }): void {
+  const p = x.project;
+  const genre = ctx.db.genres[p.pitch.script.genre]!;
+  const release = fromAbsWeek(x.release);
+  const c: FilmChoices = {
+    pitch: p.pitch, directorId: p.directorId!, cast: p.cast, budget: p.budgetNeeded, beatIds: [], release,
+    marketing: suggestedMarketing(ctx, genre, p.pitch.script.scope, release.year),
+  };
+  const now = absWeek(play.date);
+  const film = setUp(ctx, play, c, greenlightCosts(ctx, play, c), fromAbsWeek(x.greenlit));
+  // Whatever went wrong before today is in the budget already.
+  if (film.incidents) film.incidents = film.incidents.filter((i) => i.week > now);
+  if (film.contingency && film.schedule.ready <= now) film.contingency = { held: film.contingency.held, used: film.contingency.held, refunded: 0 };
+}
+
+/** Put a film on the slate: its problems rolled, its people booked, its costs paid and its campaign scheduled. Changes `play`. */
+function setUp(ctx: SimContext, play: PlaySave, c: FilmChoices, costs: GreenlightCosts, greenlit: GameDate): Production {
   const id = `p${play.nextId++}`;
   const production: Production = {
     id, pitch: c.pitch, directorId: c.directorId, cast: c.cast, budget: costs.production, beatIds: c.beatIds, ...(c.content ? { content: c.content } : {}), marketing: c.marketing,
-    greenlit: play.date, release: c.release, schedule: scheduleFor(ctx, c.pitch.script, absWeek(play.date)),
+    greenlit, release: c.release, schedule: scheduleFor(ctx, c.pitch.script, absWeek(greenlit)),
     costs: { script: costs.script, production: costs.production, fees: costs.fees, marketing: costs.marketing },
   };
   if (incidentsEnabled(ctx)) {
@@ -408,15 +460,45 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   for (const x of c.cast) play.bookings.push({ personId: x.personId, role: x.role, from: now, to: bookedUntil(ctx, x.role, now, actorsFree), filmId: id, title: c.pitch.script.title, studioId: play.studioId });
   play.cash -= costs.upfront;
   ledgerYear(play, play.date.year).spent += costs.upfront;
-  play.development = play.development.filter((h) => h.pitch.script.id !== c.pitch.script.id);
-  const learned = learnFocus(ctx, play, c.pitch.script.genre);
-  if (learned) play.focusLearned = learned;
   const r = absWeek(c.release);
   play.flows.push({ week: Math.max(now + 1, r - s.marketingWeeksBefore), amount: -c.marketing, kind: 'marketing', filmId: id });
-  // The script leaves the desk.
-  play.desk = { ...play.desk, offers: play.desk.offers.filter((o) => o.pitch.script.id !== c.pitch.script.id) };
-  agentsAtGreenlight(play, [c.directorId, ...c.cast.map((x) => x.personId)]);
-  return { game: { ...game, play }, production };
+  return production;
+}
+
+/** Pass on one of the studio's own projects. */
+export function passProject(game: Game, planId: string): Game {
+  return { ...game, play: { ...game.play, projects: (game.play.projects ?? []).filter((p) => p.planId !== planId) } };
+}
+
+/** Why a film can't be shelved (empty = it can). */
+export function shelveProblems(play: PlaySave, filmId: string): string[] {
+  const p = play.slate.find((x) => x.id === filmId);
+  if (!p) return ['That film is not on the slate.'];
+  return p.result ? ['It has already opened.'] : play.over ? ['The game is over.'] : [];
+}
+
+/**
+ * Cancel a film before it opens. What has been spent is gone; unspent contingency and campaign money stay with the studio,
+ * everyone is free again, and the production slot opens up.
+ */
+export function shelveFilm(game: Game, filmId: string): Game {
+  const problems = shelveProblems(game.play, filmId);
+  if (problems.length) throw new Error(problems.join(' '));
+  const src = game.play;
+  const p = src.slate.find((x) => x.id === filmId)!;
+  const now = absWeek(src.date);
+  const back = p.contingency && p.contingency.refunded === undefined ? Math.max(0, p.contingency.held - p.contingency.used) : 0;
+  const play: PlaySave = {
+    ...src, cash: src.cash + back, ledger: src.ledger.map((l) => ({ ...l })),
+    slate: src.slate.filter((x) => x !== p),
+    bookings: src.bookings.filter((b) => b.filmId !== filmId || b.to <= now),
+    flows: src.flows.filter((f) => f.filmId !== filmId),
+    inbox: src.inbox.map((m) => (m.filmId === filmId && m.attention ? { ...m, attention: false } : m)),
+  };
+  if (back) ledgerYear(play, play.date.year).spent -= back;
+  const lost = p.costs.script + p.costs.production + p.costs.fees - back;
+  inbox(play, play.date, 'production', `‘${p.pitch.script.title}’ is shelved`, `We won't finish or release it. ${moneyText(lost)} already spent is gone${back ? `; ${moneyText(back)} of contingency comes back` : ''}. Everyone on it is free again.`, false);
+  return { ...game, play };
 }
 
 /** Why the studio can't buy this script now (empty = it can). */
@@ -1158,6 +1240,17 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
           `The ${g} script we commissioned is on your desk, graded ${h.pitch.coverage} by the readers. ${h.pitch.script.logline}${d ? ` Written for ${d.name.first} ${d.name.last}, whose fee is locked if we go ahead.` : ''} It's in development; greenlight it or let it sit.`, true);
       }
     }
+  }
+
+  // 6⅞. The studio's own planned films: new projects a year ahead, and ones left too long.
+  if (play.planned) {
+    const { arrived, lapsed } = projectsWeek(ctx, play);
+    if (arrived.length || lapsed.length) play.projects = [...(play.projects ?? []).filter((p) => !lapsed.includes(p)), ...arrived];
+    for (const p of arrived) {
+      inbox(play, date, 'scripts', `On our slate: ‘${p.pitch.script.title}’`,
+        `${p.pitch.script.logline} Planned for ${monthOf(p.release)}, script graded ${p.pitch.coverage}, about ${moneyText(p.budgetNeeded)} to shoot. Greenlight it as it is, change what you like, or pass.`, true);
+    }
+    for (const p of lapsed) inbox(play, date, 'scripts', `‘${p.pitch.script.title}’ falls through`, 'It waited too long for a decision, and the people attached have moved on.', false);
   }
 
   // 7. The desk: a fresh batch of scripts every few weeks (none when submissions are off).

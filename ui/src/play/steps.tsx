@@ -8,7 +8,7 @@ import {
 import { Portrait } from '../components/Portrait';
 import { GENRE_NOTE, GenreCells, GenreHeads, SKILL_NOTE, SkillKey, RangeBar, SortHead, Stat } from '../components/bits';
 import { crowdLevel, dateLabel, money, personName, seasonLabel, textOn } from '../game/format';
-import { ctxOf, useGame } from '../game/store';
+import { ctxOf, draftFor, useGame } from '../game/store';
 import { useOptions } from '../game/options';
 
 const scopeLabel = (s: number) => (s < 0.75 ? 'Small' : s < 1.25 ? 'Standard' : s < 1.75 ? 'Big' : 'Epic');
@@ -52,20 +52,23 @@ export function PitchStep() {
   const selHeld = sel ? !!heldScript(g.save, sel.pitch.script.id) : false;
   const buyBlock = sel && !selHeld ? buyProblems(g.base, g.save, sel.pitch.script.id) : [];
   const full = slots.used >= slots.cap;
-  const card = (o: PitchOffer, bought?: string) => {
+  const projects = g.save.projects ?? [];
+  const plan = sel?.pitch.script.planId;
+  const rename = (title: string) => g.setDraft({ offer: { ...sel!, pitch: { ...sel!.pitch, script: { ...sel!.pitch.script, title } } } });
+  const card = (o: PitchOffer, bought?: string, ours?: string) => {
     const genre = ctx.db.genres[o.pitch.script.genre]!;
     const on = sel?.pitch.script.id === o.pitch.script.id;
     const w = plannedWeeks(ctx, o.pitch.script);
     return (
-      <div key={o.pitch.script.id} className={`pitch ${on ? 'sel' : ''} ${bought ? 'held' : ''}`} onClick={() => g.setDraft({ offer: o, directorId: undefined, cast: [], suggested: undefined, beatIds: [], release: undefined })}>
+      <div key={o.pitch.script.id} className={`pitch ${on ? 'sel' : ''} ${bought ? 'held' : ''}`} onClick={() => { if (!on) g.setDraft(draftFor(ctx, g.save!, o)); }}>
         <div className="pitch-strip" style={{ background: genre.color, color: textOn(genre.color) }}>{genre.name} · {scopeLabel(o.pitch.script.scope)}{bought ? ' · in development' : ''}</div>
         <div className="pitch-body">
           <div className="row">
-            <h3 className="pitch-title">{o.pitch.script.title}</h3>
+            <h3 className="pitch-title">{on ? sel.pitch.script.title : o.pitch.script.title}</h3>
             <span className={`grade stat ${gradeClass(o.pitch.coverage)}`}>{o.pitch.coverage}</span>
           </div>
           <p className="logline">{o.pitch.script.logline}</p>
-          <div className="sub">{bought ? `Bought ${bought} for ${money(o.price)}` : `Script ${money(o.price)}`} · needs about {money(o.budgetNeeded)} to shoot</div>
+          <div className="sub">{ours && <>Planned for {ours} · </>}{bought ? `Bought ${bought} for ${money(o.price)}` : `Script ${money(o.price)}`} · needs about {money(o.budgetNeeded)} to shoot</div>
           <div className="sub">Schedule: {w.pre} wk prep, {w.shoot} wk shoot, {w.post} wk post</div>
         </div>
       </div>
@@ -79,6 +82,12 @@ export function PitchStep() {
       <p className={`pitch-slots ${full ? 'bad' : ''}`}>
         <b>{slots.used} of {slots.cap}</b> production slots in use{full ? ': a film must open before another can be greenlit' : ''} · <b>{held.length} of {devCap}</b> scripts held in development
       </p>
+      {projects.length > 0 && (<>
+        <h2 className="pitch-group">Our own pictures</h2>
+        <p className="sub">Planned by the studio, with people attached. Make them as they are, change anything, or pass.</p>
+        <div className="pitches">{projects.map((p) => card(p, undefined, dateLabel(p.release)))}</div>
+        {!held.length && <h2 className="pitch-group">On the desk</h2>}
+      </>)}
       {held.length > 0 && (<>
         <h2 className="pitch-group">In development</h2>
         <div className="pitches">{held.map((h) => card(h, dateLabel(h.bought)))}</div>
@@ -86,9 +95,11 @@ export function PitchStep() {
       </>)}
       <div className="pitches">{g.offers.map((o) => card(o))}</div>
       <div className="next"><CastSoFar />
-        {sel && !selHeld && <span className="sub">{buyBlock.join(' ')}</span>}
-        {sel && !selHeld && <button disabled={buyBlock.length > 0} onClick={g.buyDraftScript} title="Pay for the script now and keep it in development">Buy and hold</button>}
-        <button className="primary" disabled={!sel || full} onClick={() => g.setPhase('director')}>{selHeld ? 'Develop it →' : 'Buy the script →'}</button>
+        {plan && <label className="sub">Title <input value={sel!.pitch.script.title} maxLength={80} onChange={(e) => rename(e.target.value)} /></label>}
+        {plan && <button onClick={() => g.pass(plan)} title="Let this film go">Pass on it</button>}
+        {sel && !selHeld && !plan && <span className="sub">{buyBlock.join(' ')}</span>}
+        {sel && !selHeld && !plan && <button disabled={buyBlock.length > 0} onClick={g.buyDraftScript} title="Pay for the script now and keep it in development">Buy and hold</button>}
+        <button className="primary" disabled={!sel || full || !sel.pitch.script.title.trim()} onClick={() => g.setPhase('director')}>{selHeld || plan ? 'Develop it →' : 'Buy the script →'}</button>
       </div>
     </div>
   );
@@ -432,7 +443,7 @@ export function ReleaseStep() {
   const g = useGame();
   const ctx = ctxOf(g);
   const offer = g.draft.offer;
-  const weeks = useMemo(() => (ctx && g.save ? releaseWeeks(ctx, g.save, g.draft.offer?.pitch.script) : []), [ctx?.db, g.save, g.draft.offer]);
+  const weeks = useMemo(() => (ctx && g.save ? releaseWeeks(ctx, g.save, g.draft.offer?.pitch.script, g.draft.release) : []), [ctx?.db, g.save, g.draft.offer]);
   if (!ctx || !offer || !g.save) return null;
   const genre = ctx.db.genres[offer.pitch.script.genre]!;
   const sel = weeks.find((w) => g.draft.release && w.date.year === g.draft.release.year && w.date.week === g.draft.release.week);

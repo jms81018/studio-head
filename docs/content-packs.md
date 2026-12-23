@@ -468,7 +468,16 @@ years are generated as usual. **Switched off for now** (`boxOffice.plannedFilms.
 - `credits`: leave out `personId` for someone who isn't in your people files. They are named on that film only and can't be hired.
 - People in your files are booked for the shoot. If the player has hired the lead or director, the rival casts someone else.
 - `budget` is in the film's own year's dollars. Without it, a normal one is rolled; without `rating`, the genre's usual one is used.
-- The player's own studio's films, and those it is a partner on, stay off the rivals' calendar.
+- The player's own studio's films stay off the rivals' calendar. They are the player's instead:
+  - Films opening within `own.inheritWeeks` (35) of the start are already made: the biggest first, up to the studio's limit and
+    `own.maxShareOfCash` (60%) of its starting cash, which pays for them. The player can move, re-market or shelve them.
+  - Later ones arrive `own.arriveWeeks` (52) ahead as projects with a script, director and cast attached. The player can make them as they
+    are, change anything (title too), or pass. One left undecided 26 weeks past its date falls through.
+  - A script's quality is rolled per save. `own.scriptShift` makes these films as good on average as when a rival makes them.
+  - `budget` covers the people as well: the fees come out of it, but at least 60% goes on production.
+- Credits without a `personId` may give `gender` and `birthYear`. On the player's films such people can be kept but never hired for
+  another film. Their abilities are unknown, so each save gives them an ordinary working person's.
+- The limit on films at once grows with a studio's slate: 70% of its planned films a year (at most 20), never below the usual limit.
 
 **Producing companies.** A studio with `"producer": { "releasedBy": "mypack:studio.big", "owns": true }` makes films another studio
 releases. With `owns` its films are its own. Without it, it is a financing partner: its films belong to the releasing studio, which names

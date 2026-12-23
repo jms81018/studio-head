@@ -25,7 +25,7 @@ const GameDate = z.object({ year: z.number().int(), week: z.number().int().min(1
 const Range = z.object({ lo: z.number(), hi: z.number() });
 
 const PitchSchema = z.object({
-  script: z.object({ id: z.string(), title: z.string(), genre: z.string(), logline: z.string(), quality: z.number(), scope: z.number() }),
+  script: z.object({ id: z.string(), title: z.string(), genre: z.string(), logline: z.string(), quality: z.number(), scope: z.number(), planId: z.string().optional() }),
   coverage: z.string(),
 });
 const OfferSchema = z.object({ pitch: PitchSchema, price: z.number(), budgetNeeded: z.number() });
@@ -104,6 +104,10 @@ const PlaySaveSchema = z.object({
   development: z.array(z.lazy(() => OfferSchema.extend({
     bought: GameDate, commissioned: z.boolean().optional(), director: z.object({ id: z.string(), fee: z.number() }).optional(),
   }))),
+  projects: z.array(z.lazy(() => OfferSchema.extend({
+    planId: z.string(), release: GameDate, directorId: z.string().optional(), partners: z.array(z.string()), arrived: GameDate,
+    cast: z.array(z.object({ personId: z.string(), role: z.enum(['lead', 'co_lead', 'supporting', 'ensemble', 'cameo', 'voice']), characterId: z.string().optional(), partId: z.string().optional(), as: z.string().optional() })),
+  }))).optional(),
   settings: z.object({
     submissions: z.enum(['on', 'focus', 'off']).optional(),
     agents: z.enum(['often', 'normal', 'off']).optional(),

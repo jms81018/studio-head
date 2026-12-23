@@ -63,6 +63,18 @@ export interface PitchOffer {
   budgetNeeded: number;
 }
 
+/** One of the studio's own planned films, ready to greenlight as it stands or to change (engine/play/own.ts). */
+export interface StudioProject extends PitchOffer {
+  planId: string;
+  /** The date it was planned for. */
+  release: GameDate;
+  directorId?: string;
+  /** The people attached, in billing order; the smaller parts may still be open. */
+  cast: CastSlot[];
+  partners: string[];
+  arrived: GameDate;
+}
+
 /** A person committed to a film for a span of weeks (absolute weeks, from inclusive, to exclusive). */
 export interface Booking {
   personId: string;
@@ -204,6 +216,8 @@ export interface PlaySave {
   pitchCounter: number;
   /** Rivals release the universe's planned films. Set when the game begins, so games already in play keep their calendar. */
   planned?: boolean;
+  /** The studio's own planned films waiting for a decision. */
+  projects?: StudioProject[];
   // ─── Weekly game (save format 3) ───
   slate: Production[];
   bookings: Booking[];

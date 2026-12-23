@@ -147,3 +147,5 @@ Streaming services are never counted as distributors of films from before the st
   `onlyTitles` (use just that list). `tier` sets its size.
 - A producing company reaches as far as the studio that releases its films. One with fewer than four films in the last ten years is
   judged on its next three years of plans as well, and its numbers are listed in `ext.estimated`.
+- A planned film with no reported budget gets the cheaper quarter of its genre's known budgets, flagged in `ext.estimated`: such films
+  are mostly small. People who aren't in the mod carry their gender and birth year, when known, on the film's credits.

@@ -132,11 +132,16 @@ export function retireAge(cfg: BalanceConfig, person: Person): number {
   return age;
 }
 
-/** Working in a given year: debuted, old enough, not yet retired. */
+/** Working in a given year and open to any film: debuted, old enough, not yet retired, not tied to particular films. */
 export function isWorking(cfg: BalanceConfig, person: Person, year: number, minAge = 18): boolean {
+  if (person.attachedTo) return false;
   const age = ageAt(person, year);
   return person.debutYear <= year && age >= minAge && age < retireAge(cfg, person);
 }
+
+/** Can they be hired for this film? Anyone working, and whoever comes attached to it. */
+export const canHire = (cfg: BalanceConfig, person: Person, year: number, planId: string | undefined, minAge = 18): boolean =>
+  person.attachedTo ? !!planId && person.attachedTo.includes(planId) : isWorking(cfg, person, year, minAge);
 
 function clampStat(v: number) {
   return Math.round(clamp(v, 1, 100));

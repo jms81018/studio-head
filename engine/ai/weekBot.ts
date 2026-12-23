@@ -2,6 +2,7 @@ import { actorOptions, directorOptions, draftPlan, releaseWeeks, suggestedMarket
 import { castTheRest, partProblem, slotFor } from '../play/casting';
 import { characterSuit, scriptParts } from '../sim/parts';
 import type { PlaySave } from '../play/state';
+import { projectRelease } from '../play/own';
 import type { SimContext } from '../sim/quality';
 import { greenlightCosts } from '../play/week';
 import { filmCap, filmsInProgress } from '../play/schedule';
@@ -17,10 +18,13 @@ const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
 export function simplePlan(ctx: SimContext, play: PlaySave, maxShareOfCash = 0.6): FilmChoices | undefined {
   if (filmsInProgress(play.slate) >= filmCap(ctx, ctx.db.studios[play.studioId])) return undefined;
   const offers = [...play.desk.offers].sort((a, b) => GRADES.indexOf(a.pitch.coverage) - GRADES.indexOf(b.pitch.coverage));
-  for (const offer of offers) {
+  const own = [...(play.projects ?? [])].sort((a, b) => GRADES.indexOf(a.pitch.coverage) - GRADES.indexOf(b.pitch.coverage));
+  for (const offer of [...own, ...offers]) {
+    const project = own.find((p) => p === offer);
     if (GRADES.indexOf(offer.pitch.coverage) > GRADES.indexOf('C')) continue;
     const plan = draftPlan(play, offer.pitch, offer.budgetNeeded);
-    const director = directorOptions(ctx, play, plan).find((d) => !d.busy);
+    const directors = directorOptions(ctx, play, plan).filter((d) => !d.busy);
+    const director = directors.find((d) => d.director.id === project?.directorId) ?? directors[0];
     if (!director) continue;
     const genre = ctx.db.genres[offer.pitch.script.genre]!;
     // The best fit free for each part, from the lead down.
@@ -42,9 +46,17 @@ export function simplePlan(ctx: SimContext, play: PlaySave, maxShareOfCash = 0.6
       const usual = options.filter((o) => !o.busySupporting && o.actor.id !== lead.personId).slice(0, 2).reduce((t, o) => t + o.fees.supporting, 0);
       cast = castTheRest(ctx, offer.pitch.script, options, parts.map((_, i) => (i === 0 ? lead : null)), usual, play.date).cast.filter((c) => c !== null);
     }
+    if (project) {
+      // Keep whoever comes with the film and is free; the rest are picked as for any script.
+      const free = new Set(options.filter((o) => !o.busy).map((o) => o.actor.id));
+      const kept = project.cast.filter((c) => free.has(c.personId));
+      cast = cast.map((c) => kept.find((k) => k.partId === c.partId) ?? c).filter((c, i, all) => all.findIndex((x) => x.personId === c.personId) === i);
+      const missing = scriptParts(ctx, offer.pitch.script).filter((p) => !p.optional && !cast.some((c) => c.partId === p.id));
+      for (const part of missing) { const o = options.find((x) => !cast.some((c) => c.personId === x.actor.id) && !partProblem(ctx, x, part)); if (o) cast.push(slotFor(part, o.actor.id)); }
+    }
     if (cast.length < scriptParts(ctx, offer.pitch.script).filter((p) => !p.optional).length) continue;
     const weeks = releaseWeeks(ctx, play, offer.pitch.script).slice(0, 8);
-    const week = weeks.reduce((best, w) => (w.season / w.crowding > best.season / best.crowding ? w : best));
+    const week = project ? { date: projectRelease(ctx, play, project) } : weeks.reduce((best, w) => (w.season / w.crowding > best.season / best.crowding ? w : best));
     const choices: FilmChoices = {
       pitch: offer.pitch, directorId: director.director.id, cast, budget: offer.budgetNeeded, beatIds: [],
       marketing: suggestedMarketing(ctx, genre, offer.pitch.script.scope, week.date.year), release: week.date,

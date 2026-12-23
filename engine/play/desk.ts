@@ -11,7 +11,7 @@ import type { Actor, Director, Genre, Studio } from '../model/entities';
 import type { CastSlot, FilmPlan, Script } from '../model/production';
 import type { DiscoveredStats, GameDate, KnownRange, StatChange } from '../model/world';
 import { absWeek, fromAbsWeek } from '../ai/bots';
-import { ageAt, indexStatChanges, isWorking, personStatsAt } from '../sim/aging';
+import { ageAt, canHire, indexStatChanges, personStatsAt } from '../sim/aging';
 import { beatAllowed } from '../sim/beats';
 import { crowding, normalCrowding, seasonFactor, typicalMarketing } from '../sim/boxoffice';
 import { generateBackgroundSlate, plannedSlate, type BackgroundFilm } from '../sim/background';
@@ -44,9 +44,20 @@ export function newPlaySave(ctx: SimContext, studioId: string, startYear: number
   };
 }
 
+/** A save begun without planned films keeps playing without them. */
+const unplanned = new WeakMap<object, SimContext['cfg']>();
+function withoutPlanned(cfg: SimContext['cfg']): SimContext['cfg'] {
+  const p = cfg.boxOffice.plannedFilms;
+  if (!p?.enabled) return cfg;
+  let out = unplanned.get(cfg);
+  if (!out) unplanned.set(cfg, (out = { ...cfg, boxOffice: { ...cfg.boxOffice, plannedFilms: { ...p, enabled: false } } }));
+  return out;
+}
+
 /** The engine context with this save's permanent stat changes applied. */
 export function playContext(base: SimContext, save: PlaySave): SimContext {
-  return { ...withRolledHidden(base, save.saveSeed), cfg: difficultyConfig(base.cfg, difficultyOf(base.cfg, save.settings)), statChanges: indexStatChanges(save.statChanges) };
+  const cfg = difficultyConfig(base.cfg, difficultyOf(base.cfg, save.settings));
+  return { ...withRolledHidden(base, save.saveSeed), cfg: save.planned ? cfg : withoutPlanned(cfg), statChanges: indexStatChanges(save.statChanges) };
 }
 
 export const releaseLeadWeeks = (ctx: SimContext) => ctx.cfg.studioSim.leadTimeWeeks;
@@ -165,7 +176,7 @@ export function directorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan)
   const genre = ctx.db.genres[plan.script.genre]!;
   const busy = unavailable(ctx, save, scheduleFor(ctx, plan.script, absWeek(save.date)).ready);
   return Object.values(ctx.db.directors)
-    .filter((d) => isWorking(ctx.cfg, d, save.date.year, 0))
+    .filter((d) => canHire(ctx.cfg, d, save.date.year, plan.script.planId, 0))
     .map((d) => ({
       director: d, age: ageAt(d, save.date.year),
       execution: Math.round(directorExecution(ctx, d, genre, plan)),
@@ -210,7 +221,7 @@ export function actorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): A
   };
   const roles = ['lead', 'co_lead', 'voice', 'supporting', 'ensemble', 'cameo'] as const;
   return Object.values(ctx.db.actors)
-    .filter((a) => isWorking(ctx.cfg, a, save.date.year, 8))
+    .filter((a) => canHire(ctx.cfg, a, save.date.year, plan.script.planId, 8))
     .map((a) => ({
       actor: a, age: ageAt(a, save.date.year),
       fit: Math.round(castFit(ctx, a, genre, plan)),
@@ -265,10 +276,10 @@ export function competitorsAround(ctx: SimContext, save: PlaySave, date: GameDat
   return out;
 }
 
-/** The weeks this film could open in: from the week its post-production would end, for four months. */
-export function releaseWeeks(ctx: SimContext, save: PlaySave, script?: Pick<Script, 'genre' | 'scope'>): ReleaseWeek[] {
+/** The weeks this film could open in: from the week its post-production would end, for four months (or past `include`, if later). */
+export function releaseWeeks(ctx: SimContext, save: PlaySave, script?: Pick<Script, 'genre' | 'scope'>, include?: GameDate): ReleaseWeek[] {
   const first = script ? scheduleFor(ctx, script, absWeek(save.date)).ready : absWeek(save.date) + releaseLeadWeeks(ctx) - 4;
-  return rivalWeeks(ctx, save, first, 18);
+  return rivalWeeks(ctx, save, first, Math.max(18, include ? absWeek(include) - first + 6 : 0));
 }
 
 /** `count` weekends from absolute week `first`: season, rival releases, how crowded. */

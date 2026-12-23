@@ -5,7 +5,7 @@ import {
 } from '../../../engine';
 import { SortHead } from '../components/bits';
 import { dateLabel, money } from '../game/format';
-import { ctxOf, useGame } from '../game/store';
+import { ctxOf, draftFor, useGame } from '../game/store';
 import { cardNote, ScheduleStrip, STAGE_LABEL } from './Hub';
 import { PersonLink } from './Talent';
 
@@ -20,8 +20,8 @@ export function Projects() {
   const making = [...save.slate].sort((a, b) => absWeek(a.release) - absWeek(b.release));
   const inTheaters = making.filter((p) => p.result);
   const active = making.filter((p) => !p.result);
-  const open = (o: PitchOffer & { director?: { id: string } }) => {
-    g.setDraft({ offer: o, directorId: o.director?.id, cast: [], suggested: undefined, beatIds: [], budgetRatio: 1, marketing: undefined, release: undefined });
+  const open = (o: PitchOffer) => {
+    g.setDraft(draftFor(ctx, save, o));
     g.setPhase('pitch');
     g.setView({ kind: 'greenlight' });
   };
@@ -85,10 +85,18 @@ export function Projects() {
       )}
 
       <h3 className="h-kicker">In development</h3>
-      {save.development.length + (save.commissions?.length ?? 0) + save.desk.offers.length > 0 ? (
+      {(save.projects?.length ?? 0) + save.development.length + (save.commissions?.length ?? 0) + save.desk.offers.length > 0 ? (
         <table className="h-table num">
           <thead><tr><th>Script</th><th>Genre</th><th>Coverage</th><th>Status</th><th className="r">Price</th><th className="r">Needs</th></tr></thead>
           <tbody>
+            {(save.projects ?? []).map((p) => (
+              <tr key={p.planId} className="link ownplan" onClick={() => open(p)}>
+                <td><b>{p.pitch.script.title}</b><div className="sub">{p.pitch.script.logline}</div></td>
+                <td>{genre(p.pitch.script.genre)}</td><td><b>{p.pitch.coverage}</b></td>
+                <td>Our own, planned for {dateLabel(p.release)} <button className="h-btn small" onClick={(e) => { e.stopPropagation(); g.pass(p.planId); }} title="Let this film go">Pass</button></td>
+                <td className="r">{money(p.price)}</td><td className="r">{money(p.budgetNeeded)}</td>
+              </tr>
+            ))}
             {save.development.map((h) => (
               <tr key={h.pitch.script.id} className="link" onClick={() => open(h)}>
                 <td><b>{h.pitch.script.title}</b><div className="sub">{h.pitch.script.logline}</div></td>

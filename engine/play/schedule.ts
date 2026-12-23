@@ -13,6 +13,7 @@ import type { Script } from '../model/production';
 import type { Studio } from '../model/entities';
 import type { SimContext } from '../sim/quality';
 import { clamp } from '../sim/util';
+import { ownsPlanned } from '../sim/background';
 import type { Production } from './state';
 
 /** Absolute weeks (see absWeek). */
@@ -53,7 +54,16 @@ export const slackWeeks = (p: Pick<Production, 'schedule' | 'release'>, releaseW
 export const tierOf = (studio: Pick<Studio, 'tier'> | undefined) => studio?.tier ?? 'mini_major';
 
 /** Films a studio can have between greenlight and release. */
-export const filmCap = (ctx: SimContext, studio: Pick<Studio, 'tier'> | undefined) => ctx.cfg.production.maxInProgress[tierOf(studio)];
+export function filmCap(ctx: SimContext, studio: Pick<Studio, 'tier'> & { id?: string } | undefined): number {
+  const usual = ctx.cfg.production.maxInProgress[tierOf(studio)];
+  const p = ctx.cfg.boxOffice.plannedFilms;
+  if (!p?.enabled || !studio?.id) return usual;
+  // A studio with a real slate has room for most of it. Fixed for the whole game, also after the slate runs out.
+  const films = Object.values(ctx.db.planned_films);
+  const years = new Set(films.map((f) => f.year)).size;
+  const own = films.filter((f) => ownsPlanned(ctx.db, studio.id!, f)).length;
+  return years ? Math.max(usual, Math.min(p.own.capMax, Math.round((own / years) * p.own.capShare))) : usual;
+}
 /** Scripts a studio can hold in development. */
 export const developmentCap = (ctx: SimContext, studio: Pick<Studio, 'tier'> | undefined) => ctx.cfg.production.maxInDevelopment[tierOf(studio)];
 
