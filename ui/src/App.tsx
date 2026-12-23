@@ -36,6 +36,16 @@ export function App() {
   useEffect(() => {
     loadPacks(packSource).then((r) => { setRes(r); useGame.getState().init(r); useGame.setState({ switchUniverse: loadUniverse }); }, (e) => setError(String(e)));
   }, [loadUniverse]);
+  // The menu opens in the universe Continue leads to, so its star, studios and names belong together.
+  const lastPlayed = useGame((g) => g.autosave?.summary?.universe);
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (settled || !lastPlayed || screen !== 'menu') return;
+    setSettled(true);
+    const { universe, universes } = useGame.getState();
+    const id = universes.find((u) => u.name === lastPlayed)?.id;
+    if (id && id !== universe?.id) void loadUniverse(id);
+  }, [lastPlayed, settled, screen, loadUniverse]);
   // Esc opens the in-game menu.
   useEffect(() => {
     if (screen !== 'game') return;

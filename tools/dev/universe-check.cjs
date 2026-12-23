@@ -51,7 +51,9 @@ const baseNames = [...read('actors'), ...read('directors')].map((p) => `${p.name
   for (const k of ['2', '4', '7', '8', '9']) { await page.keyboard.press(k); await page.waitForTimeout(250); await clean('page ' + k); }
   await page.waitForTimeout(800);
   await page.reload();
-  await page.waitForSelector('.main-menu');
+  await page.waitForFunction(() => document.querySelector('.mm-mods')?.textContent.includes('Alternative Universe'), null, { timeout: 15000 });
+  await clean('the menu after a restart');
+  await page.screenshot({ path: out + 'universe-menu.png' });
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.waitForSelector('.hub', { timeout: 15000 });
   await clean('the continued game');
