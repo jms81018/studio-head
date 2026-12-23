@@ -6,6 +6,7 @@ import { FolderButtons, useFolders } from '../components/FolderButtons';
 import { DEFAULT_OPTIONS, STOP_KINDS, useOptions, type AutosaveEvery, type TextSize } from '../game/options';
 import { ctxOf, useGame } from '../game/store';
 import { desktop, isDesktop } from '../platform/desktop';
+import { GAME_TITLE } from '../../../platform/title';
 import { downloadText, pickTextFile } from '../platform/download';
 
 /** The first screen: TEW-style buttons on the left, the save Continue would load on the right. */
@@ -234,7 +235,7 @@ export function CreditsScreen({ res }: { res: LoadResult }) {
     <div className="menu-page credits">
       <div className="menu-head"><h1>Credits</h1><button className="h-btn ghost" onClick={() => g.setScreen('menu')}>Back to the menu</button></div>
       <section>
-        <h2>STUDIO HEAD</h2>
+        <h2>{GAME_TITLE}</h2>
         <p className="sub">Working title. A movie studio simulation in the tradition of the great management sims.</p>
         <p>Every actor, director, studio, film, franchise, critic and publisher in the base universe is fictional. Any resemblance to real people or films is a coincidence.</p>
         <p className="sub">Built with TypeScript, React, Vite, Zustand, Zod and Electron.</p>

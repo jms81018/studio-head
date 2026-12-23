@@ -175,6 +175,7 @@ ones; where a later decision changed an earlier one, the entry says so. The game
 | Decision | Reason |
 |---|---|
 | **Text contrast is checked by a script** (`tools/dev/contrast-check.cjs`): every visible text must reach 4.5:1, or 3:1 when large. | The owner couldn't read the Mods and New Game screens or the editor's selected tab. 35 spots fixed, contrast only, no redesign. |
+| **The display title is BOX OFFICE DYNASTY** (working title), written once in `platform/title.ts`. Repo, folders and saves keep the old name. | The owner wants to change it freely without breaking saves or mods. |
 | **One look, "Front Office", on every screen** (owner; replaces the trade paper, corkboard and neon looks below): flat navy, solid heading bars, one yellow accent, square corners, real photos. No textures, shadows, gradients, tilts or handwriting. All of it lives in `ui/src/design/app.css`. | The old screens read as three looks at once and as machine-made. TEW is the reference: information first. |
 | **The big photo banner is for opening weekends and records only.** It takes over the hub in the opening week until watched or closed, then shrinks to a normal panel. | Big moments stay big because nothing else looks like them. |
 | **Rival costs are never shown**, including on the head to head and the calendar. | Rivals keep their costs to themselves; the old screens leaked them. |

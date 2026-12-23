@@ -220,10 +220,10 @@ function Chart({ ctx, rows, title }: { ctx: SimContext; rows: ChartRow[]; title?
     <section className="pn boxoffice">
       <h3 className="bar">{title ?? 'Weekend box office'}</h3>
       {rows.length ? <table className="h-chart num">
-        <thead><tr><th>#</th><th>Film</th><th>Studio</th><th className="r">Weekend</th><th className="r">Chg</th><th className="r">Total</th></tr></thead>
+        <thead><tr><th>#</th><th>Film</th><th className="r">Weekend</th><th className="r">Chg</th><th className="r">Total</th></tr></thead>
         <tbody>{rows.slice(0, 10).map((r) => (
           <tr key={r.filmId} className={`link ${r.productionId ? 'you' : ''}`} onClick={() => g.setView(r.productionId ? { kind: 'event', productionId: r.productionId } : { kind: 'studio', studioId: r.studioId })}>
-            <td>{r.rank}</td><td className="t" title={r.title}>{r.title}</td><td>{studioShort(ctx, r.studioId)}</td><td className="r">{money(r.weekend)}</td>
+            <td>{r.rank}</td><td className="t"><b>{r.title}</b><small>{studioShort(ctx, r.studioId)}</small></td><td className="r">{money(r.weekend)}</td>
             <td className="r">{r.change === null ? <span className="neu">New</span> : `${Math.round(r.change * 100)}%`}</td><td className="r">{money(r.total)}</td>
           </tr>
         ))}</tbody>

@@ -332,7 +332,7 @@ export function frontPage(ctx: SimContext, game: Game): FrontPage {
     const lead = f.credits.find((c) => c.role === 'lead' || c.role === 'voice');
     const text = freshHeadline(ctx.db, new Rng(`${play.saveSeed}:history:${now}`), past.record ? 'history_week_record' : 'history_week', {
       years: past.yearsAgo, title: f.title, studio: ctx.db.studios[f.studioId]?.name ?? 'an independent', year: f.year,
-      opening: moneyText(f.opening), total: moneyText(f.domestic + f.international), star: lead ? personName(ctx, lead.personId) : 'an unknown cast',
+      opening: moneyText(f.opening), total: moneyText(f.domestic + f.international), star: lead ? personName(ctx, lead.personId) : '',
       genre: (ctx.db.genres[f.genre]?.name ?? 'picture').toLowerCase(), record: past.record ? RECORD_PHRASE[past.record] : '',
     }, new Set(thisWeek));
     if (text) page.history = { text, filmId: f.id, yearsAgo: past.yearsAgo };

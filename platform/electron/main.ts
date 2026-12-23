@@ -4,6 +4,7 @@
  *
  * Steam is deliberately not wired yet (after version one, see docs/desktop-and-steam.md).
  */
+import { GAME_TITLE } from '../title';
 import { app, BrowserWindow, ipcMain, net, protocol, shell } from 'electron';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -29,8 +30,8 @@ function createWindow() {
     height: 900,
     minWidth: 1100,
     minHeight: 700,
-    title: 'Studio Head',
-    backgroundColor: '#1b1712',
+    title: GAME_TITLE,
+    backgroundColor: '#0e1b36',
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),

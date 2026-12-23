@@ -1,3 +1,4 @@
+import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
 import { type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
   absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Submissions, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
@@ -379,7 +380,7 @@ export const useGame = create<GameState>((set, get) => {
     importSave: async (text) => {
       try {
         let raw: unknown;
-        try { raw = JSON.parse(text); } catch { throw new SaveError('That file is not a STUDIO HEAD save.'); }
+        try { raw = JSON.parse(text); } catch { throw new SaveError(`That file is not a ${GAME_TITLE} save.`); }
         await needUniverse(get, saveUniverse(raw));
         const { save: file } = readSaveFile(raw, get().packs);
         const studio = get().packBase?.db.studios[file.play.studioId];

@@ -702,7 +702,9 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const studioOf = (id: string) => ctx.db.studios[id]?.name ?? 'an independent';
   const leadOf = (filmId: string) => {
     const b = play.bookings.find((x) => x.filmId === filmId && x.role === 'lead');
-    return b ? personName(ctx, b.personId) : 'an unknown cast';
+    // Bookings end when a film has opened; its credits stay. Empty when nobody is known: templates that need a name are then skipped.
+    const id = b?.personId ?? world.films.find((f) => f.id === filmId)?.credits.find((c) => c.role === 'lead' || c.role === 'voice')?.personId;
+    return id ? personName(ctx, id) : '';
   };
   const opened: string[] = [];
   const finished: string[] = [];
@@ -822,7 +824,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const film = rivalSlate(ctx, play, fromAbsWeek(now + s.leadTimeWeeks).year).find((f) => f.record.id === top.b.filmId);
       say(news(top.draw >= 65 ? 'rival_cast_star' : 'rival_cast', {
         star: personName(ctx, top.b.personId), studio: studioOf(top.b.studioId), title: top.b.title,
-        director: dir ? personName(ctx, dir.personId) : 'a director to be named',
+        director: dir ? personName(ctx, dir.personId) : '',
         genre: film ? (ctx.db.genres[film.record.genre]?.name ?? 'picture').toLowerCase() : 'picture', date: monthOf(fromAbsWeek(now + s.leadTimeWeeks)),
       }), [top.b.filmId]);
     }
