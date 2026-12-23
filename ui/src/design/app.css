@@ -257,3 +257,9 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 }
 @media (max-width: 1400px) { .boxoffice .h-chart td { padding: 1px 3px; font-size: 12px; } .boxoffice .h-chart th { padding-left: 3px; padding-right: 3px; } .boxoffice th:nth-child(1) { width: 22px; } .boxoffice th:nth-child(3), .boxoffice th:nth-child(5) { width: 54px; } .boxoffice th:nth-child(4) { width: 38px; } .boxoffice td.t { line-height: 1.12; } .boxoffice td.t small { font-size: 10.5px; } }
 @media (max-width: 1400px) { .hub-c .busyfor { display: none; } }
+/* People's records */
+.prec-cols, .earner-cols { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 10px; align-items: start; } .earner-cols { grid-template-columns: 1fr 1fr; } .prec-groups { display: inline-flex; gap: 4px; margin-left: 14px; }
+.prec-table td { padding: 4px 8px; } .prec-table tr.sel td { background: var(--pick); } .prec-table tr.sel .sub { color: #fff; } .prec-line .well { max-height: 300px; overflow: auto; }
+.prec-reign { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; align-items: center; padding: 5px 10px; border-bottom: 1px solid var(--rule); } .prec-reign.on { border-left: 4px solid var(--acc); } .prec-reign .sub { display: block; font-size: 12px; }
+.earners .ebar { width: 40%; } .rec-badges { padding: 8px 10px; display: grid; gap: 6px; } .rec-badges p { margin: 0; } .rec-badge { text-align: left; border-color: var(--acc); padding: 5px 9px; } .rec-badge b::first-letter { text-transform: uppercase; } .prec-cols .rec-watch { padding: 8px 10px; margin: 0; border: 0; } .rec-badge b { display: block; color: var(--acc); } .rec-badge span { font-weight: 500; font-size: 12px; }
+.rec-watch { border-bottom: 1px solid var(--line); padding: 0 0 6px; margin-bottom: 6px; } .rec-watch h4 { color: var(--acc); font-size: 12px; margin: 0 0 3px; } .rec-watch p { margin: 2px 0; }

@@ -538,6 +538,8 @@
     "preProductionWeeks": 6,
     "_maxRunWeeks": "Weeks of grosses shown before a film's final results; anything left is counted then.",
     "maxRunWeeks": 16,
+    "_peopleRecords": "Announce records held by people and studios (people_records.json). Information only.",
+    "peopleRecords": true,
     "pitchDeskEveryWeeks": 6,
     "chartSize": 10,
     "_friday": "Opening weekend as told on screen only: Friday's share of the weekend, and how far that share wanders, so the Friday projection can miss. Never touches the money.",

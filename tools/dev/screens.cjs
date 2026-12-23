@@ -118,6 +118,8 @@ const audit = (hub) => {
     for (const [n, t] of [['talent', 'Talent'], ['projects', 'Projects'], ['industry', 'Industry'], ['finances', 'Finances'], ['board', 'Board'], ['calendar', 'Calendar'], ['news', 'News'], ['records', 'History'], ['database', 'Database']]) await step(n, () => go(t));
     await step('news-gossip', async () => { await go('News'); await page.locator('.ig-tabs button').nth(1).click(); });
     await step('news-sources', () => page.locator('.ig-tabs button').nth(2).click());
+    await step('records-people', async () => { await go('History'); await page.locator('.ig-tabs button', { hasText: 'People' }).click(); });
+    await step('records-earners', async () => { await go('History'); await page.locator('.ig-tabs button', { hasText: 'earners' }).click(); await page.getByRole('button', { name: 'Year before' }).click(); });
     await step('records-lineage', async () => { await go('History'); await page.locator('.ig-tabs button', { hasText: 'lineage' }).click(); });
     await step('studio-page', async () => { await go('Industry'); await page.locator('.industry .namelink').first().click(); });
     await step('talent-directors', async () => { await go('Talent'); await page.locator('.ig-tabs button', { hasText: 'Directors' }).click(); });

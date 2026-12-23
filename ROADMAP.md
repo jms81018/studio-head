@@ -291,11 +291,12 @@ Next actions:
       - Fame change (`docs/proposals/fame.md`): **on** in every universe, with rarer breakouts.
       - The replacement universe is far too easy (margin 66% against about 28%): find the cause, propose a fix in its data only.
       **The visual redesign** (UI only, `redesign` branch): **built on every screen and merged.**
-      **Then people records** (owner; information only, no economy effect): record holders with who they took it from for actors, directors
-      and studios (biggest weekend with all their films combined, career box office, highest paid per film and per year, biggest year, most
-      films in a year, longest hit streak), in overall, women's and men's lists; announced in the opening fallout, headlines, gossip and a
-      badge on the person's page, with near misses; a people tab on Records and yearly highest-paid and top-earner lists. Records are defined
-      in pack data. Universes whose history starts late need correct starting totals or a clear "since" label: propose first.
+      **People's records** (`people_records.json`): **built**. Open question: starting totals for universes whose book starts late
+      (`docs/proposals/people-records.md`); until then the screens say which year they count from.
+      **Main menu and player character**, next: marquee logo A, Continue card and star photo on the menu; then
+      `docs/proposals/player-character.md` (approved, including producers and executives; background bonuses and casting yourself
+      stay proposals; rivals can't hire you).
+      **Opening luck** for action, sci-fi and fantasy: `docs/proposals/opening-luck.md`, waiting for the owner.
    7. **Contracts, next** (owner: ahead of release and production). A short design first, then measurements over 300
       or more paired games, shown to the owner before anything is switched on.
    8. Later from the same proposal, not scheduled: morale and demands; relationships and chemistry (at most about

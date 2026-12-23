@@ -2,6 +2,7 @@
  * Opening weekend told in four stages: Friday's estimate and the exit polls, the reviews, the weekend against the
  * rival, and the fallout. Pure reads of a result that already exists; nothing here changes the game.
  */
+import { peopleNotes, type PeopleNote } from './peopleNews';
 import type { FilmRecord } from '../model/world';
 import { absWeek } from '../ai/bots';
 import { personStatsAt } from '../sim/aging';
@@ -47,6 +48,8 @@ export interface OpeningStory {
   rank: number | null;
   stars: { personId: string; stat: string; from: number; to: number; reason: string }[];
   records: RecordNote[];
+  /** Records this film gave its people and the studio that week, and the ones they are now close to. */
+  people: PeopleNote[];
   /** This year's goals this film speaks to. Empty when the goals have moved on (a replay years later). */
   board: BoardNote[];
   confidence?: number;
@@ -147,6 +150,7 @@ export function openingStory(base: SimContext, game: Game, productionId: string)
     rank: weekendChart(ctx, game, p.release).find((x) => x.productionId === p.id)?.rank ?? null,
     stars: [...stars.values()].filter((s) => s.to !== s.from).sort((x, y) => Math.abs(y.to - y.from) - Math.abs(x.to - x.from)),
     records: recordsBroken(historyFilms(ctx.db, world, play.startYear), r.record),
+    people: peopleNotes(ctx, game, r.record),
     board, ...(b && board.length ? { confidence: b.confidence } : {}),
     gossip: (play.gossip?.rumors ?? []).filter((x) => x.settled && x.settledWeek === now && ids.has(x.subject))
       .map((x) => ({ what: x.what, sourceId: x.sourceId, called: x.settled === 'called' })),

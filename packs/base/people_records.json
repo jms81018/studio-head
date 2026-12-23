@@ -1,0 +1,143 @@
+[
+  {
+    "id": "base:record.actor_weekend",
+    "label": "Biggest weekend",
+    "short": "weekend record",
+    "holder": "actor",
+    "measure": "weekend",
+    "order": 10
+  },
+  {
+    "id": "base:record.actor_career",
+    "label": "Career box office",
+    "short": "career box office record",
+    "holder": "actor",
+    "measure": "career",
+    "order": 20
+  },
+  {
+    "id": "base:record.actor_year",
+    "label": "Biggest year at the box office",
+    "short": "one-year box office record",
+    "holder": "actor",
+    "measure": "year",
+    "order": 30
+  },
+  {
+    "id": "base:record.actor_fee",
+    "label": "Highest paid for one film",
+    "short": "one-film pay record",
+    "holder": "actor",
+    "measure": "fee",
+    "order": 40
+  },
+  {
+    "id": "base:record.actor_fee_year",
+    "label": "Highest paid in a year",
+    "short": "one-year pay record",
+    "holder": "actor",
+    "measure": "fee_year",
+    "order": 50
+  },
+  {
+    "id": "base:record.actor_films_year",
+    "label": "Most films in a year",
+    "short": "films-in-a-year record",
+    "holder": "actor",
+    "measure": "films_year",
+    "order": 60
+  },
+  {
+    "id": "base:record.actor_streak",
+    "label": "Longest run of hits in a leading role",
+    "short": "hit streak record",
+    "holder": "actor",
+    "measure": "streak",
+    "order": 70,
+    "roles": [
+      "lead",
+      "co_lead",
+      "voice"
+    ]
+  },
+  {
+    "id": "base:record.director_weekend",
+    "label": "Biggest weekend",
+    "short": "weekend record",
+    "holder": "director",
+    "measure": "weekend",
+    "order": 10
+  },
+  {
+    "id": "base:record.director_career",
+    "label": "Career box office",
+    "short": "career box office record",
+    "holder": "director",
+    "measure": "career",
+    "order": 20
+  },
+  {
+    "id": "base:record.director_year",
+    "label": "Biggest year at the box office",
+    "short": "one-year box office record",
+    "holder": "director",
+    "measure": "year",
+    "order": 30
+  },
+  {
+    "id": "base:record.director_fee",
+    "label": "Highest paid for one film",
+    "short": "one-film pay record",
+    "holder": "director",
+    "measure": "fee",
+    "order": 40
+  },
+  {
+    "id": "base:record.director_streak",
+    "label": "Longest run of hits",
+    "short": "hit streak record",
+    "holder": "director",
+    "measure": "streak",
+    "order": 70
+  },
+  {
+    "id": "base:record.studio_weekend",
+    "label": "Biggest weekend",
+    "short": "weekend record",
+    "holder": "studio",
+    "measure": "weekend",
+    "order": 10
+  },
+  {
+    "id": "base:record.studio_career",
+    "label": "All-time box office",
+    "short": "all-time box office record",
+    "holder": "studio",
+    "measure": "career",
+    "order": 20
+  },
+  {
+    "id": "base:record.studio_year",
+    "label": "Biggest year at the box office",
+    "short": "one-year box office record",
+    "holder": "studio",
+    "measure": "year",
+    "order": 30
+  },
+  {
+    "id": "base:record.studio_films_year",
+    "label": "Most films in a year",
+    "short": "films-in-a-year record",
+    "holder": "studio",
+    "measure": "films_year",
+    "order": 60
+  },
+  {
+    "id": "base:record.studio_streak",
+    "label": "Longest run of hits",
+    "short": "hit streak record",
+    "holder": "studio",
+    "measure": "streak",
+    "order": 70
+  }
+]

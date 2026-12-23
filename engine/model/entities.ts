@@ -466,6 +466,34 @@ export const BoardGoalTemplate = z.object({
 });
 export type BoardGoalTemplate = z.infer<typeof BoardGoalTemplate>;
 
+/**
+ * A record people or studios can hold (people_records.json). The measures are fixed; which ones a universe
+ * keeps, what they are called and which credits count are data, so packs can add their own.
+ */
+export const PeopleRecord = z.object({
+  id: Id,
+  label: z.string().min(1),
+  /** How the papers put it: "weekend record", "one-film pay record". */
+  short: z.string().min(1),
+  /** Who can hold it. */
+  holder: z.enum(['actor', 'director', 'studio']),
+  /**
+   * weekend: all their films' grosses in one weekend, at home. career / year: worldwide gross of finished runs, for good
+   * or by release year. fee / fee_year: what they were paid for one film, or for a year's films. films_year: films
+   * released in a year. streak: hits in a row.
+   */
+  measure: z.enum(['weekend', 'career', 'year', 'fee', 'fee_year', 'films_year', 'streak']),
+  /** Which credits count (actors only). */
+  roles: z.array(CreditRole).default(['lead', 'co_lead', 'voice', 'supporting']),
+  /** streak: a hit grosses at least this many times its budget worldwide. */
+  hitAt: z.number().positive().default(2.5),
+  /** Being this close to the record (a share of it) is worth a line in the paper. */
+  nearShare: z.number().min(0.5).max(0.999).default(0.93),
+  order: z.number().default(100),
+  ext: Ext,
+});
+export type PeopleRecord = z.infer<typeof PeopleRecord>;
+
 export const GossipSource = z.object({
   id: Id,
   name: z.string().min(1),

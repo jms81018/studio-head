@@ -53,6 +53,8 @@ export interface FilmCredit {
   characterId?: string;
   /** The character's name. */
   as?: string;
+  /** What they were paid, in that year's dollars. Known for films made in the game; the history files don't say. */
+  fee?: number;
 }
 
 /**

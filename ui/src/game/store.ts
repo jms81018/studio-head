@@ -50,7 +50,7 @@ export type HubView =
   | { kind: 'campaign'; productionId: string }
   | { kind: 'event'; productionId: string }
   | { kind: 'results'; filmId: string }
-  | { kind: 'records'; tab?: 'ours' }
+  | { kind: 'records'; tab?: 'ours' | 'people' }
   | { kind: 'projects' }
   | { kind: 'talent' }
   | { kind: 'calendar' }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { RecordBadges } from './PeopleRecords';
 import { create } from 'zustand';
 import {
   absWeek, agentOf, agentsEnabled, actorFee, directorFee, genreSkills, hiddenRanges, historyFilms, isWorking, personStatsAt,
@@ -217,6 +218,7 @@ export function PersonPage({ personId }: { personId: string }) {
         </section>
       </div>
       <div className="side">
+        <RecordBadges id={p.id} />
         <section className="pn">
           <h3 className="bar">Asks for</h3>
           <div className="sec">

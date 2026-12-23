@@ -34,6 +34,30 @@ require('fs').mkdirSync(out, { recursive: true });
   console.log('horror opening holders:', await page.locator('.lineage-list li').count());
   await page.locator('.lineage-pick select').nth(1).selectOption({ index: 0 });
   await page.screenshot({ path: out + 'records-2-lineage.png', fullPage: true });
+  // People and studios: every record has a holder after a few weeks, the women's list has no men's marks, and a holder's page has the badge.
+  for (let i = 0; i < 6; i++) { await page.locator('.cmd').getByRole('button', { name: 'Next week' }).click(); await page.waitForTimeout(80); }
+  await page.locator('.cmd nav button', { hasText: 'History' }).click();
+  await page.locator('.ig-tabs button', { hasText: 'People and studios' }).click();
+  const must = (ok, what) => { console.log(ok ? 'ok   ' : 'FAIL ', what); if (!ok) errors.push(what); };
+  for (const who of ['Directors', 'Studios', 'Actors']) {
+    await page.locator('.lineage-pick button', { hasText: who }).click();
+    const rows = await page.locator('.prec-table tbody tr').count();
+    must(rows >= 5 && await page.locator('.prec-table .who').count() >= rows, `${who}: ${rows} records, all held`);
+  }
+  await page.screenshot({ path: out + 'records-3-people.png' });
+  const top = await page.locator('.prec-table tbody tr').nth(1).locator('.who').first().innerText();
+  await page.locator('.prec-groups button', { hasText: 'Women' }).click();
+  must(await page.locator('.prec-table tbody tr').count() >= 5, "women's records");
+  await page.locator('.prec-groups button', { hasText: 'Overall' }).click();
+  await page.locator('.prec-table tbody tr').nth(1).locator('.namelink').first().click();
+  must(await page.locator('.rec-badge').count() > 0, `${top.trim()} wears the badge`);
+  await page.screenshot({ path: out + 'records-4-badge.png' });
+  await page.locator('.rec-badge').first().click();
+  await page.locator('.ig-tabs button', { hasText: 'Top earners' }).click();
+  await page.getByRole('button', { name: 'Year before' }).click();
+  must(await page.locator('.earners').first().locator('tr').count() > 3, "last year's top earners");
+  await page.screenshot({ path: out + 'records-5-earners.png' });
   console.log(errors.length ? errors.join('\n') : 'no errors');
   await browser.close();
+  process.exit(errors.length ? 1 : 0);
 })();

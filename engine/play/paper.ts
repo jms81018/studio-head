@@ -118,6 +118,12 @@ function rank(ctx: SimContext, films: Running[], now: number) {
     .sort((a, b) => b.weekend - a.weekend);
 }
 
+/** Every film in theaters that weekend: what it took and its total so far, at home. */
+export function weekendGrosses(ctx: SimContext, game: Game, date: GameDate): { filmId: string; weekend: number; total: number }[] {
+  const now = absWeek(date);
+  return rank(ctx, running(ctx, game, now), now).map((x) => ({ filmId: x.f.filmId, weekend: x.weekend, total: x.total }));
+}
+
 /** The weekend's top films (chartSize of them), with last week's ranks. */
 export function weekendChart(ctx: SimContext, game: Game, date: GameDate = game.play.date): ChartRow[] {
   const now = absWeek(date);

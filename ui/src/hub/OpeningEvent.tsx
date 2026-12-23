@@ -212,7 +212,8 @@ function Fallout({ story, n }: { story: OpeningStory; n: number }) {
         <h3>The record book</h3>
         {story.records.length ? story.records.map((r) => (
           <p key={r.kind}><b className="w">{r.scope === 'all time' ? 'All-time' : r.scope === 'genre' ? 'Genre' : 'Studio'} best, {KIND[r.kind]}:</b> {mark(r, r.value)}, past ‘{r.old.title}’ ({mark(r, r.old.value)}, {r.old.year}).</p>
-        )) : <p>No records fell.</p>}
+        )) : !story.people.length && <p>No records fell.</p>}
+        {story.people.slice(0, 4).map((x) => <p key={x.id + x.text}><b className={x.tone === 'good' ? 'w' : ''}>{x.who}</b> {x.tone === 'good' ? x.text : `is ${x.text}`}.</p>)}
       </div>
       <div className={col(2)}>
         <h3>The board</h3>

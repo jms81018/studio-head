@@ -65,6 +65,7 @@ const ProductionSchema = z.object({
 
 const PlaySaveSchema = z.object({
   shortlist: z.array(z.string()).optional(),
+  bigWeekends: z.array(z.object({ record: z.string(), id: z.string(), week: z.number().int(), value: z.number(), films: z.array(z.string()) })).optional(),
   saveSeed: z.string().min(1),
   studioId: z.string().min(1),
   startYear: z.number().int(),
@@ -159,7 +160,7 @@ const FilmRecordSchema = z.object({
   id: z.string(), title: z.string(), year: z.number().int(), week: z.number().int(), studioId: z.string(), genre: z.string(),
   rating: Rating, budget: z.number(), opening: z.number(), domestic: z.number(), international: z.number(),
   criticScore: z.number(), audienceScore: z.number(), legacy: z.number(), franchiseId: z.string().optional(),
-  credits: z.array(z.object({ personId: z.string(), role: CreditRole, characterId: z.string().optional(), as: z.string().optional() })),
+  credits: z.array(z.object({ personId: z.string(), role: CreditRole, characterId: z.string().optional(), as: z.string().optional(), fee: z.number().optional() })),
   source: z.enum(['player', 'background']),
 });
 
@@ -294,7 +295,7 @@ export interface LoadedSave {
 
 /** Read a save (already parsed from JSON), migrating it to the current version. Throws SaveError if it can't be used. */
 export function readSaveFile(raw: unknown, loadedPacks: readonly LoadedPack[]): LoadedSave {
-  if (!raw || typeof raw !== 'object' || (raw as { format?: unknown }).format !== SAVE_FORMAT) throw new SaveError('Not a STUDIO HEAD save.');
+  if (!raw || typeof raw !== 'object' || (raw as { format?: unknown }).format !== SAVE_FORMAT) throw new SaveError('Not a save from this game.');
   let obj = raw as Record<string, unknown>;
   let v = typeof obj.version === 'number' ? obj.version : 0;
   if (v > SAVE_VERSION) throw new SaveError(`This save is from a newer version of the game (save format ${v}, this game reads up to ${SAVE_VERSION}).`);

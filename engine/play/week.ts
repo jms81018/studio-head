@@ -45,6 +45,7 @@ import { rivalFor, trackingFor, weekendChart } from './paper';
 import { applyCampaignChange, campaignWeek, castingReaction, hypeMeter, leakTalk, newCampaign, type CampaignChange } from './campaign';
 import { hypeEnabled } from '../sim/hype';
 import { generateTalent, withTalent } from '../world/talent';
+import { peopleRecordNews, withFees } from './peopleNews';
 import { historyFilms, recordValue, standingRecord, yearsBetween } from '../world/records';
 import { boardEnabled, boardWeek, openBoardYear, type BoardStep } from './board';
 import { newBoard } from '../sim/board';
@@ -952,7 +953,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       for (const d of result.discoveries) discovered[d.personId] = { ...discovered[d.personId], [d.stat]: d.range };
       play.flows.push({ week: r + s.theatricalPayoutWeeks, amount: result.revenueSplit.theatrical, kind: 'theatrical', filmId: p.id });
       play.flows.push({ week: r + s.ancillaryPayoutWeeks, amount: result.revenueSplit.ancillary, kind: 'ancillary', filmId: p.id });
-      newRecords.push(result.record);
+      newRecords.push({ ...result.record, credits: result.record.credits.map((c) => ({ ...c, fee: result.costs.fees.find((f) => f.personId === c.personId && f.role === c.role)?.fee ?? 0 })) });
       opened.push(p.id);
     }
 
@@ -990,7 +991,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   for (const f of rivalSlate(ctx, play, date.year)) {
     if (f.record.week !== date.week) continue;
     const credits = play.bookings.filter((b) => b.filmId === f.record.id).map((b) => ({ personId: b.personId, role: b.role }));
-    newRecords.push(credits.length ? { ...f.record, credits } : f.record);
+    newRecords.push(credits.length ? { ...f.record, credits: withFees(ctx, credits, play.bookings.find((b) => b.filmId === f.record.id)!.from) } : f.record);
     // Trial switch (off by default): rival hits and flops move their actors' draw too.
     const rcar = cfg.results.rivalCareers;
     if (rcar?.enabled && credits.length && f.record.budget > 0) {
@@ -1083,6 +1084,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       if (crossed) say(news('milestone', { ...rowVars(row), mark: moneyText(Math.round(crossed / 1e6) * 1e6) }), [row.filmId]);
     }
   } else say(news('slow_week', { month: monthOf(date) }));
+  // Records held by people and studios. The words have their own dice, so nothing else moves.
+  if (cfg.pipeline.peopleRecords) for (const n of peopleRecordNews(ctx, { play, world }, game.world, usedNews)) say(n.text, n.refs);
   for (const rec of newRecords) {
     if (rec.source !== 'background' || rec.budget <= 0) continue;
     if (rec.opening < rec.budget * 0.06 && rec.budget > convertMoney(cfg, 10e6, 1985, date.year, 'productionCost')) {

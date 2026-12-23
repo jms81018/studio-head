@@ -19,6 +19,7 @@ my-pack/
 ├─ gossip_sources.json  columnists and tipsters for the gossip column
 ├─ agents.json          talent agents who write to the player with offers
 ├─ board_goals.json     goals the board can set each year
+├─ people_records.json  records people and studios can hold
 ├─ story_beats.json     bookable story moments (twists, deaths, cameos…)
 ├─ rating_rules.json    ratings and the content each allows, by era
 ├─ titles.json          word lists (merged across packs): film title patterns and words
@@ -557,3 +558,23 @@ Original scripts draw their characters from this file. Add your own to change wh
 
 - `genres`: empty means any genre. `roles`: `lead` (also voice leads), `co_lead`, `supporting`, `ensemble`, `cameo`.
 - `suits`: actor tags that suit the part. `names`: patterns; `{first}` and `{last}` come from `names.json`.
+
+## People's records (`people_records.json`)
+
+Which records actors, directors and studios can hold. A pack can add, patch or remove them; a replacement universe
+keeps the base list unless it changes it. Records only inform: nothing in the simulation reads them.
+
+```json
+{ "id": "mypack:record.horror_run", "label": "Longest run of hits, any part", "short": "hit streak record",
+  "holder": "actor", "measure": "streak", "roles": ["lead", "co_lead", "supporting"], "hitAt": 3, "order": 80 }
+```
+
+- `holder`: `actor`, `director` or `studio`. People's records are also kept for women and for men.
+- `measure`: `weekend` (all their films in one weekend, at home), `career` and `year` (worldwide, finished runs), `fee`
+  and `fee_year` (what they were paid), `films_year`, `streak` (hits in a row).
+- `roles`: which credits count for actors. `hitAt`: a hit takes this many times its budget worldwide (default 2.5).
+- `label` heads the list; `short` is how headlines put it ("the women's hit streak record"). `nearShare` (default 0.93):
+  how close a career or yearly total must be before the papers notice.
+- Headlines: `people_record`, `people_record_pay`, `people_record_raised` and `people_record_near` in `headlines.json`.
+
+Totals start at the first film in the history book, and pay starts with the game; the screens say so.

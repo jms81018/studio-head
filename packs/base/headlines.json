@@ -14,7 +14,8 @@
     "memo_year_good, memo_year_bad: {year} {count} {profit} {loss} {cash} {best} {bestGross} {worst} {top} {topStudio}. memo_broke: {cash} {owed}.",
     "tail: extra sentences used only when every variant of a key would repeat. staff.<kind>: who signs memos of that kind.",
     "record_opening, record_critic: {title} {studio} {value} {star} {old} {oldStudio} {oldValue} {oldYear} {years}. record_domestic: as milestone, plus {old} {oldStudio} {oldValue} {oldYear} {years}.",
-    "history_week, history_week_record: {years} {title} {studio} {year} {opening} {total} {star} {genre}; history_week_record also {record} (e.g. 'the opening-weekend record')."
+    "history_week, history_week_record: {years} {title} {studio} {year} {opening} {total} {star} {genre}; history_week_record also {record} (e.g. 'the opening-weekend record').",
+    "people_record (someone takes a record), people_record_pay (the same, for pay), people_record_raised (they beat their own), people_record_near: {who} {record} {value} {old} {oldValue} {years} {film}; people_record_near also {gap}. {record} reads like 'women's career box office record'."
   ],
   "number_one": [
     "‘{title}’ holds the top spot with {weekend}",
@@ -358,6 +359,33 @@
   "staff.board": [
     "Chairman of the board",
     "Chairman R. H. Vance"
+  ],
+  "people_record": [
+    "{who} takes the {record} from {old}: {value}",
+    "New holder of the {record}: {who}, with {value}",
+    "The {record} changes hands. {who} ({value}) passes {old} ({oldValue})",
+    "{old} is no longer top of the pile: {who} owns the {record} at {value}",
+    "After {years} years, {old} loses the {record} to {who}",
+    "‘{film}’ hands {who} the {record}: {value}",
+    "Rewrite the books: the {record} belongs to {who}, {value}"
+  ],
+  "people_record_pay": [
+    "{who} sets a new {record}: a reported {value} for ‘{film}’",
+    "A reported {value} makes {who} the new holder of the {record}, past {old}",
+    "The {record} moves to {who} at a reported {value}. {old} had {oldValue}",
+    "Agents take note: {who} breaks the {record} with a reported {value}"
+  ],
+  "people_record_raised": [
+    "{who} breaks their own {record}: {value}",
+    "{who} pushes the {record} up to {value}",
+    "{who} already held the {record}. Now it stands at {value}",
+    "‘{film}’ lifts the {record}: {who} beats their own mark with {value}"
+  ],
+  "people_record_near": [
+    "{who} is {gap} short of the {record} held by {old}",
+    "Watch {who}: {gap} more and the {record} is theirs",
+    "The {record} is in danger: {who} needs {gap} more to pass {old}",
+    "{who} closes in on the {record}, now {gap} away"
   ],
   "record_opening": [
     "Record! ‘{title}’ opens to {value}, the biggest weekend in history",

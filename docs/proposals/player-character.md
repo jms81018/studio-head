@@ -1,6 +1,6 @@
 # Who are you? A player character, and producers and executives
 
-Status: **proposed**. Nothing here changes a formula.
+Status: **approved** (build after people's records), except the last section. Nothing here changes a formula.
 
 ## New Game
 A new step 3, "Who are you?", between the year and the studio:
@@ -34,7 +34,7 @@ One new file, `executives.json`. One record type covers both, because people mov
 - **News:** headlines and gossip can name you (your appointment, records, a big hit or a bad year, being fired).
 - **Records:** you count in the producer and studio head lists.
 - **Saves:** a small `player` block. Saves made before this get a plain "Studio head" that can be named from the profile page.
-- If you play as an existing person, they are no longer for hire by rivals.
+- If you play as an existing person, rivals can't hire them.
 
 ## Proposed, not to be built without the owner's approval
 **Background bonuses** (all small, each with a cost, off until measured over 300 paired games):

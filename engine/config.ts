@@ -289,7 +289,7 @@ export const BalanceConfig = z.object({
     }),
   }),
   pipeline: z.object({
-    preProductionWeeks: z.number().int().min(1).max(30), maxRunWeeks: z.number().int().min(4).max(60),
+    preProductionWeeks: z.number().int().min(1).max(30), maxRunWeeks: z.number().int().min(4).max(60), peopleRecords: z.boolean().default(true),
     pitchDeskEveryWeeks: z.number().int().min(1).max(26), chartSize: z.number().int().min(5).max(20),
     fridayShare: z.number().min(0.1).max(0.8).default(0.36), fridayFog: z.number().min(0).max(0.5).default(0.07),
     inboxKeep: z.number().int().min(10).max(500), simUntilMaxWeeks: z.number().int().min(1).max(260),

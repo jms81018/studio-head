@@ -4,6 +4,7 @@ import {
   ledgerProfit, openIncidents, openingStory, personStatsAt, rivalSlate, sourceCards, stageOf, submissionsSetting,
   type Actor, type ChartRow, type FilmRecord, type FrontPage, type Game, type InboxItem, type PitchOffer, type PlaySave, type Production, type SimContext,
 } from '../../../engine';
+import { RecordWatch } from './PeopleRecords';
 import { Portrait } from '../components/Portrait';
 import { Photo, RecordPoster } from '../design/art';
 import { FightBanner, Tape, type Corner, type TapeRow } from '../design/Banner';
@@ -263,6 +264,7 @@ function NewsPanel({ ctx, save, page }: { ctx: SimContext; save: PlaySave; page:
           {page.history && <article className="story h-history"><b>This week in history</b><p>{page.history.text}</p></article>}
         </>}
         {on === 'gossip' && <div className="h-gossip">
+          <RecordWatch />
           {page.gossip.map((x, i) => (
             <p key={i} className={`story ${x.settled ? `settled ${x.settled}` : ''}`}>{x.settled && <b className={x.settled === 'called' ? 'good' : 'bad'}>{x.settled === 'called' ? 'Called it. ' : 'Got it wrong. '}</b>}{x.text}
               <span className="sub">{x.source}{x.record.settled > 0 ? `, right ${x.record.called} times of ${x.record.settled} this past year` : ', no track record yet'}</span></p>

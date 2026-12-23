@@ -1,3 +1,4 @@
+import type { BigWeekend } from '../world/peopleRecords';
 import type { CashNote } from './books';
 import type { Campaign } from './campaign';
 import type { ContentChoice } from '../sim/ratings';
@@ -224,6 +225,8 @@ export interface PlaySave {
   agents?: AgentsState;
   /** The safety net: debt, the one bailout, weeks below zero. Absent until money first runs short. */
   finance?: FinanceState;
+  /** Combined weekends that beat a people's record (world/peopleRecords.ts). */
+  bigWeekends?: BigWeekend[];
   /** People the player is keeping an eye on (the Talent page). */
   shortlist?: string[];
   /** The game is over: the board fired you or the studio went bankrupt. */
