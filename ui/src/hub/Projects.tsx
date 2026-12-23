@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   absWeek, developmentCap, developmentUsed, filmCap, filmsInProgress, hypeEnabled, hypeMeter, openIncidents, stageOf, trackingFor,
-  type MadeFilm, type PitchOffer, type Production,
+  bidProblems, openFilms, type BidLevel, type MadeFilm, type PitchOffer, type Production,
 } from '../../../engine';
 import { SortHead } from '../components/bits';
 import { dateLabel, money } from '../game/format';
@@ -93,8 +93,8 @@ export function Projects() {
               <tr key={p.planId} className="link ownplan" onClick={() => open(p)}>
                 <td><b>{p.pitch.script.title}</b><div className="sub">{p.pitch.script.logline}</div></td>
                 <td>{genre(p.pitch.script.genre)}</td><td><b>{p.pitch.coverage}</b></td>
-                <td>Our own, planned for {dateLabel(p.release)} <button className="h-btn small" onClick={(e) => { e.stopPropagation(); g.pass(p.planId); }} title="Let this film go">Pass</button></td>
-                <td className="r">{money(p.price)}</td><td className="r">{money(p.budgetNeeded)}</td>
+                <td>{p.paid ? 'Won from a rival' : 'Our own'}, planned for {dateLabel(p.release)} <button className="h-btn small" onClick={(e) => { e.stopPropagation(); g.pass(p.planId); }} title="Let this film go">Pass</button></td>
+                <td className="r">{p.paid ? 'paid' : money(p.price)}</td><td className="r">{money(p.budgetNeeded)}</td>
               </tr>
             ))}
             {save.development.map((h) => (
@@ -123,9 +123,50 @@ export function Projects() {
         </table>
       ) : <p className="h-empty">No scripts on the desk or in the drawer.</p>}
 
+      <OpenToBids />
+
       <Released films={save.films} />
     </div>
   );
+}
+
+const OFFERS: [BidLevel, string, string][] = [['low', 'Low', 'A long shot'], ['ask', 'Asking', 'Likely'], ['high', 'Over', 'Almost certain']];
+
+/** Rival films their studios would sell: offer now, hear next week. */
+function OpenToBids() {
+  const g = useGame();
+  const ctx = ctxOf(g)!;
+  const save = g.save!;
+  const films = useMemo(() => openFilms(ctx, save), [ctx.db, save]);
+  if (!films.length) return null;
+  const now = absWeek(save.date);
+  return (<>
+    <h3 className="h-kicker">Rival films open to bids</h3>
+    <p className="sub">Offer now and hear next week. Win one and it joins our own pictures, with its people. Lose and it costs nothing.</p>
+    <table className="h-table num bids">
+      <thead><tr><th>Film</th><th>Studio</th><th>Genre</th><th>Coverage</th><th>Planned for</th><th>Closes</th><th className="r">Needs</th><th>Our offer</th></tr></thead>
+      <tbody>
+        {films.map(({ film, project, prices, until }) => {
+          const bid = save.bids?.find((b) => b.planId === film.id);
+          return (
+            <tr key={film.id}>
+              <td><b>{film.title}</b><div className="sub">{project.pitch.script.logline}</div></td>
+              <td>{ctx.db.studios[film.studioId]?.shortName}</td>
+              <td>{ctx.db.genres[film.genre]?.name}</td><td><b>{project.pitch.coverage}</b></td>
+              <td>{dateLabel(project.release)}</td><td>{until - now} wk</td>
+              <td className="r">{money(project.budgetNeeded)}</td>
+              <td className="offers">{OFFERS.map(([level, label, odds]) => {
+                const why = bidProblems(ctx, save, film.id, level);
+                const on = bid?.level === level;
+                return <button key={level} className={`h-btn small${on ? ' on' : ''}`} aria-pressed={on} disabled={why.length > 0} title={on ? 'Take the offer back' : why[0] ?? `${odds}. Paid only if they accept.`}
+                  onClick={() => g.bid(film.id, on ? undefined : level)}>{label} {money(prices[level])}</button>;
+              })}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </>);
 }
 
 const VALUE: Record<string, (f: MadeFilm) => number> = {

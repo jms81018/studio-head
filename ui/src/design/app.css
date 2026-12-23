@@ -275,3 +275,4 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .earners .ebar { width: 40%; } .rec-badges { padding: 8px 10px; display: grid; gap: 6px; } .rec-badges p { margin: 0; } .rec-badge { text-align: left; border-color: var(--acc); padding: 5px 9px; } .rec-badge b::first-letter { text-transform: uppercase; } .prec-cols .rec-watch { padding: 8px 10px; margin: 0; border: 0; } .rec-badge b { display: block; color: var(--acc); } .rec-badge span { font-weight: 500; font-size: 12px; }
 .rec-watch { border-bottom: 1px solid var(--line); padding: 0 0 6px; margin-bottom: 6px; } .rec-watch h4 { color: var(--acc); font-size: 12px; margin: 0 0 3px; } .rec-watch p { margin: 2px 0; }
 .ed-now { margin: 6px 0 8px; padding: 6px 10px; border-left: 4px solid var(--accent); }
+.bids .offers { white-space: nowrap; } .bids .offers button { padding: 3px 7px; margin-right: 4px; } .bids .offers button.on { background: var(--acc); color: var(--bg); }

@@ -2,7 +2,7 @@
 
 Status: **approved; step 1 (data, importer, rival calendars, producing companies) is built and switched off until it is measured.**
 The owner asked for it to start before the box office fix is settled. Step 2 (your own
-studio's films, passing, shelving, and the film limit scaled by slate size) is built and switched off too. Next: step 3. Owner's decisions:
+studio's films, passing, shelving, and the film limit scaled by slate size) is built and switched off too, and so is step 3 (films you let go, and bids for rivals' films). Next: step 4. Owner's decisions:
 2010 is included; posters may be downloaded, into a private pack only; and the limit on films at once scales with studio size
 so a major can run most of its own slate, with the effect shown from the same 300 paired games before it is switched on.
 

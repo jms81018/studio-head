@@ -14,7 +14,7 @@ import { absWeek, fromAbsWeek } from '../ai/bots';
 import { ageAt, canHire, indexStatChanges, personStatsAt } from '../sim/aging';
 import { beatAllowed } from '../sim/beats';
 import { crowding, normalCrowding, seasonFactor, typicalMarketing } from '../sim/boxoffice';
-import { generateBackgroundSlate, plannedSlate, type BackgroundFilm } from '../sim/background';
+import { generateBackgroundSlate, plannedSlate, movedFilms, type BackgroundFilm } from '../sim/background';
 import { knownRange } from '../sim/discovery';
 import { startWeek, withRolledHidden } from '../world/universe';
 import { convertMoney } from '../sim/economy';
@@ -246,10 +246,14 @@ export function rivalSlate(ctx: SimContext, save: PlaySave, year: number): Backg
   // Pure for a given content database, seed, studio and year, so it is cached per database.
   let byKey = slateCache.get(ctx.db);
   if (!byKey) slateCache.set(ctx.db, (byKey = new Map()));
-  const key = `${save.saveSeed}|${save.studioId}|${year}|${ctx.cfg.boxOffice.releasesPerWeek}${save.planned ? '|planned' : ''}`;
+  const key = `${save.saveSeed}|${save.studioId}|${year}|${ctx.cfg.boxOffice.releasesPerWeek}${save.planned ? `|planned|${JSON.stringify([save.moved, save.taken])}` : ''}`;
   let slate = byKey.get(key);
   if (!slate) {
-    slate = (save.planned ? plannedSlate(ctx, save.saveSeed, year, save.studioId, save.startYear) : undefined) ?? generateBackgroundSlate(ctx, new Rng(`${save.saveSeed}:slate:${year}`), { year, fromWeek: 1, toWeek: 52, excludeStudioId: save.studioId });
+    slate = save.planned ? plannedSlate(ctx, save.saveSeed, year, save.studioId, save.startYear, save) : undefined;
+    if (!slate) {
+      slate = generateBackgroundSlate(ctx, new Rng(`${save.saveSeed}:slate:${year}`), { year, fromWeek: 1, toWeek: 52, excludeStudioId: save.studioId });
+      if (save.planned && save.moved?.length) slate = [...slate, ...movedFilms(ctx, save.saveSeed, year, save.startYear, save)].sort((a, b) => a.record.week - b.record.week);
+    }
     byKey.set(key, slate);
   }
   return slate;

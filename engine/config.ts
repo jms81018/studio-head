@@ -158,6 +158,16 @@ export const BalanceConfig = z.object({
         /** Films at once: this share of the studio's planned films a year, never below its size's usual limit. */
         capShare: z.number().min(0), capMax: z.number().int().min(1),
       }),
+      /** Films changing hands (engine/play/market.ts). */
+      market: z.object({
+        /** Chance another studio picks up a film you pass on, let lapse or cancel before its shoot, and how much later it opens. */
+        pickUpChance: z.number().min(0).max(1), delayWeeks: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
+        /** Rival films open to bids: how many a month, how far ahead of their date, and for how long. */
+        perMonth: z.number().min(0), aheadWeeks: z.tuple([z.number().int().min(1), z.number().int().min(1)]), openWeeks: z.number().int().min(1),
+        /** What the owner asks, as a multiple of the script's price; each offer as a multiple of that, and its chance. */
+        askMultiple: z.number().positive(), maxBids: z.number().int().min(1),
+        offers: z.object({ low: z.object({ price: z.number().positive(), chance: z.number().min(0).max(1) }), ask: z.object({ price: z.number().positive(), chance: z.number().min(0).max(1) }), high: z.object({ price: z.number().positive(), chance: z.number().min(0).max(1) }) }),
+      }),
     }).optional(),
     rivalStudios: z.object({
       enabled: z.boolean(),

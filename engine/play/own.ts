@@ -44,14 +44,14 @@ const attachedId = (studioId: string, kind: 'actor' | 'director', name: string) 
  * hired for others, so the pool for hire doesn't change. Nothing is known about their abilities, so each save gives them the
  * numbers of an ordinary working person: someone of about their age (and, for a director, used to the genre).
  */
-export function attachedPeople(ctx: SimContext, play: PlaySave): { actors: Actor[]; directors: Director[] } {
+export function attachedPeople(ctx: SimContext, play: PlaySave, films: PlannedFilm[] = ownPlanned(ctx, play)): { actors: Actor[]; directors: Director[] } {
   const year = play.startYear;
   const actors = new Map<string, Actor>();
   const directors = new Map<string, Director>();
   const drawOf = (a: Actor) => personStatsAt(ctx.cfg, a, play.date, ctx.statChanges).stats.draw ?? 0;
   const pool = Object.values(ctx.db.actors).filter((a) => isWorking(ctx.cfg, a, year) && drawOf(a) <= settings(ctx)!.unknownLeadMax);
   const helmers = Object.values(ctx.db.directors).filter((d) => isWorking(ctx.cfg, d, year, 0));
-  for (const f of ownPlanned(ctx, play)) {
+  for (const f of films) {
     for (const c of f.credits) {
       if (c.personId) continue;
       const kind = c.role === 'director' ? 'director' : 'actor';
@@ -122,7 +122,13 @@ export function projectFor(ctx: SimContext, play: PlaySave, f: PlannedFilm, at: 
   };
 }
 
-/** Films that open soon after the start: the biggest first, up to the studio's limit and a share of its cash. */
+/** The studio's films already made when the game starts. */
+export function madeAlready(ctx: SimContext, play: PlaySave): PlannedFilm[] {
+  const now = absWeek(play.date);
+  return ownPlanned(ctx, play).filter((f) => opens(f) >= now && opens(f) <= now + (settings(ctx)?.own.inheritWeeks ?? 0));
+}
+
+/** Films that open soon after the start: the biggest first, up to the studio's limit and a share of its cash. The rest are sold (engine/play/market.ts). */
 export function inheritedFilms(ctx: SimContext, play: PlaySave): { project: StudioProject; release: number; greenlit: number }[] {
   const o = settings(ctx)?.own;
   if (!o) return [];
@@ -130,8 +136,7 @@ export function inheritedFilms(ctx: SimContext, play: PlaySave): { project: Stud
   const cap = filmCap(ctx, ctx.db.studios[play.studioId]);
   let left = play.cash * o.maxShareOfCash;
   const out: { project: StudioProject; release: number; greenlit: number }[] = [];
-  const soon = ownPlanned(ctx, play).filter((f) => opens(f) >= now && opens(f) <= now + o.inheritWeeks);
-  for (const f of soon.sort((a, b) => (b.budget ?? 0) - (a.budget ?? 0) || opens(a) - opens(b))) {
+  for (const f of madeAlready(ctx, play).sort((a, b) => (b.budget ?? 0) - (a.budget ?? 0) || opens(a) - opens(b))) {
     if (out.length >= cap) break;
     const project = projectFor(ctx, play, f, play.date);
     if (!project?.directorId || !project.cast.length) continue;

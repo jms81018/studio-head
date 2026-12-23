@@ -407,7 +407,7 @@ function OurFilms({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
   const films = [...save.slate].sort((a, b) => Number(!!a.result) - Number(!!b.result) || absWeek(a.release) - absWeek(b.release));
   const open = (o: PitchOffer) => { g.setDraft(draftFor(ctx, save, o)); g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); };
   const scripts = [
-    ...(save.projects ?? []).map((o) => ({ o: o as PitchOffer, cls: 'held', status: `Our own, for ${dateLabel(o.release)}`, price: money(o.price) })),
+    ...(save.projects ?? []).map((o) => ({ o: o as PitchOffer, cls: 'held', status: `Our own, for ${dateLabel(o.release)}`, price: o.paid ? 'paid' : money(o.price) })),
     ...save.development.map((o) => ({ o: o as PitchOffer, cls: 'held', status: o.commissioned ? 'Commissioned, ours' : 'Held, ours', price: 'paid' })),
     ...save.desk.offers.map((o) => ({ o, cls: 'offer', status: 'Offered', price: money(o.price) })),
   ];

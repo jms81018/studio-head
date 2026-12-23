@@ -19,7 +19,8 @@ const files = {
 const studio0 = files['studios.json'][0].id;
 const film = (n, year, week) => ({ id: 'alt:film.own' + n, title: 'Ownfilm ' + n, studioId: studio0, year, week, genre: 'base:genre.comedy', budget: 9e6,
   credits: [{ name: 'Starra Lead' + n, role: 'lead', gender: 'female', birthYear: 1972 }, { name: 'Second Player' + n, role: 'supporting' }, { name: 'Helma Chair' + n, role: 'director' }] });
-files['planned_films.json'] = [film(1, 2008, 12), film(2, 2008, 20), film(3, 2008, 48), film(4, 2008, 50)];
+files['planned_films.json'] = [film(1, 2008, 12), film(2, 2008, 20), film(3, 2008, 48), film(4, 2008, 50),
+  ...Array.from({ length: 30 }, (_, i) => ({ ...film(10 + i, 2009, 2 + i), studioId: files['studios.json'][1].id }))];
 const text = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, JSON.stringify(v)]));
 (async () => {
   const browser = await chromium.launch();
@@ -75,6 +76,19 @@ const text = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, JSON.s
   await page.getByRole('button', { name: /Projects/ }).first().click();
   await page.locator('tr.ownplan', { hasText: 'Ownfilm 4' }).getByRole('button', { name: 'Pass' }).click();
   need(await page.getByText('Ownfilm 4').count() === 0, 'a project passed on is gone');
+  need(/Ownfilm 4/.test(await page.evaluate(() => document.body.innerText)) === false, 'and stays gone');
+  // Bid for a rival's film and hear a week later.
+  for (let i = 0; i < 4 && !await page.locator('table.bids').count(); i++) { await page.getByRole('button', { name: /^Next week$/i }).click(); await page.waitForTimeout(150); }
+  const row = page.locator('table.bids tbody tr').first();
+  const wanted = (await row.locator('b').first().innerText()).trim();
+  await row.getByRole('button', { name: /^Over/ }).click();
+  need(await page.locator('table.bids button.on').count() === 1, 'the offer is marked');
+  await page.screenshot({ path: out + 'own-bids.png' });
+  await page.getByRole('button', { name: /^Next week$/i }).click();
+  await page.waitForTimeout(200);
+  await page.getByRole('button', { name: /Studio/ }).first().click();
+  need(new RegExp(`(‘${wanted}’ is ours|No deal on ‘${wanted}’)`).test(await page.locator('body').innerText()), 'the answer is in the in-tray');
+  await page.getByRole('button', { name: /Projects/ }).first().click();
   // Shelve a finished film.
   await page.locator('tr', { hasText: 'Ownfilm 2' }).first().click();
   await page.getByRole('button', { name: /Shelve this film/ }).click();

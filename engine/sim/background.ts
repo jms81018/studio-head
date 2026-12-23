@@ -98,15 +98,27 @@ export const ownsPlanned = (db: Pick<Database, 'studios'>, studioId: string, f: 
  * year: films are then generated as usual. Each film has its own dice, so one film never changes another's.
  * How a film turns out is rolled exactly as for a generated one; its budget and its lead's fame are its own.
  */
-export function plannedSlate(ctx: SimContext, saveSeed: string, year: number, playerStudioId: string, startYear: number): BackgroundFilm[] | undefined {
-  const films = Object.values(ctx.db.planned_films).filter((f) => f.year === year);
-  if (!films.length) return undefined;
+export interface ChangedHands { moved?: readonly { planId: string; studioId: string; year: number; week: number }[]; taken?: readonly string[] }
+
+export function plannedSlate(ctx: SimContext, saveSeed: string, year: number, playerStudioId: string, startYear: number, hands: ChangedHands = {}): BackgroundFilm[] | undefined {
+  const all = Object.values(ctx.db.planned_films);
+  if (!all.some((f) => f.year === year)) return undefined;
+  const elsewhere = new Set([...(hands.moved ?? []).map((m) => m.planId), ...(hands.taken ?? [])]);
+  return [...plannedFilms(ctx, saveSeed, all.filter((f) => f.year === year && !elsewhere.has(f.id) && !ownsPlanned(ctx.db, playerStudioId, f)), startYear), ...movedFilms(ctx, saveSeed, year, startYear, hands)]
+    .sort((x, y) => x.record.week - y.record.week || x.record.id.localeCompare(y.record.id));
+}
+
+/** Films that changed hands, in the year they now open: also in years the pack plans nothing. */
+export function movedFilms(ctx: SimContext, saveSeed: string, year: number, startYear: number, hands: ChangedHands): BackgroundFilm[] {
+  return plannedFilms(ctx, saveSeed, (hands.moved ?? []).filter((m) => m.year === year)
+    .flatMap((m) => { const f = ctx.db.planned_films[m.planId]; return f ? [{ ...f, studioId: m.studioId, year: m.year, week: m.week }] : []; }), startYear);
+}
+
+function plannedFilms(ctx: SimContext, saveSeed: string, films: PlannedFilm[], startYear: number): BackgroundFilm[] {
   const b = ctx.cfg.boxOffice;
   const a = ctx.cfg.audience;
-  return films
-    .filter((f) => !ownsPlanned(ctx.db, playerStudioId, f))
-    .sort((x, y) => x.week - y.week || x.id.localeCompare(y.id))
-    .map((f) => {
+  return films.map((f) => {
+      const year = f.year;
       const genre = ctx.db.genres[f.genre]!;
       const rng = new Rng(`${saveSeed}:planned:${f.id}`);
       const quality = clamp(rng.normal(b.backgroundQualityMean, b.backgroundQualitySd), 5, 98);

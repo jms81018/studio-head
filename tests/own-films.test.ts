@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   absWeek, advanceWeek, combinePackSources, contextFor, defaultBalance, directorOptions, draftPlan, filmCap, gameContext, greenlight, greenlightProblems, isWorking, loadPacks,
-  memoryPackSource, passProject, playContext, projectRelease, rivalSlate, readSaveFile, shelveFilm, shelveProblems, simplePlan, startGame, toSaveFile, type FilmChoices, type Game,
+  memoryPackSource, passProject, offerPitches, bidFor, openFilms, withdrawBid, playContext, projectRelease, rivalSlate, readSaveFile, shelveFilm, shelveProblems, simplePlan, startGame, toSaveFile, type FilmChoices, type Game,
 } from '../engine';
 import { fsPackSource } from '../platform/node/fsPackSource';
 import { loadBase, PACKS_DIR } from './helpers';
@@ -85,7 +85,7 @@ describe('your own planned films', () => {
     const p = g.play.projects![0]!;
     const options = (pitch: typeof p.pitch) => directorOptions(c, g.play, draftPlan(g.play, pitch, p.budgetNeeded)).map((d) => d.director.id);
     expect(options(p.pitch)).toContain(helm);
-    const desk = g.play.desk.offers[0]!;
+    const desk = offerPitches(c, g.play).offers[0]!;
     expect(options(desk.pitch)).not.toContain(helm);
     const plan: FilmChoices = { pitch: desk.pitch, directorId: helm, cast: p.cast, budget: 1e6, beatIds: [], marketing: 1e6, release: { year: 2009, week: 30 } };
     expect(greenlightProblems(base2(g), g.play, plan).join(' ')).toContain('only comes with another film');
@@ -101,11 +101,11 @@ describe('your own planned films', () => {
     expect(out.production.pitch.script.planId).toBe(p.planId);
     expect(out.game.play.projects).toEqual([]);
     expect(greenlightProblems(base2(g), out.game.play, plan)[0]).toContain('no longer yours');
-    expect(passProject(g, p.planId).play.projects).toEqual([]);
+    expect(passProject(base2(g), g, p.planId).play.projects).toEqual([]);
   });
   it('can be shelved before it opens: the money is gone, the people are free', () => {
     const p = g.play.slate[1]!;
-    const out = shelveFilm(g, p.id);
+    const out = shelveFilm(base2(g), g, p.id);
     expect(out.play.slate.map((x) => x.id)).not.toContain(p.id);
     expect(out.play.bookings.some((b) => b.filmId === p.id && b.to > absWeek(g.play.date))).toBe(false);
     expect(out.play.flows.some((f) => f.filmId === p.id)).toBe(false);
@@ -146,5 +146,65 @@ describe('your own planned films', () => {
     const plan = simplePlan(play(g), only, 1);
     expect(plan?.pitch.script.planId).toBe('alt:film.own3');
     expect(plan!.directorId).toBe('alt:director.with_other_helmer');
+  });
+  it('a film passed on goes to a rival, months later, and opens there', () => {
+    const c = structuredClone(cfg); c.boxOffice.plannedFilms!.market.pickUpChance = 1;
+    const sure = contextFor(res, c);
+    let x = passProject(gameContext(sure, g.world), g, 'alt:film.own3');
+    const m = x.play.moved![0]!;
+    expect(m.planId).toBe('alt:film.own3');
+    expect(m.studioId).not.toBe(ME);
+    expect(absWeek(m)).toBeGreaterThanOrEqual(absWeek({ year: 2008, week: 48 }) + c.boxOffice.plannedFilms!.market.delayWeeks[0]);
+    expect(x.play.inbox.at(-1)!.body).toContain('has picked it up');
+    const on = rivalSlate(playContext(gameContext(sure, x.world), x.play), x.play, m.year).filter((f) => f.record.id === m.planId);
+    expect(on).toHaveLength(1);
+    expect(on[0]!.record).toMatchObject({ studioId: m.studioId, week: m.week, year: m.year });
+    while (absWeek(x.play.date) <= absWeek(m)) x = advanceWeek(gameContext(sure, x.world), x).game;
+    expect(x.world.films.filter((f) => f.id === m.planId)).toHaveLength(1);
+  });
+  it('a film can move into a year the pack plans nothing for', () => {
+    const p = { ...g.play, moved: [{ planId: 'alt:film.own3', studioId: RIVAL, year: 2011, week: 9 }] };
+    const films = rivalSlate(play(g), p, 2011);
+    expect(films.filter((f) => f.record.id === 'alt:film.own3')).toHaveLength(1);
+    expect(films.length).toBeGreaterThan(50);
+  });
+  it('films the studio can\'t carry at the start go to others on their own dates', () => {
+    const c = structuredClone(cfg); c.boxOffice.plannedFilms!.own.maxShareOfCash = 0;
+    const x = startGame(contextFor(res, c), ME, 2008, 'own');
+    expect(x.play.slate).toEqual([]);
+    expect(x.play.moved!.map((m) => [m.planId, m.year, m.week])).toEqual([['alt:film.own1', 2008, 1], ['alt:film.own2', 2008, 20]]);
+    expect(x.play.moved!.every((m) => m.studioId !== ME)).toBe(true);
+  });
+  it('a rival film can be won with a bid: it is paid for, brings its people, and leaves the rival calendar', () => {
+    let x = g;
+    while (!openFilms(play(x), x.play).length) x = week(x);
+    const film = openFilms(play(x), x.play)[0]!;
+    expect(film.film.studioId).toBe(RIVAL);
+    expect(film.prices.low).toBeLessThan(film.prices.high);
+    const c = structuredClone(cfg); c.boxOffice.plannedFilms!.market.offers.ask.chance = 1; c.boxOffice.plannedFilms!.market.offers.low.chance = 0;
+    const sure = contextFor(res, c);
+    const b = gameContext(sure, x.world);
+    expect(withdrawBid(bidFor(b, x, film.film.id, 'low'), film.film.id).play.bids).toEqual([]);
+    const no = advanceWeek(b, bidFor(b, x, film.film.id, 'low')).game;
+    expect(no.play.taken ?? []).toEqual([]);
+    expect(no.play.inbox.some((i) => i.title.startsWith('No deal'))).toBe(true);
+    const out = advanceWeek(b, bidFor(b, x, film.film.id, 'ask')).game;
+    const won = out.play.projects!.find((p) => p.planId === film.film.id)!;
+    expect(won).toMatchObject({ paid: true, price: film.prices.ask });
+    expect(no.play.cash - out.play.cash).toBe(film.prices.ask);
+    const pc = playContext(gameContext(sure, out.world), out.play);
+    expect(pc.db.directors[won.directorId!]!.attachedTo).toContain(film.film.id);
+    expect(rivalSlate(pc, out.play, film.film.year).some((f) => f.record.id === film.film.id)).toBe(false);
+    // Letting it go gives it back to the studio it came from.
+    const back = passProject(gameContext(sure, out.world), out, film.film.id);
+    expect(back.play.moved!.at(-1)).toMatchObject({ planId: film.film.id, studioId: RIVAL });
+    const save = readSaveFile(JSON.parse(JSON.stringify(toSaveFile(back.play, res.packs, 'x', 'x', back.world))), res.packs).save;
+    expect(save.play.moved).toEqual(back.play.moved);
+    expect(save.play.taken).toEqual(back.play.taken);
+  });
+  it('invented scripts stay off the desk while the slate lasts', () => {
+    expect(g.play.desk.offers).toEqual([]);
+    const later = { ...g, play: { ...g.play, date: { year: 2010, week: 40 } } };
+    expect(week(later).play.desk.offers.length).toBeGreaterThan(0);
   });
 });

@@ -2,7 +2,7 @@ import { hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engin
 import { TRAILER_NOTE } from '../hub/CampaignDesk';
 import { useMemo, useRef, useState } from 'react';
 import {
-  actorOptions, beatOptions, buyProblems, CASTING_STYLES, castInStyle, castingBudgets, characterSuit, partFee, partProblem, scriptParts, slotFor, developmentCap, directorOptions, filmCap, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
+  actorOptions, beatOptions, buyProblems, CASTING_STYLES, castInStyle, castingBudgets, characterSuit, partFee, partProblem, scriptParts, slotFor, developmentCap, directorOptions, filmCap, openFilms, slateCovers, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
   genreSkills, type GenreSkill, type ActorOption, type Booking, type CastingStyle, type CastSlot, CONTENT_TAGS, genreContent, ratingEffects, type ContentTag,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
@@ -52,6 +52,8 @@ export function PitchStep() {
   const selHeld = sel ? !!heldScript(g.save, sel.pitch.script.id) : false;
   const buyBlock = sel && !selHeld ? buyProblems(g.base, g.save, sel.pitch.script.id) : [];
   const full = slots.used >= slots.cap;
+  const covered = slateCovers(ctx, g.save);
+  const open = covered ? openFilms(ctx, g.save) : [];
   const projects = g.save.projects ?? [];
   const plan = sel?.pitch.script.planId;
   const rename = (title: string) => g.setDraft({ offer: { ...sel!, pitch: { ...sel!.pitch, script: { ...sel!.pitch.script, title } } } });
@@ -68,7 +70,7 @@ export function PitchStep() {
             <span className={`grade stat ${gradeClass(o.pitch.coverage)}`}>{o.pitch.coverage}</span>
           </div>
           <p className="logline">{o.pitch.script.logline}</p>
-          <div className="sub">{ours && <>Planned for {ours} · </>}{bought ? `Bought ${bought} for ${money(o.price)}` : `Script ${money(o.price)}`} · needs about {money(o.budgetNeeded)} to shoot</div>
+          <div className="sub">{ours && <>Planned for {ours} · </>}{bought ? `Bought ${bought} for ${money(o.price)}` : 'paid' in o && o.paid ? `Won for ${money(o.price)}, paid` : `Script ${money(o.price)}`} · needs about {money(o.budgetNeeded)} to shoot</div>
           <div className="sub">Schedule: {w.pre} wk prep, {w.shoot} wk shoot, {w.post} wk post</div>
         </div>
       </div>
@@ -76,8 +78,8 @@ export function PitchStep() {
   };
   return (
     <div>
-      <div className="row"><h1>The pitch meeting</h1><button onClick={g.newPitches}>Hear other pitches</button></div>
-      <p className="lede">Writers are pitching. The grade is your script reader's coverage: a hint, not the truth.
+      <div className="row"><h1>The pitch meeting</h1>{covered ? <button onClick={() => g.setView({ kind: 'projects' })}>Rival films open to bids ({open.length})</button> : <button onClick={g.newPitches}>Hear other pitches</button>}</div>
+      <p className="lede">{covered ? 'These are the films the studio could make next.' : 'Writers are pitching.'} The grade is your script reader's coverage: a hint, not the truth.
         {' '}Buy a script to hold it in development and greenlight it later, or take it straight to a director.</p>
       <p className={`pitch-slots ${full ? 'bad' : ''}`}>
         <b>{slots.used} of {slots.cap}</b> production slots in use{full ? ': a film must open before another can be greenlit' : ''} · <b>{held.length} of {devCap}</b> scripts held in development
@@ -86,13 +88,14 @@ export function PitchStep() {
         <h2 className="pitch-group">Our own pictures</h2>
         <p className="sub">Planned by the studio, with people attached. Make them as they are, change anything, or pass.</p>
         <div className="pitches">{projects.map((p) => card(p, undefined, dateLabel(p.release)))}</div>
-        {!held.length && <h2 className="pitch-group">On the desk</h2>}
+        {!held.length && g.offers.length > 0 && <h2 className="pitch-group">On the desk</h2>}
       </>)}
       {held.length > 0 && (<>
         <h2 className="pitch-group">In development</h2>
         <div className="pitches">{held.map((h) => card(h, dateLabel(h.bought)))}</div>
-        <h2 className="pitch-group">On the desk</h2>
+        {g.offers.length > 0 && <h2 className="pitch-group">On the desk</h2>}
       </>)}
+      {!projects.length && !held.length && !g.offers.length && <p className="sub">Nothing is waiting. {open.length ? 'Bid for a rival film, or commission a script.' : 'Commission a script, or see what turns up next week.'}</p>}
       <div className="pitches">{g.offers.map((o) => card(o))}</div>
       <div className="next"><CastSoFar />
         {plan && <label className="sub">Title <input value={sel!.pitch.script.title} maxLength={80} onChange={(e) => rename(e.target.value)} /></label>}

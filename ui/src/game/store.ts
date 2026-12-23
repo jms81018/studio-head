@@ -1,6 +1,6 @@
 import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
-import { actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
+import { slateCovers, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
   absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Submissions, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, firstStartYear, contextFor, saveUniverse, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
@@ -171,6 +171,8 @@ interface GameState {
   newPitches: () => void;
   /** Pass on one of the studio's own projects. */
   pass(planId: string): void;
+  /** Offer for a rival's film open to bids; no level takes the offer back. */
+  bid(planId: string, level?: BidLevel): void;
   /** Cancel a film that hasn't opened. */
   shelve(filmId: string): void;
   /** Buy the drafted script and hold it in development. */
@@ -273,7 +275,7 @@ function load(get: () => GameState, set: (p: Partial<GameState>) => void, raw: u
   const restored = restoreSave(packBase, file);
   let play = restored.play;
   // Saves from before the weekly game have an empty desk: fill it.
-  if (!play.desk.offers.length) {
+  if (!play.desk.offers.length && submissionsSetting(playContext(restored.base, play), play) !== 'off' && !slateCovers(playContext(restored.base, play), play)) {
     const o = offerPitches(playContext(restored.base, play), play);
     play = { ...o.save, desk: { offers: o.offers, arrived: play.date } };
   }
@@ -484,14 +486,22 @@ export const useGame = create<GameState>((set, get) => {
       const { packBase, save, world, draft } = get();
       if (!packBase || !save) return;
       const gone = draft.offer?.pitch.script.planId === planId;
-      set({ ...gameState(packBase, passProject({ play: save, world }, planId)), ...(gone ? { draft: emptyDraft() } : {}), dirty: true });
+      set({ ...gameState(packBase, passProject(gameContext(packBase, world), { play: save, world }, planId)), ...(gone ? { draft: emptyDraft() } : {}), dirty: true });
+      autosave(get, set);
+    },
+
+    bid: (planId, level) => {
+      const { packBase, save, world } = get();
+      if (!packBase || !save) return;
+      const game = { play: save, world };
+      set({ ...gameState(packBase, level ? bidFor(gameContext(packBase, world), game, planId, level) : withdrawBid(game, planId)), dirty: true });
       autosave(get, set);
     },
 
     shelve: (filmId) => {
       const { packBase, save, world } = get();
       if (!packBase || !save) return;
-      set({ ...gameState(packBase, shelveFilm({ play: save, world }, filmId)), dirty: true });
+      set({ ...gameState(packBase, shelveFilm(gameContext(packBase, world), { play: save, world }, filmId)), dirty: true });
       autosave(get, set);
     },
 

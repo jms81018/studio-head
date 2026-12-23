@@ -477,6 +477,13 @@ years are generated as usual. **Switched off for now** (`boxOffice.plannedFilms.
   - `budget` covers the people as well: the fees come out of it, but at least 60% goes on production.
 - Credits without a `personId` may give `gender` and `birthYear`. On the player's films such people can be kept but never hired for
   another film. Their abilities are unknown, so each save gives them an ordinary working person's.
+- Films change hands (`boxOffice.plannedFilms.market`, `engine/play/market.ts`):
+  - One you pass on, let lapse or cancel before its shoot is picked up by a rival three times in four, by size and specialty, 8 to 20
+    weeks later than planned. A film from another studio goes back to that studio. Finished films you can't carry at the start go to rivals on their own dates.
+  - About three rival films a month open to bids, 42 to 60 weeks ahead, for six weeks. Films in a `series` never do. Offers are 70%, 100% or
+    140% of the asking price (1.5 times the script's price), with a 35%, 75% or 95% chance, answered the next week. Reloading never changes an answer.
+  - While the slate covers the coming year, invented scripts stay off the desk and out of agents' letters. Commissions still work, and the
+    submissions setting applies to bids: off hides them, and a hard focus shows only its genres.
 - The limit on films at once grows with a studio's slate: 70% of its planned films a year (at most 20), never below the usual limit.
 
 **Producing companies.** A studio with `"producer": { "releasedBy": "mypack:studio.big", "owns": true }` makes films another studio

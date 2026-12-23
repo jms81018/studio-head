@@ -3,11 +3,21 @@ import { castTheRest, partProblem, slotFor } from '../play/casting';
 import { characterSuit, scriptParts } from '../sim/parts';
 import type { PlaySave } from '../play/state';
 import { projectRelease } from '../play/own';
+import { bidProblems, openFilms } from '../play/market';
 import type { SimContext } from '../sim/quality';
 import { greenlightCosts } from '../play/week';
 import { filmCap, filmsInProgress } from '../play/schedule';
 
 const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
+
+/** The best-graded affordable rival film worth an offer at the asking price, while the studio has room and little of its own waiting. */
+export function simpleBid(ctx: SimContext, play: PlaySave, maxShareOfCash = 0.6): string | undefined {
+  const good = (p: { pitch: { coverage: string } }) => GRADES.indexOf(p.pitch.coverage) <= GRADES.indexOf('C');
+  const room = filmCap(ctx, ctx.db.studios[play.studioId]) - filmsInProgress(play.slate) - (play.projects ?? []).filter(good).length - (play.bids?.length ?? 0);
+  if (room <= 0) return undefined;
+  return openFilms(ctx, play).filter((x) => good(x.project) && !play.bids?.some((b) => b.planId === x.film.id) && (x.project.budgetNeeded + x.ask) * 1.5 <= play.cash * maxShareOfCash && !bidProblems(ctx, play, x.film.id, 'ask').length)
+    .sort((a, b) => GRADES.indexOf(a.project.pitch.coverage) - GRADES.indexOf(b.project.pitch.coverage))[0]?.film.id;
+}
 
 /**
  * A plain, sensible plan for one of the desk's scripts, using only what a player can see:

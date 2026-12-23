@@ -23,6 +23,7 @@ import { Rng } from '../rng/rng';
 import { actorOptions, deskQualityShift, draftPlan, roleClash, studioOf, type ActorOption } from './desk';
 import { partProblem, slotFor } from './casting';
 import { developmentCap, filmCap, filmsInProgress, scheduleFor } from './schedule';
+import { slateCovers } from './market';
 import { developmentUsed, focusActive, pickSubmissionGenre, studioFocus, submissionsSetting } from './scripts';
 import type { AgentLetters, InboxItem, PitchOffer, PlaySave } from './state';
 import { fillTemplate, moneyText } from './text';
@@ -161,7 +162,7 @@ function draftOffer(ctx: SimContext, play: PlaySave, rng: Rng, agent: Agent, kin
   const mode = submissionsSetting(ctx, play);
   const genre = (focusActive(ctx, focus) ? pickSubmissionGenre(ctx, focus, rng) : undefined) ?? rng.pick(Object.keys(ctx.db.genres));
   if (kind === 'script') {
-    if (mode === 'off' || developmentUsed(play) >= developmentCapOf(ctx, play)) return undefined;
+    if (mode === 'off' || slateCovers(ctx, play) || developmentUsed(play) >= developmentCapOf(ctx, play)) return undefined;
     const directors = Object.values(ctx.db.directors).filter((d) => isWorking(ctx.cfg, d, play.date.year, 0) && agentOf(ctx, d.id, play.date.year)?.id === agent.id
       && !play.agents?.offers.some((o) => o.people.includes(d.id) && absWeek(play.date) - o.week < a.samePersonWeeks));
     const now = absWeek(play.date);

@@ -239,7 +239,9 @@
     "_plannedFilms": "A universe's own upcoming films (planned_films.json). Off until measured over 300 paired games and approved. `own`: your studio's films. Ones opening within inheritWeeks are made when you start and paid from the starting cash; later ones arrive as projects arriveWeeks ahead. The limit on films at once grows to capShare of the studio's planned films a year.",
     "plannedFilms": {
       "enabled": false, "unknownLeadMax": 40,
-      "own": { "inheritWeeks": 35, "arriveWeeks": 52, "lapseWeeks": 26, "maxShareOfCash": 0.6, "minOnScreen": 0.6, "slackWeeks": 4, "scriptShift": 9, "capShare": 0.7, "capMax": 20 }
+      "own": { "inheritWeeks": 35, "arriveWeeks": 52, "lapseWeeks": 26, "maxShareOfCash": 0.6, "minOnScreen": 0.6, "slackWeeks": 4, "scriptShift": 9, "capShare": 0.7, "capMax": 20 },
+      "market": { "pickUpChance": 0.75, "delayWeeks": [8, 20], "perMonth": 3, "aheadWeeks": [42, 60], "openWeeks": 6, "askMultiple": 1.5, "maxBids": 3,
+        "offers": { "low": { "price": 0.7, "chance": 0.35 }, "ask": { "price": 1, "chance": 0.75 }, "high": { "price": 1.4, "chance": 0.95 } } }
     },
     "rivalStudios": { "enabled": true, "tierWeight": { "major": 1, "mini_major": 0.7, "indie": 0.33 }, "offGenre": 2 }
   },

@@ -73,7 +73,15 @@ export interface StudioProject extends PitchOffer {
   cast: CastSlot[];
   partners: string[];
   arrived: GameDate;
+  /** Won from another studio at a price already paid (price is what we paid). */
+  paid?: true;
 }
+
+/** A planned film that has changed hands: a rival makes it, for this date. */
+export interface MovedFilm { planId: string; studioId: string; year: number; week: number }
+export type BidLevel = 'low' | 'ask' | 'high';
+/** Our offer for a rival's film; the answer comes next week. */
+export interface Bid { planId: string; level: BidLevel; price: number; week: number }
 
 /** A person committed to a film for a span of weeks (absolute weeks, from inclusive, to exclusive). */
 export interface Booking {
@@ -218,6 +226,10 @@ export interface PlaySave {
   planned?: boolean;
   /** The studio's own planned films waiting for a decision. */
   projects?: StudioProject[];
+  /** Planned films rivals now make, planned films we won from rivals, and our offers waiting for an answer. */
+  moved?: MovedFilm[];
+  taken?: string[];
+  bids?: Bid[];
   // ─── Weekly game (save format 3) ───
   slate: Production[];
   bookings: Booking[];
