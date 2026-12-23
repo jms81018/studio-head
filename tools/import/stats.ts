@@ -156,11 +156,11 @@ function atPeak(cfg: BalanceConfig, now: Record<string, number>, c: { curve: Cur
 const retire = (age: number, rank: number) => (age >= 45 ? { retireAge: Math.round(Math.min(90, Math.max(62 + 10 * rank, age + 4 + 6 * rank))) } : {});
 
 const bornIn = (c: Candidate) => Number(c.person.born!.slice(0, 4));
-export const debutOf = (c: Candidate, s: PersonSummary) => {
+export const debutOf = (c: Candidate, s: PersonSummary, youngest = 5) => {
   const first = Math.min(c.person.firstFilm ?? 9999, ...s.credits.map((x) => x.film.year));
   // A "work period" is only trusted when it is near the first film; before age 5 it is a family photo.
   const start = c.person.workStart && c.person.workStart < first && first - c.person.workStart <= 8 ? c.person.workStart : first;
-  return Math.max(start, bornIn(c) + 5);
+  return Math.max(start, bornIn(c) + youngest);
 };
 
 export function rateActors(list: readonly Candidate[], sums: ReadonlyMap<string, PersonSummary>, o: RateInput): Map<string, Rated> {

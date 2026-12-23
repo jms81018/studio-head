@@ -35,8 +35,8 @@ Films: American films and co-productions covered by at least 10 Wikipedia langua
 - **Barred:** no birth date in the source; born less than 19 years before the start year (so nobody is under 18 at any
   time in the first year); died before the start; no film before the start.
 - **Fame** = 60% box office + 25% how widely known the films are + 15% major acting or directing awards. Each film
-  counts by billing (first 1, second 0.75, third 0.55, fourth 0.4, fifth 0.3, other billed 0.18, unbilled 0.04) and halves every 5 years.
-  Box office is the square root of takings in the start year's dollars, so a career beats one giant ensemble film.
+  counts by billing (first 1, second 0.7, third 0.45, fourth 0.3, fifth 0.22, other billed 0.12, unbilled 0.03) and halves every 8 years.
+  Only a person's best six films count, so hits make a star, not a long list of films. Takings are the square root of the start year's dollars, and count 60% in a film series, where the title sells tickets too.
 - **Places:** the always-include list, then the most famous with three billed films and one in the last five years. One in five
   actor places goes to people whose fame grows most in the four years after the start: names about to break out.
 - Someone who acts and directs is in once, as whichever they are better known for.

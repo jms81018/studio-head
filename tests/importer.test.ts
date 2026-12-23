@@ -18,6 +18,7 @@ const article = `{{Infobox film
 | starring = {{Plainlist|
 * [[Ada Quill]]
 * [[Tom Brask (actor)|Tom Brask]]
+* Bea Marsh
 * [[ivo Lund#Career|Ivo]]
 }}
 | distributor = {{ubl|[[Bluebell Pictures]] (United States)|Overseas Films (International)}}
@@ -27,7 +28,7 @@ const article = `{{Infobox film
 
 describe('importer: reading an infobox', () => {
   it('reads money, billing order and the American distributor', () => {
-    expect(parseInfobox(article)).toEqual({ budget: 95e6, worldwide: 301250000, domestic: 120.5e6, starring: ['Ada Quill', 'Tom Brask (actor)', 'Ivo Lund'], distributors: ['Bluebell Pictures'] });
+    expect(parseInfobox(article)).toEqual({ budget: 95e6, worldwide: 301250000, domestic: 120.5e6, starring: [{ title: 'Ada Quill', plain: false }, { title: 'Tom Brask (actor)', plain: false }, { title: 'Bea Marsh', plain: true }, { title: 'Ivo Lund', plain: false }], distributors: ['Bluebell Pictures'] });
   });
   it('ignores other currencies and references, and copes with a missing field', () => {
     expect(dollars('£20 million (C$30 million)')).toEqual([]);

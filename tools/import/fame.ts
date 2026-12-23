@@ -14,10 +14,12 @@ export interface Fame {
   score: number;
 }
 
-export const HALF_LIFE = 5;
+export const HALF_LIFE = 8;
+/** In a series the title sells tickets too, so only part of the takings counts as the cast's or director's own. */
+const SERIES = 0.6;
 /** How much of a film belongs to a person, by billing position (0 = first billed). */
 export const billing = (film: SourceFilm, position: number) =>
-  position >= film.billed && film.billed > 0 ? 0.04 : ([1, 0.75, 0.55, 0.4, 0.3][position] ?? 0.18);
+  position >= film.billed && film.billed > 0 ? 0.03 : ([1, 0.7, 0.45, 0.3, 0.22][position] ?? 0.12);
 
 /** American takings in constant (first-year-of-play) dollars; worldwide takings are halved to compare. */
 export function money(cfg: BalanceConfig, f: SourceFilm, baseYear: number): number {
@@ -48,22 +50,25 @@ export function percentiles(values: readonly number[]): (v: number) => number {
   };
 }
 
+const BEST = 6;
+const best = (l: number[]) => l.sort((a, b) => b - a).slice(0, BEST).reduce((a, b) => a + b, 0);
+
 /** Fame at the end of `year`, for everyone at once. 60% box office, 25% how known the films are, 15% awards. */
 export function fameAt(credits: Map<string, CareerCredit[]>, people: ReadonlyMap<string, SourcePerson>, year: number): Map<string, Fame> {
   const out = new Map<string, Fame>();
   for (const [id, list] of credits) {
-    let box = 0;
-    let known = 0;
-    let cap = 0;
+    const boxes: number[] = [];
+    const knowns: number[] = [];
     for (const c of list) {
       if (c.film.year > year) continue;
       const w = c.weight * 0.5 ** ((year - c.film.year) / HALF_LIFE);
-      // Square root: ten good hits make a star, one giant film with a big cast doesn't.
-      box += w * Math.sqrt(c.money / 1e6);
-      known += w * Math.log1p(Math.max(0, c.film.links - 8));
-      cap++;
+      boxes.push(w * (c.film.series ? SERIES : 1) * Math.sqrt(c.money / 1e6));
+      knowns.push(w * Math.log1p(Math.max(0, c.film.links - 8)));
     }
-    if (!cap) continue;
+    if (!boxes.length) continue;
+    // Their best films only: a star is someone with hits, not someone with many films.
+    const box = best(boxes);
+    const known = best(knowns);
     let awards = 0;
     for (const a of people.get(id)?.awards ?? []) if (a.year === undefined || a.year <= year) awards += (a.won ? 2 : 1) * (/Academy/.test(a.name) ? 1.5 : 0.7);
     out.set(id, { box, known, awards, score: 0 });

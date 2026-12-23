@@ -27,7 +27,7 @@ const arg = (name: string) => { const i = process.argv.indexOf(`--${name}`); ret
 const START = Number(arg('start') ?? 2008);
 const ACTORS = Number(arg('actors') ?? 300);
 const DIRECTORS = Number(arg('directors') ?? 50);
-const STUDIOS = 16;
+const STUDIOS = 18;
 const FILMS_PER_YEAR = 150;
 const MIN_LINKS = 10;
 
@@ -146,7 +146,7 @@ async function main() {
     return {
       id: pid(kind, c.id), name: { first: first!, last: rest.join(' ') || first! },
       gender: /female|woman/.test(c.person.gender ?? '') ? 'female' : /^(male|man|cisgender man|trans man)/.test(c.person.gender ?? '') ? 'male' : 'nonbinary',
-      birthYear: Number(c.person.born!.slice(0, 4)), debutYear: Math.min(START - 1, debutOf(c, s)),
+      birthYear: Number(c.person.born!.slice(0, 4)), debutYear: Math.min(START - 1, debutOf(c, s, kind === 'actor' ? 5 : 16)),
       nationality: c.person.countries.includes('US') ? 'US' : c.person.countries[0] ?? 'US', bio: '',
       career: r.career, salary: { base: r.fee }, genres: Object.fromEntries(GENRES.filter((g) => r.genres[g] !== 0).map((g) => [genreId(g), r.genres[g]])), tags: r.tags,
       stats: r.stats, hidden: Object.fromEntries(hidden.map((k) => [k, 50])),
@@ -161,6 +161,7 @@ async function main() {
     const [lo, hi] = [0, 1e12].map((baseFee) => directorFee(probe, { ...d, id: d.id, salary: { base: baseFee } }, { year: START, week: 1 }));
     const market = lo! / cfg.salary.clampMin;
     d.salary = { base: Math.round(Math.min(hi!, market) / 1000) * 1000 };
+    dRated.get(c.id)!.fee = d.salary.base;
     return d;
   });
 

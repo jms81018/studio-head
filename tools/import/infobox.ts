@@ -1,5 +1,5 @@
 /** Reads the facts we need from a film article's infobox. */
-export interface Infobox { budget?: number; worldwide?: number; domestic?: number; starring: string[]; distributors: string[] }
+export interface Infobox { budget?: number; worldwide?: number; domestic?: number; starring: { title: string; plain: boolean }[]; distributors: string[] }
 
 /** The value of an infobox field: everything up to the next "| name =" at the same depth. */
 export function field(text: string, name: string): string {
@@ -32,6 +32,21 @@ export function dollars(raw: string): number[] {
 
 export const linkTargets = (raw: string): string[] => [...clean(raw).matchAll(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g)].map((m) => m[1]!.trim().replace(/_/g, ' ')).map((t) => t[0]!.toUpperCase() + t.slice(1)).filter((t) => !/^(File|Image|Category):/i.test(t));
 
+/**
+ * People in a list field, in order. A linked name gives its article title; a plain one (already linked elsewhere in the
+ * article) gives the name, marked so the caller can check it against the film's cast.
+ */
+export function credited(raw: string): { title: string; plain: boolean }[] {
+  const s = clean(raw).replace(/\{\{(?:plainlist|ubl|unbulleted list|plain list|hlist|flatlist)\s*\|?/gi, '\n').replace(/\{\{(?:small|nowrap|nobr)\s*\|/gi, '');
+  // Bars inside links don't separate names.
+  return s.replace(/\[\[[^\]]*\]\]/g, (m) => m.replace(/\|/g, '\u0001')).split(/<br\s*\/?>|\n|\*|\||\}\}/i).flatMap((item): { title: string; plain: boolean }[] => {
+    const links = linkTargets(item.replace(/\u0001/g, '|'));
+    if (links.length) return links.map((title) => ({ title, plain: false }));
+    const name = item.replace(/<[^>]+>/g, '').replace(/\s*\(.*$/, '').trim();
+    return /^\p{Lu}[^{}=[\]:]{1,40}$/u.test(name) && name.includes(' ') ? [{ title: name, plain: true }] : [];
+  });
+}
+
 /** Names in a list field: links, or plain text split on breaks and bullets. A note such as "(United States)" is dropped. */
 export function names(raw: string): string[] {
   const s = clean(raw);
@@ -54,6 +69,6 @@ export function parseInfobox(text: string): Infobox {
     ...(budget ? { budget } : {}),
     // Only an American figure: the rest of the world is unknown, so no worldwide total.
     ...(worldwide && !(domestic && all.length === 1) ? { worldwide } : {}), ...(domestic ? { domestic } : {}),
-    starring: linkTargets(field(text, 'starring')), distributors: names(field(text, 'distributor')),
+    starring: credited(field(text, 'starring')), distributors: names(field(text, 'distributor')),
   };
 }
