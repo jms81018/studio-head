@@ -1,0 +1,172 @@
+# Proposal: What If
+
+> Status: **plan only, nothing built, waiting for the owner.** Any real decision in film or TV history can go differently, and the
+> world reacts. No real names in this file: they belong in the private pack. Every number is a starting guess, needs the owner's
+> approval, and is measured over 300 or more paired games first.
+
+## The idea in one paragraph
+
+A game with a planned slate is a list of **decisions** somebody made: who plays the part, who directs, whether it gets made, when, by
+whom. Today those decisions arrive as facts. What If turns each into something that can be changed: by you, by a rival, or by
+a scenario picked at New Game. The game then plays on from the changed decision with its normal rules. Nothing knows how real life turned
+out, except one screen that compares the two at your request.
+
+## What already works, and what is missing
+
+| Area | Works today | Planned already | Missing |
+|---|---|---|---|
+| Casting | Any actor in any part of your own film; fans react to casting before release | Characters who last, portrayals, recasting ([universes](universes.md), [character pool](character-pool.md)) | Changing a film that is already cast; bringing an actor back |
+| Crew | You hire the director; a star or director can clash or walk out | Contracts; showrunners with [television](television.md) | Firing and replacing a director mid-film; writers |
+| Projects | Greenlight, move a date, reshoot, let an offer lapse | Keep, change, cancel or pass on planned films ([slates](real-slate.md)) | Dead projects to revive; reboots; film to show |
+| Ownership | Studios have owners' numbers only | Buying character rights | Studios being bought and sold |
+| Universes | The data format: links, setups, continuities | Crossovers, phases, character deaths | All of the play |
+| World | Rivals make films by size and specialty; careers rise and fall; each save rolls newcomers' potential | Rivals take films you pass on | Rivals choosing differently from history |
+| Compare | Records and history of your own world | | A copy of real life to compare with |
+| Scenarios | Replacement universes and mods load at New Game | | Scenario files |
+
+**Already true:** quality never looks at real life. It comes from script, director, cast fit, budget and luck, and planned films roll
+their script grade fresh in every save.
+
+## 1. Decisions
+
+Each planned film or show carries a few decision points. All use one record, so you, rivals and scenarios change things the same way and
+everything lands in one log.
+
+| Decision | Choices | When it can still change |
+|---|---|---|
+| `cast` | Anyone free, for any part | Until the shoot; after that it means reshoots |
+| `crew` | Hire, fire, keep or bring back a director, writer or showrunner | Until post; after that, a different cut |
+| `project` | Make, cancel, delay, revive, reboot, turn into a show or film | Until release |
+| `owner` | Who owns a studio, a property or a character | When a sale is possible |
+| `universe` | Join or split franchises, reorder a phase, kill or save a character | Until the film that settles it opens |
+
+- **Projects in the air.** Films that happened later, and films that nearly happened, are kept as ideas with conditions (the rights
+  holder, an earlier film, a person alive and working) and a rough window. They are never scheduled by force. If the conditions break, the
+  idea waits, moves to someone else, or dies.
+- **Already finished films** are fixed when you start, unless a scenario changes them.
+
+## 2. What follows
+
+**Quality: no answer key.** Each actor and character get a hidden match, rolled per save around what you can see: genre fit, age,
+type, range and charisma. The historical choice gets no bonus. Screen tests, gossip and results reveal the match. Director, chemistry
+(at most about four points either way, as agreed) and timing do the rest.
+
+**Fans, in two beats**
+
+| Beat | What moves it | Effect |
+|---|---|---|
+| **The announcement** | How well they fit the part on paper, how loved the character is, how attached fans are to the last actor, how the last one left | Hype up or down, and headlines |
+| **After opening** | How good the film and the performance were | Fans change their minds. Backlash plus a great performance is the best publicity there is; a loved choice in a bad film sours |
+
+Fans remember, so the second film starts from the verdict and not from the announcement.
+
+**Careers**
+- The part's fame goes to whoever plays it, through today's fame rules. Nobody is owed a career.
+- Whoever lost it is free for those months, so another studio may cast them. A few are marked "what happened to" and followed in the news.
+- A well-known later role is only an idea in the air: if the person is a star already, or was never discovered, it goes elsewhere.
+
+**Undoing things costs**
+
+| Change | Cost |
+|---|---|
+| Fire someone under contract | Their fee or a settlement; their goodwill and their friends' |
+| Recast before the shoot | The new fee, some weeks |
+| Recast during it | Reshoot the finished share, delay |
+| New director in post | Reshoots or a new cut; quality can go either way |
+| Bring back someone replaced | A higher price, unless you parted well |
+| Cancel | Money spent so far, fans' trust, the board's patience |
+
+## 3. The rest of the world
+
+Rivals use the same decisions. How often they differ from history is a New Game setting:
+
+| Setting | Decisions that differ (start) | Feels like |
+|---|---|---|
+| **Historical** | about 1 in 20, small ones | Real life, until you interfere |
+| **Realistic** (default) | about 1 in 5, some big | A believable other world |
+| **Chaos** | more than half, anything goes | Every save is another planet |
+
+- **Knock-on changes are not counted.** If a star is busy with you, the rival has to choose again whatever the setting.
+- A rival chooses for reasons it could have had: fit, price, who is free, its last results.
+- **People leave jobs for professional reasons only:** schedule, money, creative differences.
+
+## 4. Your timeline
+
+A tab in History, **Your world and real life**:
+- **Turning points:** each big difference in date order, who caused it (you, a rival, a scenario) and what it set off.
+- **Who played whom**, side by side. **What got made**, only there, only here, moved, or changed hands. **Box office**, by film and year.
+- **How far apart** the worlds are, in one line.
+- A switch hides real life for things that haven't happened in your game, on by default.
+- **News** calls out the big ones as stories in your world ("the part three actors turned down"), never by mentioning real life.
+
+**Needs a change of an earlier decision.** The slate plan imports no real results. This screen needs them. They would sit in a separate
+`reality.json` in the private pack that only this screen reads. A test makes sure the simulation gives the same game with and without it.
+
+## 5. Scenarios
+
+Files in `scenarios/` inside any pack, so mods can carry them:
+
+```json
+{
+  "id": "mypack:scenario.other_lead",
+  "name": "Someone else in the mask",
+  "about": "What if the understudy had got the part?",
+  "startYear": 1985,
+  "changes": [
+    { "do": "cast", "film": "mypack:film.mask", "part": "lead", "person": "mypack:actor.understudy" },
+    { "do": "project", "project": "mypack:idea.lost_sequel", "to": "make", "year": 1987 }
+  ]
+}
+```
+
+- **Pick several at New Game.** Each lists what it changes. Two clash when they change the same thing to different values, or one removes
+  something another needs. You see which and why, and choose a winner or drop one.
+- The save keeps its scenarios, so it still loads if the mod is gone.
+- The pack checker reports missing people, impossible dates and changes that do nothing.
+- **Before the first day:** a scenario may also change a finished film. That film gets new simulated results, and the fame
+  of the people changed moves by the difference. The rest of history stays. It is a new opening position, not a replay of the past.
+- The base game ships a few with its invented people. An in-game editor comes later, using the same file.
+
+## Real people
+
+- **No invented scandals or crimes**, and no invented private lives, health or addictions, in any pack with real people. No made-up quotes
+  credited to them.
+- Reasons for leaving are professional. Difficult-to-work-with stays a hidden number rolled per save, not a claim.
+- **Found while writing this:** some of today's rumor and memo lines were written for invented people: "tantrums", "going through
+  something", "turning up late, when turning up at all", and a few that put words in a director's mouth. In a universe of real people they
+  break this rule. Fix: a universe can ask for `"tone": "professional"`, which swaps those lines for neutral ones (schedule,
+  notes, creative differences). The base universe keeps its full voice.
+
+## What touches money (each needs approval)
+
+1. Fans' announcement and verdict on opening hype. 2. The hidden match on quality, replacing part of today's luck, so that the
+overall spread stays the same. 3. Costs of firing, recasting and cancelling. 4. Rival drift, which changes who is free and what opens when.
+5. Buying and selling studios.
+
+With no scenario, no change by you and rivals on Historical at zero, a game must be identical to one without this system.
+
+## Build order
+
+| Step | What | Comes with |
+|---|---|---|
+| **W1** | Decision records and log, on planned films; the professional tone; scenario files (cast, crew, project) with the picker and clash check | Planned slates |
+| **W2** | Rivals' drift and the three settings | Planned slates, last step |
+| **W3** | Your timeline and news callouts | After W2 |
+| **W4** | Hidden match, the two fan beats, recasting between films | Character pool |
+| **W5** | Firing, bringing back, buyouts | Contracts |
+| **W6** | Shows: turn into a show, showrunners, cancel and revive | Television |
+| **W7** | Universes: connect, split, phases, kill or save | Television step T2 |
+| **W8** | Ownership of characters, then of studios | Buying rights |
+| **W9** | Scenario editor | Database editor work |
+
+W1 to W3 come early because planned films need most of it anyway, and building the slate on decision records costs little now and a
+rewrite later. The rest adds a layer to systems already in the approved order, so that order doesn't change.
+
+## Risks
+
+- **Size:** the widest system so far. Each step is playable alone.
+- **How far ahead real films go.** The slate stops after three years. Famous later decisions need ideas for later years. More ideas means more
+  attached people and a longer import.
+- **Who played whom** is patchy in the structured source: it names the character for only 21% (2012) to 30% (2017) of listed
+  cast members of well-known films. Articles' cast lists hold most of the rest and would need their own reader.
+- **Thirty-year saves:** the log keeps only differences, one short line each.

@@ -43,11 +43,12 @@ stay in the owner's `studios.json`, never here.
   releasing studio off the producer list, so "not listed" is not proof that a film was the partner's alone.
 - **Exceptions (owner):** some companies own their films and franchises whoever releases them. `studios.json` marks them, with a
   list of titles for films where the source names no producer.
-- **Proposed, waiting for the owner:** the financing partners would have nothing to make under that rule. So a partner's shared
-  films become its own only in a game where you *play* that partner; the releasing studio loses them in that game. In every
-  other game the partner is a name on the releasing studio's films and releases nothing itself.
+- **Financing partners (owner):** a partner's shared films become its own only in a game where you *play* that partner; the
+  releasing studio loses them in that game. In every other game the partner is a name on the releasing studio's films and
+  releases nothing itself. Real co-financing (pay half, keep half) comes after contracts.
 - **Released through a partner:** the film shows both names. A producing company has no distribution of its own, so its reach is
-  its usual partner's. The partner's cut is a new cost, so it is an economy change: proposed and measured, not assumed.
+  its usual partner's. The partner's cut is a new cost. **Proposed, shown to the owner before it is added:** 12% of the studio's
+  income from theaters, home video and TV, with you paying the marketing. 8%, 12% and 15% are measured side by side.
 - **Few past films:** one of the seven has none before the start and two have three or fewer. Their size, cash, prestige and
   specialties can't be measured from films, so they are estimated from the next few years' budgets and flagged.
 - More studios means more rival films, so the 300 paired games use the full list of studios.
