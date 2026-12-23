@@ -290,7 +290,7 @@ Next actions:
       6. Second batch, people who debut later: **built**. Their potential is rolled per save: **on**.
       - Fame change (`docs/proposals/fame.md`): **on** in every universe, with rarer breakouts.
       - The replacement universe is far too easy (margin 66% against about 28%): find the cause, propose a fix in its data only.
-      **The visual redesign** (UI only, `redesign` branch): **built on every screen, waiting for the owner's OK to merge.**
+      **The visual redesign** (UI only, `redesign` branch): **built on every screen and merged.**
       **Then people records** (owner; information only, no economy effect): record holders with who they took it from for actors, directors
       and studios (biggest weekend with all their films combined, career box office, highest paid per film and per year, biggest year, most
       films in a year, longest hit streak), in overall, women's and men's lists; announced in the opening fallout, headlines, gossip and a
