@@ -16,24 +16,25 @@ export interface Fame {
 }
 
 /** Years for a hit to lose half its pull. */
-export const HALF_LIFE = 4;
+export const HALF_LIFE = 5;
 /** How much of the box office score is the whole career rather than lately: old hits still sell some tickets. */
 const LIFETIME = 0.43;
 /**
  * In a series the title sells the tickets, and the bigger the brand the less of it is the cast's. A series film proves at most
  * this much American box office (constant $M), only the best film of each series counts, and it counts at this share.
  */
-const BRAND = 130;
-const SERIES = 0.7;
+const BRAND = 160;
+const SERIES = 0.9;
 /** Someone known for one series alone gets about one hit's worth of fame from it. */
-const SERIES_ALONE = 1.2;
+const SERIES_ALONE = 1.6;
 /** A film's two leads, a man and a woman, carry it together whoever's name comes first. */
 const CO_LEAD = 0.95;
+const CO_LEAD_THIRD = 0.8;
 /** A voice in a cartoon sells fewer tickets than a face on the poster. */
-const VOICE = 0.5;
+const VOICE = 0.6;
 /** How much of a film belongs to a person, by billing position (0 = first billed). */
 export const billing = (film: SourceFilm, position: number) =>
-  position >= film.billed && film.billed > 0 ? 0.03 : ([1, 0.55, 0.32, 0.2, 0.2][position] ?? 0.12);
+  position >= film.billed && film.billed > 0 ? 0.03 : ([1, 0.55, 0.4, 0.2, 0.2][position] ?? 0.12);
 export const animated = (f: SourceFilm) => (genreShares(f).animation ?? 0) > 0.4;
 
 /** American takings in constant (first-year-of-play) dollars; worldwide takings are halved to compare. */
@@ -65,8 +66,15 @@ export function percentiles(values: readonly number[]): (v: number) => number {
   };
 }
 
-const BEST = 6;
-const best = (l: number[], n = BEST) => l.sort((a, b) => b - a).slice(0, n).reduce((a, b) => a + b, 0);
+/** How many hits count, and how much less each one after the first adds. */
+const BEST = 9;
+const NEXT = 0.93;
+/** No single film proves more than this (square root of constant $M, after billing and cost). */
+const ONE_FILM = 18;
+/** Years since they last sold a film before the public starts to forget, and what is left after each year more. */
+const FORGET_AFTER = 3;
+const FORGET = 0.95;
+const best = (l: number[], n = BEST) => l.sort((a, b) => b - a).slice(0, n).reduce((a, b, i) => a + b * NEXT ** i, 0);
 
 /**
  * What a film took for what it cost, around the usual two and a half times. A star is someone whose films outdo their size;
@@ -100,14 +108,17 @@ export function fameAt(credits: Map<string, CareerCredit[]>, people: ReadonlyMap
     if (!past.length) continue;
     const fade = (c: CareerCredit) => (1 - LIFETIME) * 0.5 ** ((year - c.film.year) / HALF_LIFE) + LIFETIME * 0.5 ** ((year - c.film.year) / 20);
     const sex = (x: string | undefined) => { const g = x ? people.get(x)?.gender : undefined; return g ? /female|woman/.test(g) : undefined; };
+    // The leading man and the leading woman: whoever is billed first, and the next of the other sex if in the top three.
     const coLead = (c: CareerCredit) => {
-      if (c.position !== 1 || c.film.billed < 2 || c.film.cast[1] !== id) return false;
+      if (c.position < 1 || c.position > 2 || c.film.billed <= c.position || c.film.cast[c.position] !== id) return false;
       const [a, b] = [sex(c.film.cast[0]), sex(id)];
-      return a !== undefined && b !== undefined && a !== b;
+      return a !== undefined && b !== undefined && a !== b && (c.position === 1 || sex(c.film.cast[1]) === a);
     };
-    const w = (c: CareerCredit) => (coLead(c) ? CO_LEAD : c.weight) * fade(c) * (animated(c.film) ? VOICE : 1);
-    const box = pull(past.map((c) => {
-      const whole = w(c) * Math.sqrt(c.money / 1e6) * outdid(c.film);
+    const w = (c: CareerCredit) => (coLead(c) ? (c.position === 1 ? CO_LEAD : CO_LEAD_THIRD) : c.weight) * fade(c) * (animated(c.film) ? VOICE : 1);
+    const sold = Math.max(0, ...past.filter((c) => c.money >= 25e6 && (coLead(c) || c.weight >= 0.3)).map((c) => c.film.year));
+    const remembered = FORGET ** Math.max(0, Math.min(12, year - sold - FORGET_AFTER));
+    const box = remembered * pull(past.map((c) => {
+      const whole = Math.min(ONE_FILM * fade(c), w(c) * Math.sqrt(c.money / 1e6) * outdid(c.film));
       return c.film.series ? { v: w(c) * Math.sqrt(Math.min(BRAND, c.money / 1e6)) * Math.min(1, outdid(c.film)), series: c.film.series, whole } : { v: whole };
     }));
     const known = pull(past.map((c) => ({ v: w(c) * Math.log1p(Math.max(0, c.film.links - 8)), series: c.film.series })));

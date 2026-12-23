@@ -36,14 +36,16 @@ Films: American films and co-productions covered by at least 10 Wikipedia langua
   time in the first year); died before the start; no film before the start.
 - **Fame**, as of the last day before the start, is mostly box office: 86% box office, 10% how widely known the films are, 4% major
   acting awards. For directors it is 40 / 35 / 25, because few people buy a ticket for a director's name.
-  - Each film counts by **billing** (first 1, second 0.55, third 0.32, then 0.2; further down 0.12, unbilled 0.03). A man and a woman billed first and
-    second carry the film together (0.95), whoever is named first.
+  - Each film counts by **billing** (first 1, second 0.55, third 0.4, then 0.2; further down 0.12, unbilled 0.03). The leading man and leading woman carry a
+    film together: after the first-billed, the next of the other sex counts 0.95 if billed second, 0.8 if third.
   - Its **takings** are the square root of American box office in the start year's dollars, times how far it **outdid its cost** (worldwide takings / budget,
     against the usual 2.5; 0.5 to 1.7). Without this, people mostly cast in cheaper films, which in practice means women and comedians, score too low.
-  - Hits **fade**: 57% of a film's weight halves every 4 years, the other 43% every 20. Only the best six count.
-  - A **series** sells itself. Only the best film of each of up to three series counts, at 70%, and it proves at most $130M however big the brand is.
-    Someone known for one series and nothing else gets 1.2 times its best film instead, if that is more.
-  - A voice part counts half.
+  - Hits **fade**: 57% of a film's weight halves every 5 years, the other 43% every 20.
+  - **Reliable beats lucky**: the best nine count, each adding 7% less than the one before, and no film proves more than $325M would for its star.
+  - The public **forgets**: from the fourth year without selling a film ($25M or more in one of the top parts), 5% less for each year.
+  - A **series** sells itself. Only the best film of each of up to three series counts, at 90%, and it proves at most $160M however big the brand is.
+    Someone known for one series and nothing else gets 1.6 times its best film instead, if that is more.
+  - A voice part counts 60%.
 - **Places:** the always-include list, then the most famous with three billed films and a billed live-action one in the last five years. One in five
   actor places goes to people whose fame grows most in the four years after the start: names about to break out. They need
   only one earlier film, and must be 32 or younger or within 14 years of their first film here.
