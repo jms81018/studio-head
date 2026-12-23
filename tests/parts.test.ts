@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
-  actorOptions, advanceWeek, castFeeScale, castTheRest, castingBudgets, characterSuit, defaultBalance, draftPlan, gameContext, greenlight, partFee, partProblem,
+  actorOptions, advanceWeek, castFeeScale, CASTING_STYLES, castInStyle, castTheRest, castingBudgets, characterSuit, defaultBalance, draftPlan, gameContext, greenlight, partFee, partProblem,
   playContext, readSaveFile, roleClash, saveToText, scriptParts, simplePlan, slotFor, starPower, startGame, toSaveFile, absWeek,
   type BalanceConfig, type Game, type SimContext,
 } from '../engine';
@@ -99,6 +99,39 @@ describe('cast the rest', () => {
         });
       }
     }
+  });
+
+  it('casts in the style asked for, spends only what it is worth, and brings new faces the second time', () => {
+    const sum: Record<string, { lead: number; spent: number; age: number; aList: number; of: number }> = {};
+    for (const seed of ['s1', 's2', 's3', 's4', 's5', 's6']) {
+      const { ctx, s, options, parts, g, need } = setup(seed);
+      const open = parts.map(() => null);
+      const by = new Map(options.map((o) => [o.actor.id, o]));
+      for (const { id } of CASTING_STYLES) {
+        const { usual, most } = castingBudgets(ctx, s, options, open, need, g.play.date, id);
+        const run = (budget: number, seen?: Map<string, number>) => castInStyle(ctx, s, options, open, budget, need, g.play.date, id, seen);
+        const out = run(usual);
+        // More money on the table changes nothing: the budget is a ceiling.
+        expect(run(most * 3)).toEqual(out);
+        expect(out.spent).toBeLessThan(usual);
+        expect(run(out.spent / 2).spent).toBeLessThanOrEqual(out.spent / 2);
+        const picks = out.cast.flatMap((c) => (c ? [c.personId] : []));
+        expect(picks.length).toBe(parts.filter((p) => !p.optional).length);
+        const again = run(usual, new Map(picks.map((p) => [p, 1]))).cast.flatMap((c) => (c ? [c.personId] : []));
+        expect(again.filter((p) => picks.includes(p)).length).toBeLessThanOrEqual(1);
+        const t = (sum[id] ??= { lead: 0, spent: 0, age: 0, aList: 0, of: 0 });
+        t.lead += by.get(picks[0]!)!.stats.draw!; t.spent += out.spent; t.age += by.get(picks[0]!)!.age;
+        out.cast.forEach((c, i) => { if (c && ['supporting', 'ensemble'].includes(parts[i]!.role)) { t.of++; if (by.get(c.personId)!.stats.draw! >= 70) t.aList++; } });
+      }
+    }
+    const { stars, balanced, rising, character } = sum as Record<'stars' | 'balanced' | 'rising' | 'character', (typeof sum)[string]>;
+    expect(stars.lead).toBeGreaterThan(balanced.lead);
+    expect(balanced.lead).toBeGreaterThan(character.lead);
+    expect(character.lead).toBeGreaterThan(rising.lead);
+    expect(stars.spent).toBeGreaterThan(balanced.spent);
+    expect(balanced.spent).toBeGreaterThan(rising.spent);
+    expect(rising.age).toBeLessThan(balanced.age);
+    for (const t of Object.values(sum)) expect(t.aList / t.of).toBeLessThan(0.05);
   });
 
   it('leaves the smallest parts open when the money cannot stretch', () => {

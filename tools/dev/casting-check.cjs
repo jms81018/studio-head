@@ -38,13 +38,23 @@ const must = (ok, what) => { console.log(ok ? 'ok   ' : 'FAIL ', what); if (!ok)
   await page.screenshot({ path: out + 'cast-2-draft.png', fullPage: false });
   const cash = async () => { const t = await page.locator('.castrest-act .sub').innerText(); const m = t.match(/\$([\d.]+)([KM])/); return Number(m[1]) * (m[2] === 'M' ? 1000 : 1); };
   const slider = page.getByLabel('Budget for the open parts');
-  const before = await cash();
+  // Asking again brings different people.
+  const names = () => page.locator('.part.sugg .part-who > b:not(.part-fee)').allInnerTexts();
+  const first = await names();
+  await btn('Suggest again').click();
+  const second = await names();
+  must(second.length === first.length && second.filter((n) => first.includes(n)).length <= 1, 'Suggest again brings different people');
+  const style = page.getByLabel('Casting style');
+  must(await style.inputValue() === 'balanced', 'Balanced is the default style');
+  const costs = {};
+  for (const s of ['rising', 'balanced', 'character', 'stars']) { await style.selectOption(s); costs[s] = await cash(); await page.screenshot({ path: out + 'cast-style-' + s + '.png' }); }
+  must(costs.stars >= costs.balanced && costs.balanced > costs.rising, `styles cost what they say: ${JSON.stringify(costs)}`);
+  const alone = await cash();
+  await slider.press('End');
+  must(await cash() === alone, "a bigger budget isn't spent just because it's there");
   await slider.press('Home');
   const least = await cash();
-  must(least < before, 'a smaller budget picks a cheaper cast');
-  await slider.press('End');
-  const most = await cash();
-  must(most >= before && most > least, 'a bigger budget picks a dearer cast');
+  must(least < alone, 'a smaller budget picks a cheaper cast');
   // Swap one suggestion by hand.
   await page.locator('.part.sugg').nth(1).click();
   await page.locator('table.pick tbody tr:not(.dim):not(.sel)').nth(3).click();

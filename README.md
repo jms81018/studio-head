@@ -72,7 +72,8 @@ Agents write to your in-tray with clients, parts they want, packages and directo
 Agents page, and Options sets how often they write.
 
 **Casting:** every part is a named character with a playing age and type. Pick the parts you care about, then
-**Cast the rest**: the casting director fills the others within the budget you set. Their picks are a draft:
+**Cast the rest**: the casting director fills the others in the style you pick (Balanced, Stars, Rising talent or
+Character actors), up to the budget you set. **Suggest again** brings different people. Their picks are a draft:
 swap anyone, keep some or all, then go on. Casts grow with the
 film: 3 parts on a small one, up to 13 or so on an event film. People below star level can hold two jobs at once, but
 nobody leads two films at a time.

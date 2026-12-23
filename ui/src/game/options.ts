@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { InboxKind } from '../../../engine';
+import type { CastingStyle, InboxKind } from '../../../engine';
 
 /**
  * Player options: kept per computer (localStorage), never in saves. Game rules such as difficulty
@@ -14,6 +14,8 @@ export interface Options {
   autosave: AutosaveEvery;
   textSize: TextSize;
   confirmOverwrite: boolean;
+  /** The casting director's brief, kept from film to film. */
+  castingStyle: CastingStyle;
 }
 
 /** The in-tray items that can stop the sim, in the order Options lists them. */
@@ -32,6 +34,7 @@ export const DEFAULT_OPTIONS: Options = {
   autosave: 'week',
   textSize: 'normal',
   confirmOverwrite: true,
+  castingStyle: 'balanced',
 };
 
 const KEY = 'studio-head:options';
@@ -66,8 +69,8 @@ export const useOptions = create<OptionsState>((set, get) => {
   return {
     ...initial,
     set: (patch) => {
-      const { stops, autosave, textSize, confirmOverwrite } = { ...get(), ...patch };
-      const next: Options = { stops, autosave, textSize, confirmOverwrite };
+      const { stops, autosave, textSize, confirmOverwrite, castingStyle } = { ...get(), ...patch };
+      const next: Options = { stops, autosave, textSize, confirmOverwrite, castingStyle };
       set(next);
       store(next);
     },

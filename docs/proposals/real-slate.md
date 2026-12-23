@@ -35,6 +35,22 @@ replacement universe can ship a `slate.json`. No real titles, names or images go
 - Under-18 cast are left out, as everywhere in the mod.
 - Nothing about how a film really did is imported: no grosses, scores or awards for slate films.
 
+## Producing companies (owner's addition)
+Some well-known studios make films but don't release them. Six are added to the private mod, all playable. The names stay in the
+owner's `studios.json`, never here.
+
+- **A film belongs to a producing company** when the source lists it as a producer and the releasing studio is not one of the
+  producers itself. Such a film leaves the releasing studio's history and slate, so no film counts twice.
+- **A film both made** stays with the releasing studio, with the partner named on its page. Without this rule, two financing
+  partners would take most of one major's biggest films.
+- **Exceptions by hand:** `studios.json` gets `"role": "producer"` and an optional list of titles that belong to a company
+  anyway, for a film where the source names both but everyone knows whose it is.
+- **Released through a partner:** the film shows both names. A producing company has no distribution of its own, so its reach is
+  its usual partner's. The partner's cut is a new cost, so it is an economy change: proposed and measured, not assumed.
+- **Few past films:** one of the six has none before the start and two have three or fewer. Their size, cash, prestige and
+  specialties can't be measured from films, so they are estimated from the next few years' budgets and flagged.
+- More studios means more rival films, so the 300 paired games use the full list of studios.
+
 ## Rivals
 - A slate film replaces a generated one on that studio's calendar. Weeks the slate leaves thin are not topped up.
 - Quality and luck are rolled per save, as for generated films. The budget is the film's own; the lead's draw is the real lead's

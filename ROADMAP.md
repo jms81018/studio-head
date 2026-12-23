@@ -271,7 +271,7 @@ Next actions:
    3. Actors on several films at once, narrow version ([workload.md](docs/proposals/workload.md), round 3):
       **on**, with bigger rival casts, since item 4.
    4. Characters per script and bigger casts ([casting.md](docs/proposals/casting.md)), with
-      "Cast the rest": lock roles, auto-fill within a budget, swap the draft, confirm. **Built and on.**
+      "Cast the rest": lock roles, auto-fill within a budget, swap the draft, confirm. **Built and on**, with four casting styles.
       **Before franchise mods** (owner): a slate with many 8 to 14 role films needs a larger pool of mid-level
       actors than the base pack's 230 or so working actors (in the stress test, first choices for supporting roles
       were free only 20% of the time). Measure it when the mod work starts.
@@ -300,6 +300,7 @@ Next actions:
       stay proposals; rivals can't hire you).
       **Character pool** (any character in any part, crossovers, profiles, rights): `docs/proposals/character-pool.md`, **approved**: the half
       without money effects after the player character, then contracts, then buying rights with popularity and crossover effects.
+      **Six producing companies** join the 2008 mod in the slate step (`docs/proposals/real-slate.md`).
       **Television and crossovers between shows and films**, moved up from version three (owner): `docs/proposals/television.md`,
       **approved**, in its section 8 order: after contracts, before release patterns. You sell to networks first.
       Owning a network or a streaming service is for later, on this list.

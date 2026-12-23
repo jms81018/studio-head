@@ -20,6 +20,15 @@ export function partProblem(ctx: SimContext, o: ActorOption, part: Part): string
 
 export const slotFor = (part: Part, personId: string): CastSlot => ({ personId, role: part.role, partId: part.id, as: part.character.name });
 
+/** How the casting director goes about it. Uses only what the player can see. */
+export type CastingStyle = 'stars' | 'balanced' | 'rising' | 'character';
+export const CASTING_STYLES: readonly { id: CastingStyle; name: string; note: string }[] = [
+  { id: 'balanced', name: 'Balanced', note: 'One name to sell the picture, and good fits around them.' },
+  { id: 'stars', name: 'Stars', note: 'Big names in the leads. Expensive.' },
+  { id: 'rising', name: 'Rising talent', note: 'Young, cheap and better than they are famous.' },
+  { id: 'character', name: 'Character actors', note: 'The best fit for every part. Fame ignored.' },
+];
+
 export interface CastingDraft {
   /** One per part, locked picks included; null where the money ran out or nobody was free. Cameos are left to the player. */
   cast: (CastSlot | null)[];
@@ -27,8 +36,11 @@ export interface CastingDraft {
   spent: number;
 }
 
+/** Extra points for someone in a part, on top of fit and looks. */
+type Taste = (o: ActorOption, part: Part) => number;
+
 /** Fees as they weigh on the choice: points of fit per share of the parts' money. */
-function pick(ctx: SimContext, parts: readonly Part[], options: readonly ActorOption[], locked: readonly (CastSlot | null)[], year: number, price: number): CastingDraft {
+function pick(ctx: SimContext, parts: readonly Part[], options: readonly ActorOption[], locked: readonly (CastSlot | null)[], year: number, price: number, taste?: Taste): CastingDraft {
   const used = new Set(locked.flatMap((c) => (c ? [c.personId] : [])));
   const w = ctx.cfg.quality.cast.groupWeights;
   const value = ctx.cfg.casting.fill.starValue;
@@ -44,7 +56,7 @@ function pick(ctx: SimContext, parts: readonly Part[], options: readonly ActorOp
       const suit = characterSuit(ctx, o.actor, part.character, year);
       // Someone near the part's age and type, even while that is only for show.
       const looks = -Math.min(12, suit.ageGap) - (suit.rewrite ? 6 : 0) + (suit.type ? 3 : 0);
-      const star = isLeadRole(part.role) ? value * ((o.stats.draw ?? 0) - 50) * (part.role === 'co_lead' ? 0.5 : 1) : 0;
+      const star = taste ? taste(o, part) : isLeadRole(part.role) ? value * ((o.stats.draw ?? 0) - 50) * (part.role === 'co_lead' ? 0.5 : 1) : 0;
       const score = w[part.role] * (o.fit + looks + star) - price * fee;
       if (score > bestScore) { best = o; bestScore = score; bestFee = fee; }
     }
@@ -57,7 +69,34 @@ function pick(ctx: SimContext, parts: readonly Part[], options: readonly ActorOp
 }
 
 /**
- * Fill every open part (cameos aside) for at most `budget`, keeping the locked picks. Uses only what the
+ * The player's "Cast the rest": fill the open parts in a style. The budget is a ceiling, not a target: each pick has to be worth
+ * its fee. `seen` counts how often each person was already suggested for this film, so asking again brings new faces.
+ */
+export function castInStyle(
+  ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope'>, options: readonly ActorOption[], locked: readonly (CastSlot | null)[],
+  budget: number, filmBudget: number, date: GameDate, style: CastingStyle, seen: ReadonlyMap<string, number> = new Map(),
+): CastingDraft {
+  const f = ctx.cfg.casting.fill;
+  const st = f.styles[style]!;
+  const taste: Taste = (o, part) => {
+    const draw = o.stats.draw ?? 0;
+    const lead = isLeadRole(part.role);
+    const fame = lead ? (part.role === 'co_lead' ? st.coLeadDraw : st.leadDraw) * (Math.min(draw, st.nameDraw) - 50) : -f.aListPenalty * Math.max(0, draw - f.aList);
+    return fame + st.perYear * Math.max(0, st.youngAge - o.age) + st.upside * Math.max(0, o.fit - draw) - f.repeatPenalty * (seen.get(o.actor.id) ?? 0);
+  };
+  const parts = scriptParts(ctx, script);
+  const at = (price: number) => pick(ctx, parts, options, locked, date.year, price, taste);
+  let lo = (f.costWeight * st.cost * 100) / Math.max(1, filmBudget), hi = lo;
+  let best = at(hi);
+  for (let i = 0; i < 24 && best.spent > budget; i++) { lo = hi; hi *= 2; best = at(hi); }
+  if (best.spent > budget) return trim(ctx, parts, options, locked, best, budget);
+  // The lightest hand on money that still fits.
+  if (hi > lo) for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; const t = at(mid); if (t.spent <= budget) { hi = mid; best = t; } else lo = mid; }
+  return best;
+}
+
+/**
+ * The balance bots' picker. Fill every open part (cameos aside) for at most `budget`, keeping the locked picks. Uses only what the
  * player can see: fit, draw, age, type and fees. The dearest suitable cast that fits the money.
  */
 export function castTheRest(
@@ -81,9 +120,13 @@ export function castTheRest(
     }
     return best;
   }
-  // Even the cheapest cast is too dear: fill from the top until the money runs out.
+  return trim(ctx, parts, options, locked, fits, budget);
+}
+
+/** Even the cheapest cast is too dear: fill from the top until the money runs out. */
+function trim(ctx: SimContext, parts: readonly Part[], options: readonly ActorOption[], locked: readonly (CastSlot | null)[], full: CastingDraft, budget: number): CastingDraft {
   let left = budget;
-  const cast = fits.cast.map((slot, i) => {
+  const cast = full.cast.map((slot, i) => {
     if (!slot || locked[i]) return slot;
     const fee = partFee(ctx, options.find((o) => o.actor.id === slot.personId)!, parts[i]!, parts);
     if (fee > left) return null;
@@ -96,10 +139,12 @@ export function castTheRest(
 /** A sensible budget for the open parts, and the least and most worth offering. */
 export function castingBudgets(
   ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope'>, options: readonly ActorOption[], locked: readonly (CastSlot | null)[], filmBudget: number, date: GameDate,
+  style?: CastingStyle,
 ): { least: number; usual: number; most: number } {
   const parts = scriptParts(ctx, script);
   const at = (price: number) => pick(ctx, parts, options, locked, date.year, price).spent;
-  const usual = at((ctx.cfg.casting.fill.costWeight * 100) / Math.max(1, filmBudget));
+  // With a style, the usual budget is what that style would spend if left alone, with a little room to swap.
+  const usual = style ? 1.1 * castInStyle(ctx, script, options, locked, Infinity, filmBudget, date, style).spent : at((ctx.cfg.casting.fill.costWeight * 100) / Math.max(1, filmBudget));
   const least = Math.min(usual, at(1));
   return { least, usual, most: Math.max(usual, at(0)) };
 }

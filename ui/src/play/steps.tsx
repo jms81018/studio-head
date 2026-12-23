@@ -1,14 +1,15 @@
 import { hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
 import { TRAILER_NOTE } from '../hub/CampaignDesk';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
-  actorOptions, beatOptions, buyProblems, castTheRest, castingBudgets, characterSuit, partFee, partProblem, scriptParts, slotFor, developmentCap, directorOptions, filmCap, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
-  genreSkills, type GenreSkill, type ActorOption, type Booking, type CastSlot, CONTENT_TAGS, genreContent, ratingEffects, type ContentTag,
+  actorOptions, beatOptions, buyProblems, CASTING_STYLES, castInStyle, castingBudgets, characterSuit, partFee, partProblem, scriptParts, slotFor, developmentCap, directorOptions, filmCap, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
+  genreSkills, type GenreSkill, type ActorOption, type Booking, type CastingStyle, type CastSlot, CONTENT_TAGS, genreContent, ratingEffects, type ContentTag,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
 import { GENRE_NOTE, GenreCells, GenreHeads, SKILL_NOTE, SkillKey, RangeBar, SortHead, Stat } from '../components/bits';
 import { crowdLevel, dateLabel, money, personName, seasonLabel, textOn } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
+import { useOptions } from '../game/options';
 
 const scopeLabel = (s: number) => (s < 0.75 ? 'Small' : s < 1.25 ? 'Standard' : s < 1.75 ? 'Big' : 'Epic');
 const gradeClass = (g: string) => (g.startsWith('A') ? 'hi' : g.startsWith('B') ? 'mid' : g.startsWith('C') ? 'lo' : 'vlo');
@@ -167,8 +168,11 @@ export function CastStep() {
   const suggested = new Set(g.draft.suggested ?? []);
   const locked = cast.map((c, i) => (c && !suggested.has(parts[i]!.id) ? c : null));
   const lockedKey = locked.map((c) => c?.personId ?? '').join();
-  const range = useMemo(() => (ctx && g.save && offer && opts.length ? castingBudgets(ctx, offer.pitch.script, opts, locked, offer.budgetNeeded, g.save.date) : { least: 0, usual: 0, most: 0 }), [opts, lockedKey]);
+  const style = useOptions((o) => o.castingStyle);
+  const range = useMemo(() => (ctx && g.save && offer && opts.length ? castingBudgets(ctx, offer.pitch.script, opts, locked, offer.budgetNeeded, g.save.date, style) : { least: 0, usual: 0, most: 0 }), [opts, lockedKey, style]);
   const [money0, setMoney] = useState<number | null>(null);
+  // How often each person was suggested for this film, so asking again brings new faces.
+  const seen = useRef(new Map<string, number>());
   if (!ctx || !offer || !g.save || !parts.length) return null;
   const year = g.save.date.year;
   const genre = ctx.db.genres[offer.pitch.script.genre]!;
@@ -200,8 +204,9 @@ export function CastStep() {
   };
   const clear = (i: number) => { const next = [...cast]; next[i] = null; const sg = new Set(suggested); sg.delete(parts[i]!.id); put(next, sg); setSlot(i); };
   const keep = (i: number) => { const sg = new Set(suggested); sg.delete(parts[i]!.id); put([...cast], sg); };
-  const fill = (budget: number) => {
-    const out = castTheRest(ctx, offer.pitch.script, opts, locked, budget, g.save!.date);
+  const fill = (budget: number, by = style, again = false) => {
+    if (again) for (const c of cast) if (c && !locked.includes(c)) seen.current.set(c.personId, (seen.current.get(c.personId) ?? 0) + 1);
+    const out = castInStyle(ctx, offer.pitch.script, opts, locked, budget, offer.budgetNeeded, g.save!.date, by, seen.current);
     put(out.cast, new Set(parts.filter((_, i) => out.cast[i] && !locked[i]).map((p) => p.id)));
   };
   const total = cast.reduce((t, c, i) => { const o = c && byId.get(c.personId); return t + (o ? partFee(ctx, o, parts[i]!, parts) : 0); }, 0);
@@ -234,15 +239,20 @@ export function CastStep() {
       </div>
       <div className="panel castrest">
         <div>
-          <b>Cast the rest</b> <span className="sub">{open ? `The casting director fills the ${open} part${open === 1 ? '' : 's'} you haven't decided, within your budget.` : 'Every part is decided.'}</span>
+          <b>Cast the rest</b> <span className="sub">{open ? CASTING_STYLES.find((s) => s.id === style)!.note : 'Every part is decided.'}</span>
           {open > 0 && <div className="row">
+            <select aria-label="Casting style" value={style} title={CASTING_STYLES.find((s) => s.id === style)!.note}
+              onChange={(e) => { const by = e.target.value as CastingStyle; useOptions.getState().set({ castingStyle: by }); seen.current.clear(); setMoney(null);
+                if (suggested.size) fill(castingBudgets(ctx, offer.pitch.script, opts, locked, offer.budgetNeeded, g.save!.date, by).usual, by); }}>
+              {CASTING_STYLES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
             <input type="range" aria-label="Budget for the open parts" min={range.least} max={range.most} step={Math.max(1, (range.most - range.least) / 40)} value={restBudget}
               onChange={(e) => { const v = Number(e.target.value); setMoney(v); if (suggested.size) fill(v); }} />
-            <b>{money(restBudget)}</b><span className="sub">for the open parts</span>
+            <b>{money(restBudget)}</b><span className="sub">at most for {open} part{open === 1 ? '' : 's'}</span>
           </div>}
         </div>
         <div className="castrest-act">
-          <button type="button" className="primary" disabled={!open} onClick={() => fill(restBudget)}>{suggested.size ? 'Suggest again' : 'Cast the rest'}</button>
+          <button type="button" className="primary" disabled={!open} onClick={() => fill(restBudget, style, suggested.size > 0)}>{suggested.size ? 'Suggest again' : 'Cast the rest'}</button>
           {suggested.size > 0 && <>
             <button type="button" onClick={() => put([...cast], new Set())}>Keep all {suggested.size} picks</button>
             <button type="button" onClick={() => put(locked, new Set())}>Discard picks</button>

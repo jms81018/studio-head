@@ -307,7 +307,14 @@ export const BalanceConfig = z.object({
     shortBookingWeeks: z.object({ ensemble: z.number().int().min(1), cameo: z.number().int().min(1) }),
     coLeadStarShare: z.number().min(0).max(1), coLeadDrawChange: z.number().min(0).max(1),
     characterFit: z.object({ enabled: z.boolean(), agePerYear: z.number().min(0), ageMax: z.number().min(0), typeMatch: z.number().min(0), typeMiss: z.number().min(0), centre: z.number() }),
-    fill: z.object({ starValue: z.number().min(0), costWeight: z.number().min(0) }),
+    fill: z.object({
+      starValue: z.number().min(0), costWeight: z.number().min(0),
+      aList: z.number(), aListPenalty: z.number().min(0), repeatPenalty: z.number().min(0),
+      styles: z.record(z.enum(['stars', 'balanced', 'rising', 'character']), z.object({
+        cost: z.number().positive(), leadDraw: z.number(), coLeadDraw: z.number(), nameDraw: z.number().min(0).max(100),
+        youngAge: z.number(), perYear: z.number().min(0), upside: z.number().min(0),
+      })),
+    }),
   }),
   rivalCasting: z.object({
     actorBusyShare: z.number().min(0).max(0.9), directorBusyShare: z.number().min(0).max(0.9),
