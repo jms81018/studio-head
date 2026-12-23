@@ -4,7 +4,7 @@ import { Rng } from '../rng/rng';
 import { isWorking, personStatsAt } from './aging';
 
 /**
- * Trial switch (aging.fameLife, off by default): how fame moves beyond the career curve, reviewed once a year in January
+ * How fame moves (aging.fameLife) beyond the career curve, reviewed once a year in January
  * from the films of the year before. Breakouts and comebacks have to be earned by a hit; stars cool off, faster with age,
  * after flops or when they are in everything. The luck is the save's own, so no two games make the same stars.
  */

@@ -83,7 +83,7 @@ export function withRolledHidden(ctx: SimContext, saveSeed: string): SimContext 
 }
 
 /**
- * Trial switch (aging.newcomerRoll, off by default): how famous the people who arrive after the start can get, rolled for this save.
+ * How famous (aging.newcomerRoll) the people who arrive after the start can get, rolled for this save.
  * Within each group of arrival years the same peaks are handed out again in a new order: where the pack ranks someone, plus luck. So big
  * names still tend to do well, some fizzle, some unknowns break out, and there are exactly as many future stars as before. Skills stay.
  */

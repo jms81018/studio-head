@@ -287,8 +287,16 @@ Next actions:
       3. Stats by written formula, with the top names shown to the owner. **Stop there for corrections.**
       4. Pictures: art pack, free-photo fetch, folder importer, missing list, review screen: **built**.
       5. Checks: no base names, balance comparison, a played first year, screenshots.
-      6. Second batch, people who debut later: **built**. Open: their potential is the same in every save (a per-save roll is proposed).
-      - Fame change (`docs/proposals/fame.md`): **off**; it raised the margin 5.7 points, so breakouts need to be rarer first.
+      6. Second batch, people who debut later: **built**. Their potential is rolled per save: **on**.
+      - Fame change (`docs/proposals/fame.md`): **on** in every universe, with rarer breakouts.
+      - The replacement universe is far too easy (margin 66% against about 28%): find the cause, propose a fix in its data only.
+      **Then the visual redesign** (UI only, `redesign` branch): dense management-game look on every screen, a photo banner for opening
+      weekends and records only; screenshots to the owner before merging.
+      **Then people records** (owner; information only, no economy effect): record holders with who they took it from for actors, directors
+      and studios (biggest weekend with all their films combined, career box office, highest paid per film and per year, biggest year, most
+      films in a year, longest hit streak), in overall, women's and men's lists; announced in the opening fallout, headlines, gossip and a
+      badge on the person's page, with near misses; a people tab on Records and yearly highest-paid and top-earner lists. Records are defined
+      in pack data. Universes whose history starts late need correct starting totals or a clear "since" label: propose first.
    7. **Contracts, next** (owner: ahead of release and production). A short design first, then measurements over 300
       or more paired games, shown to the owner before anything is switched on.
    8. Later from the same proposal, not scheduled: morale and demands; relationships and chemistry (at most about

@@ -144,13 +144,13 @@ describe('replacement universes: play', () => {
   });
 });
 
-describe('newcomer potential rolled per save (trial, off by default)', () => {
+describe('newcomer potential rolled per save', () => {
   const people = Object.fromEntries(Array.from({ length: 60 }, (_, i) => {
     const a = structuredClone(Object.values(base.db.actors)[i]!);
     return [`x:${i}`, { ...a, id: `x:${i}`, debutYear: 2008 + (i % 6), stats: { ...a.stats, draw: 20 + i } }];
   }));
   const roll = (seed: string) => rollPotential(people, seed, 2008, { luck: 0.3, years: 3 });
-  it('is off by default', () => expect(defaultBalance.aging.newcomerRoll!.enabled).toBe(false));
+  it('is on', () => expect(defaultBalance.aging.newcomerRoll!.enabled).toBe(true));
   it('deals the same peaks out again, differently in each save, leaving skills alone', () => {
     const draws = (r: typeof people) => Object.values(r).map((a) => a.stats.draw);
     expect(draws(roll('a'))).toEqual(draws(roll('a')));

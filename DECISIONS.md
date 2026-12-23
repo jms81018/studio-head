@@ -214,6 +214,13 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 | Debut years spread: the generator put 45 actors' debuts in 1985; now 10 debut that year, the rest in 1982–84 and 1986–89. | 1985 should have a believable crop of newcomers, and later start years need people still to come. |
 | One random-films sanity test (`tests/film.test.ts`, "believable outcomes") is **skipped** pending the step 7c economy decision: with the full cast, random films flop about 61% of the time against a 60% ceiling. | The threshold is not loosened without asking. |
 
+## Fame over time
+
+| Decision | Reason |
+|---|---|
+| **Fame peaks, fades and comes back** (`aging.fameLife`): hits make breakouts and comebacks, stars cool with age and overexposure, and the public only has room for so many stars. On in every universe with rarer breakouts. | The same stars stayed on top in every game. The first version raised the margin 5.7 points; with rarer breakouts it is level (-0.2 ±2.5 over 300 paired games). |
+| **Later arrivals' potential is rolled per save** (`aging.newcomerRoll`), replacement universes only. | The same six newcomers became stars in at least 92% of games. The number of future stars is unchanged. |
+
 ## Desktop and Steam
 
 | Decision | Reason |

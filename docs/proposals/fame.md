@@ -1,6 +1,6 @@
 # Proposal: fame that peaks, fades and comes back
 
-> **Status: proposal, not approved. Built as a trial that is switched off** (`aging.fameLife` in `config/balance.json`).
+> **Status: approved and on** in every universe, with the rarer-breakouts numbers (`aging.fameLife` in `config/balance.json`).
 
 ## What happens now
 
@@ -25,7 +25,7 @@ Once a year, in January, last year's films are reviewed:
 
 Nothing else changes: the same draw feeds the same fee and box office formulas.
 
-## Measured: eight games, 2008 to 2025
+## Earlier version, measured over eight games, 2008 to 2025
 
 The first version was too fast (1.5 of the ten biggest stars left after six years); this is the slower one the owner asked for.
 
@@ -38,9 +38,25 @@ The first version was too fast (1.5 of the ten biggest stars left after six year
 | Comebacks a game | 0 | 2.2 |
 | How far one star's draw differs between games after 10 years (standard deviation) | 2.4 | 5.5 |
 
-## Still open
+## What was switched on
 
-- **It makes the base game easier.** 300 paired ten-year games from 1985 at a mini-major: margin 28.4% to 34.1% (+5.7 ±2.6), profitable years
+Rarer breakouts (0.04), a firmer limit on the number of stars (`starShare` 0.135, `crowding` 8), gentler cooling (0.013) and fewer cold
+spells (0.012). 300 paired ten-year games each, simple bot at a mini-major:
+
+| | Base game, 1985: before | With it | Replacement universe, 2008: before | Newcomer roll | Both |
+|---|---|---|---|---|---|
+| Margin | 28.4% | 28.3% (-0.2 ±2.5) | 74.3% | 66.8% (-7.6 ±3.3) | 66.3% (-8.0 ±3.4) |
+| Profitable years | 68.1% | 68.4% (+0.4 ±1.6) | 82.4% | 80.7% (-1.7 ±1.2) | 80.2% (-2.2 ±1.2) |
+| Losing films | 35.7% | 36.0% (+0.3 ±0.9) | 27.1% | 29.0% (+1.9 ±0.8) | 29.4% (+2.4 ±0.8) |
+| Original top ten left after 6 / 10 years | about 7 / 5 | 5.9 / 3.3 | 7.1 / 3.6 | 7.5 / 3.4 | 4.4 / 0.9 |
+| Comebacks a game | 0 | 0.7 | 0 | 0 | 1.1 |
+
+**Newcomer roll** (`aging.newcomerRoll`, replacement universes only): each save deals the later arrivals' peak draws out again within three-year
+groups, by rank plus luck. Before it, the same six newcomers reached the top 20 in at least 92% of games; with it, nobody does in more than 42%.
+
+## Notes
+
+- **The earlier version made the base game easier.** 300 paired ten-year games from 1985 at a mini-major: margin 28.4% to 34.1% (+5.7 ±2.6), profitable years
   68.1% to 71.0% (+2.9 ±1.6), losing films 35.7% to 34.4% (-1.3 ±0.9), films made unchanged. Probable cause: more actors at 60 or more (19.8%
-  against 15.6% by 1995, two games). So it stays off. Suggested: rarer breakouts so the number of stars stays level, then measure again.
+  against 15.6% by 1995, two games). Hence the rarer breakouts.
 - A star's change should make the trade headlines (breakouts, comebacks); not built.
