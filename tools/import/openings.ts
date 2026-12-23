@@ -65,15 +65,33 @@ export function topGrosses(article: string): TopGross[] {
   });
 }
 
-/** Real American first runs for the biggest films. Reissue money leaves the worldwide total too: it came years later. */
-export function applyTopGrosses(films: readonly SourceFilm[], list: readonly TopGross[]): number {
+const amounts = (s: string) => [...s.matchAll(/\$\s*([\d,]{9,}|[\d.]+)\s*(million|billion)?/g)]
+  .map((m) => Number(m[1]!.replace(/,/g, '')) * (m[2] === 'billion' ? 1e9 : m[2] === 'million' ? 1e6 : 1));
+
+/** The worldwide total of a film's first run, where its article states one ("$914 million during its original theatrical run"). */
+export function firstRunWorldwide(article: string, domestic: number, lifetime: number): number | undefined {
+  const text = withoutNotes(article).replace(/&nbsp;/g, ' ').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\b(unadjusted|not adjusted|not adjusting) for inflation/gi, '');
+  const found = text.split(/(?<=[a-z\d'")\]}][.!?])\s+|\n/)
+    .filter((s) => /\b(original|initial|first)( [a-z]+)? (run|release|gross)\b/i.test(s) && !/inflation|equivalent|adjusted|video|soundtrack/i.test(s))
+    .flatMap(amounts).filter((n) => n > domestic * 1.05 && n < lifetime * 0.995);
+  return found.length ? Math.max(...found) : undefined;
+}
+
+/**
+ * Real American first runs for the biggest films. Reissue money leaves the worldwide total too, at home and overseas:
+ * it came years later. `articles` are the reissued films' own; without a stated first run only the American part goes.
+ */
+export function applyTopGrosses(films: readonly SourceFilm[], list: readonly TopGross[], articles: ReadonlyMap<string, string> = new Map()): number {
   let n = 0;
   for (const f of films) {
     const g = list.find((x) => Math.abs(x.year - f.year) <= 1 && (x.film === f.article || plain(x.film) === plain(f.title)));
     if (!g) continue;
     n++;
     f.domestic = g.first;
-    if (f.worldwide) f.worldwide = Math.max(f.worldwide - Math.max(0, g.lifetime - g.first), g.first);
+    if (f.worldwide) {
+      const run = g.lifetime > g.first * 1.02 ? firstRunWorldwide(articles.get(g.film) ?? '', g.first, f.worldwide) : undefined;
+      f.worldwide = run ?? Math.max(f.worldwide - Math.max(0, g.lifetime - g.first), g.first);
+    }
     if (f.worldwide && f.worldwide <= f.domestic * 1.02) delete f.worldwide;
   }
   return n;
@@ -83,3 +101,6 @@ export async function fetchTopGrosses(net: Net): Promise<TopGross[]> {
   const title = 'List of highest-grossing films in the United States and Canada';
   return topGrosses((await net.articles([title])).get(title) ?? '');
 }
+
+/** The articles of the films that came back to theaters, to find what their first run made. */
+export const fetchReissued = (net: Net, list: readonly TopGross[]) => net.articles(list.filter((g) => g.lifetime > g.first * 1.02).map((g) => g.film));

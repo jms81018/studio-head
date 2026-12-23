@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
+import { historyFilms,
   absWeek, agentMemoSender, developmentCap, developmentUsed, filmCap, filmsInProgress, fromAbsWeek, frontPage, goalProgress, hypeEnabled, hypeMeter, incidentChoices, isWorking,
   ledgerProfit, openIncidents, openingStory, personStatsAt, rivalSlate, sourceCards, stageOf, submissionsSetting,
   type Actor, type ChartRow, type FilmRecord, type FrontPage, type Game, type InboxItem, type PitchOffer, type PlaySave, type Production, type SimContext,
@@ -200,7 +200,8 @@ function Feature({ ctx, game, page, opened }: { ctx: SimContext; game: Game; pag
         {hypeEnabled(ctx) && <button className="go" onClick={() => g.setView({ kind: 'campaign', productionId: p.id })}>Open the campaign</button>}</>);
   }
   const top = page.chart[0];
-  const rec = top && g.world.films.find((f) => f.id === top.filmId);
+  // A film still playing from before the game began is in the pack's history, not in the game's own book.
+  const rec = top && (g.world.films.find((f) => f.id === top.filmId) ?? historyFilms(ctx.db, g.world, save.startYear).find((f) => f.id === top.filmId));
   const star = rec && starOf(ctx, save, rec);
   return (
     <section className="pn feature">

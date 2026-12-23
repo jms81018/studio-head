@@ -159,13 +159,13 @@ export function Records({ initialTab = 'topWorldwide' }: { initialTab?: Tab }) {
         <div><div className="h-kicker">The history book</div><h1 style={{ margin: 0 }}>All-time records</h1></div>
         <button className="h-btn ghost" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>
       </div>
-      {holder && <RecordBanner kick={`${TABS.find(([k]) => k === tab)![1]}: ${adjusted && !isScore ? `the record, in ${save.date.year} dollars` : 'the record'}`} title={holder.film.title}
+      {holder && <RecordBanner kick={`${TABS.find(([k]) => k === tab)![1]}: ${adjusted && !isScore ? `the record, at ${save.date.year} ticket prices` : 'the record'}`} title={holder.film.title}
         figure={isScore ? String(holder.value) : money(holder.value)} star={starOf(ctx, save, holder.film)} year={holder.film.year}>
         {name(holder.film)}, {holder.film.year}. {rows[1] && <>Next is {rows[1].film.title} with {isScore ? rows[1].value : money(rows[1].value)}.</>}
       </RecordBanner>}
       <div className="ig-tabs">
         {TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
-        {!isBook(tab) && <label style={{ marginLeft: 'auto' }}><input type="checkbox" checked={adjusted} onChange={(e) => setAdjusted(e.target.checked)} /> In {save.date.year} dollars</label>}
+        {!isBook(tab) && <label style={{ marginLeft: 'auto' }}><input type="checkbox" checked={adjusted} onChange={(e) => setAdjusted(e.target.checked)} /> At {save.date.year} ticket prices</label>}
       </div>
       {tab === 'people' ? <PeopleRecordsTab /> : tab === 'earners' ? <EarnersTab /> : tab === 'lineage' ? <Lineage /> : tab === 'ours' ? <OurFilms /> : <Bars key={tab + adjusted} rows={bars} wide />}
       {tab !== 'people' && tab !== 'earners' && <p className="sub" style={{ marginTop: 10 }}>★ and yellow bars are your studio's films. {g.world.films.length + Object.values(ctx.db.films).filter((f) => f.year < save.startYear).length} films in the book.</p>}

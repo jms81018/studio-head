@@ -203,6 +203,11 @@ describe('real opening weekends', () => {
     const f = { ...film('Night Ferry', 3), worldwide: 900e6 };
     expect(applyTopGrosses([f, film('Paper Moon Bay', 10)], list)).toBe(1);
     expect([f.domestic, f.worldwide]).toEqual([300e6, 860e6]);
+    // When its article states the first run, reissues overseas go as well.
+    const g = { ...film('Night Ferry', 3), worldwide: 900e6 };
+    const text = "It opened on $20 million. It grossed over $700 million during its original theatrical run, equivalent to $1.2 billion.\n''Night Ferry'' took a grand total of $712,000,000 worldwide from its initial [[Release|theatrical release]].<ref>$899 million original release</ref> A 2012 reissue brought it to $900 million.";
+    applyTopGrosses([g], list, new Map([['Night Ferry (1994 film)', text]]));
+    expect([g.domestic, g.worldwide]).toEqual([300e6, 712e6]);
   });
 
   it('knows who opened on top, and caps everyone else', () => {

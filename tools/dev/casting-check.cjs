@@ -29,11 +29,11 @@ const must = (ok, what) => { console.log(ok ? 'ok   ' : 'FAIL ', what); if (!ok)
   must((await page.locator('.part .part-name').allInnerTexts()).every((t) => t.trim().length > 1), 'every part has a named character');
   await page.screenshot({ path: out + 'cast-1-open.png', fullPage: false });
   await page.locator('table.pick tbody tr:not(.dim):not(.sel)').first().click();
-  const lead = await page.locator('.part').first().locator('.part-who b').innerText();
+  const lead = await page.locator('.part').first().locator('.part-who > b:not(.part-fee)').innerText();
   await btn('Cast the rest').click();
   const sugg = await page.locator('.part.sugg').count();
   must(sugg >= 8, `the casting director suggested ${sugg} people`);
-  must(await page.locator('.part').first().locator('.part-who b').innerText() === lead, 'my lead stayed locked');
+  must(await page.locator('.part').first().locator('.part-who > b:not(.part-fee)').innerText() === lead, 'my lead stayed locked');
   must(await btn(/Into production/).isDisabled(), "can't go on while picks are only suggestions");
   await page.screenshot({ path: out + 'cast-2-draft.png', fullPage: false });
   const cash = async () => { const t = await page.locator('.castrest-act .sub').innerText(); const m = t.match(/\$([\d.]+)([KM])/); return Number(m[1]) * (m[2] === 'M' ? 1000 : 1); };

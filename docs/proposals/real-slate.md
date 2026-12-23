@@ -1,6 +1,10 @@
 # Planned slates: a universe's own upcoming films
 
-Status: **proposal, nothing built.** Asked for by the owner for the private 2008 mod. The feature is general: any
+Status: **approved, not built yet.** The box office fix comes first, then this, then the player character. Owner's decisions:
+2010 is included; posters may be downloaded, into a private pack only; and the limit on films at once scales with studio size
+so a major can run most of its own slate, with the effect shown from the same 300 paired games before it is switched on.
+
+Asked for by the owner for the private 2008 mod. The feature is general: any
 replacement universe can ship a `slate.json`. No real titles, names or images go in this repo, including here.
 
 ## What the owner asked for

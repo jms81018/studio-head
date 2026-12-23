@@ -97,7 +97,7 @@ export function eraScale(ctx: SimContext, year: number): number {
 }
 
 const goalText = (ctx: SimContext, t: BoardGoalTemplate, target: number, rival?: Studio) =>
-  tidyPossessive(t.text.replace('{target}', MONEY.has(t.kind) ? money(target) : String(target))
+  tidyPossessive(t.text.replace(/\b(a|an) \{genres\}/, () => `${/^[aeiou]/i.test(genreNames(ctx, t.genres)) ? 'an' : 'a'} {genres}`).replace('{target}', MONEY.has(t.kind) ? money(target) : String(target))
     .replace('{rival}', rival?.name ?? 'our rivals').replace('{genres}', genreNames(ctx, t.genres)));
 
 /** How a goal from a past year read (undefined if its pack is no longer loaded). */

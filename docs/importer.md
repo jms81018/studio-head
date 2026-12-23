@@ -131,4 +131,6 @@ Run it after `import:world`. For each person, Wikidata names a photo and Wikimed
 
 To add your own, use the main menu's **Pictures** screen: import a folder of files named after people, or go one person at a time with a search link, paste or drop, crop, next. Yours are kept in `Mods/my-pictures` and always win.
 
+For films that came back to theaters, the worldwide total is the first run stated in the film's own article; without one, only the American reissue money is taken off.
+
 Streaming services are never counted as distributors of films from before the start: the source lists today's services on old films they only carry.

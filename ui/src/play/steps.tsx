@@ -120,7 +120,7 @@ export function DirectorStep() {
           <tr><th></th><th>Director</th><th>Age</th>
             {([['vision', 'Vis'], ['craft', 'Craft'], ['actorDirection', 'Actors'], ['commercial', 'Comm'], ['handling', 'This film']] as const).map(([id, label]) => <SortHead key={id} id={id} label={label} sort={sort} onSort={setSort} />)}
             <GenreHeads genres={genres} sort={sort} onSort={setSort} current={genre.id} />
-            <SortHead id="fee" label="Fee" sort={sort} onSort={setSort} /><th>What you know</th></tr>
+            <SortHead id="fee" label="Fee" sort={sort} onSort={setSort} /><th>Known</th></tr>
         </thead>
         <tbody>
           {rows.map((o) => (
@@ -226,7 +226,7 @@ export function CastStep() {
               </div>
               <b className="part-name">{p.character.name}</b>
               <div className="sub part-type">{p.character.type} · {genderName(p.character.gender)}{p.character.age.min}–{p.character.age.max}</div>
-              {o ? <div className="part-who"><Portrait person={o.actor} size={24} /><span><b>{personName(o.actor)}</b> <span className="sub">fit {o.fit} · draw {Math.round(o.stats.draw!)} · {money(partFee(ctx, o, p, parts))}</span></span></div>
+              {o ? <div className="part-who"><Portrait person={o.actor} size={24} /><b>{personName(o.actor)}</b><b className="part-fee">{money(partFee(ctx, o, p, parts))}</b><span className="sub">fit {o.fit} · draw {Math.round(o.stats.draw!)}</span></div>
                 : <div className="part-who empty">{p.optional ? 'Nobody (fine)' : sel === i ? 'Pick someone below' : 'Open'}</div>}
             </div>
           );
@@ -260,7 +260,7 @@ export function CastStep() {
           <tr><th></th><th>Actor</th><th>Age</th>
             {([['suit', 'For the part'], ['fit', 'Fit'], ['draw', 'Draw'], ['charisma', 'Char'], ['range', 'Range'], ['action', 'Action'], ['comedy', 'Comedy'], ['drama', 'Drama']] as const).map(([id, label]) => <SortHead key={id} id={id} label={label} sort={sort} onSort={setSort} />)}
             <GenreHeads genres={genres} sort={sort} onSort={setSort} current={genre.id} />
-            <SortHead id="fee" label={`Fee as ${roleName(role).toLowerCase()}`} sort={sort} onSort={setSort} /><th>What you know</th></tr>
+            <SortHead id="fee" label={`Fee as ${roleName(role).toLowerCase()}`} sort={sort} onSort={setSort} /><th>Known</th></tr>
         </thead>
         <tbody>
           {rows.map((o) => {
@@ -336,7 +336,7 @@ export function ProductionStep() {
           const on = g.draft.beatIds.includes(beat.id);
           return (
             <div key={beat.id} className={`beat ${on ? 'on' : ''} ${blocked ? 'dim' : ''}`} onClick={() => !blocked && toggle(beat.id)}>
-              <div className="row"><b>{beat.name}</b><span className="tag">{beat.category}</span></div>
+              <div className="row"><b>{beat.name}</b></div>
               <div className="sub">{beat.description}</div>
               <div className="beat-fx">
                 {beat.hype !== 0 && <span>hype {beat.hype > 0 ? '+' : ''}{beat.hype}%</span>}

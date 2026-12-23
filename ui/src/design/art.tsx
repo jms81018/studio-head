@@ -20,7 +20,7 @@ export const portraitPerson = (p: Person) => ({ id: p.id, name: nameOf(p), gende
 export function Photo({ person, year }: { person?: Person; year: number }) {
   const url = person ? assetUrl(person.portrait) : undefined;
   const svg = useMemo(() => (url || !person ? '' : PortraitGen.svg(portraitPerson(person), { year }).replace('<svg ', '<svg preserveAspectRatio="xMidYMin slice" ')), [person, year, url]);
-  if (!person) return <span className="photo none">No star name</span>;
+  if (!person) return <span className="photo none">No photo</span>;
   if (url) return <img className="photo" src={url} alt={nameOf(person)} />;
   return <span className="photo" role="img" aria-label={nameOf(person)} dangerouslySetInnerHTML={{ __html: svg }} />;
 }

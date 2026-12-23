@@ -15,6 +15,9 @@ const TOP_SACRED = 3;
 
 const money = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1e3)}K`);
 const words = (s: string) => s.replace(/_/g, ' ');
+const statName = (k: string) => k.replace(/([A-Z])/g, ' $1').toLowerCase();
+const PERSONA: Record<string, string> = { allround: 'all-rounder', tabloid: 'tabloid favourite', tough: 'tough type', serious: 'serious actor' };
+const personaOf = (tags: readonly string[]) => tags.map((t) => PERSONA[t] ?? words(t)).join(', ');
 type Profile = { specialty?: string; signature?: string; reputation?: string };
 const profileOf = (x: { ext?: unknown }): Profile | undefined => (x.ext as { profile?: Profile } | undefined)?.profile;
 
@@ -150,7 +153,7 @@ function DirectorsView({ res, year, history }: { res: LoadResult; year: number; 
                   <tr key={d.id} onClick={() => setSelected(d.id)} className={`${sel?.id === d.id ? 'sel' : ''} ${d.debutYear > year ? 'future' : ''}`}>
                     <td>{d.name.first} {d.name.last}</td>
                     <td>{year - d.birthYear}</td>
-                    <td className="sub">{profileOf(d)?.specialty ?? d.tags.join(', ')}</td>
+                    <td className="sub">{profileOf(d)?.specialty ?? personaOf(d.tags)}</td>
                     <td><StatCell v={s.vision!} /></td><td><StatCell v={s.craft!} /></td>
                     <td><StatCell v={s.actorDirection!} /></td><td><StatCell v={s.commercial!} /></td>
                   </tr>
@@ -181,7 +184,7 @@ function PersonCard({ person, kind, res, credits, year }: {
       <div className="card-head">
         {kind === 'actor' && <Portrait person={person as Actor} size={96} />}
         <div>
-          <div className="kicker">{profile?.specialty ?? person.tags.join(' · ')}</div>
+          <div className="kicker">{profile?.specialty ?? personaOf(person.tags)}</div>
           <h1>{person.name.first} {person.name.last}</h1>
           <div className="sub">Born {person.birthYear} · debut {person.debutYear} · {person.nationality} · {person.debutYear > year ? `not working yet in ${year}` : `asks ${money(fee)} in ${year}`}</div>
           <p className="bio">{person.bio}</p>
@@ -202,7 +205,7 @@ function PersonCard({ person, kind, res, credits, year }: {
           <div className="hidden">
             {ACTOR_HIDDEN.map((k) => {
               const r = initialRange(defaultBalance, DEV_SAVE_SEED, person.id, k, (person as Actor).hidden[k]);
-              return <div key={k}><span className="sub">{k}</span> <b>{r.lo}–{r.hi}</b></div>;
+              return <div key={k}><span className="sub">{statName(k)}</span> <b>{r.lo}–{r.hi}</b></div>;
             })}
           </div>
         </>
@@ -212,7 +215,7 @@ function PersonCard({ person, kind, res, credits, year }: {
       <ul className="films scroll">
         {past.map(({ film, roles }) => (
           <li key={film.id}>
-            <b>{film.year}</b> {film.title} <span className="sub">({roles.map((r) => r.role).join(', ')}) · {film.rating} · {money(film.domestic + film.international)} · critics {film.criticScore}</span>
+            <b>{film.year}</b> {film.title} <span className="sub">({roles.map((r) => words(r.role)).join(', ')}) · {film.rating} · {money(film.domestic + film.international)} · critics {film.criticScore}</span>
           </li>
         ))}
       </ul>

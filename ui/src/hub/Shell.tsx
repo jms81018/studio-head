@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { absWeek, boardMood, committedSpend, filmsInProgress, filmCap, ledgerProfit, moneyOwed, openIncidents } from '../../../engine';
 import { useSkin } from '../design/theme';
 import { dateLabel, money } from '../game/format';
@@ -67,7 +67,7 @@ export function TopBar({ alerts }: { alerts: number }) {
   );
 }
 
-/** The latest headlines, running past. */
+/** The latest headlines, one at a time, each cut to fit beside the commands. */
 function Wire() {
   const g = useGame();
   const skin = useSkin();
@@ -75,8 +75,16 @@ function Wire() {
     const now = g.save ? absWeek(g.save.date) : 0;
     return g.world.chronicle.weekly.filter((e) => e.kind === 'headline' && now - absWeek(e.date) < 4).reverse().slice(0, 14).map((e) => e.text);
   }, [g.world, g.save]);
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    setAt(0);
+    if (items.length < 2) return;
+    const t = setInterval(() => setAt((n) => n + 1), 7000);
+    return () => clearInterval(t);
+  }, [items]);
   if (!items.length || !skin) return <span style={{ flex: 1 }} />;
-  return <div className="h-wire" aria-label="News wire"><b>{skin.trade.name}</b><div><span className="run">{items.map((t, i) => <span key={i}>{t}</span>)}</span></div></div>;
+  const line = items[at % items.length]!;
+  return <div className="h-wire" aria-label="News wire"><b>{skin.trade.name}</b><button type="button" onClick={() => g.setView({ kind: 'news' })} title={line}>{line}</button></div>;
 }
 
 /** The way around the game: every page in one row, always in reach, then time. */

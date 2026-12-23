@@ -39,7 +39,7 @@ function personSections(stats: readonly string[], hidden: readonly string[]): Se
       { path: 'name.billing', label: 'billing name', kind: 'text', optional: true, hint: 'a mononym on posters' },
       { path: 'gender', label: 'gender', kind: 'enum', options: Gender.options }, { path: 'nationality', label: 'nationality', kind: 'text', hint: 'two or three letters' },
       { path: 'birthYear', label: 'born', kind: 'int' }, { path: 'debutYear', label: 'debut', kind: 'int', hint: 'not hireable before this year' },
-      { path: 'tags', label: 'persona tags', kind: 'tags', hint: 'comma separated: wholesome, edgy, action_hero…' },
+      { path: 'tags', label: 'persona tags', kind: 'tags', hint: 'comma separated: wholesome, edgy, action hero…' },
     ] },
     { title: 'Career and fee', fields: [
       { path: 'career.curve', label: 'career curve', kind: 'enum', options: CareerCurve.options },
@@ -330,7 +330,8 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
       case 'money': return <input type="number" step="0.05" min={0} value={v === undefined ? '' : Number(v) / 1e6} onChange={(e) => set(e.target.value === '' ? undefined : Math.round(Number(e.target.value) * 1e6))} />;
       case 'bool': return <input type="checkbox" checked={!!v} onChange={(e) => set(e.target.checked)} />;
       case 'color': return <span className="ed-color"><input type="color" value={String(v ?? '#000000')} onChange={(e) => set(e.target.value)} /><code>{String(v ?? '')}</code></span>;
-      case 'tags': return <input type="text" value={(v as string[] | undefined)?.join(', ') ?? ''} onChange={(e) => set(e.target.value.split(',').map((t) => t.trim()).filter(Boolean))} />;
+      // Kept until you leave the field, so commas and spaces can be typed freely.
+      case 'tags': { const shown = ((v as string[] | undefined) ?? []).join(', ').replace(/_/g, ' '); return <input key={shown} type="text" defaultValue={shown} onBlur={(e) => { if (e.target.value !== shown) set(e.target.value.split(',').map((t) => t.trim().replace(/\s+/g, '_')).filter(Boolean)); }} />; }
       case 'enum': return (
         <select value={String(v ?? '')} onChange={(e) => set(e.target.value)}>
           {f.options!.map((o) => { const [val, label] = Array.isArray(o) ? o : [o, o.replace(/_/g, ' ')]; return <option key={val} value={val}>{label}</option>; })}

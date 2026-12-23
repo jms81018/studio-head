@@ -30,11 +30,19 @@ const audit = (hub) => {
     if (!el.closest('.fill') && (s.rotate !== 'none' || /matrix\((?!1, 0, 0, 1)/.test(s.transform))) bad.add(`tilt ${name}`);
     if (r.right > W + 2 && !el.closest('.tablewrap, .well, .scroll, .h-scrollbox')) bad.add(`off the side ${name} ${Math.round(r.right - W)}px`);
   }
+  // Names from the data files (leakRisk, action_hero) mean nothing to a player. Editor ids and file paths sit in <code>.
+  const texts = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const el = texts.currentNode.parentElement, raw = /\b[a-z]{2,}(?:_[a-z]+)+\b|\b[a-z]{3,}[A-Z][a-z]{2,}/.exec(texts.currentNode.nodeValue);
+    if (raw && !el.closest('code, script, style, svg') && el.getBoundingClientRect().width) bad.add(`internal label "${raw[0]}"`);
+  }
   const cmd = document.querySelector('.cmd');
   if (cmd) {
     if (cmd.getBoundingClientRect().bottom > H + 1) bad.add('command bar off screen');
     for (const b of cmd.querySelectorAll('button')) if (b.scrollWidth > b.clientWidth + 2) bad.add(`button cut short: ${b.innerText}`);
   }
+  const wire = document.querySelector('.h-wire'), tools = document.querySelector('.tb-tools nav');
+  if (wire && tools && wire.getBoundingClientRect().right > tools.getBoundingClientRect().left + 1) bad.add('headline runs under the toolbar');
   const main = document.querySelector('.app main');
   for (const t of document.querySelectorAll('.tablewrap')) if (t.scrollWidth > t.clientWidth + 2) bad.add(`table wider than its panel: ${t.scrollWidth - t.clientWidth}px`);
   if (hub && main.scrollHeight > main.clientHeight + 2) bad.add(`has to scroll: ${main.scrollHeight - main.clientHeight}px`);

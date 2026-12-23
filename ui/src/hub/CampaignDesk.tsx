@@ -92,7 +92,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
                   <tr key={x.personId}>
                     <td><input type="checkbox" aria-label={`Send ${personName(a)} on tour`} checked={on} disabled={c.tourRan !== undefined || (!!problem && !on)}
                       onChange={() => setDraft({ ...draft, tour: on ? tour.filter((id) => id !== x.personId) : [...tour, x.personId] })} /></td>
-                    <td>{personName(a)}{problem && <div className="sub">{problem}</div>}</td><td>{x.role}</td>
+                    <td>{personName(a)}{problem && <div className="sub">{problem}</div>}</td><td>{x.role.replace("_", "-")}</td>
                     <td>{Math.round(s.stats.charisma ?? 0)}</td><td>{Math.round(s.stats.draw ?? 0)}</td><td>{known('ego')}</td><td>{known('leakRisk')}</td><td>{money(tourPrice(ctx, p, x.personId))}</td>
                   </tr>
                 );

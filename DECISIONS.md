@@ -242,4 +242,7 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 | **Action, sci-fi and fantasy luck tamed:** volatility 1.4 → 1.0, audience size x1.13 so average openings stay level. | One in three of their openings missed tracking by half or double, against one in eight elsewhere. Margins stayed within the noise over 300 paired careers. |
 | **Character pool approved:** any character in any part; with rights on, other studios' characters are locked; New Game can turn rights off. | Owner's decisions. The first half comes before contracts because it needs none. |
 | **If you play as an actor or director, rivals can't hire you.** Logo A (front of house marquee). The player character plan is approved, to be built after people records. | Owner's decisions. |
+| **Planned slates approved** (2008 to 2010), with posters in a private pack and a films-at-once limit that grows with studio size. Order: box office fix, slates, player character. | Owner's decisions after playing the 2008 mod. |
+| **Players never see names from the data files** (`leakRisk`, `action_hero`, beat categories). The screens walk fails if one shows up outside an editor id. | Owner's playtest. |
+| Old grosses compare at today's **ticket prices**, not consumer prices, and the screen says so. Imported totals count a film's first run only. | Ticket prices rose faster than other prices, so the figures look high; reissue money made them wrong as well. |
 | Steamworks itself comes after version one. | Achievements, cloud saves and Workshop need the desktop app first. |

@@ -17,7 +17,7 @@ import { ACTOR_MIX, DIRECTOR_MIX, billing, creditsByPerson, fameAt, type FameMix
 import { filmMaker } from './films';
 import { GENRES, type G } from './genres';
 import { Net } from './net';
-import { applyTopGrosses, fetchOpenings, fetchTopGrosses } from './openings';
+import { applyTopGrosses, fetchOpenings, fetchReissued, fetchTopGrosses } from './openings';
 import { rateNewActors, rateNewDirectors, selectArrivals, type Arrival } from './arrivals';
 import { select, type Candidate, type Selection } from './select';
 import { fetchFilms, fetchStreamingServices, fetchPeople, findPeople, type SourceFilm } from './sources';
@@ -74,7 +74,8 @@ async function main() {
   // 1. Films, from well before the start (so careers have a past) to four years after (to spot rising names).
   const films = await fetchFilms(net, 1980, START + 4, MIN_LINKS);
   const biggest = await fetchTopGrosses(net);
-  applyTopGrosses(films, biggest);
+  const reissued = await fetchReissued(net, biggest);
+  applyTopGrosses(films, biggest, reissued);
   const past = films.filter((f) => f.year < START);
   const actorCredits = creditsByPerson(cfg, films, 'cast', START);
   const directorCredits = creditsByPerson(cfg, films, 'directors', START);
@@ -97,7 +98,7 @@ async function main() {
   // The second batch: films since, and the people whose careers began in them. Asked for separately, so the first batch stays as it is.
   const known = new Set(films.map((f) => f.id));
   const allFilms = END > START + 4 ? [...films, ...(await fetchFilms(net, START + 5, END, MIN_LINKS)).filter((f) => !known.has(f.id))] : films;
-  if (allFilms !== films) applyTopGrosses(allFilms.filter((f) => !known.has(f.id)), biggest);
+  if (allFilms !== films) applyTopGrosses(allFilms.filter((f) => !known.has(f.id)), biggest, reissued);
   const allCast = creditsByPerson(cfg, allFilms, 'cast', START);
   const allCrew = creditsByPerson(cfg, allFilms, 'directors', START);
   const extra = new Set<string>();

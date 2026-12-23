@@ -42,7 +42,7 @@ export function ModListScreen({ res }: { res: LoadResult }) {
                     ...COLLECTION_NAMES.filter((c) => p.recordCounts[c]).map((c) => `${p.recordCounts[c]} ${c}`),
                     ...(p.pictures ? [`${p.pictures} pictures`] : []),
                     ...(p.patchCount ? [`${p.patchCount} patches`] : []),
-                  ].join(', ') || '—'}
+                  ].join(', ').replace(/_/g, ' ') || '—'}
                 </td>
                 <td>{p.status === 'loaded' ? (p.neutralOnly ? 'Loaded: rules and word lists only' : 'Loaded') : `Skipped: ${p.skipReason}`}</td>
               </tr>
