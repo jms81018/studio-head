@@ -18,6 +18,11 @@ export const UniverseRules = z.object({
   lastStartYear: Year.optional(),
   /** Invent newcomers each year to top up the pack's own debuts. */
   inventNewcomers: z.boolean().default(false),
+  /**
+   * How the game writes about people. "neutral" (default) uses the `neutral.` lines of the base pack's headlines.json, which never
+   * invent misbehaviour, injuries or quotes: right for real people. "full" keeps the base game's voice, for invented ones.
+   */
+  tone: z.enum(['neutral', 'full']).optional(),
   /** Hidden traits left at 50 are rolled for each save. */
   rollHidden: z.boolean().default(false),
 });

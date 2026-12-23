@@ -25,6 +25,7 @@ import { productionRisk, type SimContext } from '../sim/quality';
 import { actorFee } from '../sim/salary';
 import { clamp } from '../sim/util';
 import { Rng } from '../rng/rng';
+import { phrase } from './text';
 import type { Schedule } from './schedule';
 
 export type IncidentKind = 'clash' | 'injury' | 'walkout' | 'overage' | 'dailies'
@@ -169,14 +170,14 @@ export function incidentChoices(ctx: SimContext, inc: Incident, film: IncidentFi
   const [a, b] = inc.people;
   switch (inc.kind) {
     case 'clash': return [
-      { id: 'ride', label: 'Let them fight it out', detail: 'The line producer keeps the cameras rolling and hopes it blows over.', quality: -P, cost: 0 },
-      { id: 'director', label: `Back ${name(ctx, a)}`, detail: 'The director gets final say; the star sulks through the rest of the shoot.', quality: -P * k.clash.director, cost: 0 },
-      { id: 'star', label: `Back ${name(ctx, b)}`, detail: 'The star gets their way; the director stops pushing for the best take.', quality: -P * k.clash.star, cost: 0 },
-      { id: 'mediator', label: 'Bring in a mediator', detail: 'A veteran producer flies in to keep the peace.', quality: -P * k.clash.mediator, cost: pct(k.clash.mediatorCost) },
+      { id: 'ride', label: phrase(ctx.db, 'choice_ride', 'Let them fight it out'), detail: phrase(ctx.db, 'choice_ride_note', 'The line producer keeps the cameras rolling and hopes it blows over.'), quality: -P, cost: 0 },
+      { id: 'director', label: `Back ${name(ctx, a)}`, detail: phrase(ctx.db, 'choice_director_note', 'The director gets final say; the star sulks through the rest of the shoot.'), quality: -P * k.clash.director, cost: 0 },
+      { id: 'star', label: `Back ${name(ctx, b)}`, detail: phrase(ctx.db, 'choice_star_note', 'The star gets their way; the director stops pushing for the best take.'), quality: -P * k.clash.star, cost: 0 },
+      { id: 'mediator', label: phrase(ctx.db, 'choice_mediator', 'Bring in a mediator'), detail: phrase(ctx.db, 'choice_mediator_note', 'A veteran producer flies in to keep the peace.'), quality: -P * k.clash.mediator, cost: pct(k.clash.mediatorCost) },
     ];
     case 'injury': return [
       { id: 'double', label: 'Use a double', detail: `Shoot ${name(ctx, a)}'s remaining action with a double and tight framing.`, quality: -P, cost: 0 },
-      { id: 'rewrite', label: 'Rewrite the part smaller', detail: 'Cut the scenes they can\'t do and lean on the rest of the cast.', quality: -P * k.injury.rewrite, cost: 0 },
+      { id: 'rewrite', label: 'Rewrite the part smaller', detail: phrase(ctx.db, 'choice_rewrite_note', 'Cut the scenes they can\'t do and lean on the rest of the cast.'), quality: -P * k.injury.rewrite, cost: 0 },
       { id: 'stunt', label: 'Hire a specialist unit', detail: 'A second unit and the best stunt team in town rebuild the sequences.', quality: -P * k.injury.stunt, cost: pct(k.injury.stuntCost) },
     ];
     case 'walkout': {
@@ -187,8 +188,8 @@ export function incidentChoices(ctx: SimContext, inc: Incident, film: IncidentFi
       const talk = (pro / 100) * -P * k.walkout.talkSuccess + (1 - pro / 100) * -P;
       return [
         { id: 'writeout', label: 'Write the character down', detail: `Finish without ${name(ctx, a)} where the script allows.`, quality: -P, cost: 0 },
-        { id: 'demands', label: 'Meet their demands', detail: 'A bigger trailer, a rewrite of their big scene and a fee bump.', quality: -P * k.walkout.demands, cost: Math.round(fee * k.walkout.demandsFeeShare) },
-        { id: 'talk', label: 'Talk them down', detail: 'Free, if it works. Whether it does depends on how professional they really are.', quality: talk, cost: 0 },
+        { id: 'demands', label: phrase(ctx.db, 'choice_demands', 'Meet their demands'), detail: phrase(ctx.db, 'choice_demands_note', 'A bigger trailer, a rewrite of their big scene and a fee bump.'), quality: -P * k.walkout.demands, cost: Math.round(fee * k.walkout.demandsFeeShare) },
+        { id: 'talk', label: phrase(ctx.db, 'choice_talk', 'Talk them down'), detail: phrase(ctx.db, 'choice_talk_note', 'Free, if it works. Whether it does depends on how professional they really are.'), quality: talk, cost: 0 },
       ];
     }
     case 'overage': {
@@ -299,7 +300,7 @@ export function resolveIncident(ctx: SimContext, inc: Incident, choiceId: string
     const P = ctx.cfg.quality.events.troubledPenalty;
     const ok = new Rng(`talk:${inc.id}`).chance(pro / 100);
     quality = ok ? -P * cfgOf(ctx).choices.walkout.talkSuccess : -P;
-    outcome = ok ? 'Talked them down: back on set the next morning.' : 'The talk went nowhere: they finished the shoot in name only.';
+    outcome = ok ? phrase(ctx.db, 'talk_ok', 'Talked them down: back on set the next morning.') : phrase(ctx.db, 'talk_no', 'The talk went nowhere: they finished the shoot in name only.');
   }
   return { ...inc, choice: choice.id, decidedWeek: week, byDefault, quality, cost: choice.cost, outcome };
 }

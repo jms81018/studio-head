@@ -302,7 +302,7 @@ Next actions:
       without money effects after the player character, then contracts, then buying rights with popularity and crossover effects.
       **Seven producing companies** join the 2008 mod in the slate step (`docs/proposals/real-slate.md`).
       **What If** (any casting, crew, project, ownership or universe decision can go differently; rivals drift from history; a
-      timeline against real life; scenario files): `docs/proposals/what-if.md`, **waiting for the owner**. Its steps ride along with
+      timeline against real life; scenario files): `docs/proposals/what-if.md`, **approved**. Its steps ride along with
       the slates (W1 to W3), character pool (W4), contracts (W5), television (W6, W7) and buying rights (W8).
       **Real co-financing** (pay half, keep half): after contracts.
       **Television and crossovers between shows and films**, moved up from version three (owner): `docs/proposals/television.md`,

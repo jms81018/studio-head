@@ -96,6 +96,11 @@ A pack with a `universe` block replaces the base universe instead of adding to i
   people who debut from `startYear` on (from 1985 in the base game).
 - `inventNewcomers`: `false` means only the pack's own people arrive, in their `debutYear`.
 - `rollHidden`: hidden traits left at exactly 50 are rolled for each save; any other value is kept.
+- `tone`: how the game writes about the pack's people. `"neutral"` (used when it is left out) is for real people: headlines,
+  memos, rumors and shoot problems talk about schedules, contracts, insurance and creative differences, never tantrums, injuries,
+  private life or made-up quotes. `"full"` uses the base game's livelier voice; choose it only for invented people. The neutral
+  lines are the `neutral.<key>` lists in the base pack's `headlines.json`; each replaces the list it is named after. Lines your
+  own pack adds are always used as written.
 - **Other packs belong to the universe they depend on.** A mod with `"dependencies": ["base"]` sits out when another
   universe is played; one with no dependencies loads everywhere. Mods made in the database editor belong to the
   universe they were made in and load last, so rebuilding a pack never overwrites them.

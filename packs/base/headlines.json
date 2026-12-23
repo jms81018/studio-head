@@ -838,5 +838,322 @@
     "‘{title}’, director attached",
     "{client} wants to make ‘{title}’",
     "A script from {client}"
+  ],
+  "neutral.memo_opening_hit": [
+    "We opened at No. {rank} with {weekend} (tracking said {tracking}). Exhibitors are asking for more prints.",
+    "‘{title}’ did {weekend}, {vs} on tracking. {critic} of {outlet}: “{quote}” The phones haven’t stopped.",
+    "‘{title}’ beat ‘{rival}’ and everybody else: {weekend}. Critics {criticScore}, audiences {audienceScore}.",
+    "Opening weekend for ‘{title}’: {weekend}, No. {rank}. {critic}: “{quote}” Print that on the poster.",
+    "We have a hit. ‘{title}’ took {weekend}, {vs} against tracking. Audiences gave it {audienceScore}.",
+    "‘{title}’ owned the weekend with {weekend}. Even {panCritic} could only manage: “{panQuote}”",
+    "Big number: {weekend} for ‘{title}’. Theaters are adding midnight shows. {star} is the toast of the town."
+  ],
+  "neutral.memo_opening_ok": [
+    "‘{title}’ opened at No. {rank} with {weekend}. Solid, not spectacular (tracking said {tracking}).",
+    "{weekend} and No. {rank} for ‘{title}’. Critics gave it {criticScore}; audiences {audienceScore}. It has a chance to grow.",
+    "We came in at No. {rank}: {weekend}, {vs} on tracking. {critic} liked it: “{quote}”",
+    "‘{title}’ did {weekend}. ‘{rival}’ took {rivalWeekend}. Not the weekend we wanted, not the one we feared.",
+    "Respectable start for ‘{title}’: {weekend}. {panCritic} of {panOutlet}: “{panQuote}” Ignore it.",
+    "‘{title}’ landed at No. {rank} with {weekend}. Audiences scored it {audienceScore}; that’s what we hang on to.",
+    "Opening: {weekend} ({vs} against tracking). Middle of the pack. The second weekend will tell us everything."
+  ],
+  "neutral.memo_opening_soft": [
+    "‘{title}’ came in at No. {rank} with {weekend}. Softer than tracking ({tracking}). Word of mouth has to carry it now.",
+    "{weekend} for ‘{title}’, {vs} on tracking. {panCritic} of {panOutlet}: “{panQuote}” Not helpful.",
+    "We opened at No. {rank}. {weekend}. ‘{rival}’ took {rivalWeekend}. I’d rather not say more in writing.",
+    "‘{title}’: {weekend}, No. {rank}. Tracking had us at {tracking}. Somebody in marketing owes me lunch.",
+    "Soft start. {weekend} for ‘{title}’. If audiences like it ({audienceScore} says maybe), it can still find legs.",
+    "‘{title}’ opened to {weekend}, under the {tracking} we were promised. {critic} at least liked it: “{quote}”"
+  ],
+  "neutral.memo_results_profit": [
+    "‘{title}’ has finished its run: {total} domestic, {worldwide} worldwide. The books show a profit of {profit} ({roi}× its cost).",
+    "Final numbers on ‘{title}’: {worldwide} worldwide after {weeks} weeks. Profit {profit}. The board will want to know your secret.",
+    "‘{title}’ closes the books {verdict}: {profit} in profit. Home video and TV will add {video} on top of the rentals.",
+    "We made {profit} on ‘{title}’ ({roi}×). Critics gave it {critic}, audiences {audience}. Frame the poster.",
+    "‘{title}’: {weeks} weeks, {worldwide}, a profit of {profit}. Accounting is buying the drinks.",
+    "The books on ‘{title}’ are closed: {profit} profit on {worldwide} worldwide. Verdict: {verdict}.",
+    "‘{title}’ paid off. {total} domestic, {video} still to come from video and TV, {profit} in the black."
+  ],
+  "neutral.memo_results_loss": [
+    "‘{title}’ has finished its run: {total} domestic, {worldwide} worldwide. The books show a loss of {loss}.",
+    "Final numbers on ‘{title}’: {worldwide} worldwide, a loss of {loss}. Verdict: {verdict}. The board will ask.",
+    "‘{title}’ closes {loss} in the red after {weeks} weeks. Video and TV ({video}) softened the blow, not enough.",
+    "We lost {loss} on ‘{title}’ ({roi}× its cost). Critics {critic}, audiences {audience}. Lessons learned, I hope.",
+    "‘{title}’ is a write-down: {loss}. {worldwide} worldwide wasn’t close to covering it.",
+    "The books on ‘{title}’: {worldwide} in, {loss} lost. Verdict: {verdict}. Let’s not do that again.",
+    "‘{title}’ finished at {total} domestic. Loss {loss}. The trade will call it a misfire; I’d call it expensive."
+  ],
+  "neutral.memo_wrap": [
+    "‘{title}’ has wrapped. Post-production now; the release is set for {date}.",
+    "That’s a wrap on ‘{title}’. {director} is in the cutting room; we open {date}.",
+    "‘{title}’ is in the can. {director} came in at {budget}, give or take. Editing starts Monday; release {date}.",
+    "Principal photography on ‘{title}’ is done. The cut goes to the composer next; we’re on track for {date}.",
+    "‘{title}’ wrapped on schedule. {star} has already been asked about it by three columnists.",
+    "Last shot on ‘{title}’ was a sunset that took four nights to get. Post now; in theaters {date}.",
+    "We wrapped ‘{title}’ last night. The sets come down this week and the cutting room is booked."
+  ],
+  "neutral.memo_campaign": [
+    "The campaign for ‘{title}’ starts this week: trailers in theaters, TV spots, posters on the boulevards. {cash} goes out the door. Tracking has us opening around {tracking}.",
+    "Marketing on ‘{title}’ is live: {cash} committed. Nobody has dated a big picture against us for {date}. Tracking: {tracking}.",
+    "Trailers for ‘{title}’ hit screens Friday. {star} is on the bus benches. Tracking says {tracking} for the opening.",
+    "We spent {cash} on ‘{title}’ this week. The poster tests well with women over thirty and men who like {star}. Tracking: {tracking}.",
+    "The ‘{title}’ campaign launched. The weekend of {date} is ours alone so far; tracking puts us at {tracking}.",
+    "‘{title}’: TV spots running, press junket booked, {cash} spent. Exhibitors are pencilling in {tracking}.",
+    "The trailer for ‘{title}’ played before every big picture this weekend. Tracking came back at {tracking}. No major rival that week."
+  ],
+  "neutral.memo_campaign_rival": [
+    "The campaign for ‘{title}’ starts this week ({cash}). We open against {rivalStudio}’s ‘{rival}’: tracking has us at {tracking}, them at {rivalTracking}.",
+    "Marketing on ‘{title}’ is live. Bad news: ‘{rival}’ opens the same weekend. Tracking: us {tracking}, {rivalStudio} {rivalTracking}. It’s a fight.",
+    "We spent {cash} on ‘{title}’. {rivalStudio} is spending at least as much on ‘{rival}’. The trade has us at {tracking} against their {rivalTracking}.",
+    "Trailers for ‘{title}’ are out, and so are the ones for ‘{rival}’. Exhibitors are splitting screens; tracking {tracking} vs {rivalTracking}.",
+    "{rivalStudio} won’t move ‘{rival}’ off our weekend, so neither will we. {cash} committed to ‘{title}’; tracking {tracking} vs their {rivalTracking}.",
+    "Campaign launched for ‘{title}’. The showdown with ‘{rival}’ is all the trade wants to talk about. Current tracking: {tracking} to {rivalTracking}.",
+    "Head-to-head on {date}: ‘{title}’ ({tracking}) against ‘{rival}’ ({rivalTracking}). {cash} is out the door; now we find out what it bought."
+  ],
+  "neutral.memo_incident_screening": [
+    "The test screening of ‘{title}’ is in. The cards put it at about {reading} out of 100. Lock the cut, or bring people back?",
+    "Research on ‘{title}’: the recruited audience rated it about {reading}. The second act lost the room. Pickups could help; reshoots more.",
+    "‘{title}’ played to a test crowd: roughly {reading}. The ending tested worst. Your call before we lock picture."
+  ],
+  "neutral.memo_agent_client": [
+    "{client} is free and wants to make {aGenre}. {agency} thinks of you before anyone.",
+    "I have {client} with an open calendar and an eye out for {aGenre}. Give me a lead and I'll clear the rest.",
+    "If {studio} is making {aGenre} any time soon, {client} would like the lead.",
+    "Between jobs is a rare thing for {client}. A good {genre} would fill the gap nicely.",
+    "{client}, {age}, draw {draw}, ready to start. {AGenre} preferred. Your move.",
+    "People keep offering {client} the wrong pictures. I told them {studio} would know what to do with {aGenre}."
+  ],
+  "neutral.memo_agent_part": [
+    "About ‘{title}’: {client} wants the lead and would start as soon as you say go.",
+    "You have ‘{title}’. I have {client}. Neither of us should waste this.",
+    "Whoever you had in mind for ‘{title}’, meet {client} before you decide.",
+    "Word is ‘{title}’ has no lead yet. {client} would take that call today.",
+    "Put {client} in ‘{title}’ and I'll stop calling. For a week."
+  ],
+  "neutral.memo_cameras": [
+    "Cameras rolled on ‘{title}’ this morning. {director} got eleven setups; {star} knew the lines. We wrap in {wrap}.",
+    "Production report, ‘{title}’, day one: on time, on budget, {star} on form. Wrap date {wrap}.",
+    "‘{title}’ is rolling. The dailies look like a {genre}, which is more than I can say for some pictures.",
+    "Day one on ‘{title}’ is done. {director} is on schedule and the first setups are in the can.",
+    "We’re shooting ‘{title}’. Budget is {budget}; the contingency is untouched so far.",
+    "‘{title}’ started principal photography with {star} and {costar} on the call sheet. Wrap date {wrap}.",
+    "First day on ‘{title}’: one broken dolly track, no lost time. The schedule says {weeks} weeks."
+  ],
+  "neutral.memo_incident_overrun": [
+    "‘{title}’ is running long: we need {weeks} more week(s) on the stages. Our slack should cover it unless something else slips.",
+    "The schedule on ‘{title}’ has slipped {weeks} week(s), mostly weather.",
+    "Production report: ‘{title}’ won't wrap on time. Add {weeks} week(s) to the shoot and everything after it.",
+    "‘{title}’ needs {weeks} more week(s) to finish the big sequence. The cast is staying put, for now.",
+    "Night shoots on ‘{title}’ went slowly: we're {weeks} week(s) behind and the release date has less room than it did."
+  ],
+  "neutral.memo_incident_postdelay": [
+    "The cutting room says ‘{title}’ needs {weeks} more week(s). The effects house is behind on the big sequences.",
+    "Post on ‘{title}’ has slipped {weeks} week(s): the third act is being recut.",
+    "The score for ‘{title}’ is late and so is the sound mix. Add {weeks} week(s) to post.",
+    "Editors' report: ‘{title}’ is {weeks} week(s) behind. The first assembly ran long."
+  ],
+  "neutral.memo_incident_clash": [
+    "{director} and {star} see ‘{title}’ differently, and the line producer wants a decision before it costs us days.",
+    "Creative differences on ‘{title}’: the script supports two readings of the lead, and we are shooting both. Pick one.",
+    "{director} and {star} have each sent notes on the ending of ‘{title}’. The notes don’t agree. Your call.",
+    "Rehearsals on ‘{title}’ are running long while {director} and {star} work out the tone. We lost half a day. How do we handle it?",
+    "Two versions of the big scene in ‘{title}’, one from {director}’s side and one from {star}’s. The schedule has room for one."
+  ],
+  "neutral.memo_incident_injury": [
+    "The stunt rig on ‘{title}’ failed its inspection. Nobody was hurt, but the insurers won’t let {star} do the remaining action.",
+    "The insurers have pulled {star} from the stunts on ‘{title}’. The big sequence is still to shoot and we need a plan.",
+    "A safety review has stopped the action work on ‘{title}’. {star} is cleared for dialogue scenes only.",
+    "The chase in ‘{title}’ is too risky to shoot with {star} in it, says the stunt coordinator. The schedule can’t wait for a redesign.",
+    "New insurance terms on ‘{title}’: no stunts for {star}. We need another way to finish the action."
+  ],
+  "neutral.memo_incident_walkout": [
+    "{star}’s contract on ‘{title}’ doesn’t cover the extra weeks, and the agent wants new terms before the next call sheet.",
+    "Talks over {star}’s terms on ‘{title}’ have stalled. Three weeks of their scenes are left to shoot.",
+    "{star}’s agency has paused work on ‘{title}’ until the rewrite of the big scene and the fee are settled.",
+    "A schedule clause means {star} can leave ‘{title}’ early. We need to decide how to finish, with them or without.",
+    "{star}’s deal on ‘{title}’ is back on the table. Until it’s signed, we can’t put them on the call sheet."
+  ],
+  "neutral.memo_incident_overage": [
+    "‘{title}’ is behind: the weather turned and we lost four days. Making them up costs {amount}.",
+    "The effects shots on ‘{title}’ need another week to get right. That’s {amount} over.",
+    "Line producer’s report on ‘{title}’: {amount} over, mostly overtime.",
+    "‘{title}’ needs {amount} more to finish the sequence as planned.",
+    "A location fell through on ‘{title}’ and we’re rebuilding it on the lot. Cost to us: {amount}.",
+    "The set piece on ‘{title}’ took twice as long as planned. Finishing it properly costs {amount}."
+  ],
+  "neutral.leak_clash": [
+    "Creative differences on ‘{title}’? {studio} says the script is still being tuned",
+    "{studio}’s ‘{title}’ pauses to rework its big scene",
+    "Which ‘{title}’ will we get? Two versions of the ending are said to exist"
+  ],
+  "neutral.leak_injury": [
+    "{studio} rethinks the stunts on ‘{title}’",
+    "Safety review slows the action on ‘{title}’",
+    "Insurers rewrite the call sheet on ‘{title}’"
+  ],
+  "neutral.leak_walkout": [
+    "Contract talks hold up {studio}’s ‘{title}’",
+    "{star} and {studio} back at the table over ‘{title}’",
+    "‘{title}’ shoots around its star while terms are settled"
+  ],
+  "neutral.leak_overage": [
+    "‘{title}’ said to be over budget",
+    "{studio}’s ‘{title}’ running late and over, say crew members",
+    "Overtime on ‘{title}’ as the big sequence grows"
+  ],
+  "neutral.leak_overrun": [
+    "‘{title}’ behind schedule",
+    "{studio}’s ‘{title}’ falls behind; crew says weeks, not days",
+    "Extra weeks on the set of ‘{title}’"
+  ],
+  "neutral.leak_postdelay": [
+    "Effects work slows {studio}’s ‘{title}’",
+    "‘{title}’ stuck in the cutting room, say insiders",
+    "A new cut of ‘{title}’ is in the works"
+  ],
+  "neutral.gossip_behaviour_difficult": [
+    "deals with {star} take longer than most. Script, cut, schedule: expect notes on all of it.",
+    "{star} comes with a point of view. Leave room in the schedule for creative discussions.",
+    "if you're thinking of hiring {star}, have the script locked first. There will be questions.",
+    "{star}'s agents negotiate every line of the contract. Budget the time.",
+    "strong opinions come with {star}. Some directors love that. Some don't."
+  ],
+  "neutral.gossip_behaviour_unreliable": [
+    "{star}'s calendar is packed, and schedules built around it tend to move.",
+    "producers planning around {star} are advised to leave some slack.",
+    "{star} has a lot on. Lock the dates in writing.",
+    "line producers add a spare week when {star} is on the call sheet.",
+    "availability is the word on {star}. Check it twice."
+  ],
+  "neutral.gossip_set_clash": [
+    "{director} and {star} are said to want different versions of ‘{title}’.",
+    "creative differences on {studio}'s ‘{title}’, and the ending is where they differ.",
+    "the ‘{title}’ script has two sets of notes on it, and they don't match.",
+    "someone at {studio} will have to choose between two cuts of ‘{title}’."
+  ],
+  "neutral.gossip_set_injury": [
+    "the insurers have been asking about the stunts on ‘{title}’.",
+    "{studio} may have to redesign the action on ‘{title}’.",
+    "a safety review is coming on the set of ‘{title}’.",
+    "the stunt team on ‘{title}’ has been told to stand by for changes."
+  ],
+  "neutral.gossip_set_walkout": [
+    "contract talks on ‘{title}’ aren't finished, though the cameras are rolling.",
+    "{studio} and {star}'s agents are still trading terms on ‘{title}’.",
+    "the ‘{title}’ call sheet has a gap where {star} should be until a deal is done.",
+    "{star}'s deal on ‘{title}’ has a clause in it that {studio} is reading very carefully."
+  ],
+  "neutral.gossip_set_overage": [
+    "the accountants at {studio} are watching ‘{title}’ closely.",
+    "‘{title}’ is reportedly over budget, and not finished.",
+    "{studio}'s money men paid a visit to the ‘{title}’ set.",
+    "the ‘{title}’ budget has a new number in it, and it's bigger."
+  ],
+  "neutral.gossip_set_overrun": [
+    "the ‘{title}’ shoot is running long.",
+    "‘{title}’ was meant to wrap soon. Don't count on it.",
+    "the schedule on ‘{title}’ has no slack left.",
+    "the ‘{title}’ crew has been told to keep next month free."
+  ],
+  "neutral.gossip_date_slip": [
+    "{studio}'s ‘{title}’ is running behind. Don't be surprised if that date moves.",
+    "the ‘{title}’ schedule has no slack left, and the hard part hasn't started.",
+    "someone at {studio} has been asking about later dates for ‘{title}’.",
+    "‘{title}’ needs more time, and may get it one way or another.",
+    "the crew on ‘{title}’ is already talking about overtime."
+  ],
+  "neutral.hype_tour_ego": [
+    "The ‘{title}’ tour hits a flat note as an interview is cut short",
+    "{star}’s ‘{title}’ interview gets people talking, not about the film",
+    "{studio} changes the schedule on the ‘{title}’ tour",
+    "Tough questions on the ‘{title}’ tour",
+    "The ‘{title}’ press day overruns, and the coverage shows it",
+    "{star}’s ‘{title}’ interview divides the audience"
+  ],
+  "neutral.hype_tour_spoil_good": [
+    "A ‘{title}’ secret slips out on tour, and everybody wants in",
+    "Did we just hear a ‘{title}’ twist? The phones are ringing",
+    "A hint about ‘{title}’ is all anyone talks about",
+    "Too much said about ‘{title}’, and it sells tickets",
+    "A clip from the ‘{title}’ tour gives a little away, and fans love it"
+  ],
+  "neutral.hype_tour_spoil_bad": [
+    "The ending of ‘{title}’ gets out on the press tour",
+    "So that’s how it ends: a ‘{title}’ interview gives too much away",
+    "{studio} groans as the ‘{title}’ tour says too much",
+    "A ‘{title}’ clip shows more than it should",
+    "Spoiler warning: the ‘{title}’ tour just covered the last reel"
+  ],
+  "neutral.fixed.clash_title": [
+    "Creative differences on ‘{title}’"
+  ],
+  "neutral.fixed.clash_log": [
+    "{director} and {star} disagreed about the film."
+  ],
+  "neutral.fixed.injury_title": [
+    "No more stunts for {star} on ‘{title}’"
+  ],
+  "neutral.fixed.injury_log": [
+    "The insurers stopped {star} doing the stunts."
+  ],
+  "neutral.fixed.walkout_title": [
+    "{star}'s deal on ‘{title}’ is unsettled"
+  ],
+  "neutral.fixed.walkout_log": [
+    "{star}'s contract had to be renegotiated."
+  ],
+  "neutral.fixed.set_clash": [
+    "creative differences"
+  ],
+  "neutral.fixed.set_injury": [
+    "the stunts being stopped"
+  ],
+  "neutral.fixed.set_walkout": [
+    "a contract dispute"
+  ],
+  "neutral.fixed.behaviour_difficult": [
+    "had a lot of notes"
+  ],
+  "neutral.fixed.behaviour_unreliable": [
+    "was hard to schedule"
+  ],
+  "neutral.fixed.choice_ride": [
+    "Let them work it out"
+  ],
+  "neutral.fixed.choice_ride_note": [
+    "The line producer keeps the cameras rolling while they talk."
+  ],
+  "neutral.fixed.choice_director_note": [
+    "The director gets final say."
+  ],
+  "neutral.fixed.choice_star_note": [
+    "The star's version is the one we shoot."
+  ],
+  "neutral.fixed.choice_mediator": [
+    "Bring in a producer"
+  ],
+  "neutral.fixed.choice_mediator_note": [
+    "A veteran producer flies in to find a version both can shoot."
+  ],
+  "neutral.fixed.choice_rewrite_note": [
+    "Cut the action and lean on the rest of the cast."
+  ],
+  "neutral.fixed.choice_demands": [
+    "Agree the new terms"
+  ],
+  "neutral.fixed.choice_demands_note": [
+    "A rewrite of the big scene and a better fee."
+  ],
+  "neutral.fixed.choice_talk": [
+    "Hold to the contract"
+  ],
+  "neutral.fixed.choice_talk_note": [
+    "Free, if it works. It depends on the person."
+  ],
+  "neutral.fixed.talk_ok": [
+    "The contract held: back on set the next morning."
+  ],
+  "neutral.fixed.talk_no": [
+    "No agreement: the shoot was finished with as little of them as possible."
   ]
 }

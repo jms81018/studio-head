@@ -1,8 +1,16 @@
 # Proposal: What If
 
-> Status: **plan only, nothing built, waiting for the owner.** Any real decision in film or TV history can go differently, and the
+> Status: **approved, not built yet.** Any real decision in film or TV history can go differently, and the
 > world reacts. No real names in this file: they belong in the private pack. Every number is a starting guess, needs the owner's
 > approval, and is measured over 300 or more paired games first.
+
+**Owner's decisions:**
+- Neutral wording about real people: **built** (`tone` in `docs/content-packs.md`), on for every replacement universe unless its pack asks for the full voice.
+- Planned films run up to today as *possible* projects. None is ever forced to happen.
+- Real results are imported for the comparison screen only. A film's results stay hidden until its date has passed in the game, and
+  a test must show they never affect the simulation.
+- A scenario may change films finished before the start: the film gets new results and the people involved have their fame moved by
+  the difference. The rest of history is left alone.
 
 ## The idea in one paragraph
 

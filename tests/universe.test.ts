@@ -101,6 +101,19 @@ describe('replacement universes: play', () => {
     expect(g.play.films.length).toBeGreaterThan(2);
     expect(baseLeaks(base.db, JSON.stringify(g))).toEqual([]);
   });
+  it('writes about its people in the neutral voice unless the pack asks for the full one', async () => {
+    const full = await loadPacks(source({ alt: { ...files, 'pack.json': { ...files['pack.json'], universe: { ...files['pack.json'].universe, tone: 'full' } } } }), { universe: 'alt' });
+    const lines = Object.keys(base.db.lists).filter((k) => k.startsWith('headlines.'));
+    expect(lines.some((k) => k.includes('neutral.') || k.includes('fixed.'))).toBe(false);
+    for (const k of lines) expect(full.db.lists[k]).toEqual(base.db.lists[k]);
+    const neutral = Object.entries(res.db.lists).filter(([k]) => k.startsWith('headlines.'));
+    expect(neutral.length).toBeGreaterThan(lines.length);
+    // No invented misbehaviour, injuries or private life, and no words put in anyone's mouth.
+    const bad = /tantrum|toxic|shouting|poison|walk(s|ed) off|war on|feud|crutches|ligament|rib\b|going through something|turning up late|impossible|haven.t spoken|\{(star|director|costar|client)\} (says|said|swears|called|hates|wants a (raise|bigger))/i;
+    // Agents are invented, so their pitches may speak; the staff names are invented too.
+    for (const [k, words] of neutral) if (!/agent|staff/.test(k)) for (const w of words) expect(w, k).not.toMatch(bad);
+    expect(JSON.stringify(g)).not.toMatch(/tantrum|clashed on set|walked off|injured during|a feud on|difficult to work with/);
+  });
   it('can open in the first week of January; everything else still opens in March', () => {
     const jan = { ...ctx, universe: { ...ctx.universe!, startWeek: 1 } };
     let j = startGame(jan, STUDIO, 2008, 'jan');

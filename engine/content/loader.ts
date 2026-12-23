@@ -215,7 +215,14 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
           for (const i of zodIssues(parsed.error)) issues.push({ severity: 'error', pack: pid, file, path: i.path, message: `${i.message}; expected an object of string arrays` });
           continue;
         }
-        for (const [key, words] of Object.entries(parsed.data)) {
+        const neutral = pack.neutralOnly && universe?.rules?.tone !== 'full' && collection.list === 'headlines';
+        for (const [name, words] of Object.entries(parsed.data)) {
+          let key = name;
+          if (neutral) {
+            // Neutral lines replace the ones they are named after (see UniverseRules.tone).
+            if (parsed.data[`neutral.${name}`]) continue;
+            key = name.replace(/^neutral\./, '');
+          } else if (name.startsWith('neutral.')) continue;
           const k = `${collection.list}.${key}`;
           db.lists[k] = [...new Set([...(db.lists[k] ?? []), ...words])];
         }

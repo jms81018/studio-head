@@ -81,7 +81,7 @@ export function behindTheScenes(ctx: SimContext, r: Omit<FilmResult, 'competitor
     return p ? `${p.name.first} ${p.name.last}` : id.split('.').pop()!;
   };
   const out: SceneNote[] = [];
-  if (r.quality.event === 'troubled') out.push({ text: 'A troubled shoot: fights on set cost the film.', tone: 'bad' });
+  if (r.quality.event === 'troubled') out.push({ text: 'A troubled shoot: problems on set cost the film.', tone: 'bad' });
   if (r.quality.event === 'magic') out.push({ text: 'Lightning in a bottle: everything clicked on set.', tone: 'good' });
   for (const p of r.quality.performances) {
     if (p.inspired) out.push({ text: `${name(p.personId)}'s against-type turn was inspired.`, tone: 'good' });

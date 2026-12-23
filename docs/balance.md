@@ -71,3 +71,6 @@ The generator (`engine/world/talent.ts`) will also bring new faces into the indu
 | `boxOffice.luckSigma` + genre `volatility` | How wild results are; spectacle genres are wilder. |
 | `boxOffice.breakoutWeight` + genre `breakout` | Loved spectacle films break out far beyond their opening; loved dramas don't. |
 | `talentMarket.enabled` | Experiment, off: in-demand people are often booked by other studios. |
+
+**Comparing two versions in one process:** give each its own `db` object (`{ ...db }`). Rival films are cached per database and
+save seed, so two versions that share one also share rival films calculated with whichever version ran first.

@@ -11,6 +11,7 @@
  */
 import { noteCash } from './books';
 import type { Actor, Director } from '../model/entities';
+import type { Database } from '../model/pack';
 import type { CastSlot, FilmPlan, Script } from '../model/production';
 import type { DiscoveredStats, FilmRecord, GameDate, StatChange } from '../model/world';
 import { absWeek, fromAbsWeek } from '../ai/bots';
@@ -29,7 +30,7 @@ import { clamp } from '../sim/util';
 import { Rng } from '../rng/rng';
 import type { SaveWorld } from '../save/save';
 import { blocks, bookedUntil, bookingClash, competitorsAround, isStar, roleClash, shortBooking, newPlaySave, offerPitches, playContext, rivalSlate, type FilmChoices } from './desk';
-import { freshHeadline, listTitles, moneyText } from './text';
+import { freshHeadline, listTitles, moneyText, phrase } from './text';
 import type { AgentLetters, Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult, Submissions } from './state';
 import { actorsFreeAt, developmentCap, filmCap, filmsInProgress, scheduleFor } from './schedule';
 import { difficultyOf, netLevel, type Difficulty } from './difficulty';
@@ -522,20 +523,20 @@ export function decideIncident(base: SimContext, game: Game, filmId: string, inc
   for (const inc of (p.incidents ?? []).filter((i) => !before.has(i.id))) {
     const v = memoVars(ctx, play, p, inc);
     const used = new Set(play.inbox.map((m) => m.body));
-    const item = inbox(play, play.date, 'production', incidentStory(inc.kind, v).title,
+    const item = inbox(play, play.date, 'production', incidentStory(ctx.db, inc.kind, v).title,
       freshHeadline(ctx.db, new Rng(`${play.saveSeed}:memo:${inc.id}`), `memo_incident_${inc.kind}`, v, used, '', monthOf(play.date)), true, p.id);
     item.incidentId = inc.id;
-    logLine(ctx, play, p, inc, incidentStory(inc.kind, v).log, false);
+    logLine(ctx, play, p, inc, incidentStory(ctx.db, inc.kind, v).log, false);
   }
   return { ...game, play };
 }
 
 /** Memo title and log line for a problem as it surfaces. */
-function incidentStory(kind: Incident['kind'], v: { title: string; star: string; director: string; amount: string; weeks: number; reading: number }): { title: string; log: string } {
+function incidentStory(db: Database, kind: Incident['kind'], v: { title: string; star: string; director: string; amount: string; weeks: number; reading: number }): { title: string; log: string } {
   switch (kind) {
-    case 'clash': return { title: `Trouble on the set of ‘${v.title}’`, log: `${v.director} and ${v.star} clashed on set.` };
-    case 'injury': return { title: `${v.star} hurt on ‘${v.title}’`, log: `${v.star} was injured during a stunt.` };
-    case 'walkout': return { title: `${v.star} walks off ‘${v.title}’`, log: `${v.star} walked off the set.` };
+    case 'clash': return { title: phrase(db, 'clash_title', `Trouble on the set of ‘${v.title}’`, v), log: phrase(db, 'clash_log', `${v.director} and ${v.star} clashed on set.`, v) };
+    case 'injury': return { title: phrase(db, 'injury_title', `${v.star} hurt on ‘${v.title}’`, v), log: phrase(db, 'injury_log', `${v.star} was injured during a stunt.`, v) };
+    case 'walkout': return { title: phrase(db, 'walkout_title', `${v.star} walks off ‘${v.title}’`, v), log: phrase(db, 'walkout_log', `${v.star} walked off the set.`, v) };
     case 'overage': return { title: `‘${v.title}’ is running over`, log: `The shoot fell behind: ${v.amount} over.` };
     case 'dailies': return { title: `The dailies on ‘${v.title}’ are special`, log: 'The dailies came back better than anyone hoped.' };
     case 'overrun': return { title: `‘${v.title}’ is running long`, log: `The shoot ran ${v.weeks} week(s) long.` };
@@ -875,7 +876,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         }
         const who = inc.people.find((x) => x !== p.directorId) ?? inc.people[0];
         const v = { ...vars, star: who ? personName(ctx, who) : lead, amount: moneyText(inc.amount ?? 0), weeks: inc.weeks ?? 0, reading: inc.reading ?? 0 };
-        const story = incidentStory(inc.kind, v);
+        const story = incidentStory(ctx.db, inc.kind, v);
         const noted = inc.kind === 'dailies' || inc.kind === 'overrun' || inc.kind === 'postdelay';
         const item = inbox(play, date, 'production', story.title, memo(`memo_incident_${inc.kind}`, v), !noted, p.id);
         item.incidentId = inc.id;

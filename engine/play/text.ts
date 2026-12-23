@@ -18,6 +18,10 @@ export function fillTemplate(t: string, vars: Record<string, string | number>): 
 const POSSESSIVE = /s([’'])s\b/g;
 export const tidyPossessive = (t: string) => t.replace(POSSESSIVE, 's$1');
 
+/** A fixed phrase the game uses in one place, unless the universe's tone has its own (headlines.json `fixed.<key>`). */
+export const phrase = (db: Database, key: string, fallback: string, vars: Record<string, string | number> = {}): string =>
+  fillTemplate(db.lists[`headlines.fixed.${key}`]?.[0] ?? fallback, vars);
+
 /** One variant of a headlines.json template, filled. Falls back to `fallback` when no pack has the key. */
 export function headline(db: Database, rng: Rng, key: string, vars: Record<string, string | number>, fallback = ''): string {
   const list = db.lists[`headlines.${key}`] ?? [];

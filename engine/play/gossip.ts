@@ -21,7 +21,7 @@ import { Rng } from '../rng/rng';
 import { rivalSlate } from './desk';
 import type { Incident } from './incidents';
 import type { Booking, PlaySave, Production } from './state';
-import { freshHeadline } from './text';
+import { freshHeadline, phrase } from './text';
 
 export type RumorKind = 'set' | 'rival' | 'casting' | 'behaviour' | 'date';
 
@@ -111,6 +111,8 @@ const SET_WHAT: Record<string, string> = {
   trouble: 'trouble on the set', buzz: 'great dailies',
 };
 
+const setWhat = (ctx: SimContext, k: string) => phrase(ctx.db, `set_${k}`, SET_WHAT[k] ?? k);
+
 const personName = (ctx: SimContext, id: string | undefined) => {
   const p = id ? ctx.db.actors[id] ?? ctx.db.directors[id] : undefined;
   return p ? `${p.name.first} ${p.name.last}` : 'someone';
@@ -160,7 +162,7 @@ function setRumor(rc: RumorContext, g: GossipState, truth: boolean): Draft | und
   if (!options.length) return undefined;
   const { p, k } = rc.rng.pick(options);
   const vars = setVars(ctx, play, p);
-  return { kind: 'set', claim: k, subject: p.id, what: `${SET_WHAT[k]} on ‘${vars.title}’`, settleBy: absWeek(p.release) + 26, key: `gossip_set_${k}`, vars };
+  return { kind: 'set', claim: k, subject: p.id, what: `${setWhat(ctx, k)} on ‘${vars.title}’`, settleBy: absWeek(p.release) + 26, key: `gossip_set_${k}`, vars };
 }
 
 function setVars(ctx: SimContext, play: PlaySave, p: Production) {
@@ -267,7 +269,7 @@ function behaviourRumor(rc: RumorContext, g: GossipState, truth: boolean): Draft
   const isDirector = !!ctx.db.directors[p.id];
   return {
     kind: 'behaviour', claim, subject: p.id, about: b.stat, settleBy: now + cfgOf(ctx).behaviourHorizonWeeks,
-    what: `${name} ${b.what}`, key: b.key, vars: { star: name, role: isDirector ? 'director' : 'actor', they: 'they' },
+    what: `${name} ${phrase(ctx.db, `behaviour_${claim}`, b.what)}`, key: b.key, vars: { star: name, role: isDirector ? 'director' : 'actor', they: 'they' },
   };
 }
 
@@ -336,7 +338,7 @@ export function leakRumor(rc: RumorContext, g: GossipState, p: Production, inc: 
   const title = p.pitch.script.title;
   const r: Rumor = {
     id: `r${g.next++}`, week: rc.now, sourceId: source.id, kind: 'set', claim, subject: p.id, leak: true,
-    what: `${SET_WHAT[claim]} on ‘${title}’`, settleBy: absWeek(p.release) + 26,
+    what: `${setWhat(rc.ctx, claim)} on ‘${title}’`, settleBy: absWeek(p.release) + 26,
     text: voice(rc, source, leakText, true), truth: true,
   };
   g.rumors.push(r);
