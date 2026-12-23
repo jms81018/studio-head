@@ -41,6 +41,8 @@ export function selectArrivals(
     const arrives = arrivalYear(person, list, o.startYear);
     const always = o.always.has(id);
     if (arrives === undefined || arrives > o.endYear) continue;
+    // Past 60 it is a long career the source files under television or the stage, not a newcomer.
+    if (!always && arrives - Number(person.born!.slice(0, 4)) > 60) continue;
     if (!always && list.filter((c) => c.weight > 0.1).length < 2) continue;
     const fame = best.get(id) ?? { box: 0, known: 0, awards: 0, score: 0 };
     pool.push({ id, person, fame, later: fame.score, arrives, why: always ? 'always include' : 'known name' });
