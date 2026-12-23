@@ -57,7 +57,7 @@ People whose careers begin after the start arrive during the game, up to the las
 
 - **When:** the year of their first billed film, or the January after they turn 18 if that is later. Someone who only worked as a child before the start comes back
   as an adult. Someone who had only unbilled bits before the start arrives with their first billed part.
-- **Who:** 20 actors and 3 directors a year (`--new-actors`, `--new-directors`), those who became most famous by the measure above, with at least two billed films and no older than 60 on arrival. Anyone on the
+- **Who:** 15 actors and 3 directors a year (`--new-actors`, `--new-directors`), those who became most famous by the measure above, with at least two billed films and no older than 60 on arrival. Anyone on the
   always-include list comes whatever their fame.
 - **Promise:** how far they really went, compared with people who arrived within two years of them, gives each a rank. The rank gets the peak draw it has among the newcomers the base
   game invents (most around 45, about one in twelve a star in the making). They start small and have to earn it, so nobody is sure to become who they did in real life.

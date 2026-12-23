@@ -27,7 +27,7 @@ const ACTORS = Number(arg('actors') ?? 500);
 const DIRECTORS = Number(arg('directors') ?? 60);
 const STUDIOS = 18;
 /** New people a year, keeping the working pool about level (docs/importer.md). */
-const NEW_ACTORS = Number(arg('new-actors') ?? 20);
+const NEW_ACTORS = Number(arg('new-actors') ?? 15);
 const NEW_DIRECTORS = Number(arg('new-directors') ?? 3);
 /** The last full year of real films. */
 const END = Math.max(START + 4, new Date().getUTCFullYear() - 1);
