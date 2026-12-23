@@ -6,12 +6,36 @@ import {
   genreSkills, type GenreSkill, type ActorOption, type Booking, type CastSlot, CONTENT_TAGS, genreContent, ratingEffects, type ContentTag,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
-import { GenreCells, GenreHeads, RangeBar, SortHead, Stat } from '../components/bits';
+import { GENRE_NOTE, GenreCells, GenreHeads, SKILL_NOTE, SkillKey, RangeBar, SortHead, Stat } from '../components/bits';
 import { crowdLevel, dateLabel, money, personName, seasonLabel, textOn } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 
 const scopeLabel = (s: number) => (s < 0.75 ? 'Small' : s < 1.25 ? 'Standard' : s < 1.75 ? 'Big' : 'Epic');
 const gradeClass = (g: string) => (g.startsWith('A') ? 'hi' : g.startsWith('B') ? 'mid' : g.startsWith('C') ? 'lo' : 'vlo');
+
+/** The director and cast picked so far, kept in view beside Back and Next in every step. */
+function CastSoFar({ onPick }: { onPick?: (part: number) => void }) {
+  const g = useGame();
+  const ctx = ctxOf(g);
+  const { offer, directorId, cast, suggested } = g.draft;
+  if (!ctx || !offer) return <div className="sofar"><span className="sub">No script picked yet.</span></div>;
+  const director = directorId ? ctx.db.directors[directorId] : undefined;
+  const parts = scriptParts(ctx, offer.pitch.script);
+  const picked = parts.flatMap((p, i) => { const a = cast[i]?.role === p.role ? ctx.db.actors[cast[i]!.personId] : undefined; return a ? [{ p, i, a }] : []; });
+  const open = parts.filter((p, i) => !p.optional && !picked.some((x) => x.i === i)).length;
+  return (
+    <div className="sofar" aria-label="Picked so far">
+      <b className="sofar-film">{offer.pitch.script.title}</b>
+      {director && <span className="sofar-who" title={`Director: ${personName(director)}`}><Portrait person={director} size={24} /><span>{personName(director)}<em>director</em></span></span>}
+      {picked.map(({ p, i, a }) => {
+        const body = <><Portrait person={a} size={24} /><span>{personName(a)}<em>{suggested?.includes(p.id) ? 'suggested' : roleName(p.role).toLowerCase()}</em></span></>;
+        const title = `${personName(a)} as ${p.character.name}`;
+        return onPick ? <button type="button" key={p.id} className="sofar-who" title={title} onClick={() => { onPick(i); scrollTo({ top: 0 }); }}>{body}</button> : <span key={p.id} className="sofar-who" title={title}>{body}</span>;
+      })}
+      {open > 0 && <span className="sub">{open} part{open === 1 ? '' : 's'} open</span>}
+    </div>
+  );
+}
 
 // ─── Pitch ──────────────────────────────────────────────────────────────────
 
@@ -60,7 +84,7 @@ export function PitchStep() {
         <h2 className="pitch-group">On the desk</h2>
       </>)}
       <div className="pitches">{g.offers.map((o) => card(o))}</div>
-      <div className="next">
+      <div className="next"><CastSoFar />
         {sel && !selHeld && <span className="sub">{buyBlock.join(' ')}</span>}
         {sel && !selHeld && <button disabled={buyBlock.length > 0} onClick={g.buyDraftScript} title="Pay for the script now and keep it in development">Buy and hold</button>}
         <button className="primary" disabled={!sel || full} onClick={() => g.setPhase('director')}>{selHeld ? 'Develop it →' : 'Buy the script →'}</button>
@@ -89,9 +113,10 @@ export function DirectorStep() {
     <div>
       <h1>Hire a director</h1>
       <p className="lede">"Handling" is how well they'd execute <i>{offer.pitch.script.title}</i>: their craft, vision and work with actors, plus experience in {genre.name.toLowerCase()}. A great director lifts a script; a weak one wastes it.</p>
+      <SkillKey kind="director" />
       <div className="tablewrap"><table className="dense pick">
         <thead>
-          <tr className="groups"><th colSpan={3} /><th colSpan={4}>Skills</th><th /><th colSpan={genres.length}>Handling by genre · ▲ strength ▼ weakness</th><th colSpan={2} /></tr>
+          <tr className="groups"><th colSpan={3} /><th colSpan={4} title={SKILL_NOTE.director}>Directing skills</th><th /><th colSpan={genres.length} title={GENRE_NOTE.director}>Genre fit · ▲ strength ▼ weakness</th><th colSpan={2} /></tr>
           <tr><th></th><th>Director</th><th>Age</th>
             {([['vision', 'Vis'], ['craft', 'Craft'], ['actorDirection', 'Actors'], ['commercial', 'Comm'], ['handling', 'This film']] as const).map(([id, label]) => <SortHead key={id} id={id} label={label} sort={sort} onSort={setSort} />)}
             <GenreHeads genres={genres} sort={sort} onSort={setSort} current={genre.id} />
@@ -115,7 +140,7 @@ export function DirectorStep() {
           ))}
         </tbody>
       </table></div>
-      <div className="next">
+      <div className="next"><CastSoFar />
         <button onClick={() => g.setPhase('pitch')}>← Back</button>
         <button className="primary" disabled={!g.draft.directorId} onClick={() => g.setPhase('cast')}>Cast the film →</button>
       </div>
@@ -228,9 +253,10 @@ export function CastStep() {
         <div className="castrest-total"><span className="sub">Cast so far</span><b>{money(total)}</b></div>
       </div>
       <h2>{part.character.name} <span className="sub">{roleName(role).toLowerCase()} · {part.character.type.toLowerCase()} · {genderName(part.character.gender)}{part.character.age.min}–{part.character.age.max} · {part.character.traits.join(', ')}</span></h2>
+      <SkillKey kind="actor" />
       <div className="tablewrap"><table className="dense pick">
         <thead>
-          <tr className="groups"><th colSpan={5} /><th colSpan={6}>Skills</th><th colSpan={genres.length}>Fit by genre · ▲ strength ▼ weakness</th><th colSpan={2} /></tr>
+          <tr className="groups"><th colSpan={6} /><th colSpan={5} title={SKILL_NOTE.actor}>Acting skills</th><th colSpan={genres.length} title={GENRE_NOTE.actor}>Genre fit · ▲ strength ▼ weakness</th><th colSpan={2} /></tr>
           <tr><th></th><th>Actor</th><th>Age</th>
             {([['suit', 'For the part'], ['fit', 'Fit'], ['draw', 'Draw'], ['charisma', 'Char'], ['range', 'Range'], ['action', 'Action'], ['comedy', 'Comedy'], ['drama', 'Drama']] as const).map(([id, label]) => <SortHead key={id} id={id} label={label} sort={sort} onSort={setSort} />)}
             <GenreHeads genres={genres} sort={sort} onSort={setSort} current={genre.id} />
@@ -261,7 +287,7 @@ export function CastStep() {
           })}
         </tbody>
       </table></div>
-      <div className="next">
+      <div className="next"><CastSoFar onPick={setSlot} />
         <button onClick={() => g.setPhase('director')}>← Back</button>
         {suggested.size > 0 ? <span className="sub">Keep or discard the suggested picks to go on.</span> : missing > 0 && <span className="sub">{missing} part{missing === 1 ? '' : 's'} to fill</span>}
         <button className="primary" disabled={missing > 0 || suggested.size > 0} onClick={() => g.setPhase('production')}>Into production →</button>
@@ -324,7 +350,7 @@ export function ProductionStep() {
         })}
       </div>
       <ContentPanel />
-      <div className="next">
+      <div className="next"><CastSoFar />
         <button onClick={() => g.setPhase('cast')}>← Back</button>
         <button className="primary" onClick={() => g.setPhase('release')}>Plan the release →</button>
       </div>
@@ -451,7 +477,7 @@ export function ReleaseStep() {
           </div>
         </>
       )}
-      <div className="next">
+      <div className="next"><CastSoFar />
         <button onClick={() => g.setPhase('production')}>← Back</button>
         {problems.length > 0 && <span className="bad">{problems.join(' ')}</span>}
         {costs && !problems.length && <span className="sub">{money(costs.upfront)} now, {money(costs.marketing)} for the campaign {ctx.cfg.studioSim.marketingWeeksBefore} weeks before release.</span>}

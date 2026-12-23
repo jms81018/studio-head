@@ -3,7 +3,7 @@ import {
   absWeek, actorFee, directorFee, genreSkills, hiddenRanges, historyFilms, isWorking, personStatsAt,
   type Actor, type Booking, type Director, type PlaySave,
 } from '../../../engine';
-import { GenreCells, GenreHeads, GenreList, RangeBar, SortHead, Stat } from '../components/bits';
+import { GENRE_NOTE, SKILL_NOTE, SkillKey, GenreCells, GenreHeads, GenreList, RangeBar, SortHead, Stat } from '../components/bits';
 import { Portrait } from '../components/Portrait';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
@@ -91,9 +91,14 @@ export function Talent() {
           <span className="sub">{rows.length} of {all.length}</span>
         </span>
       </div>
+      <SkillKey kind={kind} />
       <div className="h-scrollbox">
         <table className="h-table num talent">
           <thead>
+            <tr className="groups">
+              <th colSpan={kind === 'actor' ? 5 : 4} /><th colSpan={cols.length - (kind === 'actor' ? 1 : 0)}>{kind === 'actor' ? 'Acting skills' : 'Directing skills'}</th>
+              <th colSpan={genres.length}>Genre fit · ▲ strength ▼ weakness</th><th colSpan={3} />
+            </tr>
             <tr>
               <th /><th /><th>Name</th><SortHead id="age" label="Age" sort={key} onSort={setSort} />
               {cols.map(([id, label]) => <SortHead key={id} id={id} label={label} sort={key} onSort={setSort} />)}
@@ -168,13 +173,16 @@ export function PersonPage({ personId }: { personId: string }) {
       {p.bio && <p className="h-deck">{p.bio}</p>}
       <div className="person-grid">
         <section>
-          <h3 className="h-kicker">Skills</h3>
-          <div className="genrelist one">{Object.entries(stats).map(([k, v]) => <div key={k}><span>{LABEL[k] ?? k}</span><Stat v={v} /><i /></div>)}</div>
+          {stats.draw !== undefined && <><h3 className="h-kicker">Fame</h3><div className="genrelist one"><div><span>Draw</span><Stat v={stats.draw} /><i /></div></div></>}
+          <h3 className="h-kicker">{kind === 'actor' ? 'Acting skills' : 'Directing skills'}</h3>
+          <p className="skillnote">{SKILL_NOTE[kind]}</p>
+          <div className="genrelist one">{Object.entries(stats).filter(([k]) => k !== 'draw').map(([k, v]) => <div key={k}><span>{LABEL[k] ?? k}</span><Stat v={v} /><i /></div>)}</div>
           <h3 className="h-kicker">What you know about them</h3>
           {Object.entries(hidden).map(([k, r]) => <RangeBar key={k} label={LABEL[k] ?? k} r={r} bad={k === 'ego' || k === 'leakRisk'} />)}
         </section>
         <section>
-          <h3 className="h-kicker">Genres</h3>
+          <h3 className="h-kicker">Genre fit</h3>
+          <p className="skillnote">{GENRE_NOTE[kind]}</p>
           <GenreList skills={genreSkills(ctx, kind, p, save.date)} />
         </section>
         <section>

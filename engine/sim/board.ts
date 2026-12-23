@@ -3,6 +3,7 @@
  * balance report can say how often each bot level meets them). Goals are pack data (board_goals.json).
  * Information only until step 8: confidence moves no money and blocks nothing.
  */
+import { tidyPossessive } from '../play/text';
 import type { BoardGoalTemplate, Studio } from '../model/entities';
 import { Rng } from '../rng/rng';
 import { convertMoney } from './economy';
@@ -96,8 +97,8 @@ export function eraScale(ctx: SimContext, year: number): number {
 }
 
 const goalText = (ctx: SimContext, t: BoardGoalTemplate, target: number, rival?: Studio) =>
-  t.text.replace('{target}', MONEY.has(t.kind) ? money(target) : String(target))
-    .replace('{rival}', rival?.name ?? 'our rivals').replace('{genres}', genreNames(ctx, t.genres));
+  tidyPossessive(t.text.replace('{target}', MONEY.has(t.kind) ? money(target) : String(target))
+    .replace('{rival}', rival?.name ?? 'our rivals').replace('{genres}', genreNames(ctx, t.genres)));
 
 /** How a goal from a past year read (undefined if its pack is no longer loaded). */
 export function pastGoalText(ctx: SimContext, studio: Studio, goal: { id: string; target: number }): string | undefined {

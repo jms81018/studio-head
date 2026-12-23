@@ -416,6 +416,9 @@ pack's `_readme` key lists every moment and its placeholders.
   `leak_<same kinds>` the trade headlines when one reaches the press. `{star}` is the person involved
   and `{amount}` an overrun's cost.
 
+`exit_poll_good`, `exit_poll_mixed` and `exit_poll_bad` are what the lobby says on Friday night of your
+opening weekend. They can use `{star}` and `{title}`.
+
 ### Names (`names.json`)
 
 `names.first.male`, `names.first.female` and `names.last` feed generated people (newcomers during play).

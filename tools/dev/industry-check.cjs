@@ -42,7 +42,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.locator('.industry tbody tr:not(.you)').first().click();
   must(await page.locator('.studiopage').count() === 1, 'a studio row opens its page');
   must(await page.locator('.comingrow').count() > 0, 'their dated films are listed');
-  await page.screenshot({ path: out + 'page-studio.png', fullPage: true });
+  await page.screenshot({ path: out + 'page-studio-rival.png', fullPage: true });
   await fits('a studio page');
   await btn('All studios').click();
   await page.locator('.industry tr.you').click();

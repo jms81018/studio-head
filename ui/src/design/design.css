@@ -238,7 +238,7 @@
 .ev-title { text-align: center; font: 400 clamp(26px, 4vw, 52px)/1 var(--ev-display); color: #ffd23f; text-shadow: 0 0 18px #ffd23f88, 3px 3px 0 #000; margin: 8px 0 2px; text-transform: uppercase; }
 .ev-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: end; margin-top: 14px; }
 .ev-fighter { text-align: center; }
-.ev-fighter .h-poster { max-width: 230px; margin: 0 auto; box-shadow: 0 0 0 3px #000, 0 0 30px color-mix(in srgb, var(--side) 60%, transparent); }
+.ev-fighter .h-poster { max-width: 150px; margin: 0 auto; box-shadow: 0 0 0 3px #000, 0 0 30px color-mix(in srgb, var(--side) 60%, transparent); }
 .ev-fighter .nm { margin-top: 12px; font: 400 clamp(18px, 2.2vw, 28px)/1 var(--ev-display); color: var(--side); text-shadow: 3px 3px 0 #000; text-transform: uppercase; }
 .ev-fighter .stu { font: 600 14px var(--ev-label); letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
 .ev-mid { text-align: center; padding-bottom: 10px; }
@@ -680,3 +680,42 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .newsweeks .namelink, .rumors .namelink { text-decoration: underline; text-decoration-color: #0004; text-underline-offset: 2px; }
 .h-table .nm { white-space: nowrap; } .rumortext { font: 14px/1.35 var(--f-body); }
 @media (max-width: 1000px) { .newsweeks { columns: 1; } }
+
+/* ─── Opening weekend in stages ──────────────────────────────────────────── */
+.ev-in { padding-bottom: 90px; }
+.ev-nobody { display: grid !important; place-items: center; background: #000 !important; color: var(--ev-glow2); font: 400 18px var(--ev-display); }
+.ev-stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; list-style: none; margin: 16px 0 0; padding: 0; }
+.ev-stages li { text-align: center; font: 700 15px var(--ev-label); letter-spacing: .1em; text-transform: uppercase; padding: 6px 4px; border-bottom: 4px solid #ffffff2e; color: #ffffffb0; }
+.ev-stages li.on { border-color: #ffd23f; color: #ffd23f; } .ev-stages li.done { border-color: var(--ev-glow2); }
+.ev-stages button { all: unset; cursor: pointer; color: #fff; } .ev-stages button:hover { text-decoration: underline; } .ev-stages button:focus-visible { outline: 2px solid #fff; }
+.ev-stage { min-height: 260px; } .ev-stage .ev-under { margin-top: 12px; } .ev-stage .ev-reviews { margin-top: 12px; }
+.ev .wait { visibility: hidden; }
+.ev-note { font: 500 14px var(--ev-label); opacity: .85; margin: 12px 0 0; }
+.ev-exit { display: flex; gap: 12px; align-items: center; margin: 14px 0 0 !important; font: 500 16px var(--ev-label); } .ev-exit b { font: 400 44px/1 var(--ev-display); color: #fff; flex: none; }
+.ev-feud h3 b { color: var(--ev-glow); }
+.ev-review .by { opacity: .8; }
+.ev-figs.mid { justify-content: center; align-items: center; } .ev-figs .wide { font: 600 17px var(--ev-label); text-transform: none; letter-spacing: 0; }
+.ev-race { display: grid; grid-template-columns: 170px minmax(0, 1fr) 90px; gap: 2px 10px; align-items: center; margin: 8px 0; font: 700 16px var(--ev-label); color: var(--side); }
+.ev-race .track { height: 24px; background: #2a1838; } .ev-race .track i { display: block; height: 100%; background: var(--side); transition: width .8s cubic-bezier(.2, .8, .3, 1); }
+.ev-race b { font: 400 22px var(--ev-display); color: #fff; text-align: right; } .ev-race em { grid-column: 2; font: 400 13px var(--ev-readout); color: #ffffffc0; }
+.ev-meter .ev-winner { margin: 18px 0 4px; } .ev-meter .stamp { font-size: 24px; }
+.ev-falls { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 12px; margin-top: 12px; }
+.ev-fall { background: #0d0414e6; border-top: 4px solid var(--ev-glow); padding: 10px 12px; font: 500 15px/1.35 var(--ev-label); animation: ev-in .3s both; }
+.ev-fall h3 { margin: 0 0 6px; font: 400 17px var(--ev-display); color: #ffd23f; text-transform: uppercase; } .ev-fall p { margin: 0 0 7px; } .ev-fall em { font-style: normal; opacity: .8; }
+.ev-fall .w, .ev-move .w { color: #5dffc8; } .ev-fall .l, .ev-move .l { color: #ff8fa8; }
+.ev-move { display: grid; grid-template-columns: 16px 1fr auto; gap: 6px; padding: 3px 0; border-bottom: 1px solid #ffffff1f; } .ev-move em { display: block; font-size: 13px; }
+.ev > .ev-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; margin: 0; padding: 12px; background: #0d0414f2; border-top: 3px solid var(--ev-glow); }
+@media (prefers-reduced-motion: reduce) { .ev *, .ev { animation: none !important; transition: none !important; } }
+
+/* ─── Greenlight: Back, Next and the cast so far stay in view ────────────── */
+.h-greenlight .next { position: sticky; bottom: 0; z-index: 4; background: #f7f4ec; border: 1px solid #0004; border-top: 3px solid var(--ink); padding: 7px 10px; box-shadow: 0 -4px 12px #0003; }
+.h-greenlight .next button { flex: none; } .h-greenlight .next > .sub, .h-greenlight .next > .bad { max-width: 230px; }
+.sofar { flex: 1; min-width: 0; display: flex; gap: 5px 10px; align-items: center; flex-wrap: wrap; max-height: 68px; overflow-y: auto; font: 13px/1.15 var(--f-head); color: var(--ink); }
+.sofar-film { font-size: 15px; } .sofar-who { display: inline-flex; gap: 5px; align-items: center; text-align: left; color: var(--ink); }
+.h-greenlight .next button.sofar-who { background: none; border: 0; padding: 0; min-height: 0; font: inherit; letter-spacing: 0; text-transform: none; color: var(--ink); cursor: pointer; } .h-greenlight .next button.sofar-who:hover { text-decoration: underline; }
+.sofar-who em { display: block; font-style: normal; font-size: 12px; color: #4d473b; }
+
+/* ─── Skill groups and studio pages ──────────────────────────────────────── */
+.skillkey { display: flex; flex-wrap: wrap; gap: 2px 24px; margin: 4px 0 6px; font: 13px/1.35 var(--f-head); color: var(--ink); } .skillnote { margin: 0 0 5px; font: 12.5px/1.35 var(--f-head); color: #4d473b; }
+.h-table.talent tr.groups th { font: 700 12px var(--f-head); }
+.studio-cols { columns: 3 260px; column-gap: 28px; font: 13px var(--f-head); } .studio-cols > section { break-inside: avoid; margin-bottom: 12px; } .studio-cols > section > .h-kicker { margin-top: 0; }

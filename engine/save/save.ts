@@ -6,6 +6,7 @@
  * Where saves are stored is the platform's job (IndexedDB in the browser, files in the desktop
  * build), behind the SaveStore interface below.
  */
+import { tidyPossessive } from '../play/text';
 import { z } from 'zod';
 import type { LoadedPack } from '../content/loader';
 import { Rating } from '../model/common';
@@ -287,7 +288,12 @@ export function readSaveFile(raw: unknown, loadedPacks: readonly LoadedPack[]): 
     else if (cur !== p.version) warnings.push(`Made with "${p.id}" ${p.version}; you have ${cur}. Some details may differ.`);
   }
   for (const id of now.keys()) if (!parsed.data.packs.some((p) => p.id === id)) warnings.push(`The pack "${id}" wasn't part of this save; its content joins the world now.`);
-  return { save: parsed.data as unknown as SaveFile, warnings };
+  const save = parsed.data as unknown as SaveFile;
+  // Goals keep the wording they were set with; saves from before the fix say "Pictures's".
+  const board = save.play.board;
+  for (const g of [...(board?.proposed ?? []), ...(board?.goals ?? [])]) g.text = tidyPossessive(g.text);
+  for (const i of save.play.inbox ?? []) if (typeof i.body === 'string') i.body = tidyPossessive(i.body);
+  return { save, warnings };
 }
 
 /** One row of a save list: what the store keeps beside the save. */

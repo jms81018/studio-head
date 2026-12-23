@@ -6,7 +6,7 @@ import {
   type Actor, type Director, type LoadResult, type Property,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
-import { GenreList } from '../components/bits';
+import { GENRE_NOTE, GenreList } from '../components/bits';
 
 /** Stand-in for a save's seed: the hidden-stat ranges a brand new studio head would see. */
 const DEV_SAVE_SEED = 'dev';
@@ -187,7 +187,8 @@ function PersonCard({ person, kind, res, credits, year }: {
           {profile.reputation && <><dt>Reputation</dt><dd>{profile.reputation}</dd></>}
         </dl>
       )}
-      <h3>Genre skills <span className="sub">in {year}</span></h3>
+      <h3>Genre fit <span className="sub">in {year}</span></h3>
+      <p className="sub">{GENRE_NOTE[kind]}</p>
       <GenreList skills={skills} />
       {kind === 'actor' && (
         <>

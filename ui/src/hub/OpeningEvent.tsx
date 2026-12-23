@@ -1,13 +1,31 @@
-import { useEffect, useMemo, useState } from 'react';
-import { crowdReaction, feudRecord, heatZone, personStatsAt, playContext, rivalFor, trackingFor, type PlaySave } from '../../../engine';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { heatZone, openingStory, personStatsAt, type OpeningStory, type RecordNote } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, gameOf, useGame } from '../game/store';
 import { FilmPoster, RecordPoster } from '../design/art';
 import { useSkin } from '../design/theme';
 
+const STAGES = ['Friday night', 'The reviews', 'The weekend', 'The fallout'] as const;
+const REVIEWS_SHOWN = 6;
+const STAT: Record<string, string> = { draw: 'draw', range: 'range', charisma: 'charisma', action: 'action', comedy: 'comedy', drama: 'drama', vision: 'vision', craft: 'craft' };
+const KIND: Record<string, string> = { opening: 'opening weekend', critic: 'reviews', audience: 'audience score' };
+
+/** Counts up to `steps`, one beat at a time; `finish` jumps to the end. Still for players who ask for less motion. */
+function useBeats(steps: number, delay: (step: number) => number, key: string) {
+  const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const [at, setAt] = useState({ key, n: still ? steps : 0 });
+  const n = at.key === key ? at.n : still ? steps : 0;
+  useEffect(() => {
+    if (n >= steps) return;
+    const t = setTimeout(() => setAt({ key, n: n + 1 }), delay(n));
+    return () => clearTimeout(t);
+  }, [n, steps, key]);
+  return { n, done: n >= steps, finish: () => setAt({ key, n: steps }) };
+}
+
 /**
- * Opening weekend as a main event: the pay-per-view layer. Colours and fonts come from the
- * active era skin's event block. The crowd meter shows how the opening did against tracking.
+ * Opening weekend as a main event, in four stages the player steps through: Friday's estimate and the exit polls,
+ * the reviews, the weekend against the rival, and the fallout. Colours and fonts come from the era skin's event block.
  */
 export function OpeningEvent({ productionId }: { productionId: string }) {
   const g = useGame();
@@ -16,50 +34,32 @@ export function OpeningEvent({ productionId }: { productionId: string }) {
   const skin = useSkin();
   const p = game.play.slate.find((x) => x.id === productionId);
   const r = p?.result;
+  const story = useMemo(() => openingStory(g.base!, game, productionId), [g.base, g.save, g.world, productionId]);
+  const [stage, setStage] = useState(0);
+  const next = useRef<HTMLButtonElement>(null);
+  const lit = story ? Math.round(story.crowd / 5) : 0;
+  const steps = [lit + 3, Math.min(REVIEWS_SHOWN, r?.reviews.length ?? 0) + 2, 3, 4][stage]!;
+  const beat = useBeats(steps, (n) => (stage === 0 ? (n === 0 ? 900 : n > 1 && n <= lit + 1 ? 60 : 500) : stage === 1 ? 600 : stage === 2 ? 900 : 350), `${productionId}:${stage}`);
+  useEffect(() => { next.current?.focus({ preventScroll: true }); }, [stage]);
 
-  // Tracking as it stood before release: leave out the stat changes this film itself caused.
-  const view = useMemo(() => {
-    if (!p || !r) return null;
-    const own = new Set(r.statChanges.map((c) => JSON.stringify(c)));
-    const beforePlay: PlaySave = { ...game.play, statChanges: game.play.statChanges.filter((c) => !own.has(JSON.stringify(c))) };
-    const beforeCtx = playContext(g.base!, beforePlay);
-    const tracking = trackingFor(beforeCtx, beforePlay, p);
-    const rival = rivalFor(ctx, game.play, p);
-    const feud = rival && rival.film.studioId !== game.play.studioId ? feudRecord(ctx, game, game.play.studioId, rival.film.studioId) : undefined;
-    return { tracking, rival, feud, crowd: crowdReaction(ctx, r.boxOffice.openingWeekend, tracking.opening) };
-  }, [p, r, ctx, game, g.base]);
-
-  // 0 = card, 1..20 = meter filling, then figures, verdict, reviews.
-  const [tick, setTick] = useState(0);
-  const lit = view ? Math.round(view.crowd / 5) : 0;
-  const end = lit + 4;
-  useEffect(() => {
-    if (tick >= end) return;
-    const t = setTimeout(() => setTick((x) => x + 1), tick === 0 ? 700 : tick <= lit ? 70 : 500);
-    return () => clearTimeout(t);
-  }, [tick, end, lit]);
-
-  if (!p || !r || !view || !skin) return null;
-  const done = tick >= end;
+  if (!p || !r || !story || !skin) return null;
   const studio = ctx.db.studios[game.play.studioId]!;
   const e = skin.event;
   const leads = p.cast.filter((c) => c.role === 'lead' || c.role === 'voice').map((c) => ctx.db.actors[c.personId]!).filter(Boolean);
-  const rv = view.rival;
-  const rLeadId = rv?.film.credits.find((c) => c.role === 'lead')?.personId;
-  const rLead = rLeadId ? ctx.db.actors[rLeadId] : undefined;
+  const rv = story.rival;
+  const rStudio = rv ? ctx.db.studios[rv.film.studioId] : undefined;
+  const rLead = ctx.db.actors[rv?.film.credits.find((c) => c.role === 'lead' || c.role === 'voice')?.personId ?? ''];
   const lead = leads[0];
-  const draw = (a: typeof lead) => (a ? Math.round(personStatsAt(ctx.cfg, a, p.release, ctx.statChanges).stats.draw!) : '—');
-  const opening = r.boxOffice.openingWeekend;
-  const won = rv ? opening >= rv.film.opening : true;
-  const zone = skin.heatZones[heatZone(view.crowd)]!;
-  const stampText = rv ? (won ? `${studio.shortName} takes the weekend` : `${rv.film.title} wins the weekend`) : opening >= view.tracking.opening ? 'Beat the tracking' : 'Under the tracking';
-  const stampColor = won && opening >= view.tracking.opening * 0.85 ? '#5dffc8' : 'var(--ev-glow)';
+  // Draw as it stood going in; the fallout shows where it went.
+  const draw = (a: typeof lead) => (a ? story.stars.find((x) => x.personId === a.id && x.stat === 'draw')?.from ?? Math.round(personStatsAt(ctx.cfg, a, p.release, ctx.statChanges).stats.draw!) : '—');
+  const known = stage > 2 || (stage === 2 && beat.n >= 2);
   const finished = game.play.films.find((f) => f.id === p.id);
-  const close = () => g.setView({ kind: 'hub' });
+  const last = stage === STAGES.length - 1;
+  const go = () => (beat.done ? setStage(stage + 1) : beat.finish());
 
   return (
-    <div className={`ev ${e.grid ? 'grid' : ''} ${e.scanlines ? 'scan' : ''}`} onClick={!done ? () => setTick(end) : undefined} role="dialog" aria-label={`${e.title}: ${p.pitch.script.title}`}>
-      <div className="ev-in">
+    <div className={`ev ${e.grid ? 'grid' : ''} ${e.scanlines ? 'scan' : ''}`} role="dialog" aria-label={`${e.title}: ${p.pitch.script.title}`}>
+      <div className="ev-in" onClick={() => !beat.done && beat.finish()}>
         <div className="ev-top"><span className="live">Live</span><span>{e.title} · {dateLabel(p.release)}</span><span>{skin.trade.name}</span></div>
         <h1 className="ev-title">{e.title}</h1>
         <div className="ev-card">
@@ -74,66 +74,165 @@ export function OpeningEvent({ productionId }: { productionId: string }) {
               <div><b>{lead ? personName(lead) : '—'}</b><span>Star</span><b>{rLead ? personName(rLead) : rv ? 'Unknowns' : '—'}</b></div>
               <div><b>{draw(lead)}</b><span>Draw</span><b>{rv ? draw(rLead) : '—'}</b></div>
               <div><b>{money(p.budget + p.costs.fees)}</b><span>Budget</span><b>{rv ? money(rv.film.budget) : '—'}</b></div>
-              <div><b>{money(view.tracking.opening)}</b><span>Tracking</span><b>{rv ? money(rv.tracking) : '—'}</b></div>
-              <div><b>{tick > lit ? money(opening) : '…'}</b><span>Opened</span><b>{rv ? (tick > lit ? money(rv.film.opening) : '…') : '—'}</b></div>
+              <div><b>{money(story.tracking.opening)}</b><span>Tracking</span><b>{rv ? money(rv.tracking) : '—'}</b></div>
+              <div><b>{known ? money(r.boxOffice.openingWeekend) : '…'}</b><span>Opened</span><b>{rv ? (known ? money(rv.film.opening) : '…') : '—'}</b></div>
             </div>
           </div>
           <div className="ev-fighter" style={{ ['--side' as string]: 'var(--ev-away)' }}>
-            {rv ? <RecordPoster film={rv.film} db={ctx.db} studio={ctx.db.studios[rv.film.studioId]?.name ?? 'Independent'} />
-              : <div className="h-poster" style={{ display: 'grid', placeItems: 'center', background: '#000', color: 'var(--ev-glow2)', fontFamily: 'var(--ev-display)', fontSize: 22 }}>NO CHALLENGER</div>}
+            {rv ? <RecordPoster film={rv.film} db={ctx.db} studio={rStudio?.name ?? 'Independent'} />
+              : <div className="h-poster ev-nobody">NO CHALLENGER</div>}
             <div className="nm">{rv?.film.title ?? 'Open weekend'}</div>
-            <div className="stu">{rv ? ctx.db.studios[rv.film.studioId]?.name ?? 'Independent' : 'Nobody dated a film against you'}</div>
+            <div className="stu">{rv ? rStudio?.name ?? 'Independent' : 'Nobody dated a film against you'}</div>
           </div>
         </div>
 
-        <div className="ev-under">
-          <div className="ev-meter">
-            <h3>{e.meterLabel}: <b>{tick > lit ? zone.name : '…'}</b></h3>
-            <div className="ev-vu" aria-label={`${e.meterLabel} ${view.crowd} of 100`}>
-              {Array.from({ length: 20 }, (_, i) => {
-                const c = skin.heatZones[Math.min(4, Math.floor(i / 4))]!.color;
-                return <i key={i} className={i < Math.min(tick, lit) ? 'on' : ''} style={{ color: c }} />;
-              })}
-            </div>
-            <div className="ev-vu-l">{skin.heatZones.map((z) => <span key={z.name}>{z.name}</span>)}</div>
-            <div className="ev-figs">
-              <div>Opening weekend<b>{tick > lit ? money(opening) : '—'}</b></div>
-              <div>vs tracking<b>{tick > lit ? `${opening >= view.tracking.opening ? '+' : ''}${Math.round((opening / Math.max(1, view.tracking.opening) - 1) * 100)}%` : '—'}</b></div>
-              <div>Critics<b>{tick > lit + 1 ? r.criticScore : '—'}</b></div>
-              <div>Audiences<b>{tick > lit + 1 ? r.audienceScore : '—'}</b></div>
-            </div>
-          </div>
-          {view.feud && view.feud.bouts.length > 0 ? (
-            <div className="ev-feud">
-              <h3>{e.feudLabel}</h3>
-              <p>{studio.shortName} vs {ctx.db.studios[view.feud.rivalId]?.shortName}: <b>{view.feud.wins}–{view.feud.losses}</b> in head-to-head openings.</p>
-              {view.feud.bouts.slice(0, 4).map((b) => (
-                <div key={`${b.year}-${b.week}`} className="ev-bout"><em>{b.year}</em><span>{b.ours} vs {b.theirs}</span><span className={b.won ? 'w' : 'l'}>{b.won ? 'W' : 'L'}</span></div>
-              ))}
-            </div>
-          ) : (
-            <div className="ev-feud">
-              <h3>Ringside</h3>
-              {view.tracking.parts.slice(0, 5).map((x) => <div key={x.label} className="ev-bout"><em>{x.value > 0 ? '+' : ''}{x.value}</em><span>{x.label}</span><span /></div>)}
-            </div>
-          )}
-        </div>
+        <ol className="ev-stages">
+          {STAGES.map((s, i) => <li key={s} className={i === stage ? 'on' : i < stage ? 'done' : ''} aria-current={i === stage ? 'step' : undefined}>{i < stage ? <button type="button" onClick={() => setStage(i)}>{s}</button> : s}</li>)}
+        </ol>
+        <section className="ev-stage" aria-live="polite" key={stage}>
+          {stage === 0 && <Friday story={story} n={beat.n} lit={lit} />}
+          {stage === 1 && <Reviews reviews={r.reviews.slice(0, REVIEWS_SHOWN)} critics={r.criticScore} audiences={r.audienceScore} n={beat.n} />}
+          {stage === 2 && <Weekend story={story} n={beat.n} title={p.pitch.script.title} opening={r.boxOffice.openingWeekend} studioName={studio.shortName} />}
+          {stage === 3 && <Fallout story={story} n={beat.n} />}
+        </section>
 
-        {tick > lit + 2 && <div className="ev-winner"><span className="stamp" style={{ color: stampColor }}>{stampText}</span></div>}
-        {tick > lit + 3 && (
-          <div className="ev-reviews">
-            {r.reviews.slice(0, 6).map((v) => (
-              <div key={v.criticId} className={`ev-review ${v.score < 50 ? 'bad' : ''}`}><b>{v.score}</b>“{v.quote}” <span style={{ opacity: .7 }}>— {v.name}, {v.outlet}</span></div>
-            ))}
-          </div>
-        )}
-        {done ? (
-          <div className="ev-actions">
-            <button className="ev-btn" onClick={close}>Back to the office</button>
-            {finished?.id && <button className="ev-btn alt" onClick={() => g.setView({ kind: 'results', filmId: finished.id! })}>Final results</button>}
-          </div>
-        ) : <p className="ev-skip">Click to skip ahead</p>}
-        {done && !finished && <p className="ev-skip">The run plays out week by week on the chart. The books close after {ctx.cfg.pipeline.maxRunWeeks} weeks.</p>}
+      </div>
+      <div className="ev-actions">
+        <button type="button" className="ev-btn alt" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>
+        {last && finished?.id && <button type="button" className="ev-btn alt" onClick={() => g.setView({ kind: 'results', filmId: finished.id! })}>Final results</button>}
+        {!last && <button type="button" ref={next} className="ev-btn" onClick={go}>{beat.done ? `${STAGES[stage + 1]} →` : 'Skip ahead'}</button>}
+      </div>
+    </div>
+  );
+}
+
+function Friday({ story, n, lit }: { story: OpeningStory; n: number; lit: number }) {
+  const skin = useSkin()!;
+  const zone = skin.heatZones[heatZone(story.crowd)]!;
+  const meter = Math.max(0, n - 1);
+  const all = n >= lit + 2;
+  return (
+    <div className="ev-under">
+      <div className="ev-meter">
+        <h3>The Friday estimate</h3>
+        <div className="ev-figs">
+          <div>Friday<b>{n > 0 ? money(story.ours.friday) : '…'}</b></div>
+          <div>On pace for<b>{n > 0 ? money(story.ours.projected) : '…'}</b></div>
+          {story.theirs && <div>Their Friday<b>{n > 0 ? money(story.theirs.friday) : '…'}</b></div>}
+        </div>
+        <p className="ev-note">An early count from Friday's tills. Tracking said {money(story.tracking.opening)}; the weekend can still move it.</p>
+      </div>
+      <div className="ev-feud">
+        <h3>{skin.event.meterLabel}: <b>{all ? zone.name : '…'}</b></h3>
+        <div className="ev-vu" aria-label={`${skin.event.meterLabel} ${story.crowd} of 100`}>
+          {Array.from({ length: 20 }, (_, i) => <i key={i} className={i < Math.min(meter, lit) ? 'on' : ''} style={{ color: skin.heatZones[Math.min(4, Math.floor(i / 4))]!.color }} />)}
+        </div>
+        <div className="ev-vu-l">{skin.heatZones.map((z) => <span key={z.name}>{z.name}</span>)}</div>
+        <p className={`ev-exit ${all ? '' : 'wait'}`}><b>{story.exitGrade}</b><span>from the exit polls. {story.exitLine}</span></p>
+      </div>
+    </div>
+  );
+}
+
+function Reviews({ reviews, critics, audiences, n }: { reviews: { criticId: string; score: number; quote: string; name: string; outlet: string }[]; critics: number; audiences: number; n: number }) {
+  const all = n > reviews.length;
+  return (
+    <>
+      <div className="ev-reviews">
+        {reviews.map((v, i) => (
+          <div key={v.criticId} className={`ev-review ${v.score < 50 ? 'bad' : ''} ${n > i ? '' : 'wait'}`}><b>{v.score}</b>“{v.quote}” <span className="by">— {v.name}, {v.outlet}</span></div>
+        ))}
+      </div>
+      <div className="ev-figs mid">
+        <div>Critics<b>{all ? critics : '…'}</b></div>
+        <div>Audiences<b>{all ? audiences : '…'}</b></div>
+        <div className="wide">{all && (Math.abs(critics - audiences) >= 15 ? (critics > audiences ? 'The critics like it more than the crowd does.' : 'The crowd likes it more than the critics do.') : critics >= 65 ? 'Critics and crowds agree: go.' : critics >= 45 ? 'Critics and crowds agree: it’s fine.' : 'Critics and crowds agree: stay home.')}</div>
+      </div>
+    </>
+  );
+}
+
+function Weekend({ story, n, title, opening, studioName }: { story: OpeningStory; n: number; title: string; opening: number; studioName: string }) {
+  const skin = useSkin()!;
+  const g = useGame();
+  const db = ctxOf(g)!.db;
+  const rv = story.rival;
+  const top = Math.max(1, opening, rv?.film.opening ?? 0, story.tracking.opening);
+  const won = rv ? opening >= rv.film.opening : true;
+  const beatTracking = opening >= story.tracking.opening;
+  const vs = Math.round((opening / Math.max(1, story.tracking.opening) - 1) * 100);
+  const stamp = rv ? (won ? `${studioName} takes the weekend` : `${rv.film.title} wins the weekend`) : beatTracking ? 'Beat the tracking' : 'Under the tracking';
+  const row = (label: string, value: number, projected: number | undefined, side: string) => (
+    <div className="ev-race" style={{ ['--side' as string]: side }}>
+      <span>{label}</span>
+      <span className="track"><i style={{ width: `${n >= 2 ? (100 * value) / top : n >= 1 ? (70 * (projected ?? value)) / top : 0}%` }} /></span>
+      <b>{n >= 2 ? money(value) : '…'}</b>
+      <em>{projected !== undefined && `Friday said ${money(projected)}`}</em>
+    </div>
+  );
+  return (
+    <div className="ev-under">
+      <div className="ev-meter">
+        <h3>The weekend</h3>
+        {row(title, opening, story.ours.projected, 'var(--ev-home)')}
+        {rv && row(rv.film.title, rv.film.opening, story.theirs?.projected, 'var(--ev-away)')}
+        <div className="ev-figs">
+          <div>Against tracking<b>{n >= 2 ? `${vs >= 0 ? '+' : '−'}${Math.abs(vs)}%` : '…'}</b></div>
+          <div>On the chart<b>{n >= 2 ? (story.rank ? `No. ${story.rank}` : 'Off it') : '…'}</b></div>
+        </div>
+        <div className={`ev-winner ${n >= 3 ? '' : 'wait'}`}><span className="stamp" style={{ color: won && opening >= story.tracking.opening * 0.85 ? '#5dffc8' : 'var(--ev-glow)' }}>{stamp}</span></div>
+      </div>
+      {story.feud && story.feud.bouts.length > 0 ? (
+        <div className="ev-feud">
+          <h3>{skin.event.feudLabel}</h3>
+          {n >= 2 ? <>
+            <p>{studioName} vs {db.studios[story.feud.rivalId]?.shortName}: <b>{story.feud.wins}–{story.feud.losses}</b> in head-to-head openings.</p>
+            {story.feud.bouts.slice(0, 4).map((b) => <div key={`${b.year}-${b.week}`} className="ev-bout"><em>{b.year}</em><span>{b.ours} vs {b.theirs}</span><span className={b.won ? 'w' : 'l'}>{b.won ? 'W' : 'L'}</span></div>)}
+          </> : <p>Counting…</p>}
+        </div>
+      ) : (
+        <div className="ev-feud">
+          <h3>What moved it</h3>
+          {story.tracking.parts.slice(0, 5).map((x) => <div key={x.label} className="ev-bout"><em>{x.value > 0 ? '+' : ''}{x.value}</em><span>{x.label}</span><span /></div>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Fallout({ story, n }: { story: OpeningStory; n: number }) {
+  const g = useGame();
+  const db = ctxOf(g)!.db;
+  const mark = (r: RecordNote, v: number) => (r.kind === 'opening' ? money(v) : v);
+  const col = (i: number) => `ev-fall ${n > i ? '' : 'wait'}`;
+  return (
+    <div className="ev-falls">
+      <div className={col(0)}>
+        <h3>The stars</h3>
+        {story.stars.length ? story.stars.slice(0, 6).map((s) => {
+          const who = db.actors[s.personId] ?? db.directors[s.personId];
+          const up = s.to > s.from;
+          return <div key={s.personId + s.stat} className="ev-move"><span className={up ? 'w' : 'l'}>{up ? '▲' : '▼'}</span><span>{who ? personName(who) : 'Someone'}<em>{STAT[s.stat] ?? s.stat}</em></span><b>{s.from} → {s.to}</b></div>;
+        }) : <p>Nobody's standing moved.</p>}
+      </div>
+      <div className={col(1)}>
+        <h3>The record book</h3>
+        {story.records.length ? story.records.map((r) => (
+          <p key={r.kind}><b className="w">{r.scope === 'all time' ? 'All-time' : r.scope === 'genre' ? 'Genre' : 'Studio'} best, {KIND[r.kind]}:</b> {mark(r, r.value)}, past ‘{r.old.title}’ ({mark(r, r.old.value)}, {r.old.year}).</p>
+        )) : <p>No records fell.</p>}
+      </div>
+      <div className={col(2)}>
+        <h3>The board</h3>
+        {story.board.length ? <>
+          {story.board.map((b) => <p key={b.goal}><b className={b.tone === 'good' ? 'w' : b.tone === 'bad' ? 'l' : ''}>{b.tone === 'good' ? '✓' : b.tone === 'bad' ? '✗' : '•'}</b> {b.goal} <em>{b.text}.</em></p>)}
+          <p><em>Confidence stays at {story.confidence} until the January verdict.</em></p>
+        </> : <p>None of this year's goals ride on this one.</p>}
+      </div>
+      <div className={col(3)}>
+        <h3>The trades and the whispers</h3>
+        {story.headlines.slice(0, 3).map((t) => <p key={t}>{t}</p>)}
+        {story.gossip.slice(0, 3).map((x, i) => <p key={i}><b className={x.called ? 'w' : 'l'}>{db.gossip_sources[x.sourceId]?.name ?? 'A source'} {x.called ? 'called it' : 'got it wrong'}:</b> {x.what}.</p>)}
+        {!story.headlines.length && !story.gossip.length && <p>Not a word in print.</p>}
       </div>
     </div>
   );

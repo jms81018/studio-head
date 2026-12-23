@@ -19,19 +19,32 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.waitForSelector('.h-paper');
   await page.screenshot({ path: out + 'hub-1-start.png', fullPage: true });
 
+  // Back and Next stay in view at the top of every greenlight step, without scrolling.
+  const pinned = async (step) => {
+    await page.evaluate(() => scrollTo(0, 0));
+    const b = await page.locator('.next').boundingBox();
+    if (!b || b.y < 0 || b.y + b.height > 1001) errors.push(`${step}: Back and Next are out of view (${JSON.stringify(b)})`);
+    await page.screenshot({ path: out + `green-${step}.png` });
+  };
   // Greenlight a film from the slate board.
   await page.click('.h-card.add');
   await page.click('.pitch >> nth=0');
+  await pinned('pitch');
   await page.getByRole('button', { name: /Buy the script/ }).click();
   await page.click('table.pick tbody tr:not(.dim) >> nth=0');
+  await pinned('director');
   await page.getByRole('button', { name: /Cast the film/ }).click();
   const slots = await page.locator('.part').count();
   for (let i = 0; i < slots; i++) {
     await page.locator('.part').nth(i).click();
     await page.locator('table.pick tbody tr:not(.dim):not(.sel)').first().click();
   }
+  await pinned('cast');
+  if (await page.locator('.sofar button.sofar-who').count() !== slots) errors.push('the cast so far is missing someone');
   await page.getByRole('button', { name: /Into production/ }).click();
+  await pinned('production');
   await page.getByRole('button', { name: /Plan the release/ }).click();
+  await pinned('release');
   const cals = page.locator('.cal');
   const n = await cals.count();
   const go = page.getByRole('button', { name: /^Greenlight$/ });
@@ -53,9 +66,14 @@ require('fs').mkdirSync(out, { recursive: true });
   }
   if (await page.locator('.ev').count()) {
     await page.screenshot({ path: out + 'hub-5-event-start.png' });
-    await page.click('.ev');
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: out + 'hub-6-event-done.png', fullPage: true });
+    // Four stages: skip each reveal, look, go on to the next.
+    for (let i = 0; i < 4; i++) {
+      await page.click('.ev-in', { position: { x: 5, y: 5 } });
+      await page.waitForTimeout(900);
+      if (await page.locator('.ev .wait').count()) errors.push(`opening stage ${i + 1} still hides something after skipping`);
+      await page.screenshot({ path: out + `hub-6-event-${i + 1}.png` });
+      if (i < 3) await page.locator('.ev-actions .ev-btn').last().click();
+    }
     await page.getByRole('button', { name: 'Back to the office' }).click();
   } else errors.push('no opening event reached');
 

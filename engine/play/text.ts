@@ -11,9 +11,12 @@ export function moneyText(v: number): string {
 /** Replace {key} placeholders. Unknown keys are left as they are, so a typo in a pack shows up. */
 export function fillTemplate(t: string, vars: Record<string, string | number>): string {
   return t.replace(/\{(\w+)\}/g, (m, k: string) => (vars[k] !== undefined ? String(vars[k]) : m))
-    // "Ninth Circle Films’s" → "Ninth Circle Films’"
-    .replace(/s([’'])s\b/g, 's$1');
+    .replace(POSSESSIVE, 's$1');
 }
+
+/** "Ninth Circle Films’s" → "Ninth Circle Films’" */
+const POSSESSIVE = /s([’'])s\b/g;
+export const tidyPossessive = (t: string) => t.replace(POSSESSIVE, 's$1');
 
 /** One variant of a headlines.json template, filled. Falls back to `fallback` when no pack has the key. */
 export function headline(db: Database, rng: Rng, key: string, vars: Record<string, string | number>, fallback = ''): string {

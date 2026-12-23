@@ -129,6 +129,11 @@ export const BalanceConfig = z.object({
     ancillaryInternationalWeight: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)).optional(),
     backgroundQualityMean: z.number(), backgroundQualitySd: z.number().min(0), backgroundDrawMean: z.number(), backgroundDrawSd: z.number().min(0),
     backgroundCriticMax: z.number().min(1).max(100).default(100),
+    rivalStudios: z.object({
+      enabled: z.boolean(),
+      tierWeight: z.object({ major: z.number().min(0), mini_major: z.number().min(0), indie: z.number().min(0) }),
+      offGenre: z.number().min(0),
+    }).optional(),
   }),
   results: z.object({
     verdicts: z.array(z.tuple([z.number(), z.string()])).min(1),
@@ -272,6 +277,7 @@ export const BalanceConfig = z.object({
   pipeline: z.object({
     preProductionWeeks: z.number().int().min(1).max(30), maxRunWeeks: z.number().int().min(4).max(60),
     pitchDeskEveryWeeks: z.number().int().min(1).max(26), chartSize: z.number().int().min(5).max(20),
+    fridayShare: z.number().min(0.1).max(0.8).default(0.36), fridayFog: z.number().min(0).max(0.5).default(0.07),
     inboxKeep: z.number().int().min(10).max(500), simUntilMaxWeeks: z.number().int().min(1).max(260),
     newActorsPerYear: z.number().int().min(0).max(200), newDirectorsPerYear: z.number().int().min(0).max(50),
     heatScale: z.number().min(1).max(60), crowdScale: z.number().min(1).max(60),

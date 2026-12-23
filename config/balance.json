@@ -230,7 +230,9 @@
     "backgroundDrawMean": 50,
     "backgroundDrawSd": 15,
     "_backgroundCriticMax": "Highest critic score a rival background release can get, so the history book never holds a perfect 100 and the critics' record can always fall. Your own films can still reach 100.",
-    "backgroundCriticMax": 97
+    "backgroundCriticMax": 97,
+    "_rivalStudios": "Trial, off until the owner has seen the measurements: rival films go to studios by size (tierWeight) and specialty (genre points plus offGenre, the chance of stepping outside their own genres) instead of at random.",
+    "rivalStudios": { "enabled": false, "tierWeight": { "major": 1, "mini_major": 0.7, "indie": 0.33 }, "offGenre": 2 }
   },
 
   "results": {
@@ -515,6 +517,9 @@
     "maxRunWeeks": 16,
     "pitchDeskEveryWeeks": 6,
     "chartSize": 10,
+    "_friday": "Opening weekend as told on screen only: Friday's share of the weekend, and how far that share wanders, so the Friday projection can miss. Never touches the money.",
+    "fridayShare": 0.36,
+    "fridayFog": 0.07,
     "inboxKeep": 80,
     "simUntilMaxWeeks": 52,
     "_newcomers": "New faces entering the business each January (generated people, kept in the save).",

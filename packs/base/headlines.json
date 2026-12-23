@@ -685,5 +685,26 @@
     "{studio} groans as {star} talks ‘{title}’ to death",
     "{star} tells all about ‘{title}’, including the last reel",
     "Save your ticket: {star} just told us how ‘{title}’ ends"
+  ],
+  "exit_poll_good": [
+    "Strangers are talking to each other in the lobby.",
+    "They clapped at the credits. Ushers had to ask people to leave.",
+    "Half the line for the late show has already seen it once.",
+    "Parents are telling the sitter to stay another two hours.",
+    "Everyone coming out wants to talk about {star}."
+  ],
+  "exit_poll_mixed": [
+    "Polite nods in the lobby. Nobody is running to a phone.",
+    "They liked it. They are also discussing where to eat.",
+    "Couples are split: one of them always loved it.",
+    "Good word for {star}, shrugs for the ending.",
+    "The laughs came, just not where anyone planned them."
+  ],
+  "exit_poll_bad": [
+    "Coats were on before the last reel.",
+    "One gentleman asked for his money back. Then his whole row did.",
+    "The lobby is very quiet. The parking lot is not.",
+    "People are blaming whoever picked the picture.",
+    "Even fans of {star} are looking at their shoes."
   ]
 }

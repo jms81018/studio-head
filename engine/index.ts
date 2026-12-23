@@ -49,6 +49,7 @@ export * from './sim/hype';
 export * from './sim/genreskills';
 export * from './play/incidents';
 export * from './play/paper';
+export * from './play/opening';
 export * from './play/campaign';
 export * from './play/calendar';
 export * from './play/books';

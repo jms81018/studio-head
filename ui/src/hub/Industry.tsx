@@ -136,7 +136,7 @@ export function StudioPage({ studioId }: { studioId: string }) {
         <span className="h-actions"><button className="h-btn ghost" onClick={() => g.setView({ kind: 'industry' })}>All studios</button></span>
       </div>
       {studio.bio && <p className="h-deck">{studio.bio}</p>}
-      <div className="person-grid">
+      <div className="studio-cols">
         <section>
           <h3 className="h-kicker">Standing</h3>
           <div className="genrelist one">
@@ -144,8 +144,8 @@ export function StudioPage({ studioId }: { studioId: string }) {
             <div><span>Reach at home</span><Stat v={studio.distribution.domestic} /><i /></div>
             <div><span>Reach abroad</span><Stat v={studio.distribution.international} /><i /></div>
           </div>
-          {profile?.reputation && <><h3 className="h-kicker">What the town says</h3><p className="fin-note">{profile.reputation}</p></>}
-        </section>
+          </section>
+        {profile?.reputation && <section><h3 className="h-kicker">What the town says</h3><p className="fin-note">{profile.reputation}</p></section>}
         <section>
           <h3 className="h-kicker">Dated, next six months</h3>
           {coming.length ? coming.map((f) => {
@@ -157,9 +157,8 @@ export function StudioPage({ studioId }: { studioId: string }) {
             );
           }) : <p className="h-empty">Nothing dated.</p>}
         </section>
-        <section>
-          {feud && (
-            <>
+        {feud && (
+          <section>
               <h3 className="h-kicker">Us against them</h3>
               {feud.bouts.length ? (
                 <>
@@ -169,12 +168,13 @@ export function StudioPage({ studioId }: { studioId: string }) {
                   ))}
                 </>
               ) : <p className="h-empty">You have never opened against each other.</p>}
-            </>
-          )}
+          </section>
+        )}
+        <section>
           <h3 className="h-kicker">What they make, last five years</h3>
           {genres.length ? genres.map(([id, n]) => <div key={id} className="mixrow"><span>{ctx.db.genres[id]?.name}</span><span className="sharebar"><i style={{ width: `${(100 * n) / most}%` }} /></span><span>{n}</span></div>) : <p className="h-empty">Nothing yet.</p>}
-          {people.length > 0 && <><h3 className="h-kicker">Regulars</h3>{people.map(([id, x]) => <div key={id}><PersonLink id={id} /> <span className="sub">{x.n} films, last in {x.last}</span></div>)}</>}
         </section>
+        {people.length > 0 && <section><h3 className="h-kicker">Regulars</h3>{people.map(([id, x]) => <div key={id}><PersonLink id={id} /> <span className="sub">{x.n} films, last in {x.last}</span></div>)}</section>}
       </div>
       <h3 className="h-kicker">Films</h3>
       {rows.length ? (

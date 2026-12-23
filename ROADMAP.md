@@ -275,7 +275,10 @@ Next actions:
       **Before franchise mods** (owner): a slate with many 8 to 14 role films needs a larger pool of mid-level
       actors than the base pack's 230 or so working actors (in the stress test, first choices for supporting roles
       were free only 20% of the time). Measure it when the mod work starts.
-   5. Owner playtest.
+   5. Owner playtest, under way. Done from it: Back, Next and the cast so far pinned in every greenlight step;
+      opening weekend in four stages (Friday estimate and exit polls, reviews, the weekend against the rival, the
+      fallout); "Acting skills" and "Genre fit" labelled apart; tidier studio pages. Proposed, not built:
+      agents' inbox, contracts, morale, chemistry and awards ([talent-life.md](docs/proposals/talent-life.md)).
    6. Release patterns, festivals, international timing; then deeper production ([depth.md](docs/proposals/depth.md)).
    7. Bigger Database editor and deeper Options, with step 9.
 9. **Creation tools, tutorial and polish:**
@@ -291,7 +294,8 @@ Next actions:
   Board page; changing it would be a rule change (ask the owner).
 - Rival releases are dealt to studios at random, whatever their size or specialties, so in play indies make as many
   films as majors and share the market evenly (one 5-year game: indies 28%, majors 24%; pack history 1980 to 1984:
-  11% and 44%). Weighting by size would move openings and crowding: a formula change (ask the owner, measure first).
+  11% and 44%). Weighting by size would move openings and crowding: a formula change. A rule by size and specialty is built and **off** (`boxOffice.rivalStudios`), and being
+  measured over 300 paired games from 1985 and 2005; the owner decides.
 - Rival films' full totals are known the week they open, so records can show a final gross early. (Industry shows
   only what a film has taken so far.)
 - Rival films don't change their actors' careers, and competition runs one way.

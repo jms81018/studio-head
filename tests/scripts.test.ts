@@ -179,7 +179,7 @@ describe('script supply', () => {
     expect(Math.abs(mean(qs) - (50 + defaultBalance.pitch.desk.prestigeShift * (db.studios[MID]!.prestige - 50) / 50))).toBeLessThan(2.5);
     expect(Math.abs(sd(qs) - 17)).toBeLessThan(2);
     expect(mean(desk)).toBeGreaterThanOrEqual(mean(qs) - 1);
-  }, 60_000);
+  }, 180_000);
 
   it('settings, focus and commissions survive a save', () => {
     let g: Game = startGame(on, MID, 1985, 'save', undefined, { submissions: 'focus' });

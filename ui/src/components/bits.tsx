@@ -18,6 +18,19 @@ export function GenreCells({ skills, current }: { skills: GenreSkill[]; current?
   ))}</>;
 }
 
+/** What the two groups of numbers mean; the same words wherever they appear. */
+export const SKILL_NOTE = {
+  actor: 'What they can do in any film: how well they play action, comedy or drama scenes.',
+  director: 'What they bring to any film, whatever the genre.',
+} as const;
+export const GENRE_NOTE = {
+  actor: 'How well they suit a whole film of that genre: the skills it calls for, plus their feel for it.',
+  director: 'How well they would handle a whole film of that genre: their skills plus their feel for it.',
+} as const;
+export function SkillKey({ kind }: { kind: 'actor' | 'director' }) {
+  return <p className="skillkey"><span><b>{kind === 'actor' ? 'Acting skills' : 'Directing skills'}:</b> {SKILL_NOTE[kind]}</span> <span><b>Genre fit:</b> {GENRE_NOTE[kind]}</span></p>;
+}
+
 /** Column headings for GenreCells; click one to sort by it. */
 export function GenreHeads({ genres, sort, onSort, current }: { genres: Genre[]; sort: string; onSort: (id: string) => void; current?: string }) {
   return <>{genres.map((g) => <SortHead key={g.id} id={g.id} label={shortName(g.name)} title={`${g.name}: click to sort`} sort={sort} onSort={onSort} className={`gcell ${g.id === current ? 'cur' : ''}`} />)}</>;

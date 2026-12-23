@@ -35,13 +35,15 @@ export function generateBackgroundSlate(
   const studios = Object.values(ctx.db.studios).filter((s) => s.id !== opts.excludeStudioId);
   const genres = Object.values(ctx.db.genres);
   if (!genres.length) return [];
+  // By size and specialty (one roll either way, so the rest of the year is dealt the same).
+  const own = b.rivalStudios;
   const out: BackgroundFilm[] = [];
   const usedWords = new Set<string>();
   for (let week = Math.max(1, opts.fromWeek); week <= Math.min(52, opts.toWeek); week++) {
     const n = poisson(rng, b.releasesPerWeek * seasonFactor(ctx, week));
     for (let i = 0; i < n; i++) {
       const genre = rng.weighted(genres, (g) => g.audienceSize);
-      const studio = studios.length ? rng.pick(studios) : undefined;
+      const studio = studios.length ? (own?.enabled ? rng.weighted(studios, (s) => own.tierWeight[s.tier] * (own.offGenre + Math.max(0, s.genreSpecialties[genre.id] ?? 0))) : rng.pick(studios)) : undefined;
       const quality = clamp(rng.normal(b.backgroundQualityMean, b.backgroundQualitySd), 5, 98);
       const criticScore = Math.round(clamp(quality + genre.criticBias + rng.normal(0, 7), 1, b.backgroundCriticMax));
       const a = ctx.cfg.audience;
