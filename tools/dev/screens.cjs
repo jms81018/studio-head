@@ -36,6 +36,7 @@ const audit = (hub) => {
     for (const b of cmd.querySelectorAll('button')) if (b.scrollWidth > b.clientWidth + 2) bad.add(`button cut short: ${b.innerText}`);
   }
   const main = document.querySelector('.app main');
+  for (const t of document.querySelectorAll('.tablewrap')) if (t.scrollWidth > t.clientWidth + 2) bad.add(`table wider than its panel: ${t.scrollWidth - t.clientWidth}px`);
   if (hub && main.scrollHeight > main.clientHeight + 2) bad.add(`has to scroll: ${main.scrollHeight - main.clientHeight}px`);
   return [...bad].slice(0, 12);
 };

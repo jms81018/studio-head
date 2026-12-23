@@ -117,7 +117,7 @@ export function LoadScreen() {
         </div>
         {chosen && <SaveCard save={chosen} />}
       </div>
-      <p><button className="link" onClick={() => void doImport()}>Load a save file…</button> <FolderButtons className="link" /></p>
+      <p className="row" style={{ justifyContent: "flex-start" }}><button className="link" onClick={() => void doImport()}>Load a save file…</button> <FolderButtons className="link" /></p>
     </div>
   );
 }
@@ -183,7 +183,7 @@ export function OptionsScreen({ onClose }: { onClose: () => void }) {
           <h2>Folders</h2>
           <p className="opt-row">Saves: <code>{folders.saves}</code></p>
           <p className="opt-row">Mods: <code>{folders.mods}</code></p>
-          <p><FolderButtons /></p>
+          <p className="row" style={{ justifyContent: "flex-start" }}><FolderButtons /></p>
         </section>
       )}
       <section>
