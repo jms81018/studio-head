@@ -14,6 +14,7 @@ tracked file holds imported records.
 2. Read `Documents/Studio Head/Importer/who-made-the-cut.txt` (who is in, who just missed) and `ratings.txt`.
 3. To add people, type their names in `Importer/always-include.txt` and run the command again. A minus in front leaves someone out; `, director` after a name asks for the directing half of someone who also acts.
 4. To choose studios yourself, or merge several labels under one, rename `studios-suggested.json` to `studios.json` and edit it.
+5. The importer starts by printing the settings folder it reads and how many studios and names it found. If `studios.json` or `always-include.txt` is missing, empty or misnamed (Windows can hide a second ending, as in `studios.json.txt`), it prints a boxed warning at the start and again at the end. A `studios.json` it can't parse stops the run before anything is replaced.
 5. Change numbers in the game's Database editor, not in the mod's files: a rerun rewrites the files, while the editor's
    changes live in their own mod and load on top.
 
@@ -129,3 +130,5 @@ Run it after `import:world`. For each person, Wikidata names a photo and Wikimed
 - **`Importer/missing-portraits.txt`** lists who has no picture, most famous first.
 
 To add your own, use the main menu's **Pictures** screen: import a folder of files named after people, or go one person at a time with a search link, paste or drop, crop, next. Yours are kept in `Mods/my-pictures` and always win.
+
+Streaming services are never counted as distributors of films from before the start: the source lists today's services on old films they only carry.

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -12,6 +12,7 @@ import { barred, select } from '../tools/import/select';
 import { baseSpread, quantile, rateActors, rateDirectors, summarize } from '../tools/import/stats';
 import { arrivalYear, newcomerDraw, selectArrivals } from '../tools/import/arrivals';
 import { insideRepo } from '../tools/import/paths';
+import { readSettings } from '../tools/import/settings';
 import { isStudioList, readScores, type SourceFilm, type SourcePerson } from '../tools/import/sources';
 
 /** Invented articles only: this repo holds no real-world data. */
@@ -211,5 +212,33 @@ describe('real opening weekends', () => {
     expect(o.known(film('Paper Moon Bay', 1))).toBeUndefined();
     expect(o.ceiling(film('Paper Moon Bay', 10))).toBe(15e6);
     expect(o.known(film('Night Ferry', 28))).toBeUndefined();
+  });
+});
+
+describe('settings files', () => {
+  const folder = () => mkdtempSync(join(tmpdir(), 'importer-settings-'));
+  it('says so when either file is missing, empty or misnamed', () => {
+    const a = folder();
+    const missing = readSettings(a).warnings.join('\n');
+    expect(missing).toContain('studios.json is MISSING');
+    expect(missing).toContain(join(a, 'studios.json'));
+    expect(missing).toContain('always-include.txt is MISSING');
+    writeFileSync(join(a, 'studios.json.txt'), '{}');
+    expect(readSettings(a).warnings[0]).toContain('rename it to exactly "studios.json"');
+    writeFileSync(join(a, 'studios.json'), '{"studios": []}');
+    writeFileSync(join(a, 'always-include.txt'), '# only the instructions\n');
+    const empty = readSettings(a).warnings.join('\n');
+    expect(empty).toContain('lists NO STUDIOS');
+    expect(empty).toContain('NO NAMES');
+    writeFileSync(join(a, 'studios.json'), '');
+    expect(readSettings(a).warnings[0]).toContain('EMPTY');
+  });
+  it('stops on a file it cannot read, and is quiet when both are fine', () => {
+    const a = folder();
+    writeFileSync(join(a, 'studios.json'), '{"studios": [');
+    expect(() => readSettings(a)).toThrow('nothing was built');
+    writeFileSync(join(a, 'studios.json'), '\uFEFF{"studios": [{"name": "Bluebell Pictures"}]}');
+    writeFileSync(join(a, 'always-include.txt'), 'Ada Quill\r\n');
+    expect(readSettings(a)).toEqual({ studios: [{ name: 'Bluebell Pictures' }], lines: ['Ada Quill'], warnings: [] });
   });
 });

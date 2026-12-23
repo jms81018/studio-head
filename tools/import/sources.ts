@@ -55,6 +55,12 @@ const label = (v: string, as: string) => `OPTIONAL { ?${v} rdfs:label ?${as}En F
 const values = (ids: readonly string[]) => ids.map((i) => `wd:${i}`).join(' ');
 const push = <T>(m: Map<string, T[]>, k: string, v: T) => { const l = m.get(k); if (!l) m.set(k, [v]); else if (!l.includes(v)) l.push(v); };
 
+/** Names of streaming services. The source lists today's services as distributors of old films they only carry. */
+export async function fetchStreamingServices(net: Net): Promise<string[]> {
+  const rows = await net.sparql('SELECT DISTINCT ?n WHERE { ?s wdt:P31/wdt:P279* wd:Q59152282; rdfs:label ?n. FILTER(LANG(?n) IN ("en", "mul")) }');
+  return [...new Set(rows.map((r) => r.n!))];
+}
+
 /** Theatrical-scale American films (including co-productions) first shown in these years. */
 export async function fetchFilms(net: Net, from: number, to: number, minLinks: number): Promise<SourceFilm[]> {
   const films = new Map<string, SourceFilm>();

@@ -12,6 +12,7 @@ import { contextFor, convertMoney, defaultBalance, directorFee, loadPacks, type 
 import { universeConfig } from '../../engine/world/universe';
 import { fsPackSource } from '../../platform/node/fsPackSource';
 import { arg, dataRoot } from './paths';
+import { readSettings, warningBox } from './settings';
 import { ACTOR_MIX, DIRECTOR_MIX, billing, creditsByPerson, fameAt, type FameMix } from './fame';
 import { filmMaker } from './films';
 import { GENRES, type G } from './genres';
@@ -19,9 +20,9 @@ import { Net } from './net';
 import { applyTopGrosses, fetchOpenings, fetchTopGrosses } from './openings';
 import { rateNewActors, rateNewDirectors, selectArrivals, type Arrival } from './arrivals';
 import { select, type Candidate, type Selection } from './select';
-import { fetchFilms, fetchPeople, findPeople, type SourceFilm } from './sources';
+import { fetchFilms, fetchStreamingServices, fetchPeople, findPeople, type SourceFilm } from './sources';
 import { baseSpread, debutOf, rateActors, rateDirectors, summarize, type Rated } from './stats';
-import { pickStudios, rateStudios, type StudioChoice } from './studios';
+import { pickStudios, studioKey, rateStudios, type StudioChoice } from './studios';
 
 const START = Number(arg('start') ?? 2008);
 const ACTORS = Number(arg('actors') ?? 500);
@@ -36,8 +37,6 @@ const FILMS_PER_YEAR = 150;
 const MIN_LINKS = 10;
 
 const write = (file: string, data: unknown) => writeFileSync(file, typeof data === 'string' ? data : `${JSON.stringify(data, null, 1)}\n`, 'utf8');
-/** A text file someone may have saved from Notepad. */
-const read = (file: string) => readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
 
 const ALWAYS = `# Always include
 #
@@ -59,9 +58,11 @@ async function main() {
   const mod = join(root, 'Mods', `real-${START}`);
   mkdirSync(work, { recursive: true });
   const alwaysFile = join(work, 'always-include.txt');
-  if (!existsSync(alwaysFile)) write(alwaysFile, ALWAYS);
   const studioFile = join(work, 'studios.json');
-  const settings: StudioChoice[] = existsSync(studioFile) ? (JSON.parse(read(studioFile)) as { studios: StudioChoice[] }).studios : [];
+  const { studios: settings, lines, warnings } = readSettings(work);
+  if (!existsSync(alwaysFile)) write(alwaysFile, ALWAYS);
+  console.log(`Settings folder: ${work}\n  studios.json: ${settings.length} studios\n  always-include.txt: ${lines.length} names`);
+  if (warnings.length) console.log(`${warningBox(warnings)}To fix this first, press Ctrl+C, put the files in that folder, and run the command again.\n`);
 
   console.log(`Building the ${START} universe. The first run downloads for a while; reruns reuse it.\n`);
   const net = new Net(join(work, 'cache'));
@@ -79,7 +80,6 @@ async function main() {
   const directorCredits = creditsByPerson(cfg, films, 'directors', START);
 
   // 2. The people worth looking up, and the ones asked for by name.
-  const lines = read(alwaysFile).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
   const wanted = lines.filter((l) => !l.startsWith('-')).map((l) => l.replace(DIRECTOR, ''));
   const unwanted = lines.filter((l) => l.startsWith('-')).map((l) => l.slice(1).trim());
   const plain = lines.map((l) => l.replace(/^-\s*/, '').replace(DIRECTOR, ''));
@@ -131,6 +131,8 @@ async function main() {
   const newActors = arrive(allCast, ACTOR_MIX, NEW_ACTORS, new Set([...inAlready, ...newDirectors.map((c) => c.id)]));
 
   // 4. Studios.
+  const streaming = new Set((await fetchStreamingServices(net)).map(studioKey));
+  for (const f of past) f.distributors = f.distributors.filter((d) => !streaming.has(studioKey(d)));
   const { picks, byFilm, left } = pickStudios(cfg, past, START, settings, STUDIOS);
   if (!picks.length) throw new Error('No studios found in the downloaded films.');
   const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'x';
@@ -236,6 +238,9 @@ async function main() {
   for (const r of [...actors.refused, ...directors.refused]) console.log(arriving.has(r.name) ? `${r.name} arrives in ${arriving.get(r.name)}: ${r.why}` : `Can't include ${r.name}: ${r.why}`);
   console.log(bad.length ? `The pack checker found ${bad.length} problems:\n${bad.slice(0, 10).map((i) => `  ${i.path ?? i.file}: ${i.message}`).join('\n')}` : 'The pack checker found no problems.');
   console.log(`\nThe mod:   ${mod}\nReports:   ${join(work, 'who-made-the-cut.txt')} and ratings.txt\nAdd names: ${alwaysFile}`);
+  const unused = settings.filter((s) => !s.skip && !picks.some((p) => p.choice === s)).map((s) => s.name);
+  if (unused.length) warnings.push(`These studios in studios.json matched no films, so they are not in the mod: ${unused.join(', ')}. Check their names and aliases.`);
+  if (warnings.length) console.log(warningBox(warnings));
   if (bad.some((i) => i.severity === 'error')) process.exitCode = 1;
 }
 

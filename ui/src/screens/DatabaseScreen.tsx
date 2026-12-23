@@ -2,7 +2,7 @@ import { textOn } from '../game/format';
 import { useMemo, useState } from 'react';
 import {
   genreSkills,
-  ACTOR_HIDDEN, ACTOR_STATS, buildHistoryIndex, defaultBalance, filmography, initialRange, personStatsAt, seedHistoryFromPacks,
+  ACTOR_HIDDEN, ACTOR_STATS, actorFee, contextFor, directorFee, buildHistoryIndex, defaultBalance, filmography, initialRange, personStatsAt, seedHistoryFromPacks,
   type Actor, type Director, type LoadResult, type Property,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
@@ -83,12 +83,12 @@ function ActorsView({ res, year, history }: { res: LoadResult; year: number; his
   const [selected, setSelected] = useState<string | null>(null);
   const [sort, setSort] = useState('draw');
   const [q, setQ] = useState('');
-  const ctx = { cfg: defaultBalance, db, currencyYears: res.currencyYears };
+  const ctx = useMemo(() => contextFor(res, defaultBalance), [res]);
   const skill = (p: Actor) => genreSkills(ctx, 'actor', p, { year, week: 1 }).find((k) => k.genreId === sort)?.value ?? 0;
   const byGenre = !!db.genres[sort];
   // In a universe of real people, those still to arrive are a surprise.
   const rows = Object.values(db.actors).filter((a) => !res.universe?.rules || a.debutYear <= year)
-    .map((a) => ({ a, s: personStatsAt(defaultBalance, a, { year, week: 1 }).stats, g: byGenre ? skill(a) : 0 }))
+    .map((a) => ({ a, s: personStatsAt(ctx.cfg, a, { year, week: 1 }).stats, g: byGenre ? skill(a) : 0 }))
     .filter(({ a }) => !q || `${a.name.first} ${a.name.last}`.toLowerCase().includes(q.toLowerCase()))
     .sort((x, y) => (byGenre ? y.g - x.g : sort === 'draw' ? (y.s.draw ?? 0) - (x.s.draw ?? 0) : x.a.name.last.localeCompare(y.a.name.last)));
   const sel = (selected && db.actors[selected]) || rows[0]?.a;
@@ -133,6 +133,7 @@ function ActorsView({ res, year, history }: { res: LoadResult; year: number; his
 function DirectorsView({ res, year, history }: { res: LoadResult; year: number; history: History }) {
   const { db } = res;
   const [selected, setSelected] = useState<string | null>(null);
+  const ctx = useMemo(() => contextFor(res, defaultBalance), [res]);
   const rows = Object.values(db.directors).filter((d) => !res.universe?.rules || d.debutYear <= year).sort((a, b) => a.name.last.localeCompare(b.name.last));
   const sel = (selected && db.directors[selected]) || rows[0];
   return (
@@ -144,7 +145,7 @@ function DirectorsView({ res, year, history }: { res: LoadResult; year: number; 
             <thead><tr><th>Name</th><th>Age</th><th>Specialty</th><th>vision</th><th>craft</th><th>actors</th><th>commercial</th></tr></thead>
             <tbody>
               {rows.map((d) => {
-                const s = personStatsAt(defaultBalance, d, { year, week: 1 }).stats;
+                const s = personStatsAt(ctx.cfg, d, { year, week: 1 }).stats;
                 return (
                   <tr key={d.id} onClick={() => setSelected(d.id)} className={`${sel?.id === d.id ? 'sel' : ''} ${d.debutYear > year ? 'future' : ''}`}>
                     <td>{d.name.first} {d.name.last}</td>
@@ -169,7 +170,11 @@ function PersonCard({ person, kind, res, credits, year }: {
 }) {
   const origin = res.origins[person.id];
   const profile = profileOf(person);
-  const skills = genreSkills({ cfg: defaultBalance, db: res.db, currencyYears: res.currencyYears }, kind, person, { year, week: 1 });
+  const ctx = useMemo(() => contextFor(res, defaultBalance), [res]);
+  // What they'd ask that year, not the fee at their peak that the pack stores.
+  const date = { year, week: 1 };
+  const fee = kind === 'actor' ? actorFee(ctx, person as Actor, 'lead', date) : directorFee(ctx, person as Director, date);
+  const skills = genreSkills(ctx, kind, person, { year, week: 1 });
   const past = credits.filter(({ film }) => film.year <= year);
   return (
     <section className="panel card">
@@ -178,7 +183,7 @@ function PersonCard({ person, kind, res, credits, year }: {
         <div>
           <div className="kicker">{profile?.specialty ?? person.tags.join(' · ')}</div>
           <h1>{person.name.first} {person.name.last}</h1>
-          <div className="sub">Born {person.birthYear} · debut {person.debutYear} · {person.nationality} · asks {`$${(person.salary.base / 1e6).toFixed(2)}M`} ({res.currencyYears[person.id.split(':')[0]!] ?? 1985} $)</div>
+          <div className="sub">Born {person.birthYear} · debut {person.debutYear} · {person.nationality} · {person.debutYear > year ? `not working yet in ${year}` : `asks ${money(fee)} in ${year}`}</div>
           <p className="bio">{person.bio}</p>
         </div>
       </div>

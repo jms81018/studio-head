@@ -3,8 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ACTOR_HIDDEN, ACTOR_STATS, BRAND_AXES, CareerCurve, DIRECTOR_HIDDEN, DIRECTOR_STATS, EDITABLE, Gender, PROPERTY_KINDS,
   checkRecord, editedRecord, editModFiles, getPath, isChanged, isEditMod, loadPacks, modIssues, modSize, newEditMod,
-  newRecordId, putRecord, readEditMod, renameEditMod, resetField, revertRecord, setPath,
-  type Database, type EditMod, type Editable, type FieldIssue, type LoadResult,
+  actorFee, contextFor, defaultBalance, directorFee, personStatsAt, newRecordId, putRecord, readEditMod, renameEditMod, resetField, revertRecord, setPath,
+  type Actor, type Director, type Database, type EditMod, type Editable, type FieldIssue, type LoadResult,
 } from '../../../engine';
 import { MOD_DIR_PREFIX } from '../../../platform/desktop/bridge';
 import { askText } from '../components/AskDialog';
@@ -45,9 +45,9 @@ function personSections(stats: readonly string[], hidden: readonly string[]): Se
       { path: 'career.curve', label: 'career curve', kind: 'enum', options: CareerCurve.options },
       { path: 'career.peakAge', label: 'peak age', kind: 'int', optional: true, hint: 'blank: the curve decides' },
       { path: 'career.retireAge', label: 'retires at', kind: 'int', optional: true, hint: 'records can’t be deleted: set this to retire someone' },
-      { path: 'salary.base', label: 'fee at peak ($M, 1985)', kind: 'money' },
+      { path: 'salary.base', label: 'fee at peak ($M)', kind: 'money', hint: 'in the pack’s own dollars' },
     ] },
-    { title: 'Stats', fields: stat('stats', stats) },
+    { title: 'Stats at their career peak', fields: stat('stats', stats) },
     { title: 'Hidden stats', hidden: true, fields: stat('hidden', hidden) },
     { title: 'Genre comfort', genres: 'genres' },
     { title: 'Profile', fields: [{ path: 'bio', label: 'bio', kind: 'area' }, ...profile(true)] },
@@ -104,7 +104,7 @@ const nameOfRec = (c: Editable, r: Rec): string => {
   }
   return String(r.name ?? r.id);
 };
-const SORT_KEY: Record<Editable, [string, string]> = { actors: ['stats.draw', 'draw'], directors: ['stats.vision', 'vision'], studios: ['prestige', 'prestige'], properties: ['fanbase.size', 'fans'] };
+const SORT_KEY: Record<Editable, [string, string]> = { actors: ['stats.draw', 'draw now'], directors: ['stats.vision', 'vision now'], studios: ['prestige', 'prestige'], properties: ['fanbase.size', 'fans'] };
 
 const fmt = (f: Field | undefined, v: unknown): string => {
   if (v === undefined || v === null || v === '') return 'blank';
@@ -192,14 +192,31 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
   }
   const confirmLeave = () => !dirty || confirm('You have unsaved edits. Leave without saving them?');
 
+  const ctx = useMemo(() => contextFor(res, defaultBalance), [res]);
+  const startYear = res.universe?.rules?.startYear ?? 1985;
   const issues = useMemo(() => (mod && base ? modIssues(mod, base) : []), [mod, base]);
   const previews = useMemo(() => Object.fromEntries(Object.entries(images).map(([p, b]) => [p, URL.createObjectURL(new Blob([b as BlobPart]))])), [images]);
   useEffect(() => () => { for (const u of Object.values(previews)) URL.revokeObjectURL(u); }, [previews]);
   if (!mod || !base) return <div className="menu-page"><p>Loading the database…</p></div>;
 
+  // Packs store people at their career peak. The list shows them as they are when a game starts, so a newcomer doesn't look like a star.
+  const nowOf = (rec: unknown) => {
+    if (tab !== 'actors' && tab !== 'directors') return undefined;
+    const p = rec as Actor & Director;
+    const date = { year: Math.max(startYear, p.debutYear), week: 1 };
+    try {
+      return { year: date.year, stats: personStatsAt(ctx.cfg, p, date).stats, fee: tab === 'actors' ? actorFee(ctx, p, 'lead', date) : directorFee(ctx, p, date) };
+    } catch {
+      return undefined; // a half-typed field
+    }
+  };
   const table = { ...(base[tab] as Record<string, Rec>), ...mod.added[tab] };
   const rows = Object.values(table)
-    .map((r) => ({ id: String(r.id), name: nameOfRec(tab, r), key: Number(getPath(editedRecord(mod, base, tab, String(r.id)), SORT_KEY[tab][0]) ?? 0) }))
+    .map((r) => {
+      const rec = editedRecord(mod, base, tab, String(r.id));
+      const now = nowOf(rec)?.stats[SORT_KEY[tab][0].split('.')[1]!];
+      return { id: String(r.id), name: nameOfRec(tab, r), key: Math.round(now ?? Number(getPath(rec, SORT_KEY[tab][0]) ?? 0)) };
+    })
     .filter((r) => !q || r.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => (sortByStat ? b.key - a.key : 0) || a.name.localeCompare(b.name));
   const current = sel ? editedRecord(mod, base, tab, sel) : undefined;
@@ -454,6 +471,15 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
                   {own ? 'Remove from mod' : 'Revert this record'}
                 </button>
               </div>
+              {(tab === 'actors' || tab === 'directors') && (() => {
+                const n = nowOf(current);
+                return n && (
+                  <p className="ed-now">
+                    <b>{n.year > startYear ? `Arrives in ${n.year}` : `In ${n.year}`}:</b> {tab === 'actors' ? `draw ${Math.round(n.stats.draw ?? 0)}` : `vision ${Math.round(n.stats.vision ?? 0)}`}, asks ${(n.fee / 1e6).toFixed(2)}M.
+                    {' '}The numbers below are their career peak{res.universe?.rules ? ', which each save shuffles for newcomers' : ''}.
+                  </p>
+                );
+              })()}
               {sectionsFor(tab, base).map((s) => (
                 <fieldset key={s.title} className={`ed-section${s.hidden ? ' hidden-stats' : ''}`}>
                   <legend>{s.title}</legend>
