@@ -706,5 +706,109 @@
     "The lobby is very quiet. The parking lot is not.",
     "People are blaming whoever picked the picture.",
     "Even fans of {star} are looking at their shoes."
+  ],
+  "memo_agent_client": [
+    "{client} is free and wants to make {aGenre}. {agency} thinks of you before anyone.",
+    "I have {client} with an open calendar and an eye out for {aGenre}. Give me a lead and I'll clear the rest.",
+    "{client} turned down two scripts this month waiting for a proper {genre}. Do you have one?",
+    "If {studio} is making {aGenre} any time soon, {client} would like the lead.",
+    "Between jobs is a rare thing for {client}. A good {genre} would fill the gap nicely.",
+    "{client}, {age}, draw {draw}, ready to start. {AGenre} preferred. Your move.",
+    "People keep offering {client} the wrong pictures. I told them {studio} would know what to do with {aGenre}.",
+    "{client} says the next one has to be {aGenre}. I say the next one should be yours."
+  ],
+  "memo_agent_part": [
+    "{client} read ‘{title}’ and hasn't stopped talking about the lead.",
+    "About ‘{title}’: {client} wants the lead and would start as soon as you say go.",
+    "You have ‘{title}’. I have {client}. Neither of us should waste this.",
+    "Whoever you had in mind for ‘{title}’, meet {client} before you decide.",
+    "{client} thinks the lead in ‘{title}’ was written with someone like that in mind. I agree, for once.",
+    "Word is ‘{title}’ has no lead yet. {client} would take that call today.",
+    "{client} is asking, politely, for the lead in ‘{title}’. It won't stay polite if someone else gets it.",
+    "Put {client} in ‘{title}’ and I'll stop calling. For a week."
+  ],
+  "memo_agent_newcomer": [
+    "{client} is {age} and nobody knows the name yet. A supporting part in {aGenre} would fix that.",
+    "Meet {client}. Small parts so far, but watch what happens in {aGenre}.",
+    "{client} is new, cheap and hungry. Try a supporting role in your next {genre}.",
+    "I signed {client} after one scene. Give it one scene in {aGenre} and see.",
+    "You could wait until everyone wants {client}. It will cost you more.",
+    "{client} needs a first real part. You need someone for {aGenre}. We could help each other.",
+    "Draw {draw} today. {client} won't be at that number long with the right {genre}.",
+    "Nobody at {studio} has met {client}. Put that right with a small part in {aGenre}."
+  ],
+  "memo_agent_package": [
+    "{client} and {other}, together, in {aGenre}. One phone call, two problems solved.",
+    "You want {client} for {aGenre}. I want {other} in it too. Shall we both be happy?",
+    "{client} leads, {other} supports, {studio} counts the money. {AGenre}, naturally.",
+    "{client} is yours for {aGenre}, and would love to see {other} in the cast.",
+    "Two clients, one {genre}: {client} on the poster, {other} right behind.",
+    "Everyone asks me for {client}. I ask everyone about {other}. You could answer both in one {genre}.",
+    "I can deliver {client} for the lead of {aGenre}. While you're casting, look hard at {other}.",
+    "Think {genre}. Think {client}. Then think {other}, because I'd be grateful."
+  ],
+  "memo_agent_script": [
+    "{client} wants to direct ‘{title}’, {aGenre}, and wants {studio} to make it. {logline} The script is {price}; the director's fee is {fee}.",
+    "‘{title}’: {logline} {client} brought it in and won't direct it anywhere they don't believe in it. {price} for the script, {fee} to direct.",
+    "{client} has been carrying {aGenre} around for years. It's called ‘{title}’. {logline} {price} buys it, and {client} directs for {fee}.",
+    "{AGenre} with its director attached: ‘{title}’, {client}. {logline} Script {price}, fee {fee}.",
+    "{client} would rather make ‘{title}’ than anything on offer. {logline} Yours for {price}, plus {fee} to direct.",
+    "Your readers will give ‘{title}’ {grade}. {client} will give it everything. {logline} {price}, and {fee} for {client}.",
+    "{logline} That's ‘{title}’, and {client} wants to make it here. {price} for the pages, {fee} for the director."
+  ],
+  "agent_claim_professionalism": [
+    "On time, every day, lines learned.",
+    "You'll never wait on that trailer door.",
+    "Crews ask to work with {client} again.",
+    "A complete professional, ask anyone."
+  ],
+  "agent_claim_consistency": [
+    "Never gives a bad performance.",
+    "What you see in the audition is what you get on the day.",
+    "As steady as they come.",
+    "No off days. I've looked for them."
+  ],
+  "agent_claim_ego": [
+    "No airs at all, by the way.",
+    "{client} doesn't care about the size of the trailer.",
+    "Takes a note better than anyone I represent.",
+    "Humble. In this town. I know."
+  ],
+  "agent_claim_leakRisk": [
+    "And {client} can keep a secret.",
+    "Not a word to the press, ever.",
+    "Your ending is safe with {client}.",
+    "Reporters have given up trying."
+  ],
+  "title_agent_client": [
+    "{client} is free",
+    "{client}, for {aGenre}",
+    "{client} is looking for {aGenre}",
+    "An opening in {client}'s calendar",
+    "{client} wants to work"
+  ],
+  "title_agent_part": [
+    "{client} wants ‘{title}’",
+    "About the lead in ‘{title}’",
+    "{client} for ‘{title}’",
+    "Have you cast ‘{title}’ yet?"
+  ],
+  "title_agent_newcomer": [
+    "A name to remember: {client}",
+    "Meet {client}",
+    "Someone new: {client}",
+    "{client}, before everyone else"
+  ],
+  "title_agent_package": [
+    "{client} and {other}",
+    "Two for your next {genre}",
+    "{client}, with {other}",
+    "A package: {client} and {other}"
+  ],
+  "title_agent_script": [
+    "{client} brings you ‘{title}’",
+    "‘{title}’, director attached",
+    "{client} wants to make ‘{title}’",
+    "A script from {client}"
   ]
 }

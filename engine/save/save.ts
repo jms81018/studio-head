@@ -95,8 +95,9 @@ const PlaySaveSchema = z.object({
   })),
   flows: z.array(z.object({ week: z.number().int(), amount: z.number(), kind: z.enum(['marketing', 'theatrical', 'ancillary']), filmId: z.string() })),
   inbox: z.array(z.object({
-    id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board']),
+    id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board', 'agent']),
     title: z.string(), body: z.string(), filmId: z.string().optional(), incidentId: z.string().optional(), attention: z.boolean(), boardStrike: z.boolean().optional(),
+    agentId: z.string().optional(), offerId: z.string().optional(),
   })),
   desk: z.object({ offers: z.array(z.lazy(() => OfferSchema)), arrived: GameDate }),
   development: z.array(z.lazy(() => OfferSchema.extend({
@@ -104,6 +105,7 @@ const PlaySaveSchema = z.object({
   }))),
   settings: z.object({
     submissions: z.enum(['on', 'focus', 'off']).optional(),
+    agents: z.enum(['often', 'normal', 'off']).optional(),
     difficulty: z.object({
       preset: z.enum(['easy', 'normal', 'hard', 'custom']), cash: z.number().positive(), rivals: z.enum(['low', 'normal', 'high']), events: z.number().min(0),
       scandals: z.enum(['off', 'normal', 'high']), patience: z.enum(['patient', 'normal', 'impatient']), hiddenStats: z.enum(['wide', 'normal', 'narrow', 'shown']),
@@ -121,6 +123,16 @@ const PlaySaveSchema = z.object({
   ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number(), interest: z.number().optional() })),
   cashLog: z.array(z.object({ week: z.number().int(), cash: z.number(), totals: z.array(z.number()) })).optional(),
   nextId: z.number().int().min(1),
+  agents: z.object({
+    offers: z.array(z.object({
+      id: z.string(), agentId: z.string(), kind: z.enum(['client', 'part', 'newcomer', 'package', 'script']), week: z.number().int(), until: z.number().int(),
+      people: z.array(z.string()), genre: z.string(), scriptId: z.string().optional(), script: z.lazy(() => OfferSchema).optional(),
+      answer: z.enum(['interested', 'taken', 'passed', 'ignored', 'dropped', 'lost']).optional(), answered: z.number().int().optional(), lostTo: z.string().optional(),
+    })),
+    claims: z.array(z.object({ agentId: z.string(), personId: z.string(), trait: z.enum(['professionalism', 'consistency', 'ego', 'leakRisk']), week: z.number().int() })),
+    record: z.record(z.string(), z.object({ taken: z.number(), passed: z.number(), ignored: z.number(), dropped: z.number(), right: z.number(), wrong: z.number() })),
+    next: z.number().int().min(1),
+  }).optional(),
   gossip: z.object({
     reliability: z.record(z.string(), z.number()),
     record: z.record(z.string(), z.array(z.object({ year: z.number().int(), called: z.number().int(), missed: z.number().int() }))),

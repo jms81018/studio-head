@@ -1,9 +1,11 @@
+import { AgentsPage, OfferActions } from './Agents';
 import { BoardPage } from './BoardPage';
 import { Finances } from './Finances';
 import { Industry, StudioPage } from './Industry';
 import { News } from './News';
 import { useMemo } from 'react';
 import {
+  agentMemoSender,
   sourceCards, goalProgress, boardMood,
   absWeek, committedSpend, developmentCap, developmentUsed, submissionsSetting, incidentChoices, openIncidents, filmCap, filmsInProgress, fromAbsWeek, frontPage, headline, isWorking, ledgerProfit, moneyOwed, personStatsAt, rivalSlate, Rng, stageOf, stageProgress,
   type ChartRow, type EraSkin, type FrontPage as Paper, type InboxItem, type MainEvent, type PitchOffer, type PlaySave, type Production, type SimContext,
@@ -50,6 +52,7 @@ export function Hub() {
       {g.view.kind === 'studio' && <StudioPage key={g.view.studioId} studioId={g.view.studioId} />}
       {g.view.kind === 'news' && <News />}
       {g.view.kind === 'board' && <BoardPage />}
+      {g.view.kind === 'agents' && <AgentsPage agentId={g.view.agentId} />}
       {g.view.kind === 'person' && <PersonPage key={g.view.personId} personId={g.view.personId} />}
       {g.view.kind === 'event' && <OpeningEvent productionId={g.view.productionId} />}
       <Wire />
@@ -570,13 +573,14 @@ function SlateBoard({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin
 
 // ─── The in-tray ────────────────────────────────────────────────────────────
 
-const MEMO_CLASS: Record<string, string> = { opening: 'wire', results: 'slip', money: 'slip', board: 'board', welcome: 'board' };
+const MEMO_CLASS: Record<string, string> = { agent: 'agent', opening: 'wire', results: 'slip', money: 'slip', board: 'board', welcome: 'board' };
 const MEMO_FROM: Record<string, string> = {
   welcome: 'The chairman', scripts: 'Story department', production: 'Head of production', campaign: 'Marketing',
   opening: 'Distribution', results: 'Accounting', money: 'Accounting', board: 'Chairman of the board',
 };
 /** Who signs a memo: a named member of staff from the pack (headlines.staff.<kind>), steady per memo. */
 const senderOf = (ctx: SimContext, i: InboxItem) => {
+  if (i.kind === 'agent') return agentMemoSender(ctx, i) ?? 'An agent';
   const staff = ctx.db.lists[`headlines.staff.${i.kind}`] ?? [];
   return staff.length ? staff[(i.id * 7 + i.kind.length) % staff.length]! : MEMO_FROM[i.kind];
 };
@@ -608,6 +612,7 @@ function InTray({ ctx, save, skin }: { ctx: SimContext; save: PlaySave; skin: Er
       const done = p?.incidents?.find((x) => x.id === i.incidentId);
       return done?.choice ? <span className="h-decided">{done.byDefault ? 'Line producer\'s call' : 'Decided'}: {incidentChoices(ctx, done, { budget: p!.budget, directorId: p!.directorId, cast: p!.cast, greenlit: p!.greenlit }).find((c) => c.id === done.choice)?.label}</span> : null;
     }
+    if (i.offerId) return <OfferActions ctx={ctx} save={save} id={i.offerId} />;
     if (i.boardStrike) {
       const b = save.board;
       if (b && !b.goals.length && b.proposed.length) {

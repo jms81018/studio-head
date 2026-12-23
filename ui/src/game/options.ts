@@ -23,6 +23,7 @@ export const STOP_KINDS: { kind: InboxKind; label: string; note: string }[] = [
   { kind: 'opening', label: 'Opening weekend', note: 'one of your films opens' },
   { kind: 'results', label: 'Final results', note: 'a film finishes its run' },
   { kind: 'board', label: 'Year-end report', note: 'the board looks at last year' },
+  { kind: 'agent', label: 'Agents\' offers', note: 'an agent wants the lead in a script you own, or brings you a director\'s script' },
   { kind: 'money', label: 'Money warnings', note: 'the studio is overdrawn' },
 ];
 

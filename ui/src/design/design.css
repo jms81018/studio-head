@@ -159,6 +159,7 @@
 .h-memo.wire { background: #f9e9a8; }
 .h-memo.wire::before { content: 'Telegram'; display: block; font: 700 10px var(--f-head); letter-spacing: .18em; margin-bottom: 2px; text-transform: uppercase; }
 .h-memo.board { background: #e4ecdf; }
+.h-memo.agent { background: #f3e6d0; border-left: 4px solid #8a5a1c; }
 .h-memo.old { opacity: .72; }
 .h-stamps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
 .h-stamp { font: 700 13px var(--f-head); letter-spacing: .1em; text-transform: uppercase; background: transparent; border: 2px solid currentColor; color: #1d3f8a; padding: 0 10px; min-height: 28px; font-size: 11px; cursor: pointer; transform: rotate(-2deg); border-radius: 3px; }
@@ -709,6 +710,8 @@ html[data-text-size="large"] body { zoom: 1.15; }
 
 /* ─── Greenlight: Back, Next and the cast so far stay in view ────────────── */
 .h-greenlight .next { position: sticky; bottom: 0; z-index: 4; background: #f7f4ec; border: 1px solid #0004; border-top: 3px solid var(--ink); padding: 7px 10px; box-shadow: 0 -4px 12px #0003; }
+/* Once the news wire has something to say it runs along the bottom: the bar sits on top of it. */
+:has(> .h-wire) .h-greenlight .next { bottom: 34px; }
 .h-greenlight .next button { flex: none; } .h-greenlight .next > .sub, .h-greenlight .next > .bad { max-width: 230px; }
 .sofar { flex: 1; min-width: 0; display: flex; gap: 5px 10px; align-items: center; flex-wrap: wrap; max-height: 68px; overflow-y: auto; font: 13px/1.15 var(--f-head); color: var(--ink); }
 .sofar-film { font-size: 15px; } .sofar-who { display: inline-flex; gap: 5px; align-items: center; text-align: left; color: var(--ink); }
@@ -719,3 +722,5 @@ html[data-text-size="large"] body { zoom: 1.15; }
 .skillkey { display: flex; flex-wrap: wrap; gap: 2px 24px; margin: 4px 0 6px; font: 13px/1.35 var(--f-head); color: var(--ink); } .skillnote { margin: 0 0 5px; font: 12.5px/1.35 var(--f-head); color: #4d473b; }
 .h-table.talent tr.groups th { font: 700 12px var(--f-head); }
 .studio-cols { columns: 3 260px; column-gap: 28px; font: 13px var(--f-head); } .studio-cols > section { break-inside: avoid; margin-bottom: 12px; } .studio-cols > section > .h-kicker { margin-top: 0; }
+
+.nowrap { white-space: nowrap; }

@@ -29,10 +29,11 @@ import { Rng } from '../rng/rng';
 import type { SaveWorld } from '../save/save';
 import { blocks, bookedUntil, bookingClash, competitorsAround, isStar, roleClash, shortBooking, newPlaySave, offerPitches, playContext, rivalSlate, type FilmChoices } from './desk';
 import { freshHeadline, listTitles, moneyText } from './text';
-import type { Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult, Submissions } from './state';
+import type { AgentLetters, Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult, Submissions } from './state';
 import { actorsFreeAt, developmentCap, filmCap, filmsInProgress, scheduleFor } from './schedule';
 import { difficultyOf, netLevel, type Difficulty } from './difficulty';
 import { creditLimit, financeWeek, newFinance } from '../sim/finance';
+import { agentsAtGreenlight, agentsEnabled, agentsWeek, answerOffer, newAgents } from './agents';
 import { deliverCommissions, developmentUsed, learnFocus, orderCommission, submissionsSetting, type CommissionRequest } from './scripts';
 import {
   contingencyFor, incidentChoices, incidentsEnabled, lateIncident, postEnabled, productionEffect, resolveIncident, rollIncidents,
@@ -206,6 +207,9 @@ export const ledgerProfit = (l: LedgerYear) => l.theatrical + l.ancillary - l.sp
  * productions (and so seeds each film): the board is information only.
  */
 const BOARD_IDS = 1_000_000_000;
+/** Agents' letters likewise; the newest AGENT_MEMOS are kept beside the rest of the tray. */
+const AGENT_IDS = 2_000_000_000;
+const AGENT_MEMOS = 12;
 function boardInbox(play: PlaySave, date: GameDate, title: string, body: string, attention: boolean, strike?: boolean): InboxItem {
   const base = BOARD_IDS + absWeek(date) * 10;
   let id = base;
@@ -385,6 +389,7 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   play.flows.push({ week: Math.max(now + 1, r - s.marketingWeeksBefore), amount: -c.marketing, kind: 'marketing', filmId: id });
   // The script leaves the desk.
   play.desk = { ...play.desk, offers: play.desk.offers.filter((o) => o.pitch.script.id !== c.pitch.script.id) };
+  agentsAtGreenlight(play, [c.directorId, ...c.cast.map((x) => x.personId)]);
   return { game: { ...game, play }, production };
 }
 
@@ -424,6 +429,16 @@ export function setSubmissions(game: Game, submissions: Submissions): Game {
   const play: PlaySave = { ...game.play, settings: { ...game.play.settings, submissions } };
   if (submissions === 'off') play.desk = { ...play.desk, offers: [] };
   return { ...game, play };
+}
+
+/** Say yes or no to an agent's offer. */
+export function answerAgent(base: SimContext, game: Game, offerId: string, yes: boolean): Game {
+  return { ...game, play: answerOffer(playContext(base, game.play), game.play, offerId, yes) };
+}
+
+/** Change how often agents write in this game. */
+export function setAgentLetters(game: Game, agents: AgentLetters): Game {
+  return { ...game, play: { ...game.play, settings: { ...game.play.settings, agents } } };
 }
 
 // ─── Live production: problems during the shoot ──────────────────────────────
@@ -679,7 +694,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const rng = new Rng(`${play.saveSeed}:week:${now}`);
   const firstItem = play.nextId;
   // Never the same text twice: memos against the whole in-tray, headlines against the last two months.
-  const usedMemo = new Set(play.inbox.map((i) => i.body));
+  const usedMemo = new Set(play.inbox.filter((i) => i.kind !== 'agent').map((i) => i.body));
   const usedNews = new Set(world.chronicle.weekly.filter((e) => now - absWeek(e.date) < 8).map((e) => e.text));
   const memo = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedMemo, '', monthOf(date));
   const news = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedNews, '', monthOf(date));
@@ -1148,7 +1163,22 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     inbox(play, date, 'money', 'We are overdrawn', memo('memo_broke', { cash: moneyText(-play.cash), owed: moneyText(owed) }), true);
   }
 
+  // 9. Agents write in. Last, with their own dice and memo ids, so an unanswered letter changes nothing.
+  const letters = play.inbox.filter((i) => i.kind === 'agent').slice(-AGENT_MEMOS);
+  play.inbox = play.inbox.filter((i) => i.kind !== 'agent');
   if (play.inbox.length > cfg.pipeline.inboxKeep) play.inbox = play.inbox.slice(-cfg.pipeline.inboxKeep);
+  play.inbox = [...play.inbox, ...letters].sort((a, b) => absWeek(a.date) - absWeek(b.date));
+  if (agentsEnabled(ctx) && !play.over) {
+    const s = src.agents ? { ...src.agents, offers: src.agents.offers.map((o) => ({ ...o })), claims: [...src.agents.claims], record: { ...src.agents.record } } : newAgents();
+    const letter = agentsWeek(ctx, play, s, date);
+    play.agents = s;
+    if (letter) {
+      play.inbox.push({
+        id: AGENT_IDS + now, date, kind: 'agent', title: letter.title, body: letter.body, attention: letter.attention,
+        agentId: letter.offer.agentId, offerId: letter.offer.id,
+      });
+    }
+  }
   const events = play.inbox.filter((i) => (i.id >= BOARD_IDS ? absWeek(i.date) === now : i.id >= firstItem));
   void headlines;
   play.cashLog = noteCash(play);

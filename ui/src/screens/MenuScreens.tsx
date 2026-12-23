@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { askText } from '../components/AskDialog';
-import { difficultyOf, submissionsSetting, type Difficulty, type LoadResult, type SaveListing, type Submissions } from '../../../engine';
+import { lettersSetting, type AgentLetters, difficultyOf, submissionsSetting, type Difficulty, type LoadResult, type SaveListing, type Submissions } from '../../../engine';
 import { money } from '../game/format';
 import { FolderButtons, useFolders } from '../components/FolderButtons';
 import { DEFAULT_OPTIONS, STOP_KINDS, useOptions, type AutosaveEvery, type TextSize } from '../game/options';
@@ -210,6 +210,11 @@ function GameSettings() {
         ))}
       </div>
       <p className="sub">Off clears the desk; you can still commission scripts from the development lane.</p>
+      <div className="opt-row">Agents write{' '}
+        {([['often', 'Often'], ['normal', 'Now and then'], ['off', 'Never']] as [AgentLetters, string][]).map(([v, l]) => (
+          <label key={v} style={{ marginLeft: 12 }}><input type="radio" name="agents" checked={lettersSetting(g.save!) === v} onChange={() => g.setAgentLettersMode(v)} /> {l}</label>
+        ))}
+      </div>
       <p className="opt-row">Difficulty: <b>{diffLabel(difficultyOf(ctx.cfg, g.save.settings))}</b> <span className="sub">(set when the game began)</span></p>
     </section>
   );

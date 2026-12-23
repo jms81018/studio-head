@@ -484,6 +484,28 @@ export const GossipSource = z.object({
 export type GossipSource = z.infer<typeof GossipSource>;
 
 /**
+ * A talent agent, who writes in with clients (agents.json). Clients are shared out among the agents working that
+ * year; `clients` pins people to this one.
+ */
+export const Agent = z.object({
+  id: Id,
+  name: z.string().min(1),
+  agency: z.string().min(1),
+  bio: z.string().default(''),
+  activeFrom: Year,
+  activeUntil: Year.optional(),
+  /** How often what they say about a client's temperament is true, in percent. */
+  honesty: Score,
+  /** The kind of letter they like to send: twice as likely as from anyone else. */
+  pushes: z.enum(['client', 'part', 'newcomer', 'package', 'script']).optional(),
+  clients: z.array(Id).default([]),
+  /** How they open a letter, in their voice. One is picked per letter. */
+  intros: z.array(z.string()).default([]),
+  ext: Ext,
+});
+export type Agent = z.infer<typeof Agent>;
+
+/**
  * A named critic. Their score for a film starts from its quality and bends with
  * their biases. Quote templates may use {title}, {lead}, {director}, {genre}.
  */

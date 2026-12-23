@@ -66,6 +66,8 @@ films across the year against every rival opening. Finances shows cash over time
 owed film by film, and profit by genre, lead and director. Board shows this year's goals, confidence over time and
 what could cost you the job. Industry ranks the studios by the year's box office; click one for its films, dates
 and your record against it. News and gossip keeps the trade headlines, every rumor and how each source has done.
+Agents write to your in-tray with clients, parts they want, packages and directors' own scripts; Talent has an
+Agents page, and Options sets how often they write.
 
 **Casting:** every part is a named character with a playing age and type. Pick the parts you care about, then
 **Cast the rest**: the casting director fills the others within the budget you set. Their picks are a draft:
@@ -158,6 +160,7 @@ node tools/dev/browser-check.cjs                               # with npm run de
                                                                # real browser, screenshots to reports/screens/
 node tools/dev/campaign-check.cjs                              # with npm run dev running: trailer, press tour, spend and date changes
 node tools/dev/casting-check.cjs                               # with npm run dev running: parts, Cast the rest, on a full event-size cast
+node tools/dev/agents-check.cjs                                # with npm run dev running: agents' letters, answers and the Agents page
 node tools/dev/industry-check.cjs                              # with npm run dev running: Industry, studio pages, News and gossip
 node tools/dev/pages-check.cjs                                 # with npm run dev running: the sidebar, Projects, Talent, Back/Forward
 node tools/dev/skills-check.cjs                                # with npm run dev running: genre columns, marks and sorting when casting

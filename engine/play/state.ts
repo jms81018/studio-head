@@ -4,6 +4,7 @@ import type { ContentChoice } from '../sim/ratings';
 import type { Difficulty } from './difficulty';
 import type { FinanceState } from '../sim/finance';
 import type { BoardState } from '../sim/board';
+import type { AgentsState } from './agents';
 import type { GossipState } from './gossip';
 import type { Schedule } from './schedule';
 import type { Incident } from './incidents';
@@ -82,7 +83,7 @@ export interface CashFlow {
   filmId: string;
 }
 
-export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board';
+export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board' | 'agent';
 
 export interface InboxItem {
   id: number;
@@ -95,6 +96,9 @@ export interface InboxItem {
   incidentId?: string;
   /** Stops "sim until something needs me". */
   attention: boolean;
+  /** A letter from an agent: who wrote, and the offer it carries. */
+  agentId?: string;
+  offerId?: string;
   /** The board's yearly proposals, waiting for you to strike one. */
   boardStrike?: boolean;
 }
@@ -150,6 +154,8 @@ export interface HeldScript extends PitchOffer {
 }
 
 export type Submissions = 'on' | 'focus' | 'off';
+/** How often agents write in this game. */
+export type AgentLetters = 'often' | 'normal' | 'off';
 
 export interface GameOver {
   reason: 'fired' | 'bankrupt';
@@ -213,7 +219,9 @@ export interface PlaySave {
   /** Board goals and confidence. Absent in older saves until their first week. */
   board?: BoardState;
   /** Game settings that belong to this save. Absent = defaults. */
-  settings?: { submissions?: Submissions; difficulty?: Difficulty };
+  settings?: { submissions?: Submissions; difficulty?: Difficulty; agents?: AgentLetters };
+  /** Agents' offers and how each agent's word has held up. Absent in older saves until their next week. */
+  agents?: AgentsState;
   /** The safety net: debt, the one bailout, weeks below zero. Absent until money first runs short. */
   finance?: FinanceState;
   /** People the player is keeping an eye on (the Talent page). */

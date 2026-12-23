@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Ext, Id, Year } from './common';
-import { Actor, Arc, BoardGoalTemplate, Character, CharacterType, Critic, Director, Film, Franchise, Genre, GossipSource, Property, RatingRule, RightsHolder, StoryBeat, Studio, Universe } from './entities';
+import { Actor, Agent, Arc, BoardGoalTemplate, Character, CharacterType, Critic, Director, Film, Franchise, Genre, GossipSource, Property, RatingRule, RightsHolder, StoryBeat, Studio, Universe } from './entities';
 import { EraSkin } from './skin';
 
 export const PACK_FORMAT_VERSION = 1;
@@ -62,6 +62,7 @@ export const COLLECTIONS = {
   films: { idType: 'film', schema: Film },
   critics: { idType: 'critic', schema: Critic },
   gossip_sources: { idType: 'source', schema: GossipSource },
+  agents: { idType: 'agent', schema: Agent },
   board_goals: { idType: 'goal', schema: BoardGoalTemplate },
   story_beats: { idType: 'beat', schema: StoryBeat },
   rating_rules: { idType: 'rating', schema: RatingRule },
@@ -98,6 +99,7 @@ export interface Database {
   films: Record<string, Film>;
   critics: Record<string, Critic>;
   gossip_sources: Record<string, GossipSource>;
+  agents: Record<string, Agent>;
   board_goals: Record<string, BoardGoalTemplate>;
   story_beats: Record<string, StoryBeat>;
   rating_rules: Record<string, RatingRule>;
@@ -115,5 +117,5 @@ export function list(db: Database, key: string): string[] {
 }
 
 export function emptyDatabase(): Database {
-  return { actors: {}, directors: {}, studios: {}, genres: {}, franchises: {}, characters: {}, character_types: {}, rights_holders: {}, properties: {}, arcs: {}, universes: {}, films: {}, critics: {}, gossip_sources: {}, board_goals: {}, story_beats: {}, rating_rules: {}, eras: {}, lists: {} };
+  return { actors: {}, directors: {}, studios: {}, genres: {}, franchises: {}, characters: {}, character_types: {}, rights_holders: {}, properties: {}, arcs: {}, universes: {}, films: {}, critics: {}, gossip_sources: {}, agents: {}, board_goals: {}, story_beats: {}, rating_rules: {}, eras: {}, lists: {} };
 }

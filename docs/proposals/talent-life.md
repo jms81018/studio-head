@@ -1,6 +1,9 @@
 # Talent with a life of its own: agents, contracts, relationships, morale, awards
 
-> **Status: proposal. Nothing here is built.** Every item marked "formula change" would be measured over 300 or
+> **Status:** the agents' inbox (section 2) is built and on. Contracts are next, after the owner has played with the
+> inbox: a short design, then measurements, before anything is switched on. Chemistry, when built, is worth at most
+> about four quality points either way and must be discoverable through results, screen tests and gossip.
+> The rest is a proposal. Every item marked "formula change" would be measured over 300 or
 > more paired games and shown to the owner before it is switched on.
 
 Today people are a price list. You pick whoever fits, pay the fee, and they never think about you again. In TEW

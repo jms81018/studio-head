@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  absWeek, actorFee, directorFee, genreSkills, hiddenRanges, historyFilms, isWorking, personStatsAt,
+  absWeek, agentOf, agentsEnabled, actorFee, directorFee, genreSkills, hiddenRanges, historyFilms, isWorking, personStatsAt,
   type Actor, type Booking, type Director, type PlaySave,
 } from '../../../engine';
 import { GENRE_NOTE, SKILL_NOTE, SkillKey, GenreCells, GenreHeads, GenreList, RangeBar, SortHead, Stat } from '../components/bits';
@@ -83,6 +83,7 @@ export function Talent() {
         <div className="ig-tabs inline">
           <button className={kind === 'actor' ? 'on' : ''} onClick={() => pick('actor')}>Actors</button>
           <button className={kind === 'director' ? 'on' : ''} onClick={() => pick('director')}>Directors</button>
+          {agentsEnabled(ctx) && <button onClick={() => g.setView({ kind: 'agents' })}>Agents</button>}
         </div>
         <span className="h-filters">
           <input type="search" placeholder="Find a name" aria-label="Find a name" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -150,6 +151,7 @@ export function PersonPage({ personId }: { personId: string }) {
   const kind = actor ? 'actor' : 'director';
   const stats = personStatsAt(ctx.cfg, p, save.date, ctx.statChanges).stats as Record<string, number>;
   const hidden = hiddenRanges(ctx, save, p);
+  const agent = agentsEnabled(ctx) && isWorking(ctx.cfg, p, save.date.year, 0) ? agentOf(ctx, p.id, save.date.year) : undefined;
   const now = absWeek(save.date);
   const booked = save.bookings.filter((b) => b.personId === personId && b.to > now).sort((a, b) => a.from - b.from);
   const working = isWorking(ctx.cfg, p, save.date.year, 0);
@@ -191,6 +193,7 @@ export function PersonPage({ personId }: { personId: string }) {
             {actor ? (['lead', 'co_lead', 'supporting', 'ensemble', 'voice', 'cameo'] as const).filter((r) => ctx.cfg.casting.ensembles || (r !== 'co_lead' && r !== 'ensemble')).map((r) => <div key={r}><span>{r === 'co_lead' ? 'Co-lead' : r[0]!.toUpperCase() + r.slice(1)}</span><b>{money(actorFee(ctx, actor, r, save.date))}</b><i /></div>)
               : <div><span>Per film</span><b>{money(directorFee(ctx, director!, save.date))}</b><i /></div>}
           </div>
+          {agent && <p className="skillnote">Agent: <button type="button" className="namelink" onClick={() => g.setView({ kind: 'agents', agentId: agent.id })}>{agent.name}</button>, {agent.agency}</p>}
           <h3 className="h-kicker">Booked</h3>
           {booked.length ? booked.map((b) => <div key={b.filmId + b.from}>‘{b.title}’, {ctx.db.studios[b.studioId]?.shortName ?? 'Indie'} <span className="sub">{b.from <= now ? `until week ${b.to - now} from now` : `starts in ${b.from - now} wk`}</span></div>) : <p className="h-empty">Nothing on the books.</p>}
           {drawYears.length > 1 && (

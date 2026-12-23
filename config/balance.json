@@ -386,6 +386,25 @@
       "conflict": { "leadQuality": 3, "supportingQuality": 1, "buyoutFeeShare": 0.25 }
     }
   },
+  "agents": {
+    "_readme": "The agents' inbox. Offers are at today's fees, script prices and availability, with their own dice: a player who answers none plays the same game as without agents. perMonth letters on average (oftenFactor times that on the Often setting), at most maxOpen unanswered. An offer stands for openWeeks weeks; after a yes to a client you have castWithinWeeks more to cast them. claimLean: a claim about a client is scored once this share of the range the player knows lies on one side of 50. minFit: how well a client must suit the genre before an agent suggests a lead. maxFeeShare: the most a suggested lead may ask, as a share of the budget the film needs. packageDraw: the star in a package; newcomerDraw and newcomerYears: who counts as a newcomer. mix: how likely each kind of letter is.",
+    "enabled": true,
+    "perMonth": 2.5,
+    "oftenFactor": 1.8,
+    "maxOpen": 3,
+    "openWeeks": [3, 5],
+    "castWithinWeeks": 4,
+    "samePersonWeeks": 52,
+    "keepWeeks": 52,
+    "claimWeeks": 260,
+    "claimLean": 0.75,
+    "minFit": 60,
+    "maxFeeShare": 0.35,
+    "newcomerYears": 4,
+    "newcomerDraw": 40,
+    "packageDraw": 58,
+    "mix": { "client": 3, "part": 4, "newcomer": 2, "package": 2, "script": 3 }
+  },
   "gossip": {
     "_readme": "The gossip column (presentation and information only: no money, hype or box office). Each week perWeekMin to perWeekMax rumors from the sources in gossip_sources.json, plus any leaks from your sets. A rumor is true with the source's reliability; a leaning (+1/-1) flips leanTilt of the contrary rumors about that studio's films. Reliability drifts by a normal step of driftSd a year, clamped to [minReliability, maxReliability], unless the source is fixed. Settled rumors are kept keepSettledWeeks, then folded into each source's yearly record. Rival-quality rumors only cover films whose critic score is at most rivalBadMax or at least rivalGoodMin, settled against splitScore.",
     "enabled": true,

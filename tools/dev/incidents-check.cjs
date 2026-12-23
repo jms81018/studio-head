@@ -56,10 +56,10 @@ async function greenlightOne(page) {
     // The board's January memo also offers choices; strike one and wait for a shoot problem.
     const strike = page.locator('.h-choices .h-stamp', { hasText: /^Strike:/i });
     if (await strike.count()) await strike.first().click();
-    found = (await page.locator('.h-memo .h-choices').count()) > 0;
+    found = (await page.locator('.h-memo:not(.agent) .h-choices').count()) > 0;
   }
   if (!found) fail('no problem surfaced in 40 weeks');
-  const memo = page.locator('.h-memo', { has: page.locator('.h-choices') }).first();
+  const memo = page.locator('.h-memo:not(.agent)', { has: page.locator('.h-choices') }).first();
   console.log('memo:', (await memo.locator('.subj').innerText()), '·', (await memo.locator('p').innerText()).slice(0, 90));
   const buttons = memo.locator('.h-choices .h-stamp');
   const labels = await buttons.allInnerTexts();

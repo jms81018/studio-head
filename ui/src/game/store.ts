@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import {
+import { answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
   absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Submissions, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, FIRST_START_YEAR, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
@@ -59,6 +59,7 @@ export type HubView =
   | { kind: 'news' }
   | { kind: 'board' }
   | { kind: 'person'; personId: string }
+  | { kind: 'agents'; agentId?: string }
   | { kind: 'database' }
   | { kind: 'mods' };
 
@@ -156,6 +157,10 @@ interface GameState {
   commission: (req: CommissionRequest) => void;
   /** This game's script submissions setting. */
   setSubmissionsMode: (mode: Submissions) => void;
+  /** Say yes or no to an agent's offer; a yes opens the script with their client in it. */
+  answerAgent: (offerId: string, yes: boolean) => void;
+  /** How often agents write in this game. */
+  setAgentLettersMode: (mode: AgentLetters) => void;
   /** The draft as engine choices, if complete. */
   choices: () => FilmChoices | null;
   /** Greenlight the draft into the slate. */
@@ -440,6 +445,34 @@ export const useGame = create<GameState>((set, get) => {
       if (!packBase || !base || !save) return;
       const out = commissionScript(base, { play: save, world }, req);
       set({ ...gameState(packBase, out), dirty: true });
+      autosave(get, set);
+    },
+
+    answerAgent: (offerId, yes) => {
+      const { packBase, base, save, world } = get();
+      const offer = save?.agents?.offers.find((o) => o.id === offerId);
+      if (!packBase || !base || !save || !offer) return;
+      const out = answerAgent(base, { play: save, world }, offerId, yes);
+      set({ ...gameState(packBase, out), dirty: true });
+      autosave(get, set);
+      if (!yes) return;
+      // A yes opens the script with them already in it. A director's own script brings its director.
+      const { base: b, save: play } = get();
+      const script = offer.kind === 'script' ? play!.development.at(-1) : scriptForOffer(play!, offer);
+      if (!script) { get().setView({ kind: 'person', personId: offer.people[0]! }); return; }
+      const held = heldScript(play!, script.pitch.script.id);
+      const directorId = held?.director?.id;
+      set({
+        draft: { ...emptyDraft(), offer: script, directorId, cast: offer.kind === 'script' ? [] : castForOffer(playContext(b!, play!), play!, offer, script) },
+        phase: directorId && offer.kind !== 'script' ? 'cast' : 'director',
+      });
+      get().setView({ kind: 'greenlight' });
+    },
+
+    setAgentLettersMode: (mode) => {
+      const { packBase, save, world } = get();
+      if (!packBase || !save) return;
+      set({ ...gameState(packBase, setAgentLetters({ play: save, world }, mode)), dirty: true });
       autosave(get, set);
     },
 

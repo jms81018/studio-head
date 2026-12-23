@@ -215,6 +215,13 @@ export const BalanceConfig = z.object({
     rivalLookaheadWeeks: z.tuple([z.number().int(), z.number().int()]), castingLookaheadWeeks: z.tuple([z.number().int(), z.number().int()]),
     behaviourHorizonWeeks: z.number().int().min(1), confirmNarrowing: z.boolean(), confirmNarrowShare: z.number().min(0).max(0.5),
   }),
+  agents: z.object({
+    enabled: z.boolean(), perMonth: z.number().min(0), oftenFactor: z.number().min(1), maxOpen: z.number().int().min(1),
+    openWeeks: z.tuple([z.number().int().min(1), z.number().int().min(1)]), castWithinWeeks: z.number().int().min(0), samePersonWeeks: z.number().int().min(0),
+    keepWeeks: z.number().int().min(1), claimWeeks: z.number().int().min(1), claimLean: z.number().min(0.5).max(1), minFit: z.number(), maxFeeShare: z.number().positive(),
+    newcomerYears: z.number().int().min(0), newcomerDraw: z.number(), packageDraw: z.number(),
+    mix: z.object({ client: z.number().min(0), part: z.number().min(0), newcomer: z.number().min(0), package: z.number().min(0), script: z.number().min(0) }),
+  }),
   board: z.object({
     enabled: z.boolean(), startConfidence: z.number().min(0).max(100), strikeCost: z.number().min(0),
     allMetBonus: z.number().min(0), noneMetPenalty: z.number().min(0), strikeWeeks: z.number().int().min(1),

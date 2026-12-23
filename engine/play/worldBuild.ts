@@ -34,7 +34,7 @@ function observerBase(packBase: SimContext): SimContext {
     const observer: Studio = { ...any, id: OBSERVER_ID, name: 'The trade press', cash: 0 };
     // The observer reads no gossip and answers to no board: both are information only, so the past is
     // the same with them off, and building it is faster.
-    const cfg = { ...packBase.cfg, gossip: { ...packBase.cfg.gossip, enabled: false }, board: { ...packBase.cfg.board, enabled: false } };
+    const cfg = { ...packBase.cfg, gossip: { ...packBase.cfg.gossip, enabled: false }, agents: { ...packBase.cfg.agents, enabled: false }, board: { ...packBase.cfg.board, enabled: false } };
     ctx = { ...packBase, cfg, db: { ...packBase.db, studios: { ...packBase.db.studios, [OBSERVER_ID]: observer } } };
     observerDbs.set(packBase, ctx);
   }

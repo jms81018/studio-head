@@ -277,10 +277,17 @@ Next actions:
       were free only 20% of the time). Measure it when the mod work starts.
    5. Owner playtest, under way. Done from it: Back, Next and the cast so far pinned in every greenlight step;
       opening weekend in four stages (Friday estimate and exit polls, reviews, the weekend against the rival, the
-      fallout); "Acting skills" and "Genre fit" labelled apart; tidier studio pages. Proposed, not built:
-      agents' inbox, contracts, morale, chemistry and awards ([talent-life.md](docs/proposals/talent-life.md)).
-   6. Release patterns, festivals, international timing; then deeper production ([depth.md](docs/proposals/depth.md)).
-   7. Bigger Database editor and deeper Options, with step 9.
+      fallout); "Acting skills" and "Genre fit" labelled apart; tidier studio pages.
+   6. **Agents' inbox. Built and on**, from [talent-life.md](docs/proposals/talent-life.md). **Stop here for the owner's playtest.**
+      **New priority (owner), ahead of everything below:** let a content pack replace the whole base universe, with its own
+      start year and history, plus an importer that builds such a pack from open data onto the player's own computer. Plan first,
+      build after the owner's OK. No imported data, names or images go in this repo, which is public.
+   7. **Contracts, next** (owner: ahead of release and production). A short design first, then measurements over 300
+      or more paired games, shown to the owner before anything is switched on.
+   8. Later from the same proposal, not scheduled: morale and demands; relationships and chemistry (at most about
+      four quality points either way, and discoverable through results, screen tests and gossip); awards with step 9.
+   9. Release patterns, festivals, international timing; then deeper production ([depth.md](docs/proposals/depth.md)).
+   10. Bigger Database editor and deeper Options, with step 9.
 9. **Creation tools, tutorial and polish:**
    - Create an actor, director, studio and franchise in game, saved in the content pack format, with
      portrait images.

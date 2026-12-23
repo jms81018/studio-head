@@ -17,6 +17,7 @@ my-pack/
 ├─ films.json           historical films (careers and records before the start year)
 ├─ critics.json         named critics with biases, tastes and signature quotes
 ├─ gossip_sources.json  columnists and tipsters for the gossip column
+├─ agents.json          talent agents who write to the player with offers
 ├─ board_goals.json     goals the board can set each year
 ├─ story_beats.json     bookable story moments (twists, deaths, cameos…)
 ├─ rating_rules.json    ratings and the content each allows, by era
@@ -301,6 +302,28 @@ Rumor bodies come from `headlines.json` keys `gossip_set_clash`, `gossip_set_inj
 `gossip_behaviour_unreliable` (`{star}`, `{role}`) and `gossip_date_slip`; notes when a rumor settles use `gossip_called` and
 `gossip_missed` (`{source}`, `{what}`). True and false rumors use the same templates. The column's
 title is `trade.gossipTitle` in the era skin.
+
+### Agent
+
+```json
+{
+  "id": "mypack:agent.sal_winterbourne",
+  "name": "Sal Winterbourne", "agency": "Winterbourne & Co", "bio": "Never forgets a favour.",
+  "activeFrom": 1975, "activeUntil": 2005,
+  "honesty": 70, "pushes": "package",
+  "clients": ["mypack:actor.someone"],
+  "intros": ["One minute of your time."]
+}
+```
+
+- `honesty` (0–100) is how often what they say about a client's temperament is true. Players never see it, only how
+  often the agent's word has held up.
+- `pushes` is the letter they send twice as often: `client`, `part`, `newcomer`, `package` or `script`.
+- Everyone working has an agent, shared out among those active that year. `clients` pins people to this one.
+- `intros` open their letters. The rest comes from `headlines.json`: `memo_agent_<kind>`, `title_agent_<kind>` and
+  `agent_claim_<trait>` (`professionalism`, `consistency`, `ego`, `leakRisk`). Placeholders: `{client}`, `{other}`,
+  `{studio}`, `{agency}`, `{genre}` ("action picture"), `{aGenre}` ("an action picture"), `{AGenre}`, `{genreName}`,
+  `{title}`, `{logline}`, `{price}`, `{fee}`, `{grade}`, `{draw}`, `{age}`.
 
 ### Board goal
 
