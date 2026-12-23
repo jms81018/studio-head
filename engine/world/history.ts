@@ -153,3 +153,16 @@ export function allTimeRecords(cfg: BalanceConfig, book: HistoryBook, opts: Reco
     numberOnes: [...bestByYear.values()].sort((a, b) => a.film.year - b.film.year),
   };
 }
+
+const isLead = (c: { role: string }) => c.role === 'lead' || c.role === 'voice';
+/**
+ * Who leads a film, for showing its star: from its credits, else from what the pack planned. A planned film's lead may be
+ * someone outside the people files, who has a name but no id.
+ */
+export function leadOnFilm(db: Database, film: Pick<FilmRecord, 'id' | 'credits'>): { id?: string; name: string } | undefined {
+  const id = film.credits.find(isLead)?.personId;
+  const person = id ? db.actors[id] : undefined;
+  if (person) return { id: person.id, name: `${person.name.first} ${person.name.last}`.trim() };
+  const planned = db.planned_films[film.id]?.credits.find(isLead);
+  return planned && { ...(planned.personId && db.actors[planned.personId] ? { id: planned.personId } : {}), name: planned.name };
+}

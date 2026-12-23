@@ -3,6 +3,7 @@ import { convertMoney, priceIndex } from '../../engine/sim/economy';
 import { keyframes } from '../../engine/sim/util';
 import { mainGenre, type G } from './genres';
 import type { Openings } from './openings';
+import { weekOf } from './slate';
 import type { SourceFilm } from './sources';
 
 /** Opening weekend as a share of American takings, by genre. Only the genres' order matters: the level is fitted to known openings, year by year. */
@@ -60,7 +61,7 @@ export function filmMaker(ctx: SimContext, cfg: BalanceConfig, all: readonly Sou
     const score = (v: number, max = 100) => Math.round(Math.min(max, Math.max(1, v)));
     const round = (v: number) => Math.max(1000, Math.round(v / 1000) * 1000);
     return {
-      id, title: f.title, year: f.year, week: Math.min(52, Math.max(1, Math.ceil(((f.month - 1) * 30.4 + f.day) / 7.02))), studioId, genre: genreId(genre),
+      id, title: f.title, year: f.year, week: weekOf(f), studioId, genre: genreId(genre),
       rating: est('rating', RATINGS.includes(f.mpa as Rating) ? (f.mpa as Rating) : undefined, () => { const r = rating.get(genre)!; return r === 'PG-13' && f.year < 1985 ? 'PG' : r; }),
       budget: round(budget), opening: round(opening), gross: { domestic: round(domestic), international: round(international) },
       criticScore: score(criticScore, cap), audienceScore: score(audienceScore), credits, ext: { estimated },

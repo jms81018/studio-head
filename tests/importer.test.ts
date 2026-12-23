@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { applyTopGrosses, openingsFrom, topGrosses, topWeekends } from '../tools/import/openings';
-import { dollars, field, names, parseInfobox } from '../tools/import/infobox';
+import { dollars, field, names, parseInfobox, releaseDate } from '../tools/import/infobox';
 import { contextFor, defaultBalance, loadPacks, Rng, universeConfig } from '../engine';
 import { fsPackSource } from '../platform/node/fsPackSource';
 import { ACTOR_MIX, creditsByPerson, fameAt } from '../tools/import/fame';
@@ -38,6 +38,10 @@ describe('importer: reading an infobox', () => {
     expect(dollars('US$2.5 million')).toEqual([2.5e6]);
     expect(dollars('{{US$|64 million}}')).toEqual([64e6]);
     expect(field(article, 'music')).toBe('');
+    expect(releaseDate('{{Film date|2008|04|14|Harbour City|2008|05|02|United States|ref1=x}}')).toEqual({ year: 2008, month: 5, day: 2 });
+    expect(releaseDate('{{film date|2008|May|2}}')).toEqual({ year: 2008, month: 5, day: 2 });
+    expect(releaseDate('{{Film date|2008|1|19|[[Some Festival|Festival]]|2008|8|1}}')).toEqual({ year: 2008, month: 8, day: 1 });
+    expect(releaseDate('2008')).toBeUndefined();
     expect(parseInfobox('no infobox here')).toEqual({ starring: [], distributors: [] });
   });
   it('ignores notes to editors, footnotes and rentals when it reads a gross', () => {

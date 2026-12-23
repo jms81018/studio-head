@@ -89,6 +89,16 @@ export function validateReferences(db: Database): LoadIssue[] {
   for (const b of Object.values(db.story_beats)) {
     for (const g of b.genres ?? []) genre(b.id, g, 'genres');
   }
+  for (const s of Object.values(db.studios)) if (s.producer?.releasedBy && !db.studios[s.producer.releasedBy]) err(s.id, `unknown releasing studio "${s.producer.releasedBy}"`);
+  for (const film of Object.values(db.planned_films)) {
+    if (!db.studios[film.studioId]) err(film.id, `unknown studio "${film.studioId}"`);
+    genre(film.id, film.genre, 'genre');
+    if (db.films[film.id]) err(film.id, 'is both a finished film and a planned one');
+    for (const p of film.partners) if (/^[a-z0-9_-]+:/.test(p) && !db.studios[p]) err(film.id, `unknown partner "${p}"`);
+    for (const c of film.credits) {
+      if (c.personId && !(c.role === 'director' ? db.directors[c.personId] : db.actors[c.personId])) err(film.id, `credit: unknown ${c.role === 'director' ? 'director' : 'actor'} "${c.personId}" (leave personId out for someone who isn't in the people files)`);
+    }
+  }
   for (const film of Object.values(db.films)) {
     if (!db.studios[film.studioId]) err(film.id, `unknown studio "${film.studioId}"`);
     genre(film.id, film.genre, 'genre');

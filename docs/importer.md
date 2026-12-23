@@ -134,3 +134,16 @@ To add your own, use the main menu's **Pictures** screen: import a folder of fil
 For films that came back to theaters, the worldwide total is the first run stated in the film's own article; without one, only the American reissue money is taken off.
 
 Streaming services are never counted as distributors of films from before the start: the source lists today's services on old films they only carry.
+
+## Planned films and producing companies
+
+- The three years from the start are written to `planned_films.json`: title, studio, date, genre, budget, rating, director and the first
+  six billed. Real grosses, reviews and awards are not. Films from studios that aren't in the mod are left out.
+- Cast members who weren't adults the year before release, or whose age is unknown, are left out.
+- When the structured source gives only a year, the date comes from the article: the American one if marked, else one without a
+  place (a place alone is usually a festival), else the last.
+- In `studios.json`, `"role": "producer"` marks a company whose films another studio releases:
+  `releasedBy` (that studio), `owns` (true if its films are its own), `titles` (films to add that the source doesn't credit to it) and
+  `onlyTitles` (use just that list). `tier` sets its size.
+- A producing company reaches as far as the studio that releases its films. One with fewer than four films in the last ten years is
+  judged on its next three years of plans as well, and its numbers are listed in `ext.estimated`.

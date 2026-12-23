@@ -1,5 +1,5 @@
 /** Reads the facts we need from a film article's infobox. */
-export interface Infobox { budget?: number; worldwide?: number; domestic?: number; starring: { title: string; plain: boolean }[]; distributors: string[] }
+export interface Infobox { budget?: number; worldwide?: number; domestic?: number; starring: { title: string; plain: boolean }[]; distributors: string[]; released?: { year: number; month: number; day: number } }
 
 /** The value of an infobox field: everything up to the next "| name =" at the same depth. */
 export function field(text: string, name: string): string {
@@ -74,6 +74,22 @@ export function names(raw: string): string[] {
   return (us.length ? us : items).map((x) => x.replace(/\s*\(.*$/, '').trim()).filter((x) => x.length > 1 && x.length < 60 && !/^\(/.test(x));
 }
 
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+/** The American release from a {{Film date}} template: the date marked for the country, else one with no place (a place alone is usually a festival), else the last. */
+export function releaseDate(raw: string): { year: number; month: number; day: number } | undefined {
+  const m = /\{\{\s*film date([^{}]*)\}\}/i.exec(clean(raw).replace(/\[\[(?:[^\]|]*\|)?([^\]]+)\]\]/g, '$1').replace(/\{\{\s*(?:nowrap|small)\s*\|([^{}]*)\}\}/gi, '$1'));
+  if (!m) return undefined;
+  const parts = m[1]!.split('|').slice(1).map((x) => x.trim()).filter((x) => !/^\w+\s*=/.test(x));
+  const dates: { year: number; month: number; day: number; place: string }[] = [];
+  for (let i = 0; i + 2 < parts.length + 1; i += 4) {
+    const month = /^\d+$/.test(parts[i + 1] ?? '') ? Number(parts[i + 1]) : MONTHS.indexOf((parts[i + 1] ?? '').toLowerCase()) + 1;
+    const d = { year: Number(parts[i]), month, day: Number(parts[i + 2]), place: parts[i + 3] ?? '' };
+    if (d.year > 1900 && d.month >= 1 && d.month <= 12 && d.day >= 1 && d.day <= 31) dates.push(d);
+  }
+  const best = dates.find((d) => /united states|north america|\bU\.?S\.?A?\b/i.test(d.place)) ?? dates.find((d) => !d.place) ?? dates.at(-1);
+  return best && { year: best.year, month: best.month, day: best.day };
+}
+
 export function parseInfobox(article: string): Infobox {
   const text = withoutNotes(article);
   // Rentals are the studio's share of the tickets, not the gross: only used when nothing else is given.
@@ -87,10 +103,12 @@ export function parseInfobox(article: string): Infobox {
   // A "worldwide" figure no bigger than the American one only repeats it.
   const worldwide = stated && domestic && stated <= domestic * 1.02 ? undefined : stated;
   const budget = dollars(field(text, 'budget'))[0];
+  const released = releaseDate(field(text, 'released'));
   return {
     ...(budget ? { budget } : {}),
     // Only an American figure: the rest of the world is unknown, so no worldwide total.
     ...(worldwide ? { worldwide } : {}), ...(domestic ? { domestic } : {}),
+    ...(released ? { released } : {}),
     starring: credited(field(text, 'starring')), distributors: names(field(text, 'distributor')),
   };
 }

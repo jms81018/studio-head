@@ -3,6 +3,7 @@ import { historyFilms,
   absWeek, agentMemoSender, developmentCap, developmentUsed, filmCap, filmsInProgress, fromAbsWeek, frontPage, goalProgress, hypeEnabled, hypeMeter, incidentChoices, isWorking,
   ledgerProfit, openIncidents, openingStory, personStatsAt, rivalSlate, sourceCards, stageOf, submissionsSetting,
   type Actor, type ChartRow, type FilmRecord, type FrontPage, type Game, type InboxItem, type PitchOffer, type PlaySave, type Production, type SimContext,
+  leadOnFilm,
 } from '../../../engine';
 import { RecordWatch } from './PeopleRecords';
 import { Portrait } from '../components/Portrait';
@@ -92,7 +93,8 @@ export const studioShort = (ctx: SimContext, id: string) => ctx.db.studios[id]?.
 /** The star of a film: from its credits or, before it opens, from who is booked on it. */
 export function starOf(ctx: SimContext, save: PlaySave, f: FilmRecord): Actor | undefined {
   const c = f.credits.find((x) => x.role === 'lead' || x.role === 'voice')?.personId
-    ?? save.bookings.find((b) => b.filmId === f.id && (b.role === 'lead' || b.role === 'voice'))?.personId;
+    ?? save.bookings.find((b) => b.filmId === f.id && (b.role === 'lead' || b.role === 'voice'))?.personId
+    ?? leadOnFilm(ctx.db, f)?.id;
   return c ? ctx.db.actors[c] : undefined;
 }
 const leadOf = (ctx: SimContext, p: Production): Actor | undefined => {

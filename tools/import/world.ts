@@ -22,6 +22,7 @@ import { rateNewActors, rateNewDirectors, selectArrivals, type Arrival } from '.
 import { select, type Candidate, type Selection } from './select';
 import { fetchFilms, fetchStreamingServices, fetchPeople, findPeople, type SourceFilm } from './sources';
 import { baseSpread, debutOf, rateActors, rateDirectors, summarize, type Rated } from './stats';
+import { plannedFilms, slatePeople } from './slate';
 import { pickStudios, studioKey, rateStudios, type StudioChoice } from './studios';
 
 const START = Number(arg('start') ?? 2008);
@@ -33,6 +34,8 @@ const NEW_ACTORS = Number(arg('new-actors') ?? 15);
 const NEW_DIRECTORS = Number(arg('new-directors') ?? 3);
 /** The last full year of real films. */
 const END = Math.max(START + 4, new Date().getUTCFullYear() - 1);
+/** Years of real releases after the start that studios have planned. */
+const PLANNED_YEARS = 3;
 const FILMS_PER_YEAR = 150;
 const MIN_LINKS = 10;
 
@@ -134,14 +137,17 @@ async function main() {
   // 4. Studios.
   const streaming = new Set((await fetchStreamingServices(net)).map(studioKey));
   for (const f of past) f.distributors = f.distributors.filter((d) => !streaming.has(studioKey(d)));
-  const { picks, byFilm, left } = pickStudios(cfg, past, START, settings, STUDIOS);
+  const { picks, byFilm, left, studioOf, partnersOf } = pickStudios(cfg, past, START, settings, STUDIOS);
   if (!picks.length) throw new Error('No studios found in the downloaded films.');
   const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'x';
   const PACK = `real_${START}`;
   const pid = (kind: 'actor' | 'director', id: string) => `${PACK}:${kind}.${id.toLowerCase()}`;
   const genreId = (g: G) => `base:genre.${g}`;
+  const coming = films.filter((f) => f.year >= START && f.year < START + PLANNED_YEARS);
+  for (const f of coming) f.distributors = f.distributors.filter((d) => !streaming.has(studioKey(d)));
+  const later = new Map(picks.map((p) => [p, coming.filter((f) => studioOf(f) === p || partnersOf(f).includes(p))]));
   const founded = await foundedYears(net, picks.map((p) => p.choice.name));
-  const studios = rateStudios(cfg, picks, Object.values(base.db.studios), { startYear: START, id: (k) => `${PACK}:studio.${slug(k)}`, genreId, founded, toFeeYear: (v) => convertMoney(cfg, v, 1985, START, 'productionCost') });
+  const studios = rateStudios(cfg, picks, Object.values(base.db.studios), { startYear: START, id: (k) => `${PACK}:studio.${slug(k)}`, genreId, founded, later, toFeeYear: (v) => convertMoney(cfg, v, 1985, START, 'productionCost') });
 
   // 5. Stats.
   const mid = { critic: mean(past.map((f) => f.critic)), audience: mean(past.map((f) => f.audience)) };
@@ -198,24 +204,36 @@ async function main() {
   const byYear = new Map<number, SourceFilm[]>();
   for (const f of past) if (byFilm.has(f.id)) { const l = byYear.get(f.year); if (l) l.push(f); else byYear.set(f.year, [f]); }
   const history: Film[] = [];
+  const debuts = new Map(actorRecs.map((r) => [r.ext!.source as string, r.debutYear]));
   for (const list of byYear.values()) {
     const worth = (f: SourceFilm) => Math.log1p((f.worldwide ?? f.domestic ?? 0) / 1e6) + Math.log1p(f.links) + 0.6 * f.cast.filter((c, i) => inA.has(c) && billing(f, i) > 0.1).length + (f.directors.some((d) => inD.has(d)) ? 0.6 : 0);
     for (const f of [...list].sort((a, b) => worth(b) - worth(a) || a.id.localeCompare(b.id)).slice(0, FILMS_PER_YEAR)) {
       const voice = (mainShare(f) ?? 0) > 0.4;
-      const cast = f.cast.map((id, i) => ({ id, i })).filter((c) => inA.has(c.id)).slice(0, 10).map(({ id, i }) => ({ personId: pid('actor', id), role: voice ? 'voice' as const : i < (f.billed ? 1 : 0) ? 'lead' as const : 'supporting' as const }));
+      const cast = f.cast.map((id, i) => ({ id, i })).filter((c) => inA.has(c.id) && f.year >= debuts.get(c.id)!).slice(0, 10).map(({ id, i }) => ({ personId: pid('actor', id), role: voice ? 'voice' as const : i < (f.billed ? 1 : 0) ? 'lead' as const : 'supporting' as const }));
       const crew = f.directors.filter((d) => inD.has(d)).map((id) => ({ personId: pid('director', id), role: 'director' as const }));
       history.push(make(f, `${PACK}:film.${f.id.toLowerCase()}`, `${PACK}:studio.${slug(byFilm.get(f.id)!.key)}`, [...cast, ...crew], genreId));
     }
   }
   history.sort((a, b) => a.year - b.year || (a.week ?? 0) - (b.week ?? 0) || a.id.localeCompare(b.id));
 
+  // 6b. The studios' own upcoming films.
+  const theirs = coming.filter((f) => studioOf(f));
+  const castPeople = new Map([...allPeople, ...(await fetchPeople(net, slatePeople(theirs).filter((id) => !allPeople.has(id))))]);
+  const everyA = new Set([...inA, ...newActors.map((c) => c.id)]);
+  const everyD = new Set([...inD, ...newDirectors.map((c) => c.id)]);
+  const planned = plannedFilms(theirs, {
+    studioOf, partnersOf, people: castPeople, genreId, studioId: (k) => `${PACK}:studio.${slug(k)}`, filmId: (f) => `${PACK}:film.${f.id.toLowerCase()}`,
+    known: (kind, id) => ((kind === 'actor' ? everyA : everyD).has(id) ? pid(kind, id) : undefined),
+  });
+
   // 7. Write the mod. Only the importer's own files are replaced; edits live in their own mod and load on top.
   mkdirSync(mod, { recursive: true });
-  for (const f of ['actors.json', 'directors.json', 'studios.json', 'films.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
+  for (const f of ['actors.json', 'directors.json', 'studios.json', 'films.json', 'planned_films.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
   write(join(mod, 'actors.json'), actorRecs);
   write(join(mod, 'directors.json'), directorRecs);
   write(join(mod, 'studios.json'), studios);
   write(join(mod, 'films.json'), history);
+  write(join(mod, 'planned_films.json'), planned);
   write(join(mod, 'titles.json'), { taken: [...new Set(allFilms.map((f) => f.title.replace(/^(The|A|An) /, '')))].sort() });
   write(join(mod, 'SOURCES.txt'), 'Facts from Wikidata (public domain, CC0) and English Wikipedia (CC BY-SA 4.0, https://en.wikipedia.org).\nRatings, fees and studio numbers are worked out by formula and are not anyone\'s opinion of a real person. Hidden traits are random in every save.\nFor private use: do not publish this folder.\n');
   write(join(mod, 'pack.json'), {
@@ -233,7 +251,7 @@ async function main() {
   write(join(work, 'ratings.txt'), ratingsReport(report));
   if (!existsSync(studioFile)) write(join(work, 'studios-suggested.json'), { _readme: 'Rename to studios.json to choose studios yourself: list them, merge labels with "aliases", set "tier" (major, mini_major, indie).', studios: picks.map((p) => ({ name: p.choice.name, tier: p.tier, aliases: [] })) });
 
-  console.log(`\n${actors.chosen.length} actors and ${directors.chosen.length} directors at the start, ${newActors.length} actors and ${newDirectors.length} directors arriving by ${END}, ${studios.length} studios, ${history.length} films (${net.downloads} downloads, ${net.cached} from the cache).`);
+  console.log(`\n${actors.chosen.length} actors and ${directors.chosen.length} directors at the start, ${newActors.length} actors and ${newDirectors.length} directors arriving by ${END}, ${studios.length} studios, ${history.length} past films, ${planned.length} planned for ${START} to ${START + PLANNED_YEARS - 1} (${net.downloads} downloads, ${net.cached} from the cache).`);
   if (notFound.length) console.log(`Not found on the always-include list: ${notFound.join(', ')}`);
   const arriving = new Map([...newActors, ...newDirectors].map((c) => [c.person.name, c.arrives]));
   for (const r of [...actors.refused, ...directors.refused]) console.log(arriving.has(r.name) ? `${r.name} arrives in ${arriving.get(r.name)}: ${r.why}` : `Can't include ${r.name}: ${r.why}`);

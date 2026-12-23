@@ -145,6 +145,8 @@ export async function fetchFilms(net: Net, from: number, to: number, minLinks: n
       if (f.domestic && f.worldwide && f.worldwide <= f.domestic * 1.02) delete f.worldwide;
       // Wikidata mixes in foreign distributors, so the article's list wins.
       if (box.distributors.length) f.distributors = box.distributors;
+      // A bare year comes through as January 1: the article knows the day.
+      if (f.month === 1 && f.day === 1 && box.released && Math.abs(box.released.year - f.year) <= 1) Object.assign(f, box.released);
       if (box.starring.length) stars.set(f.id, box.starring);
     }
   }

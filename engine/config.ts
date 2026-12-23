@@ -136,6 +136,12 @@ export const BalanceConfig = z.object({
     ancillaryInternationalWeight: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)).optional(),
     backgroundQualityMean: z.number(), backgroundQualitySd: z.number().min(0), backgroundDrawMean: z.number(), backgroundDrawSd: z.number().min(0),
     backgroundCriticMax: z.number().min(1).max(100).default(100),
+    /** Rivals release the universe's own planned films (planned_films.json) in the years it covers. New games only. */
+    plannedFilms: z.object({
+      enabled: z.boolean(),
+      /** A lead who isn't in the pack's people files is at most this famous. */
+      unknownLeadMax: z.number().min(1).max(100),
+    }).optional(),
     rivalStudios: z.object({
       enabled: z.boolean(),
       tierWeight: z.object({ major: z.number().min(0), mini_major: z.number().min(0), indie: z.number().min(0) }),

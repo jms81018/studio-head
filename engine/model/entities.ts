@@ -100,6 +100,11 @@ export const Studio = z.object({
   scriptFocus: z.object({ genres: z.record(z.string(), z.number().min(0)).default({}), hard: z.boolean().default(false) }).optional(),
   /** The default submissions setting for a player running this studio (a universe mod might start with 'off'). */
   submissions: z.enum(['on', 'focus', 'off']).optional(),
+  /**
+   * Set for a company that makes films another studio releases. With `owns`, its films are its own. Without, it is a financing
+   * partner: its films stay with the releasing studio, which names it, and it releases nothing itself unless you play it.
+   */
+  producer: z.object({ releasedBy: Id.optional(), owns: z.boolean().default(false) }).optional(),
   ext: Ext,
 });
 export type Studio = z.infer<typeof Studio>;
@@ -433,6 +438,36 @@ export const Film = z.object({
   ext: Ext,
 });
 export type Film = z.infer<typeof Film>;
+
+// ─── Planned films (a universe's own upcoming releases) ──────────────────────
+
+/** Somebody on a planned film. People who aren't in the pack's people files are named here and belong to this film only. */
+export const PlannedCredit = z.object({ personId: Id.optional(), name: z.string().min(1), role: CreditRole });
+export type PlannedCredit = z.infer<typeof PlannedCredit>;
+
+/**
+ * A film a studio is due to release after the game opens. It says what is planned, never how it turns out:
+ * quality, reviews and grosses are rolled in every save.
+ */
+export const PlannedFilm = z.object({
+  id: Id,
+  title: z.string().min(1),
+  studioId: Id,
+  year: Year,
+  week: Week,
+  genre: Id,
+  /** Left out: the genre's usual rating that year. */
+  rating: Rating.optional(),
+  /** In the film's own release-year dollars. Left out: rolled as for an invented film. */
+  budget: Money.optional(),
+  series: z.string().optional(),
+  /** Companies that made it with the releasing studio: studio ids, or names of companies that aren't in the game. */
+  partners: z.array(z.string()).default([]),
+  /** Billing order, director included. */
+  credits: z.array(PlannedCredit).default([]),
+  ext: Ext,
+});
+export type PlannedFilm = z.infer<typeof PlannedFilm>;
 
 // ─── Critics ─────────────────────────────────────────────────────────────────
 

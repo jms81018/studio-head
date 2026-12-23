@@ -14,7 +14,7 @@ import { absWeek, fromAbsWeek } from '../ai/bots';
 import { ageAt, indexStatChanges, isWorking, personStatsAt } from '../sim/aging';
 import { beatAllowed } from '../sim/beats';
 import { crowding, normalCrowding, seasonFactor, typicalMarketing } from '../sim/boxoffice';
-import { generateBackgroundSlate, type BackgroundFilm } from '../sim/background';
+import { generateBackgroundSlate, plannedSlate, type BackgroundFilm } from '../sim/background';
 import { knownRange } from '../sim/discovery';
 import { startWeek, withRolledHidden } from '../world/universe';
 import { convertMoney } from '../sim/economy';
@@ -36,6 +36,7 @@ export function newPlaySave(ctx: SimContext, studioId: string, startYear: number
   const fromYear = ctx.currencyYears[studioId.split(':')[0]!] ?? ctx.cfg.economy.baseYear;
   return {
     saveSeed, studioId, startYear,
+    ...(ctx.cfg.boxOffice.plannedFilms?.enabled && Object.keys(ctx.db.planned_films).length ? { planned: true } : {}),
     date: { year: startYear, week: startWeek(ctx) },
     cash: Math.round(convertMoney(ctx.cfg, studio.cash, fromYear, startYear, 'productionCost')),
     statChanges: [], discovered: {}, films: [], pitchCounter: 0,
@@ -234,10 +235,10 @@ export function rivalSlate(ctx: SimContext, save: PlaySave, year: number): Backg
   // Pure for a given content database, seed, studio and year, so it is cached per database.
   let byKey = slateCache.get(ctx.db);
   if (!byKey) slateCache.set(ctx.db, (byKey = new Map()));
-  const key = `${save.saveSeed}|${save.studioId}|${year}|${ctx.cfg.boxOffice.releasesPerWeek}`;
+  const key = `${save.saveSeed}|${save.studioId}|${year}|${ctx.cfg.boxOffice.releasesPerWeek}${save.planned ? '|planned' : ''}`;
   let slate = byKey.get(key);
   if (!slate) {
-    slate = generateBackgroundSlate(ctx, new Rng(`${save.saveSeed}:slate:${year}`), { year, fromWeek: 1, toWeek: 52, excludeStudioId: save.studioId });
+    slate = (save.planned ? plannedSlate(ctx, save.saveSeed, year, save.studioId, save.startYear) : undefined) ?? generateBackgroundSlate(ctx, new Rng(`${save.saveSeed}:slate:${year}`), { year, fromWeek: 1, toWeek: 52, excludeStudioId: save.studioId });
     byKey.set(key, slate);
   }
   return slate;

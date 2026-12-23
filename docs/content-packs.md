@@ -15,6 +15,7 @@ my-pack/
 ├─ characters.json
 ├─ character_types.json the kinds of characters original scripts have (detective, usurper, nosy neighbor…)
 ├─ films.json           historical films (careers and records before the start year)
+├─ planned_films.json   films studios are due to release after the start (see "Planned films")
 ├─ critics.json         named critics with biases, tastes and signature quotes
 ├─ gossip_sources.json  columnists and tipsters for the gossip column
 ├─ agents.json          talent agents who write to the player with offers
@@ -451,6 +452,27 @@ Fonts: put the files under `images/fonts/` and list them in `fontFiles`. A famil
 listed falls back to the next font in its stack, and a listed file that is missing is reported by the
 checker and dropped. The base pack's fonts are all under the SIL Open Font License (`images/fonts/OFL.txt`).
 Only the 1980s skin exists so far; the `trend`, `email` and `tracker` panel styles are for later decades.
+
+### Planned films (`planned_films.json`)
+
+A universe's own upcoming releases. In every year the file covers, rival studios release these instead of invented films; other
+years are generated as usual. **Switched off for now** (`boxOffice.plannedFilms.enabled` in `balance.json`), and new games only.
+
+```json
+[{ "id": "mypack:film.next_one", "title": "The Next One", "studioId": "mypack:studio.big", "year": 2009, "week": 20,
+   "genre": "base:genre.action", "budget": 60000000, "rating": "PG-13", "partners": ["mypack:studio.partner", "Some Finance Co"],
+   "credits": [{ "personId": "mypack:actor.lead", "name": "Pat Lead", "role": "lead" }, { "name": "Sam Outside", "role": "director" }] }]
+```
+
+- It says what is planned, never how it turns out: quality, reviews and grosses are rolled in every save.
+- `credits`: leave out `personId` for someone who isn't in your people files. They are named on that film only and can't be hired.
+- People in your files are booked for the shoot. If the player has hired the lead or director, the rival casts someone else.
+- `budget` is in the film's own year's dollars. Without it, a normal one is rolled; without `rating`, the genre's usual one is used.
+- The player's own studio's films, and those it is a partner on, stay off the rivals' calendar.
+
+**Producing companies.** A studio with `"producer": { "releasedBy": "mypack:studio.big", "owns": true }` makes films another studio
+releases. With `owns` its films are its own. Without it, it is a financing partner: its films belong to the releasing studio, which names
+it, and it releases nothing unless you play it.
 
 ### Headlines (`headlines.json`)
 

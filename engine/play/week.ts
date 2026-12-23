@@ -161,6 +161,29 @@ export function castRivals(ctx: SimContext, play: PlaySave, now: number): Bookin
 
   for (const film of films) {
     film0 = film.record.id;
+    const planned = play.planned ? ctx.db.planned_films[film0] : undefined;
+    if (planned) {
+      // The film's own people, whatever other rivals have them doing. Someone who is working for you has to be replaced.
+      const r3 = new Rng(`${play.saveSeed}:castplanned:${film0}`);
+      for (const credit of planned.credits) {
+        const role = credit.role;
+        const person = credit.personId ? (role === 'director' ? ctx.db.directors[credit.personId] : ctx.db.actors[credit.personId]) : undefined;
+        if (!person || !isWorking(ctx.cfg, person, rel.year, role === 'director' ? 0 : undefined)) continue;
+        const until = Math.min(to, shortBooking(ctx, role, now) ?? to);
+        const yours = play.bookings.filter((b) => b.personId === person.id && b.studioId === play.studioId);
+        let id = person.id;
+        if (roleClash(ctx, { ...play, bookings: yours }, id, from, until, role, draw.get(id))) {
+          if (role !== 'lead' && role !== 'voice' && role !== 'director') continue;
+          const pool: (Actor | Director)[] = role === 'director' ? directors : actors;
+          const free = pool.filter((p) => !taken(p.id, role));
+          if (!free.length) continue;
+          const want = draw.get(id) ?? 50;
+          id = r3.weighted(free, (p) => (role === 'director' ? 1 : Math.exp(-((((draw.get(p.id) ?? 40) - want) / rc.drawSpread) ** 2)) + 1e-6)).id;
+        }
+        if (!out.some((b) => b.filmId === film0 && b.personId === id)) book({ personId: id, from, to: until, filmId: film0, title: film.record.title, studioId: film.record.studioId, role });
+      }
+      continue;
+    }
     const target = clamp(50 + rc.drawSpread * Math.log2(Math.max(film.strength, 0.05)), 15, 95);
     const suits = (a: Actor, t: number) => {
       const d = draw.get(a.id)!;
@@ -991,8 +1014,11 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   let rivalCareerChanged = false;
   for (const f of rivalSlate(ctx, play, date.year)) {
     if (f.record.week !== date.week) continue;
-    const credits = play.bookings.filter((b) => b.filmId === f.record.id).map((b) => ({ personId: b.personId, role: b.role }));
-    newRecords.push(credits.length ? { ...f.record, credits: withFees(ctx, credits, play.bookings.find((b) => b.filmId === f.record.id)!.from) } : f.record);
+    const booked = play.bookings.filter((b) => b.filmId === f.record.id);
+    // A planned film shot before the game began was never booked: it keeps its own people.
+    const own = play.planned && !booked.length ? (ctx.db.planned_films[f.record.id]?.credits ?? []).flatMap((c) => (c.personId ? [{ personId: c.personId, role: c.role }] : [])) : [];
+    const credits = booked.length ? booked.map((b) => ({ personId: b.personId, role: b.role })) : own;
+    newRecords.push(credits.length ? { ...f.record, credits: withFees(ctx, credits, booked[0]?.from ?? now - s.leadTimeWeeks) } : f.record);
     // Trial switch (off by default): rival hits and flops move their actors' draw too.
     const rcar = cfg.results.rivalCareers;
     if (rcar?.enabled && credits.length && f.record.budget > 0) {

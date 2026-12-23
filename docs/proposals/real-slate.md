@@ -1,6 +1,7 @@
 # Planned slates: a universe's own upcoming films
 
-Status: **approved, not built yet.** The box office fix comes first, then this, then the player character. Owner's decisions:
+Status: **approved; step 1 (data, importer, rival calendars, producing companies) is built and switched off until it is measured.**
+The owner asked for it to start before the box office fix is settled. Next: step 2. Owner's decisions:
 2010 is included; posters may be downloaded, into a private pack only; and the limit on films at once scales with studio size
 so a major can run most of its own slate, with the effect shown from the same 300 paired games before it is switched on.
 

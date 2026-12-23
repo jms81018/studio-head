@@ -202,6 +202,8 @@ export interface PlaySave {
   films: MadeFilm[];
   /** Counts pitch desks offered, so every offer is new but reproducible from the seed. */
   pitchCounter: number;
+  /** Rivals release the universe's planned films. Set when the game begins, so games already in play keep their calendar. */
+  planned?: boolean;
   // ─── Weekly game (save format 3) ───
   slate: Production[];
   bookings: Booking[];

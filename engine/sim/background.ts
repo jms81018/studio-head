@@ -1,10 +1,12 @@
 import { genreContent, rateContent } from './ratings';
 import type { FilmRecord } from '../model/world';
-import type { Rng } from '../rng/rng';
 import { competitorStrength, computeBoxOffice, normalCrowding, seasonFactor, typicalMarketing } from './boxoffice';
 import { generateTitle } from './pitch';
 import { budgetNeeded, type SimContext } from './quality';
 import { clamp } from './util';
+import { personStatsAt } from './aging';
+import { impliedScope } from './parts';
+import { Rng } from '../rng/rng';
 
 /**
  * Background releases: films from rival studios that compete for screens.
@@ -32,7 +34,7 @@ export function generateBackgroundSlate(
   ctx: SimContext, rng: Rng, opts: { year: number; fromWeek: number; toWeek: number; excludeStudioId?: string },
 ): BackgroundFilm[] {
   const b = ctx.cfg.boxOffice;
-  const studios = Object.values(ctx.db.studios).filter((s) => s.id !== opts.excludeStudioId);
+  const studios = Object.values(ctx.db.studios).filter((s) => s.id !== opts.excludeStudioId && (!s.producer || s.producer.owns));
   const genres = Object.values(ctx.db.genres);
   if (!genres.length) return [];
   // By size and specialty (one roll either way, so the rest of the year is dealt the same).
@@ -81,4 +83,50 @@ export function generateBackgroundSlate(
     }
   }
   return out;
+}
+
+/**
+ * A year of the universe's own planned films, minus the player's studio's. Undefined when the pack plans nothing that
+ * year: films are then generated as usual. Each film has its own dice, so one film never changes another's.
+ * How a film turns out is rolled exactly as for a generated one; its budget and its lead's fame are its own.
+ */
+export function plannedSlate(ctx: SimContext, saveSeed: string, year: number, playerStudioId: string, startYear: number): BackgroundFilm[] | undefined {
+  const films = Object.values(ctx.db.planned_films).filter((f) => f.year === year);
+  if (!films.length) return undefined;
+  const b = ctx.cfg.boxOffice;
+  const a = ctx.cfg.audience;
+  return films
+    .filter((f) => f.studioId !== playerStudioId && !f.partners.includes(playerStudioId))
+    .sort((x, y) => x.week - y.week || x.id.localeCompare(y.id))
+    .map((f) => {
+      const genre = ctx.db.genres[f.genre]!;
+      const rng = new Rng(`${saveSeed}:planned:${f.id}`);
+      const quality = clamp(rng.normal(b.backgroundQualityMean, b.backgroundQualitySd), 5, 98);
+      const criticScore = Math.round(clamp(quality + genre.criticBias + rng.normal(0, 7), 1, b.backgroundCriticMax));
+      const audienceScore = Math.round(clamp(a.base + a.qualityWeight * quality + a.entertainmentWeight * rng.normal(60, 10) + rng.normal(0, a.noiseSd), 1, 100));
+      const budgetRatio = Math.exp(rng.normal(0, 0.25));
+      const rolled = clamp(Math.exp(rng.normal(0, 0.35)), 0.4, 2.5);
+      const normal = budgetNeeded(ctx, genre, 1, year);
+      const scope = f.budget ? impliedScope(f.budget / budgetRatio, normal) : rolled;
+      const budget = f.budget ?? Math.round(budgetNeeded(ctx, genre, scope, year) * budgetRatio);
+      const lead = f.credits.find((c) => c.role === 'lead' || c.role === 'voice');
+      const known = lead?.personId ? ctx.db.actors[lead.personId] : undefined;
+      const usual = clamp(rng.normal(b.backgroundDrawMean, b.backgroundDrawSd), 1, 100);
+      // Fame as the game opened: the calendar is worked out ahead, so it can't follow what happens to people later.
+      const leadDraw = known ? personStatsAt(ctx.cfg, known, { year: startYear, week: 1 }).stats.draw ?? usual : Math.min(usual, b.plannedFilms!.unknownLeadMax);
+      const usualCrowd = normalCrowding(ctx, seasonFactor(ctx, f.week));
+      const bo = computeBoxOffice(ctx, {
+        year, week: f.week, genre, criticScore, audienceScore, leadDraw,
+        franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false,
+        marketingSpend: typicalMarketing(ctx, genre, year) * scope * Math.exp(rng.normal(0, 0.4)),
+        budgetRatio, distribution: ctx.db.studios[f.studioId]?.distribution ?? { domestic: 50, international: 40 },
+        crowdingBefore: usualCrowd, crowdingAfter: usualCrowd,
+      }, rng);
+      const record: FilmRecord = {
+        id: f.id, title: f.title, year, week: f.week, studioId: f.studioId, genre: genre.id,
+        rating: f.rating ?? rateContent(ctx, genreContent(genre), year), budget,
+        opening: bo.openingWeekend, domestic: bo.domestic, international: bo.international, criticScore, audienceScore, legacy: 0, credits: [], source: 'background',
+      };
+      return { record, strength: competitorStrength(ctx, bo.openingWeekend, year) };
+    });
 }

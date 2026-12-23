@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   comingFrom, feudRecord, fromAbsWeek, industryYear, isWorking, studioFilms, type FilmToDate, type IndustryRow,
+  leadOnFilm,
 } from '../../../engine';
 import { SortHead, Stat } from '../components/bits';
 import { dateLabel, money, textOn } from '../game/format';
@@ -181,12 +182,13 @@ export function StudioPage({ studioId }: { studioId: string }) {
         <table className="h-table num">
           <thead><tr><SortHead id="date" label="Opened" sort={sort} onSort={setSort} /><th>Film</th><th>Genre</th><th>Rated</th><th>Lead</th><th className="r">Opening</th><SortHead id="gross" label="Worldwide" sort={sort} onSort={setSort} className="r" /><SortHead id="critics" label="Critics" sort={sort} onSort={setSort} className="r" /><SortHead id="audiences" label="Audiences" sort={sort} onSort={setSort} className="r" /></tr></thead>
           <tbody>{(all ? rows : rows.slice(0, FILMS_SHOWN)).map(({ film: f, worldwide, running }) => {
-            const lead = f.credits.find((c) => c.role === 'lead' || c.role === 'voice');
+            const lead = leadOnFilm(ctx.db, f);
+            const partners = (ctx.db.planned_films[f.id]?.partners ?? []).map((p) => ctx.db.studios[p]?.shortName ?? p);
             const mine = save.films.some((x) => x.id === f.id);
             return (
               <tr key={f.id} className={mine ? 'link' : ''} onClick={() => mine && g.setView({ kind: 'results', filmId: f.id })}>
-                <td>{dateLabel({ year: f.year, week: f.week })}</td><td><b>{f.title}</b></td><td>{ctx.db.genres[f.genre]?.name}</td><td>{f.rating}</td>
-                <td>{lead ? <PersonLink id={lead.personId} /> : <span className="sub">Unknowns</span>}</td><td className="r">{money(f.opening)}</td>
+                <td>{dateLabel({ year: f.year, week: f.week })}</td><td><b>{f.title}</b>{partners.length > 0 && <span className="sub"> with {partners.join(', ')}</span>}</td><td>{ctx.db.genres[f.genre]?.name}</td><td>{f.rating}</td>
+                <td>{lead ? lead.id ? <PersonLink id={lead.id} /> : lead.name : <span className="sub">Unknowns</span>}</td><td className="r">{money(f.opening)}</td>
                 <td className="r">{money(worldwide)}{running && <span className="sub"> so far</span>}</td><td className="r">{f.criticScore}</td><td className="r">{f.audienceScore}</td>
               </tr>
             );
