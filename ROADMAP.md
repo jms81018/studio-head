@@ -293,6 +293,7 @@ Next actions:
       **The visual redesign** (UI only, `redesign` branch): **built on every screen and merged.**
       **People's records** (`people_records.json`): **built**. Open question: starting totals for universes whose book starts late
       (`docs/proposals/people-records.md`); until then the screens say which year they count from.
+      **Planned slates** (a universe's own upcoming films, logos and posters): plan in `docs/proposals/real-slate.md`, waiting for the owner.
       **Main menu**: **built** (marquee logo A, Continue card, star photo). **Player character**, next:
       `docs/proposals/player-character.md` (approved, including producers and executives; background bonuses and casting yourself
       stay proposals; rivals can't hire you).
