@@ -99,7 +99,9 @@ The data model leaves room for all of these; none is built in version one.
   release date fights; also the natural brake on a snowballing expert player), talent scouting and a
   talent pipeline, awards shows, chemistry between actors, franchise fatigue,
   era trend shifts, random actor deaths, writer relationships that improve the pitch desk.
-- **Version three candidates:** TV and networks, streaming (the shrinking home video line after the DVD
+- **Television, and stories that cross between shows and films:** moved up by the owner, see
+  [docs/proposals/television.md](docs/proposals/television.md).
+- **Version three candidates:** owning a network, streaming (the shrinking home video line after the DVD
   peak sets this up), merchandise and theme parks.
 - **After version one, on desktop:** Steamworks (achievements, cloud saves, Workshop upload and download).
 - **Art:** a commissioned portrait and poster parts set (see DECISIONS.md: not started yet).
