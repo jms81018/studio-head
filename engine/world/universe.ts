@@ -15,8 +15,11 @@ import { clamp } from '../sim/util';
 /** The hand-made history of the base universe ends in 1984. */
 export const FIRST_START_YEAR = 1985;
 export const LAST_START_YEAR = 2025;
+/** Games open in early March unless the universe says otherwise. */
+export const START_WEEK = 10;
 
 export const firstStartYear = (ctx: Pick<SimContext, 'universe'>) => ctx.universe?.startYear ?? FIRST_START_YEAR;
+export const startWeek = (ctx: Pick<SimContext, 'universe'>) => ctx.universe?.startWeek ?? START_WEEK;
 export const lastStartYear = (ctx: Pick<SimContext, 'universe'>) => Math.max(firstStartYear(ctx), ctx.universe?.lastStartYear ?? LAST_START_YEAR);
 
 /**

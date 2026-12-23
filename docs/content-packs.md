@@ -90,6 +90,7 @@ A pack with a `universe` block replaces the base universe instead of adding to i
   properties, arcs and universes. **What is kept:** genres, character types, story beats, rating rules, board goals,
   era skins, word lists, and the invented critics, gossip sources and agents.
 - `startYear`: the first year a game can start. `films.json` covers the years before it; nothing is simulated up to it.
+- `startWeek`: the week a game opens in, 1 to 52. Left out, it is 10 (early March), as in the base game; 1 is the first week of January.
   Later start years (up to `lastStartYear`) play the years in between, as in the base game. Slow-earned fame and early exits apply to
   people who debut from `startYear` on (from 1985 in the base game).
 - `inventNewcomers`: `false` means only the pack's own people arrive, in their `debutYear`.

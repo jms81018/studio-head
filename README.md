@@ -91,7 +91,7 @@ game running. Search and sort on the left, a profile form on the right; New, Dup
   ask to see them. A record with an invalid value can't be saved; the problem shows under the field.
 - New games use the mod straight away. A running game keeps the packs it was started with.
 
-**Playing:** the **Studio** tab. You start in the office, in March of the year you chose:
+**Playing:** the **Studio** tab. You start in the office, in March of the year you chose (a replacement mod can open in another week):
 - **The trade paper** (The Reel Ledger) leads with your next opening when one is close: a tale of the
   tape against the strongest rival film that weekend, exhibitor heat (what tracking expects, and why),
   and your head-to-head record with that studio. Below it: the weekend top 10 and the week's headlines.

@@ -12,6 +12,8 @@ export const PACK_FORMAT_VERSION = 1;
 export const UniverseRules = z.object({
   /** The first year a game can start. The pack's films cover the years before it; nothing is simulated up to it. */
   startYear: Year,
+  /** The week a game opens in. Default 10 (early March), as in the base game; 1 is the first week of January. */
+  startWeek: z.number().int().min(1).max(52).optional(),
   /** The latest start year offered (years after startYear are played out first). Default 2025. */
   lastStartYear: Year.optional(),
   /** Invent newcomers each year to top up the pack's own debuts. */

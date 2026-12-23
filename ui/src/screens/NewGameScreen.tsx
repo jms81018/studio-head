@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { convertMoney, defaultBalance, firstStartYear, lastStartYear, presetDifficulty, type Difficulty, type Studio, type Submissions } from '../../../engine';
+import { convertMoney, defaultBalance, firstStartYear, lastStartYear, monthOf, presetDifficulty, startWeek, type Difficulty, type Studio, type Submissions } from '../../../engine';
 import { Stat } from '../components/bits';
 import { money, textOn } from '../game/format';
 import { useGame } from '../game/store';
@@ -54,7 +54,7 @@ export function NewGameScreen() {
       <section className="ng-step">
         <h2><span>2</span> When</h2>
         <p className="lede">
-          It's March{' '}
+          It's {monthOf({ year, week: startWeek(base) }).split(' ')[0]}{' '}
           <select className="year-pick" value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Start year">
             {Array.from({ length: last - first + 1 }, (_, i) => first + i).map((y) => <option key={y} value={y}>{y}</option>)}
           </select>.

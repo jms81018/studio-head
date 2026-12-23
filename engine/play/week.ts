@@ -666,7 +666,7 @@ const personName = (ctx: SimContext, id: string) => {
 };
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const monthOf = (d: GameDate) => `${MONTHS[Math.min(11, Math.floor(((d.week - 1) * 7 + 4) / 30.5))]} ${d.year}`;
+export const monthOf = (d: GameDate) => `${MONTHS[Math.min(11, Math.floor(((d.week - 1) * 7 + 4) / 30.5))]} ${d.year}`;
 
 function stripResult(r: FilmResult): StoredResult {
   const { competitors: _c, ...rest } = r;

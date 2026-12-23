@@ -67,7 +67,7 @@ export function createWorldBuilder(packBase: SimContext, startYear: number, seed
   const play = newPlaySave(base, OBSERVER_ID, FIRST, `${seed}:world`);
   let game: Game = { play: { ...play, cash: 0 }, world: emptyGameWorld() };
   const first = absWeek(play.date);
-  // Stop at the last week of the year before the start; the player's game opens in week 10.
+  // Stop at the last week of the year before the start; the player's game opens a few weeks later (startWeek).
   const end = absWeek({ year: startYear - 1, week: 52 });
   const total = Math.max(1, end - first);
   const done = () => startYear === FIRST || absWeek(game.play.date) >= end;

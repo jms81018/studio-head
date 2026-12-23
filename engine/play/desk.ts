@@ -16,7 +16,7 @@ import { beatAllowed } from '../sim/beats';
 import { crowding, normalCrowding, seasonFactor, typicalMarketing } from '../sim/boxoffice';
 import { generateBackgroundSlate, type BackgroundFilm } from '../sim/background';
 import { knownRange } from '../sim/discovery';
-import { withRolledHidden } from '../world/universe';
+import { startWeek, withRolledHidden } from '../world/universe';
 import { convertMoney } from '../sim/economy';
 import { simulateFilm, type FilmResult } from '../sim/film';
 import { generatePitch, scriptPrice, titleWords, type Pitch } from '../sim/pitch';
@@ -36,10 +36,10 @@ export function newPlaySave(ctx: SimContext, studioId: string, startYear: number
   const fromYear = ctx.currencyYears[studioId.split(':')[0]!] ?? ctx.cfg.economy.baseYear;
   return {
     saveSeed, studioId, startYear,
-    date: { year: startYear, week: 10 },
+    date: { year: startYear, week: startWeek(ctx) },
     cash: Math.round(convertMoney(ctx.cfg, studio.cash, fromYear, startYear, 'productionCost')),
     statChanges: [], discovered: {}, films: [], pitchCounter: 0,
-    slate: [], bookings: [], flows: [], inbox: [], desk: { offers: [], arrived: { year: startYear, week: 10 } }, development: [], ledger: [], nextId: 1,
+    slate: [], bookings: [], flows: [], inbox: [], desk: { offers: [], arrived: { year: startYear, week: startWeek(ctx) } }, development: [], ledger: [], nextId: 1,
   };
 }
 

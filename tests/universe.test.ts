@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   advanceWeek, baseLeaks, combinePackSources, contextFor, createWorldBuilder, defaultBalance, emptyWorld, firstStartYear, gameContext, greenlight, loadPacks, memoryPackSource, newEditMod,
-  editModFiles, personStatsAt, playContext, putRecord, readSaveFile, saveUniverse, simplePlan, startGame, toSaveFile, type Game, type SimContext,
+  editModFiles, personStatsAt, playContext, putRecord, readSaveFile, saveUniverse, simplePlan, startGame, toSaveFile, weekendChart, type Game, type SimContext,
 } from '../engine';
 import { fsPackSource } from '../platform/node/fsPackSource';
 import { loadBase, PACKS_DIR } from './helpers';
@@ -100,6 +100,21 @@ describe('replacement universes: play', () => {
   it('shows nothing of the base universe after two years of play', () => {
     expect(g.play.films.length).toBeGreaterThan(2);
     expect(baseLeaks(base.db, JSON.stringify(g))).toEqual([]);
+  });
+  it('can open in the first week of January; everything else still opens in March', () => {
+    const jan = { ...ctx, universe: { ...ctx.universe!, startWeek: 1 } };
+    let j = startGame(jan, STUDIO, 2008, 'jan');
+    expect(j.play.date).toEqual({ year: 2008, week: 1 });
+    expect(startGame(ctx, STUDIO, 2008, 'jan').play.date.week).toBe(10);
+    expect(startGame(contextFor(base, defaultBalance), 'base:studio.ninth_circle', 1985, 'jan').play.date.week).toBe(10);
+    // The holdovers from last year's holidays fill the chart, and the board proposes this year's goals.
+    expect(weekendChart(gameContext(jan, j.world), j).length).toBeGreaterThan(5);
+    expect(j.play.board!.year).toBe(2008);
+    expect(j.play.board!.proposed.length).toBe(4);
+    for (let i = 0; i < 52; i++) j = advanceWeek(gameContext(jan, j.world), j).game;
+    expect(j.play.date).toEqual({ year: 2009, week: 1 });
+    expect(j.play.board!.history.map((h) => h.year)).toEqual([2008]);
+    expect(j.play.board!.year).toBe(2009);
   });
   it('invents no newcomers', () => {
     expect(g.world.people).toEqual({ actors: [], directors: [] });
