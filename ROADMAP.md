@@ -300,7 +300,7 @@ Next actions:
       stay proposals; rivals can't hire you).
       **Character pool** (any character in any part, crossovers, profiles, rights): `docs/proposals/character-pool.md`, **approved**: the half
       without money effects after the player character, then contracts, then buying rights with popularity and crossover effects.
-      **Six producing companies** join the 2008 mod in the slate step (`docs/proposals/real-slate.md`).
+      **Seven producing companies** join the 2008 mod in the slate step (`docs/proposals/real-slate.md`).
       **Television and crossovers between shows and films**, moved up from version three (owner): `docs/proposals/television.md`,
       **approved**, in its section 8 order: after contracts, before release patterns. You sell to networks first.
       Owning a network or a streaming service is for later, on this list.

@@ -36,18 +36,19 @@ replacement universe can ship a `slate.json`. No real titles, names or images go
 - Nothing about how a film really did is imported: no grosses, scores or awards for slate films.
 
 ## Producing companies (owner's addition)
-Some well-known studios make films but don't release them. Six are added to the private mod, all playable. The names stay in the
-owner's `studios.json`, never here.
+Some well-known studios make films but don't release them. Seven companies are added to the private mod, all playable. The names
+stay in the owner's `studios.json`, never here.
 
-- **A film belongs to a producing company** when the source lists it as a producer and the releasing studio is not one of the
-  producers itself. Such a film leaves the releasing studio's history and slate, so no film counts twice.
-- **A film both made** stays with the releasing studio, with the partner named on its page. Without this rule, two financing
-  partners would take most of one major's biggest films.
-- **Exceptions by hand:** `studios.json` gets `"role": "producer"` and an optional list of titles that belong to a company
-  anyway, for a film where the source names both but everyone knows whose it is.
+- **A shared film stays with the releasing studio**, with the partner named on its page (owner). The source often leaves the
+  releasing studio off the producer list, so "not listed" is not proof that a film was the partner's alone.
+- **Exceptions (owner):** some companies own their films and franchises whoever releases them. `studios.json` marks them, with a
+  list of titles for films where the source names no producer.
+- **Proposed, waiting for the owner:** the financing partners would have nothing to make under that rule. So a partner's shared
+  films become its own only in a game where you *play* that partner; the releasing studio loses them in that game. In every
+  other game the partner is a name on the releasing studio's films and releases nothing itself.
 - **Released through a partner:** the film shows both names. A producing company has no distribution of its own, so its reach is
   its usual partner's. The partner's cut is a new cost, so it is an economy change: proposed and measured, not assumed.
-- **Few past films:** one of the six has none before the start and two have three or fewer. Their size, cash, prestige and
+- **Few past films:** one of the seven has none before the start and two have three or fewer. Their size, cash, prestige and
   specialties can't be measured from films, so they are estimated from the next few years' budgets and flagged.
 - More studios means more rival films, so the 300 paired games use the full list of studios.
 
