@@ -93,7 +93,7 @@ export function genreFit(s: PersonSummary, pool: Record<G, number>, reach: numbe
   const avg = sum(v) / v.length;
   // Veterans with a clear pattern get the whole span; a thin or even career gets part of it.
   const scale = (reach * clamp(0.35 + 0.65 * known, 0, 1) * clamp(span / 3.5, 0.5, 1.15)) / span;
-  return Object.fromEntries(GENRES.map((g) => [g, Math.round(clamp((raw[g] - avg) * scale + mean, -20, 20))])) as Record<G, number>;
+  return Object.fromEntries(GENRES.map((g) => [g, Math.round(clamp((raw[g] - avg) * scale + mean, -28, 28))])) as Record<G, number>;
 }
 
 type Curve = 'early_bloomer' | 'steady' | 'late_bloomer';
@@ -267,7 +267,7 @@ export function rateDirectors(list: readonly Candidate[], sums: ReadonlyMap<stri
     const peak = atPeak(cfg, stats, curve, a, debut - bornIn(c));
     const vision = critic(c.id) + awards(c.id);
     return [c.id, {
-      stats: peak, now: stats, genres: genreFit(s, pool, 19, 0), fee: 0,
+      stats: peak, now: stats, genres: genreFit(s, pool, 40, 0), fee: 0,
       tags: [vision > 1.4 && box(c.id) < 0.75 ? 'auteur' : box(c.id) > 0.75 ? 'commercial' : films(c.id) > 0.6 ? 'craftsman' : 'journeyman'],
       career: { ...curve, ...retire(a, fame(c.id)) },
     }];

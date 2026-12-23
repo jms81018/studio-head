@@ -29,6 +29,9 @@ export function select(
 ): Selection {
   const refused: Selection['refused'] = [];
   const pool: Candidate[] = [];
+  /** Too few billed films to be a known name yet, but they can still be a rising one. */
+  const newer: Candidate[] = [];
+  const fresh = new Set<string>();
   for (const [id, person] of people) {
     const list = credits.get(id);
     if (!list || o.exclude?.has(id)) continue;
@@ -37,8 +40,12 @@ export function select(
     if (why) { if (always) refused.push({ name: person.name, why }); continue; }
     const before = list.filter((c) => c.film.year < o.startYear);
     if (!before.length) { if (always) refused.push({ name: person.name, why: 'no film in the source before the game opens (they can arrive in the second batch)' }); continue; }
-    if (!always && (!before.some((c) => c.film.year >= o.activeSince) || before.filter((c) => c.weight > 0.1).length < o.minBilled)) continue;
-    pool.push({ id, person, fame: now.get(id)!, later: later.get(id)?.score ?? 0, why: always ? 'always include' : 'known name' });
+    if (!always && !before.some((c) => c.film.year >= o.activeSince)) continue;
+    const c: Candidate = { id, person, fame: now.get(id)!, later: later.get(id)?.score ?? 0, why: always ? 'always include' : 'known name' };
+    // Their career in films people saw, not a student short.
+    if (o.startYear - Math.min(...before.map((x) => x.film.year)) <= 14 || o.startYear - Number(person.born!.slice(0, 4)) <= 32) fresh.add(id);
+    if (!always && before.filter((x) => x.weight > 0.1).length < o.minBilled) { newer.push(c); continue; }
+    pool.push(c);
   }
   const score = (c: Candidate) => c.fame.score;
   pool.sort((a, b) => score(b) - score(a) || a.id.localeCompare(b.id));
@@ -47,7 +54,7 @@ export function select(
   chosen.push(...known.splice(0, Math.max(0, o.count - o.rising - chosen.length)));
   // Rising: biggest gain in the four years after the start, young or new enough for it to be a breakthrough.
   const gain = (c: Candidate) => c.later - c.fame.score;
-  const rising = known.filter((c) => o.startYear - (c.person.firstFilm ?? 0) <= 14 || o.startYear - Number(c.person.born!.slice(0, 4)) <= 32)
+  const rising = [...known, ...newer].filter((c) => fresh.has(c.id))
     .sort((a, b) => gain(b) - gain(a) || a.id.localeCompare(b.id)).slice(0, Math.max(0, o.count - chosen.length));
   for (const c of rising) chosen.push({ ...c, why: 'about to break out' });
   const have = new Set(chosen.map((c) => c.id));

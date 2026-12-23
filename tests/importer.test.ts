@@ -123,6 +123,6 @@ describe('importer: choosing people and working out numbers', () => {
     const directors = pick(crew, 10, 1).chosen;
     const d = rateDirectors(directors, new Map(directors.map((c) => [c.id, summarize(c, crew.get(c.id)!, 2008, mid)])), input);
     const gaps = [...d.values()].map((r) => Math.max(...Object.values(r.genres)) - Math.min(...Object.values(r.genres))).sort((a, b) => a - b);
-    expect(gaps[5]!).toBeGreaterThan(14);
+    expect(gaps[5]!).toBeGreaterThan(28);
   });
 });

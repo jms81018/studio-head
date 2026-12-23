@@ -38,7 +38,8 @@ Films: American films and co-productions covered by at least 10 Wikipedia langua
   counts by billing (first 1, second 0.7, third 0.45, fourth 0.3, fifth 0.22, other billed 0.12, unbilled 0.03) and halves every 8 years.
   Only a person's best six films count, so hits make a star, not a long list of films. Takings are the square root of the start year's dollars, and count 60% in a film series, where the title sells tickets too.
 - **Places:** the always-include list, then the most famous with three billed films and one in the last five years. One in five
-  actor places goes to people whose fame grows most in the four years after the start: names about to break out.
+  actor places goes to people whose fame grows most in the four years after the start: names about to break out. They need
+  only one earlier film, and must be 32 or younger or within 14 years of their first film here.
 - Someone who acts and directs is in once, as whichever they are better known for.
 
 ## Numbers
@@ -64,7 +65,7 @@ pack's working people in 1985. The order comes from the data and the spread from
 | Commercial | 60% box office, 30% takings against budget, 10% audience scores |
 
 - **Genre fit**, all nine: how much of the work is in the genre compared with everyone else's, moved by how those films
-  were received. About 13 points from weakest to strongest for an actor, 19 for a director; less for short careers.
+  were received. About 13 points from weakest to strongest for an actor. Directors get up to 40 (half of it counts in a film), as in the base pack; less for short careers.
 - **Career curve and peak age:** the age the box office centres on (under 30 early, over 42 late). The stored stats are the
   peak ones, worked back so that the first year shows the ranked values. Someone of 40 or less whose fame grows afterwards gets a peak
   60% of the way there, still ahead of them.

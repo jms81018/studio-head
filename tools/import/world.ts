@@ -228,7 +228,7 @@ async function foundedYears(net: Net, names: string[]): Promise<Map<string, numb
 interface Report { START: number; actors: Selection; directors: Selection; aRated: Map<string, Rated>; dRated: Map<string, Rated>; picks: ReturnType<typeof pickStudios>['picks']; left: ReturnType<typeof pickStudios>['left']; notFound: string[]; genres: readonly G[] }
 
 function cutReport(r: Report): string {
-  const line = (c: Candidate, i: number) => `${String(i + 1).padStart(4)}  ${c.person.name.padEnd(30)} fame ${(100 * c.fame.score).toFixed(0).padStart(3)}  age ${r.START - Number(c.person.born!.slice(0, 4))}  ${c.why}`;
+  const line = (c: Candidate, i: number) => `${String(i + 1).padStart(4)}  ${c.person.name.padEnd(30)} fame ${(100 * c.fame.score).toFixed(0).padStart(3)}  age ${r.START - Number(c.person.born!.slice(0, 4))}  ${c.why}${c.person.died?.startsWith(String(r.START)) ? `  (died during ${r.START}: put a minus in front of the name in always-include.txt to leave them out)` : ''}`;
   const part = (title: string, s: Selection) => [`${title}: ${s.chosen.length} IN`, ...s.chosen.map(line), '', `${title}: JUST MISSED (most famous first)`, ...s.missed.map(line), ''];
   return [...part('ACTORS', r.actors), ...part('DIRECTORS', r.directors), 'STUDIOS IN', ...r.picks.map((p) => `  ${p.choice.name.padEnd(34)} ${p.tier.padEnd(11)} ${(100 * p.share).toFixed(1)}% of takings, ${p.films.length} films`), '', 'DISTRIBUTORS LEFT OUT', ...r.left.map((l) => `  ${l.name.padEnd(34)} ${(100 * l.share).toFixed(1)}%, ${l.films} films in 5 years`), '', ...(r.notFound.length ? ['NOT FOUND', ...r.notFound] : [])].join('\n');
 }
