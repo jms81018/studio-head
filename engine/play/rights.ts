@@ -237,7 +237,7 @@ export function rightsMemo(ctx: SimContext, play: PlaySave, n: RightsNews): { ti
   if (n.kind === 'lapsed' && n.studioId === play.studioId) {
     return { title: `We have lost ${n.property.name}`, body: `The film rights to ${name} went back to ${owner} on New Year’s Day${n.end.why === 'unused' ? ', because no film started shooting in time' : ''}. A film already shooting can be finished and released.`, attention: true };
   }
-  if (n.kind === 'public_soon') return { title: `${n.property.name} becomes public in ${n.year}`, body: `In ${n.years === 1 ? 'a year' : `${n.years} years`}, on 1 January ${n.year}, the original ${name} becomes public domain and any studio can film it. What was added later stays owned: the Rights tab lists it.`, attention: n.years === 1 };
+  if (n.kind === 'public_soon') return { title: `${n.property.name} becomes public in ${n.year}`, body: `In ${n.years === 1 ? 'a year' : `${n.years} years`}, on 1 January ${n.year}, the original ${name} becomes public domain and any studio can film it. What was added later stays owned: the Rights tab lists it.${ctx.cfg.rights.versions.enabled ? ` We can film it first${n.property.holderId === play.studioId ? ', or sell ours as the official one once others join in' : ''}.` : ''}`, attention: n.years === 1 };
   if (n.kind === 'public') return { title: `${n.property.name} is public domain`, body: `Since New Year’s Day anyone may film the original ${name}, us included, without asking or paying. Later additions still belong to ${owner}.`, attention: false };
   return undefined;
 }

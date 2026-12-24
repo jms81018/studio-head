@@ -72,6 +72,11 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 10. **Rivals dealing in rights** (`rights.rivals.enabled`), **loans and shared deals** (`rights.sharing.enabled`): built and off. Measured after question 9 settles the prices.
     First guesses to approve or change: a loan costs a third of a license, a shared deal 40% up front plus 10% of what the film earns, and a studio that alone may release a work takes 8%.
 
+11. **How audiences take public domain films** (`rights.versions.enabled`): built and off, with the plan's numbers: +15% on the opening of the
+    first free version, halved for each one after within two years; up to −8 audience points for a clashing genre, +4 from its own fans; ±5% against
+    the owner's last film; "the official one" costs 10% of the marketing for up to +8%. In four eight-year test games rivals made 11 to 21 free
+    versions. The 300-game test comes after question 9.
+
 **A test thrown away.** The 300-game test of rivals changing the plan (Historical, Realistic, Chaos) finished, but a fault spoiled it: when a
 rival made one of the later "possible" films, our own film limit fell to a normal major's (6 instead of 18). The fault is fixed and tested. The
 test is running again.

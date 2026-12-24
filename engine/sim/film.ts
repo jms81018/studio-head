@@ -51,6 +51,8 @@ export interface SimulateFilmInput {
   campaign?: { points: number; tourCost: number };
   /** What its known characters do to the opening. Omitted = nobody known. */
   known?: number;
+  /** Being a version of a public work: a share on the opening, audience points. */
+  version?: { open: number; audience: number };
   /** What partners in the rights take of its earnings. */
   rightsCut?: number;
 }
@@ -140,7 +142,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const reception = receive(ctx, {
     title: plan.script.title, genre, year: release.date.year, quality: finalQuality,
     directorVision: dNow.vision!, directorCommercial: dNow.commercial!, directorName: `${director.name.first} ${director.name.last}`,
-    leadName, leadDraw, leadCharisma, budgetRatio: quality.budgetRatio, inspired, failedGamble, beatAudience: beats.audience + (input.story?.audience ?? 0), ratingFx, ...(input.story ? { storyCritics: input.story.critics } : {}),
+    leadName, leadDraw, leadCharisma, budgetRatio: quality.budgetRatio, inspired, failedGamble, beatAudience: beats.audience + (input.story?.audience ?? 0) + (input.version?.audience ?? 0), ratingFx, ...(input.story ? { storyCritics: input.story.critics } : {}),
   }, rng);
 
   // 4. The release window
@@ -156,7 +158,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     leadDraw, franchiseFanbase: franchise?.fanbase ?? 0, fanReactionPct: beats.fanReactionPct, hypePct: beats.hypePct, inspired,
     marketingSpend: release.marketing, budgetRatio: quality.budgetRatio, scope: plan.script.scope, distribution: studio.distribution,
     crowdingBefore: crowd.before, crowdingAfter: crowd.after, ratingMultiplier: ratingFx.reach * (1 + ratingFx.brandPct / 100),
-    campaignMultiplier: hypeMultiplier(ctx, input.campaign?.points ?? 0), ...(input.known ? { knownMultiplier: input.known } : {}),
+    campaignMultiplier: hypeMultiplier(ctx, input.campaign?.points ?? 0), ...(input.known ? { knownMultiplier: input.known } : {}), ...(input.version ? { versionMultiplier: 1 + input.version.open } : {}),
   }, rng);
   const worldwide = boxOffice.domestic + boxOffice.international;
 

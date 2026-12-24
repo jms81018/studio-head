@@ -31,7 +31,7 @@ export interface Outlook {
   chance: number;
 }
 
-export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known' | 'rightsCut'>;
+export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known' | 'version' | 'rightsCut'>;
 
 const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
 
@@ -46,7 +46,7 @@ function inputsFor(ctx: SimContext, play: PlaySave, p: OutlookPlan): BoxOfficeIn
     franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false, marketingSpend: p.marketing, scope: script.scope,
     budgetRatio: p.budget / Math.max(1, scriptNeeds(ctx, genre, script, p.greenlit.year)), distribution: studio.distribution,
     crowdingBefore: crowd.before, crowdingAfter: crowd.after, ratingMultiplier: rating.reach * (1 + rating.brandPct / 100),
-    campaignMultiplier: hypeMultiplier(ctx, openingPoints(ctx, play, p)), knownMultiplier: knownMultiplier(ctx, p),
+    campaignMultiplier: hypeMultiplier(ctx, openingPoints(ctx, play, p)), knownMultiplier: knownMultiplier(ctx, p), ...(p.version ? { versionMultiplier: 1 + p.version.open } : {}),
   };
 }
 
@@ -81,7 +81,7 @@ export function outlookFor(ctx: SimContext, play: PlaySave, p: OutlookPlan, cost
   return summary(ctx, play, p.release.year, cost, Array.from({ length: o.samples }, () => {
     const z = rng.normal(0, 1);
     const criticScore = clamp(o.critic + steps * o.perGrade + z * o.criticSd, 1, 100);
-    const audienceScore = clamp(o.audience + steps * o.perGrade * o.link + z * o.criticSd * o.link + rng.normal(0, o.audienceSd), 1, 100);
+    const audienceScore = clamp(o.audience + (p.version?.audience ?? 0) + steps * o.perGrade * o.link + z * o.criticSd * o.link + rng.normal(0, o.audienceSd), 1, 100);
     return runOf(computeBoxOffice(ctx, { ...x, criticScore, audienceScore }, rng));
   }), p.rightsCut);
 }

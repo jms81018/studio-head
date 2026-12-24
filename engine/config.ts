@@ -404,6 +404,13 @@ export const BalanceConfig = z.object({
     /** Memos this many years before something of ours becomes public domain. */ publicWarnYears: z.array(z.number().int().min(1)),
     /** US rule by calendar year: protected for `years` after publication, free the January after. */
     publicDomain: z.object({ terms: z.array(z.object({ from: z.number().int(), years: z.number().int().min(0) })).min(1) }),
+    /** R6. Works anyone can film. curiosity: the first free version's opening, halved for each one after within `window` years. */
+    versions: z.object({
+      enabled: z.boolean(), curiosity: z.number(), window: z.number(), /** At most this many by rivals in the window. */ most: z.number().int(), /** Audience points lost at popularity 100 when the genre clashes, and won from the new genre's fans. */ anger: z.number(), newFans: z.number(),
+      /** The owner's films of the last years: loved ones hurt a free version, stale ones help it. */ ownerYears: z.number(), belovedAt: z.number(), staleAt: z.number(), compared: z.number(),
+      /** The official one: at most this on the opening, for this share of the marketing. */ official: z.number(), officialCost: z.number(),
+      /** Rivals' free versions: the chance per fitting film at popularity 100, by size, fading with the years since the date. */ rivalChance: z.number(), perTier: z.record(z.string(), z.number()), freshYears: z.number(), shockGenres: z.array(z.string()),
+    }),
     /** R5. loan and fee: against a one-film license. share: the partner's part of what we earn. release: the cut of a studio that alone may release a work. */
     sharing: z.object({ enabled: z.boolean(), loan: z.number(), fee: z.number(), share: z.number(), release: z.number() }),
     rivals: z.object({

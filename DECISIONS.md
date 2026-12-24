@@ -377,3 +377,12 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Release-only rights:** when another studio alone may release a work, it takes 8% of a film led by one of its characters. A guest part costs nothing.
 - Cuts come off one after the other, never more than half in all. They show in the forecast before greenlight and on the results.
 - What we already own or hold through the pack stays free to use.
+
+## Rights stage R6: public domain audiences (built, off)
+
+- **Curiosity** helps the first free version most and halves with each one after, for two years. Rivals' versions count too.
+- **Tone:** a genre the work was never in angers its fans, more the better loved it is, and pleases the new genre's fans.
+- **The owner's last film** is the yardstick: a loved one hurts free versions, a stale one helps them.
+- **The official one:** the owner can pay for that label once the work is public. It is worth more when people like their recent films.
+- **Rivals:** mostly small studios, mostly in the first years, horror whatever the work was, and never more than four in two years.
+- Not built: trademark letters, and free characters turning up in scripts on the desk.

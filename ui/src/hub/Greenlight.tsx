@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { crossoverSources, freeVersion, poolCharacter, promisesKeptBy, contentBeats, storyDraft, absWeek, earliestRelease, fromAbsWeek, greenlightCosts, ratingEffects, knownPull, rightsCut, outlookFor, scheduleFor, suggestedMarketing, type CastSlot } from '../../../engine';
+import { crossoverSources, freeVersion, poolCharacter, promisesKeptBy, contentBeats, storyDraft, absWeek, earliestRelease, fromAbsWeek, greenlightCosts, ratingEffects, knownPull, rightsCut, versionEffect, outlookFor, scheduleFor, suggestedMarketing, type CastSlot } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame, type Phase } from '../game/store';
 import { FilmPoster, posterOfScript } from '../design/art';
@@ -33,7 +33,7 @@ export function GreenlightFlow() {
     const marketing = d.marketing ?? suggestedMarketing(ctx, ctx.db.genres[script.genre]!, script.scope, release.year);
     return outlookFor(ctx, g.save, {
       pitch: d.offer.pitch, cast: d.cast.filter((c): c is CastSlot => c !== null), budget: d.offer.budgetNeeded * d.budgetRatio, marketing, release, greenlit: g.save.date, beatIds: d.beatIds, ...(d.story ? { story: d.story } : {}),
-      ...(d.content ? { content: d.content } : {}), known: knownPull(ctx, g.save, g.world, d.cast), ...(rightsCut(ctx, g.save, d.cast) ? { rightsCut: rightsCut(ctx, g.save, d.cast) } : {}),
+      ...(d.content ? { content: d.content } : {}), known: knownPull(ctx, g.save, g.world, d.cast), ...((v) => (v.open || v.audience ? { version: { open: v.open, audience: v.audience } } : {}))(versionEffect(ctx, g.save, g.world, { cast: d.cast, genre: script.genre })), ...(rightsCut(ctx, g.save, d.cast) ? { rightsCut: rightsCut(ctx, g.save, d.cast) } : {}),
     }, costs.total - costs.marketing + marketing);
   }, [ctx?.db, g.save, g.draft, costs]);
   if (!ctx || !g.save) return null;
@@ -76,6 +76,7 @@ export function GreenlightFlow() {
             {(() => { const ids = Object.values(d.characters ?? {}); const x = crossoverSources(ctx, g.save!, ids); return ids.length > 0 && <tr><td>{x.length ? 'Crossover' : 'Characters'}</td><td>{x.length ? x.join(' and ') : ids.map((id) => poolCharacter(ctx, g.save!, id)?.name).join(', ')}</td></tr>; })()}
             {promisesKeptBy(g.save!, Object.values(d.characters ?? {})).map((x) => <tr key={x.id}><td>Continues</td><td>‘{x.title}’, as we promised</td></tr>)}
             {Object.values(d.characters ?? {}).map((id) => { const v = freeVersion(ctx, g.save!, id); return v && <tr key={id}><td>{poolCharacter(ctx, g.save!, id)?.name}</td><td><span className="sub">You can use: {v.can.map((x) => x.name).join('; ') || 'nothing yet'}.{v.not.length > 0 && ` Still owned: ${v.not.map((x) => x.name).join('; ')}.`}</span></td></tr>; })}
+            {versionEffect(ctx, g.save!, g.world, { cast: d.cast, genre: d.offer.pitch.script.genre }).lines.map((l) => <tr key={l.text}><td>Version</td><td>{l.text} <span className={l.good ? 'good' : 'bad'}>{l.by}</span></td></tr>)}
             <tr><td>Rating</td><td>{ratingEffects(ctx, ctx.db.genres[d.offer.pitch.script.genre]!, ctx.db.studios[g.save.studioId]!, d.content, contentBeats(ctx, d.beatIds, d.story, () => storyDraft(ctx, d.offer!.pitch.script)), (d.release ?? g.save.date).year).rating}</td></tr>
             <tr><td>Story</td><td>{d.story ? 'Your version' : 'As written'}{d.beatIds.length > 0 && <span className="sub"> {d.beatIds.map((b) => ctx.db.story_beats[b]?.name).join(', ')}</span>}</td></tr>
             <tr><td>Schedule</td><td>{(() => {

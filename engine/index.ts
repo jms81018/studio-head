@@ -62,6 +62,7 @@ export * from './play/links';
 export * from './play/shared';
 export * from './play/rightsDeals';
 export * from './play/rightsMarket';
+export * from './play/publicDomain';
 export * from './play/timeline';
 export * from './world/whatif';
 export * from './content/scenarios';

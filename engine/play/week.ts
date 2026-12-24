@@ -17,6 +17,7 @@ import { tvOn, tvWeek } from './tv';
 import { linkedSlate } from './links';
 import { holdersYear, knownMultiplier, knownSlate, loanProblems, marketWeek, noteHolders, useGrants } from './rightsDeals';
 import { rivalUse } from './rightsMarket';
+import { rivalVersion, versionSlate } from './publicDomain';
 import { castMatches, fansOnCast, noteVerdicts } from './portrayal';
 import { characterProblems, characterStatus, crossoverSources, noteCharacterFates, poolCharacter } from './characters';
 import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
@@ -447,6 +448,7 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   if (ctx.deals || ctx.loans) useDeals(ctx, play, production);
   useGrants(ctx, play, production);
   if (ctx.cfg.characters.pull.enabled) play.slate = knownSlate(ctx, play, game.world);
+  play.slate = versionSlate(ctx, play, game.world);
   play.development = play.development.filter((h) => h.pitch.script.id !== c.pitch.script.id);
   if (play.projects) play.projects = play.projects.filter((x) => x.planId !== c.pitch.script.planId);
   const learned = learnFocus(ctx, play, c.pitch.script.genre);
@@ -923,6 +925,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const studio = ctx.db.studios[play.studioId]!;
   play.slate = linkedSlate(ctx, play, world);
   play.slate = knownSlate(ctx, play, world);
+  play.slate = versionSlate(ctx, play, world);
   const rng = new Rng(`${play.saveSeed}:week:${now}`);
   const firstItem = play.nextId;
   // Never the same text twice: memos against the whole in-tray, headlines against the last two months.
@@ -1185,6 +1188,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const result = simulateFilm(filmCtx(ctx, p), {
         plan, beatIds: p.beatIds, ...(told ? { story: told } : {}), release: { date: p.release, marketing: p.marketing - waste }, ...(live ? { production: live } : {}), ...(p.content ? { content: p.content } : {}),
         ...(knownMultiplier(ctx, p) !== 1 ? { known: knownMultiplier(ctx, p) } : {}),
+        ...(p.version ? { version: p.version } : {}),
         ...(p.rightsCut ? { rightsCut: p.rightsCut } : {}),
         ...(points || p.campaign?.tourSpent ? { campaign: { points, tourCost: p.campaign?.tourSpent ?? 0 } } : {}),
         saveSeed: play.saveSeed, discovered: play.discovered, scriptCost: p.costs.script,
@@ -1256,7 +1260,9 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     const own = play.planned && !booked.length ? (ctx.db.planned_films[f.record.id]?.credits ?? []).flatMap((c) => (c.personId ? [{ personId: c.personId, role: c.role }] : [])) : [];
     const credits = booked.length ? booked.map((b) => ({ personId: b.personId, role: b.role })) : own;
     const used = rivalUse(ctx, play, credits.length ? { ...f.record, credits: withFees(marketCtx(ctx), credits, booked[0]?.from ?? now - s.leadTimeWeeks) } : f.record);
-    newRecords.push(used.rec);
+    const free = used.property ? undefined : rivalVersion(ctx, play, world, used.rec);
+    newRecords.push(free?.rec ?? used.rec);
+    if (free?.property) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:versionnews:${f.record.id}`), free.shock ? 'version_shock' : 'version_free', { property: free.property.name, title: free.rec.title, studio: ctx.db.studios[free.rec.studioId]?.name ?? 'A small studio' }, usedNews, '', monthOf(date)));
     if (used.property) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:rightsused:${f.record.id}`), used.rushed ? 'rights_rushed' : 'rights_used', { property: used.property.name, title: used.rec.title, studio: ctx.db.studios[used.rec.studioId]?.name ?? 'A rival' }, usedNews, '', monthOf(date)));
     // Whoever had the part was busy, with us or with someone else.
     const plan = play.planned && booked.length ? ctx.db.planned_films[f.record.id] : undefined;
@@ -1538,6 +1544,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   });
   play.slate = linkedSlate(ctx, play, world);
   play.slate = knownSlate(ctx, play, world);
+  play.slate = versionSlate(ctx, play, world);
   // 11. Promises to the audience.
   if (!play.over) {
     const dice = new Rng(`${play.saveSeed}:promises:${now}`);

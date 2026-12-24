@@ -302,7 +302,7 @@ Next actions:
       stay proposals; rivals can't hire you).
       **Character pool** (any character in any part, crossovers, profiles, rights): `docs/proposals/character-pool.md`, **approved; choosing, creating, profiles, the lock, the editor tab and rights R1 and R2 are built**: the half
       without money effects after the player character, then contracts, then buying rights with popularity and crossover effects.
-      Rights and public domain in full: `docs/proposals/rights.md`, **approved** (stages R1 to R8; money stages measured and shown first). R3, buying, and R4, rivals and bidding, and R5, loans and shared deals, are **built**, off until measured.
+      Rights and public domain in full: `docs/proposals/rights.md`, **approved** (stages R1 to R8; money stages measured and shown first). R3, buying, and R4, rivals and bidding, R5, loans and shared deals, and R6, public domain audiences, are **built**, off until measured.
       **Seven producing companies** join the 2008 mod in the slate step (`docs/proposals/real-slate.md`).
       **What If** (any casting, crew, project, ownership or universe decision can go differently; rivals drift from history; a
       timeline against real life; scenario files): `docs/proposals/what-if.md`, **approved**. Its steps ride along with

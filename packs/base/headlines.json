@@ -138,6 +138,16 @@
     "{studio} gets ‘{title}’ out just in time to keep ‘{property}’",
     "Is ‘{title}’ only about keeping ‘{property}’? {studio} says no"
   ],
+  "version_free": [
+    "{studio} makes its own ‘{property}’: ‘{title}’ opens",
+    "Nobody owns ‘{property}’ now, and {studio} has the film to prove it",
+    "‘{title}’: {studio} takes its turn at ‘{property}’"
+  ],
+  "version_shock": [
+    "‘{property}’ as a horror film? ‘{title}’ has fans fuming",
+    "{studio} turns ‘{property}’ into a nightmare with ‘{title}’",
+    "Childhoods ruined, tickets sold: ‘{title}’ does its worst to ‘{property}’"
+  ],
   "rights_public": [
     "‘{property}’ now belongs to everyone: the {year} original is public domain",
     "Any studio can film ‘{property}’ from today, as the {year} original goes public",

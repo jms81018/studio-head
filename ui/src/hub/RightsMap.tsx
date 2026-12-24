@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { dealKinds, fromAbsWeek, holderView, holderWord, rightsAsk, rightsDealsOn, rightsProblem, sharer, goingPublic, publicYear, rightsMap, workPopularity, type RightsAnswer, type RightsTerms, type RightsRow } from '../../../engine';
+import { dealKinds, fromAbsWeek, holderView, holderWord, rightsAsk, rightsDealsOn, rightsProblem, sharer, versionsOf, versionsOn, goingPublic, publicYear, rightsMap, workPopularity, type RightsAnswer, type RightsTerms, type RightsRow } from '../../../engine';
 import { ctxOf, useGame } from '../game/store';
 import { dateLabel, money } from '../game/format';
 import { StudioLink } from './Industry';
@@ -19,6 +19,8 @@ export function RightsMap() {
   const year = save.date.year;
   const rows = useMemo(() => rightsMap(ctx, save, g.world.films), [ctx, save, g.world]);
   const soon = useMemo(() => goingPublic(ctx, save), [ctx, save]);
+  const span = ctx.cfg.rights.versions.window;
+  const versions = useMemo(() => (versionsOn(ctx, save) ? rows.filter((r) => r.free).map((r) => ({ name: r.property.name, films: versionsOf(ctx, save, g.world, r.property, span).free })).filter((x) => x.films.length) : []), [ctx, save, g.world, rows, span]);
   const film = (r: RightsRow) => r.grants.filter((x) => x.grant.media.includes('film') && x.grant.kind !== 'distribution');
   const ending = (r: RightsRow) => film(r).some((x) => x.end && x.end.year - year < 2);
   const test: Record<keyof typeof FILTERS, (r: RightsRow) => boolean> = {
@@ -54,6 +56,9 @@ export function RightsMap() {
           {(save.auctions ?? []).map((a) => <p key={a.propertyId}>Our bid of <b>{money(a.fee)}</b> for <b>{ctx.db.properties[a.propertyId]?.name}</b> is in, against {a.rivals.map((s) => ctx.db.studios[s]?.shortName).join(' and ')}. Bids close {dateLabel(fromAbsWeek(a.closes))}.</p>)}
         </div></section>}
         {deals && ask && <OfferBox key={ask} id={ask} close={() => setAsk('')} />}
+        {versions.length > 0 && <section className="pn"><h3 className="bar">Free versions<small>last {span} years</small></h3><div className="well">
+          {versions.map((x) => <div key={x.name} className="story"><b>{x.name}</b>{x.films.map((f) => <div key={f.id} className="sub">‘{f.title}’, <StudioLink id={f.studioId} short />, {f.year}. Audiences {f.audienceScore}.</div>)}</div>)}
+        </div></section>}
         <section className="pn"><h3 className="bar">Going public<small>next ten years</small></h3><div className="well">
           {soon.map((x) => <div key={x.property.id} className="story"><b>{x.year}: {x.property.name}</b><div className="sub">The {x.property.firstYear} original becomes free to everyone.{x.stillOwned.length > 0 && ` Still owned: ${x.stillOwned.map((t) => `${t.trait}${t.freeFrom ? ` (until ${t.freeFrom})` : ''}`).join('; ')}.`}</div></div>)}
           {!soon.length && <p className="story">{save.settings?.publicDomain === 'freeze' ? `Frozen: nothing new has become free since ${publicYear(save)}.` : 'Nothing in the next ten years.'}</p>}

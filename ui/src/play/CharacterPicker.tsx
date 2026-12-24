@@ -65,7 +65,7 @@ export function CharacterPicker({ part, role, taken, picked, onPick, onClose }: 
               <td><button type="button" className="namelink" disabled={off} title={c.description}>{c.name}</button>{used && <span className="tag">in this film</span>}</td><td>{c.source?.name ?? 'Made in this game'}</td><td>{ARCHETYPE_NAMES[c.archetype]}</td><td>{ages(c)}</td><td>{fame}</td><td>{status}</td><td className={lock ? 'sub' : ''}>{note}</td></tr>;
           })}</tbody></table>
           {!rows.length && <p className="sub">Nobody fits. {usable ? 'Untick “Only those we can use” to see who owns the others, or create' : 'Create'} a character of your own.</p>}</div>
-        <p className="sub">Characters are information for now: they change the credits and the story, not the money. A dead character can come back as a prequel, a return or another version.</p>
+        <p className="sub">{!ctx.cfg.characters.pull.enabled && !ctx.cfg.rights.versions.enabled && 'Characters are information for now: they change the credits and the story, not the money. '}A dead character can come back as a prequel, a return or another version.</p>
       </>}
     </section>
   );

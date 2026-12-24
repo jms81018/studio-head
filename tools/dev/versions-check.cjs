@@ -1,0 +1,34 @@
+// Public domain films in a real browser: put a free character in a script and read what the sheet says. node tools/dev/versions-check.cjs <url> <out>
+const { chromium } = require('playwright');
+(async () => {
+  const [url, out] = process.argv.slice(2), errors = [];
+  const must = (ok, what) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) errors.push(what); };
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('dialog', (d) => d.accept());
+  await page.goto(url + '?set=rights.versions.enabled=true');
+  const btn = (name, o = {}) => page.getByRole('button', { name, ...o });
+  await btn('New Game').click();
+  await page.locator('.studio.pickable').first().click();
+  await btn(/^Run /).click();
+  await page.waitForSelector('.hub', { timeout: 120000 });
+  await btn('Greenlight a film').first().click();
+  await page.locator('.pitch, .pitchcard, table.pick tbody tr, .offer').first().click();
+  await btn(/→/).last().click();
+  await page.locator('table.pick tbody tr:not(.dim)').first().click();
+  await page.locator('.next button.primary').click();
+  await page.waitForSelector('.casting');
+  await btn('Change character').click();
+  await page.locator('.charpick tbody tr', { hasText: 'Toll Keeper' }).first().getByRole('button').first().click();
+  await page.locator('.casting table.pick').last().locator('tbody tr:not(.dim)').first().click();
+  const sheet = page.locator('.sheet');
+  must(/You can use/.test(await sheet.innerText()), 'the sheet lists what is free');
+  must(/Version/.test(await sheet.innerText()) && /% opening/.test(await sheet.innerText()), 'and what being a version does');
+  await sheet.getByText('% opening').first().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: out + 'versions-sheet.png' });
+  must(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing runs off the side');
+  console.log(errors.length ? errors.join('\n') : 'no errors');
+  await browser.close();
+  process.exit(errors.length ? 1 : 0);
+})();

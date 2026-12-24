@@ -199,6 +199,9 @@ export interface Production {
   linked?: number;
   /** What its known characters pull, 0–100 (play/rightsDeals.ts). */
   known?: number;
+  /** What being a version of a public work does to it, and what we paid to sell ours as the official one. */
+  version?: { open: number; audience: number };
+  official?: number;
   /** The part of its earnings that goes to whoever shares or releases its characters. */
   rightsCut?: number;
   /** What fans made of a pool character's casting, on the day. */

@@ -31,6 +31,8 @@ export interface BoxOfficeInputs {
   campaignMultiplier?: number;
   /** Known characters from the pool. */
   knownMultiplier?: number;
+  /** Being a version of something anyone can film. */
+  versionMultiplier?: number;
 }
 
 export interface BoxOfficeResult {
@@ -113,12 +115,13 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
   const rating = x.ratingMultiplier ?? 1;
   const campaign = x.campaignMultiplier ?? 1;
   const known = x.knownMultiplier ?? 1;
+  const version = x.versionMultiplier ?? 1;
 
   const market = marketSize(ctx, x.year);
   const scale = led ? Math.pow(clamp(x.scope ?? 1, 1, led.maxSize), keyframes(led.bigFilm, x.year) * (led.bigFilmFloor + (1 - led.bigFilmFloor) * clamp(x.genre.spectacle, 0, 1))) : 1;
   const tasteYears = led?.genreTaste[x.genre.id];
   const taste = tasteYears ? keyframes(tasteYears, x.year) : 1;
-  const evenOpening = scale * taste * b.baseOpening * market * tix * season * x.genre.audienceSize * star * franchise * reviews * awareness * spectacle * distribution * hype * competition * luck * rating * campaign * known;
+  const evenOpening = scale * taste * b.baseOpening * market * tix * season * x.genre.audienceSize * star * franchise * reviews * awareness * spectacle * distribution * hype * competition * luck * rating * campaign * known * version;
 
   const laterCompetition = (1 + b.competitionWeight * 0.5 * normal / (season * b.releasesPerWeek)) / (1 + b.competitionWeight * 0.5 * x.crowdingAfter / (season * b.releasesPerWeek));
   const evenLegs = clamp(
@@ -149,7 +152,7 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
     domestic: Math.round(domestic),
     international: Math.round(international),
     legs,
-    factors: { market, season, genre: x.genre.audienceSize, breakout, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, rating, campaign, ...(known !== 1 ? { known } : {}), legs, internationalRatio: intlRatio, ticketPrice: tix, ...(led ? { scale, taste, front } : {}) },
+    factors: { market, season, genre: x.genre.audienceSize, breakout, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, rating, campaign, ...(known !== 1 ? { known } : {}), ...(version !== 1 ? { version } : {}), legs, internationalRatio: intlRatio, ticketPrice: tix, ...(led ? { scale, taste, front } : {}) },
   };
 }
 

@@ -622,6 +622,8 @@
     "_readme": "Character rights (docs/proposals/rights.md). warnWeeks: memos before our own rights end, then weekly for lastWeeks. publicWarnYears: memos before something of ours becomes free. publicDomain.terms: from that calendar year, a work is protected for so many years after publication and is free the January after. The 95-year term (in force from 1999) is why nothing new became free between 1999 and 2018.",
     "warnWeeks": [104, 52, 26, 13], "lastWeeks": 4, "publicWarnYears": [5, 3, 1],
     "publicDomain": { "terms": [{ "from": 0, "years": 56 }, { "from": 1963, "years": 75 }, { "from": 1999, "years": 95 }] },
+    "_versions": "R6, OFF until measured: how audiences take works anyone can film.",
+    "versions": { "enabled": false, "curiosity": 0.15, "window": 2, "most": 4, "anger": 8, "newFans": 4, "ownerYears": 5, "belovedAt": 70, "staleAt": 50, "compared": 0.05, "official": 0.08, "officialCost": 0.1, "rivalChance": 0.5, "perTier": { "major": 0.2, "mini_major": 0.5, "indie": 1 }, "freshYears": 3, "shockGenres": ["base:genre.horror"] },
     "_sharing": "R5, OFF until measured; needs rights.rivals.", "sharing": { "enabled": false, "loan": 0.33, "fee": 0.4, "share": 0.1, "release": 0.08 },
     "_rivals": "R4, OFF until measured; needs rights.deals.",
     "rivals": { "enabled": false, "perTier": { "major": 2, "mini_major": 1, "indie": 1 }, "buyChance": 0.12, "offerChance": 0.2, "useChance": 0.35, "bidFrom": 60, "bidders": 3, "bidWeeks": 3, "bidMean": 0, "bidSd": 0.25, "answerWeeks": 6, "hitAt": 2.5, "flopAt": 1.5, "hitYears": 5, "idleYears": 2, "markup": 2, "eager": 1.2 },

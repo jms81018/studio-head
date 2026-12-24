@@ -1,7 +1,7 @@
 import { StoryLines } from '../play/StoryStep';
 import { useMemo, useState } from 'react';
 import {
-  absWeek, campaignOf, expectedCost, outlookFor, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
+  absWeek, officialOffer, campaignOf, expectedCost, outlookFor, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
   trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production } from '../../../engine';
 import { crowdLevel, dateLabel, money, personName, seasonLabel } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
@@ -39,7 +39,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
   const outlook = useMemo(() => (p && !p.result ? outlookFor(ctx, save, { ...p, marketing: draft.marketing ?? p.marketing, release: draft.release ?? p.release }, expectedCost(p) - p.marketing + (draft.marketing ?? p.marketing)) : undefined), [ctx.db, save, p, draft]);
   const back = <button className="h-btn ghost" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>;
   if (!p || p.result) return <div className="h-greenlight"><div className="h-sheet-head"><h1>The campaign</h1>{back}</div><p>This film has opened.</p></div>;
-  const c = campaignOf(p);
+  const c = campaignOf(p), official = officialOffer(ctx, save, g.world, p);
   const now = absWeek(save.date);
   const started = campaignStarted(save, p);
   const normal = normalSpend(ctx, p);
@@ -72,6 +72,11 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
               </tbody></table>
             )}
           </section>
+          {(official || p.official) && <section className="panel">
+            <h2>The official one</h2>
+            {p.official ? <p>Sold as the official one, for {money(p.official)}.</p> : official && <><p>Anyone can film ‘{official.property.name}’ now, but only ours can call itself the official one. People’s view of our recent films makes that worth about <b>+{Math.round(official.worth * 100)}%</b> on the opening.</p>
+              <button type="button" className="h-btn ghost" disabled={official.cost > save.cash} onClick={() => g.official(p.id)}>Pay {money(official.cost)}</button></>}
+          </section>}
           <section className="panel">
             <h2>Trailer</h2>
             {TRAILER_TIMINGS.map((t) => (

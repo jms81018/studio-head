@@ -47,7 +47,7 @@ const ToldSchema = z.object({
   voices: z.array(z.object({ criticId: z.string(), good: z.boolean(), text: z.string() })),
 });
 const ProductionSchema = z.object({
-  dealFees: z.record(z.string(), z.number()).optional(), replaceCost: z.number().optional(), homework: z.enum(['alone', 'better', 'essential']).optional(), linked: z.number().optional(), known: z.number().optional(), rightsCut: z.number().optional(),
+  dealFees: z.record(z.string(), z.number()).optional(), replaceCost: z.number().optional(), homework: z.enum(['alone', 'better', 'essential']).optional(), linked: z.number().optional(), known: z.number().optional(), version: z.object({ open: z.number(), audience: z.number() }).optional(), official: z.number().optional(), rightsCut: z.number().optional(),
   fans: z.object({ characterId: z.string(), personId: z.string(), score: z.number(), mood: z.enum(['love', 'warm', 'split', 'backlash']), instead: z.string().optional(), why: z.string(), points: z.number() }).optional(),
   told: ToldSchema.optional(),
   id: z.string(), pitch: PitchSchema, directorId: z.string(),
