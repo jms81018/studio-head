@@ -566,6 +566,8 @@ export const WhatIfChange = z.discriminatedUnion('do', [
   z.object({ do: z.literal('crew'), film: Id, job: z.literal('director').default('director'), person: Id }).strict(),
   /** Cancel it, move it (year, week), hand it to another studio, or make a film that was only an idea (film_ideas.json). */
   z.object({ do: z.literal('project'), film: Id, to: z.enum(['cancel', 'move', 'studio', 'make']), year: Year.optional(), week: Week.optional(), studio: Id.optional() }).strict(),
+  /** A property belongs to someone else: a studio or a rights holder. Licenses others have run on. */
+  z.object({ do: z.literal('owner'), property: Id, to: Id }).strict(),
 ]);
 export type WhatIfChange = z.infer<typeof WhatIfChange>;
 

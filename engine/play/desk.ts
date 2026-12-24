@@ -29,6 +29,7 @@ import { actorFee, directorFee } from '../sim/salary';
 import { Rng } from '../rng/rng';
 
 import type { Booking, MadeFilm, PitchOffer, PlaySave } from './state';
+import { withOwners } from './owners';
 import { actorsFreeAt, scheduleFor } from './schedule';
 import { difficultyConfig, difficultyOf } from './difficulty';
 import { focusActive, pickSubmissionGenre, studioFocus } from './scripts';
@@ -60,7 +61,8 @@ function withoutPlanned(cfg: SimContext['cfg']): SimContext['cfg'] {
 /** The engine context with this save's permanent stat changes applied. */
 export function playContext(base: SimContext, save: PlaySave): SimContext {
   const cfg = difficultyConfig(base.cfg, difficultyOf(base.cfg, save.settings));
-  return { ...offMarket(withRolledHidden(base, save.saveSeed), save.player?.personId), cfg: save.planned ? cfg : withoutPlanned(cfg), statChanges: indexStatChanges(save.statChanges), ...((deals) => (deals ? { deals } : {}))(cfg.contracts.enabled ? agreedFees(save) : undefined), ...((loans) => (loans ? { loans } : {}))(cfg.contracts.enabled ? loanRates({ cfg }, save) : undefined) };
+  const market = offMarket(withRolledHidden(base, save.saveSeed), save.player?.personId);
+  return { ...market, ...(save.owners ? { db: withOwners(market.db, save.owners) } : {}), cfg: save.planned ? cfg : withoutPlanned(cfg), statChanges: indexStatChanges(save.statChanges), ...((deals) => (deals ? { deals } : {}))(cfg.contracts.enabled ? agreedFees(save) : undefined), ...((loans) => (loans ? { loans } : {}))(cfg.contracts.enabled ? loanRates({ cfg }, save) : undefined) };
 }
 
 export const releaseLeadWeeks = (ctx: SimContext) => ctx.cfg.studioSim.leadTimeWeeks;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  absWeek, advanceWeek, answerRightsOffer, contextFor, defaultBalance, filmGrants, gameContext, holderView, marketWeek, offerForRights, playContext, readSaveFile, rightsAsk, rightsProblem, rivalUse, simplePlan, greenlight, startGame, toSaveFile,
+  absWeek, advanceWeek, answerRightsOffer, contextFor, dealKinds, defaultBalance, filmGrants, gameContext, holderView, marketWeek, offerForRights, playContext, readSaveFile, rightsAsk, rightsProblem, rightsMap, rivalUse, simplePlan, greenlight, startGame, toSaveFile,
   type FilmChoices, type FilmRecord, type PlaySave,
 } from '../engine';
 import { loadBase } from './helpers';
@@ -47,14 +47,26 @@ describe('studios and their own works', () => {
     const film = (x: number) => ({ ...last, id: 'x:film.last', year: 1985, week: 9, propertyId: grave.id, domestic: last.budget * x, international: 0 }) as unknown as FilmRecord & { source: 'background' };
     expect(rightsProblem(ctx, g.play, grave, { films: [film(9)] })).toMatch(/hit/);
     expect(rightsProblem(ctx, g.play, grave, { films: [film(0.2)] })).toBeUndefined();
-    expect(offerForRights(ctx, g.play, { films: [film(0.2)] }, grave.id, { kind: 'owned', films: 1, years: 1, fee: 1e7 }).answer.says).toBe('not_for_sale');
+    // It sells after a flop, and not while it is doing fairly well with it.
+    expect(dealKinds(ctx, g.play, grave, { films: [film(2)] })).not.toContain('owned');
+    const old = grave.holderId, w = { films: [film(0.2)] }, t = { kind: 'owned', films: 1, years: 1 } as const, rich = { ...g.play, cash: 1e9 };
+    const bought = offerForRights(ctx, rich, w, grave.id, { ...t, fee: rightsAsk(ctx, rich, w, grave, t) });
+    expect(bought.answer.says).toBe('yes');
+    const now = playContext(gameContext(on, g.world), bought.play);
+    expect(now.db.properties[grave.id]!.holderId).toBe(g.play.studioId);
+    expect(rightsMap(now, bought.play, []).find((r) => r.property.id === grave.id)!.mine).toBe(true);
+    // And we can sell it on, even back to the studio we had it from.
+    const back = answerRightsOffer(ctx.db, { ...bought.play, rightsOffers: [{ id: 's', propertyId: grave.id, studioId: old, fee: 3e6, by: 99999, buy: true }] }, 's', true);
+    expect(back.cash - bought.play.cash).toBe(3e6);
+    expect(playContext(gameContext(on, g.world), back).db.properties[grave.id]!.holderId).toBe(old);
+    expect(back.decisions!.slice(-2).map((d) => d.do)).toEqual(['owner', 'owner']);
   });
   it('a rival pays to use ours, and we keep it', () => {
     const iron = P('ironclad'), play: PlaySave = { ...g.play, rightsOffers: [{ id: 'o', propertyId: iron.id, studioId: rival, fee: 5e6, by: 99999 }] };
-    const yes = answerRightsOffer(play, 'o', true);
+    const yes = answerRightsOffer(ctx.db, play, 'o', true);
     expect(yes.cash - play.cash).toBe(5e6);
     expect(filmGrants(ctx, yes, iron.id).map((x) => x.studioId)).toContain(rival);
-    expect(answerRightsOffer(play, 'o', false).cash).toBe(play.cash);
+    expect(answerRightsOffer(ctx.db, play, 'o', false).cash).toBe(play.cash);
   });
 });
 

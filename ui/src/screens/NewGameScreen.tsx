@@ -159,7 +159,7 @@ function scenarioCards(base: SimContext, year: number) {
   const slate = base.cfg.boxOffice.plannedFilms?.enabled;
   return Object.values(base.db.scenarios).filter((s) => (s.startYear ?? year) === year).flatMap((s) => {
     // While planned films are switched off, a scenario about them would change nothing.
-    if (!slate && !s.changes.some((c) => base.db.films[c.film])) return [];
+    if (!slate && !s.changes.some((c) => c.do === 'owner' || base.db.films[c.film])) return [];
     const lines = (applyScenarios(base, [s.id], year, 'preview')?.log ?? []).map(decisionLine);
     return lines.length ? [{ id: s.id, name: s.name, about: s.about, lines }] : [];
   });

@@ -12,6 +12,8 @@ import type { SimContext } from '../sim/quality';
 import { worldwide } from '../world/history';
 import { pay } from './contracts';
 import { filmGrants, grantEnd, isPublic, rightsOn } from './rights';
+import type { Database } from '../model/pack';
+import { changeOwner } from './owners';
 import type { PlaySave } from './state';
 import { moneyText } from './text';
 
@@ -21,7 +23,7 @@ export interface RivalGrant { key: string; propertyId: string; studioId: string;
 /** Sealed bids on a wanted work. Ours is in; the rivals' numbers stay secret until it closes. */
 export interface Auction { propertyId: string; kind: 'license' | 'owned'; films: number; years: number; fee: number; /** What the holder wanted: rivals bid around it. */ ask: number; closes: number; rivals: string[] }
 /** A rival asks to make one film from a work of ours. */
-export interface RightsOffer { id: string; propertyId: string; studioId: string; fee: number; by: number }
+export interface RightsOffer { id: string; propertyId: string; studioId: string; fee: number; by: number; /** They want to own it, not to borrow it. */ buy?: boolean }
 
 export const rightsMarketOn = (ctx: SimContext, play: PlaySave) => ctx.cfg.rights.deals.enabled && ctx.cfg.rights.rivals.enabled && rightsOn(play);
 
@@ -62,12 +64,13 @@ const license = (play: PlaySave, propertyId: string, studioId: string, films: nu
   play.rivalGrants = [...(play.rivalGrants ?? []), { key: `rival:grant.${(play.rivalGrants?.length ?? 0) + 1}`, propertyId, studioId, kind: 'license', from: play.date.year, until: play.date.year + years, films, made: [] }];
 };
 
-/** Say yes or no to a rival who wants one film from a work of ours. We may still use it ourselves. */
-export function answerRightsOffer(src: PlaySave, id: string, yes: boolean): PlaySave {
+/** Say yes or no to a rival who wants a work of ours: for one film, when we may still use it ourselves, or for good. */
+export function answerRightsOffer(db: Database, src: PlaySave, id: string, yes: boolean): PlaySave {
   const o = src.rightsOffers?.find((x) => x.id === id);
   if (!o) throw new Error('That offer is gone.');
   const play: PlaySave = { ...src, rightsOffers: src.rightsOffers!.filter((x) => x !== o) };
-  if (yes) { license(play, o.propertyId, o.studioId, 1, 3); pay(play, -o.fee); }
+  if (yes && o.buy) { changeOwner(db, play, o.propertyId, o.studioId, 'you'); pay(play, -o.fee); }
+  else if (yes) { license(play, o.propertyId, o.studioId, 1, 3); pay(play, -o.fee); }
   return play;
 }
 
@@ -98,7 +101,7 @@ export function rivalUse(ctx: SimContext, play: PlaySave, rec: FilmRecord): { re
 
 export interface MarketNews { title?: string; body?: string; attention?: boolean; headline?: { key: string; vars: Record<string, string> } }
 /** This week: bids that close, rivals who sign, and one who wants something of ours. Changes `play`. `ask` prices one film. */
-export function rightsMarketWeek(ctx: SimContext, play: PlaySave, ask: (p: Property) => number, win: (a: Auction) => void, popularity: (p: Property) => number): MarketNews[] {
+export function rightsMarketWeek(ctx: SimContext, play: PlaySave, ask: (p: Property, buy: boolean) => number, win: (a: Auction) => void, popularity: (p: Property) => number): MarketNews[] {
   if (!rightsMarketOn(ctx, play)) return [];
   const c = ctx.cfg.rights.rivals, now = absWeek(play.date), dice = new Rng(`${play.saveSeed}:rightsmarket:${now}`), out: MarketNews[] = [];
   const studio = (id: string) => ctx.db.studios[id]?.name ?? 'A rival', signed = (p: Property, by: string) => ({ headline: { key: 'rights_signed', vars: { property: p.name, studio: studio(by), holder: ctx.db.rights_holders[p.holderId]?.name ?? studio(p.holderId) } } });
@@ -122,9 +125,10 @@ export function rightsMarketWeek(ctx: SimContext, play: PlaySave, ask: (p: Prope
     const by = dice.pick(who);
     if (!ours) { license(play, p.id, by.id, dice.int(1, 2), dice.int(3, 5)); out.push(signed(p, by.id)); continue; }
     if (play.rightsOffers?.some((o) => o.propertyId === p.id)) continue;
-    const fee = Math.round(ask(p) * Math.exp(dice.normal(c.bidMean, c.bidSd)) / 1e4) * 1e4;
-    play.rightsOffers = [...(play.rightsOffers ?? []), { id: `o${now}.${p.id}`, propertyId: p.id, studioId: by.id, fee, by: now + c.answerWeeks }];
-    out.push({ title: `${by.name} wants ‘${p.name}’`, body: `They offer ${moneyText(fee)} to make one film from it within three years. We could still use it ourselves. Answer on Industry, Rights, within ${c.answerWeeks} weeks.`, attention: true });
+    const buy = dice.chance(c.buyShare);
+    const fee = Math.round(ask(p, buy) * Math.exp(dice.normal(c.bidMean, c.bidSd)) / 1e4) * 1e4;
+    play.rightsOffers = [...(play.rightsOffers ?? []), { id: `o${now}.${p.id}`, propertyId: p.id, studioId: by.id, fee, by: now + c.answerWeeks, ...(buy ? { buy } : {}) }];
+    out.push({ title: `${by.name} wants ‘${p.name}’`, body: buy ? `They offer ${moneyText(fee)} to own it. What we have already greenlit goes ahead; after that it is theirs. Answer on Industry, Rights, within ${c.answerWeeks} weeks.` : `They offer ${moneyText(fee)} to make one film from it within three years. We could still use it ourselves. Answer on Industry, Rights, within ${c.answerWeeks} weeks.`, attention: true });
   }
   return out;
 }

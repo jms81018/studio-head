@@ -616,7 +616,8 @@ game's content, so it can't influence a result.
     { "do": "project", "film": "mypack:film.sequel", "to": "move", "year": 1986, "week": 20 },
     { "do": "project", "film": "mypack:film.spinoff", "to": "studio", "studio": "mypack:studio.rival" },
     { "do": "project", "film": "mypack:film.reboot", "to": "cancel" },
-    { "do": "project", "film": "mypack:film.lost_sequel", "to": "make", "year": 1987, "week": 25 }
+    { "do": "project", "film": "mypack:film.lost_sequel", "to": "make", "year": 1987, "week": 25 },
+    { "do": "owner", "property": "mypack:property.mask", "to": "mypack:studio.rival" }
   ]
 }]
 ```
@@ -624,6 +625,7 @@ game's content, so it can't influence a result.
 - **Films** can be finished (`films.json`), planned (`planned_films.json`) or only an idea (`film_ideas.json`, written like a planned film; it is on nobody's calendar until something makes it). A finished film can be recast, given another director or cancelled, but not moved.
 - **`part`** is the first credit with that role (`lead` if left out). `replaces` names whose part it is, by person id or by name.
 - **A finished film with a new lead or director gets new results**, rolled in each save like a rival's film of its budget. A new supporting actor only changes the credits. The people on it gain or lose the difference in fame. Nothing else in history moves.
+- **`owner`** gives a property to another studio or rights holder. What the old owner could do as the owner ends; licenses others hold run on.
 - **`startYear`** is optional. Scenarios start in the universe's first year.
 - **Several can be picked at once.** Two clash when they decide the same thing differently, or one cancels a film the other changes; the player has to drop one.
 - The save keeps the changed films, so it loads without the mod. The pack checker reports missing people and films, contradictions, and changes that do nothing.

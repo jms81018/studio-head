@@ -269,7 +269,7 @@ export interface Decision {
   /** Absolute week it was decided. */
   week: number;
   by: 'you' | 'rival' | 'scenario';
-  do: 'cast' | 'crew' | 'cancel' | 'pass' | 'move' | 'studio' | 'make' | 'show' | 'universe';
+  do: 'cast' | 'crew' | 'cancel' | 'pass' | 'move' | 'studio' | 'make' | 'show' | 'universe' | 'owner';
   filmId: string;
   title: string;
   /** People, studios or dates, as words. */
@@ -338,6 +338,8 @@ export interface PlaySave {
   grants?: BoughtGrant[];
   holders?: Record<string, HolderView>;
   rightsTalks?: RightsTalks[];
+  /** Works that belong to someone other than the pack says, by property id (play/owners.ts). */
+  owners?: Record<string, string>;
   /** Rivals' licenses, sealed bids under way, and rivals asking for ours (play/rightsMarket.ts). */
   rivalGrants?: RivalGrant[];
   auctions?: Auction[];

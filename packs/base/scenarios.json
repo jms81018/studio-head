@@ -58,5 +58,18 @@
         "person": "base:director.rosa_kincaid"
       }
     ]
+  },
+  {
+    "id": "base:scenario.wick_street_sold",
+    "name": "Wick Street changes hands",
+    "about": "What if the smallest studio in town had bought the best address in it?",
+    "startYear": 1985,
+    "changes": [
+      {
+        "do": "owner",
+        "property": "base:property.wick_street",
+        "to": "base:studio.sable_finch"
+      }
+    ]
   }
 ]

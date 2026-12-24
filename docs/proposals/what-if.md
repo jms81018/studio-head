@@ -164,7 +164,7 @@ With no scenario, no change by you and rivals on Historical at zero, a game must
 | **W5** | Firing, bringing back, buyouts | Contracts |
 | **W6** | Shows: turn into a show, showrunners, cancel and revive. **Built**, off with television (`tv.enabled`) | Television |
 | **W7** | Universes: connect, split, phases, kill or save. **Built**; what carries over is off (`tv.links.enabled`) | Television step T2 |
-| **W8** | Ownership of characters, then of studios | Buying rights |
+| **W8** | Ownership of characters (**built**), then of studios (see below) | Buying rights |
 | **W9** | Scenario editor | Database editor work |
 
 W1 to W3 come early because planned films need most of it anyway, and building the slate on decision records costs little now and a
@@ -178,3 +178,16 @@ rewrite later. The rest adds a layer to systems already in the approved order, s
 - **Who played whom** is patchy in the structured source: it names the character for only 21% (2012) to 30% (2017) of listed
   cast members of well-known films. Articles' cast lists hold most of the rest and would need their own reader.
 - **Thirty-year saves:** the log keeps only differences, one short line each.
+
+# Owning studios: a proposal (nothing built)
+
+Works can change hands now: in a scenario for free, and by sale once rivals deal in rights. Studios can't yet. Three sizes of the idea:
+
+| Size | What you get | What it needs |
+|---|---|---|
+| **A. Scenarios only** | "What if this studio belonged to that one": the owned studio's works count as the owner's. It keeps making its own films | Little; no money rules |
+| **B. Buy a rival's library** | Its works and characters come over in one deal. The studio carries on without them | A price, and a reason for it to sell |
+| **C. Buy the whole studio** | Two sets of films, staff and budgets under you | Real accounts for rivals, a second slate to run, a new board goal. A big step |
+
+Suggestion: **A** with the scenario editor and **B** after rivals' rights deals are measured. **C** stays on the roadmap, together with owning a
+network, because both need rivals with real money.

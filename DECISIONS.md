@@ -386,3 +386,11 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **The official one:** the owner can pay for that label once the work is public. It is worth more when people like their recent films.
 - **Rivals:** mostly small studios, mostly in the first years, horror whatever the work was, and never more than four in two years.
 - Not built: trademark letters, and free characters turning up in scripts on the desk.
+
+## What If W8, first half: who owns a work
+
+- **A scenario can give a work to another studio or holder.** Its characters go with it; licenses others hold run on. No money changes hands.
+- **Sales** are part of rivals' rights deals, so they are off until measured: a rival may offer to own a work of ours, and another studio sells us
+  one of its own only after a flop or two idle years.
+- The save keeps the owner, and History lists the change.
+- Whole studios can't be bought yet: proposal in `docs/proposals/what-if.md`.

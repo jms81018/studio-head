@@ -14,6 +14,7 @@ import type { SaveWorld } from '../save/save';
 import { characterProfile, poolCharacter, popularityNow } from './characters';
 import { pay } from './contracts';
 import { filmGrants, isPublic, propertyFreeYear, publicYear, rightsOn } from './rights';
+import { changeOwner } from './owners';
 import { grantsNow, type Grant } from './rights';
 import { interestedIn, rightsMarketOn, rightsMarketWeek, studioLends, type MarketNews } from './rightsMarket';
 import type { PlaySave, Production } from './state';
@@ -91,11 +92,13 @@ export function sharer(ctx: SimContext, play: PlaySave, p: Property): string | u
   if (!ctx.cfg.rights.sharing.enabled || !rightsMarketOn(ctx, play) || p.holderId === play.studioId) return undefined;
   return filmGrants(ctx, play, p.id).find((g) => g.studioId !== play.studioId)?.studioId ?? (ctx.db.studios[p.holderId] ? p.holderId : undefined);
 }
+/** Another studio parts with a work of its own only after a flop, or when it has done nothing with it for a while. */
+const wouldSell = (ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'> | undefined, p: Property): boolean => { const l = studioLends(ctx, play, world, p); return 'factor' in l && l.factor === ctx.cfg.rights.rivals.eager; };
 /** What we could ask for now. */
 export function dealKinds(ctx: SimContext, play: PlaySave, p: Property, world?: Pick<SaveWorld, 'films'>): RightsTerms['kind'][] {
   if (rightsProblem(ctx, play, p, world)) return [];
   const buy = !buyProblem(ctx, play, p, world), holder = ctx.db.rights_holders[p.holderId], loans = ctx.cfg.rights.sharing.enabled && rightsMarketOn(ctx, play);
-  return [...(buy ? ['license' as const] : []), ...(buy && holder ? ['owned' as const] : []), ...(loans ? ['loan' as const] : []), ...(sharer(ctx, play, p) ? ['shared' as const] : [])];
+  return [...(buy ? ['license' as const] : []), ...(buy && (holder || wouldSell(ctx, play, world, p)) ? ['owned' as const] : []), ...(loans ? ['loan' as const] : []), ...(sharer(ctx, play, p) ? ['shared' as const] : [])];
 }
 /** Why there is nothing to talk about. */
 export function rightsProblem(ctx: SimContext, play: PlaySave, p: Property, world?: Pick<SaveWorld, 'films'>): string | undefined {
@@ -128,19 +131,21 @@ function buyProblem(ctx: SimContext, play: PlaySave, p: Property, world?: Pick<S
 
 export interface RightsAnswer { says: 'yes' | 'bidding' | 'price' | 'not_for_sale' | 'gone'; text: string; ask?: number; left: number }
 /** The rights change hands and the fee is paid. Changes `play`. */
-function sign(play: PlaySave, t: RightsTerms & { propertyId: string; share?: number; with?: string }): BoughtGrant {
+function sign(ctx: SimContext, play: PlaySave, t: RightsTerms & { propertyId: string; share?: number; with?: string }): BoughtGrant {
   const grant: BoughtGrant = {
     key: `made:grant.${(play.grants?.length ?? 0) + 1}`, propertyId: t.propertyId, kind: t.kind, from: play.date.year, made: [], paid: t.fee,
     ...(t.kind !== 'owned' ? { until: play.date.year + t.years, films: t.films } : {}),
     ...(t.characterId ? { characters: [t.characterId] } : {}), ...(t.share ? { share: t.share } : {}), ...(t.with ? { with: t.with } : {}),
   };
-  play.grants = [...(play.grants ?? []), grant];
+  // Bought from a studio, the work itself changes hands.
+  if (t.kind === 'owned' && ctx.db.studios[ctx.db.properties[t.propertyId]!.holderId]) changeOwner(ctx.db, play, t.propertyId, play.studioId, 'you');
+  else play.grants = [...(play.grants ?? []), grant];
   pay(play, t.fee);
   return grant;
 }
 /** The week's dealings between rivals, holders and us. Changes `play`. */
 export const marketWeek = (ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>): MarketNews[] =>
-  rightsMarketWeek(ctx, play, (p) => rightsAsk(ctx, play, world, p, { kind: 'license', films: 1, years: 3 }), (a) => { sign(play, a); }, (p) => workPopularity(ctx, play, world, p));
+  rightsMarketWeek(ctx, play, (p, buy) => rightsAsk(ctx, play, world, p, buy ? { kind: 'owned', films: 1, years: 1 } : { kind: 'license', films: 1, years: 3 }), (a) => { sign(ctx, play, a); }, (p) => workPopularity(ctx, play, world, p));
 
 /** Put an offer to a holder. A yes signs it and pays the fee. */
 export function offerForRights(ctx: SimContext, src: PlaySave, world: Pick<SaveWorld, 'films'>, propertyId: string, terms: RightsTerms): { play: PlaySave; answer: RightsAnswer } {
@@ -150,7 +155,7 @@ export function offerForRights(ctx: SimContext, src: PlaySave, world: Pick<SaveW
   const films = Math.round(clamp(terms.films, 1, c.films)), years = Math.round(clamp(terms.years, 1, c.years)), fee = Math.round(terms.fee);
   if (fee > src.cash) throw new Error('We don’t have the cash.');
   const play: PlaySave = { ...src, rightsTalks: (src.rightsTalks ?? []).filter((t) => t.propertyId !== propertyId && (t.coolUntil ?? t.week + 26) > now) };
-  if (terms.kind === 'owned' && (!holder || c.neverSell.includes(holder.temperament))) return { play: src, answer: { says: 'not_for_sale', text: `${owner} will never sell it outright. A license is another matter.`, left: c.rounds } };
+  if (terms.kind === 'owned' && (holder ? c.neverSell.includes(holder.temperament) : !wouldSell(ctx, src, world, p))) return { play: src, answer: { says: 'not_for_sale', text: `${owner} won’t sell it outright. A license is another matter.`, left: c.rounds } };
   if (!dealKinds(ctx, src, p, world).includes(terms.kind)) throw new Error('They won’t agree to that kind of deal.');
   if (terms.kind === 'loan' && !p.characters.includes(terms.characterId ?? '')) throw new Error('Say who we want to borrow.');
   const one = terms.kind === 'loan' ? 1 : films;
@@ -163,7 +168,7 @@ export function offerForRights(ctx: SimContext, src: PlaySave, world: Pick<SaveW
       return { play, answer: { says: 'bidding', left: 0, text: `${owner} likes it, but ${rivals.map((id) => ctx.db.studios[id]?.name ?? 'a rival').join(' and ')} ${rivals.length === 1 ? 'is' : 'are'} interested too. Sealed bids close in ${ctx.cfg.rights.rivals.bidWeeks} weeks, and ours is ${moneyText(fee)}.` } };
     }
     const was = src.grants?.find((g) => g.propertyId === propertyId && g.kind === 'license' && (g.until ?? Infinity) >= src.date.year);
-    const grant = sign(play, { propertyId, kind: terms.kind, films: one, years, fee, ...(terms.kind === 'loan' ? { characterId: terms.characterId! } : {}), ...(terms.kind === 'shared' ? { share: ctx.cfg.rights.sharing.share } : {}), ...(other ? { with: other } : {}) });
+    const grant = sign(ctx, play, { propertyId, kind: terms.kind, films: one, years, fee, ...(terms.kind === 'loan' ? { characterId: terms.characterId! } : {}), ...(terms.kind === 'shared' ? { share: ctx.cfg.rights.sharing.share } : {}), ...(other ? { with: other } : {}) });
     return { play, answer: { says: 'yes', text: terms.kind === 'owned' ? `‘${p.name}’ is ours.` : terms.kind === 'loan' ? `${owner} lends us ${ctx.db.characters[terms.characterId!]?.name} for one film, in a smaller part, greenlit by the end of ${grant.until}.` : terms.kind === 'shared' ? `Agreed: ${films === 1 ? 'one film' : `${films} films`}, and ${owner} takes ${Math.round(ctx.cfg.rights.sharing.share * 100)}% of what we earn from ${films === 1 ? 'it' : 'them'}.` : `${was ? 'Added: ' : ''}${films === 1 ? 'one film' : `${films} films`} of ‘${p.name}’, greenlit by the end of ${grant.until}.`, left: 0 } };
   }
   const old = talksOn(src, propertyId), rounds = (old && now - old.week <= 13 && old.coolUntil === undefined ? old.rounds : 0) + (fee < ask * c.insult ? 2 : 1), left = Math.max(0, c.rounds - rounds);

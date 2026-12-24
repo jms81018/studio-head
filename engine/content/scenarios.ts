@@ -21,6 +21,13 @@ export function scenarioProblems(db: Database, s: Scenario): ScenarioProblem[] {
   const say = (n: number, message: string, severity: ScenarioProblem['severity'] = 'error') => out.push({ severity, message: `change ${n + 1}: ${message}` });
   const made = new Set(s.changes.flatMap((c) => (c.do === 'project' && c.to === 'make' ? [c.film] : [])));
   s.changes.forEach((c, n) => {
+    if (c.do === 'owner') {
+      const p = db.properties[c.property];
+      if (!p) return say(n, `unknown property "${c.property}"`);
+      if (!db.studios[c.to] && !db.rights_holders[c.to]) return say(n, `"${c.to}" is neither a studio nor a rights holder`);
+      if (p.holderId === c.to) say(n, 'they already own it; this does nothing', 'warning');
+      return;
+    }
     const film = filmOf(db, c.film);
     if (!film) return say(n, `unknown film "${c.film}"`);
     const idea = !!db.film_ideas[c.film];
@@ -48,7 +55,7 @@ export function scenarioProblems(db: Database, s: Scenario): ScenarioProblem[] {
 }
 
 /** What a change decides, and to what: two changes that decide the same thing differently clash. */
-const decides = (db: FilmTables, c: WhatIfChange): [string, string][] => {
+const decides = (db: FilmTables, c: Exclude<WhatIfChange, { do: 'owner' }>): [string, string][] => {
   // By whose part it was, so "the lead" and "whoever Jane played" are seen as the same part when they are.
   if (c.do === 'cast') { const x = creditFor(filmOf(db, c.film)?.credits as PlannedFilm['credits'] ?? [], c); return [[`${c.film}|${x?.personId ?? x?.name ?? c.part}`, c.person]]; }
   if (c.do === 'crew') return [[`${c.film}|director`, c.person]];
@@ -59,6 +66,7 @@ const decides = (db: FilmTables, c: WhatIfChange): [string, string][] => {
 };
 
 function changesClash(db: FilmTables, a: WhatIfChange, b: WhatIfChange): 'differ' | 'cancelled' | undefined {
+  if (a.do === 'owner' || b.do === 'owner') return a.do === 'owner' && b.do === 'owner' && a.property === b.property && a.to !== b.to ? 'differ' : undefined;
   if (a.film !== b.film) return undefined;
   const off = (c: WhatIfChange) => c.do === 'project' && c.to === 'cancel';
   if (off(a) !== off(b)) return 'cancelled';
@@ -83,7 +91,11 @@ export function scenarioClashes(db: Database, scenarios: readonly Scenario[]): S
     const films = new Set<string>();
     for (const x of a.changes) for (const y of b.changes) {
       const kind = changesClash(db, x, y);
-      if (!kind || films.has(x.film)) continue;
+      if (kind && x.do === 'owner') {
+        if (!films.has(x.property)) out.push({ a: a.id, b: b.id, film: x.property, why: `each gives ‘${db.properties[x.property]?.name ?? x.property}’ to someone else` });
+        films.add(x.property);
+      }
+      if (!kind || x.do === 'owner' || films.has(x.film)) continue;
       films.add(x.film);
       const title = filmOf(db, x.film)?.title ?? x.film;
       out.push({ a: a.id, b: b.id, film: x.film, why: kind === 'cancelled' ? `one says ‘${title}’ is never made, the other changes it` : `both change ‘${title}’, in different ways` });

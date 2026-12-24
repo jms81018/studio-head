@@ -51,7 +51,7 @@ export function RightsMap() {
             </tr>))}</tbody>
         </table>{!shown.length && <p className="story">Nothing here.</p>}</div></section>
         <div>{(!!save.rightsOffers?.length || !!save.auctions?.length) && <section className="pn rightsoffer"><h3 className="bar">On the table</h3><div className="sec">
-          {(save.rightsOffers ?? []).map((o) => <div key={o.id} className="demand"><p><StudioLink id={o.studioId} short /> offers <b>{money(o.fee)}</b> to make one film from <b>{ctx.db.properties[o.propertyId]?.name}</b>. Answer by {dateLabel(fromAbsWeek(o.by))}.</p>
+          {(save.rightsOffers ?? []).map((o) => <div key={o.id} className="demand"><p><StudioLink id={o.studioId} short /> offers <b>{money(o.fee)}</b> to {o.buy ? 'own' : 'make one film from'} <b>{ctx.db.properties[o.propertyId]?.name}</b>{o.buy && ' for good'}. Answer by {dateLabel(fromAbsWeek(o.by))}.</p>
             <div className="row"><button type="button" className="primary" onClick={() => g.answerRights(o.id, true)}>Take {money(o.fee)}</button><button type="button" onClick={() => g.answerRights(o.id, false)}>Refuse</button></div></div>)}
           {(save.auctions ?? []).map((a) => <p key={a.propertyId}>Our bid of <b>{money(a.fee)}</b> for <b>{ctx.db.properties[a.propertyId]?.name}</b> is in, against {a.rivals.map((s) => ctx.db.studios[s]?.shortName).join(' and ')}. Bids close {dateLabel(fromAbsWeek(a.closes))}.</p>)}
         </div></section>}

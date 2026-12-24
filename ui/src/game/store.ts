@@ -589,7 +589,7 @@ export const useGame = create<GameState>((set, get) => {
     },
 
     official: (filmId) => { const { packBase, save, world } = get(); set({ ...gameState(packBase!, { play: sellAsOfficial(playContext(gameContext(packBase!, world), save!), save!, world, filmId), world }), dirty: true }); autosave(get, set); },
-    answerRights: (id, yes) => { const { packBase, save, world } = get(); set({ ...gameState(packBase!, { play: answerRightsOffer(save!, id, yes), world }), dirty: true }); autosave(get, set); },
+    answerRights: (id, yes) => { const { packBase, save, world } = get(); set({ ...gameState(packBase!, { play: answerRightsOffer(gameContext(packBase!, world).db, save!, id, yes), world }), dirty: true }); autosave(get, set); },
     offerRights: (id, terms) => {
       const { packBase, base, save, world } = get(), out = offerForRights(base!, save!, world, id, terms);
       set({ ...gameState(packBase!, { play: out.play, world }), dirty: true });

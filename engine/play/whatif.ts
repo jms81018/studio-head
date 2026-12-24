@@ -14,6 +14,7 @@ import { drawChanges } from '../sim/results';
 import { absWeek } from '../ai/bots';
 import { startWeek } from '../world/universe';
 import type { FilmChoices } from './desk';
+import { ownerName } from './owners';
 import type { Decision, PlaySave } from './state';
 
 const nameOf = (ctx: SimContext, id: string) => { const p = ctx.db.actors[id] ?? ctx.db.directors[id]; return p ? p.name.billing ?? `${p.name.first} ${p.name.last}`.trim() : id; };
@@ -32,6 +33,7 @@ export function decisionLine(d: Decision): string {
     case 'move': return `${t} opens in ${d.now}${d.was ? ` instead of ${d.was}` : ''}.`;
     case 'studio': return `${d.now} makes ${t}${d.was ? ` instead of ${d.was}` : ''}.`;
     case 'show': return `${t} becomes a show${d.now ? `, for ${d.now}` : ''}.`;
+    case 'owner': return `${t} belongs to ${d.now}${d.was ? `, not ${d.was}` : ''}.`;
     case 'universe': return `${d.title} ${d.now}.`;
     case 'make': return `${t} gets made${d.now ? `, for ${d.now}` : ''}.`;
   }
@@ -59,7 +61,7 @@ function fameOf(ctx: SimContext, f: Film, at: GameDate): Map<string, number> {
   return new Map(drawChanges(ctx, cast, [], roi, at, f.id, f.title).map((c) => [c.personId, c.delta]));
 }
 
-export interface AppliedScenarios { whatIf: WhatIf; fame: StatChange[]; log: Decision[] }
+export interface AppliedScenarios { whatIf: WhatIf; fame: StatChange[]; log: Decision[]; owners?: Record<string, string> }
 
 /** Work out what the picked scenarios change. Undefined when none is picked (or none exists): the game is then untouched. */
 export function applyScenarios(ctx: SimContext, ids: readonly string[], startYear: number, saveSeed: string): AppliedScenarios | undefined {
@@ -75,7 +77,15 @@ export function applyScenarios(ctx: SimContext, ids: readonly string[], startYea
   // Films brought to life first, so other changes can shape them.
   const first = (c: WhatIfChange) => (c.do === 'project' && c.to === 'make' ? 0 : 1);
   const changes = picked.flatMap((s) => s.changes.map((c) => ({ c, s }))).sort((a, b) => first(a.c) - first(b.c));
+  const owners: Record<string, string> = {};
   for (const { c, s } of changes) {
+    if (c.do === 'owner') {
+      const p = ctx.db.properties[c.property];
+      if (!p || p.holderId === c.to) continue;
+      owners[p.id] = c.to;
+      log.push({ week, by: 'scenario', do: 'owner', filmId: '', title: p.name, was: ownerName(ctx.db, p.holderId), now: ownerName(ctx.db, c.to), scenario: s.id });
+      continue;
+    }
     const note = (d: Pick<Decision, 'do' | 'title'> & Partial<Decision>) => log.push({ week, by: 'scenario', filmId: c.film, scenario: s.id, ...d });
     const film = c.film in whatIf.films ? whatIf.films[c.film] : ctx.db.films[c.film];
     if (film) {
@@ -126,7 +136,7 @@ export function applyScenarios(ctx: SimContext, ids: readonly string[], startYea
       if (delta) fame.push({ personId, date: at, stat: 'draw', delta, kind: 'fame', reason: film && film.credits.some((x) => x.personId === personId) ? `how ${was.title} turned out` : film ? `${was.title} went ahead without them` : `${was.title} was never made`, sourceId: id });
     }
   }
-  return log.length ? { whatIf, fame, log } : undefined;
+  return log.length ? { whatIf, fame, log, ...(Object.keys(owners).length ? { owners } : {}) } : undefined;
 }
 
 /** How the player's version of a planned film differs from the plan, at greenlight. */

@@ -301,6 +301,7 @@ export function startGame(
     play.player = { ...opts.player, since: play.date, ...(head && head.id !== opts.player.personId ? { succeeded: anyName(base.db, undefined, head.id) } : {}) };
   }
   if (decided) play.decisions = decided.log;
+  if (decided?.owners) play.owners = decided.owners;
   if (drift) logDecisions(play, drift.log.map((d) => ({ ...d, by: 'rival' as const })));
   if (opts.submissions || opts.difficulty) play.settings = { ...(opts.submissions ? { submissions: opts.submissions } : {}), ...(opts.difficulty ? { difficulty: opts.difficulty } : {}) };
   if (opts.publicDomain === 'freeze') play.settings = { ...play.settings, publicDomain: 'freeze' };

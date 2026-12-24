@@ -415,7 +415,7 @@ export const BalanceConfig = z.object({
     sharing: z.object({ enabled: z.boolean(), loan: z.number(), fee: z.number(), share: z.number(), release: z.number() }),
     rivals: z.object({
       enabled: z.boolean(), /** Licenses a rival holds at once. */ perTier: z.record(z.string(), z.number()), /** Chance a quarter at popularity 100: for an open work, for one of ours. */ buyChance: z.number(), offerChance: z.number(),
-      /** Chance a fitting film uses a work they hold. */ useChance: z.number(), /** Works this popular draw bids. */ bidFrom: z.number(), bidders: z.number().int(), bidWeeks: z.number().int(), bidMean: z.number(), bidSd: z.number(), answerWeeks: z.number().int(),
+      /** Chance a fitting film uses a work they hold. */ useChance: z.number(), /** Works this popular draw bids. */ bidFrom: z.number(), bidders: z.number().int(), bidWeeks: z.number().int(), bidMean: z.number(), bidSd: z.number(), answerWeeks: z.number().int(), /** Of their offers for our works, the part that wants to own it. */ buyShare: z.number(),
       /** Worldwide gross over budget. */ hitAt: z.number(), flopAt: z.number(), hitYears: z.number(), idleYears: z.number(), /** Price of a studio's own work: busy with it, or idle or after a flop. */ markup: z.number(), eager: z.number(),
     }),
     deals: z.object({

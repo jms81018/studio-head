@@ -77,6 +77,9 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
     the owner's last film; "the official one" costs 10% of the marketing for up to +8%. In four eight-year test games rivals made 11 to 21 free
     versions. The 300-game test comes after question 9.
 
+12. **Owning whole studios:** scenarios only, buying a rival's library, or buying the studio itself? Proposal at the end of
+    `docs/proposals/what-if.md`. Suggestion: the first two, and the third later together with owning a network.
+
 **A test thrown away.** The 300-game test of rivals changing the plan (Historical, Realistic, Chaos) finished, but a fault spoiled it: when a
 rival made one of the later "possible" films, our own film limit fell to a normal major's (6 instead of 18). The fault is fixed and tested. The
 test is running again.
