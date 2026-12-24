@@ -160,6 +160,7 @@ Like an actor, with
 ```
 
 - `week` is the week of the year it is held. `from` and `to` are optional years.
+- (Lines from a film's set are in `headlines.json` too: `set_easy`, `set_businesslike`, `set_tense`, `set_poisonous`. Fourteen each keeps a long shoot from repeating.)
 - `standard` is about the critics' score a film needs to be picked. `tastes` move that a few points by genre.
 - Films are sold in headlines as "the {prize} at the {festival}", so choose names that read well after "the".
 - A replacement universe brings its own. Without any, its games have none. Headlines: `festival_prize`, `festival_good`, `festival_bad`, `festival_rival`.

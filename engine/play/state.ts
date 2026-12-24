@@ -231,6 +231,10 @@ export interface Production {
 /** A script the studio bought and is holding in development (paid for; greenlit later or never). */
 export interface HeldScript extends PitchOffer {
   bought: GameDate;
+  /** Out with a reader or a writer until an absolute week (play/drafts.ts), whether this draft has been read closely, and rewrites so far. */
+  work?: { kind: 'notes' | 'rewrite'; due: number };
+  read?: boolean;
+  drafts?: number;
   /** Written to order rather than bought off the desk. */
   commissioned?: boolean;
   /** Developed with this director: their fee was locked when the script was ordered. */

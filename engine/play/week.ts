@@ -16,6 +16,7 @@ import { replaceQuote, swapPerson } from './replace';
 import { tvOn, tvWeek } from './tv';
 import { citiesWeek, choiceOf, patternEffect, patternsOn } from './pattern';
 import { festivalsIn, festivalsOn, festivalWeek, rivalWinner } from './festivals';
+import { finishScriptWork, scriptWorkCost, scriptWorkProblem, sendScript, type ScriptWork } from './drafts';
 import { holdWeek, opensLater, overseasEffect } from './run';
 import { bigName } from '../sim/boxoffice';
 import { starPower } from '../sim/parts';
@@ -423,6 +424,7 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   const costs = greenlightCosts(ctx, play, c);
   const plan = c.pitch.script.planId;
   if (plan && !play.projects?.some((x) => x.planId === plan)) out.push('That project is no longer yours to make.');
+  if (heldScript(play, c.pitch.script.id)?.work) out.push('The script is still being worked on.');
   if (costs.upfront > play.cash) out.push(`Not enough cash: ${moneyText(costs.upfront)} is due now and you have ${moneyText(play.cash)}.`);
   if (absWeek(c.release) < absWeek(earliestRelease(ctx, play, c.pitch.script))) out.push('That release date is too soon to finish the film.');
   const studio = ctx.db.studios[play.studioId];
@@ -662,6 +664,18 @@ export function buyScript(base: SimContext, game: Game, scriptId: string): Game 
     development: [...game.play.development, { ...offer, bought: game.play.date }],
   };
   ledgerYear(play, play.date.year).spent += offer.price;
+  return { ...game, play };
+}
+
+/** Send a held script to a reader or back to the writers. Paid now. */
+export function workOnScript(base: SimContext, game: Game, scriptId: string, kind: ScriptWork): Game {
+  const ctx = playContext(base, game.play), h = heldScript(game.play, scriptId);
+  if (!h) throw new Error('We no longer have that script.');
+  const problem = scriptWorkProblem(ctx, game.play, h, kind);
+  if (problem) throw new Error(problem);
+  const cost = scriptWorkCost(ctx, h, kind);
+  const play: PlaySave = { ...game.play, cash: game.play.cash - cost, ledger: game.play.ledger.map((l) => ({ ...l })), development: game.play.development.map((x) => (x === h ? sendScript(ctx, game.play, h, kind) : x)) };
+  ledgerYear(play, play.date.year).spent += cost;
   return { ...game, play };
 }
 
@@ -1483,6 +1497,17 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       boardInbox(play, date, 'The board has let you go', `${play.over.text} Your desk is being cleared.`, true);
     }
     play.board = board;
+  }
+
+  // Scripts back from the reader or the writers.
+  if (play.development.some((h) => h.work)) {
+    const { development, done } = finishScriptWork(ctx, play, now);
+    play.development = development;
+    for (const d of done) {
+      const t = d.script.pitch.script.title, g = d.script.pitch.coverage;
+      if (d.kind === 'notes') inbox(play, date, 'scripts', `Reader’s notes on ‘${t}’`, `A close read of the same draft: it was graded ${d.before}, and the notes say ${g}. This grade is a much better guide.`, true);
+      else inbox(play, date, 'scripts', `The new draft of ‘${t}’ is in`, `The last draft was graded ${d.before}. This one comes back ${g}. A grade is still only a reader’s first opinion.`, true);
+    }
   }
 
   // 6⅞. Scripts written to order arrive in development.

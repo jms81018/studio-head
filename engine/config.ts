@@ -239,6 +239,14 @@ export const BalanceConfig = z.object({
     overheadPerYear: z.object({ major: z.number().min(0), mini_major: z.number().min(0), indie: z.number().min(0) }),
   }),
   production: z.object({
+    /** Deeper production (docs/proposals/production.md). */
+    depth: z.object({
+      scripts: z.object({
+        enabled: z.boolean(),
+        notes: z.object({ weeks: z.number().int().min(1), cost: z.number().min(0), sd: z.number().min(0) }),
+        rewrite: z.object({ weeks: z.number().int().min(1), priceShare: z.number(), least: z.number(), par: z.number(), pull: z.number(), sd: z.number(), fade: z.number(), most: z.number().int() }),
+      }),
+    }),
     shootWeeks: z.record(z.string(), z.number().min(1).max(52)), postWeeks: z.record(z.string(), z.number().min(1).max(60)),
     scopeExponent: z.number().min(0).max(2),
     shootMin: z.number().int().min(1), shootMax: z.number().int().min(1), postMin: z.number().int().min(1), postMax: z.number().int().min(1),

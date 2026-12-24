@@ -1,6 +1,6 @@
 # Design: deeper production
 
-> **Status: design.** P1 is information only and can go on when built. P2 to P4 change money or quality: each is built switched off
+> **Status: P1 built and on; P2 built, off** (`production.depth.scripts.enabled`); P3 and P4 not built. P1 is information only. P2 to P4 change money or quality: each is built switched off
 > (`production.depth.*`), measured over 300 or more paired games, and switched on only when the owner approves.
 > **Doing nothing must always give exactly today's film.** Every choice below is a trade, never a free bonus.
 
@@ -24,6 +24,7 @@ One line a week for each film shooting, on the Projects page and the film's own 
 - **At most two rewrites.** The second moves less than the first: scripts can be worked to death.
 - You see the new coverage grade, not the real quality, so a rewrite is a gamble you read as well as you can.
 - The spread of script quality on the desk doesn't change.
+- Both are for scripts we already hold, so nobody can read every script on the desk before paying. What they cost counts in the script's price.
 
 ## P3. Before the shoot
 

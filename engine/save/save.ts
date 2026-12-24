@@ -124,6 +124,7 @@ const PlaySaveSchema = z.object({
   })),
   desk: z.object({ offers: z.array(z.lazy(() => OfferSchema)), arrived: GameDate }),
   development: z.array(z.lazy(() => OfferSchema.extend({
+    work: z.object({ kind: z.enum(['notes', 'rewrite']), due: z.number().int() }).optional(), read: z.boolean().optional(), drafts: z.number().int().optional(),
     bought: GameDate, commissioned: z.boolean().optional(), director: z.object({ id: z.string(), fee: z.number() }).optional(),
   }))),
   characters: z.object({

@@ -2,7 +2,7 @@ import { posterFor } from '../../../engine';
 import { leadIds, posterOfScript, PosterThumb } from '../design/art';
 import { useMemo, useState } from 'react';
 import {
-  absWeek, holdQuote, runChoicesOn, developmentCap, developmentUsed, filmCap, filmsInProgress, hypeEnabled, hypeMeter, openIncidents, stageOf, trackingFor,
+  absWeek, fromAbsWeek, scriptWorkCost, scriptWorkOn, scriptWorkProblem, weeksOfWork, setReport, holdQuote, runChoicesOn, developmentCap, developmentUsed, filmCap, filmsInProgress, hypeEnabled, hypeMeter, openIncidents, stageOf, trackingFor,
   bidProblems, openFilms, type BidLevel, type MadeFilm, type PitchOffer, type Production,
 } from '../../../engine';
 import { SortHead } from '../components/bits';
@@ -47,12 +47,12 @@ export function Projects() {
           <tbody>
             {active.map((p) => {
               const alerts = openIncidents(save, p).length;
-              const c = p.contingency;
+              const c = p.contingency, set = setReport(ctx, save, p);
               return (
                 <tr key={p.id} className="link" onClick={() => g.setView(alerts ? { kind: 'hub' } : { kind: 'campaign', productionId: p.id })} title={alerts ? 'Decide in the in-tray' : 'Open the campaign desk'}>
                   <td><PosterThumb db={ctx.db} poster={posterOfScript(ctx.db, p.pitch.script, leadIds(p.cast))} /><b>{p.pitch.script.title}</b><div className="sub">{genre(p.pitch.script.genre)} · script {p.pitch.coverage}</div>{alerts > 0 && <div className="h-alert">{alerts === 1 ? 'A decision is waiting' : `${alerts} decisions are waiting`} in the in-tray</div>}</td>
                   <td>{STAGE_LABEL[stageOf(ctx, p, save.date)]}</td>
-                  <td className="wide"><ScheduleStrip p={p} now={now} /><div className="sub">{cardNote(ctx, save, p)}</div></td>
+                  <td className="wide"><ScheduleStrip p={p} now={now} /><div className="sub">{set ? <>Day {set.day} of {set.days}{set.behind > 0 && <b className="bad"> · {set.behind} days lost</b>} · the set is <b className={set.mood === 'poisonous' || set.mood === 'tense' ? 'bad' : set.mood === 'easy' ? 'good' : ''}>{set.mood}</b></> : cardNote(ctx, save, p)}</div></td>
                   <td>{dateLabel(p.release)}</td>
                   <td><PersonLink id={p.directorId} /></td>
                   <td>{lead(p) ? <PersonLink id={lead(p)!} /> : '—'}</td>
@@ -104,7 +104,11 @@ export function Projects() {
               <tr key={h.pitch.script.id} className="link" onClick={() => open(h)}>
                 <td><b>{h.pitch.script.title}</b><div className="sub">{h.pitch.script.logline}</div></td>
                 <td>{genre(h.pitch.script.genre)}</td><td><b>{h.pitch.coverage}</b></td>
-                <td>{h.commissioned ? 'Commissioned' : 'Bought'} {dateLabel(h.bought)}{h.director && <> · for <PersonLink id={h.director.id} /></>}</td>
+                <td>{h.commissioned ? 'Commissioned' : 'Bought'} {dateLabel(h.bought)}{h.director && <> · for <PersonLink id={h.director.id} /></>}
+                  {scriptWorkOn(ctx) && (h.work ? <div className="sub">{h.work.kind === 'notes' ? 'With a reader' : 'Being rewritten'}, back {dateLabel(fromAbsWeek(h.work.due))}</div>
+                    : <div className="scriptwork">{(['notes', 'rewrite'] as const).map((k) => { const no = scriptWorkProblem(ctx, save, h, k); return (
+                      <button key={k} className="h-btn small" disabled={!!no} title={no ?? (k === 'notes' ? 'A close read: a much better guide to how good this draft is' : 'A new draft. Weak scripts usually gain; strong ones usually lose')}
+                        onClick={(e) => { e.stopPropagation(); g.scriptWork(h.pitch.script.id, k); }}>{k === 'notes' ? 'Reader’s notes' : 'Rewrite'} {money(scriptWorkCost(ctx, h, k))}, {weeksOfWork(ctx, k)} wk</button>); })}</div>)}</td>
                 <td className="r">paid</td><td className="r">{money(h.budgetNeeded)}</td>
               </tr>
             ))}

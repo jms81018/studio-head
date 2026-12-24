@@ -2,7 +2,7 @@ import { StoryLines } from '../play/StoryStep';
 import { useMemo, useState } from 'react';
 import {
   absWeek, officialOffer, campaignOf, expectedCost, outlookFor, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
-  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production, patternsOn, patternProblem, choiceOf, festivalOptions, festivalsOn, runChoicesOn, type PlatformChoice, type ReleasePattern } from '../../../engine';
+  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production, patternsOn, patternProblem, choiceOf, festivalOptions, festivalsOn, setReport, runChoicesOn, type PlatformChoice, type ReleasePattern } from '../../../engine';
 import { crowdLevel, dateLabel, money, personName, seasonLabel } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { OutlookCard } from './OutlookCard';
@@ -61,6 +61,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
   const release = draft.release ?? p.release;
   const quote = campaignQuote(ctx, save, p, draft);
   const fests = festivalOptions(ctx, save, { ...p, release, pattern: pattern === 'wide' ? undefined : pattern } as Production);
+  const set = setReport(ctx, save, p);
   const changed = Object.keys(draft).length > 0;
   const tracking = trackingFor(ctx, save, p);
   const value = hypeMeter(ctx, save, p);
@@ -73,6 +74,11 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
       <div className="h-sheet-head"><h1>The campaign: {p.pitch.script.title}</h1>{back}</div>
       <div className="desk">
         <div>
+          {set && <section className="panel">
+            <h2>On set <span className="sub">day {set.day} of {set.days}</span></h2>
+            <p>{set.quote}</p>
+            <p className="sub">{set.behind ? <b className="bad">{set.behind} days lost</b> : 'On schedule'} · {money(set.spent)} spent, {money(set.planned)} planned by now{p.contingency && <> · {money(Math.max(0, p.contingency.held - p.contingency.used))} of the contingency left</>} · the mood is <b className={set.mood === 'poisonous' || set.mood === 'tense' ? 'bad' : set.mood === 'easy' ? 'good' : ''}>{set.mood}</b></p>
+          </section>}
           <section className="panel">
             <h2>Hype</h2>
             <HypeMeter value={value} history={c.history} />

@@ -434,3 +434,16 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Overseas later** is one choice (six weeks), not a calendar of countries. It moves only the overseas gross and when its money arrives.
 - **Holding screens** is a tick box that stays on until you untick it, so it doesn't add a click every week. The price and the return are shown.
 - With neither chosen, a game is identical to one with the system off (tested).
+
+## Deeper production, P1: the report from the set (on, information only)
+
+- **A line a week** for each film shooting: day, days lost, money against plan, mood, and a remark from the set.
+- **The mood uses only what the studio knows:** problems that have already happened and traits already learned. It never hints at hidden traits or what is coming.
+- A remark never repeats within a shoot.
+
+## Deeper production, P2: working on a script (built, off)
+
+- **Only for scripts we hold.** Otherwise every script on the desk could be checked before buying.
+- **Reader's notes** give a much sharper grade for the same draft. **A rewrite** pulls the hidden quality toward 60, with luck: weak scripts usually gain, strong ones usually lose. At most two, the second doing less.
+- The old draft is gone: there is no going back to it.
+- The cost is added to the script's price, so a film's profit counts it.

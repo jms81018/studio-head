@@ -382,6 +382,14 @@
     "_caps": "Films between greenlight and release (a film frees its slot the week it opens), and scripts bought and held in development, by studio size.",
     "maxInProgress": { "indie": 3, "mini_major": 4, "major": 6 },
     "maxInDevelopment": { "indie": 4, "mini_major": 6, "major": 10 },
+    "depth": {
+      "_readme": "Deeper production (docs/proposals/production.md). Each part is OFF until the owner has seen it measured. scripts: a reader's notes re-grade a held script with a smaller error (sd, against pitch.coverageSd) for `cost` of the budget it needs; a rewrite moves its hidden quality by normal(pull x (par - quality), sd), times fade for each draft before, for priceShare of its price and at least `least` of the budget it needs.",
+      "scripts": {
+        "enabled": false,
+        "notes": { "weeks": 1, "cost": 0.004, "sd": 5 },
+        "rewrite": { "weeks": 5, "priceShare": 0.5, "least": 0.012, "par": 60, "pull": 0.25, "sd": 7, "fade": 0.6, "most": 2 }
+      }
+    },
     "incidents": {
       "_readme": "Live production, step 2: problems during the shoot (engine/play/incidents.ts). On since the owner approved the measurements (DECISIONS.md). They replace the hidden troubled and lightning rolls: trouble keeps its old chance and shows up as a clash, an injury or a walk-out whose default costs quality.events.troubledPenalty; great dailies keep the lightning chance and bonus. Choices are shares of troubledPenalty (lower = less quality lost).",
       "enabled": true,
