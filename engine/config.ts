@@ -366,6 +366,13 @@ export const BalanceConfig = z.object({
     /** Rounds of talks (one fewer from egoWalks up), the share of the asking price that insults, weeks before they talk again. */ rounds: z.number().int().min(1), egoWalks: z.number(), insult: z.number(), coolWeeks: z.number().int(),
     holdWeeks: z.number().int(), renewWeeks: z.number().int(), warnWeeks: z.array(z.number().int()),
     /** How much of where they're heading the price contains, the discount someone fading gives, the spread of their mood. */
+    /** Step 2: people signed to rivals. perTier: how many each keeps; loan: what borrowing one adds to their fee; ownPull: how much likelier their own studio casts them. */
+    rivals: z.object({ enabled: z.boolean(), perTier: z.record(z.string(), z.number().int()), minFilms: z.number().int(), years: z.tuple([z.number().int(), z.number().int()]), renew: z.number(), loan: z.number(), ownPull: z.number(),
+      /** A rival's offer in our deal's last weeks: how many weeks, the chance, what it adds to the asking price, weeks to answer. */ poachWeeks: z.number().int(), poachChance: z.number(), poachOver: z.number(), answerWeeks: z.number().int() }),
+    /** Step 3, replacing someone before the wrap. redo: share of the budget shot again for each role if the whole shoot was done; weeks: lost on top; settleBefore: share of the old fee kept by them before shooting starts. */
+    replace: z.object({ redo: z.record(z.string(), z.number().min(0)), weeks: z.object({ director: z.number().int(), actor: z.number().int() }), settleBefore: z.number().min(0).max(1) }),
+    /** After a hit: they ask for more when the market pays this many times their deal; how far toward the market they ask; what a no adds to their next price. */
+    raise: z.object({ from: z.number(), share: z.number(), grudge: z.number() }),
     wants: z.object({ foresight: z.number().min(0).max(1), security: z.number(), moodSd: z.number().min(0) }),
   }),
   rights: z.object({

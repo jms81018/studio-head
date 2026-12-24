@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { absWeek, buyoutPrice, contractsOn, dealFee, dealWith, fromAbsWeek, holdOf, marketFee, mostFilms, openDeals, payout, poolCharacter, talkProblem, type Deal, type DealAnswer } from '../../../engine';
+import { absWeek, buyoutPrice, contractsOn, dealFee, dealWith, fromAbsWeek, holdOf, marketFee, mostFilms, openDeals, payout, poolCharacter, rivalDeal, talkProblem, type Deal, type DealAnswer } from '../../../engine';
 import { dateLabel, money } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { PersonLink } from './Talent';
@@ -23,12 +23,20 @@ export function DealBox({ personId }: { personId: string }) {
   const c = ctx.cfg.contracts;
   const problem = talkProblem(ctx, save, personId);
   const held = holdOf(save, personId);
+  const theirs = rivalDeal(save, personId);
+  const name = (id: string) => ctx.db.studios[id]?.name ?? 'Another studio';
   const run = (f: () => void) => { try { f(); setError(''); } catch (e) { setError((e as Error).message); } };
   const total = Array.from({ length: films }, (_, k) => fee * Math.pow(1 + step / 100, k)).reduce((a, b) => a + b, 0);
   return (
     <section className="pn dealbox">
-      <h3 className="bar">Contract<small>{d ? `${d.films - d.used} of ${d.films} films left` : 'film by film'}</small></h3>
+      <h3 className="bar">Contract<small>{d ? `${d.films - d.used} of ${d.films} films left` : theirs ? 'signed elsewhere' : 'film by film'}</small></h3>
       <div className="sec">
+        {theirs && <p>Signed to {name(theirs.studioId)} until about {fromAbsWeek(theirs.until).year}. <span className="sub">Borrowing them adds {Math.round(c.rivals.loan * 100)}% to their fee.</span></p>}
+        {d?.offer && <div className="demand"><p><b>{name(d.offer.studioId)}</b> offers {money(d.offer.fee)} a film from the day our deal ends. Answer by {dateLabel(fromAbsWeek(d.offer.by))}.</p>
+          <div className="row"><button type="button" className="primary" onClick={() => run(() => g.answerDeal(d.id, 'match'))}>Match it for {Math.max(2, d.films - d.used)} films</button><button type="button" onClick={() => run(() => g.answerDeal(d.id, 'let_go'))}>Let them go</button></div></div>}
+        {d?.request && <div className="demand"><p>Asks for {money(d.request.fee)} for the next film, instead of {money(dealFee(d))}.</p>
+          <div className="row"><button type="button" onClick={() => run(() => g.answerDeal(d.id, 'raise'))}>Give the raise</button><button type="button" onClick={() => run(() => g.answerDeal(d.id, 'refuse'))}>Hold them to the deal</button></div></div>}
+        {d?.goes && <p className="bad">Going to {name(d.goes)} when our deal ends.</p>}
         {d && <>
           <table className="kv"><tbody>
             <tr><td>Next film</td><td><b>{money(dealFee(d))}</b> <span className="sub">as a lead; the market says {money(market)}</span></td></tr>
@@ -68,7 +76,7 @@ export function DealsPage() {
       {!contractsOn(ctx) ? <p className="h-empty">People are hired film by film in this game.</p> : <>
         <p className="skillkey"><span>A deal fixes the price for several films. Films you don’t make by its end are paid out in part. Make an offer from someone’s page.</span></p>
         {open.length ? <table className="h-table num"><thead><tr><th>Who</th><th className="r">Films left</th><th className="r">Next film</th><th className="r">Market today</th><th>Until</th><th>Date held</th><th className="r">If it runs out</th></tr></thead><tbody>
-          {open.map((d) => { const m = marketFee(ctx, d.personId, save.date), f = dealFee(d), h = holdOf(save, d.personId); return <tr key={d.id}><td><PersonLink id={d.personId} />{d.characterId && <span className="sub"> as {poolCharacter(ctx, save, d.characterId)?.name}</span>}</td><td className="r">{d.films - d.used} of {d.films}</td><td className={`r ${f <= m ? 'good' : 'bad'}`}>{money(f)}</td><td className="r">{money(m)}</td><td className={d.until - now <= 26 ? 'bad' : ''}>{dateLabel(fromAbsWeek(d.until))}</td><td>{h ? dateLabel(fromAbsWeek(h.from)) : '—'}</td><td className="r">{money(payout(ctx, d))}</td></tr>; })}
+          {open.map((d) => { const m = marketFee(ctx, d.personId, save.date), f = dealFee(d), h = holdOf(save, d.personId); return <tr key={d.id}><td><PersonLink id={d.personId} />{d.characterId && <span className="sub"> as {poolCharacter(ctx, save, d.characterId)?.name}</span>}{d.offer ? <span className="tag">rival offer</span> : d.request ? <span className="tag">wants more</span> : d.goes ? <span className="tag">leaving</span> : null}</td><td className="r">{d.films - d.used} of {d.films}</td><td className={`r ${f <= m ? 'good' : 'bad'}`}>{money(f)}</td><td className="r">{money(m)}</td><td className={d.until - now <= 26 ? 'bad' : ''}>{dateLabel(fromAbsWeek(d.until))}</td><td>{h ? dateLabel(fromAbsWeek(h.from)) : '—'}</td><td className="r">{money(payout(ctx, d))}</td></tr>; })}
         </tbody></table> : <p className="h-empty">Nobody is signed for more than one film.</p>}
         {past.length > 0 && <><h3 className="h-kicker">Past deals</h3><table className="h-table num"><thead><tr><th>Who</th><th>Signed</th><th className="r">Films made</th><th>How it ended</th><th className="r">Paid to settle</th></tr></thead><tbody>
           {past.map((d) => <tr key={d.id}><td><PersonLink id={d.personId} /></td><td>{dateLabel(fromAbsWeek(d.signed))}</td><td className="r">{d.used} of {d.films}</td><td>{STATE[d.state]}</td><td className="r">{d.paidOut ? money(d.paidOut) : '—'}</td></tr>)}

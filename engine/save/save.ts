@@ -47,7 +47,7 @@ const ToldSchema = z.object({
   voices: z.array(z.object({ criticId: z.string(), good: z.boolean(), text: z.string() })),
 });
 const ProductionSchema = z.object({
-  dealFees: z.record(z.string(), z.number()).optional(),
+  dealFees: z.record(z.string(), z.number()).optional(), replaceCost: z.number().optional(),
   fans: z.object({ characterId: z.string(), personId: z.string(), score: z.number(), mood: z.enum(['love', 'warm', 'split', 'backlash']), instead: z.string().optional(), why: z.string(), points: z.number() }).optional(),
   told: ToldSchema.optional(),
   id: z.string(), pitch: PitchSchema, directorId: z.string(),
@@ -115,7 +115,7 @@ const PlaySaveSchema = z.object({
   inbox: z.array(z.object({
     id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board', 'agent', 'rights', 'story', 'deal']),
     title: z.string(), body: z.string(), filmId: z.string().optional(), incidentId: z.string().optional(), attention: z.boolean(), boardStrike: z.boolean().optional(),
-    agentId: z.string().optional(), offerId: z.string().optional(),
+    agentId: z.string().optional(), offerId: z.string().optional(), personId: z.string().optional(),
   })),
   desk: z.object({ offers: z.array(z.lazy(() => OfferSchema)), arrived: GameDate }),
   development: z.array(z.lazy(() => OfferSchema.extend({
@@ -165,7 +165,10 @@ const PlaySaveSchema = z.object({
   deals: z.array(z.object({
     id: z.string(), personId: z.string(), films: z.number().int(), years: z.number().int(), fee: z.number(), step: z.number(), characterId: z.string().optional(), used: z.number().int(),
     signed: z.number().int(), until: z.number().int(), advance: z.number(), state: z.enum(['open', 'done', 'ended', 'bought_out', 'lapsed']), paidOut: z.number().optional(),
+    offer: z.object({ studioId: z.string(), fee: z.number(), by: z.number().int() }).optional(), goes: z.string().optional(), request: z.object({ fee: z.number(), by: z.number().int() }).optional(), asked: z.literal(true).optional(),
   })).optional(),
+  rivalDeals: z.array(z.object({ personId: z.string(), studioId: z.string(), until: z.number().int() })).optional(),
+  grudges: z.array(z.string()).optional(),
   talks: z.array(z.object({ personId: z.string(), rounds: z.number().int(), week: z.number().int(), coolUntil: z.number().int().optional() })).optional(),
   canon: z.object({
     bonds: z.array(z.object({ a: z.string(), b: z.string(), kind: z.string(), week: z.number().int(), title: z.string() })),

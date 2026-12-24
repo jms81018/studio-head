@@ -313,7 +313,7 @@ Next actions:
       Owning a network or a streaming service is for later, on this list.
       **Colours:** "premiere night" (near-black, gold, theater red), **on**.
       **Opening luck** for action, sci-fi and fantasy: `docs/proposals/opening-luck.md`: **on**.
-   7. **Contracts, next** (owner: ahead of release and production). A short design first, then measurements over 300
+   7. **Contracts: built, off until measured and approved** (owner: ahead of release and production). A short design first, then measurements over 300
       or more paired games, shown to the owner before anything is switched on.
    8. Later from the same proposal, not scheduled: morale and demands; relationships and chemistry (at most about
       four quality points either way, and discoverable through results, screen tests and gossip); awards with step 9.

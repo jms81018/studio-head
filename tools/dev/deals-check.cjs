@@ -41,6 +41,35 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.getByRole('button', { name: /^Deals/ }).click();
   must(await page.locator('.h-page tbody tr').count() === 1, 'the Deals page lists it');
   await page.screenshot({ path: out + 'deals-3-page.png' });
+  // A raise and a rival's offer, answered on the person's page.
+  const store = (fn) => page.evaluate(`(async () => { const src = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\\/game\\/store\\.ts/.test(n)); const { useGame } = await import(src); return (${fn})(useGame); })()`);
+  await store(`(u) => { const s = u.getState(), d = s.save.deals[0]; const week = d.signed + 10;
+    u.setState({ save: { ...s.save, deals: [{ ...d, request: { fee: d.fee * 2, by: week }, offer: { studioId: Object.keys(s.base.db.studios).find((x) => x !== s.save.studioId), fee: d.fee * 2, by: week } }] } });
+    s.setView({ kind: 'person', personId: d.personId }); }`);
+  await page.getByRole('button', { name: 'Give the raise' }).click();
+  must(await page.getByRole('button', { name: 'Give the raise' }).count() === 0, 'a raise is answered');
+  await page.screenshot({ path: out + 'deals-4-offer.png' });
+  await page.getByRole('button', { name: 'Let them go' }).click();
+  must(/Going to /.test(await page.locator('.dealbox').innerText()), 'letting them go shows where they are headed');
+  // Replace the lead of a film.
+  const btn = (name) => page.getByRole('button', { name });
+  await btn(/^Studio/).first().click();
+  await page.click('.tb-tools button >> text=Greenlight a film'); await page.click('.pitch >> nth=0'); await btn(/Buy the script/).click();
+  await page.click('table.pick tbody tr:not(.dim) >> nth=0'); await btn(/Cast the film/).click();
+  const slots = await page.locator('.part').count();
+  for (let i = 0; i < slots; i++) { await page.locator('.part').nth(i).click(); await page.locator('table.pick tbody tr:not(.dim):not(.sel)').first().click(); }
+  await btn(/Into production/).click(); await btn(/Plan the release/).click();
+  const cals = page.locator('.cal');
+  for (let i = 0; i < await cals.count(); i++) { await cals.nth(i).click(); if (await btn(/^Greenlight$/).isEnabled()) break; }
+  await btn(/^Greenlight$/).click();
+  await page.waitForSelector('.hub');
+  await page.locator('.ourfilms tr.film', { has: page.locator('.h-sched') }).first().click();
+  await page.getByLabel('Who leaves').selectOption({ index: 2 });
+  await page.getByLabel('Who steps in').selectOption({ index: 1 });
+  await page.getByLabel('Who steps in').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: out + 'deals-5-replace.png' });
+  await btn(/^Replace /).click();
+  must((await store('(u) => u.getState().save.inbox.some((m) => /takes over from/.test(m.title))')) === true, 'someone is replaced, with a memo');
   console.log(errors.length ? errors.join('\n') : 'no errors');
   await browser.close();
   process.exit(errors.length ? 1 : 0);

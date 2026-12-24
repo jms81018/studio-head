@@ -97,12 +97,15 @@ export function fanTake(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 
     const fit = castFit(ctx, actor, genre, { script, studioId: play.studioId, directorId: '', cast: [...others], budget: 0, shootDate: play.date });
     score = clamp((fit - f.fitMid) * f.perFit, -60, 60) - Math.min(40, s.ageGap * f.perYear) + (s.type === true ? f.type : s.type === false ? -f.type : 0);
     why = s.ageGap > 5 ? `They think ${name(slot.personId)} is too ${play.date.year - actor.birthYear < part.character.age.min ? 'young' : 'old'} for it.` : s.type === false ? 'Not how they picture the character.' : score >= 0 ? 'On paper it fits.' : 'They doubt this is the right kind of film for them.';
+    // Someone they have already seen in the part, back again.
+    const before = (play.verdicts ?? []).filter((v) => v.characterId === id && v.personId === slot.personId).at(-1);
+    if (before) { score = (score + 2 * before.value) / 3; why = before.value >= 0 ? `They are glad to have ${name(slot.personId)} back.` : `They remember ${name(slot.personId)} in the part, and not fondly.`; }
     if (last) {
       instead = last.personId;
       // The more they loved the last one, the harder they are to win over. Replacing someone they disliked is a relief.
       const miss = last.value * f.attachment * Math.min(1.5, 0.75 + 0.25 * last.films);
       score -= miss;
-      if (miss > 15) why = `They still see ${name(last.personId)} in the part.`;
+      if (before && before.value > 0) { /* keep the welcome */ } else if (miss > 15) why = `They still see ${name(last.personId)} in the part.`;
       else if (miss < -15) why = `Anyone is welcome after ${name(last.personId)}.`;
     }
   }

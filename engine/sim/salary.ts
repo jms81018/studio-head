@@ -33,7 +33,7 @@ export function actorFee(ctx: SimContext, actor: Actor, role: CastSlot['role'], 
   const fromYear = ctx.currencyYears[parseId(actor.id)?.pack ?? 'base'] ?? ctx.cfg.economy.baseYear;
   const peakBasis = Math.max(1, feeBasis(ctx, actor.stats, 1));
   const quoted = convertMoney(ctx.cfg, actor.salary.base, fromYear, date.year, 'productionCost') * Math.pow(basis / peakBasis, s.drawExponent);
-  return Math.round(clamp(quoted, market * s.clampMin, market * s.clampMax) * s.roleShare[role] * scale);
+  return Math.round(clamp(quoted, market * s.clampMin, market * s.clampMax) * s.roleShare[role] * scale * (ctx.loans?.[actor.id] ?? 1));
 }
 
 /**
@@ -69,5 +69,5 @@ export function directorFee(ctx: SimContext, director: Director, date: GameDate)
     * priceIndex(ctx.cfg, 'productionCost', date.year) / priceIndex(ctx.cfg, 'productionCost', ctx.cfg.economy.baseYear);
   const fromYear = ctx.currencyYears[parseId(director.id)?.pack ?? 'base'] ?? ctx.cfg.economy.baseYear;
   const quoted = convertMoney(ctx.cfg, director.salary.base, fromYear, date.year, 'productionCost');
-  return Math.round(clamp(quoted, market * s.clampMin, market * s.clampMax));
+  return Math.round(clamp(quoted, market * s.clampMin, market * s.clampMax) * (ctx.loans?.[director.id] ?? 1));
 }

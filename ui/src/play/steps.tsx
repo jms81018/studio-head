@@ -4,7 +4,7 @@ import { contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBef
 import { TRAILER_NOTE } from '../hub/CampaignDesk';
 import { useMemo, useRef, useState } from 'react';
 import {
-  fanTake, screenTest, testsLeft, actorOptions, buyProblems, CASTING_STYLES, castInStyle, castingBudgets, characterSuit, partFee, partProblem, scriptParts, slotFor, developmentCap, directorOptions, filmCap, openFilms, slateCovers, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
+  rivalDeal, fanTake, screenTest, testsLeft, actorOptions, buyProblems, CASTING_STYLES, castInStyle, castingBudgets, characterSuit, partFee, partProblem, scriptParts, slotFor, developmentCap, directorOptions, filmCap, openFilms, slateCovers, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
   genreSkills, type GenreSkill, type ActorOption, type Booking, type CastingStyle, type CastSlot, CONTENT_TAGS, genreContent, ratingEffects, type ContentTag,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
@@ -319,7 +319,7 @@ export function CastStep() {
             return (
               <tr key={o.actor.id} className={taken === sel ? 'sel' : taken >= 0 || problem ? 'dim' : ''} onClick={() => !problem && assign(o)}>
                 <td><Portrait person={o.actor} size={24} /></td>
-                <td><b>{personName(o.actor)}</b>{taken >= 0 && <span className="tag">{parts[taken]!.character.name}</span>}{b ? <Busy b={b} /> : problem && <span className="sub"> {problem}</span>}</td>
+                <td><b>{personName(o.actor)}</b>{taken >= 0 && <span className="tag">{parts[taken]!.character.name}</span>}{b ? <Busy b={b} /> : !problem && ctx.loans?.[o.actor.id] ? <span className="sub"> on loan from {ctx.db.studios[rivalDeal(save, o.actor.id)?.studioId ?? '']?.shortName ?? 'a rival'}</span> : problem && <span className="sub"> {problem}</span>}</td>
                 <td>{o.age}</td>
                 <td className="suitcol">{s.ageGap ? `${s.ageGap} yr too ${o.age < part.character.age.min ? 'young' : 'old'}` : s.type ? '✓ the type' : s.type === false ? 'not the type' : 'right age'}{s.rewrite && <span title="Written for another gender; casting them means a rewrite"> · rewrite</span>}
                   {ctx.cfg.casting.match.enabled && !problem && ((w) => w ? <b className="testword"> {w}</b> : left > 0 && <button type="button" onClick={(e) => { e.stopPropagation(); g.screenTest(partSlot, o.actor.id); }} title={`${left} left for this film`}>Test</button>)(screenTest(ctx, save, offer.pitch.script, partSlot, o.actor.id))}</td>

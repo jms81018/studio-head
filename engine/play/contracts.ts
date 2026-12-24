@@ -14,6 +14,7 @@ import { anyName } from './player';
 import { filmGrants, isPublic, rightsOn } from './rights';
 import type { Booking, PlaySave, Production } from './state';
 import { moneyText } from './text';
+import type { SaveWorld } from '../save/save';
 
 export interface DealTerms { films: number; years: number; /** First film, a lead's fee. */ fee: number; /** Raise per film used, 0.1 = 10%. */ step: number; characterId?: string }
 export interface Deal extends DealTerms {
@@ -25,15 +26,22 @@ export interface Deal extends DealTerms {
   state: 'open' | 'done' | 'ended' | 'bought_out' | 'lapsed';
   /** What the unused films cost us. */
   paidOut?: number;
+  /** Step 2. A rival's offer for when this ends; where they are going if we let them; a raise they asked for (once a deal). */
+  offer?: { studioId: string; fee: number; by: number };
+  goes?: string;
+  request?: { fee: number; by: number };
+  asked?: true;
 }
+/** Someone signed to another studio. */
+export interface RivalDeal { personId: string; studioId: string; until: number }
 /** Where talks with someone stand. */
 export interface Talks { personId: string; rounds: number; week: number; coolUntil?: number }
 
 export const contractsOn = (ctx: SimContext) => ctx.cfg.contracts.enabled;
 /** Prices on the open market, whatever we have agreed with anybody. */
-export const marketCtx = (ctx: SimContext): SimContext => { if (!ctx.deals) return ctx; const { deals: _d, ...rest } = ctx; return rest; };
+export const marketCtx = (ctx: SimContext): SimContext => { if (!ctx.deals && !ctx.loans) return ctx; const { deals: _d, loans: _l, ...rest } = ctx; return rest; };
 /** The prices this film's people were hired at. */
-export const filmCtx = (ctx: SimContext, p: Pick<Production, 'dealFees'>): SimContext => (p.dealFees ? { ...ctx, deals: p.dealFees } : marketCtx(ctx));
+export const filmCtx = (ctx: SimContext, p: Pick<Production, 'dealFees'>): SimContext => (p.dealFees ? { ...marketCtx(ctx), deals: p.dealFees } : marketCtx(ctx));
 
 export const dealFee = (d: Pick<Deal, 'fee' | 'step' | 'used'>, k = d.used): number => Math.round(d.fee * Math.pow(1 + d.step, k));
 export const openDeals = (play: Pick<PlaySave, 'deals'>): Deal[] => (play.deals ?? []).filter((d) => d.state === 'open');
@@ -61,10 +69,10 @@ function wants(ctx: SimContext, play: PlaySave, personId: string, films: number,
   const c = ctx.cfg.contracts.wants;
   const now = marketFee(ctx, personId, play.date);
   const week = absWeek(play.date);
-  const mood = 1 + new Rng(`${play.saveSeed}:deal:${personId}:${play.date.year}`).normal(0, c.moodSd);
+  const mood = 1 + (play.grudges?.includes(personId) ? ctx.cfg.contracts.raise.grudge : 0) + new Rng(`${play.saveSeed}:deal:${personId}:${play.date.year}`).normal(0, c.moodSd);
   const later = Array.from({ length: films }, (_, k) => marketFee(ctx, personId, fromAbsWeek(week + Math.round(((k + 0.5) / films) * years * 52))));
   const fading = later.at(-1)! < now;
-  return later.map((f) => (now + c.foresight * (f - now)) * clamp(mood, 0.85, 1.15) * (fading ? 1 - c.security : 1));
+  return later.map((f) => (now + c.foresight * (f - now)) * clamp(mood, 0.85, 1.3) * (fading ? 1 - c.security : 1));
 }
 /** The first film's fee that would do, given the step. */
 export function askingFee(ctx: SimContext, play: PlaySave, personId: string, t: Pick<DealTerms, 'films' | 'years' | 'step'>): number {
@@ -92,7 +100,10 @@ export function talkProblem(ctx: SimContext, play: PlaySave, personId: string): 
   if (personId === play.player?.personId) return 'That’s you.';
   if (p.attachedTo) return 'They only come with their own film.';
   if (!isWorking(ctx.cfg, p, play.date.year, ctx.db.actors[personId] ? undefined : 0)) return 'They aren’t working now.';
+  const rival = rivalDeal(play, personId);
+  if (rival && rival.until - absWeek(play.date) > ctx.cfg.contracts.renewWeeks) return `Signed to ${ctx.db.studios[rival.studioId]?.name ?? 'another studio'} until ${rival.until > absWeek(play.date) + 60 ? 'at least next year' : 'later this year'}.`;
   const d = dealWith(play, personId);
+  if (d?.goes) return 'They have agreed to sign elsewhere when our deal ends.';
   const weeks = d ? d.until - absWeek(play.date) : 0;
   if (d && d.used < d.films - 1 && weeks > ctx.cfg.contracts.renewWeeks) return 'They are signed to us. We can renew in the deal’s last months, or on its last film.';
   const cool = coolNow(play, personId);
@@ -124,13 +135,15 @@ export function negotiate(ctx: SimContext, src: PlaySave, personId: string, term
     const deal: Deal = { id, personId, films, years, fee: Math.round(terms.fee), step, used: 0, signed: now, until: now + years * 52, advance: advance + (spare?.advance ?? 0), state: 'open', ...(terms.characterId ? { characterId: terms.characterId } : {}) };
     // Films still owed under the old deal go into the new one.
     play.deals = [...(play.deals ?? []).map((d) => (d === spare ? { ...d, state: 'done' as const, advance: 0 } : d)), deal];
+    if (play.grudges?.includes(personId)) play.grudges = play.grudges.filter((x) => x !== personId);
+    if (play.rivalDeals) play.rivalDeals = play.rivalDeals.filter((x) => x.personId !== personId);
     pay(play, advance);
     return { play, answer: { says, text: `${name} signs for ${films} films over ${years} years.`, left: 0 } };
   }
   const rounds = before + (says === 'price' && offered < c.insult ? 2 : 1);
   const left = Math.max(0, roundsFor(ctx, personId) - rounds);
   play.talks = [...play.talks!, { personId, rounds, week: now, ...(left ? {} : { coolUntil: now + c.coolWeeks }) }];
-  if (!left) return { play, answer: { says: 'gone', text: says === 'price' && offered < c.insult ? `${name} takes that as an insult and walks out.` : `${name} has had enough of talking. Try again in half a year.`, left } };
+  if (!left) return { play, answer: { says: 'gone', text: says === 'price' && offered < c.insult ? `Too far apart: talks with ${name} are off. Try again in half a year.` : `${name} has had enough of talking. Try again in half a year.`, left } };
   return {
     play, answer: {
       says, left, ...(says === 'price' ? { ask } : {}),
@@ -186,16 +199,19 @@ export const advanceFor = (play: PlaySave, people: readonly string[]): number =>
   openDeals(play).filter((d) => people.includes(d.personId)).reduce((s, d) => s + Math.min(d.advance, dealFee(d)), 0);
 
 /** A film was greenlit: its signed people use up a film each. Changes `play` and `p`. */
-export function useDeals(play: PlaySave, p: Production): void {
+export function useDeals(ctx: SimContext, play: PlaySave, p: Production): void {
   const people = [p.directorId, ...p.cast.map((c) => c.personId)];
+  // Someone borrowed from another studio stays at that price, whatever happens to their deal there.
+  const lent = people.filter((id) => ctx.loans?.[id] && !ctx.deals?.[id]);
+  if (lent.length) p.dealFees = Object.fromEntries(lent.map((id) => [id, Math.round(marketFee(ctx, id, play.date) * ctx.loans![id]!)]));
   const hired = openDeals(play).filter((d) => people.includes(d.personId));
   if (!hired.length) return;
-  p.dealFees = Object.fromEntries(hired.map((d) => [d.personId, dealFee(d)]));
+  p.dealFees = { ...p.dealFees, ...Object.fromEntries(hired.map((d) => [d.personId, dealFee(d)])) };
   play.deals = play.deals!.map((d) => (hired.includes(d) ? { ...d, used: d.used + 1, advance: Math.max(0, d.advance - dealFee(d)), state: d.used + 1 >= d.films ? 'done' as const : d.state } : d));
   play.bookings = play.bookings.filter((b) => !(b.hold && people.includes(b.personId)));
 }
 
-export interface DealNews { deal: Deal; kind: 'warning' | 'ended' | 'lapsed' | 'retired'; weeks?: number; amount: number }
+export interface DealNews { deal: Deal; kind: 'warning' | 'ended' | 'lapsed' | 'retired' | 'offer' | 'raise' | 'left'; weeks?: number; amount: number }
 /** This week in our deals: reminders, and deals that end with films unmade. Changes `play`. */
 export function contractsWeek(ctx: SimContext, play: PlaySave): DealNews[] {
   if (!contractsOn(ctx) || !openDeals(play).length) return [];
@@ -205,12 +221,18 @@ export function contractsWeek(ctx: SimContext, play: PlaySave): DealNews[] {
     const p = personOf(ctx, d.personId);
     const gone = !p || !isWorking(ctx.cfg, p, play.date.year, ctx.db.actors[d.personId] ? undefined : 0);
     const kind = gone ? 'retired' : d.characterId && !stillOurs(ctx, play, d.characterId) ? 'lapsed' : now >= d.until ? 'ended' : undefined;
+    if (!kind) {
+      const asks = newDemand(ctx, play, d, now);
+      if (asks) { play.deals = play.deals!.map((x) => (x.id === d.id ? asks.deal : x)); out.push({ deal: asks.deal, kind: asks.kind, amount: (asks.deal.offer ?? asks.deal.request)!.fee }); continue; }
+    }
     if (!kind) { if (ctx.cfg.contracts.warnWeeks.includes(d.until - now)) out.push({ deal: d, kind: 'warning', weeks: d.until - now, amount: payout(ctx, d) }); continue; }
-    const amount = kind === 'ended' ? payout(ctx, d) : 0;
+    // Someone who leaves for a rival takes the films we never made with them, unpaid.
+    const amount = kind === 'ended' && !d.goes ? payout(ctx, d) : 0;
     pay(play, amount);
     play.deals = play.deals!.map((x) => (x.id === d.id ? { ...x, state: kind === 'ended' ? 'ended' as const : 'lapsed' as const, paidOut: amount } : x));
     play.bookings = play.bookings.filter((b) => !(b.hold && b.personId === d.personId));
-    out.push({ deal: d, kind, amount });
+    if (kind === 'ended' && d.goes) play.rivalDeals = [...(play.rivalDeals ?? []), { personId: d.personId, studioId: d.goes, until: now + 2 * 52 }];
+    out.push({ deal: d, kind: kind === 'ended' && d.goes ? 'left' : kind, amount });
   }
   return out;
 }
@@ -221,8 +243,88 @@ function stillOurs(ctx: SimContext, play: PlaySave, characterId: string): boolea
 
 export function dealMemo(ctx: SimContext, play: PlaySave, n: DealNews): { title: string; body: string; attention: boolean } {
   const name = anyName(ctx.db, play.player, n.deal.personId), left = n.deal.films - n.deal.used, films = `${left} film${left === 1 ? '' : 's'}`;
+  const other = ctx.db.studios[n.deal.offer?.studioId ?? n.deal.goes ?? '']?.name ?? 'Another studio';
+  if (n.kind === 'offer') return { title: `${other} wants ${name}`, body: `Our deal is nearly up and they are offering ${moneyText(n.amount)} a film. Match it from ${name}'s page within ${ctx.cfg.contracts.rivals.answerWeeks} weeks, or they go when the deal ends.`, attention: true };
+  if (n.kind === 'raise') return { title: `${name} asks for more`, body: `After the last film the market pays far more than our deal does. ${name} would settle for ${moneyText(n.amount)} for the next one. You don't have to, but they'll remember it when the deal is up.`, attention: true };
+  if (n.kind === 'left') return { title: `${name} signs with ${other}`, body: `Our deal is over and they have gone. We owe nothing for the films we didn't make.`, attention: true };
   return n.kind === 'warning' ? { title: `${name}: ${n.weeks} weeks left on the deal`, body: `${name} still owes us ${films}. Make ${left === 1 ? 'it' : 'them'}, renew, or the deal costs us ${moneyText(n.amount)} when it ends.`, attention: true }
     : n.kind === 'ended' ? { title: `${name}’s deal is over`, body: `We never made ${films} of it, and paid ${moneyText(n.amount)} to settle. Anyone can hire ${name} now.`, attention: true }
       : n.kind === 'retired' ? { title: `${name} has stopped working`, body: `The deal ends there, with ${films} unmade. It costs us nothing.`, attention: true }
         : { title: `${name}’s deal lapses`, body: `It was for a character we no longer hold the rights to. The remaining ${films} fall away, unpaid.`, attention: true };
+}
+
+// ─── Step 2: rivals' deals, poaching, asking for more ───────────────────────
+
+export const rivalDealsOn = (ctx: SimContext) => contractsOn(ctx) && ctx.cfg.contracts.rivals.enabled;
+export const rivalDeal = (play: Pick<PlaySave, 'rivalDeals'>, personId: string): RivalDeal | undefined => play.rivalDeals?.find((d) => d.personId === personId);
+/** personId → what borrowing them does to their fee, for playContext. */
+export const loanRates = (ctx: Pick<SimContext, 'cfg'>, play: Pick<PlaySave, 'rivalDeals'>): Record<string, number> | undefined =>
+  play.rivalDeals?.length ? Object.fromEntries(play.rivalDeals.map((d) => [d.personId, 1 + ctx.cfg.contracts.rivals.loan])) : undefined;
+
+/** A rival's offer in our deal's last weeks, or a raise after a hit. One of each a deal, on its own dice. */
+function newDemand(ctx: SimContext, play: PlaySave, d: Deal, now: number): { deal: Deal; kind: 'offer' | 'raise' } | undefined {
+  const c = ctx.cfg.contracts;
+  // An offer nobody answered: they go.
+  if (d.offer && now >= d.offer.by && !d.goes) { const { offer, ...rest } = d; play.deals = play.deals!.map((x) => (x.id === d.id ? { ...rest, goes: offer.studioId } : x)); return undefined; }
+  if (d.request && now >= d.request.by) { play.deals = answerRaise(play, d.id, false).deals!; return undefined; }
+  if (!d.asked && !d.offer && !d.goes) {
+    const film = [...play.films].reverse().find((f) => f.leadIds.includes(d.personId) || f.directorId === d.personId);
+    const next = dealFee(d), market = marketFee(ctx, d.personId, play.date);
+    if (film && absWeek(film.release) > d.signed && film.profit > 0 && market >= next * c.raise.from) return { deal: { ...d, asked: true, request: { fee: Math.round(next + (market - next) * c.raise.share), by: now + 8 } }, kind: 'raise' };
+  }
+  if (rivalDealsOn(ctx) && d.until - now === c.rivals.poachWeeks && !d.goes) {
+    const dice = new Rng(`${play.saveSeed}:poach:${d.id}`);
+    const others = Object.values(ctx.db.studios).filter((s) => s.id !== play.studioId && s.tier !== 'indie');
+    if (others.length && dice.chance(c.rivals.poachChance)) return { deal: { ...d, offer: { studioId: dice.pick(others).id, fee: Math.round(askingFee(ctx, play, d.personId, { films: 2, years: 2, step: 0 }) * (1 + c.rivals.poachOver)), by: now + c.rivals.answerWeeks } }, kind: 'offer' };
+  }
+  return undefined;
+}
+
+/** Match a rival's offer (a new deal at their price, with the films still owed inside it), or let the person go. */
+export function answerOfferFor(ctx: SimContext, src: PlaySave, dealId: string, match: boolean): PlaySave {
+  const d = openDeals(src).find((x) => x.id === dealId);
+  if (!d?.offer) throw new Error('That offer is gone.');
+  const { offer, ...rest } = d;
+  if (!match) return { ...src, deals: src.deals!.map((x) => (x === d ? { ...rest, goes: offer.studioId } : x)) };
+  const now = absWeek(src.date), advance = Math.round(offer.fee * ctx.cfg.contracts.advanceShare);
+  const play: PlaySave = { ...src, deals: [...src.deals!.map((x) => (x === d ? { ...rest, state: 'done' as const, advance: 0 } : x)),
+    { id: `d${src.deals!.length + 1}`, personId: d.personId, films: Math.max(2, d.films - d.used), years: 2, fee: offer.fee, step: 0, used: 0, signed: now, until: now + 104, advance: advance + d.advance, state: 'open', ...(d.characterId ? { characterId: d.characterId } : {}) }] };
+  pay(play, advance);
+  return play;
+}
+
+/** Give the raise, or don't: they'll want more next time. */
+export function answerRaise(src: PlaySave, dealId: string, yes: boolean): PlaySave {
+  const d = openDeals(src).find((x) => x.id === dealId);
+  if (!d?.request) throw new Error('Nobody is asking.');
+  const { request, ...rest } = d;
+  return {
+    ...src, deals: src.deals!.map((x) => (x === d ? { ...rest, ...(yes ? { fee: request.fee / Math.pow(1 + d.step, d.used) } : {}) } : x)),
+    ...(yes ? {} : { grudges: [...new Set([...(src.grudges ?? []), d.personId])] }),
+  };
+}
+
+/** Each January (and at the start) rivals renew some of their people and sign others they keep using. Changes `play`; returns new signings, biggest name first. */
+export function rivalSignings(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>): RivalDeal[] {
+  if (!rivalDealsOn(ctx) || (play.rivalDeals && play.date.week !== 1)) return [];
+  const c = ctx.cfg.contracts.rivals, first = !play.rivalDeals, now = absWeek(play.date), y = play.date.year;
+  const dice = new Rng(`${play.saveSeed}:rivaldeals:${now}`);
+  const length = (part = 1) => Math.max(13, Math.round((c.years[0] + dice.next() * (c.years[1] - c.years[0])) * 52 * part));
+  const works = (id: string) => { const p = ctx.db.actors[id] ?? ctx.db.directors[id]; return !!p && !p.attachedTo && id !== play.player?.personId && isWorking(ctx.cfg, p, y, ctx.db.actors[id] ? undefined : 0); };
+  const kept: RivalDeal[] = (play.rivalDeals ?? []).filter((d) => works(d.personId)).flatMap((d) => (d.until > now ? [d] : dice.chance(c.renew) ? [{ ...d, until: now + length() }] : []));
+  const times = new Map<string, Map<string, number>>();
+  const films = new Map([...Object.values(ctx.db.films), ...world.films].map((f) => [f.id, f]));
+  for (const f of films.values()) if (f.year >= y - 5 && f.year < y + (first ? 1 : 0)) for (const id of new Set(f.credits.filter((x) => x.role !== 'cameo' && x.role !== 'ensemble').map((x) => x.personId))) {
+    const m = times.get(f.studioId) ?? times.set(f.studioId, new Map()).get(f.studioId)!;
+    m.set(id, (m.get(id) ?? 0) + 1);
+  }
+  const taken = new Set([...kept.map((d) => d.personId), ...openDeals(play).map((d) => d.personId)]);
+  const fresh: RivalDeal[] = [];
+  for (const s of Object.values(ctx.db.studios).filter((x) => x.id !== play.studioId).sort((a, b) => a.id.localeCompare(b.id))) {
+    const room = (c.perTier[s.tier] ?? 0) - kept.filter((d) => d.studioId === s.id).length;
+    const people = [...(times.get(s.id) ?? [])].filter(([id, n]) => n >= c.minFilms && !taken.has(id) && works(id)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    for (const [personId] of people.slice(0, Math.max(0, room))) { taken.add(personId); fresh.push({ personId, studioId: s.id, until: now + length(first ? dice.next() : 1) }); }
+  }
+  play.rivalDeals = [...kept, ...fresh];
+  return first ? [] : fresh.sort((a, b) => marketFee(ctx, b.personId, play.date) - marketFee(ctx, a.personId, play.date));
 }

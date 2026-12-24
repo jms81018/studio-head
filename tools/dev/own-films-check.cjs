@@ -48,11 +48,11 @@ const text = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, JSON.s
   await page.getByRole('button', { name: /^Run / }).click();
   await page.waitForSelector('.hub', { timeout: 15000 });
   const hub = await page.locator('.ourfilms').innerText();
-  need(/Ownfilm 1/.test(hub) && /Ownfilm 2/.test(hub), 'the films already made are on the slate');
-  need(/Our own, for/.test(hub) && /Ownfilm 3/.test(hub), 'later films are listed as ours');
+  need(/Ownfilm 1(?!\d)/.test(hub) && /Ownfilm 2(?!\d)/.test(hub), 'the films already made are on the slate');
+  need(/Our own, for/.test(hub) && /Ownfilm 3(?!\d)/.test(hub), 'later films are listed as ours');
   await page.screenshot({ path: out + 'own-hub.png' });
   // Open a project: director, cast and date come with it.
-  await page.locator('.scripttable tr', { hasText: 'Ownfilm 3' }).click();
+  await page.locator('.scripttable tr', { hasText: /Ownfilm 3(?!\d)/ }).click();
   await page.waitForSelector('.pitch.sel');
   const sheet = () => page.locator('.sheet').innerText();
   need(/Helma Chair3/.test(await sheet()) && /Starra Lead3/.test(await sheet()), 'its director and star are attached');
@@ -74,9 +74,9 @@ const text = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, JSON.s
   await page.waitForSelector('.ourfilms');
   need(/A Better Name/.test(await page.locator('.ourfilms').innerText()), 'the renamed film is in production');
   await page.getByRole('button', { name: /Projects/ }).first().click();
-  await page.locator('tr.ownplan', { hasText: 'Ownfilm 4' }).getByRole('button', { name: 'Pass' }).click();
-  need(await page.getByText('Ownfilm 4').count() === 0, 'a project passed on is gone');
-  need(/Ownfilm 4/.test(await page.evaluate(() => document.body.innerText)) === false, 'and stays gone');
+  await page.locator('tr.ownplan', { hasText: /Ownfilm 4(?!\d)/ }).getByRole('button', { name: 'Pass' }).click();
+  need(await page.getByText(/Ownfilm 4(?!\d)/).count() === 0, 'a project passed on is gone');
+  need(/Ownfilm 4(?!\d)/.test(await page.evaluate(() => document.body.innerText)) === false, 'and stays gone');
   // Bid for a rival's film and hear a week later.
   for (let i = 0; i < 4 && !await page.locator('table.bids').count(); i++) { await page.getByRole('button', { name: /^Next week$/i }).click(); await page.waitForTimeout(150); }
   const row = page.locator('table.bids tbody tr').first();
@@ -90,15 +90,16 @@ const text = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, JSON.s
   need(new RegExp(`(‘${wanted}’ is ours|No deal on ‘${wanted}’)`).test(await page.locator('body').innerText()), 'the answer is in the in-tray');
   await page.getByRole('button', { name: /Projects/ }).first().click();
   // Shelve a finished film.
-  await page.locator('tr', { hasText: 'Ownfilm 2' }).first().click();
+  await page.locator('tr', { hasText: /Ownfilm 2(?!\d)/ }).first().click();
   await page.getByRole('button', { name: /Shelve this film/ }).click();
   await page.screenshot({ path: out + 'own-shelve.png' });
   await page.getByRole('button', { name: /Yes, shelve/ }).click();
-  await page.waitForFunction(() => { const l = document.querySelector('.ourfilms'); return l && !/Ownfilm 2/.test(l.innerText); }, null, { timeout: 10000 }).catch(() => {});
-  need(!/Ownfilm 2/.test(await page.locator('.ourfilms').innerText()), 'a shelved film leaves the slate');
+  await page.waitForFunction(() => { const l = document.querySelector('.ourfilms'); return l && !/Ownfilm 2(?!\d)/.test(l.innerText); }, null, { timeout: 10000 }).catch(() => {});
+  need(!/Ownfilm 2(?!\d)/.test(await page.locator('.ourfilms').innerText()), 'a shelved film leaves the slate');
   let opened = false;
   for (let i = 0; i < 14 && !opened; i++) { await page.getByRole('button', { name: /^Next week$/i }).click(); await page.waitForTimeout(100); opened = await page.locator('.ev-actions').count() > 0; }
-  need(opened && await page.getByText('Ownfilm 1').count() > 0, 'an inherited film opens');
+  need(opened && await page.getByText(/Ownfilm 1(?!\d)/).count() > 0, 'an inherited film opens');
+  console.log('bid on', wanted);
   console.log('errors:', errors.length ? errors.join('\n') : 'none');
   await browser.close();
   process.exit(errors.length ? 1 : 0);

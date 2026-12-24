@@ -175,6 +175,16 @@
     "The dream casting that wasn’t: {star} and {character}",
     "‘{title}’ cools fans on {star} as {character}"
   ],
+  "replaced": [
+    "{star} steps in for {before} on ‘{title}’",
+    "{before} is out of ‘{title}’, {star} is in",
+    "{studio} makes a change on ‘{title}’: {star} for {before}"
+  ],
+  "rival_deal": [
+    "{star} signs for several pictures at {studio}",
+    "{studio} ties up {star}",
+    "{studio} locks in {star} with a multi-picture deal"
+  ],
   "crossover": [
     "{worlds} share a screen in ‘{title}’",
     "‘{title}’ brings {worlds} together",

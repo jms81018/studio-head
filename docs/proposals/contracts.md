@@ -1,6 +1,6 @@
 # Contracts: the short design
 
-> Status: **C1 built, switched off**, being measured (`contracts.enabled: false`). Nothing here changes a fee, a booking or a
+> Status: **C1, C2 and C3 built, switched off**, being measured (`contracts.enabled: false`). Nothing here changes a fee, a booking or a
 > result until it has been measured over 300 or more paired games and the owner has approved it. Every number is a starting guess.
 
 **In one line:** sign people for several films before you need them and before they get expensive, and live with it when you were wrong.

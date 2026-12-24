@@ -296,3 +296,12 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - A deal's price already contains half of where the person's fee is heading, so signing is no free discount.
 - The number of rounds they'll talk for depends on their hidden ego, so the screen never shows it.
 - Renewing moves the films still owed into the new deal, so renewing never costs a payout.
+
+## Contracts, steps 2 and 3
+
+- Rivals sign the people they keep using (`contracts.rivals`), each January. Borrowing one adds 20% to their fee; their own studio casts them first. Off by its own switch.
+- In our deal's last quarter a rival may make an offer. Unanswered means they go, and we owe nothing for films we didn't make.
+- After a hit someone may ask for more, once a deal. Saying no is allowed and raises their next asking price.
+- Replacing someone (`contracts.replace`) is possible until the wrap. It costs the settlement, the new fee, scenes shot again and weeks. There is no
+  hidden quality penalty: the film is as good as its new people make it.
+- Whoever is replaced remembers it as a grudge. An actor back in a part fans liked them in gets a warmer first reaction.

@@ -1,7 +1,7 @@
 import type { StoryCard } from '../sim/story';
 import type { StoryReport } from './storyplay';
 import type { PlayerCharacter } from './player';
-import type { Deal, Talks } from './contracts';
+import type { Deal, RivalDeal, Talks } from './contracts';
 import type { Canon } from './canon';
 import type { FanTake, Verdict } from './portrayal';
 import type { CharactersState } from './characters';
@@ -136,6 +136,8 @@ export interface InboxItem {
   attention: boolean;
   /** A letter from an agent: who wrote, and the offer it carries. */
   agentId?: string;
+  /** Memos about a person's deal. */
+  personId?: string;
   offerId?: string;
   /** The board's yearly proposals, waiting for you to strike one. */
   boardStrike?: boolean;
@@ -180,6 +182,8 @@ export interface Production {
   campaign?: Campaign;
   /** What happened on set, for the results screen and (later) the gossip column. */
   log?: LogLine[];
+  /** Settlements and scenes shot again after replacing people (play/replace.ts). */
+  replaceCost?: number;
   /** personId → the lead fee agreed in a deal, for people hired under one. */
   dealFees?: Record<string, number>;
   /** What fans made of a pool character's casting, on the day. */
@@ -313,6 +317,9 @@ export interface PlaySave {
   /** Deals for several films, past and present, and talks under way (play/contracts.ts). */
   deals?: Deal[];
   talks?: Talks[];
+  /** People signed to other studios, and those we refused a raise. */
+  rivalDeals?: RivalDeal[];
+  grudges?: string[];
   /** Story combinations this studio has found (story_combos.json ids). */
   playbook?: string[];
   /** People the player is keeping an eye on (the Talent page). */

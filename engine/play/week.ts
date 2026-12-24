@@ -11,7 +11,8 @@
  */
 import { dropLapsed, noteRightsUse, rightsHeadline, rightsMemo, rightsNews } from './rights';
 import { deadProblems, noteCanon, openingPoints, promisePeople, promisesWeek } from './canon';
-import { advanceFor, contractsWeek, dealMemo, filmCtx, marketCtx, ownView, useDeals } from './contracts';
+import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx, marketCtx, ownView, useDeals } from './contracts';
+import { replaceQuote, swapPerson } from './replace';
 import { castMatches, fansOnCast, noteVerdicts } from './portrayal';
 import { characterProblems, characterStatus, crossoverSources, noteCharacterFates, poolCharacter } from './characters';
 import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
@@ -206,7 +207,9 @@ export function castRivals(ctx: SimContext, play: PlaySave, now: number): Bookin
       const genre = a.genres[film.record.genre] ?? 0;
       return Math.exp(-(((d - t) / rc.drawSpread) ** 2)) * (0.5 + d / 100) * Math.max(0.2, 1 + genre / 50) + 1e-6;
     };
-    hire(actors, rc.actorBusyShare, (a) => suits(a, target), film, 'lead');
+    // Their own studio has first call on people it has signed.
+    const own = play.rivalDeals?.length ? (id: string) => (rivalDeal(play, id)?.studioId === film.record.studioId ? ctx.cfg.contracts.rivals.ownPull : 1) : () => 1;
+    hire(actors, rc.actorBusyShare, (a) => suits(a, target) * own(a.id), film, 'lead');
     if (rng.chance(rc.supportingChance)) hire(actors, rc.actorBusyShare, (a) => suits(a, target - 10), film, 'supporting');
     if (c.rivalCasts) {
       // The rest of a full cast, from people who aren't stars, in its own stream so the leads above are hired as before.
@@ -315,6 +318,7 @@ export function startGame(
     for (const x of kept) inherit(ctx, play, x);
     play.projects = firstProjects(ctx, play);
   }
+  rivalSignings(ctx, play, world);
   // Rival shoots that started before day one are already under way.
   const now = absWeek(play.date);
   for (let w = now - ctx.cfg.studioSim.personBusyWeeks; w <= now; w++) play.bookings.push(...castRivals(ctx, play, w));
@@ -436,7 +440,7 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   const production = setUp(ctx, play, c, costs, play.date);
   const fans = fansOnCast(ctx, play, game.world, c.pitch.script, c.cast);
   if (fans) production.fans = fans;
-  if (ctx.deals) useDeals(play, production);
+  if (ctx.deals || ctx.loans) useDeals(ctx, play, production);
   play.development = play.development.filter((h) => h.pitch.script.id !== c.pitch.script.id);
   if (play.projects) play.projects = play.projects.filter((x) => x.planId !== c.pitch.script.planId);
   const learned = learnFocus(ctx, play, c.pitch.script.genre);
@@ -581,6 +585,36 @@ export function shelveFilm(base: SimContext, game: Game, filmId: string): Game {
   const lost = p.costs.script + p.costs.production + p.costs.fees - back;
   inbox(play, play.date, 'production', `‘${p.pitch.script.title}’ is shelved`, `We won't finish or release it. ${moneyText(lost)} already spent is gone${back ? `; ${moneyText(back)} of contingency comes back` : ''}. Everyone on it is free again.${p.pitch.script.planId && now < p.schedule.shootStart ? ` ${letGo(playContext(base, play), play, p.pitch.script.planId)}` : ''}`, false);
   return { ...game, play };
+}
+
+/** Replace someone on a film before it wraps: the money, the weeks, the news. */
+export function replacePerson(base: SimContext, game: Game, filmId: string, oldId: string, newId: string): Game {
+  const ctx = playContext(base, game.play);
+  const old = game.play.slate.find((x) => x.id === filmId);
+  if (!old) throw new Error('That film is not on the slate.');
+  const q = replaceQuote(ctx, game.play, old, oldId, newId);
+  if (q.problems.length) throw new Error(q.problems.join(' '));
+  const now = absWeek(game.play.date);
+  const p: Production = { ...old, incidents: [...(old.incidents ?? [])], log: [...(old.log ?? [])] };
+  if (!old.incidents) delete p.incidents;
+  const play: PlaySave = { ...game.play, slate: game.play.slate.map((x) => (x === old ? p : x)) };
+  const [was, is, title] = [personName(ctx, oldId), personName(ctx, newId), p.pitch.script.title];
+  swapPerson(ctx, play, p, oldId, newId, q);
+  // Trouble that was about whoever left goes with them.
+  const gone = new Set((p.incidents ?? []).filter((i) => !i.choice && i.people.includes(oldId)).map((i) => i.id));
+  if (gone.size) {
+    p.incidents = p.incidents!.filter((i) => !gone.has(i.id));
+    play.inbox = play.inbox.map((m) => (m.incidentId && gone.has(m.incidentId) ? { ...m, attention: false } : m));
+  }
+  const fans = fansOnCast(ctx, play, game.world, p.pitch.script, p.cast);
+  if (fans) p.fans = fans; else delete p.fans;
+  p.log!.push({ week: now, text: `${is} replaced ${was}${q.done > 0 ? `, with ${Math.round(q.done * 100)}% of the film shot` : ' before the cameras rolled'}.`, people: [newId, oldId], known: 'press' });
+  if (p.incidents) { delaySchedule(ctx, play, p, q.weeks, 'shoot', now); checkLate(ctx, play, p, now); }
+  else p.schedule = { ...p.schedule, wrap: p.schedule.wrap + q.weeks, ready: p.schedule.ready + q.weeks };
+  play.inbox = [...play.inbox, { id: RIGHTS_IDS + now * 100 + 95, date: play.date, kind: 'deal', personId: newId, title: `${is} takes over from ${was}`, body: `On ‘${title}’. It cost ${moneyText(q.due)} now and ${q.weeks} week${q.weeks === 1 ? '' : 's'}. ${was} won't forget it.`, attention: false }];
+  const world = { ...game.world, chronicle: { ...game.world.chronicle, weekly: [...game.world.chronicle.weekly, { date: play.date, kind: 'headline' as const, refs: [p.id],
+    text: freshHeadline(ctx.db, new Rng(`${play.saveSeed}:replace:${p.id}:${now}:${oldId}`), 'replaced', { star: is, before: was, title, studio: ctx.db.studios[play.studioId]!.name }, new Set(), '', monthOf(play.date)) }] } };
+  return { ...game, play, world };
 }
 
 /** Why the studio can't buy this script now (empty = it can). */
@@ -1137,7 +1171,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       tracked.set(p.id, trackingFor(ctx, play, p).opening);
       const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit, ...castMatches(ctx, play, p.pitch.script, p.cast) };
       const waste = p.marketingWaste ?? 0;
-      const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: (p.contingency ? p.contingency.used - p.contingency.held : 0) + waste } : undefined;
+      const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: (p.contingency ? p.contingency.used - p.contingency.held : 0) + waste + (p.replaceCost ?? 0) } : p.replaceCost ? { event: null, effect: 0, costAdjust: p.replaceCost } : undefined;
       const told = bookedStory(ctx, play, p, plan);
       const points = openingPoints(ctx, play, p);
       const result = simulateFilm(filmCtx(ctx, p), {
@@ -1473,7 +1507,11 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     });
   }
   // Deals: reminders, and the ones that end.
-  if (!play.over) contractsWeek(ctx, play).forEach((n, i) => play.inbox.push({ id: RIGHTS_IDS + now * 100 + 80 + i, date, kind: 'deal', ...dealMemo(ctx, play, n) }));
+  if (!play.over) contractsWeek(ctx, play).forEach((n, i) => play.inbox.push({ id: RIGHTS_IDS + now * 100 + 80 + i, date, kind: 'deal', personId: n.deal.personId, ...dealMemo(ctx, play, n) }));
+  if (!play.over) {
+    const signed = rivalSignings(ctx, play, world)[0];
+    if (signed) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:dealnews:${now}`), 'rival_deal', { star: personName(ctx, signed.personId), studio: ctx.db.studios[signed.studioId]!.name }, usedNews, '', monthOf(date)));
+  }
   // 11. Promises to the audience.
   if (!play.over) {
     const dice = new Rng(`${play.saveSeed}:promises:${now}`);

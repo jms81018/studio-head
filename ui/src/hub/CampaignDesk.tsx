@@ -2,8 +2,7 @@ import { StoryLines } from '../play/StoryStep';
 import { useMemo, useState } from 'react';
 import {
   absWeek, campaignOf, expectedCost, outlookFor, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
-  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming,
-} from '../../../engine';
+  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production } from '../../../engine';
 import { crowdLevel, dateLabel, money, personName, seasonLabel } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { OutlookCard } from './OutlookCard';
@@ -129,6 +128,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
           {outlook && <><h2>Outlook</h2><OutlookCard o={outlook} note={changed ? 'With the changes above.' : 'Moves as you change the spend or the date.'} /></>}
           {quote.problems.map((x) => <p key={x} className="bad">{x}</p>)}
           <button className="primary" disabled={!changed || quote.problems.length > 0} onClick={() => { g.changeCampaign(p.id, draft); setDraft({}); }}>Confirm changes</button>
+          {contractsOn(ctx) && now < p.schedule.wrap && <ReplaceSomeone key={p.id} film={p} />}
           <h2>Shelve it</h2>
           {ending ? (
             <p><span className="bad">The {money(p.costs.script + p.costs.production + p.costs.fees)} spent on it is gone</span>, except any contingency left. It will never open.{' '}
@@ -137,5 +137,34 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
         </aside>
       </div>
     </div>
+  );
+}
+
+/** Swap the director or one of the cast before the wrap: what it costs, and who is free. */
+function ReplaceSomeone({ film: p }: { film: Production }) {
+  const g = useGame();
+  const ctx = ctxOf(g) as SimContext, save = g.save!;
+  const [who, setWho] = useState('');
+  const [to, setTo] = useState('');
+  const people = [p.directorId, ...p.cast.map((c) => c.personId)];
+  const role = (id: string) => (id === p.directorId ? 'director' : p.cast.find((c) => c.personId === id)!.role.replace('_', '-'));
+  const name = (id: string) => personName((ctx.db.actors[id] ?? ctx.db.directors[id])!);
+  const options = useMemo(() => (who ? standIns(ctx, save, p, who).slice(0, 25) : []), [ctx.db, save, p, who]);
+  const q = who ? replaceQuote(ctx, save, p, who, to || undefined) : undefined;
+  return (
+    <>
+      <h2>Replace someone</h2>
+      <select aria-label="Who leaves" value={who} onChange={(e) => { setWho(e.target.value); setTo(''); }}><option value="">Nobody</option>{people.map((id) => <option key={id} value={id}>{name(id)}, {role(id)}</option>)}</select>
+      {who && <select aria-label="Who steps in" value={to} onChange={(e) => setTo(e.target.value)}><option value="">Who steps in?</option>{options.map((o) => { const x = 'director' in o ? o.director : o.actor; return <option key={x.id} value={x.id}>{personName(x)}, {'director' in o ? `suits it ${o.execution}` : `fit ${o.fit}, draw ${Math.round(o.stats.draw!)}`}</option>; })}</select>}
+      {q && to && <>
+        <table className="kv"><tbody>
+          <tr><td>Their settlement</td><td>{money(q.settlement)}</td></tr><tr><td>The new fee</td><td>{money(q.fee)}</td></tr>
+          {q.reshoot > 0 && <tr><td>Scenes shot again</td><td>{money(q.reshoot)}</td></tr>}
+          <tr><td>Due now</td><td><b>{money(q.due)}</b></td></tr><tr><td>Weeks lost</td><td>{q.weeks}</td></tr>
+        </tbody></table>
+        {q.problems.map((x) => <p key={x} className="bad">{x}</p>)}
+        <button type="button" disabled={q.problems.length > 0} onClick={() => { g.replace(p.id, who, to); setWho(''); setTo(''); }}>Replace {name(who)}</button>
+      </>}
+    </>
   );
 }

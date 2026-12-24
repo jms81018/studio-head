@@ -1,7 +1,7 @@
-import { createCharacter, promoteCharacter, holdScreenTest, negotiate, buyOut, holdDate, type DealTerms, type DealAnswer, type NewCharacter, type PartPicks } from '../../../engine';
+import { createCharacter, promoteCharacter, holdScreenTest, negotiate, buyOut, answerOfferFor, answerRaise, holdDate, type DealTerms, type DealAnswer, type NewCharacter, type PartPicks } from '../../../engine';
 import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
-import { slateCovers, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
+import { slateCovers, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, replacePerson, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
   absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Reality, type Submissions, type WorldHistory, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, firstStartYear, contextFor, saveUniverse, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
@@ -187,6 +187,8 @@ interface GameState {
   /** Pay to end a deal, or hold a start week with someone (no week lets it go). */
   endDeal: (dealId: string) => void;
   holdDate: (personId: string, week?: number) => void;
+  /** Answer a rival's offer for someone of ours, or someone asking for a raise. */
+  answerDeal: (dealId: string, what: 'match' | 'let_go' | 'raise' | 'refuse') => void;
   /** Hold a screen test for a part of the film being planned. */
   screenTest: (slot: { partId: string; characterId?: string }, personId: string) => void;
   setPhase: (p: Phase) => void;
@@ -198,6 +200,8 @@ interface GameState {
   bid(planId: string, level?: BidLevel): void;
   /** Cancel a film that hasn't opened. */
   shelve(filmId: string): void;
+  /** Replace someone on a film before it wraps. */
+  replace(filmId: string, oldId: string, newId: string): void;
   /** Buy the drafted script and hold it in development. */
   buyDraftScript: () => void;
   /** Choose how to handle a problem on a film in production. */
@@ -486,6 +490,12 @@ export const useGame = create<GameState>((set, get) => {
     },
     endDeal: (id) => { const { base, save, world, packBase } = get(); set({ ...gameState(packBase!, { play: buyOut(base!, save!, id), world }), dirty: true }); autosave(get, set); },
     holdDate: (personId, week) => { const { base, save } = get(); set({ save: holdDate(base!, save!, personId, week), dirty: true }); },
+    answerDeal: (id, what) => {
+      const { base, save, world, packBase } = get();
+      const play = what === 'match' || what === 'let_go' ? answerOfferFor(base!, save!, id, what === 'match') : answerRaise(save!, id, what === 'raise');
+      set({ ...gameState(packBase!, { play, world }), dirty: true });
+      autosave(get, set);
+    },
     screenTest: (slot, personId) => {
       const { base, save, draft } = get();
       if (base && save && draft.offer) set({ save: holdScreenTest(base, save, draft.offer.pitch.script, slot, personId), dirty: true });
@@ -553,6 +563,12 @@ export const useGame = create<GameState>((set, get) => {
       if (!packBase || !save) return;
       const game = { play: save, world };
       set({ ...gameState(packBase, level ? bidFor(gameContext(packBase, world), game, planId, level) : withdrawBid(game, planId)), dirty: true });
+      autosave(get, set);
+    },
+
+    replace: (filmId, oldId, newId) => {
+      const { packBase, save, world } = get();
+      set({ ...gameState(packBase!, replacePerson(gameContext(packBase!, world), { play: save!, world }, filmId, oldId, newId)), dirty: true });
       autosave(get, set);
     },
 

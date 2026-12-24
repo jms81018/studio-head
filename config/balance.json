@@ -589,6 +589,9 @@
     "enabled": false, "films": [2, 5], "years": [2, 6], "starFilms": 3, "yearsPerFilm": 2, "stepMax": 0.3,
     "advanceShare": 0.25, "payoutShare": 0.5, "buyoutCut": 0.15,
     "rounds": 3, "egoWalks": 70, "insult": 0.6, "coolWeeks": 26, "holdWeeks": 26, "renewWeeks": 26, "warnWeeks": [26, 8],
+    "rivals": { "enabled": false, "perTier": { "major": 5, "mini_major": 3, "indie": 1 }, "minFilms": 2, "years": [2, 4], "renew": 0.6, "loan": 0.2, "ownPull": 3, "poachWeeks": 13, "poachChance": 0.35, "poachOver": 0.1, "answerWeeks": 4 },
+    "replace": { "redo": { "lead": 0.5, "voice": 0.3, "co_lead": 0.3, "supporting": 0.15, "ensemble": 0.04, "cameo": 0.02, "director": 0.15 }, "weeks": { "director": 3, "actor": 1 }, "settleBefore": 0.5 },
+    "raise": { "from": 1.5, "share": 0.5, "grudge": 0.15 },
     "wants": { "foresight": 0.5, "security": 0.06, "moodSd": 0.05 }
   },
   "rights": {

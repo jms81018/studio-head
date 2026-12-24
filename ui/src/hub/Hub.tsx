@@ -523,6 +523,7 @@ function InTray({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
       return done?.choice ? <span className="h-decided">{done.byDefault ? 'Line producer\'s call' : 'Decided'}: {incidentChoices(ctx, done, { budget: p!.budget, directorId: p!.directorId, cast: p!.cast, greenlit: p!.greenlit }).find((c) => c.id === done.choice)?.label}</span> : null;
     }
     if (i.offerId) return <OfferActions ctx={ctx} save={save} id={i.offerId} />;
+    if (i.kind === 'deal' && i.personId) return <button type="button" className="h-btn" onClick={() => g.setView({ kind: 'person', personId: i.personId! })}>Open their page</button>;
     if (i.boardStrike) {
       const b = save.board;
       if (b && !b.goals.length && b.proposed.length) {

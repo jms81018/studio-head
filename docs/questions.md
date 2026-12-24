@@ -25,4 +25,4 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 
 5. **Should story choices count toward quality?** Built and off. The 300-game test is running. Early reading: careful booking is worth too much at today's setting, so expect a lower one.
 
-6. **Should contracts be switched on?** Step 1 is built and off. The 300-game test is running: nobody signed, regulars, rising people, stars at their peak.
+6. **Should contracts be switched on?** All three steps are built and off. The 300-game test of signing people is running (nobody, regulars, rising people, stars at their peak); rivals' deals come next.
