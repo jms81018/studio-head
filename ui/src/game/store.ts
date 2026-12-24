@@ -1,3 +1,4 @@
+import { createCharacter, promoteCharacter, type NewCharacter, type PartPicks } from '../../../engine';
 import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
 import { slateCovers, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
@@ -61,6 +62,7 @@ export type HubView =
   | { kind: 'board' }
   | { kind: 'person'; personId: string }
   | { kind: 'player' }
+  | { kind: 'characters'; characterId?: string }
   | { kind: 'agents'; agentId?: string }
   | { kind: 'database' }
   | { kind: 'mods' };
@@ -73,6 +75,8 @@ export interface Draft {
   offer?: PitchOffer;
   directorId?: string;
   cast: (CastSlot | null)[];
+  /** Characters from the pool put into parts: part id → character id. */
+  characters?: PartPicks;
   /** Parts holding the casting director's suggestions, not yet kept. */
   suggested?: string[];
   /** Production budget as a multiple of what the script needs. */
@@ -91,7 +95,7 @@ export interface Draft {
 /** A fresh draft for a script. One of the studio's own projects brings its director, cast and date with it. */
 export function draftFor(ctx: SimContext, save: PlaySave, o: PitchOffer & Partial<HeldScript> & Partial<StudioProject>): Partial<Draft> {
   const project = o.planId ? (o as StudioProject) : undefined;
-  if (!project) return { offer: o, directorId: o.director?.id, cast: [], suggested: undefined, beatIds: [], story: undefined, budgetRatio: 1, marketing: undefined, release: undefined };
+  if (!project) return { offer: o, directorId: o.director?.id, cast: [], characters: undefined, suggested: undefined, beatIds: [], story: undefined, budgetRatio: 1, marketing: undefined, release: undefined };
   const script = o.pitch.script;
   const plan = draftPlan(save, o.pitch, o.budgetNeeded);
   const director = directorOptions(ctx, save, plan).find((d) => d.director.id === project.directorId && !d.busy)?.director.id;
@@ -101,7 +105,7 @@ export function draftFor(ctx: SimContext, save: PlaySave, o: PitchOffer & Partia
   const cast = scriptParts(ctx, script).map((p) => project.cast.find((c) => c.partId === p.id && free(c)) ?? null);
   const release = projectRelease(ctx, save, project);
   const marketing = suggestedMarketing(ctx, ctx.db.genres[script.genre]!, script.scope, release.year);
-  return { offer: o, directorId: director, cast, suggested: undefined, beatIds: [], story: undefined, budgetRatio: 1, marketing, release };
+  return { offer: o, directorId: director, cast, characters: undefined, suggested: undefined, beatIds: [], story: undefined, budgetRatio: 1, marketing, release };
 }
 
 const emptyDraft = (): Draft => ({ cast: [], budgetRatio: 1, beatIds: [] });
@@ -168,11 +172,15 @@ interface GameState {
   /** A save file from disk joins the list as its own save, then loads. */
   importSave: (text: string) => Promise<void>;
   /** Starts a new game. A start after 1985 first plays the years in between (see `building`). */
-  startStudio: (studioId: string, startYear: number, opts?: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory; player?: Omit<PlayerCharacter, 'since' | 'succeeded'> }) => Promise<void>;
+  startStudio: (studioId: string, startYear: number, opts?: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory; characterRights?: 'on' | 'off'; player?: Omit<PlayerCharacter, 'since' | 'succeeded'> }) => Promise<void>;
   /** Name yourself, or change your picture, in a running game. */
   editPlayer: (patch: Partial<Pick<PlayerCharacter, 'name' | 'photo' | 'background' | 'birthYear'>>) => void;
   /** Set while the world builder plays the years before a later start. */
   building: { year: number; target: number; progress: number } | null;
+  /** Add a character to this game; returns its id. Throws when it can't. */
+  makeCharacter: (c: NewCharacter) => string;
+  /** Keep a part from one of your films as a character. */
+  promote: (filmId: string, as: string) => string;
   setPhase: (p: Phase) => void;
   setDraft: (patch: Partial<Draft>) => void;
   newPitches: () => void;
@@ -453,6 +461,19 @@ export const useGame = create<GameState>((set, get) => {
       const player = { name: 'The studio head', since: { year: save.startYear, week: 1 }, ...save.player, ...patch };
       set({ ...gameState(packBase, { play: { ...save, player }, world }), dirty: true });
       autosave(get, set);
+    },
+
+    makeCharacter: (c) => {
+      const { base, save } = get();
+      const out = createCharacter(base!, save!, c);
+      set({ save: out.play, dirty: true });
+      return out.id;
+    },
+    promote: (filmId, as) => {
+      const { base, save, world } = get();
+      const out = promoteCharacter(base!, save!, world.films.find((f) => f.id === filmId)!, as);
+      set({ save: out.play, dirty: true });
+      return out.id;
     },
 
     setPhase: (phase) => set({ phase }),

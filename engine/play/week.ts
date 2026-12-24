@@ -9,6 +9,7 @@
  * Everything here is a pure function of (pack content, game state): the UI calls advanceWeek or
  * simUntil and renders what comes back.
  */
+import { characterProblems, crossoverSources, noteCharacterFates } from './characters';
 import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
 import { bookedStory, storyLeak, storyReport } from './storyplay';
 import { storyDraft } from '../sim/story';
@@ -70,7 +71,7 @@ export interface Game {
 
 export const emptyGameWorld = (): SaveWorld => ({ people: { actors: [], directors: [] }, films: [], awards: [], chronicle: { weekly: [], years: [] } });
 
-const studioPack = (id: string) => id.split(':')[0]!;
+export const studioPack = (id: string) => id.split(':')[0]!;
 
 const contexts = new WeakMap<SimContext, WeakMap<object, SimContext>>();
 /**
@@ -269,7 +270,7 @@ function inbox(play: PlaySave, date: GameDate, kind: InboxKind, title: string, b
 export function startGame(
   packBase: SimContext, studioId: string, startYear: number, saveSeed: string,
   past: { world: SaveWorld; statChanges: StatChange[] } = { world: emptyGameWorld(), statChanges: [] },
-  opts: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory; player?: Omit<PlayerCharacter, 'since' | 'succeeded'> } = {},
+  opts: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory; characterRights?: 'on' | 'off'; player?: Omit<PlayerCharacter, 'since' | 'succeeded'> } = {},
 ): Game {
   let world = past.world;
   const decided = applyScenarios(packBase, opts.scenarios ?? [], startYear, saveSeed);
@@ -288,6 +289,7 @@ export function startGame(
   if (decided) play.decisions = decided.log;
   if (drift) logDecisions(play, drift.log.map((d) => ({ ...d, by: 'rival' as const })));
   if (opts.submissions || opts.difficulty) play.settings = { ...(opts.submissions ? { submissions: opts.submissions } : {}), ...(opts.difficulty ? { difficulty: opts.difficulty } : {}) };
+  if (opts.characterRights === 'off') play.settings = { ...play.settings, characterRights: 'off' };
   if (canDrift) play.settings = { ...play.settings, history: opts.history ?? 'realistic' };
   if (opts.difficulty && opts.difficulty.cash !== 1) play.cash = Math.round(play.cash * opts.difficulty.cash);
   let ctx = playContext(base, play);
@@ -397,6 +399,7 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   if (filmsInProgress(play.slate) >= filmCap(ctx, studio)) out.push(`The studio already has ${filmCap(ctx, studio)} films between greenlight and release, its limit; one must open first.`);
   if (!ctx.db.directors[c.directorId]) out.push('No director.');
   if (!c.cast.length) out.push('No cast.');
+  out.push(...characterProblems(ctx, play, c.cast));
   const spans = bookingSpans(ctx, play, c.pitch.script);
   const people = [c.directorId, ...c.cast.map((x) => x.personId)];
   if (new Set(people).size !== people.length) out.push('Someone is booked twice.');
@@ -1124,6 +1127,10 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       }, new Rng(`${play.saveSeed}:film:${p.id}`));
       p.result = stripResult(result);
       p.told = storyReport(ctx, play, p, plan, told);
+      noteCharacterFates(ctx, play, p);
+      const worlds = crossoverSources(ctx, play, p.cast.map((c) => c.characterId));
+      // Its own dice, so the rest of the week's news is the same with or without it.
+      if (worlds.length) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:crossover:${p.id}`), 'crossover', { ...vars, worlds: worlds.slice(0, 3).join(' and ') }, usedNews, '', monthOf(date)), [p.id]);
       for (const x of p.told.combos) if (x.found) play.playbook = [...(play.playbook ?? []), x.id];
       play.statChanges = [...play.statChanges, ...result.statChanges];
       const discovered: DiscoveredStats = play.discovered;

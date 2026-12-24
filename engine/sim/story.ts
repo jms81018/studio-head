@@ -47,7 +47,9 @@ export function storyShape(ctx: SimContext, scope: number): StorySegment[] {
 
 /** The people a story can use: everyone in the script, plus the cameos someone has been cast in. */
 export function storyParts(ctx: SimContext, script: ScriptKey, cast: readonly (CastSlot | null)[] = []): Part[] {
-  return scriptParts(ctx, script).filter((p) => !p.optional || cast.some((c) => c?.partId === p.id));
+  // A character chosen from the pool goes by their own name; the draft's choices stay the same.
+  return scriptParts(ctx, script).filter((p) => !p.optional || cast.some((c) => c?.partId === p.id))
+    .map((p) => { const c = cast.find((x) => x?.partId === p.id && x.characterId && x.as); return c ? { ...p, character: { ...p.character, name: c.as! } } : p; });
 }
 
 /** Where a beat belongs: made for this kind of story, at home, fits any film, or a gamble here. */

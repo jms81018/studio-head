@@ -354,6 +354,9 @@ export const BalanceConfig = z.object({
     heatScale: z.number().min(1).max(60), crowdScale: z.number().min(1).max(60),
     outlook: z.object({ samples: z.number().int().min(50).max(5000), critic: z.number(), perGrade: z.number(), criticSd: z.number().min(0), audience: z.number(), link: z.number(), audienceSd: z.number().min(0) }),
   }),
+  characters: z.object({
+    popularity: z.object({ likedAt: z.number(), perPoint: z.number().min(0), cameoShare: z.number().min(0).max(1), fadePerYear: z.number().min(0), fadeFloor: z.number().min(0).max(100) }),
+  }),
   story: z.object({
     /** Chance a set leak also gives away a moment you booked (words only). */ spoilerShare: z.number().min(0).max(1),
     kindShare: z.number().min(0).max(1),

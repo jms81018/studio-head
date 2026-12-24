@@ -1,0 +1,56 @@
+import { useMemo, useState } from 'react';
+import { ARCHETYPE_NAMES, characterPool, characterProfile, fromAbsWeek, rightsNote, worldwide } from '../../../engine';
+import { dateLabel, money, personName } from '../game/format';
+import { ctxOf, useGame } from '../game/store';
+import { Portrait } from '../components/Portrait';
+import { CharacterForm } from '../play/CharacterPicker';
+
+/** Everyone who can be put in a film: a list, and a profile for each. */
+export function CharactersPage({ characterId }: { characterId?: string }) {
+  const g = useGame();
+  const ctx = ctxOf(g)!, save = g.save!;
+  const [q, setQ] = useState('');
+  const [making, setMaking] = useState(false);
+  const all = useMemo(() => characterPool(ctx, save).map((c) => characterProfile(ctx, save, g.world, c.id)!).sort((a, b) => b.popularity.at(-1)!.value - a.popularity.at(-1)!.value), [ctx, save, g.world]);
+  const rows = all.filter((p) => !q || `${p.character.name} ${p.character.source?.name ?? ''}`.toLowerCase().includes(q.toLowerCase()));
+  const p = all.find((x) => x.character.id === characterId) ?? rows[0] ?? all[0];
+  const go = (id: string) => g.setView({ kind: 'characters', characterId: id });
+  const person = (id: string) => { const a = ctx.db.actors[id]; return a ? <button type="button" className="namelink" onClick={() => g.setView({ kind: 'person', personId: id })}>{personName(a)}</button> : <>Unknown</>; };
+  const best = p?.players[0];
+  const died = p?.status.event;
+  return (
+    <div className="personpage charpage">
+      <div className="side charlist"><section className="pn">
+        <h3 className="bar">Characters<small>{all.length}</small></h3>
+        <div className="sec row"><input className="search" placeholder="Find a character" aria-label="Find a character" value={q} onChange={(e) => setQ(e.target.value)} /><button type="button" onClick={() => setMaking(!making)}>{making ? 'Close' : 'Create'}</button></div>
+        <div className="well scrolltable"><table className="h-table num"><thead><tr><th>Name</th><th>From</th><th className="r">Pop.</th></tr></thead><tbody>
+          {rows.map((x) => <tr key={x.character.id} className={x === p ? 'sel' : ''}><td><button type="button" className="namelink" onClick={() => go(x.character.id)}>{x.character.name}</button></td><td>{x.character.source?.name ?? 'Ours'}</td><td className="r">{x.popularity.at(-1)!.value}</td></tr>)}
+        </tbody></table></div>
+      </section></div>
+      <div className="mid">
+        {making && <section className="pn"><h3 className="bar">Create a character<small>Your studio owns them</small></h3><div className="sec"><CharacterForm onMade={(id) => { setMaking(false); go(id); }} /></div></section>}
+        {p && <section className="pn">
+          <h1 className="bar">{p.character.name}<small>{ARCHETYPE_NAMES[p.character.archetype]}{p.character.source && `, ${p.character.source.name}`}</small></h1>
+          <div className="sec">
+            {p.character.description && <p>{p.character.description}</p>}
+            <table className="kv"><tbody>
+              <tr><td>Status</td><td>{p.status.status}{died && ` since ‘${died.title}’ (${dateLabel(fromAbsWeek(died.week))})`}</td></tr>
+              <tr><td>Rights</td><td>{rightsNote(ctx, save, p.character.id)}</td></tr>
+              <tr><td>Playing age</td><td>{p.character.playingAge.min}–{p.character.playingAge.max}</td></tr>
+              {p.character.traits.length > 0 && <tr><td>Traits</td><td>{p.character.traits.join(', ').replaceAll('_', ' ')}</td></tr>}
+              {best && <tr><td>Best received</td><td>{person(best.personId)}, audiences {best.audience}</td></tr>}
+            </tbody></table>
+          </div>
+        </section>}
+        {p && <section className="pn"><h3 className="bar">Films<small>{p.films.length}</small></h3>
+          <div className="well scrolltable">{p.films.length ? <table className="h-table num"><thead><tr><th>Year</th><th>Film</th><th>Played by</th><th>Part</th><th className="r">Worldwide</th><th className="r">Critics</th><th className="r">Audience</th></tr></thead><tbody>
+            {p.films.map((x) => <tr key={`${x.film.id}${x.personId}`}><td>{x.film.year}</td><td><b>{x.film.title}</b></td><td>{person(x.personId)}</td><td>{x.role.replace('_', '-')}</td><td className="r">{money(worldwide(x.film))}</td><td className="r">{x.film.criticScore}</td><td className="r">{x.film.audienceScore}</td></tr>)}
+          </tbody></table> : <p className="story">Never on screen. Put them in a film from the casting step.</p>}</div></section>}
+      </div>
+      {p && <div className="side">
+        <section className="pn"><h3 className="bar">Played by</h3><div className="sec">{p.players.length ? p.players.map((x) => { const a = ctx.db.actors[x.personId]; return <div key={x.personId} className="row charwho">{a && <Portrait person={a} size={40} />}<span>{person(x.personId)}<em className="sub"> {x.films} film{x.films === 1 ? '' : 's'}, audiences {x.audience}</em></span></div>; }) : <p className="sub">Nobody yet.</p>}</div></section>
+        <section className="pn"><h3 className="bar">Popularity<small>information only</small></h3><div className="well scrolltable"><table className="kv"><tbody>{[...p.popularity].reverse().map((x) => <tr key={x.year}><td>{x.year}</td><td className="h-bar-cell"><span className="popbar"><i style={{ width: `${x.value}%` }} /></span> {x.value}</td></tr>)}</tbody></table></div></section>
+      </div>}
+    </div>
+  );
+}

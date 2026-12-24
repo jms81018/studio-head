@@ -709,3 +709,14 @@ keeps the base list unless it changes it. Records only inform: nothing in the si
 - Headlines: `people_record`, `people_record_pay`, `people_record_raised` and `people_record_near` in `headlines.json`.
 
 Totals start at the first film in the history book, and pay starts with the game; the screens say so.
+
+## Characters in play
+
+Everyone in `characters.json` can be put into any part from the casting step.
+
+- `propertyId` decides who owns them: the property's `holderId`, or a studio with `startingRights` covering the year. With no property or
+  franchise, or a holder of kind `public_domain`, they are free to everyone.
+- `firstAppearance` keeps them out of the pool until that year. `gender` (`male`, `female`) is who the part is written for; leave it out for anyone.
+- `popularity` is where they stand when a game opens. Films move it from there. It is shown only and changes no result
+  (`balance.json` → `characters`).
+- They can be edited in the Database editor. Characters made during a game live in that save.

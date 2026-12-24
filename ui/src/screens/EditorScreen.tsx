@@ -1,7 +1,7 @@
 import { useGame } from '../game/store';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ACTOR_HIDDEN, ACTOR_STATS, BRAND_AXES, CareerCurve, DIRECTOR_HIDDEN, DIRECTOR_STATS, EDITABLE, Gender, PROPERTY_KINDS,
+  ACTOR_HIDDEN, ACTOR_STATS, BRAND_AXES, Character, CHARACTER_STATUS, CareerCurve, DIRECTOR_HIDDEN, DIRECTOR_STATS, EDITABLE, Gender, PROPERTY_KINDS,
   checkRecord, editedRecord, editModFiles, getPath, isChanged, isEditMod, loadPacks, modIssues, modSize, newEditMod,
   actorFee, contextFor, defaultBalance, directorFee, personStatsAt, newRecordId, putRecord, readEditMod, renameEditMod, resetField, revertRecord, setPath,
   type Actor, type Director, type Database, type EditMod, type Editable, type FieldIssue, type LoadResult,
@@ -24,7 +24,7 @@ type Kind = 'text' | 'area' | 'int' | 'money' | 'enum' | 'color' | 'bool' | 'tag
 interface Field { path: string; label: string; kind: Kind; options?: readonly (string | [string, string])[]; optional?: boolean; hint?: string; min?: number; max?: number }
 interface Section { title: string; fields?: Field[]; hidden?: boolean; genres?: string; iconic?: boolean; jobs?: boolean; portrait?: boolean; note?: (r: Rec) => string }
 
-const TABS: [Editable, string][] = [['actors', 'Actors'], ['directors', 'Directors'], ['executives', 'Producers and executives'], ['studios', 'Studios'], ['properties', 'Source material']];
+const TABS: [Editable, string][] = [['actors', 'Actors'], ['directors', 'Directors'], ['executives', 'Producers and executives'], ['studios', 'Studios'], ['properties', 'Source material'], ['characters', 'Characters']];
 const stat = (group: string, keys: readonly string[], min = 1): Field[] => keys.map((k) => ({ path: `${group}.${k}`, label: k.replace(/([A-Z])/g, ' $1').toLowerCase(), kind: 'int', min, max: 100 }));
 const profile = (withSignature: boolean): Field[] => [
   { path: 'ext.profile.specialty', label: 'specialty', kind: 'text', optional: true },
@@ -89,6 +89,22 @@ function sectionsFor(c: Editable, db: Database): Section[] {
       { title: 'Profile', fields: [{ path: 'bio', label: 'bio', kind: 'area' }, ...profile(false)] },
     ];
   }
+  if (c === 'characters') {
+    return [
+      { title: 'Character', fields: [
+        { path: 'name', label: 'name', kind: 'text' }, { path: 'archetype', label: 'type', kind: 'enum', options: Character.shape.archetype.options },
+        { path: 'gender', label: 'written for', kind: 'enum', options: ['male', 'female'], optional: true, hint: 'blank: anyone' },
+        { path: 'propertyId', label: 'comes from', kind: 'enum', optional: true, options: Object.values(db.properties).map((p) => [p.id, p.name] as [string, string]).sort((a, b) => a[1].localeCompare(b[1])), hint: 'decides who owns them; blank: nobody' },
+        { path: 'firstAppearance', label: 'first appeared', kind: 'int', optional: true, hint: 'not in the pool before this year' },
+        { path: 'startState.status', label: 'when a game starts', kind: 'enum', options: CHARACTER_STATUS },
+      ] },
+      { title: 'On screen', fields: [
+        { path: 'popularity', label: 'popularity', kind: 'int', min: 0, max: 100 }, { path: 'playingAge.min', label: 'youngest playing age', kind: 'int', optional: true, min: 0, max: 120 }, { path: 'playingAge.max', label: 'oldest playing age', kind: 'int', optional: true, min: 0, max: 120 },
+        { path: 'traits', label: 'traits', kind: 'tags', hint: 'comma separated: stoic, soldier…' },
+      ] },
+      { title: 'Description', fields: [{ path: 'description', label: 'description', kind: 'area' }] },
+    ];
+  }
   const holders: [string, string][] = [
     ...Object.values(db.rights_holders).map((h) => [h.id, h.name] as [string, string]),
     ...Object.values(db.studios).map((s) => [s.id, `${s.name} (studio)`] as [string, string]),
@@ -118,7 +134,7 @@ const nameOfRec = (c: Editable, r: Rec): string => {
   }
   return String(r.name ?? r.id);
 };
-const SORT_KEY: Record<Editable, [string, string]> = { actors: ['stats.draw', 'draw now'], directors: ['stats.vision', 'vision now'], executives: ['debutYear', 'debut'], studios: ['prestige', 'prestige'], properties: ['fanbase.size', 'fans'] };
+const SORT_KEY: Record<Editable, [string, string]> = { actors: ['stats.draw', 'draw now'], directors: ['stats.vision', 'vision now'], executives: ['debutYear', 'debut'], studios: ['prestige', 'prestige'], properties: ['fanbase.size', 'fans'], characters: ['popularity', 'popularity'] };
 
 const fmt = (f: Field | undefined, v: unknown): string => {
   if (v === undefined || v === null || v === '') return 'blank';
@@ -150,6 +166,7 @@ function template(c: Editable, id: string, name: string, db: Database): Rec {
       bio: '', cash: 45000000, prestige: 40, distribution: { domestic: 40, international: 25 }, brand: block(BRAND_AXES, 40), genreSpecialties: {},
     };
   }
+  if (c === 'characters') return { id, name, archetype: 'hero', popularity: 20, traits: [], playingAge: { min: 25, max: 50 }, startState: { status: 'alive', relationships: [] }, description: '' };
   return {
     id, name, kind: 'comic_series', holderId: Object.keys(db.rights_holders)[0] ?? Object.keys(db.studios)[0], firstYear: 1975, popularity: {},
     fanbase: { size: 30, intensity: 50 }, awareness: 30, prestige: 50, sourceQuality: 50, genres: {}, characters: [], arcs: [], iconic: [],

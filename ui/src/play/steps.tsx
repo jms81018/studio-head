@@ -1,3 +1,5 @@
+import { crossoverSources, dressCast, partsWith } from '../../../engine';
+import { CharacterPicker } from './CharacterPicker';
 import { contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
 import { TRAILER_NOTE } from '../hub/CampaignDesk';
 import { useMemo, useRef, useState } from 'react';
@@ -19,10 +21,10 @@ const gradeClass = (g: string) => (g.startsWith('A') ? 'hi' : g.startsWith('B') 
 export function CastSoFar({ onPick }: { onPick?: (part: number) => void }) {
   const g = useGame();
   const ctx = ctxOf(g);
-  const { offer, directorId, cast, suggested } = g.draft;
+  const { offer, directorId, cast, suggested, characters } = g.draft;
   if (!ctx || !offer) return <div className="sofar"><span className="sub">No script picked yet.</span></div>;
   const director = directorId ? ctx.db.directors[directorId] : undefined;
-  const parts = scriptParts(ctx, offer.pitch.script);
+  const parts = partsWith(ctx, g.save!, offer.pitch.script, characters);
   const picked = parts.flatMap((p, i) => { const a = cast[i]?.role === p.role ? ctx.db.actors[cast[i]!.personId] : undefined; return a ? [{ p, i, a }] : []; });
   const open = parts.filter((p, i) => !p.optional && !picked.some((x) => x.i === i)).length;
   return (
@@ -175,7 +177,9 @@ export function CastStep() {
   const offer = g.draft.offer;
   const [slot, setSlot] = useState(0);
   const opts = useMemo(() => (ctx && g.save && offer ? actorOptions(ctx, g.save, draftPlan(g.save, offer.pitch, offer.budgetNeeded)) : []), [ctx?.db, g.save, offer]);
-  const parts = useMemo(() => (ctx && offer ? scriptParts(ctx, offer.pitch.script) : []), [ctx?.db, offer]);
+  const picks = g.draft.characters;
+  const parts = useMemo(() => (ctx && g.save && offer ? partsWith(ctx, g.save, offer.pitch.script, picks) : []), [ctx?.db, g.save, offer, picks]);
+  const [choosing, setChoosing] = useState(false);
   const [sort, setSort] = useState('fit');
   const skills = useMemo(() => new Map(ctx && g.save ? opts.map((o) => [o.actor.id, genreSkills(ctx, 'actor', o.actor, g.save!.date)]) : []), [opts]);
   const cast = parts.map((p, i) => (g.draft.cast[i]?.role === p.role ? g.draft.cast[i]! : null));
@@ -205,7 +209,16 @@ export function CastStep() {
   // People who can't take this part go last.
   const rows = [...sorted.filter((o) => !partProblem(ctx, o, part)), ...sorted.filter((o) => partProblem(ctx, o, part))];
   const open = parts.filter((p, i) => !locked[i] && !p.optional).length;
-  const put = (next: (CastSlot | null)[], sugg: Set<string>) => g.setDraft({ cast: next, suggested: [...sugg] });
+  const put = (next: (CastSlot | null)[], sugg: Set<string>) => g.setDraft({ cast: dressCast(ctx, g.save!, offer.pitch.script, next, picks), suggested: [...sugg] });
+  const cross = crossoverSources(ctx, g.save, Object.values(picks ?? {}));
+  const setCharacter = (id: string | undefined) => {
+    // Read afresh: someone just created is only in the newest save.
+    const s = useGame.getState();
+    const { [part.id]: _was, ...rest } = s.draft.characters ?? {};
+    const next = id ? { ...rest, [part.id]: id } : rest;
+    s.setDraft({ characters: next, cast: dressCast(ctx, s.save!, offer.pitch.script, cast, next) });
+    setChoosing(false);
+  };
   const assign = (o: ActorOption) => {
     const next = [...cast];
     const sugg = new Set(suggested);
@@ -277,7 +290,9 @@ export function CastStep() {
         </div>
         <div className="castrest-total"><span className="sub">Cast so far</span><b>{money(total)}</b></div>
       </div>
-      <h2>{part.character.name} <span className="sub">{roleName(role).toLowerCase()} · {part.character.type.toLowerCase()} · {genderName(part.character.gender)}{part.character.age.min}–{part.character.age.max} · {part.character.traits.join(', ')}</span></h2>
+      {cross.length > 0 && <p className="sub"><b>Crossover:</b> {cross.join(' and ')}.</p>}
+      {choosing && <CharacterPicker key={part.id} part={part} role={roleName(role).toLowerCase()} taken={Object.values(picks ?? {})} {...(picks?.[part.id] ? { picked: picks[part.id]! } : {})} onPick={setCharacter} onClose={() => setChoosing(false)} />}
+      <h2>{part.character.name} {!choosing && <button type="button" className="h-btn ghost" onClick={() => setChoosing(true)}>Change character</button>} <span className="sub">{roleName(role).toLowerCase()} · {part.character.type.toLowerCase()} · {genderName(part.character.gender)}{part.character.age.min}–{part.character.age.max} · {part.character.traits.join(', ')}</span></h2>
       <SkillKey kind="actor" />
       <div className="tablewrap"><table className="dense pick">
         <thead>

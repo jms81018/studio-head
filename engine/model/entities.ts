@@ -251,6 +251,7 @@ export const Character = z.object({
   propertyId: Id.optional(),
   archetype: z.enum(['hero', 'villain', 'antihero', 'sidekick', 'mentor', 'love_interest', 'comic_relief', 'other']),
   popularity: Score,
+  gender: z.enum(['male', 'female']).optional(),
   /** Canonical traits fans expect (casting fit, version 1.1): e.g. "brooding", "wisecracking", "action". */
   traits: z.array(z.string()).default([]),
   /** The character's apparent age; actors far outside it fit worse (version 1.1). */

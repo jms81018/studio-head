@@ -17,7 +17,7 @@ interface Page {
 /** The game's pages, in order: number keys 1 to 9 and 0 open them. */
 const PAGES: Page[] = [
   { key: '1', label: 'Studio', view: { kind: 'hub' }, covers: ['event'] },
-  { key: '2', label: 'Talent', view: { kind: 'talent' }, covers: ['person', 'agents'] },
+  { key: '2', label: 'Talent', view: { kind: 'talent' }, covers: ['person', 'agents', 'characters'] },
   { key: '3', label: 'Projects', view: { kind: 'projects' }, covers: ['greenlight', 'commission', 'campaign', 'results'] },
   { key: '4', label: 'Industry', view: { kind: 'industry' }, covers: ['studio'] },
   { key: '5', label: 'Finances', view: { kind: 'finances' } },
@@ -59,6 +59,7 @@ export function TopBar({ alerts }: { alerts: number }) {
           {tool('Greenlight a film', () => { g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); }, g.view.kind === 'greenlight')}
           {tool('Commission a script', () => g.setView({ kind: 'commission' }), g.view.kind === 'commission')}
           {tool('You', () => g.setView({ kind: 'player' }), g.view.kind === 'player', save.player?.name ?? 'Your profile')}
+          {tool('Characters', () => g.setView({ kind: 'characters' }), g.view.kind === 'characters')}
           {tool('Agents', () => g.setView({ kind: 'agents' }), g.view.kind === 'agents')}
           {tool(`Shortlist${save.shortlist?.length ? ` (${save.shortlist.length})` : ''}`, () => { useTalentFilter.setState({ starred: true, q: '', free: false }); g.setView({ kind: 'talent' }); })}
           {tool(`Mods${alerts ? ` (${alerts})` : ''}`, () => g.setView({ kind: 'mods' }), g.view.kind === 'mods')}

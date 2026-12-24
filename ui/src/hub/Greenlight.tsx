@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { contentBeats, storyDraft, absWeek, earliestRelease, fromAbsWeek, greenlightCosts, ratingEffects, outlookFor, scheduleFor, suggestedMarketing, type CastSlot } from '../../../engine';
+import { crossoverSources, poolCharacter, contentBeats, storyDraft, absWeek, earliestRelease, fromAbsWeek, greenlightCosts, ratingEffects, outlookFor, scheduleFor, suggestedMarketing, type CastSlot } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame, type Phase } from '../game/store';
 import { FilmPoster, posterOfScript } from '../design/art';
@@ -73,6 +73,7 @@ export function GreenlightFlow() {
               const names = d.cast.filter((c) => c && (roles as readonly string[]).includes(c.role)).map((c) => personName(ctx.db.actors[c!.personId]!));
               return names.length > 0 && <tr key={label}><td>{label}</td><td>{names.join(', ')}</td></tr>;
             })}
+            {(() => { const ids = Object.values(d.characters ?? {}); const x = crossoverSources(ctx, g.save!, ids); return ids.length > 0 && <tr><td>{x.length ? 'Crossover' : 'Characters'}</td><td>{x.length ? x.join(' and ') : ids.map((id) => poolCharacter(ctx, g.save!, id)?.name).join(', ')}</td></tr>; })()}
             <tr><td>Rating</td><td>{ratingEffects(ctx, ctx.db.genres[d.offer.pitch.script.genre]!, ctx.db.studios[g.save.studioId]!, d.content, contentBeats(ctx, d.beatIds, d.story, () => storyDraft(ctx, d.offer!.pitch.script)), (d.release ?? g.save.date).year).rating}</td></tr>
             <tr><td>Story</td><td>{d.story ? 'Your version' : 'As written'}{d.beatIds.length > 0 && <span className="sub"> {d.beatIds.map((b) => ctx.db.story_beats[b]?.name).join(', ')}</span>}</td></tr>
             <tr><td>Schedule</td><td>{(() => {

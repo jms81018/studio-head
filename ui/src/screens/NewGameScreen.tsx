@@ -19,6 +19,7 @@ export function NewGameScreen() {
   const [studioId, setStudioId] = useState<string | null>(null);
   const [subs, setSubs] = useState<Submissions | null>(null);
   const [diff, setDiff] = useState<Difficulty>(() => presetDifficulty(defaultBalance, 'normal'));
+  const [rights, setRights] = useState<'on' | 'off'>('on');
   const [history, setHistory] = useState<WorldHistory>('realistic');
   const [who, setWho] = useState<Who | undefined>();
   const [picked, setPicked] = useState<string[]>([]);
@@ -125,13 +126,20 @@ export function NewGameScreen() {
       </section>
 
       <section className="ng-step">
-        <h2><span>8</span> Content</h2>
+        <h2><span>8</span> Character rights</h2>
+        {([['on', 'On', 'a character needs their owner\u2019s permission; other studios\u2019 characters are locked'], ['off', 'Off', 'any studio can use any character, for the whole game']] as ['on' | 'off', string, string][]).map(([v, l, n]) => (
+          <label key={v} className="opt-row"><input type="radio" name="rights" checked={rights === v} onChange={() => setRights(v)} /> <b>{l}</b> <span className="sub">{n}</span></label>
+        ))}
+      </section>
+
+      <section className="ng-step">
+        <h2><span>9</span> Content</h2>
         <p className="sub">This game uses {loaded.length === 1 ? 'the base pack only' : `${loaded.length} packs, in this order`}: {loaded.map((p) => `${p.manifest.name} ${p.manifest.version}`).join(' · ')}.
           {' '}<button className="link" onClick={() => setScreen('mods')}>Mods…</button></p>
       </section>
 
       <div className="next">
-        <button className="primary big" disabled={!chosen || clashes.length > 0} onClick={() => chosen && void startStudio(chosen.id, year, { ...(subs ? { submissions: subs } : {}), difficulty: diff, scenarios: chosenScenarios, history, ...(who ? { player: who } : {}) })}>
+        <button className="primary big" disabled={!chosen || clashes.length > 0} onClick={() => chosen && void startStudio(chosen.id, year, { ...(subs ? { submissions: subs } : {}), difficulty: diff, scenarios: chosenScenarios, history, characterRights: rights, ...(who ? { player: who } : {}) })}>
           {chosen ? `Run ${chosen.shortName ?? chosen.name} from ${year}` : 'Pick a studio'}
         </button>
       </div>

@@ -10,7 +10,7 @@ import { tidyPossessive } from '../play/text';
 import { z } from 'zod';
 import type { LoadedPack } from '../content/loader';
 import { Rating } from '../model/common';
-import { Actor, CreditRole, Director, Film, PlannedFilm } from '../model/entities';
+import { Actor, Character, CHARACTER_STATUS, CreditRole, Director, Film, PlannedFilm } from '../model/entities';
 import type { Chronicle, FilmRecord, GameDate as GameDateT, HistoryBook } from '../model/world';
 import type { PlaySave } from '../play/state';
 import type { SimContext } from '../sim/quality';
@@ -119,6 +119,14 @@ const PlaySaveSchema = z.object({
   development: z.array(z.lazy(() => OfferSchema.extend({
     bought: GameDate, commissioned: z.boolean().optional(), director: z.object({ id: z.string(), fee: z.number() }).optional(),
   }))),
+  characters: z.object({
+    made: z.array(z.object({
+      id: z.string(), name: z.string(), archetype: Character.shape.archetype, gender: z.enum(['male', 'female']).optional(), playingAge: z.object({ min: z.number().int(), max: z.number().int() }).optional(),
+      traits: z.array(z.string()), description: z.string(), since: z.number().int(), from: z.object({ filmId: z.string(), as: z.string() }).optional(),
+    })),
+    events: z.array(z.object({ characterId: z.string(), status: z.enum(CHARACTER_STATUS), week: z.number().int(), filmId: z.string(), title: z.string() })),
+    next: z.number().int(),
+  }).optional(),
   planned: z.boolean().optional(),
   projects: z.array(z.lazy(() => OfferSchema.extend({
     planId: z.string(), release: GameDate, directorId: z.string().optional(), partners: z.array(z.string()), arrived: GameDate, paid: z.literal(true).optional(),
@@ -135,6 +143,7 @@ const PlaySaveSchema = z.object({
     submissions: z.enum(['on', 'focus', 'off']).optional(),
     agents: z.enum(['often', 'normal', 'off']).optional(),
     history: z.enum(['historical', 'realistic', 'chaos']).optional(),
+    characterRights: z.enum(['on', 'off']).optional(),
     difficulty: z.object({
       preset: z.enum(['easy', 'normal', 'hard', 'custom']), cash: z.number().positive(), rivals: z.enum(['low', 'normal', 'high']), events: z.number().min(0),
       scandals: z.enum(['off', 'normal', 'high']), patience: z.enum(['patient', 'normal', 'impatient']), hiddenStats: z.enum(['wide', 'normal', 'narrow', 'shown']),

@@ -316,3 +316,14 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .who-find { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 1.4fr); gap: 14px; margin-top: 10px; } .who-tools { display: flex; gap: 6px; } .who-tools input { flex: 1; min-width: 0; }
 .who-list { list-style: none; margin: 6px 0; padding: 0; height: 230px; overflow: auto; border: 1px solid var(--line); } .who-list button { width: 100%; display: flex; justify-content: space-between; gap: 8px; text-align: left; padding: 4px 8px; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; } .who-list button:hover, .who-list button.on { background: var(--pick); }
 .personpage.youpage { grid-template-columns: minmax(0, 1fr) clamp(250px, 26%, 360px); } .youpage .mid { grid-template-rows: auto; grid-auto-rows: minmax(0, 1fr); } .pcard.you-card { grid-template-columns: 170px minmax(0, 1fr); }
+
+/* Characters */
+.charpick { margin: 8px 0; }
+.charpick .tablewrap { max-height: 300px; overflow: auto; }
+.char-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 14px; align-items: end; }
+.char-form input[type='number'] { width: 64px; }
+.charpage .charlist .well { max-height: calc(100vh - 240px); }
+.charwho { gap: 8px; margin-bottom: 6px; align-items: center; }
+.popbar { display: inline-block; width: 110px; height: 8px; background: var(--line, #333); vertical-align: middle; }
+.popbar i { display: block; height: 100%; background: var(--accent, #d8a93a); }
+.charpick tr.dim, .charpick tr.dim td, .charpick tr.dim .namelink { opacity: 1; color: var(--muted, #b9aa8c); }

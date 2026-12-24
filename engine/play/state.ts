@@ -1,6 +1,7 @@
 import type { StoryCard } from '../sim/story';
 import type { StoryReport } from './storyplay';
 import type { PlayerCharacter } from './player';
+import type { CharactersState } from './characters';
 import type { BigWeekend } from '../world/peopleRecords';
 import type { CashNote } from './books';
 import type { Campaign } from './campaign';
@@ -282,7 +283,7 @@ export interface PlaySave {
   /** Board goals and confidence. Absent in older saves until their first week. */
   board?: BoardState;
   /** Game settings that belong to this save. Absent = defaults. */
-  settings?: { submissions?: Submissions; difficulty?: Difficulty; agents?: AgentLetters; history?: WorldHistory };
+  settings?: { submissions?: Submissions; difficulty?: Difficulty; agents?: AgentLetters; history?: WorldHistory; characterRights?: 'on' | 'off' };
   /** Agents' offers and how each agent's word has held up. Absent in older saves until their next week. */
   agents?: AgentsState;
   /** The safety net: debt, the one bailout, weeks below zero. Absent until money first runs short. */
@@ -291,6 +292,8 @@ export interface PlaySave {
   /** Who the player is. Absent: a studio head without a name. */
   player?: PlayerCharacter;
   bigWeekends?: BigWeekend[];
+  /** Characters made in this game, and what films did to anyone in the pool (play/characters.ts). */
+  characters?: CharactersState;
   /** Story combinations this studio has found (story_combos.json ids). */
   playbook?: string[];
   /** People the player is keeping an eye on (the Talent page). */

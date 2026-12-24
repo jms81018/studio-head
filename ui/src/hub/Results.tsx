@@ -1,3 +1,4 @@
+import { promotable, studioPack } from '../../../engine';
 import { posterFor } from '../../../engine';
 import { useMemo, useState } from 'react';
 import {
@@ -95,6 +96,7 @@ export function FilmResults({ filmId }: { filmId: string }) {
             </>
           )}
         </section>
+        <CharacterCast filmId={f.id} />
         <section>
           <h3>Money in, money out</h3>
           <Bars rows={money_in} />
@@ -250,5 +252,27 @@ function OurFilms() {
       </tbody>
       <tfoot><tr><td colSpan={5}>{films.length} film{films.length === 1 ? '' : 's'}, lifetime</td><td className={total >= 0 ? 'good' : 'bad'}>{money(total)}</td></tr></tfoot>
     </table>
+  );
+}
+
+/** Who played whom, and the way back for anyone worth a second film. */
+function CharacterCast({ filmId }: { filmId?: string | undefined }) {
+  const g = useGame();
+  const ctx = ctxOf(g)!, save = g.save!;
+  const film = filmId ? g.world.films.find((x) => x.id === `${studioPack(save.studioId)}:film.${save.saveSeed}-${filmId}`) : undefined;
+  const cast = film?.credits.filter((c) => c.role !== 'director' && c.as) ?? [];
+  const [note, setNote] = useState('');
+  if (!film || !cast.length) return null;
+  const can = new Set(promotable(save, film));
+  const open = (id: string) => g.setView({ kind: 'characters', characterId: id });
+  return (
+    <section>
+      <h3>Who played whom</h3>
+      <table className="kv"><tbody>{cast.map((c) => {
+        const id = c.characterId ?? save.characters?.made.find((m) => m.from?.filmId === film.id && m.from.as === c.as)?.id;
+        return <tr key={c.personId}><td>{id ? <button type="button" className="namelink" onClick={() => open(id)}>{c.as}</button> : c.as}</td><td><PersonLink id={c.personId} />{can.has(c.as!) && <> <button type="button" className="h-btn ghost" title="Add them to your characters, so they can be in other films" onClick={() => { try { open(g.promote(film.id, c.as!)); } catch (e) { setNote((e as Error).message); } }}>Keep the character</button></>}</td></tr>;
+      })}</tbody></table>
+      {note && <em className="ed-err" role="alert">{note}</em>}
+    </section>
   );
 }

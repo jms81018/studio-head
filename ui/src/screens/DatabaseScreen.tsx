@@ -438,7 +438,7 @@ function CharactersView({ res, nameOf, portrayals }: { res: LoadResult; nameOf: 
   return (
     <section className="panel">
       <h2>Characters <span className="sub">({chars.length})</span></h2>
-      <p className="sub">Characters exist apart from the actors who play them. Recasting and character state arrive in version 1.1.</p>
+      <p className="sub">Characters exist apart from the actors who play them. Put one in a film from the casting step.</p>
       <table className="dense">
         <thead><tr><th>Character</th><th>From</th><th>Type</th><th>Status</th><th>Popularity</th><th>Played by</th></tr></thead>
         <tbody>
