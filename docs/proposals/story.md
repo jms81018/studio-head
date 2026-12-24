@@ -1,6 +1,8 @@
 # Proposal: booking the story
 
-> Status: **proposal, nothing built.** Every number is a starting guess. Nothing that touches quality, money or audiences is switched on
+> Status: **plan approved, nothing built.** S1 to S3 come before the player character. Owner's decisions: up to about 8 quality points
+> either way, measurements shown before it is switched on; good combinations stay hidden until found, except a few obvious ones; stars
+> refusing story choices waits for morale and contracts. Every number is a starting guess. Nothing that touches quality, money or audiences is switched on
 > without the owner's approval and measurements. Examples are invented.
 
 ## What exists today
