@@ -45,7 +45,10 @@ require('fs').mkdirSync(out, { recursive: true });
       await mine().click(); await page.waitForSelector('.hype');
       if (await pick('Stop here').count()) {
         await page.screenshot({ path: out + 'pattern-2-cities.png', fullPage: true });
-        await pick('Stop here').check(); await btn('Confirm changes').click(); stopped = true;
+        // After poor reviews this is already the choice, and there is nothing to confirm.
+        if (!(await pick('Stop here').isChecked())) { await pick('Stop here').check(); await btn('Confirm changes').click(); }
+        if (!(await pick('Stop here').isChecked())) errors.push('stopping was not kept');
+        stopped = true;
       }
       await btn('Back to the office').click();
     }

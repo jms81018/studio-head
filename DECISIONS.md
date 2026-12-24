@@ -464,3 +464,13 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Rivals' offers are mostly bad bets.** Tried on about 1,750 offers from 1985 and 2005: all of them together return 71 to 81 cents on the dollar. Only the few where
   the trade expects far more than the price come out ahead. A first pricing returned 1.41 on hopeful films and was too generous.
 - **Nothing else in the game moves:** a shared film has the same reviews, gross and people as one made alone (a test holds this).
+
+## Scenario editor, database editor and options
+
+- **Scenarios are made in the database editor and saved in the same kind of mod** as every other edit, so there is one format to share. The preview uses the game's own
+  words for the change, and problems use the pack checker's.
+- **The editor covers five more record types:** rights holders, franchises, critics, gossip sources and scenarios. "Check my mod" lists only problems the mod itself causes.
+  "Where is it used?" finds every record that mentions one. Films, critics' review lines and awards are still edited in JSON.
+- **Bug fixed: "Sim until something needs me" ran past trouble on set and test screenings.** Options had no entry for those items, so the default answer was always taken.
+  A test now fails if any kind of item that asks for attention can't stop the sim. The balance bots never used that button, so no measurement changes.
+- **Small trouble can be left to the line producer:** the player sets a cost, and only trouble whose dearest answer is below it goes by without stopping.

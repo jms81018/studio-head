@@ -23,6 +23,13 @@ require('fs').mkdirSync(out, { recursive: true });
     await page.click(`.mm-btn >> text=${btn}`);
     await page.waitForSelector(sel);
     await page.screenshot({ path: out + shot + '.png' });
+    if (btn === 'Options') {
+      await page.getByLabel(/High contrast/).check(); await page.getByLabel(/Before one of our films opens/).selectOption('2');
+      if ((await page.evaluate(() => document.documentElement.dataset.contrast)) !== 'high') errors.push('high contrast did nothing');
+      await page.screenshot({ path: out + 'menu-2b-contrast.png', fullPage: true });
+      await page.getByLabel(/High contrast/).uncheck(); await page.getByLabel(/Before one of our films opens/).selectOption('0');
+      if (!(await page.getByLabel(/Decisions on a film/).isChecked())) errors.push('decisions on a film do not stop the sim by default');
+    }
     await page.click(btn === 'Options' ? 'text=Done' : 'text=Back to the menu');
   }
   await page.click('.mm-btn >> text=New Game');
@@ -30,6 +37,9 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.locator('.studio.pickable').nth(2).click();
   await page.getByRole('button', { name: /^Run / }).click();
   await page.waitForSelector('.hub');
+  const when = () => page.locator('.tb-top, header').first().innerText(), before = await when();
+  await page.keyboard.press('n'); await page.waitForTimeout(400);
+  if ((await when()) === before) errors.push('the N key did not play a week');
   await page.getByRole('button', { name: /Sim until/ }).click();
   await page.waitForTimeout(400);
   const ledger = await page.locator('.tb-line').innerText();

@@ -10,9 +10,12 @@
 import type { z } from 'zod';
 import { parseId } from '../model/common';
 import { COLLECTIONS, PACK_FORMAT_VERSION, Patch, PackManifest, type CollectionName, type Database } from '../model/pack';
+import type { LoadIssue } from './loader';
+import { validateReferences } from './references';
+import { scenarioProblems, type ScenarioProblem } from './scenarios';
 import type { PackSource } from './source';
 
-export const EDITABLE = ['actors', 'directors', 'executives', 'studios', 'properties', 'characters'] as const;
+export const EDITABLE = ['actors', 'directors', 'executives', 'studios', 'properties', 'characters', 'rights_holders', 'franchises', 'critics', 'gossip_sources', 'scenarios'] as const;
 export type Editable = (typeof EDITABLE)[number];
 
 /** Files the editor writes and owns inside its mod folder (plus images/). */
@@ -63,7 +66,7 @@ export function renameEditMod(mod: EditMod, name: string, author: string, taken:
   return { ...fresh, patches: swap(mod.patches), added: swap(mod.added), otherPatches: mod.otherPatches };
 }
 
-const emptyAdded = (): EditMod['added'] => ({ actors: {}, directors: {}, executives: {}, studios: {}, properties: {}, characters: {} });
+const emptyAdded = (): EditMod['added'] => Object.fromEntries(EDITABLE.map((c) => [c, {}])) as EditMod['added'];
 
 const clone = <T>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)) as T);
 const isObj = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -211,6 +214,49 @@ export function modIssues(mod: EditMod, base: Database): { id: string; collectio
       const issues = r ? checkRecord(c, r) : [{ path: '', message: 'record not found' }];
       if (issues.length) out.push({ id, collection: c, issues });
     }
+  }
+  return out;
+}
+
+/** The database as it would be with the mod's edits in it. Records with problems are left as they were. */
+export function editedDatabase(mod: EditMod, base: Database): Database {
+  const db = { ...base } as Record<string, unknown>;
+  for (const c of EDITABLE) {
+    const ids = new Set([...Object.keys(mod.added[c]), ...Object.keys(mod.patches).filter((id) => (base[c] as Rec)[id])]);
+    if (!ids.size) continue;
+    const table = { ...(base[c] as Record<string, unknown>) };
+    for (const id of ids) {
+      const parsed = (COLLECTIONS[c].schema as z.ZodType).safeParse(editedRecord(mod, base, c, id));
+      if (parsed.success) table[id] = parsed.data;
+    }
+    db[c] = table;
+  }
+  return db as unknown as Database;
+}
+
+/** What is wrong with a scenario the mod holds, in the pack checker's words. Empty while the form itself has problems. */
+export function scenarioCheck(mod: EditMod, base: Database, id: string): ScenarioProblem[] {
+  const db = editedDatabase(mod, base), s = db.scenarios[id], rec = editedRecord(mod, base, 'scenarios', id);
+  return s && rec && !checkRecord('scenarios', rec).length ? scenarioProblems(db, s) : [];
+}
+
+/** The pack checker, on the mod's own records only: links to things that don't exist, and changes that do nothing. */
+export function checkMod(mod: EditMod, base: Database): { id: string; collection: Editable; message: string; severity: LoadIssue['severity'] }[] {
+  const before = new Set(validateReferences(base).map((i) => `${i.path}|${i.message}`));
+  return validateReferences(editedDatabase(mod, base)).filter((i) => !before.has(`${i.path}|${i.message}`)).flatMap((i) => {
+    const collection = i.path ? collectionOfId(i.path) : undefined;
+    return collection ? [{ id: i.path!, collection, message: i.message, severity: i.severity }] : [];
+  });
+}
+
+/** Where a record is mentioned: every record that holds its id. */
+export function usesOf(db: Database, id: string, most = 200): { collection: CollectionName; id: string; name: string }[] {
+  const out: { collection: CollectionName; id: string; name: string }[] = [], needle = `"${id}"`;
+  for (const c of Object.keys(COLLECTIONS) as CollectionName[]) for (const r of Object.values((db[c] ?? {}) as Record<string, Rec>)) {
+    if (r.id === id || !JSON.stringify(r).includes(needle)) continue;
+    const n = r.name as string | { first: string; last: string } | undefined;
+    out.push({ collection: c, id: String(r.id), name: typeof n === 'string' ? n : n ? `${n.first} ${n.last}`.trim() : String(r.title ?? r.id) });
+    if (out.length >= most) return out;
   }
   return out;
 }

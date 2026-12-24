@@ -1,3 +1,4 @@
+import { useOptions } from '../game/options';
 import { logoUrl, StudioPlate } from '../design/art';
 import { useEffect, useMemo, useState } from 'react';
 import { absWeek, boardMood, committedSpend, filmsInProgress, filmCap, ledgerProfit, moneyOwed, openIncidents, tvOn } from '../../../engine';
@@ -26,6 +27,11 @@ const PAGES: Page[] = [
   { key: '8', label: 'News and gossip', view: { kind: 'news' } },
   { key: '9', label: 'History', view: { kind: 'records' } },
   { key: '0', label: 'Database', view: { kind: 'database' } },
+];
+
+/** For the list in Options. */
+export const SHORTCUTS: [string, string][] = [
+  ...PAGES.map((p) => [p.key, p.label] as [string, string]), ['N', 'Next week'], ['S', 'Sim until something needs me'], ['Alt + ←', 'Back'], ['Alt + →', 'Forward'], ['Esc', 'Menu'],
 ];
 
 /** What's true wherever you are: the studio, the date, the money, the board, and the smaller commands. */
@@ -76,6 +82,7 @@ export function TopBar({ alerts }: { alerts: number }) {
 function Wire() {
   const g = useGame();
   const skin = useSkin();
+  const still = useOptions((o) => o.still);
   const items = useMemo(() => {
     const now = g.save ? absWeek(g.save.date) : 0;
     return g.world.chronicle.weekly.filter((e) => e.kind === 'headline' && now - absWeek(e.date) < 4).reverse().slice(0, 14).map((e) => e.text);
@@ -83,10 +90,10 @@ function Wire() {
   const [at, setAt] = useState(0);
   useEffect(() => {
     setAt(0);
-    if (items.length < 2) return;
+    if (items.length < 2 || still) return;
     const t = setInterval(() => setAt((n) => n + 1), 7000);
     return () => clearInterval(t);
-  }, [items]);
+  }, [items, still]);
   if (!items.length || !skin) return <span style={{ flex: 1 }} />;
   const line = items[at % items.length]!;
   return <div className="h-wire" aria-label="News wire"><b>{skin.trade.name}</b><button type="button" onClick={() => g.setView({ kind: 'news' })} title={line}>{line}</button></div>;
@@ -105,6 +112,7 @@ export function CommandBar() {
       if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); s.back(); return; }
       if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); s.forward(); return; }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!s.save?.over && (e.key === 'n' || e.key === 's') && !e.repeat) { if (e.key === 'n') s.nextWeek(); else s.simUntil(); return; }
       const page = PAGES.find((p) => p.key === e.key);
       if (page?.view) s.setView(page.view);
     };
@@ -135,8 +143,8 @@ export function CommandBar() {
           );
         })}
       </nav>
-      <button className="week" onClick={g.nextWeek} disabled={!!save.over}>Next week</button>
-      <button className="go" onClick={g.simUntil} disabled={!!save.over}>Sim until something needs me</button>
+      <button className="week" onClick={g.nextWeek} disabled={!!save.over} title="N">Next week</button>
+      <button className="go" onClick={g.simUntil} disabled={!!save.over} title="S">Sim until something needs me</button>
     </footer>
   );
 }

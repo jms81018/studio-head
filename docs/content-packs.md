@@ -631,6 +631,8 @@ game's content, so it can't influence a result.
 
 ## Scenarios (What If)
 
+The easy way is the game's own **Database editor → Scenarios** tab: pick what goes differently from lists, read what a player will see, and save. It writes the file below into your mod, which you can share like any other.
+
 `scenarios.json` (or one file each in `scenarios/`) lists other starting points, offered at New Game:
 
 ```json

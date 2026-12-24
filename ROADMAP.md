@@ -319,7 +319,7 @@ Next actions:
    8. Later from the same proposal, not scheduled: morale and demands; relationships and chemistry (at most about
       four quality points either way, and discoverable through results, screen tests and gossip); awards with step 9.
    9. **Now:** release patterns ([release.md](docs/proposals/release.md)): **F1 to F3 built** (patterns; festivals; overseas timing and holding screens), **off, being measured.** Next: deeper production ([production.md](docs/proposals/production.md), **the report from the set is on; script notes, choices before the shoot and the edit built, off**, being measured).
-   10. Bigger Database editor and deeper Options, with step 9.
+   10. Bigger Database editor and deeper Options, with step 9. **Editor and most options built** (docs/proposals/depth.md); awards wait for step 9.
 9. **Creation tools, tutorial and polish:**
    - Create an actor, director, studio and franchise in game, saved in the content pack format, with
      portrait images.

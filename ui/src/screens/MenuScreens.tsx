@@ -6,6 +6,7 @@ import { Marquee } from '../design/Marquee';
 import { logoUrl, Photo, StudioPlate } from '../design/art';
 import { dateLabel, money, personName } from '../game/format';
 import { FolderButtons, useFolders } from '../components/FolderButtons';
+import { SHORTCUTS } from '../hub/Shell';
 import { DEFAULT_OPTIONS, STOP_KINDS, useOptions, type AutosaveEvery, type TextSize } from '../game/options';
 import { ctxOf, useGame } from '../game/store';
 import { desktop, isDesktop } from '../platform/desktop';
@@ -251,6 +252,10 @@ export function OptionsScreen({ onClose }: { onClose: () => void }) {
             <b>{k.label}</b> <span className="sub">{k.note}</span>
           </label>
         ))}
+        <label className="opt-row">Before one of our films opens{' '}
+          <select value={o.beforeOpening} onChange={(e) => o.set({ beforeOpening: Number(e.target.value) as 0 })}>{([[0, 'don’t stop'], [1, '1 week ahead'], [2, '2 weeks ahead'], [4, '4 weeks ahead'], [8, '8 weeks ahead']] as const).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        <label className="opt-row">Small trouble on set{' '}
+          <select value={o.leaveUnder} disabled={o.stops.production === false} onChange={(e) => o.set({ leaveUnder: Number(e.target.value) })}>{([[0, 'always ask me'], [100000, 'leave it if every answer costs under $100K'], [250000, 'leave it if every answer costs under $250K'], [1000000, 'leave it if every answer costs under $1M']] as const).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select> <span className="sub">the line producer decides; you can still step in within the week</span></label>
         <p className="sub">It always stops after a year at most.</p>
       </section>
       <section>
@@ -267,7 +272,13 @@ export function OptionsScreen({ onClose }: { onClose: () => void }) {
             <label key={v} style={{ marginLeft: 12 }}><input type="radio" name="text" checked={o.textSize === v} onChange={() => o.set({ textSize: v })} /> {l}</label>
           ))}
         </div>
+        <label className="opt-row"><input type="checkbox" checked={o.contrast} onChange={(e) => o.set({ contrast: e.target.checked })} /> High contrast <span className="sub">brighter lines and small text</span></label>
+        <label className="opt-row"><input type="checkbox" checked={o.still} onChange={(e) => o.set({ still: e.target.checked })} /> Keep still <span className="sub">no moving bars, and the news line at the top doesn’t change by itself</span></label>
         <label className="opt-row"><input type="checkbox" checked={o.confirmOverwrite} onChange={(e) => o.set({ confirmOverwrite: e.target.checked })} /> Ask before deleting or replacing a save</label>
+      </section>
+      <section>
+        <h2>Keys</h2>
+        <table className="ig-films opt-keys"><tbody>{SHORTCUTS.map(([k, what]) => <tr key={k}><td><kbd>{k}</kbd></td><td>{what}</td></tr>)}</tbody></table>
       </section>
       <GameSettings />
       {folders && (
@@ -283,7 +294,7 @@ export function OptionsScreen({ onClose }: { onClose: () => void }) {
         <p className="sub">The first-film tutorial arrives with step 9.</p>
       </section>
       <p><button className="link" onClick={() => { if (confirm('Put every option back to its default?')) o.reset(); }}>Reset to defaults</button>
-        {JSON.stringify(DEFAULT_OPTIONS) === JSON.stringify({ stops: o.stops, autosave: o.autosave, textSize: o.textSize, confirmOverwrite: o.confirmOverwrite }) && <span className="sub"> (all defaults)</span>}</p>
+        {(Object.keys(DEFAULT_OPTIONS) as (keyof typeof DEFAULT_OPTIONS)[]).every((k) => JSON.stringify(DEFAULT_OPTIONS[k]) === JSON.stringify(o[k])) && <span className="sub"> (all defaults)</span>}</p>
     </div>
   );
 }

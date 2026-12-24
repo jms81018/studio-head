@@ -165,7 +165,7 @@ With no scenario, no change by you and rivals on Historical at zero, a game must
 | **W6** | Shows: turn into a show, showrunners, cancel and revive. **Built**, off with television (`tv.enabled`) | Television |
 | **W7** | Universes: connect, split, phases, kill or save. **Built**; what carries over is off (`tv.links.enabled`) | Television step T2 |
 | **W8** | Ownership of characters (**built**), then of studios (see below) | Buying rights |
-| **W9** | Scenario editor | Database editor work |
+| **W9** | Scenario editor: a Scenarios tab in the database editor. **Built** | Database editor work |
 
 W1 to W3 come early because planned films need most of it anyway, and building the slate on decision records costs little now and a
 rewrite later. The rest adds a layer to systems already in the approved order, so that order doesn't change.

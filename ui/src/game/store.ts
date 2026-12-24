@@ -699,7 +699,7 @@ export const useGame = create<GameState>((set, get) => {
     },
 
     nextWeek: () => advance((base, game) => advanceWeek(base, game)),
-    simUntil: () => advance((base, game) => simUntil(base, game, undefined, stopSet(useOptions.getState()))),
+    simUntil: () => advance((base, game) => { const o = useOptions.getState(); return simUntil(base, game, undefined, stopSet(o), { before: o.beforeOpening, leaveUnder: o.leaveUnder }); }),
     setView: (view) => {
       const { view: from, past } = get();
       if (sameView(from, view)) return;

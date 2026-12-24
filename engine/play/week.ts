@@ -1731,7 +1731,7 @@ export interface SimReport extends WeekReport {
  * Play weeks until something needs the player: an inbox item marked for attention. `stopOn`, when
  * given, narrows which kinds of item stop the sim (the player's Options); it never adds stops.
  */
-export function simUntil(base: SimContext, game: Game, maxWeeks = base.cfg.pipeline.simUntilMaxWeeks, stopOn?: ReadonlySet<InboxKind>): SimReport {
+export function simUntil(base: SimContext, game: Game, maxWeeks = base.cfg.pipeline.simUntilMaxWeeks, stopOn?: ReadonlySet<InboxKind>, also: { /** Stop this many weeks before a film of ours opens. */ before?: number; /** Leave trouble on set to the line producer when no answer costs this much. */ leaveUnder?: number } = {}): SimReport {
   let g = game;
   const events: InboxItem[] = [];
   const opened: string[] = [];
@@ -1743,8 +1743,14 @@ export function simUntil(base: SimContext, game: Game, maxWeeks = base.cfg.pipel
     opened.push(...r.opened);
     finished.push(...r.finished);
     if (g.play.over) return { game: g, events, opened, finished, weeks: w, reason: g.play.over.text };
-    const stop = r.events.find((e) => e.attention && (!stopOn || stopOn.has(e.kind)));
+    const small = (e: InboxItem) => {
+      const p = also.leaveUnder && e.kind === 'production' ? g.play.slate.find((x) => x.id === e.filmId) : undefined, open = p ? openIncidents(g.play, p) : [];
+      return !!p && open.length > 0 && open.every((i) => incidentChoices(playContext(base, g.play), i, incidentFilm(p)).every((c) => c.cost < also.leaveUnder!));
+    };
+    const stop = r.events.find((e) => e.attention && (!stopOn || stopOn.has(e.kind)) && !small(e));
     if (stop) return { game: g, events, opened, finished, weeks: w, reason: stop.title };
+    const soon = also.before ? g.play.slate.find((p) => !p.result && absWeek(p.release) - absWeek(g.play.date) === also.before) : undefined;
+    if (soon) return { game: g, events, opened, finished, weeks: w, reason: `‘${soon.pitch.script.title}’ opens in ${also.before === 1 ? 'a week' : `${also.before} weeks`}` };
   }
   return { game: g, events, opened, finished, weeks: maxWeeks, reason: `${maxWeeks} weeks passed` };
 }

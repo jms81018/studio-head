@@ -1,8 +1,9 @@
 import { useGame } from '../game/store';
+import { ScenarioChanges } from './ScenarioEditor';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ACTOR_HIDDEN, ACTOR_STATS, BRAND_AXES, Character, CHARACTER_STATUS, CareerCurve, DIRECTOR_HIDDEN, DIRECTOR_STATS, EDITABLE, Gender, PROPERTY_KINDS,
-  checkRecord, editedRecord, editModFiles, getPath, isChanged, isEditMod, loadPacks, modIssues, modSize, newEditMod,
+  checkMod, checkRecord, editedDatabase, usesOf, RightsHolder, GossipSource, type Scenario, editedRecord, editModFiles, getPath, isChanged, isEditMod, loadPacks, modIssues, modSize, newEditMod,
   actorFee, contextFor, defaultBalance, directorFee, personStatsAt, newRecordId, putRecord, readEditMod, renameEditMod, resetField, revertRecord, setPath,
   type Actor, type Director, type Database, type EditMod, type Editable, type FieldIssue, type LoadResult,
 } from '../../../engine';
@@ -20,11 +21,11 @@ import { assetUrl } from '../platform/globPackSource';
  */
 
 type Rec = Record<string, unknown>;
-type Kind = 'text' | 'area' | 'int' | 'money' | 'enum' | 'color' | 'bool' | 'tags';
+type Kind = 'text' | 'area' | 'int' | 'number' | 'money' | 'enum' | 'color' | 'bool' | 'tags';
 interface Field { path: string; label: string; kind: Kind; options?: readonly (string | [string, string])[]; optional?: boolean; hint?: string; min?: number; max?: number }
-interface Section { title: string; fields?: Field[]; hidden?: boolean; genres?: string; iconic?: boolean; jobs?: boolean; portrait?: boolean; note?: (r: Rec) => string }
+interface Section { title: string; fields?: Field[]; hidden?: boolean; genres?: string; iconic?: boolean; jobs?: boolean; changes?: boolean; portrait?: boolean; note?: (r: Rec) => string }
 
-const TABS: [Editable, string][] = [['actors', 'Actors'], ['directors', 'Directors'], ['executives', 'Producers and executives'], ['studios', 'Studios'], ['properties', 'Source material'], ['characters', 'Characters']];
+const TABS: [Editable, string][] = [['actors', 'Actors'], ['directors', 'Directors'], ['executives', 'Producers and executives'], ['studios', 'Studios'], ['properties', 'Source material'], ['characters', 'Characters'], ['rights_holders', 'Rights holders'], ['franchises', 'Franchises'], ['critics', 'Critics'], ['gossip_sources', 'Gossip'], ['scenarios', 'Scenarios']];
 const stat = (group: string, keys: readonly string[], min = 1): Field[] => keys.map((k) => ({ path: `${group}.${k}`, label: k.replace(/([A-Z])/g, ' $1').toLowerCase(), kind: 'int', min, max: 100 }));
 const profile = (withSignature: boolean): Field[] => [
   { path: 'ext.profile.specialty', label: 'specialty', kind: 'text', optional: true },
@@ -105,6 +106,54 @@ function sectionsFor(c: Editable, db: Database): Section[] {
       { title: 'Description', fields: [{ path: 'description', label: 'description', kind: 'area' }] },
     ];
   }
+  if (c === 'scenarios') return [
+    { title: 'Scenario', fields: [
+      { path: 'name', label: 'name', kind: 'text' }, { path: 'about', label: 'about', kind: 'area', hint: 'what a player reads at New Game' },
+      { path: 'startYear', label: 'start year', kind: 'int', optional: true, hint: 'blank: the universe’s first year' },
+    ] },
+    { title: 'What goes differently', changes: true },
+  ];
+  if (c === 'rights_holders') return [
+    { title: 'Rights holder', fields: [
+      { path: 'name', label: 'name', kind: 'text' }, { path: 'kind', label: 'kind', kind: 'enum', options: RightsHolder.shape.kind.options },
+      { path: 'founded', label: 'founded', kind: 'int', optional: true },
+      { path: 'temperament', label: 'temperament', kind: 'enum', options: RightsHolder.shape.temperament.unwrap().options, hint: 'protective: cares about fidelity · mercenary: about money' },
+      { path: 'fidelityDemand', label: 'pushes back on changes', kind: 'int', min: 0, max: 100 },
+    ] },
+    { title: 'Description', fields: [{ path: 'description', label: 'description', kind: 'area' }] },
+  ];
+  if (c === 'franchises') return [
+    { title: 'Franchise', fields: [
+      { path: 'name', label: 'name', kind: 'text' },
+      { path: 'ownerStudioId', label: 'owned by', kind: 'enum', options: Object.values(db.studios).map((s) => [s.id, s.name] as [string, string]).sort((a, b) => a[1].localeCompare(b[1])) },
+      { path: 'genre', label: 'genre', kind: 'enum', options: Object.values(db.genres).map((g) => [g.id, g.name] as [string, string]) },
+      { path: 'foundedYear', label: 'began in', kind: 'int' }, { path: 'fanbase', label: 'fanbase', kind: 'int', min: 0, max: 100 },
+      { path: 'propertyId', label: 'based on', kind: 'enum', optional: true, options: Object.values(db.properties).map((p) => [p.id, p.name] as [string, string]).sort((a, b) => a[1].localeCompare(b[1])) },
+    ] },
+    { title: 'Description', fields: [{ path: 'description', label: 'description', kind: 'area' }] },
+  ];
+  if (c === 'critics') return [
+    { title: 'Critic', fields: [
+      { path: 'name', label: 'name', kind: 'text' }, { path: 'outlet', label: 'outlet', kind: 'text' },
+      { path: 'activeFrom', label: 'reviews from', kind: 'int' }, { path: 'activeUntil', label: 'until', kind: 'int', optional: true, hint: 'records can’t be deleted: set this to retire someone' },
+    ] },
+    { title: 'How they score', fields: [
+      { path: 'harshness', label: 'added to every score', kind: 'int', min: -50, max: 50, hint: 'below zero: harsh' }, { path: 'influence', label: 'influence', kind: 'number', min: 0.1, max: 3, hint: '1 is ordinary' },
+      { path: 'volatility', label: 'mood swings', kind: 'int', min: 0, max: 30 },
+      ...([['auteur', 'bold directors'], ['spectacle', 'spectacle'], ['starVehicle', 'star vehicles'], ['boldCasting', 'brave casting'], ['family', 'family films']] as const).map(([k, label]) => ({ path: `tastes.${k}`, label, kind: 'int', min: -50, max: 50 } as Field)),
+    ] },
+    { title: 'Genres they like or don’t', genres: 'genreBias' },
+    { title: 'Profile', fields: [{ path: 'bio', label: 'bio', kind: 'area' }], note: () => 'Their own review lines are edited in critics.json for now; without any, the shared lines are used.' },
+  ];
+  if (c === 'gossip_sources') return [
+    { title: 'Source', fields: [
+      { path: 'name', label: 'name', kind: 'text' }, { path: 'outlet', label: 'outlet', kind: 'text' },
+      { path: 'activeFrom', label: 'writes from', kind: 'int' }, { path: 'activeUntil', label: 'until', kind: 'int', optional: true, hint: 'records can’t be deleted: set this to retire someone' },
+      { path: 'beats', label: 'writes about', kind: 'tags', hint: GossipSource.shape.beats.element.options.join(', ') },
+    ] },
+    { title: 'Reliability', hidden: true, fields: [{ path: 'reliability', label: 'how often they are right', kind: 'int', min: 0, max: 100 }, { path: 'fixed', label: 'never drifts', kind: 'bool' }] },
+    { title: 'Profile', fields: [{ path: 'bio', label: 'bio', kind: 'area' }] },
+  ];
   const holders: [string, string][] = [
     ...Object.values(db.rights_holders).map((h) => [h.id, h.name] as [string, string]),
     ...Object.values(db.studios).map((s) => [s.id, `${s.name} (studio)`] as [string, string]),
@@ -134,7 +183,7 @@ const nameOfRec = (c: Editable, r: Rec): string => {
   }
   return String(r.name ?? r.id);
 };
-const SORT_KEY: Record<Editable, [string, string]> = { actors: ['stats.draw', 'draw now'], directors: ['stats.vision', 'vision now'], executives: ['debutYear', 'debut'], studios: ['prestige', 'prestige'], properties: ['fanbase.size', 'fans'], characters: ['popularity', 'popularity'] };
+const SORT_KEY: Record<Editable, [string, string]> = { actors: ['stats.draw', 'draw now'], directors: ['stats.vision', 'vision now'], executives: ['debutYear', 'debut'], studios: ['prestige', 'prestige'], properties: ['fanbase.size', 'fans'], characters: ['popularity', 'popularity'], rights_holders: ['fidelityDemand', 'demand'], franchises: ['fanbase', 'fans'], critics: ['activeFrom', 'first year'], gossip_sources: ['activeFrom', 'first year'], scenarios: ['startYear', 'start year'] };
 
 const fmt = (f: Field | undefined, v: unknown): string => {
   if (v === undefined || v === null || v === '') return 'blank';
@@ -166,6 +215,11 @@ function template(c: Editable, id: string, name: string, db: Database): Rec {
       bio: '', cash: 45000000, prestige: 40, distribution: { domestic: 40, international: 25 }, brand: block(BRAND_AXES, 40), genreSpecialties: {},
     };
   }
+  if (c === 'scenarios') return { id, name, about: '', changes: [] };
+  if (c === 'rights_holders') return { id, name, kind: 'publisher', temperament: 'mercenary', fidelityDemand: 50, description: '' };
+  if (c === 'franchises') return { id, name, ownerStudioId: Object.keys(db.studios)[0], genre: Object.keys(db.genres)[0], foundedYear: 1980, fanbase: 30, description: '' };
+  if (c === 'critics') return { id, name, outlet: 'A newspaper', bio: '', activeFrom: 1975, harshness: 0, influence: 1, genreBias: {}, tastes: { auteur: 0, spectacle: 0, starVehicle: 0, boldCasting: 0, family: 0 }, volatility: 7 };
+  if (c === 'gossip_sources') return { id, name, outlet: 'A newspaper', bio: '', activeFrom: 1975, reliability: 60, fixed: false, beats: ['sets', 'casting'], intros: [] };
   if (c === 'characters') return { id, name, archetype: 'hero', popularity: 20, traits: [], playingAge: { min: 25, max: 50 }, startState: { status: 'alive', relationships: [] }, description: '' };
   return {
     id, name, kind: 'comic_series', holderId: Object.keys(db.rights_holders)[0] ?? Object.keys(db.studios)[0], firstYear: 1975, popularity: {},
@@ -194,6 +248,9 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
   const [images, setImages] = useState<Record<string, Uint8Array>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  /** What the pack checker said when last asked; cleared by any edit. */
+  const [checked, setChecked] = useState<ReturnType<typeof checkMod> | null>(null);
+  const [uses, setUses] = useState<{ of: string; list: ReturnType<typeof usesOf> } | null>(null);
 
   // Open the first edit mod, or start an unsaved one.
   useEffect(() => {
@@ -228,10 +285,11 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
 
   const ctx = useMemo(() => contextFor(res, defaultBalance), [res]);
   const startYear = res.universe?.rules?.startYear ?? 1985;
+  const edited = useMemo(() => (mod && base ? editedDatabase(mod, base) : undefined), [mod, base]);
   const issues = useMemo(() => (mod && base ? modIssues(mod, base) : []), [mod, base]);
   const previews = useMemo(() => Object.fromEntries(Object.entries(images).map(([p, b]) => [p, URL.createObjectURL(new Blob([b as BlobPart]))])), [images]);
   useEffect(() => () => { for (const u of Object.values(previews)) URL.revokeObjectURL(u); }, [previews]);
-  if (!mod || !base) return <div className="menu-page"><p>Loading the database…</p></div>;
+  if (!mod || !base || !edited) return <div className="menu-page"><p>Loading the database…</p></div>;
 
   // Packs store people at their career peak. The list shows them as they are when a game starts, so a newcomer doesn't look like a star.
   const nowOf = (rec: unknown) => {
@@ -259,7 +317,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
   const recIssues: FieldIssue[] = current ? checkRecord(tab, current) : [];
   const size = modSize(mod);
 
-  const change = (next: EditMod) => { setMod(next); setDirty(true); setNote(null); };
+  const change = (next: EditMod) => { setMod(next); setDirty(true); setNote(null); setChecked(null); setUses(null); };
   const setField = (path: string, value: unknown) => {
     if (!current) return;
     const next = JSON.parse(JSON.stringify(current)) as Rec;
@@ -269,7 +327,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
   const reset = (path: string) => sel && change(resetField(mod, base, tab, sel, path));
 
   const addRecord = async (from?: Rec) => {
-    const what = TABS.find(([c]) => c === tab)![1].toLowerCase().replace(/s$/, '').replace('producers and executive', 'producer or executive');
+    const what = TABS.find(([c]) => c === tab)![1].toLowerCase().replace(/^critics$/, 'critic').replace(/^gossip$/, 'gossip source').replace(/s$/, '').replace('producers and executive', 'producer or executive');
     const name = await askText(from ? `Name of the copy` : `Name of the new ${what}`, from ? `${nameOfRec(tab, from)} copy` : '', from ? 'Duplicate' : 'Create');
     if (!name) return;
     const id = newRecordId(mod, base, tab, name);
@@ -360,6 +418,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
     const num = (s: string) => (s === '' ? undefined : Number(s));
     switch (f.kind) {
       case 'area': return <textarea rows={3} value={String(v ?? '')} onChange={(e) => set(e.target.value)} />;
+      case 'number': return <input type="number" step="0.1" min={f.min} max={f.max} value={v === undefined ? '' : Number(v)} onChange={(e) => set(num(e.target.value))} />;
       case 'int': return <input type="number" min={f.min} max={f.max} value={v === undefined ? '' : Number(v)} onChange={(e) => set(num(e.target.value))} />;
       case 'money': return <input type="number" step="0.05" min={0} value={v === undefined ? '' : Number(v) / 1e6} onChange={(e) => set(e.target.value === '' ? undefined : Math.round(Number(e.target.value) * 1e6))} />;
       case 'bool': return <input type="checkbox" checked={!!v} onChange={(e) => set(e.target.checked)} />;
@@ -367,7 +426,8 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
       // Kept until you leave the field, so commas and spaces can be typed freely.
       case 'tags': { const shown = ((v as string[] | undefined) ?? []).join(', ').replace(/_/g, ' '); return <input key={shown} type="text" defaultValue={shown} onBlur={(e) => { if (e.target.value !== shown) set(e.target.value.split(',').map((t) => t.trim().replace(/\s+/g, '_')).filter(Boolean)); }} />; }
       case 'enum': return (
-        <select value={String(v ?? '')} onChange={(e) => set(e.target.value)}>
+        <select value={String(v ?? '')} onChange={(e) => set(f.optional && e.target.value === '' ? undefined : e.target.value)}>
+          {f.optional && <option value="">—</option>}
           {f.options!.map((o) => { const [val, label] = Array.isArray(o) ? o : [o, o.replace(/_/g, ' ')]; return <option key={val} value={val}>{label}</option>; })}
         </select>
       );
@@ -483,6 +543,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
         <span className="ed-bar-actions">
           {isDesktop && <button className="h-btn ghost" onClick={() => openFolder('mods')}>Open mods folder</button>}
           {!isDesktop && stored && <button className="h-btn ghost" onClick={() => void download()} title="Unzip into a desktop build's Mods folder">Download as zip</button>}
+          <button className="h-btn ghost" title="Looks for links to things that don’t exist and changes that do nothing" onClick={() => setChecked(checkMod(mod, base))}>Check my mod</button>
           <button className="h-btn sim" disabled={!dirty || issues.length > 0 || !!busy} onClick={() => void save()}>{busy ?? 'Save mod'}</button>
         </span>
       </div>
@@ -491,6 +552,9 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
         {issues.length > 0 && <b className="ed-err"> {issues.length} record{issues.length === 1 ? ' has' : 's have'} problems to fix before saving: {issues.slice(0, 4).map((i) => <button key={i.id} className="link" onClick={() => { setTab(i.collection); setSel(i.id); }}>{nameOfRec(i.collection, editedRecord(mod, base, i.collection, i.id) ?? { id: i.id })}</button>)}</b>}
       </p>
       {note && <p className="ed-note" role="status">{note}</p>}
+      {checked && <div className="ed-note ed-checked" role="status">
+        {checked.length ? <><b>{checked.length} thing{checked.length === 1 ? '' : 's'} to look at</b><ul>{checked.slice(0, 12).map((i, n) => <li key={n}><button className="link" onClick={() => { setTab(i.collection); setSel(i.id); }}>{nameOfRec(i.collection, editedRecord(mod, base, i.collection, i.id) ?? { id: i.id })}</button>: {i.message}{i.severity === 'warning' ? ' (only a warning)' : ''}</li>)}</ul></> : 'No problems found in this mod.'}
+      </div>}
 
       <nav className="subnav ed-tabs">
         {TABS.map(([c, label]) => <button key={c} className={tab === c ? 'on' : ''} onClick={() => { setTab(c); setSel(null); }}>{label}</button>)}
@@ -522,17 +586,19 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
         </aside>
 
         <section className="ed-form">
-          {!current && <p className="sub">Pick a record on the left, or press New. {EDITABLE.length} kinds of records can be edited: actors, directors, producers and executives, studios, and source material.</p>}
+          {!current && <p className="sub">Pick a record on the left, or press New. {EDITABLE.length} kinds of records can be edited.{tab === 'scenarios' && ' A scenario is a different starting point: who played whom, what got made, who owns what. Players pick it at New Game.'}</p>}
           {current && (
             <>
               <div className="ed-form-head">
                 <h2>{nameOfRec(tab, current)}</h2>
                 <code className="sub">{sel}</code>
                 {own ? <span className="ed-badge">new in this mod</span> : <span className="sub">from {res.origins[sel!]?.owner ?? 'base'}</span>}
+                <button className="h-btn ghost" onClick={() => setUses(uses?.of === sel ? null : { of: sel!, list: usesOf(edited, sel!) })}>Where is it used?</button>
                 <button className="h-btn ghost" disabled={!own && !mod.patches[sel!]} onClick={() => { if (sel && confirm(own ? 'Remove this new record from the mod?' : 'Put every field of this record back to base?')) { change(revertRecord(mod, tab, sel)); if (own) setSel(null); } }}>
                   {own ? 'Remove from mod' : 'Revert this record'}
                 </button>
               </div>
+              {uses?.of === sel && <div className="ed-uses">{uses.list.length ? <>Used by {uses.list.length === 200 ? 'at least 200' : uses.list.length}: {uses.list.slice(0, 40).map((u, n) => { const to = TABS.find(([c]) => c === u.collection)?.[0]; return <span key={n}>{n > 0 && ' · '}{to ? <button className="link" onClick={() => { setTab(to); setSel(u.id); }}>{u.name}</button> : u.name} <span className="sub">{u.collection.replace(/_/g, ' ')}</span></span>; })}{uses.list.length > 40 && ' …'}</> : 'Nothing else mentions it.'}</div>}
               {(tab === 'actors' || tab === 'directors') && (() => {
                 const n = nowOf(current);
                 return n && (
@@ -546,7 +612,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
                 <fieldset key={s.title} className={`ed-section${s.hidden ? ' hidden-stats' : ''}`}>
                   <legend>{s.title}</legend>
                   {s.hidden && !showHidden ? (
-                    <p className="sub">Hidden values are the truth the game keeps from you and lets you discover through results. Looking spoils that for {tab === 'properties' ? 'this property' : 'this person'}.{' '}
+                    <p className="sub">Hidden values are the truth the game keeps from you and lets you discover through results. Looking spoils that for {tab === 'properties' ? 'this property' : tab === 'gossip_sources' ? 'this source' : 'this person'}.{' '}
                       <button className="link" onClick={() => setShowHidden(true)}>Show hidden values</button></p>
                   ) : (
                     <>
@@ -571,6 +637,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
                       {s.genres && genreRows(s.genres)}
                       {s.iconic && iconicRows()}
                       {s.jobs && jobRows()}
+                      {s.changes && <><Mark path="changes" /><ScenarioChanges key={sel!} ctx={ctx} db={edited} mod={mod} base={base} id={sel!} year={Number(current.startYear ?? startYear)} changes={(current.changes ?? []) as Scenario['changes']} onChange={(next) => setField('changes', next)} />{issueAt('changes') && !((current.changes as unknown[] | undefined)?.length) && <em className="ed-err">Add at least one change before saving.</em>}</>}
                       {s.note && <p className="sub">{s.note(current)}</p>}
                     </>
                   )}

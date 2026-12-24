@@ -1,6 +1,9 @@
 # Plan: more depth in production, release, the editor and options
 
-> **Status: plan, not approved.** Each part gets its own short design before it's built. Anything that
+> **Status:** production, release and the editor are built (the parts that move money or quality are off until measured and approved). Options: built except
+> notify-only events, delegation beyond small trouble on set, interface scale beyond text size, number format and rebindable keys. Awards wait for the awards step.
+>
+> The original plan: each part gets its own short design before it's built. Anything that
 > changes money or quality is marked **F** (formula: owner's OK and a paired measurement first).
 
 ## Production
