@@ -1,6 +1,7 @@
 import type { StoryCard } from '../sim/story';
 import type { StoryReport } from './storyplay';
 import type { PlayerCharacter } from './player';
+import type { Canon } from './canon';
 import type { CharactersState } from './characters';
 import type { BigWeekend } from '../world/peopleRecords';
 import type { CashNote } from './books';
@@ -116,7 +117,7 @@ export interface CashFlow {
   filmId: string;
 }
 
-export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board' | 'agent' | 'rights';
+export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board' | 'agent' | 'rights' | 'story';
 
 export interface InboxItem {
   id: number;
@@ -296,6 +297,8 @@ export interface PlaySave {
   characters?: CharactersState;
   /** The last year the studio used each of its grants that can lapse (play/rights.ts). */
   rightsUsed?: Record<string, number>;
+  /** Relationships and promises the studio's booked stories left behind (play/canon.ts). */
+  canon?: Canon;
   /** Story combinations this studio has found (story_combos.json ids). */
   playbook?: string[];
   /** People the player is keeping an eye on (the Talent page). */

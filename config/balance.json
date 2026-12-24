@@ -601,6 +601,8 @@
     "empty": { "middle": 0.2, "credits": 0.7 },
     "weights": { "kind": 6, "home": 4, "any": 1.5, "gamble": 0, "style": 5 },
     "hint": { "right": 68, "fine": 50 },
+    "_promises": "S4: a booked tease or open ending is a promise the audience expects kept within `weeks`. The reaction is OFF until the owner has seen it measured: kept and broken are hype points on the next film with those people, trust shrinks the reward after each broken one.",
+    "promises": { "weeks": 208, "remindWeeks": 52, "enabled": false, "kept": 8, "broken": -5, "trust": 0.6 },
     "_score": "S2, OFF until the owner has seen the measurements. A booked story is worth the difference between its moments and the ones the script arrived with, so an untouched film is worth exactly 0. Each moment: fit (where it belongs) + director (points per 40 of execution above directorMid) + actor (points per 25 of the skill it asks for above actorMid), both x (1 + riskSkill per risk above 1) + setup + death + luck (sd, x risk) + freshness; then combinations. The sum x scale x sqrt(6 / slots), and with the eight older beats never more than max either way. fresh: how much more a moment has been seen than usual over the last years (weights, this year first), rivals following fashions, own = your own films. lean: audience and critics points per moment that plays to one or the other. taste: moments each critic loves or is sick of.",
     "score": {
       "enabled": false, "max": 8, "scale": 0.5,

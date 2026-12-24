@@ -130,6 +130,21 @@
     "Any studio can film ‘{property}’ from today, as the {year} original goes public",
     "The {year} ‘{property}’ enters the public domain; {holder} keeps what came later"
   ],
+  "character_returns": [
+    "{character} is back: ‘{title}’ undoes a death audiences had mourned",
+    "Not so dead after all: {character} returns in ‘{title}’",
+    "‘{title}’ brings back {character}, and theaters gasped"
+  ],
+  "promise_kept": [
+    "‘{title}’ picks up where ‘{before}’ left off",
+    "The question ‘{before}’ left hanging gets its answer in ‘{title}’",
+    "{studio} keeps its word: ‘{title}’ continues the story of ‘{before}’"
+  ],
+  "promise_broken": [
+    "So much for the ending of ‘{title}’: {studio} never went back",
+    "Audiences stop waiting for more of ‘{title}’",
+    "The loose end in ‘{title}’ stays loose as {studio} moves on"
+  ],
   "crossover": [
     "{worlds} share a screen in ‘{title}’",
     "‘{title}’ brings {worlds} together",

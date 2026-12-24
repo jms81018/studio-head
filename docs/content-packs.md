@@ -744,3 +744,11 @@ property has their own date. `versions` on a character lists what was added when
 ```json
 "versions": [{ "name": "Name, lantern and night watchman", "year": 1931 }, { "name": "Silver mask", "year": 1938, "publicFrom": 2034 }]
 ```
+
+### What a moment leaves behind
+
+Three optional fields in `story_beats.json`, for what later films remember:
+
+- `leaves`: `{ "kind": "enemy", "of": ["a", "b"] }` sets how two of its people stand (`ally`, `enemy`, `romance`, `family`, `mentor`, `rival`, `parted`).
+- `promise`: `true` tells audiences there is more to come. They wait `story.promises.weeks` (four years) for a film with any of its characters.
+- `byHand`: `true` keeps it out of scripts, quick fills and directors' suggestions. Use it for returns from the dead.

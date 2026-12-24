@@ -466,7 +466,7 @@ function OurFilms({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
 // ─── The in-tray ────────────────────────────────────────────────────────────
 
 const MEMO_FROM: Record<string, string> = {
-  rights: 'Legal', welcome: 'The chairman', scripts: 'Story department', production: 'Head of production', campaign: 'Marketing',
+  rights: 'Legal', story: 'Story department', welcome: 'The chairman', scripts: 'Story department', production: 'Head of production', campaign: 'Marketing',
   opening: 'Distribution', results: 'Accounting', money: 'Accounting', board: 'Chairman of the board',
 };
 /** Who signs a memo: a named member of staff from the pack (headlines.staff.<kind>), steady per memo. */

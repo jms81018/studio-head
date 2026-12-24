@@ -373,6 +373,11 @@ export const BalanceConfig = z.object({
     empty: z.object({ middle: z.number().min(0).max(1), credits: z.number().min(0).max(1) }),
     weights: z.object({ kind: z.number().min(0), home: z.number().min(0), any: z.number().min(0), gamble: z.number().min(0), style: z.number().min(0) }),
     hint: z.object({ right: z.number(), fine: z.number() }),
+    promises: z.object({
+      /** Weeks the audience waits before a promise is broken, and weeks before that a reminder comes. */ weeks: z.number().int().positive(), remindWeeks: z.number().int().min(0),
+      /** Hype points when a film keeps one, or opens with people whose last promise was broken. */ enabled: z.boolean(), kept: z.number(), broken: z.number(),
+      /** Each promise broken in the last ten years multiplies what the next one is worth by this. */ trust: z.number().min(0).max(1),
+    }),
     score: z.object({
       enabled: z.boolean(), max: z.number().positive(), scale: z.number().positive(),
       fit: z.object({ kind: z.number(), home: z.number(), any: z.number(), gamble: z.number() }), gambleRisk: z.number().min(0),

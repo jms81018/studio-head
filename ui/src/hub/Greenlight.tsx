@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { crossoverSources, freeVersion, poolCharacter, contentBeats, storyDraft, absWeek, earliestRelease, fromAbsWeek, greenlightCosts, ratingEffects, outlookFor, scheduleFor, suggestedMarketing, type CastSlot } from '../../../engine';
+import { crossoverSources, freeVersion, poolCharacter, promisesKeptBy, contentBeats, storyDraft, absWeek, earliestRelease, fromAbsWeek, greenlightCosts, ratingEffects, outlookFor, scheduleFor, suggestedMarketing, type CastSlot } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame, type Phase } from '../game/store';
 import { FilmPoster, posterOfScript } from '../design/art';
@@ -74,6 +74,7 @@ export function GreenlightFlow() {
               return names.length > 0 && <tr key={label}><td>{label}</td><td>{names.join(', ')}</td></tr>;
             })}
             {(() => { const ids = Object.values(d.characters ?? {}); const x = crossoverSources(ctx, g.save!, ids); return ids.length > 0 && <tr><td>{x.length ? 'Crossover' : 'Characters'}</td><td>{x.length ? x.join(' and ') : ids.map((id) => poolCharacter(ctx, g.save!, id)?.name).join(', ')}</td></tr>; })()}
+            {promisesKeptBy(g.save!, Object.values(d.characters ?? {})).map((x) => <tr key={x.id}><td>Continues</td><td>‘{x.title}’, as we promised</td></tr>)}
             {Object.values(d.characters ?? {}).map((id) => { const v = freeVersion(ctx, g.save!, id); return v && <tr key={id}><td>{poolCharacter(ctx, g.save!, id)?.name}</td><td><span className="sub">You can use: {v.can.map((x) => x.name).join('; ') || 'nothing yet'}.{v.not.length > 0 && ` Still owned: ${v.not.map((x) => x.name).join('; ')}.`}</span></td></tr>; })}
             <tr><td>Rating</td><td>{ratingEffects(ctx, ctx.db.genres[d.offer.pitch.script.genre]!, ctx.db.studios[g.save.studioId]!, d.content, contentBeats(ctx, d.beatIds, d.story, () => storyDraft(ctx, d.offer!.pitch.script)), (d.release ?? g.save.date).year).rating}</td></tr>
             <tr><td>Story</td><td>{d.story ? 'Your version' : 'As written'}{d.beatIds.length > 0 && <span className="sub"> {d.beatIds.map((b) => ctx.db.story_beats[b]?.name).join(', ')}</span>}</td></tr>

@@ -53,6 +53,7 @@ export * from './play/storyplay';
 export * from './play/player';
 export * from './play/characters';
 export * from './play/rights';
+export * from './play/canon';
 export * from './play/timeline';
 export * from './world/whatif';
 export * from './content/scenarios';

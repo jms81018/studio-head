@@ -752,6 +752,12 @@ export const StoryBeat = z.object({
   /** Roles who are dead afterwards, and roles who may be dead already (they come back). */
   dies: z.array(z.string()).default([]),
   returns: z.array(z.string()).default([]),
+  /** What it leaves between two of its people, for the films that follow. */
+  leaves: z.object({ kind: z.enum([...RELATIONSHIP_KINDS, 'parted']), of: z.tuple([z.string(), z.string()]) }).optional(),
+  /** Tells the audience there is more to come: they expect it. */
+  promise: z.boolean().default(false),
+  /** Never drawn by a script, a quick fill or a director: only chosen by hand. */
+  byHand: z.boolean().default(false),
   /** Moments that don't belong in the same film. Allowed, but no draft or quick fill mixes them. */
   fights: z.array(Id).default([]),
   /** Moments that set it up: it lands better with one of them earlier, worse with none. */

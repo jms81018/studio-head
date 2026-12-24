@@ -4,6 +4,7 @@ import { gossipColumn, type ColumnItem } from './gossip';
  * against the biggest rival opening the same weekend), exhibitor heat from tracking, the rivalry
  * record between the two studios, and the news. Pure reads of the game state.
  */
+import { openingPoints } from './canon';
 import type { FilmRecord, GameDate } from '../model/world';
 import { absWeek, fromAbsWeek } from '../ai/bots';
 import { personStatsAt } from '../sim/aging';
@@ -180,7 +181,7 @@ export function trackingFor(ctx: SimContext, play: PlaySave, p: Production): Tra
     year: p.release.year, week: p.release.week, genre, criticScore: 60, audienceScore: 65,
     leadDraw, franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false,
     marketingSpend: p.marketing, scope: p.pitch.script.scope, budgetRatio: p.budget / Math.max(1, scriptNeeds(ctx, genre, p.pitch.script, p.greenlit.year)),
-    distribution: studio.distribution, crowdingBefore: crowd.before, crowdingAfter: crowd.after, campaignMultiplier: hypeMultiplier(ctx, p.campaign?.swing ?? 0),
+    distribution: studio.distribution, crowdingBefore: crowd.before, crowdingAfter: crowd.after, campaignMultiplier: hypeMultiplier(ctx, openingPoints(ctx, play, p)),
   }, MEAN_RNG);
   return heatOf(ctx, bo.openingWeekend, bo.factors, frontLoad(ctx, p.release.year, genre.id));
 }

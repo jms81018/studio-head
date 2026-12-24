@@ -184,7 +184,7 @@ export function fillStory(ctx: SimContext, script: ScriptKey, card: StoryCard, p
     const s = out[at]!;
     const extra = s.segment === 'middle' && out.findIndex((x) => x.segment === 'middle') !== at;
     if (rng.chance(s.segment === 'credits' ? (opts.style === 'series' ? 0 : c.empty.credits) : extra ? c.empty.middle : 0)) continue;
-    const pool = beats.filter((b) => b.segments.includes(s.segment) && !beatAllowed(b, script.genre, false) && !out.some((x) => x.beatId === b.id)
+    const pool = beats.filter((b) => !b.byHand && b.segments.includes(s.segment) && !beatAllowed(b, script.genre, false) && !out.some((x) => x.beatId === b.id)
       && !out.some((x) => x.beatId && (b.fights.includes(x.beatId) || ctx.db.story_beats[x.beatId]!.fights.includes(b.id)))
       && beatHome(b, script.genre, kind) !== 'gamble' && (b.storyOnly || (opts.scored === true && scored < ctx.cfg.beats.free)));
     const weight = (b: StoryBeat) => c.weights[beatHome(b, script.genre, kind)] * (opts.style ? (b.styles.includes(opts.style) ? c.weights.style : 1) : 1);
@@ -236,7 +236,7 @@ export function directorPitch(ctx: SimContext, script: ScriptKey, card: StoryCar
   const rng = new Rng(`${script.id}:pitch:${director.id}`);
   const kind = storyKind(ctx, script)?.key ?? null;
   const options = card.flatMap((s, at) => (keep.has(at) || s.segment === 'credits' ? [] : Object.values(ctx.db.story_beats)
-    .filter((b) => b.storyOnly && b.segments.includes(s.segment) && likes[best](b) && !beatAllowed(b, script.genre, false) && !card.some((x) => x.beatId === b.id) && beatHome(b, script.genre, kind) !== 'gamble' && !card.some((x, k) => k !== at && x.beatId && (b.fights.includes(x.beatId) || ctx.db.story_beats[x.beatId]?.fights.includes(b.id))))
+    .filter((b) => b.storyOnly && !b.byHand && b.segments.includes(s.segment) && likes[best](b) && !beatAllowed(b, script.genre, false) && !card.some((x) => x.beatId === b.id) && beatHome(b, script.genre, kind) !== 'gamble' && !card.some((x, k) => k !== at && x.beatId && (b.fights.includes(x.beatId) || ctx.db.story_beats[x.beatId]?.fights.includes(b.id))))
     .map((b) => ({ at, b }))));
   for (let i = 0; i < 12 && options.length; i++) {
     const { at, b } = options.splice(rng.int(0, options.length - 1), 1)[0]!;

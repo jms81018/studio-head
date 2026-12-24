@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ARCHETYPE_NAMES, characterPool, characterProfile, fromAbsWeek, rightsNote, traitRights, worldwide } from '../../../engine';
+import { ARCHETYPE_NAMES, characterPool, characterProfile, fromAbsWeek, bondsOf, canonOf, promisePeople, rightsNote, traitRights, worldwide } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { Portrait } from '../components/Portrait';
 import { CharacterForm } from '../play/CharacterPicker';
+
+const BOND: Record<string, string> = { ally: 'On the side of', enemy: 'Enemy of', romance: 'In love with', family: 'Family of', mentor: 'Mentor or pupil of', rival: 'Rival of', parted: 'Parted from' };
 
 /** Everyone who can be put in a film: a list, and a profile for each. */
 export function CharactersPage({ characterId }: { characterId?: string }) {
@@ -18,6 +20,8 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
   const person = (id: string) => { const a = ctx.db.actors[id]; return a ? <button type="button" className="namelink" onClick={() => g.setView({ kind: 'person', personId: id })}>{personName(a)}</button> : <>Unknown</>; };
   const rec = ctx.db.characters[p?.character.id ?? ''];
   const traits = rec ? traitRights(ctx, save, rec) : [];
+  const bonds = p ? bondsOf(ctx, save, p.character.id) : [];
+  const promises = [...canonOf(save).promises].reverse();
   const best = p?.players[0];
   const died = p?.status.event;
   return (
@@ -41,6 +45,7 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
               <tr><td>Playing age</td><td>{p.character.playingAge.min}–{p.character.playingAge.max}</td></tr>
               {p.character.traits.length > 0 && <tr><td>Traits</td><td>{p.character.traits.join(', ').replaceAll('_', ' ')}</td></tr>}
               {(traits.length > 0) && <tr><td>First seen</td><td>{traits.map((t) => <div key={t.name}>{t.name}, {t.year} <span className={t.free ? 'good' : 'sub'}>{t.free ? 'free to all' : t.freeFrom ? `owned until ${t.freeFrom}` : 'owned'}</span></div>)}</td></tr>}
+              {bonds.length > 0 && <tr><td>With others</td><td>{bonds.map((b) => <div key={b.with}>{BOND[b.kind] ?? b.kind} <button type="button" className="namelink" onClick={() => go(b.with)}>{b.name}</button>{b.title && <span className="sub"> since ‘{b.title}’</span>}</div>)}</td></tr>}
               {best && <tr><td>Best received</td><td>{person(best.personId)}, audiences {best.audience}</td></tr>}
             </tbody></table>
           </div>
@@ -52,6 +57,9 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
       </div>
       {p && <div className="side">
         <section className="pn"><h3 className="bar">Played by</h3><div className="sec">{p.players.length ? p.players.map((x) => { const a = ctx.db.actors[x.personId]; return <div key={x.personId} className="row charwho">{a && <Portrait person={a} size={40} />}<span>{person(x.personId)}<em className="sub"> {x.films} film{x.films === 1 ? '' : 's'}, audiences {x.audience}</em></span></div>; }) : <p className="sub">Nobody yet.</p>}</div></section>
+        {promises.length > 0 && <section className="pn"><h3 className="bar">Promises to audiences<small>{promises.filter((x) => x.state === 'open').length} open</small></h3><div className="well">{promises.map((x) => (
+          <div key={x.id} className="story"><b>‘{x.title}’</b> <span className={x.state === 'kept' ? 'good' : x.state === 'broken' ? 'bad' : ''}>{x.state === 'kept' ? `kept by ‘${x.by}’` : x.state === 'broken' ? 'let go' : `until ${dateLabel(fromAbsWeek(x.due))}`}</span>
+            <div className="sub">{x.text}.{x.state === 'open' && !promisePeople(save, x).length && ' Keep a character from its results page to continue it.'}</div></div>))}</div></section>}
         <section className="pn"><h3 className="bar">Popularity<small>information only</small></h3><div className="well scrolltable"><table className="kv"><tbody>{[...p.popularity].reverse().map((x) => <tr key={x.year}><td>{x.year}</td><td className="h-bar-cell"><span className="popbar"><i style={{ width: `${x.value}%` }} /></span> {x.value}</td></tr>)}</tbody></table></div></section>
       </div>}
     </div>

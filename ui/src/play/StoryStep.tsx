@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  beatChoices, directorPitch, earliestRelease, storyForecast, fillStory, Rng, rolesOf, scoredOn, storyDraft, storyHint, storyKind, storyLine, storyParts, storyProblems, storySlotFor,
+  beatChoices, deadProblems, directorPitch, earliestRelease, storyForecast, fillStory, Rng, rolesOf, scoredOn, storyDraft, storyHint, storyKind, storyLine, storyParts, storyProblems, storySlotFor,
   type Production, type SimContext, type StoryBeat, type StoryCard, type StorySegment, type StorySlot, type StoryStyle,
 } from '../../../engine';
 import { personName } from '../game/format';
@@ -54,6 +54,14 @@ export function StoryStep() {
   if (!ctx || !script || !g.save) return null;
   const parts = storyParts(ctx, script, cast);
   const problems = storyProblems(ctx, script, card, parts);
+  const gone = deadProblems(ctx, g.save, cast, g.draft.story);
+  /** Put a return in the opening (or wherever there is room) for someone who died in an earlier film. */
+  const revive = (characterId: string) => {
+    const partId = cast.find((c) => c?.characterId === characterId)?.partId;
+    const b = Object.values(ctx.db.story_beats).find((x) => x.byHand && x.returns.length && !card.some((s) => s.beatId === x.id) && card.some((s) => x.segments.includes(s.segment)));
+    const i = b ? card.findIndex((s) => b.segments.includes(s.segment)) : -1;
+    if (b && partId && i >= 0) { put(i, { segment: card[i]!.segment, beatId: b.id, who: { [b.returns[0]!]: partId }, way: 0 }); setAt(i); }
+  };
   const kind = storyKind(ctx, script);
   const director = directorId ? ctx.db.directors[directorId] : undefined;
   const idea = director ? directorPitch(ctx, script, card, parts, director, g.save.date, keep) : null;
@@ -102,6 +110,7 @@ export function StoryStep() {
               </div>
             );
           })}
+          {gone.map((x) => <div key={x.characterId} className="st-idea"><div className="bad">{x.text}</div><button onClick={() => revive(x.characterId)}>Bring them back</button></div>)}
           {idea && director && (
             <div className="st-idea"><div><b>{personName(director)}</b> <span className="sub">has {STRENGTH[idea.strength]} and suggests, for the {SEGMENT_NAMES[idea.slot.segment].toLowerCase()}:</span><div>{storyLine(ctx, parts, idea.slot)}.</div></div>
               <button onClick={() => { put(idea.at, idea.slot); setAt(idea.at); }}>Take it</button></div>
@@ -145,7 +154,7 @@ export function StoryStep() {
       </div>
       <div className="next"><CastSoFar />
         <button onClick={() => g.setPhase('production')}>← Back</button>
-        <button className="primary" disabled={problems.length > 0} title={problems[0]?.text} onClick={() => g.setPhase('release')}>Plan the release →</button>
+        <button className="primary" disabled={problems.length + gone.length > 0} title={problems[0]?.text ?? gone[0]?.text} onClick={() => g.setPhase('release')}>Plan the release →</button>
       </div>
     </div>
   );

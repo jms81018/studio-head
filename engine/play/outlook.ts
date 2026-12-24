@@ -3,6 +3,7 @@
  * nothing here changes the game. It knows what the studio knows: the readers' grade, the cast, the campaign and the calendar,
  * never the script's hidden quality. After opening it knows the opening and the scores, and guesses the run.
  */
+import { openingPoints } from './canon';
 import { contentBeats } from './storyplay';
 import { storyDraft } from '../sim/story';
 import { computeBoxOffice, crowding, distributorCut, studioRevenue, type BoxOfficeInputs, type BoxOfficeResult } from '../sim/boxoffice';
@@ -44,7 +45,7 @@ function inputsFor(ctx: SimContext, play: PlaySave, p: OutlookPlan): BoxOfficeIn
     franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false, marketingSpend: p.marketing, scope: script.scope,
     budgetRatio: p.budget / Math.max(1, scriptNeeds(ctx, genre, script, p.greenlit.year)), distribution: studio.distribution,
     crowdingBefore: crowd.before, crowdingAfter: crowd.after, ratingMultiplier: rating.reach * (1 + rating.brandPct / 100),
-    campaignMultiplier: hypeMultiplier(ctx, p.campaign?.swing ?? 0),
+    campaignMultiplier: hypeMultiplier(ctx, openingPoints(ctx, play, p)),
   };
 }
 

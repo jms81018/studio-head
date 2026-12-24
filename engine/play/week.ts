@@ -10,7 +10,8 @@
  * simUntil and renders what comes back.
  */
 import { dropLapsed, noteRightsUse, rightsHeadline, rightsMemo, rightsNews } from './rights';
-import { characterProblems, crossoverSources, noteCharacterFates } from './characters';
+import { deadProblems, noteCanon, openingPoints, promisePeople, promisesWeek } from './canon';
+import { characterProblems, characterStatus, crossoverSources, noteCharacterFates, poolCharacter } from './characters';
 import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
 import { bookedStory, storyLeak, storyReport } from './storyplay';
 import { storyDraft } from '../sim/story';
@@ -403,7 +404,7 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   if (filmsInProgress(play.slate) >= filmCap(ctx, studio)) out.push(`The studio already has ${filmCap(ctx, studio)} films between greenlight and release, its limit; one must open first.`);
   if (!ctx.db.directors[c.directorId]) out.push('No director.');
   if (!c.cast.length) out.push('No cast.');
-  out.push(...characterProblems(ctx, play, c.cast));
+  out.push(...characterProblems(ctx, play, c.cast), ...deadProblems(ctx, play, c.cast, c.story).map((x) => x.text));
   const spans = bookingSpans(ctx, play, c.pitch.script);
   const people = [c.directorId, ...c.cast.map((x) => x.personId)];
   if (new Set(people).size !== people.length) out.push('Someone is booked twice.');
@@ -876,7 +877,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const rng = new Rng(`${play.saveSeed}:week:${now}`);
   const firstItem = play.nextId;
   // Never the same text twice: memos against the whole in-tray, headlines against the last two months.
-  const usedMemo = new Set(play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights').map((i) => i.body));
+  const usedMemo = new Set(play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights' && i.kind !== 'story').map((i) => i.body));
   const usedNews = new Set(world.chronicle.weekly.filter((e) => now - absWeek(e.date) < 8).map((e) => e.text));
   const memo = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedMemo, '', monthOf(date));
   const news = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedNews, '', monthOf(date));
@@ -1124,15 +1125,22 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const waste = p.marketingWaste ?? 0;
       const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: (p.contingency ? p.contingency.used - p.contingency.held : 0) + waste } : undefined;
       const told = bookedStory(ctx, play, p, plan);
+      const points = openingPoints(ctx, play, p);
       const result = simulateFilm(ctx, {
         plan, beatIds: p.beatIds, ...(told ? { story: told } : {}), release: { date: p.release, marketing: p.marketing - waste }, ...(live ? { production: live } : {}), ...(p.content ? { content: p.content } : {}),
-        ...(p.campaign && (p.campaign.swing || p.campaign.tourSpent) ? { campaign: { points: p.campaign.swing, tourCost: p.campaign.tourSpent } } : {}),
+        ...(points || p.campaign?.tourSpent ? { campaign: { points, tourCost: p.campaign?.tourSpent ?? 0 } } : {}),
         saveSeed: play.saveSeed, discovered: play.discovered, scriptCost: p.costs.script,
         competitors: competitorsAround(ctx, play, p.release), filmId: `${studioPack(play.studioId)}:film.${play.saveSeed}-${p.id}`,
       }, new Rng(`${play.saveSeed}:film:${p.id}`));
       p.result = stripResult(result);
       p.told = storyReport(ctx, play, p, plan, told);
+      const back = p.cast.flatMap((c) => (p.story && c.characterId && characterStatus(ctx, play, c.characterId).status === 'dead' ? [c.characterId] : []));
       noteCharacterFates(ctx, play, p);
+      const kept = noteCanon(ctx, play, p);
+      const storyDice = new Rng(`${play.saveSeed}:canon:${p.id}`);
+      const canonNews = (key: string, v: Record<string, string>) => say(freshHeadline(ctx.db, storyDice, key, { ...vars, ...v }, usedNews, '', monthOf(date)), [p.id]);
+      for (const id of back) if (characterStatus(ctx, play, id).status === 'alive') canonNews('character_returns', { character: poolCharacter(ctx, play, id)!.name });
+      for (const x of kept.slice(0, 1)) canonNews('promise_kept', { before: x.title });
       const worlds = crossoverSources(ctx, play, p.cast.map((c) => c.characterId));
       // Its own dice, so the rest of the week's news is the same with or without it.
       if (worlds.length) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:crossover:${p.id}`), 'crossover', { ...vars, worlds: worlds.slice(0, 3).join(' and ') }, usedNews, '', monthOf(date)), [p.id]);
@@ -1422,8 +1430,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   }
 
   // 9. Agents write in. Last, with their own dice and memo ids, so an unanswered letter changes nothing.
-  const letters = [...play.inbox.filter((i) => i.kind === 'agent').slice(-AGENT_MEMOS), ...play.inbox.filter((i) => i.kind === 'rights').slice(-AGENT_MEMOS)];
-  play.inbox = play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights');
+  const letters = [...play.inbox.filter((i) => i.kind === 'agent').slice(-AGENT_MEMOS), ...play.inbox.filter((i) => i.kind === 'rights' || i.kind === 'story').slice(-AGENT_MEMOS)];
+  play.inbox = play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights' && i.kind !== 'story');
   if (play.inbox.length > cfg.pipeline.inboxKeep) play.inbox = play.inbox.slice(-cfg.pipeline.inboxKeep);
   play.inbox = [...play.inbox, ...letters].sort((a, b) => absWeek(a.date) - absWeek(b.date));
   if (agentsEnabled(ctx) && !play.over) {
@@ -1446,6 +1454,17 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const story = rightsHeadline(ctx, play, n);
       if (story) say(freshHeadline(ctx.db, dice, story.key, story.vars, usedNews, '', monthOf(date)));
       if (n.kind === 'lapsed' && n.studioId === play.studioId) dropLapsed(ctx, play, now);
+    });
+  }
+  // 11. Promises to the audience.
+  if (!play.over) {
+    const dice = new Rng(`${play.saveSeed}:promises:${now}`);
+    const { reminded, broken } = promisesWeek(ctx, play);
+    const note = (title: string, body: string, attention: boolean, i: number) => play.inbox.push({ id: RIGHTS_IDS + now * 100 + 50 + i, date, kind: 'story', title, body, attention });
+    reminded.forEach((x, i) => note(`They are still waiting after ‘${x.title}’`, `We promised more: “${x.text}.” Audiences will wait about another ${Math.round(cfg.story.promises.remindWeeks / 4.33)} months. ${promisePeople(play, x).length ? 'A film with any of its characters keeps the promise.' : 'Keep a character from it on the film’s results page, and put them in a new film.'}`, false, i));
+    broken.forEach((x, i) => {
+      note(`Nobody is waiting for ‘${x.title}’ any more`, `The story we left open there (“${x.text}”) never went anywhere, and audiences have moved on.`, false, 20 + i);
+      say(freshHeadline(ctx.db, dice, 'promise_broken', { title: x.title, studio: studio.name }, usedNews, '', monthOf(date)));
     });
   }
   const events = play.inbox.filter((i) => (i.id >= BOARD_IDS ? absWeek(i.date) === now : i.id >= firstItem));

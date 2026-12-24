@@ -22,7 +22,7 @@ function usual(ctx: SimContext, genreId: string, seed?: string): Record<string, 
   const have = byKey.get(key);
   if (have) return have;
   const c = ctx.cfg.story;
-  const beats = Object.values(ctx.db.story_beats).filter((b) => b.storyOnly && !beatAllowed(b, genreId, false));
+  const beats = Object.values(ctx.db.story_beats).filter((b) => b.storyOnly && !b.byHand && !beatAllowed(b, genreId, false));
   const mood = Object.fromEntries(beats.map((b) => [b.id, seed ? Math.exp(new Rng(`${seed}:${b.id}`).normal(0, c.score.fresh.fashionSd)) : 1]));
   const kinds = Object.values(ctx.db.story_kinds).filter((k) => k.genres.includes(genreId)).map((k) => k.key);
   const mix: [string | null, number][] = kinds.length ? [[null, 1 - c.kindShare], ...kinds.map((k): [string, number] => [k, c.kindShare / kinds.length])] : [[null, 1]];
