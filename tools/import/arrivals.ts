@@ -38,8 +38,11 @@ export function selectArrivals(
   for (const [id, person] of people) {
     const list = credits.get(id);
     if (!list || o.exclude.has(id)) continue;
-    const arrives = arrivalYear(person, list, o.startYear);
     const always = o.always.has(id);
+    let arrives = arrivalYear(person, list, o.startYear);
+    // Asked for by name: they count from their first film as an adult, even one too small to be in the data.
+    const adult = Number((person.born ?? '9999').slice(0, 4)) + 19;
+    if (always && arrives !== undefined && person.firstFilm && person.firstFilm >= adult) arrives = Math.min(arrives, Math.max(person.firstFilm, o.startYear));
     if (arrives === undefined || arrives > o.endYear) continue;
     // Past 60 it is a long career the source files under television or the stage, not a newcomer.
     if (!always && arrives - Number(person.born!.slice(0, 4)) > 60) continue;

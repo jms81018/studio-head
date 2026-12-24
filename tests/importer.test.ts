@@ -162,6 +162,9 @@ describe('importer: choosing people and working out numbers', () => {
     expect(arrivals.filter((a) => a.arrives === 2010)).toHaveLength(4);
     expect(arrivals.map((a) => a.id)).toContain('teen');
     expect(arrivals.map((a) => a.id)).not.toContain('old');
+    // Someone asked for by name counts from their first small film, if they were an adult in it.
+    const early = (firstFilm: number, always: string[]) => selectArrivals(credits, new Map([...folk, who('x0', '1980', { firstFilm })]), ACTOR_MIX, { startYear: 2008, endYear: 2020, perYear: 9, always: new Set(always), exclude: new Set() }).find((a) => a.id === 'x0')!.arrives;
+    expect([early(2003, ['x0']), early(1994, ['x0']), early(2003, [])]).toEqual([2008, 2010, 2010]);
     // As many stars in the making as the base game invents: a few, and mostly ordinary people.
     const d = newcomerDraw(cfg);
     expect(d.filter((v) => v >= 75).length / d.length).toBeGreaterThan(0.05);
