@@ -52,7 +52,7 @@ export function allGrants(ctx: SimContext): Grant[] {
 
 /** The packs' grants and the ones we bought. */
 export const grantsNow = (ctx: SimContext, play: PlaySave): Grant[] =>
-  !play.grants?.length ? allGrants(ctx) : [...allGrants(ctx), ...play.grants.map(({ paid: _p, ...g }) => ({ ...g, studioId: play.studioId, media: ['film'] }))];
+  !play.grants?.length && !play.rivalGrants?.length ? allGrants(ctx) : [...allGrants(ctx), ...(play.rivalGrants ?? []).map((g) => ({ ...g, media: ['film'] })), ...(play.grants ?? []).map(({ paid: _p, ...g }) => ({ ...g, studioId: play.studioId, media: ['film'] }))];
 /** A bought license with every film already greenlit is spent. */
 const spent = (g: Grant) => g.films !== undefined && g.made!.length >= g.films;
 

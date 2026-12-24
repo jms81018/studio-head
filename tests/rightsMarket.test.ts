@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import {
+  absWeek, advanceWeek, answerRightsOffer, contextFor, defaultBalance, filmGrants, gameContext, holderView, marketWeek, offerForRights, playContext, readSaveFile, rightsAsk, rightsProblem, rivalUse, simplePlan, greenlight, startGame, toSaveFile,
+  type FilmChoices, type FilmRecord, type PlaySave,
+} from '../engine';
+import { loadBase } from './helpers';
+
+const res = await loadBase();
+const cfg = structuredClone(defaultBalance);
+cfg.rights.deals.enabled = true; cfg.rights.rivals.enabled = true;
+const on = contextFor(res, cfg);
+const g = startGame(on, 'base:studio.ninth_circle', 1985, 'market'), ctx = playContext(gameContext(on, g.world), g.play);
+const P = (id: string) => ctx.db.properties[`base:property.${id}`]!;
+const bean = P('humphrey_bean'), one = { kind: 'license', films: 1, years: 3 } as const, rival = 'base:studio.gilded_mile';
+const ask = rightsAsk(ctx, g.play, g.world, bean, one);
+const auction = (fee: number) => ({ propertyId: bean.id, ...one, fee, ask, closes: absWeek(g.play.date), rivals: [rival] });
+
+describe('bidding', () => {
+  it('goes to the best sealed bid, and losing is free', () => {
+    const high: PlaySave = { ...g.play, auctions: [auction(ask * 1000)], cash: ask * 2000 }; marketWeek(ctx, high, g.world);
+    expect(high.grants).toHaveLength(1);
+    expect(high.cash).toBe(ask * 1000);
+    // Rivals bid around the asking price, so an unaffordable bid loses.
+    const poor: PlaySave = { ...g.play, auctions: [auction(ask)], cash: 10 }; const news = marketWeek(ctx, poor, g.world);
+    expect(poor.grants).toBeUndefined();
+    expect(poor.cash).toBe(10);
+    expect(poor.rivalGrants).toMatchObject([{ propertyId: bean.id, studioId: rival }]);
+    expect(news[0]!.title).toMatch(/lost/);
+    expect(rightsProblem(ctx, poor, bean, g.world)).toMatch(/has the film rights/);
+  });
+  it('a wanted work goes to bids instead of being signed', () => {
+    const c = structuredClone(cfg); c.rights.rivals.bidFrom = 0;
+    let seen = 0;
+    for (let i = 0; i < 12; i++) {
+      const x = contextFor(res, c), play = { ...g.play, saveSeed: `bid${i}` };
+      const out = offerForRights(playContext(gameContext(x, g.world), play), play, g.world, bean.id, { ...one, fee: ask });
+      if (out.answer.says === 'bidding') { seen++; expect(out.play.cash).toBe(play.cash); expect(out.play.auctions).toHaveLength(1); }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+});
+
+describe('studios and their own works', () => {
+  it('lend an idle one, but not right after a hit', () => {
+    const grave = P('gravediggers_daughter'), last = Object.values(ctx.db.films).filter((f) => f.franchiseId === 'base:franchise.gravediggers_daughter' || f.propertyId === grave.id).at(-1)!;
+    expect(last).toBeDefined();
+    const film = (x: number) => ({ ...last, id: 'x:film.last', year: 1985, week: 9, propertyId: grave.id, domestic: last.budget * x, international: 0 }) as unknown as FilmRecord & { source: 'background' };
+    expect(rightsProblem(ctx, g.play, grave, { films: [film(9)] })).toMatch(/hit/);
+    expect(rightsProblem(ctx, g.play, grave, { films: [film(0.2)] })).toBeUndefined();
+    expect(offerForRights(ctx, g.play, { films: [film(0.2)] }, grave.id, { kind: 'owned', films: 1, years: 1, fee: 1e7 }).answer.says).toBe('not_for_sale');
+  });
+  it('a rival pays to use ours, and we keep it', () => {
+    const iron = P('ironclad'), play: PlaySave = { ...g.play, rightsOffers: [{ id: 'o', propertyId: iron.id, studioId: rival, fee: 5e6, by: 99999 }] };
+    const yes = answerRightsOffer(play, 'o', true);
+    expect(yes.cash - play.cash).toBe(5e6);
+    expect(filmGrants(ctx, yes, iron.id).map((x) => x.studioId)).toContain(rival);
+    expect(answerRightsOffer(play, 'o', false).cash).toBe(play.cash);
+  });
+});
+
+describe('rivals using what they hold', () => {
+  const actor = Object.values(ctx.db.actors).find((a) => a.gender === 'male')!;
+  const rec = (genre: string) => ({ id: `bg:film.${genre}`, title: 'T', year: 1985, week: 20, studioId: rival, genre, credits: [{ personId: actor.id, role: 'lead' }] }) as unknown as FilmRecord;
+  const off = Object.keys(ctx.db.genres).find((x) => !((bean.genres[x] ?? 0) > 0))!;
+  it('rush any film out in the last year', () => {
+    const grant = (until: number) => ({ key: 'rival:grant.1', propertyId: bean.id, studioId: rival, kind: 'license' as const, from: 1984, until, films: 1, made: [] });
+    const play: PlaySave = { ...g.play, rivalGrants: [grant(1985)] };
+    const used = rivalUse(ctx, { ...play, date: { year: 1985, week: 20 } }, rec(off));
+    expect(used.rec.credits[0]!.characterId).toBeDefined();
+    expect(used.rushed).toBe(true);
+    const other = rivalUse(ctx, { ...play, rivalGrants: [grant(1990)] }, rec(off));
+    expect(other.property?.id).not.toBe(bean.id);
+  });
+});
+
+describe('years of it', () => {
+  it('rights change hands, nobody holds a work twice, and the save keeps it all', () => {
+    let x = startGame(on, 'base:studio.ninth_circle', 1985, 'years');
+    while (x.play.date.year < 1989) {
+      const b = gameContext(on, x.world);
+      if (x.play.slate.filter((p) => !p.result).length < 2) { const p = simplePlan(playContext(b, x.play), x.play) as FilmChoices | null; if (p) x = greenlight(b, x, p).game; }
+      x = advanceWeek(b, x).game;
+    }
+    expect(x.play.rivalGrants?.length).toBeGreaterThan(0);
+    const c = playContext(gameContext(on, x.world), x.play);
+    for (const p of Object.values(c.db.properties)) if (p.holderId !== x.play.studioId) expect(filmGrants(c, x.play, p.id).filter((q) => q.studioId !== p.holderId).length, p.id).toBeLessThanOrEqual(1);
+    expect(x.world.films.some((f) => f.studioId !== x.play.studioId && f.credits.some((q) => q.characterId))).toBe(true);
+    const back = readSaveFile(JSON.parse(JSON.stringify(toSaveFile(x.play, res.packs, 't', 'l', x.world))), res.packs).save.play;
+    expect(back.rivalGrants).toEqual(x.play.rivalGrants);
+    expect(holderView(c, x.play, bean.holderId).score).toBe(50);
+  });
+});

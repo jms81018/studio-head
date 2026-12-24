@@ -622,6 +622,8 @@
     "_readme": "Character rights (docs/proposals/rights.md). warnWeeks: memos before our own rights end, then weekly for lastWeeks. publicWarnYears: memos before something of ours becomes free. publicDomain.terms: from that calendar year, a work is protected for so many years after publication and is free the January after. The 95-year term (in force from 1999) is why nothing new became free between 1999 and 2018.",
     "warnWeeks": [104, 52, 26, 13], "lastWeeks": 4, "publicWarnYears": [5, 3, 1],
     "publicDomain": { "terms": [{ "from": 0, "years": 56 }, { "from": 1963, "years": 75 }, { "from": 1999, "years": 95 }] },
+    "_rivals": "R4, OFF until measured; needs rights.deals.",
+    "rivals": { "enabled": false, "perTier": { "major": 2, "mini_major": 1, "indie": 1 }, "buyChance": 0.12, "offerChance": 0.2, "useChance": 0.35, "bidFrom": 60, "bidders": 3, "bidWeeks": 3, "bidMean": 0, "bidSd": 0.25, "answerWeeks": 6, "hitAt": 2.5, "flopAt": 1.5, "hitYears": 5, "idleYears": 2, "markup": 2, "eager": 1.2 },
     "_deals": "R3, OFF until the owner has seen it measured with characters.pull. share: one film's license as a share of a normal budget for its genre, from an unknown work to an adored one.",
     "deals": {
       "enabled": false, "scale": 1, "share": [0.03, 0.1], "films": 3, "years": 8, "extraFilm": 0.8, "extraYear": 0.05, "ownedFilms": 8,

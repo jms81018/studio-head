@@ -4,6 +4,7 @@ import type { PlayerCharacter } from './player';
 import type { Deal, RivalDeal, Talks } from './contracts';
 import type { Homework } from './links';
 import type { UniversesState } from './shared';
+import type { Auction, RightsOffer, RivalGrant } from './rightsMarket';
 import type { BoughtGrant, HolderView, RightsTalks } from './rightsDeals';
 import type { TvState } from './tv';
 import type { Canon } from './canon';
@@ -330,6 +331,10 @@ export interface PlaySave {
   grants?: BoughtGrant[];
   holders?: Record<string, HolderView>;
   rightsTalks?: RightsTalks[];
+  /** Rivals' licenses, sealed bids under way, and rivals asking for ours (play/rightsMarket.ts). */
+  rivalGrants?: RivalGrant[];
+  auctions?: Auction[];
+  rightsOffers?: RightsOffer[];
   /** Relationships and promises the studio's booked stories left behind (play/canon.ts). */
   canon?: Canon;
   /** What fans made of each portrayal of a pool character, and the screen tests held (play/portrayal.ts). */

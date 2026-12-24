@@ -125,6 +125,19 @@
     "‘{property}’ goes back to {holder} as {studio}’s rights run out",
     "{holder} has ‘{property}’ back; {studio} let the clock run out"
   ],
+  "rights_signed": [
+    "{studio} signs a deal for ‘{property}’",
+    "{holder} hands ‘{property}’ to {studio}",
+    "‘{property}’ is headed to the screen at {studio}"
+  ],
+  "rights_used": [
+    "‘{property}’ is back on screen in {studio}’s ‘{title}’",
+    "{studio} opens ‘{title}’, drawn from ‘{property}’"
+  ],
+  "rights_rushed": [
+    "{studio} gets ‘{title}’ out just in time to keep ‘{property}’",
+    "Is ‘{title}’ only about keeping ‘{property}’? {studio} says no"
+  ],
   "rights_public": [
     "‘{property}’ now belongs to everyone: the {year} original is public domain",
     "Any studio can film ‘{property}’ from today, as the {year} original goes public",

@@ -404,6 +404,11 @@ export const BalanceConfig = z.object({
     /** Memos this many years before something of ours becomes public domain. */ publicWarnYears: z.array(z.number().int().min(1)),
     /** US rule by calendar year: protected for `years` after publication, free the January after. */
     publicDomain: z.object({ terms: z.array(z.object({ from: z.number().int(), years: z.number().int().min(0) })).min(1) }),
+    rivals: z.object({
+      enabled: z.boolean(), /** Licenses a rival holds at once. */ perTier: z.record(z.string(), z.number()), /** Chance a quarter at popularity 100: for an open work, for one of ours. */ buyChance: z.number(), offerChance: z.number(),
+      /** Chance a fitting film uses a work they hold. */ useChance: z.number(), /** Works this popular draw bids. */ bidFrom: z.number(), bidders: z.number().int(), bidWeeks: z.number().int(), bidMean: z.number(), bidSd: z.number(), answerWeeks: z.number().int(),
+      /** Worldwide gross over budget. */ hitAt: z.number(), flopAt: z.number(), hitYears: z.number(), idleYears: z.number(), /** Price of a studio's own work: busy with it, or idle or after a flop. */ markup: z.number(), eager: z.number(),
+    }),
     deals: z.object({
       enabled: z.boolean(), /** Moves every price together. */ scale: z.number().min(0), /** One film's license as a share of a normal budget, unknown to adored. */ share: z.array(z.number()).length(2),
       /** Most films and years in a license; what each further film and spare year adds; owning it, in films. */ films: z.number().int(), years: z.number().int(), extraFilm: z.number(), extraYear: z.number(), ownedFilms: z.number(),

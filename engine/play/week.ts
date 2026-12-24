@@ -15,7 +15,8 @@ import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx,
 import { replaceQuote, swapPerson } from './replace';
 import { tvOn, tvWeek } from './tv';
 import { linkedSlate } from './links';
-import { holdersYear, knownMultiplier, knownSlate, noteHolders, useGrants } from './rightsDeals';
+import { holdersYear, knownMultiplier, knownSlate, marketWeek, noteHolders, useGrants } from './rightsDeals';
+import { rivalUse } from './rightsMarket';
 import { castMatches, fansOnCast, noteVerdicts } from './portrayal';
 import { characterProblems, characterStatus, crossoverSources, noteCharacterFates, poolCharacter } from './characters';
 import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
@@ -1252,7 +1253,9 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     // A planned film shot before the game began was never booked: it keeps its own people.
     const own = play.planned && !booked.length ? (ctx.db.planned_films[f.record.id]?.credits ?? []).flatMap((c) => (c.personId ? [{ personId: c.personId, role: c.role }] : [])) : [];
     const credits = booked.length ? booked.map((b) => ({ personId: b.personId, role: b.role })) : own;
-    newRecords.push(credits.length ? { ...f.record, credits: withFees(marketCtx(ctx), credits, booked[0]?.from ?? now - s.leadTimeWeeks) } : f.record);
+    const used = rivalUse(ctx, play, credits.length ? { ...f.record, credits: withFees(marketCtx(ctx), credits, booked[0]?.from ?? now - s.leadTimeWeeks) } : f.record);
+    newRecords.push(used.rec);
+    if (used.property) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:rightsused:${f.record.id}`), used.rushed ? 'rights_rushed' : 'rights_used', { property: used.property.name, title: used.rec.title, studio: ctx.db.studios[used.rec.studioId]?.name ?? 'A rival' }, usedNews, '', monthOf(date)));
     // Whoever had the part was busy, with us or with someone else.
     const plan = play.planned && booked.length ? ctx.db.planned_films[f.record.id] : undefined;
     const planLead = plan?.credits.find((c) => c.role === 'lead' || c.role === 'voice')?.personId;
@@ -1516,6 +1519,10 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       if (n.kind === 'lapsed' && n.studioId === play.studioId) dropLapsed(ctx, play, now);
     });
   }
+  if (!play.over) marketWeek(ctx, play, world).forEach((n, i) => {
+    if (n.title) play.inbox.push({ id: RIGHTS_IDS + now * 100 + 30 + (i % 20), date, kind: 'rights', title: n.title, body: n.body!, attention: !!n.attention });
+    if (n.headline) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:rightsnews:${now}:${i}`), n.headline.key, n.headline.vars, usedNews, '', monthOf(date)));
+  });
   // Deals: reminders, and the ones that end.
   if (!play.over) contractsWeek(ctx, play).forEach((n, i) => play.inbox.push({ id: RIGHTS_IDS + now * 100 + 80 + i, date, kind: 'deal', personId: n.deal.personId, ...dealMemo(ctx, play, n) }));
   if (!play.over) {

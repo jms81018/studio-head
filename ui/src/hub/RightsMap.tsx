@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { holderView, holderWord, rightsAsk, rightsDealsOn, rightsProblem, goingPublic, publicYear, rightsMap, workPopularity, type RightsAnswer, type RightsTerms, type RightsRow } from '../../../engine';
+import { fromAbsWeek, holderView, holderWord, rightsAsk, rightsDealsOn, rightsProblem, goingPublic, publicYear, rightsMap, workPopularity, type RightsAnswer, type RightsTerms, type RightsRow } from '../../../engine';
 import { ctxOf, useGame } from '../game/store';
-import { money } from '../game/format';
+import { dateLabel, money } from '../game/format';
 import { StudioLink } from './Industry';
 
 const KIND: Record<string, string> = { owned: 'owned', license: 'license', option: 'option', shared: 'shared deal', distribution: 'releases only' };
@@ -40,7 +40,7 @@ export function RightsMap() {
           <tbody>{shown.map((r) => (
             <tr key={r.property.id} className={r.mine ? 'you' : ''}>
               <td><b>{r.property.name}</b><div className="sub">{WHAT[r.property.kind]}, {r.property.firstYear}{r.property.characters.map((c) => ctx.db.characters[c]).filter((c) => c && c.name !== r.property.name).slice(0, 3).map((c) => <span key={c!.id}>, <button type="button" className="namelink" onClick={() => g.setView({ kind: 'characters', characterId: c!.id })}>{c!.name}</button></span>)}</div></td>
-              <td>{r.holderIsStudio ? <StudioLink id={r.property.holderId} short /> : r.holder}{deals && !rightsProblem(ctx, save, r.property) && <div><button type="button" className="namelink" onClick={() => setAsk(r.property.id)}>Make an offer</button></div>}</td>
+              <td>{r.holderIsStudio ? <StudioLink id={r.property.holderId} short /> : r.holder}{deals && !rightsProblem(ctx, save, r.property, g.world) && <div><button type="button" className="namelink" onClick={() => setAsk(r.property.id)}>Make an offer</button></div>}</td>
               <td>{film(r).length ? film(r).map((x) => <div key={x.grant.key}><StudioLink id={x.grant.studioId} short />{x.grant.kind !== 'license' && ` (${KIND[x.grant.kind]})`}{x.grant.unclear && <b title={x.grant.source ?? 'The sources disagree'}> ?</b>}</div>) : r.free ? 'Anyone' : r.holderIsStudio ? 'The owner' : 'Nobody'}</td>
               <td className={ending(r) ? 'bad' : ''}>{film(r).map((x) => <div key={x.grant.key}>{x.end ? `End of ${x.end.year}` : 'Open'}{x.grant.films !== undefined && <div className="sub">{x.grant.films - x.grant.made!.length} of {x.grant.films} films left</div>}{x.end?.why === 'unused' && <div className="sub">unless a film shoots</div>}</div>)}</td>
               <td>{r.grants.filter((x) => !film(r).includes(x)).map((x) => <div key={x.grant.key}><StudioLink id={x.grant.studioId} short /> <span className="sub">{x.grant.kind === 'distribution' ? KIND.distribution : x.grant.media.join(', ')}{x.end ? `, to ${x.end.year}` : ''}</span></div>)}</td>
@@ -48,7 +48,12 @@ export function RightsMap() {
               <td>{r.free ? <b className="good">Free</b> : save.settings?.publicDomain === 'freeze' ? 'Frozen' : r.freeFrom && r.freeFrom - year <= 60 ? r.freeFrom : 'Far off'}</td>
             </tr>))}</tbody>
         </table>{!shown.length && <p className="story">Nothing here.</p>}</div></section>
-        <div>{deals && ask && <OfferBox key={ask} id={ask} close={() => setAsk('')} />}
+        <div>{(!!save.rightsOffers?.length || !!save.auctions?.length) && <section className="pn rightsoffer"><h3 className="bar">On the table</h3><div className="sec">
+          {(save.rightsOffers ?? []).map((o) => <div key={o.id} className="demand"><p><StudioLink id={o.studioId} short /> offers <b>{money(o.fee)}</b> to make one film from <b>{ctx.db.properties[o.propertyId]?.name}</b>. Answer by {dateLabel(fromAbsWeek(o.by))}.</p>
+            <div className="row"><button type="button" className="primary" onClick={() => g.answerRights(o.id, true)}>Take {money(o.fee)}</button><button type="button" onClick={() => g.answerRights(o.id, false)}>Refuse</button></div></div>)}
+          {(save.auctions ?? []).map((a) => <p key={a.propertyId}>Our bid of <b>{money(a.fee)}</b> for <b>{ctx.db.properties[a.propertyId]?.name}</b> is in, against {a.rivals.map((s) => ctx.db.studios[s]?.shortName).join(' and ')}. Bids close {dateLabel(fromAbsWeek(a.closes))}.</p>)}
+        </div></section>}
+        {deals && ask && <OfferBox key={ask} id={ask} close={() => setAsk('')} />}
         <section className="pn"><h3 className="bar">Going public<small>next ten years</small></h3><div className="well">
           {soon.map((x) => <div key={x.property.id} className="story"><b>{x.year}: {x.property.name}</b><div className="sub">The {x.property.firstYear} original becomes free to everyone.{x.stillOwned.length > 0 && ` Still owned: ${x.stillOwned.map((t) => `${t.trait}${t.freeFrom ? ` (until ${t.freeFrom})` : ''}`).join('; ')}.`}</div></div>)}
           {!soon.length && <p className="story">{save.settings?.publicDomain === 'freeze' ? `Frozen: nothing new has become free since ${publicYear(save)}.` : 'Nothing in the next ten years.'}</p>}
@@ -66,14 +71,15 @@ function OfferBox({ id, close }: { id: string; close: () => void }) {
   const [fee, setFee] = useState(() => Math.round(rightsAsk(ctx, save, g.world, p, { kind: 'license', films: 1, years: 3 }) * 0.9));
   const [said, setSaid] = useState<RightsAnswer | null>(null);
   const [error, setError] = useState('');
-  const view = holderView(ctx, save, p.holderId), problem = rightsProblem(ctx, save, p);
+  const holder = ctx.db.rights_holders[p.holderId];
+  const view = holderView(ctx, save, p.holderId), problem = rightsProblem(ctx, save, p, g.world);
   const change = (x: Partial<typeof t>) => { const n = { ...t, ...x }; setT(n); setFee(Math.round(rightsAsk(ctx, save, g.world, p, n) * 0.9)); setSaid(null); };
   return (
-    <section className="pn rightsoffer"><h3 className="bar">{p.name}<small>{ctx.db.rights_holders[p.holderId]?.name}</small></h3><div className="sec">
-      <p>{holderWord(view.score)}, {view.score} of 100. The work is {workPopularity(ctx, save, g.world, p)} of 100 with the public.</p>
+    <section className="pn rightsoffer"><h3 className="bar">{p.name}<small>{holder?.name ?? ctx.db.studios[p.holderId]?.name}</small></h3><div className="sec">
+      <p>{holder && `${holderWord(view.score)}, ${view.score} of 100. `}The work is {workPopularity(ctx, save, g.world, p)} of 100 with the public.</p>
       {view.notes.slice(0, 3).map((n, i) => <p key={i} className="sub">{n.text} ({n.by > 0 ? '+' : ''}{n.by}).</p>)}
       {!problem && <>
-        <div className="row"><label>Deal <select value={t.kind} onChange={(e) => change({ kind: e.target.value as RightsTerms['kind'] })}><option value="license">License</option><option value="owned">Buy it outright</option></select></label>
+        <div className="row"><label>Deal <select value={t.kind} onChange={(e) => change({ kind: e.target.value as RightsTerms['kind'] })}><option value="license">License</option>{holder && <option value="owned">Buy it outright</option>}</select></label>
           {t.kind === 'license' && <><label>Films <input type="number" min={1} max={c.films} value={t.films} onChange={(e) => change({ films: Number(e.target.value) })} /></label><label>Years <input type="number" min={1} max={c.years} value={t.years} onChange={(e) => change({ years: Number(e.target.value) })} /></label></>}</div>
         <div className="row"><label>Fee, $K <input type="number" min={0} step={5} value={Math.round(fee / 1000)} onChange={(e) => setFee(Number(e.target.value) * 1000)} /></label>
           <button type="button" className="primary" disabled={fee > save.cash || fee <= 0} onClick={() => { try { setSaid(g.offerRights(id, { ...t, fee })); setError(''); } catch (e) { setError((e as Error).message); } }}>Offer {money(fee)}</button></div>

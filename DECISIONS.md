@@ -360,3 +360,12 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **A known character** multiplies the opening (character-pool.md, section 5). Added while building: `tired`, so the same hero in every film sells
   less each time. Not in the approved plan; the owner decides with the measurements.
 - **Left for later stages:** options (R4), a share of the gross, creative approval and loans (R5), studios' own works (R4).
+
+## Rights stage R4: rivals (built, off)
+
+- **They license** open works in the genres they are known for, up to two at once for a major and one for the others.
+- **Bids:** a work at 60 or more in popularity can draw up to three rivals. Bids are sealed, theirs fall around the asking price, and we see who, not how much.
+- **Their own works:** no loan for five years after a hit. After a flop or two idle years the price falls.
+- **Ours:** a rival can ask to make one film from it. We keep using it ourselves.
+- **Their films carry the characters,** so a rival's film moves a character's popularity for everyone. In a license's last year any film will do.
+- Rivals' fees aren't taken from any budget, because rivals have no accounts in the game.
