@@ -25,7 +25,7 @@ const GameDate = z.object({ year: z.number().int(), week: z.number().int().min(1
 const Range = z.object({ lo: z.number(), hi: z.number() });
 
 const PitchSchema = z.object({
-  script: z.object({ id: z.string(), title: z.string(), genre: z.string(), logline: z.string(), quality: z.number(), scope: z.number(), planId: z.string().optional() }),
+  script: z.object({ id: z.string(), title: z.string(), genre: z.string(), logline: z.string(), quality: z.number(), scope: z.number(), planId: z.string().optional(), needShare: z.number().positive().optional() }),
   coverage: z.string(),
 });
 const OfferSchema = z.object({ pitch: PitchSchema, price: z.number(), budgetNeeded: z.number() });

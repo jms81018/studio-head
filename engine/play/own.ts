@@ -108,13 +108,14 @@ export function projectFor(ctx: SimContext, play: PlaySave, f: PlannedFilm, at: 
     const people = f.credits.filter((c) => c.role !== 'director').map(person).filter((id) => ctx.db.actors[id] && !seen.has(id) && !!seen.add(id));
     return people.slice(0, parts.length).map((id, i) => slotFor(parts[i]!, id));
   };
-  // A film's reported budget pays for everyone on it, so what is left after the fees is what goes on screen.
+  // A film's reported budget pays for everyone on it, so what is left after the fees goes on screen. Its size is the whole
+  // budget's, as for a rival's planned film.
   const first = script(impliedScope(total, usual));
   const cast0 = castFor(first);
   const fees = cast0.reduce((s, c) => s + actorFee(ctx, ctx.db.actors[c.personId]!, c.role, at, feeScaleOf(ctx, ctx.db.actors[c.personId], c.role, cast0.map((x) => x.role), at)), 0)
     + (director ? directorFee(ctx, director, at) : 0);
   const needed = Math.round(Math.max(total * settings(ctx)!.own.minOnScreen, total - fees));
-  const s = script(impliedScope(needed, usual));
+  const s: Script = { ...first, needShare: needed / budgetNeeded(ctx, genre, first.scope, f.year) };
   const pitch: Pitch = { script: s, coverage: coverageGrade(ctx, quality, rng) };
   return {
     pitch, price: scriptPrice(ctx, s, pitch.coverage, at.year), budgetNeeded: needed,

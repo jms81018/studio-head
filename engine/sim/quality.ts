@@ -65,6 +65,10 @@ export function budgetNeeded(ctx: SimContext, genre: Genre, scope: number, year:
   return convertMoney(ctx.cfg, genre.typicalBudget, fromYear, year, 'productionCost') * scope;
 }
 
+/** What this script needs for production: the usual money for its size, unless its reported budget says otherwise. */
+export const scriptNeeds = (ctx: SimContext, genre: Genre, script: { scope: number; needShare?: number | undefined }, year: number): number =>
+  budgetNeeded(ctx, genre, script.scope, year) * (script.needShare ?? 1);
+
 /** Director execution, 0–100, before the per-film consistency roll. */
 export function directorExecution(ctx: SimContext, director: Director, genre: Genre, plan: FilmPlan): number {
   const q = ctx.cfg.quality.director;
@@ -170,7 +174,7 @@ export function computeQuality(ctx: SimContext, plan: FilmPlan, rng: Rng, produc
     : c.neutral;
 
   // 4. Budget.
-  const needed = budgetNeeded(ctx, genre, plan.script.scope, year);
+  const needed = scriptNeeds(ctx, genre, plan.script, year);
   const ratio = needed > 0 ? plan.budget / needed : 1;
   let budgetEffect = 0;
   if (ratio < 1) budgetEffect = -(1 - ratio) * q.budget.underfundPenalty * (q.budget.spectacleBase + genre.spectacle);

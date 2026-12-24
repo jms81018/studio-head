@@ -10,7 +10,7 @@ import { personStatsAt } from '../sim/aging';
 import type { BackgroundFilm } from '../sim/background';
 import { hypeMultiplier } from '../sim/hype';
 import { computeBoxOffice, crowding, weeklyRun } from '../sim/boxoffice';
-import { budgetNeeded, type SimContext } from '../sim/quality';
+import { scriptNeeds, type SimContext } from '../sim/quality';
 import { starPower } from '../sim/parts';
 import { clamp, mean } from '../sim/util';
 import { Rng } from '../rng/rng';
@@ -179,7 +179,7 @@ export function trackingFor(ctx: SimContext, play: PlaySave, p: Production): Tra
   const bo = computeBoxOffice(ctx, {
     year: p.release.year, week: p.release.week, genre, criticScore: 60, audienceScore: 65,
     leadDraw, franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false,
-    marketingSpend: p.marketing, budgetRatio: p.budget / Math.max(1, budgetNeeded(ctx, genre, p.pitch.script.scope, p.greenlit.year)),
+    marketingSpend: p.marketing, budgetRatio: p.budget / Math.max(1, scriptNeeds(ctx, genre, p.pitch.script, p.greenlit.year)),
     distribution: studio.distribution, crowdingBefore: crowd.before, crowdingAfter: crowd.after, campaignMultiplier: hypeMultiplier(ctx, p.campaign?.swing ?? 0),
   }, MEAN_RNG);
   return heatOf(ctx, bo.openingWeekend, bo.factors);

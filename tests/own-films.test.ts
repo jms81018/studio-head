@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   absWeek, advanceWeek, combinePackSources, contextFor, defaultBalance, directorOptions, draftPlan, filmCap, gameContext, greenlight, greenlightProblems, isWorking, loadPacks,
-  memoryPackSource, passProject, offerPitches, bidFor, openFilms, withdrawBid, playContext, projectRelease, rivalSlate, readSaveFile, shelveFilm, shelveProblems, simplePlan, startGame, toSaveFile, type FilmChoices, type Game,
+  memoryPackSource, passProject, offerPitches, bidFor, budgetNeeded, scriptNeeds, openFilms, withdrawBid, playContext, projectRelease, rivalSlate, readSaveFile, shelveFilm, shelveProblems, simplePlan, startGame, toSaveFile, type FilmChoices, type Game,
 } from '../engine';
 import { fsPackSource } from '../platform/node/fsPackSource';
 import { loadBase, PACKS_DIR } from './helpers';
@@ -56,6 +56,15 @@ describe('your own planned films', () => {
     expect(c.production).toBeLessThan(30e6);
     if (c.production > 18e6) expect(Math.abs(c.production + c.fees - 30e6)).toBeLessThan(3e6);
     expect(g.play.ledger.find((l) => l.year === 2008)!.spent).toBe(paid);
+  });
+  it('are as big as a rival would make them, though part of the budget pays the people', () => {
+    const c = play(g);
+    const s = g.play.slate[1]!.pitch.script;
+    const usual = budgetNeeded(c, c.db.genres[s.genre]!, 1, 2008);
+    expect(s.scope).toBeCloseTo(Math.min(2.5, Math.max(0.4, 30e6 / usual)), 2);
+    expect(s.needShare).toBeLessThan(1);
+    // Spending what it needs is a normal budget, not a thin one.
+    expect(scriptNeeds(c, c.db.genres[s.genre]!, s, 2008) / g.play.slate[1]!.budget).toBeCloseTo(1, 1);
   });
   it('open with the people who came with them', () => {
     let x = g;

@@ -16,6 +16,8 @@ export interface Script {
   quality: number;
   /** Production scale: 1.0 = typical for the genre, 0.5 = small, 2.0+ = epic. Sets the budget it needs. */
   scope: number;
+  /** Share of the money its size would usually need for production. Only a planned film has it: its reported budget pays the people too. */
+  needShare?: number;
 }
 
 export interface CastSlot {

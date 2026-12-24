@@ -474,7 +474,8 @@ years are generated as usual. **Switched off for now** (`boxOffice.plannedFilms.
   - Later ones arrive `own.arriveWeeks` (52) ahead as projects with a script, director and cast attached. The player can make them as they
     are, change anything (title too), or pass. One left undecided 26 weeks past its date falls through.
   - A script's quality is rolled per save. `own.scriptShift` makes these films as good on average as when a rival makes them.
-  - `budget` covers the people as well: the fees come out of it, but at least 60% goes on production.
+  - `budget` covers the people as well: the fees come out of it, but at least 60% goes on production. The film's size
+    is still the whole budget's, as for a rival's film (`needShare` on the script).
 - Credits without a `personId` may give `gender` and `birthYear`. On the player's films such people can be kept but never hired for
   another film. Their abilities are unknown, so each save gives them an ordinary working person's.
 - Films change hands (`boxOffice.plannedFilms.market`, `engine/play/market.ts`):
