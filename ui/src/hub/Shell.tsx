@@ -18,7 +18,7 @@ interface Page {
 const PAGES: Page[] = [
   { key: '1', label: 'Studio', view: { kind: 'hub' }, covers: ['event'] },
   { key: '2', label: 'Talent', view: { kind: 'talent' }, covers: ['person', 'agents', 'characters', 'deals'] },
-  { key: '3', label: 'Projects', view: { kind: 'projects' }, covers: ['greenlight', 'commission', 'campaign', 'results', 'shows'] },
+  { key: '3', label: 'Projects', view: { kind: 'projects' }, covers: ['greenlight', 'commission', 'campaign', 'results', 'shows', 'universe'] },
   { key: '4', label: 'Industry', view: { kind: 'industry' }, covers: ['studio'] },
   { key: '5', label: 'Finances', view: { kind: 'finances' } },
   { key: '6', label: 'Board', view: { kind: 'board' } },
@@ -59,6 +59,7 @@ export function TopBar({ alerts }: { alerts: number }) {
           {tool('Greenlight a film', () => { g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); }, g.view.kind === 'greenlight')}
           {tool('Commission a script', () => g.setView({ kind: 'commission' }), g.view.kind === 'commission')}
           {tvOn(ctx) && tool('Shows', () => g.setView({ kind: 'shows' }), g.view.kind === 'shows')}
+          {tvOn(ctx) && tool('Universe', () => g.setView({ kind: 'universe' }), g.view.kind === 'universe')}
           {tool('You', () => g.setView({ kind: 'player' }), g.view.kind === 'player', save.player?.name ?? 'Your profile')}
           {tool('Characters', () => g.setView({ kind: 'characters' }), g.view.kind === 'characters')}
           {tool('Agents', () => g.setView({ kind: 'agents' }), g.view.kind === 'agents')}

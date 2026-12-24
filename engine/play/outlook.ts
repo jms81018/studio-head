@@ -30,7 +30,7 @@ export interface Outlook {
   chance: number;
 }
 
-export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story'>;
+export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked'>;
 
 const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
 

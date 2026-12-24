@@ -14,8 +14,11 @@ import { castFit, type SimContext } from '../sim/quality';
 import { clamp, keyframes } from '../sim/util';
 import { marketFee } from './contracts';
 import { roleClash } from './desk';
+import { airMoments, keepPromises, premiereLift, showCharacters, type Moment } from './links';
+import type { SaveWorld } from '../save/save';
 import type { PlaySave } from './state';
 import { moneyText } from './text';
+import { poolCharacter } from './characters';
 
 export interface ShowConcept { id: string; title: string; genre: string; minutes: 30 | 60; premise: string; /** What the readers think: 1–100, near the truth. */ read: number }
 export interface Season {
@@ -30,10 +33,16 @@ export interface Season {
   viewers?: number;
   cost: number; income: number;
   pulled?: true;
+  /** Its big moments (play/links.ts). */
+  moments?: Moment[];
+  /** Which pool characters were in it, once it is over: the show may lose some. */
+  who?: string[];
 }
 export interface Show {
   id: string; title: string; genre: string; minutes: 30 | 60; premise: string;
   networkId: string; runnerId?: string; regulars: string[];
+  /** personId → the pool character they play. */
+  characters?: Record<string, string>;
   /** Budget level: 1 = usual for the network. */
   scale: number;
   state: 'pilot' | 'passed' | 'ordered' | 'air' | 'waiting' | 'over';
@@ -53,7 +62,7 @@ export interface Show {
 }
 export interface TvState { shows: Show[]; next: number; flows: { week: number; amount: number; showId: string }[]; /** Showrunners whose worth you have seen. */ known: string[] }
 export interface TvNote { showId: string; title: string; body: string; attention: boolean; headline?: { key: string; vars: Record<string, string> } }
-export interface NewShow { concept: ShowConcept; networkId: string; runnerId?: string; regulars: string[]; scale: number }
+export interface NewShow { concept: ShowConcept; networkId: string; runnerId?: string; regulars: string[]; characters?: Record<string, string>; scale: number }
 
 export const tvOn = (ctx: SimContext) => ctx.cfg.tv.enabled && Object.keys(ctx.db.networks).length > 0;
 export const networksOn = (ctx: SimContext, year: number): Network[] => Object.values(ctx.db.networks).filter((n) => n.from <= year && (n.to ?? 9999) >= year);
@@ -129,12 +138,14 @@ export function showProblems(ctx: SimContext, play: PlaySave, n: NewShow): strin
   if (new Set(n.regulars).size !== ctx.cfg.tv.regulars) out.push(`Cast ${ctx.cfg.tv.regulars} different regulars.`);
   const free = new Set(regularOptions(ctx, play, n.concept.genre).map((o) => o.actor.id));
   if (n.regulars.some((id) => !free.has(id))) out.push('Someone in the cast isn’t free for the pilot.');
+  const chosen = Object.values(n.characters ?? {}), may = chosen.length ? new Set(showCharacters(ctx, play).map((c) => c.id)) : undefined;
+  if (may && (chosen.some((id) => !may.has(id)) || new Set(chosen).size < chosen.length)) out.push('One of those characters can’t be in this show.');
   if (n.runnerId && !showrunners(ctx, play).some((r) => r.person.id === n.runnerId && !r.busy)) out.push('That showrunner is busy.');
   if (net && pilotCost(ctx, { ...n, minutes: n.concept.minutes }, play.date) > play.cash) out.push('Not enough cash for the pilot.');
   return out;
 }
 
-const copy = (play: PlaySave): PlaySave => ({ ...play, ledger: play.ledger.map((l) => ({ ...l })), tv: { ...(play.tv ?? { next: 1, flows: [], known: [] }), shows: (play.tv?.shows ?? []).map((s) => ({ ...s, seasons: s.seasons.map((x) => ({ ...x, level: [...x.level] })) })) } });
+const copy = (play: PlaySave): PlaySave => ({ ...play, ledger: play.ledger.map((l) => ({ ...l })), tv: { ...(play.tv ?? { next: 1, flows: [], known: [] }), shows: (play.tv?.shows ?? []).map((s) => ({ ...s, seasons: s.seasons.map((x) => ({ ...x, level: [...x.level], ...(x.moments ? { moments: x.moments.map((m) => ({ ...m })) } : {}) })) })) } });
 function money(play: PlaySave, amount: number) {
   let l = play.ledger.find((x) => x.year === play.date.year);
   if (!l) { l = { year: play.date.year, spent: 0, marketing: 0, overhead: 0, theatrical: 0, ancillary: 0 }; play.ledger = [...play.ledger, l]; }
@@ -157,7 +168,7 @@ export function makePilot(ctx: SimContext, src: PlaySave, n: NewShow): PlaySave 
   const play = copy(src), now = absWeek(play.date), tv = play.tv!;
   play.bookings = [...play.bookings];
   const show: Show = { id: `tv${tv.next++}`, title: n.concept.title, genre: n.concept.genre, minutes: n.concept.minutes, premise: n.concept.premise, networkId: n.networkId, ...(n.runnerId ? { runnerId: n.runnerId } : {}),
-    regulars: n.regulars, scale: n.scale, state: 'pilot', answer: answerWeek(ctx, ctx.db.networks[n.networkId]!, now + ctx.cfg.tv.pilot.weeks), seasons: [], price: 1, sold: 0, made: 0 };
+    regulars: n.regulars, ...(n.characters && Object.keys(n.characters).length ? { characters: Object.fromEntries(Object.entries(n.characters).filter(([p]) => n.regulars.includes(p))) } : {}), scale: n.scale, state: 'pilot', answer: answerWeek(ctx, ctx.db.networks[n.networkId]!, now + ctx.cfg.tv.pilot.weeks), seasons: [], price: 1, sold: 0, made: 0 };
   money(play, -pilotCost(ctx, { ...n, minutes: n.concept.minutes }, play.date));
   // The first season's quality is settled when the pilot is shot; the concept's worth goes with it.
   show.seasons = [{ n: 1, order: 0, start: 0, quality: quality(ctx, play, show, conceptWorth(play, n.concept), 1), level: [], cost: 0, income: 0 }];
@@ -228,7 +239,7 @@ export function shopShow(ctx: SimContext, src: PlaySave, id: string, networkId: 
 // ─── The week ────────────────────────────────────────────────────────────────
 
 /** Money, episodes and answers. Changes `play` (its own copies of what it touches) and returns what to tell the player. */
-export function tvWeek(ctx: SimContext, play: PlaySave): TvNote[] {
+export function tvWeek(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>): TvNote[] {
   if (!play.tv?.shows.length) return [];
   const next = copy(play);
   play.ledger = next.ledger; play.tv = next.tv!; play.bookings = [...play.bookings];
@@ -258,16 +269,18 @@ export function tvWeek(ctx: SimContext, play: PlaySave): TvNote[] {
       else { s.state = 'passed'; delete s.answer; say(`${n.name} cancels ‘${s.title}’`, `After ${season.n} season${season.n === 1 ? '' : 's'} and ${s.made} episodes. You can offer it to one other network, or let it go.`, true, 'tv_cancelled'); }
       continue;
     }
-    if (s.state === 'ordered' && now >= season.start) s.state = 'air';
+    if (s.state === 'ordered' && now >= season.start) { s.state = 'air'; for (const x of keepPromises(play, s)) say(`‘${s.title}’ picks up where ‘${x.title}’ left off`, `Audiences were promised more: “${x.text}.” Now they have it.`, false, 'tv_kept'); }
     if (s.state !== 'air' || (k.may && play.date.week >= 51)) continue;
     // One episode.
     const want = Math.exp((season.quality - c.viewers.par) * c.viewers.perPoint) * (1 + (n.tastes[s.genre] ?? 0) * c.viewers.taste);
     const slot = Math.exp(new Rng(`${play.saveSeed}:tvslot:${s.id}:${season.n}`).normal(0, c.viewers.slotSd));
     const lead = ctx.db.actors[s.regulars[0]!];
     const before = season.level.at(-1) ?? (season.n > 1 ? s.seasons.at(-2)!.level.at(-1) ?? 1 : 1 + ((lead ? drawOf(ctx, lead, play.date) : 40) - 45) * c.viewers.draw);
-    const level = clamp((before + (want * slot - before) * c.viewers.settle) * Math.exp(dice.normal(0, c.viewers.weekSd)), 0.05, 5);
-    season.level.push(Math.round(level * 1000) / 1000);
-    const cost = episodeCost(ctx, s, y) + regularsCost(ctx, s, play.date), fee = episodeFee(ctx, s, y);
+    const level = clamp((before * (season.level.length ? 1 : premiereLift(ctx, play, world, s)) + (want * slot - before) * c.viewers.settle) * Math.exp(dice.normal(0, c.viewers.weekSd)), 0.05, 5);
+    const big = airMoments(ctx, play, s);
+    season.level.push(Math.round(level * big.lift * 1000) / 1000);
+    for (const m of big.aired) if (m.kind === 'death' || m.kind === 'crossover') notes.push({ showId: s.id, title: '', body: '', attention: false, headline: { key: `tv_${m.kind}`, vars: { show: s.title, network: n.shortName ?? n.name, character: (m.who && poolCharacter(ctx, play, m.who)?.name) || '', other: play.tv.shows.find((x) => x.id === m.with)?.title ?? '' } } });
+    const cost = episodeCost(ctx, s, y) + regularsCost(ctx, s, play.date) + big.cost, fee = episodeFee(ctx, s, y);
     money(play, -cost); money(play, fee);
     season.cost += cost; season.income += fee; s.made++;
     const pulled = k.may && season.level.length === c.pull.after && !s.ending && level < c.pull.below - n.patience * c.renew.patience && dice.chance(c.pull.chance);
@@ -286,6 +299,11 @@ export function tvWeek(ctx: SimContext, play: PlaySave): TvNote[] {
       if (d) fame.push({ personId: id, date: play.date, stat: 'draw', delta: d, kind: 'fame', reason: `Season ${season.n} of ‘${s.title}’`, sourceId: s.id });
     }
     if (fame.length) play.statChanges = [...play.statChanges, ...fame];
+    // Whoever died leaves when the season is done.
+    const inIt = Object.values(s.characters ?? {});
+    if (inIt.length) season.who = inIt;
+    const gone = new Set((season.moments ?? []).flatMap((m) => (m.kind === 'death' && m.done && m.personId ? [m.personId] : [])));
+    if (gone.size) { s.regulars = s.regulars.filter((id) => !gone.has(id)); s.characters = Object.fromEntries(Object.entries(s.characters ?? {}).filter(([id]) => !gone.has(id))); }
     // Old seasons keep their average only, so long games stay small.
     for (const old of s.seasons.slice(0, -1)) if (old.level.length > 1) old.level = [Math.round((old.level.reduce((a, b) => a + b, 0) / old.level.length) * 1000) / 1000];
     if (!k.secret && s.made >= c.reruns.from && s.made > s.sold) {

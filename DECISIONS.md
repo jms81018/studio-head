@@ -314,3 +314,14 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - Known faces charge extra for television, so film stars rarely pay for themselves in a show.
 - A show turned down or cancelled can be offered to one other network, once.
 - Shows have their own lines in the books and count in the year's profit.
+
+## Television step T2: stories that cross between shows and films (built, off)
+
+- **One timeline** (`engine/play/links.ts`): every film and season with a pool character in it. A regular can play a pool character, and a
+  character can be in one running show at a time.
+- **Up to four big moments a season:** a guest from our films, a crossover week between two of our shows, a death, a cliffhanger, or a lead-in to
+  a film. A death on television counts in films too. A cliffhanger is a promise to audiences, kept by the next season or a film.
+- **What carries over:** how well liked the last title with the same people was, how many saw it and how long ago. For a film it is worth at
+  most 10 hype points either way, for a premiere at most 15% of its viewers. The player chooses how much a film leans on it (homework).
+- **The effect is off** (`tv.links.enabled`), as is television itself, until the owner has seen it measured. It replaces the character pool's
+  separate popularity and crossover step. The estimates, the hype meter and opening night read the same stored figure.

@@ -1,6 +1,7 @@
 import { ShowsPage } from './Shows';
 import { DealsPage } from './Deals';
 import { CharactersPage } from './Characters';
+import { UniversePage } from './Universe';
 import { PlayerPage } from './PlayerPage';
 import { posterFor } from '../../../engine';
 import { useEffect, useMemo, useState } from 'react';
@@ -60,6 +61,7 @@ export function Hub() {
       {g.view.kind === 'board' && <BoardPage />}
       {g.view.kind === 'deals' && <DealsPage />}
       {g.view.kind === 'shows' && <ShowsPage />}
+      {g.view.kind === 'universe' && <UniversePage />}
       {g.view.kind === 'agents' && <AgentsPage agentId={g.view.agentId} />}
       {g.view.kind === 'person' && <PersonPage personId={g.view.personId} />}
       {g.view.kind === 'player' && <PlayerPage />}

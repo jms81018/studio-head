@@ -2,6 +2,7 @@ import type { StoryCard } from '../sim/story';
 import type { StoryReport } from './storyplay';
 import type { PlayerCharacter } from './player';
 import type { Deal, RivalDeal, Talks } from './contracts';
+import type { Homework } from './links';
 import type { TvState } from './tv';
 import type { Canon } from './canon';
 import type { FanTake, Verdict } from './portrayal';
@@ -187,6 +188,10 @@ export interface Production {
   replaceCost?: number;
   /** personId → the lead fee agreed in a deal, for people hired under one. */
   dealFees?: Record<string, number>;
+  /** How much it leans on the title before it (play/links.ts). Absent: better if you've seen it. */
+  homework?: Homework;
+  /** Hype points from that title, brought up to date weekly. Absent while links are off. */
+  linked?: number;
   /** What fans made of a pool character's casting, on the day. */
   fans?: FanTake;
   /** How its story went down, from release week. */

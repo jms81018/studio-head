@@ -602,7 +602,10 @@
     "viewers": { "par": 67, "perPoint": 0.03, "taste": 0.008, "slotSd": 0.25, "draw": 0.008, "settle": 0.12, "weekSd": 0.05 },
     "pull": { "after": 7, "below": 0.75, "chance": 0.7 },
     "renew": { "need": 1.12, "patience": 0.003, "perCut": 1.2, "steep": 8 },
-    "abroad": 0.1, "reruns": { "from": 88, "perEpisode": 450000, "quarters": 20, "finale": 0.15 }, "fame": { "perLevel": 8, "max": 6 }
+    "abroad": 0.1, "reruns": { "from": 88, "perEpisode": 450000, "quarters": 20, "finale": 0.15 }, "fame": { "perLevel": 8, "max": 6 },
+    "moments": { "max": 4, "guestFee": 1.5, "lift": { "guest": 0.08, "crossover": 0.12, "death": 0.1, "cliffhanger": 0.05, "leads_into": 0.03 } },
+    "links": { "_readme": "T2: what one title does for the next. OFF until measured and approved.", "enabled": false, "points": 10, "premiere": 0.15, "fadeWeeks": 156, "setup": 2, "broken": 4,
+      "homework": { "alone": { "gain": 0.5, "newcomers": 0 }, "better": { "gain": 1, "newcomers": 1 }, "essential": { "gain": 1.6, "newcomers": 5 } } }
   },
   "contracts": {
     "_readme": "Deals for several films (docs/proposals/contracts.md, C1). OFF until the owner has seen it measured. A deal's price holds today's fee plus `foresight` of where the person's fee is heading over its years. advanceShare of the first fee is paid at signing and taken off it; payoutShare of every unused film is due when the deal ends.",

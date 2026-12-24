@@ -50,3 +50,5 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 
 7. **Should television be switched on?** The first step is built and off. A trial bot running four shows at a major makes about $11M a year
    when it chooses well and $3M when it doesn't. The 300-game test comes next.
+8. **Shows and films that affect each other** (`tv.links.enabled`): built, off, not measured yet. It can only matter once television is on, so
+   it is measured after question 7 is settled.

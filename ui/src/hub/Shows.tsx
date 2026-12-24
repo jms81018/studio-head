@@ -3,6 +3,7 @@ import { episodeCost, episodeFee, fromAbsWeek, liveShows, networksOn, pilotCost,
 import { dateLabel, money } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { PersonLink } from './Talent';
+import { MOMENTS, momentOptions, momentText, poolCharacter, showCharacters } from '../../../engine';
 
 const grade = (n: number) => (n >= 78 ? 'A' : n >= 66 ? 'B' : n >= 54 ? 'C' : n >= 42 ? 'D' : 'F');
 const KIND = { broadcast: 'Broadcast', cable: 'Cable', premium: 'Premium cable', streaming: 'Streaming' };
@@ -46,8 +47,8 @@ export function ShowsPage() {
               <tr><td>An episode costs</td><td>{money(episodeCost(ctx, s, year) + regularsCost(ctx, s, save.date))}, they pay {money(episodeFee(ctx, s, year))}</td></tr>
             </tbody></table>
             <div>{ctx.cfg.tv.kinds[n.kind]!.secret ? <p className="sub">The network keeps the figures to itself.</p> : <Levels show={s} />}
-              <p>{s.regulars.map((id, i) => <span key={id}>{i ? ', ' : ''}<PersonLink id={id} /></span>)}{s.runnerId && <span className="sub">. Run by {(() => { const p = ctx.db.executives[s.runnerId]; return p ? `${p.name.first} ${p.name.last}` : 'nobody'; })()}</span>}</p>
-              <p className="sub">{s.premise}</p></div>
+              <p>{s.regulars.map((id, i) => <span key={id}>{i ? ', ' : ''}<PersonLink id={id} />{s.characters?.[id] && <span className="sub"> as {poolCharacter(ctx, save, s.characters[id]!)?.name}</span>}</span>)}{s.runnerId && <span className="sub">. Run by {(() => { const p = ctx.db.executives[s.runnerId]; return p ? `${p.name.first} ${p.name.last}` : 'nobody'; })()}</span>}</p>
+              <p className="sub">{s.premise}</p><Moments show={s} run={run} /></div>
             <div className="showdo">
               {s.state === 'passed' && !s.moved && <><select aria-label={`Offer ${s.title} to`} value={to} onChange={(e) => setTo(e.target.value)}><option value="">Another network…</option>{networksOn(ctx, year).filter((o) => o.id !== s.networkId).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
                 <button type="button" disabled={!to} onClick={() => run(() => { g.tv({ do: 'shop', id: s.id, networkId: to }); setTo(''); })}>Offer it</button></>}
@@ -69,6 +70,22 @@ export function ShowsPage() {
   );
 }
 
+/** This season's big moments: what is booked, and what could be. */
+function Moments({ show, run }: { show: Show; run: (f: () => void) => void }) {
+  const g = useGame();
+  const ctx = playContext(ctxOf(g)!, g.save!), save = g.save!;
+  const [pick, setPick] = useState('');
+  const x = seasonOf(show), options = momentOptions(ctx, save, g.world, show), booked = [...(x?.moments ?? [])].sort((a, b) => a.ep - b.ep);
+  if (!options.length && !booked.length) return null;
+  const chosen = options[Number(pick)];
+  return <div className="moments">
+    {booked.map((m) => <div key={m.kind}><b>Episode {m.ep}</b> {momentText(ctx, save, m)}{m.done ? <span className="sub"> aired</span> : <> <button type="button" className="namelink" onClick={() => run(() => g.tv({ do: 'drop', id: show.id, kind: m.kind }))}>Drop</button></>}</div>)}
+    {options.length > 0 && <div className="row"><select aria-label={`Book a moment in ${show.title}`} value={pick} onChange={(e) => setPick(e.target.value)}><option value="">Book a big moment…</option>
+      {Object.entries(MOMENTS).map(([k, label]) => { const l = options.map((o, i) => ({ o, i })).filter(({ o }) => o.kind === k); return l.length ? <optgroup key={k} label={label}>{l.map(({ o, i }) => <option key={i} value={i}>{o.label}{o.fee ? `, ${money(o.fee)}` : ''}</option>)}</optgroup> : null; })}</select>
+      <button type="button" disabled={!chosen} onClick={() => run(() => { g.tv({ do: 'moment', id: show.id, moment: chosen! }); setPick(''); })}>Book it</button></div>}
+  </div>;
+}
+
 /** Idea, network, showrunner and three regulars. */
 function PilotForm({ close }: { close: () => void }) {
   const g = useGame();
@@ -79,13 +96,15 @@ function PilotForm({ close }: { close: () => void }) {
   const [runnerId, setRunner] = useState('');
   const [cast, setCast] = useState<string[]>([]);
   const [scale, setScale] = useState(1);
+  const [as, setAs] = useState<Record<string, string>>({});
   const [by, setBy] = useState<'fit' | 'draw' | 'fee'>('fit');
   const [error, setError] = useState('');
   const concept = ideas.find((c) => c.id === pick);
   const options = useMemo(() => (concept ? regularOptions(ctx, save, concept.genre) : []), [g.base, save, concept?.genre]);
   const shown = [...options].sort((a, b) => (by === 'fee' ? a.fee - b.fee : b[by] - a[by])).slice(0, 60);
   if (!concept) return <p className="h-empty">No ideas on the desk. New ones come each quarter. <button type="button" onClick={close}>Close</button></p>;
-  const n = { concept, networkId, ...(runnerId ? { runnerId } : {}), regulars: cast, scale };
+  const people = showCharacters(ctx, save), parts = Object.fromEntries(cast.flatMap((id) => (as[id] ? [[id, as[id]!]] : [])));
+  const n = { concept, networkId, ...(runnerId ? { runnerId } : {}), regulars: cast, characters: parts, scale };
   const problems = showProblems(ctx, save, n), max = ctx.cfg.tv.regulars;
   const draft = { networkId, minutes: concept.minutes, scale, price: 1, regulars: cast, seasons: [] };
   const cost = episodeCost(ctx, draft, save.date.year) + regularsCost(ctx, draft, save.date);
@@ -108,6 +127,7 @@ function PilotForm({ close }: { close: () => void }) {
           <label>Network <select value={networkId} onChange={(e) => setNetwork(e.target.value)}>{nets.map((x) => <option key={x.id} value={x.id}>{x.name}, {ctx.cfg.tv.kinds[x.kind]!.order} episodes</option>)}</select></label>
           <label>Showrunner <select value={runnerId} onChange={(e) => setRunner(e.target.value)}><option value="">The writers’ room</option>{showrunners(ctx, save).map((r) => <option key={r.person.id} value={r.person.id} disabled={r.busy}>{r.person.name.first} {r.person.name.last}{r.busy ? ' (busy)' : r.known ? `, ran a show for us: ${grade(r.known)}` : ''}</option>)}</select></label>
           <label>Budget <select value={scale} onChange={(e) => setScale(Number(e.target.value))}><option value={0.8}>Tight</option><option value={1}>Usual</option><option value={1.3}>Generous</option></select></label>
+          {cast.map((id) => { const a = ctx.db.actors[id]!; return <label key={id}>{a.name.first} {a.name.last} plays <select value={as[id] ?? ''} onChange={(e) => setAs({ ...as, [id]: e.target.value })}><option value="">Someone new</option>{people.filter((c) => c.id === as[id] || !Object.values(parts).includes(c.id)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>; })}
           <table className="kv"><tbody>
             <tr><td>Pilot, due now</td><td><b>{money(pilotCost(ctx, { networkId, scale, regulars: cast, minutes: concept.minutes }, save.date))}</b></td></tr>
             <tr><td>Each episode costs</td><td>{money(cost)}</td></tr><tr><td>They would pay</td><td>{money(episodeFee(ctx, draft, save.date.year))}</td></tr>

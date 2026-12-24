@@ -184,6 +184,9 @@
   "tv_renewed": ["‘{show}’ will be back on {network}", "{network} renews ‘{show}’"],
   "tv_cancelled": ["{network} cancels ‘{show}’", "‘{show}’ is off the air at {network}"],
   "tv_finale": ["‘{show}’ says goodbye", "Viewers see off ‘{show}’ on {network}"],
+  "tv_kept": ["‘{show}’ picks up the thread on {network}"],
+  "tv_death": ["Viewers in shock: {character} dies on ‘{show}’", "‘{show}’ kills off {character}"],
+  "tv_crossover": ["‘{show}’ and ‘{other}’ share one story this week", "Worlds meet as ‘{show}’ crosses over with ‘{other}’"],
   "tv_reruns": ["{studio} sells ‘{show}’ into reruns", "‘{show}’ will never be off the air again"],
   "rival_deal": [
     "{star} signs for several pictures at {studio}",

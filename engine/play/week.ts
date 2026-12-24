@@ -14,6 +14,7 @@ import { deadProblems, noteCanon, openingPoints, promisePeople, promisesWeek } f
 import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx, marketCtx, ownView, useDeals } from './contracts';
 import { replaceQuote, swapPerson } from './replace';
 import { tvOn, tvWeek } from './tv';
+import { linkedSlate } from './links';
 import { castMatches, fansOnCast, noteVerdicts } from './portrayal';
 import { characterProblems, characterStatus, crossoverSources, noteCharacterFates, poolCharacter } from './characters';
 import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
@@ -916,6 +917,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const cfg = ctx.cfg;
   const s = cfg.studioSim;
   const studio = ctx.db.studios[play.studioId]!;
+  play.slate = linkedSlate(ctx, play, world);
   const rng = new Rng(`${play.saveSeed}:week:${now}`);
   const firstItem = play.nextId;
   // Never the same text twice: memos against the whole in-tray, headlines against the last two months.
@@ -1514,10 +1516,11 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (signed) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:dealnews:${now}`), 'rival_deal', { star: personName(ctx, signed.personId), studio: ctx.db.studios[signed.studioId]!.name }, usedNews, '', monthOf(date)));
   }
   // Television: this week's episodes, answers and money.
-  if (!play.over && tvOn(ctx)) tvWeek(ctx, play).forEach((n, i) => {
-    play.inbox.push({ id: RIGHTS_IDS + now * 100 + 70 + (i % 10), date, kind: 'tv', title: n.title, body: n.body, attention: n.attention });
+  if (!play.over && tvOn(ctx)) tvWeek(ctx, play, world).forEach((n, i) => {
+    if (n.title) play.inbox.push({ id: RIGHTS_IDS + now * 100 + 70 + (i % 10), date, kind: 'tv', title: n.title, body: n.body, attention: n.attention });
     if (n.headline) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:tvnews:${now}:${n.showId}`), n.headline.key, { ...n.headline.vars, studio: studio.name }, usedNews, '', monthOf(date)));
   });
+  play.slate = linkedSlate(ctx, play, world);
   // 11. Promises to the audience.
   if (!play.over) {
     const dice = new Rng(`${play.saveSeed}:promises:${now}`);

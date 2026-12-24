@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ARCHETYPE_NAMES, characterPool, characterProfile, fromAbsWeek, bondsOf, canonOf, promisePeople, rightsNote, traitRights, worldwide } from '../../../engine';
+import { ARCHETYPE_NAMES, characterPool, characterProfile, fromAbsWeek, bondsOf, canonOf, promisePeople, rightsNote, traitRights, worldwide, timeline, tvOn } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { Portrait } from '../components/Portrait';
@@ -23,6 +23,7 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
   const bonds = p ? bondsOf(ctx, save, p.character.id) : [];
   const promises = [...canonOf(save).promises].reverse();
   const best = p?.players[0];
+  const seasons = p && tvOn(ctx) ? timeline(ctx, save, g.world).filter((e) => e.kind === 'season' && e.characters.includes(p.character.id)) : [];
   const died = p?.status.event;
   return (
     <div className="personpage charpage">
@@ -54,6 +55,7 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
           <div className="well scrolltable">{p.films.length ? <table className="h-table num"><thead><tr><th>Year</th><th>Film</th><th>Played by</th><th>Part</th><th className="r">Worldwide</th><th className="r">Critics</th><th className="r">Audience</th></tr></thead><tbody>
             {p.films.map((x) => <tr key={`${x.film.id}${x.personId}`}><td>{x.film.year}</td><td><b>{x.film.title}</b></td><td>{person(x.personId)}</td><td>{x.role.replace('_', '-')}</td><td className="r">{money(worldwide(x.film))}</td><td className="r">{x.film.criticScore}</td><td className="r">{x.film.audienceScore}</td></tr>)}
           </tbody></table> : <p className="story">Never on screen. Put them in a film from the casting step.</p>}</div></section>}
+        {seasons.length > 0 && <section className="pn"><h3 className="bar">Television<small>{seasons.length}</small></h3><div className="well">{seasons.map((e) => <div key={e.id} className="story"><b>{e.title}</b> <span className="sub">{dateLabel(fromAbsWeek(e.week))}</span></div>)}</div></section>}
       </div>
       {p && <div className="side">
         <section className="pn"><h3 className="bar">Played by</h3><div className="sec">{p.players.length ? p.players.map((x) => { const a = ctx.db.actors[x.personId]; return <div key={x.personId} className="row charwho">{a && <Portrait person={a} size={40} />}<span>{person(x.personId)}<em className="sub"> {x.films} film{x.films === 1 ? '' : 's'}, audiences {x.audience}{((v) => v && <> · {v.value >= 40 ? 'fans love them in it' : v.value >= 0 ? 'fans accept them' : v.value > -40 ? 'fans aren\'t convinced' : 'fans want someone else'}</>)((save.verdicts ?? []).filter((v) => v.characterId === p.character.id && v.personId === x.personId).at(-1))}</em></span></div>; }) : <p className="sub">Nobody yet.</p>}</div></section>

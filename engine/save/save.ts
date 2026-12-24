@@ -47,7 +47,7 @@ const ToldSchema = z.object({
   voices: z.array(z.object({ criticId: z.string(), good: z.boolean(), text: z.string() })),
 });
 const ProductionSchema = z.object({
-  dealFees: z.record(z.string(), z.number()).optional(), replaceCost: z.number().optional(),
+  dealFees: z.record(z.string(), z.number()).optional(), replaceCost: z.number().optional(), homework: z.enum(['alone', 'better', 'essential']).optional(), linked: z.number().optional(),
   fans: z.object({ characterId: z.string(), personId: z.string(), score: z.number(), mood: z.enum(['love', 'warm', 'split', 'backlash']), instead: z.string().optional(), why: z.string(), points: z.number() }).optional(),
   told: ToldSchema.optional(),
   id: z.string(), pitch: PitchSchema, directorId: z.string(),
@@ -172,10 +172,11 @@ const PlaySaveSchema = z.object({
   tv: z.object({
     next: z.number().int(), known: z.array(z.string()), flows: z.array(z.object({ week: z.number().int(), amount: z.number(), showId: z.string() })),
     shows: z.array(z.object({
-      id: z.string(), title: z.string(), genre: z.string(), minutes: z.union([z.literal(30), z.literal(60)]), premise: z.string(), networkId: z.string(), runnerId: z.string().optional(), regulars: z.array(z.string()), scale: z.number(),
+      id: z.string(), title: z.string(), genre: z.string(), minutes: z.union([z.literal(30), z.literal(60)]), premise: z.string(), networkId: z.string(), runnerId: z.string().optional(), regulars: z.array(z.string()), characters: z.record(z.string(), z.string()).optional(), scale: z.number(),
       state: z.enum(['pilot', 'passed', 'ordered', 'air', 'waiting', 'over']), answer: z.number().int().optional(), price: z.number(), ending: z.literal(true).optional(), moved: z.literal(true).optional(),
       why: z.enum(['passed', 'cancelled', 'pulled', 'ended']).optional(), sold: z.number().int(), made: z.number().int(),
-      seasons: z.array(z.object({ n: z.number().int(), order: z.number().int(), start: z.number().int(), quality: z.number(), level: z.array(z.number()), viewers: z.number().optional(), cost: z.number(), income: z.number(), pulled: z.literal(true).optional() })),
+      seasons: z.array(z.object({ n: z.number().int(), order: z.number().int(), start: z.number().int(), quality: z.number(), level: z.array(z.number()), viewers: z.number().optional(), cost: z.number(), income: z.number(), pulled: z.literal(true).optional(), who: z.array(z.string()).optional(),
+        moments: z.array(z.object({ kind: z.enum(['guest', 'crossover', 'death', 'cliffhanger', 'leads_into']), ep: z.number().int(), who: z.string().optional(), with: z.string().optional(), personId: z.string().optional(), fee: z.number().optional(), done: z.literal(true).optional() })).optional() })),
     })),
   }).optional(),
   talks: z.array(z.object({ personId: z.string(), rounds: z.number().int(), week: z.number().int(), coolUntil: z.number().int().optional() })).optional(),
