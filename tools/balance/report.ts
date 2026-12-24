@@ -15,6 +15,7 @@ import {
   BalanceConfig, BOT_SKILLS, budgetNeeded, castFit, convertMoney, defaultBalance, generatePitch, generateTalent, loadPacks,
   personStatsAt, priceIndex, Rng, runStudio, simulateFilm, typicalMarketing, withTalent,
   type Actor, type BotSkill, type FilmPlan, type SimContext, type Studio, type StudioRun,
+  scoredBeats,
 } from '../../engine';
 import { fsPackSource } from '../../platform/node/fsPackSource';
 
@@ -341,7 +342,7 @@ for (let i = 0; i < marketFilms; i++) {
   const cast = [{ personId: lead.id, role: anim ? 'voice' as const : 'lead' as const }];
   for (let k = 0; k < 2 && others.length; k++) cast.push({ personId: others.splice(mrng.int(0, others.length - 1), 1)[0]!.id, role: anim && k === 0 ? 'voice' : 'supporting' } as never);
   const plan: FilmPlan = { ...stub, cast };
-  const beats = Object.keys(ctx.db.story_beats);
+  const beats = scoredBeats(ctx).map((b) => b.id);
   const r = simulateFilm(ctx, {
     plan, beatIds: [mrng.pick(beats), mrng.pick(beats)],
     release: { date: { year, week: date.week + mrng.int(20, 22) }, marketing: Math.round(typicalMarketing(ctx, genre, year) * pitch.script.scope * mrng.range(0.5, 1.5)) },

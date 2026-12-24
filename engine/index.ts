@@ -67,6 +67,7 @@ export * from './play/books';
 export * from './play/industry';
 export * from './play/casting';
 export * from './sim/parts';
+export * from './sim/story';
 export * from './world/universe';
 export * from './content/leaks';
 export * from './play/gossip';

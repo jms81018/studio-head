@@ -24,6 +24,9 @@ export interface BeatsOutcome {
   sequelSetup: number;
 }
 
+/** The beats that change a film. The rest are only told (story booking, stage S1). */
+export const scoredBeats = (ctx: SimContext): StoryBeat[] => Object.values(ctx.db.story_beats).filter((b) => !b.storyOnly);
+
 /** Can this beat go in this film? */
 export function beatAllowed(beat: StoryBeat, genreId: string, isFranchise: boolean): string | null {
   if (beat.genres && !beat.genres.includes(genreId)) return 'not available for this genre';

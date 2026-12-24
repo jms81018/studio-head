@@ -296,7 +296,7 @@ Next actions:
       (`docs/proposals/people-records.md`); until then the screens say which year they count from.
       **Planned slates** (a universe's own upcoming films, logos and posters): approved, plan in `docs/proposals/real-slate.md`. **All 4 steps built; the slate stays switched off** until its 300-game test is shown to the owner. Logos and posters show now, and logos change by date. The limit on films at once grows with studio size.
       **Break-even and a real payoff**: **built**. A break-even figure and expected range on the greenlight sheet, campaign screen and opening night; the fallout shows projected profit or loss, the chairman's reaction, stars' new asking prices and the film's place among its director's.
-      **Booking the story** (six segments, beats with people, payoffs, facts that carry over): `docs/proposals/story.md`, **approved**. S1 to S3 after the break-even and payoff screens and before the player character; S4 with the character pool; S5 with television. S2 is measured and shown to the owner before it is switched on.
+      **Booking the story** (six segments, beats with people, payoffs, facts that carry over): `docs/proposals/story.md`, **approved**. **S1 built**: the Story step, 128 moments, quick fill. S2 and S3 next, before the player character; S4 with the character pool; S5 with television. S2 is measured and shown to the owner before it is switched on.
       **Main menu**: **built** (marquee logo A, Continue card, star photo). **Player character**, next:
       `docs/proposals/player-character.md` (approved, including producers and executives; background bonuses and casting yourself
       stay proposals; rivals can't hire you).

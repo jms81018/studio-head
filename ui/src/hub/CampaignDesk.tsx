@@ -1,3 +1,4 @@
+import { StoryLines } from '../play/StoryStep';
 import { useMemo, useState } from 'react';
 import {
   absWeek, campaignOf, expectedCost, outlookFor, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
@@ -103,6 +104,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
             </tbody></table>
             <p className="sub">Charisma sells it. A big ego can turn an interview sour, and someone who can't keep a secret may give the plot away, which can hurt or help.</p>
           </section>
+          <section className="panel"><h2>The story</h2><StoryLines ctx={ctx} film={p} /></section>
         </div>
         <aside className="sheet panel">
           <h2>Spend</h2>

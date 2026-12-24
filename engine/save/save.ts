@@ -44,6 +44,7 @@ const ProductionSchema = z.object({
   id: z.string(), pitch: PitchSchema, directorId: z.string(),
   cast: z.array(z.object({ personId: z.string(), role: z.enum(['lead', 'co_lead', 'supporting', 'ensemble', 'cameo', 'voice']), characterId: z.string().optional(), partId: z.string().optional(), as: z.string().optional() })),
   budget: z.number(), beatIds: z.array(z.string()), marketing: z.number(), greenlit: GameDate, release: GameDate,
+  story: z.array(z.object({ segment: z.enum(['opening', 'middle', 'setpiece', 'climax', 'ending', 'credits']), beatId: z.string().nullable(), who: z.record(z.string(), z.string()), way: z.number().int() })).optional(),
   content: z.object({ violence: z.number().int(), language: z.number().int(), sex: z.number().int(), drugs: z.number().int() }).partial().optional(),
   schedule: z.object({ shootStart: z.number().int(), wrap: z.number().int(), ready: z.number().int() }),
   costs: z.object({ script: z.number(), production: z.number(), fees: z.number(), marketing: z.number() }),

@@ -7,7 +7,7 @@ import { slateCovers, submissionsSetting, bidFor, withdrawBid, type BidLevel, ac
   type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
 } from '../../../engine';
 import { saveStore } from '../platform/desktop';
-import type { BalanceConfig, ContentChoice } from '../../../engine';
+import type { BalanceConfig, ContentChoice, StoryCard } from '../../../engine';
 
 /**
  * Development builds only: `?set=production.incidents.enabled=true` (repeatable) changes a balance
@@ -37,7 +37,7 @@ import { stopSet, useOptions } from './options';
  * every rule lives in the engine (engine/play).
  */
 /** The greenlight sheet's step. */
-export type Phase = 'pitch' | 'director' | 'cast' | 'production' | 'release';
+export type Phase = 'pitch' | 'director' | 'cast' | 'production' | 'story' | 'release';
 
 /** Which screen the app shows: the main menu and its screens, or the running game. */
 export type Screen = 'menu' | 'new' | 'load' | 'editor' | 'pictures' | 'mods' | 'options' | 'credits' | 'game';
@@ -77,6 +77,8 @@ export interface Draft {
   /** Production budget as a multiple of what the script needs. */
   budgetRatio: number;
   beatIds: string[];
+  /** The story as booked; undefined = the script's own draft. */
+  story?: StoryCard;
   /** When the trailer runs (step 8c); omitted = standard. */
   trailer?: TrailerTiming;
   /** Content levels (step 8b); omitted tags stay at the genre's usual level. */
@@ -88,7 +90,7 @@ export interface Draft {
 /** A fresh draft for a script. One of the studio's own projects brings its director, cast and date with it. */
 export function draftFor(ctx: SimContext, save: PlaySave, o: PitchOffer & Partial<HeldScript> & Partial<StudioProject>): Partial<Draft> {
   const project = o.planId ? (o as StudioProject) : undefined;
-  if (!project) return { offer: o, directorId: o.director?.id, cast: [], suggested: undefined, beatIds: [], budgetRatio: 1, marketing: undefined, release: undefined };
+  if (!project) return { offer: o, directorId: o.director?.id, cast: [], suggested: undefined, beatIds: [], story: undefined, budgetRatio: 1, marketing: undefined, release: undefined };
   const script = o.pitch.script;
   const plan = draftPlan(save, o.pitch, o.budgetNeeded);
   const director = directorOptions(ctx, save, plan).find((d) => d.director.id === project.directorId && !d.busy)?.director.id;
@@ -98,7 +100,7 @@ export function draftFor(ctx: SimContext, save: PlaySave, o: PitchOffer & Partia
   const cast = scriptParts(ctx, script).map((p) => project.cast.find((c) => c.partId === p.id && free(c)) ?? null);
   const release = projectRelease(ctx, save, project);
   const marketing = suggestedMarketing(ctx, ctx.db.genres[script.genre]!, script.scope, release.year);
-  return { offer: o, directorId: director, cast, suggested: undefined, beatIds: [], budgetRatio: 1, marketing, release };
+  return { offer: o, directorId: director, cast, suggested: undefined, beatIds: [], story: undefined, budgetRatio: 1, marketing, release };
 }
 
 const emptyDraft = (): Draft => ({ cast: [], budgetRatio: 1, beatIds: [] });
@@ -558,7 +560,7 @@ export const useGame = create<GameState>((set, get) => {
       const cast = d.cast.filter((c): c is CastSlot => c !== null);
       return {
         pitch: d.offer.pitch, directorId: d.directorId, cast, budget: Math.round(d.offer.budgetNeeded * d.budgetRatio),
-        beatIds: d.beatIds, ...(d.content ? { content: d.content } : {}), ...(d.trailer ? { trailer: d.trailer } : {}), marketing: d.marketing, release: d.release,
+        beatIds: d.beatIds, ...(d.story ? { story: d.story } : {}), ...(d.content ? { content: d.content } : {}), ...(d.trailer ? { trailer: d.trailer } : {}), marketing: d.marketing, release: d.release,
       };
     },
 

@@ -371,6 +371,8 @@ export const CharacterType = z.object({
   name: z.string().min(1),
   /** Genres it belongs to; empty = any. */
   genres: z.array(Id).default([]),
+  /** "villain" when they stand against the lead. */
+  side: z.enum(['villain']).optional(),
   /** Tiers it can fill (voice leads use "lead"). */
   roles: z.array(z.enum(['lead', 'co_lead', 'supporting', 'ensemble', 'cameo'])).min(1),
   gender: z.enum(['male', 'female', 'any']).default('any'),
@@ -647,6 +649,10 @@ export type Critic = z.infer<typeof Critic>;
 
 // ─── Story beats ─────────────────────────────────────────────────────────────
 
+/** The six parts of a film, in order. */
+export const StorySegment = z.enum(['opening', 'middle', 'setpiece', 'climax', 'ending', 'credits']);
+export type StorySegment = z.infer<typeof StorySegment>;
+
 /**
  * A key story moment the player can book (twist, death, cameo...).
  * Quality effect = quality.base + quality.skill × (director execution − 60) / 40, ± quality.sd:
@@ -657,7 +663,7 @@ export const StoryBeat = z.object({
   name: z.string().min(1),
   category: z.enum(['twist', 'death', 'cameo', 'villain', 'post_credits', 'sequel_setup', 'romance', 'ending', 'other']),
   description: z.string().default(''),
-  quality: z.object({ base: z.number(), skill: z.number(), sd: z.number().min(0) }),
+  quality: z.object({ base: z.number(), skill: z.number(), sd: z.number().min(0) }).default({ base: 0, skill: 0, sd: 0 }),
   /** Percent change to opening-weekend interest. */
   hype: z.number().default(0),
   /** Audience score points. */
@@ -671,6 +677,47 @@ export const StoryBeat = z.object({
   genres: z.array(Id).optional(),
   /** Content tags this beat adds (violence, language, sex, drugs), used by ratings in step 8. */
   tags: z.record(z.string(), z.number()).default({}),
+  // ── Story booking (docs/proposals/story.md) ──
+  /** Heading it is listed under on the Story step. */
+  group: z.string().default('Any genre'),
+  /** Parts of the film it can fill. */
+  segments: z.array(StorySegment).min(1).default(['middle']),
+  /** Genres it is at home in; empty = any. Elsewhere it is allowed, and a gamble. */
+  home: z.array(Id).default([]),
+  /** Kinds of story it is at home in, whatever the genre ("heist"). */
+  kinds: z.array(z.string()).default([]),
+  /** The people it needs: one letter each, used in `ways`. */
+  roles: z.array(z.object({
+    key: z.string().regex(/^[a-z]$/, 'role key must be one letter'),
+    want: z.enum(['hero', 'villain', 'other', 'support', 'cameo']).optional(),
+    /** Grown-up characters only. Every romance uses it. */
+    adult: z.boolean().default(false),
+  })).default([]),
+  /** How it can go, as sentences: "{a} dies saving {b}". A way needs only the people it names. */
+  ways: z.array(z.string().min(1)).default([]),
+  /** Roles who are dead afterwards, and roles who may be dead already (they come back). */
+  dies: z.array(z.string()).default([]),
+  returns: z.array(z.string()).default([]),
+  /** Moments that don't belong in the same film. Allowed, but no draft or quick fill mixes them. */
+  fights: z.array(Id).default([]),
+  /** What it asks of its first person. */
+  skill: z.enum(['range', 'charisma', 'action', 'comedy', 'drama']).optional(),
+  /** Quick-fill styles that favour it. */
+  styles: z.array(z.enum(['crowd', 'critics', 'shock', 'series'])).default([]),
+  /** Told, but worth nothing yet: it never counts as one of the film's scored beats. */
+  storyOnly: z.boolean().default(false),
   ext: Ext,
 });
 export type StoryBeat = z.infer<typeof StoryBeat>;
+
+/** A kind of story a script can be, across genres: "Heist". A script whose title or logline has one of its words is that kind. */
+export const StoryKind = z.object({
+  id: Id,
+  name: z.string().min(1),
+  /** What story_beats.json calls it in `kinds`. */
+  key: z.string().min(1),
+  genres: z.array(Id).min(1),
+  words: z.array(z.string()).default([]),
+  ext: Ext,
+});
+export type StoryKind = z.infer<typeof StoryKind>;

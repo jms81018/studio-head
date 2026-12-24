@@ -354,6 +354,16 @@ export const BalanceConfig = z.object({
     heatScale: z.number().min(1).max(60), crowdScale: z.number().min(1).max(60),
     outlook: z.object({ samples: z.number().int().min(50).max(5000), critic: z.number(), perGrade: z.number(), criticSd: z.number().min(0), audience: z.number(), link: z.number(), audienceSd: z.number().min(0) }),
   }),
+  story: z.object({
+    kindShare: z.number().min(0).max(1),
+    sizes: z.array(z.object({
+      below: z.number().positive(), opening: z.number().int().min(0), middle: z.number().int().min(0), setpiece: z.number().int().min(0),
+      climax: z.number().int().min(0), ending: z.number().int().min(0), credits: z.number().int().min(0),
+    })).min(1),
+    empty: z.object({ middle: z.number().min(0).max(1), credits: z.number().min(0).max(1) }),
+    weights: z.object({ kind: z.number().min(0), home: z.number().min(0), any: z.number().min(0), gamble: z.number().min(0), style: z.number().min(0) }),
+    hint: z.object({ right: z.number(), fine: z.number() }),
+  }),
   casting: z.object({
     ensembles: z.boolean(), overlap: z.boolean(), rivalCasts: z.boolean(), scaleFees: z.boolean(), belowLeadPay: z.number().positive(),
     sizes: z.array(z.object({

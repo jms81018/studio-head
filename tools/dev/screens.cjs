@@ -102,7 +102,8 @@ const audit = (hub) => {
       await btn(/Cast the film/).click();
       for (let i = 0; i < await page.locator('.part').count(); i++) { await page.locator('.part').nth(i).click(); await page.locator('table.pick tbody tr:not(.dim):not(.sel)').first().click(); }
     });
-    await step('greenlight-4-production', async () => { await btn(/Into production/).click(); await page.locator('.beat:not(.dim)').first().click(); });
+    await step('greenlight-4-production', async () => { await btn(/Into production/).click(); });
+    await step('greenlight-4b-story', async () => { await btn(/Book the story/).click(); await btn('Shocking').click(); });
     await step('greenlight-5-release', async () => { await btn(/Plan the release/).click(); await page.locator('.cal').nth(2).click(); });
     await step('hub-greenlit', async () => { await page.locator('.next').getByRole('button', { name: /Greenlight/ }).click(); await page.waitForSelector('.hub'); }, true);
     let campaign = false, openings = 0;

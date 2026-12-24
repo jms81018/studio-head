@@ -23,6 +23,8 @@ export interface PartCharacter {
   traits: string[];
   /** Actor tags that suit the part. */
   suits: string[];
+  /** Stands against the lead. */
+  villain?: true;
 }
 
 export interface Part {
@@ -78,7 +80,7 @@ function characterFor(ctx: SimContext, rng: Rng, genre: Genre, role: PartRole, u
   if (type) usedTypes.add(type.id);
   const traits = [...(type?.traits ?? [])];
   while (traits.length > 2) traits.splice(rng.int(0, traits.length - 1), 1);
-  return { name, type: type?.name ?? 'Character', gender: type?.gender ?? 'any', age: type?.age ?? { min: 18, max: 80 }, traits, suits: type?.suits ?? [] };
+  return { name, type: type?.name ?? 'Character', gender: type?.gender ?? 'any', age: type?.age ?? { min: 18, max: 80 }, traits, suits: type?.suits ?? [], ...(type?.side === 'villain' ? { villain: true as const } : {}) };
 }
 
 const cache = new WeakMap<object, Map<string, Part[]>>();

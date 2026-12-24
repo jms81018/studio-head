@@ -1,3 +1,4 @@
+import type { StoryCard } from '../sim/story';
 import type { TrailerTiming } from '../sim/hype';
 import type { ContentChoice } from '../sim/ratings';
 /**
@@ -12,7 +13,7 @@ import type { CastSlot, FilmPlan, Script } from '../model/production';
 import type { DiscoveredStats, GameDate, KnownRange, StatChange } from '../model/world';
 import { absWeek, fromAbsWeek } from '../ai/bots';
 import { ageAt, canHire, indexStatChanges, personStatsAt } from '../sim/aging';
-import { beatAllowed } from '../sim/beats';
+import { scoredBeats, beatAllowed } from '../sim/beats';
 import { crowding, normalCrowding, seasonFactor, typicalMarketing } from '../sim/boxoffice';
 import { generateBackgroundSlate, plannedSlate, plansYear, type BackgroundFilm } from '../sim/background';
 import { knownRange } from '../sim/discovery';
@@ -236,7 +237,7 @@ export function actorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): A
 // ─── Beats, marketing, release ──────────────────────────────────────────────
 
 export function beatOptions(ctx: SimContext, genreId: string) {
-  return Object.values(ctx.db.story_beats).map((b) => ({ beat: b, blocked: beatAllowed(b, genreId, false) }));
+  return scoredBeats(ctx).map((b) => ({ beat: b, blocked: beatAllowed(b, genreId, false) }));
 }
 
 /** Rival releases for a year. Fixed per save, so the calendar the player reads is the one they face. */
@@ -313,6 +314,8 @@ export interface FilmChoices {
   cast: CastSlot[];
   budget: number;
   beatIds: string[];
+  /** The story, when the script's draft was changed. */
+  story?: StoryCard;
   marketing: number;
   release: GameDate;
   /** Content levels (step 8b); omitted = the genre's usual content. */

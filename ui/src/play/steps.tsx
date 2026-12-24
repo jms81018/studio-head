@@ -2,7 +2,7 @@ import { hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engin
 import { TRAILER_NOTE } from '../hub/CampaignDesk';
 import { useMemo, useRef, useState } from 'react';
 import {
-  actorOptions, beatOptions, buyProblems, CASTING_STYLES, castInStyle, castingBudgets, characterSuit, partFee, partProblem, scriptParts, slotFor, developmentCap, directorOptions, filmCap, openFilms, slateCovers, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
+  actorOptions, buyProblems, CASTING_STYLES, castInStyle, castingBudgets, characterSuit, partFee, partProblem, scriptParts, slotFor, developmentCap, directorOptions, filmCap, openFilms, slateCovers, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
   genreSkills, type GenreSkill, type ActorOption, type Booking, type CastingStyle, type CastSlot, CONTENT_TAGS, genreContent, ratingEffects, type ContentTag,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
@@ -10,12 +10,13 @@ import { GENRE_NOTE, GenreCells, GenreHeads, SKILL_NOTE, SkillKey, RangeBar, Sor
 import { crowdLevel, dateLabel, money, personName, seasonLabel, textOn } from '../game/format';
 import { ctxOf, draftFor, useGame } from '../game/store';
 import { useOptions } from '../game/options';
+import { useStoryProblems } from './StoryStep';
 
 const scopeLabel = (s: number) => (s < 0.75 ? 'Small' : s < 1.25 ? 'Standard' : s < 1.75 ? 'Big' : 'Epic');
 const gradeClass = (g: string) => (g.startsWith('A') ? 'hi' : g.startsWith('B') ? 'mid' : g.startsWith('C') ? 'lo' : 'vlo');
 
 /** The director and cast picked so far, kept in view beside Back and Next in every step. */
-function CastSoFar({ onPick }: { onPick?: (part: number) => void }) {
+export function CastSoFar({ onPick }: { onPick?: (part: number) => void }) {
   const g = useGame();
   const ctx = ctxOf(g);
   const { offer, directorId, cast, suggested } = g.draft;
@@ -330,18 +331,16 @@ function Busy({ b }: { b: Booking }) {
   return <div className="sub busy-note">Busy: {mine ? 'your' : `${studio?.shortName ?? 'a rival'}'s`} ‘{b.title}’, free in {weeks} wk</div>;
 }
 
-// ─── Production: budget and story beats ─────────────────────────────────────
+// ─── Production: budget and content ─────────────────────────────────────
 
 export function ProductionStep() {
   const g = useGame();
+  const storyWrong = useStoryProblems() > 0;
   const ctx = ctxOf(g);
   const offer = g.draft.offer;
   if (!ctx || !offer) return null;
   const genre = ctx.db.genres[offer.pitch.script.genre]!;
-  const beats = beatOptions(ctx, genre.id);
-  const free = ctx.cfg.beats.free;
   const r = g.draft.budgetRatio;
-  const toggle = (id: string) => g.setDraft({ beatIds: g.draft.beatIds.includes(id) ? g.draft.beatIds.filter((b) => b !== id) : [...g.draft.beatIds, id] });
   return (
     <div>
       <h1>Production</h1>
@@ -353,30 +352,11 @@ export function ProductionStep() {
         </div>
         <input className="wide" type="range" min={0.5} max={2} step={0.05} value={r} onChange={(e) => g.setDraft({ budgetRatio: Number(e.target.value) })} />
       </div>
-      <h2>Story beats</h2>
-      <p className="lede">Key moments. A skilled director lands them; a weak one makes them feel cheap. The first {free} are free; more crowd the story.</p>
-      <div className="beats">
-        {beats.map(({ beat, blocked }) => {
-          const on = g.draft.beatIds.includes(beat.id);
-          return (
-            <div key={beat.id} className={`beat ${on ? 'on' : ''} ${blocked ? 'dim' : ''}`} onClick={() => !blocked && toggle(beat.id)}>
-              <div className="row"><b>{beat.name}</b></div>
-              <div className="sub">{beat.description}</div>
-              <div className="beat-fx">
-                {beat.hype !== 0 && <span>hype {beat.hype > 0 ? '+' : ''}{beat.hype}%</span>}
-                {beat.audience !== 0 && <span>audience {beat.audience > 0 ? '+' : ''}{beat.audience}</span>}
-                {beat.fanReaction !== 0 && <span>fans {beat.fanReaction > 0 ? '+' : ''}{beat.fanReaction}%</span>}
-                {beat.quality.skill >= 3 && <span>needs a skilled director</span>}
-                {blocked && <span className="bad">{blocked}</span>}
-              </div>
-            </div>
-          );
-        })}
-      </div>
       <ContentPanel />
       <div className="next"><CastSoFar />
         <button onClick={() => g.setPhase('cast')}>← Back</button>
-        <button className="primary" onClick={() => g.setPhase('release')}>Plan the release →</button>
+        <button onClick={() => g.setPhase(storyWrong ? 'story' : 'release')} title="Keeps the story as it stands">Plan the release →</button>
+        <button className="primary" onClick={() => g.setPhase('story')}>Book the story →</button>
       </div>
     </div>
   );
@@ -502,7 +482,7 @@ export function ReleaseStep() {
         </>
       )}
       <div className="next"><CastSoFar />
-        <button onClick={() => g.setPhase('production')}>← Back</button>
+        <button onClick={() => g.setPhase('story')}>← Back</button>
         {problems.length > 0 && <span className="bad">{problems.join(' ')}</span>}
         {costs && !problems.length && <span className="sub">{money(costs.upfront)} now, {money(costs.marketing)} for the campaign {ctx.cfg.studioSim.marketingWeeksBefore} weeks before release.</span>}
         <button className="primary big" disabled={!sel || problems.length > 0} onClick={() => {

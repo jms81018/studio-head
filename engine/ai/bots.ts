@@ -6,7 +6,7 @@ import type { GameDate } from '../model/world';
 import type { Rng } from '../rng/rng';
 import { ageAt, personStatsAt } from '../sim/aging';
 import type { BackgroundFilm } from '../sim/background';
-import { beatAllowed } from '../sim/beats';
+import { scoredBeats, beatAllowed } from '../sim/beats';
 import { crowding, normalCrowding, seasonFactor, typicalMarketing } from '../sim/boxoffice';
 import type { SimulateFilmInput } from '../sim/film';
 import { generatePitch, scriptPrice, type Pitch } from '../sim/pitch';
@@ -139,7 +139,7 @@ function chooseRelease(view: BotView, skill: BotSkill, script: FilmPlan['script'
 }
 
 function chooseBeats(view: BotView, skill: BotSkill, genre: Genre, exec: number, rng: Rng): string[] {
-  const beats = Object.values(view.ctx.db.story_beats).filter((b) => !beatAllowed(b, genre.id, false));
+  const beats = scoredBeats(view.ctx).filter((b) => !beatAllowed(b, genre.id, false));
   if (skill === 'random') {
     const n = rng.int(0, Math.min(view.ctx.cfg.bots.random.beatsMax, beats.length));
     const pool = [...beats];

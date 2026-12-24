@@ -448,7 +448,7 @@ function inherit(ctx: SimContext, play: PlaySave, x: { project: StudioProject; r
 function setUp(ctx: SimContext, play: PlaySave, c: FilmChoices, costs: GreenlightCosts, greenlit: GameDate): Production {
   const id = `p${play.nextId++}`;
   const production: Production = {
-    id, pitch: c.pitch, directorId: c.directorId, cast: c.cast, budget: costs.production, beatIds: c.beatIds, ...(c.content ? { content: c.content } : {}), marketing: c.marketing,
+    id, pitch: c.pitch, directorId: c.directorId, cast: c.cast, budget: costs.production, beatIds: c.beatIds, ...(c.story ? { story: c.story } : {}), ...(c.content ? { content: c.content } : {}), marketing: c.marketing,
     greenlit, release: c.release, schedule: scheduleFor(ctx, c.pitch.script, absWeek(greenlit)),
     costs: { script: costs.script, production: costs.production, fees: costs.fees, marketing: costs.marketing },
   };

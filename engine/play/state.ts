@@ -1,3 +1,4 @@
+import type { StoryCard } from '../sim/story';
 import type { BigWeekend } from '../world/peopleRecords';
 import type { CashNote } from './books';
 import type { Campaign } from './campaign';
@@ -147,6 +148,8 @@ export interface Production {
   cast: CastSlot[];
   budget: number;
   beatIds: string[];
+  /** The story as booked, when the script's own draft was changed (sim/story.ts). */
+  story?: StoryCard;
   /** Content levels chosen at greenlight (step 8b); omitted = the genre's usual content. */
   content?: ContentChoice;
   marketing: number;

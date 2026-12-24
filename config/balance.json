@@ -582,6 +582,19 @@
     "_crowd": "Crowd reaction on opening weekend = 50 + crowdScale x log2(actual opening / tracking).",
     "crowdScale": 30
   },
+  "story": {
+    "_readme": "Booking the story (docs/proposals/story.md, S1): what a script's own draft looks like. None of it changes a film. kindShare: how often a script whose words don't say so still is some kind of story (heist, slasher). sizes: slots per segment, first row whose `below` is above the scope. empty: chance the draft leaves an extra middle slot or the credits open. weights: how a draft picks (made for this kind of story, at home in the genre, fits any film; style = how strongly a quick fill leans). hint: skill from which an actor is right for a moment, or fine.",
+    "kindShare": 0.6,
+    "sizes": [
+      { "below": 0.8, "opening": 1, "middle": 1, "setpiece": 1, "climax": 1, "ending": 1, "credits": 0 },
+      { "below": 1.3, "opening": 1, "middle": 2, "setpiece": 1, "climax": 1, "ending": 1, "credits": 1 },
+      { "below": 1.8, "opening": 1, "middle": 3, "setpiece": 1, "climax": 1, "ending": 1, "credits": 1 },
+      { "below": 99, "opening": 1, "middle": 3, "setpiece": 2, "climax": 1, "ending": 1, "credits": 1 }
+    ],
+    "empty": { "middle": 0.2, "credits": 0.7 },
+    "weights": { "kind": 6, "home": 4, "any": 1.5, "gamble": 0, "style": 5 },
+    "hint": { "right": 68, "fine": 50 }
+  },
   "casting": {
     "_readme": "Bigger casts (docs/proposals/casting.md, workload.md). ensembles: scripts need casts that grow with scope (sizes: the first row whose `below` is above the script's scope; [fewest, most] per tier) instead of three people. overlap: the narrow availability rule: anyone below starDraw can hold up to maxJobs at once, leads and co-leads still clash with each other, and ensemble and cameo parts are booked only shortBookingWeeks; stars take one job at a time. rivalCasts: rival films fill the same tiers. ON (owner approved after 300 paired games from 1985 and from 2005, with the director change; casting.md round 4).",
     "ensembles": true,

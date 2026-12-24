@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Ext, Id, Year } from './common';
-import { Actor, Agent, Arc, BoardGoalTemplate, PeopleRecord, PlannedFilm, Scenario, Character, CharacterType, Critic, Director, Film, Franchise, Genre, GossipSource, Property, RatingRule, RightsHolder, StoryBeat, Studio, Universe } from './entities';
+import { Actor, Agent, Arc, BoardGoalTemplate, PeopleRecord, PlannedFilm, Scenario, Character, CharacterType, Critic, Director, Film, Franchise, Genre, GossipSource, Property, RatingRule, RightsHolder, StoryBeat, StoryKind, Studio, Universe } from './entities';
 import { EraSkin } from './skin';
 
 export const PACK_FORMAT_VERSION = 1;
@@ -100,6 +100,7 @@ export const COLLECTIONS = {
   board_goals: { idType: 'goal', schema: BoardGoalTemplate },
   people_records: { idType: 'record', schema: PeopleRecord },
   story_beats: { idType: 'beat', schema: StoryBeat },
+  story_kinds: { idType: 'kind', schema: StoryKind },
   rating_rules: { idType: 'rating', schema: RatingRule },
   eras: { idType: 'era', schema: EraSkin },
 } as const;
@@ -153,6 +154,7 @@ export interface Database {
   board_goals: Record<string, BoardGoalTemplate>;
   people_records: Record<string, PeopleRecord>;
   story_beats: Record<string, StoryBeat>;
+  story_kinds: Record<string, StoryKind>;
   rating_rules: Record<string, RatingRule>;
   /** Era skins (presentation only). */
   eras: Record<string, EraSkin>;
@@ -168,5 +170,5 @@ export function list(db: Database, key: string): string[] {
 }
 
 export function emptyDatabase(): Database {
-  return { actors: {}, directors: {}, studios: {}, genres: {}, franchises: {}, characters: {}, character_types: {}, rights_holders: {}, properties: {}, arcs: {}, universes: {}, films: {}, planned_films: {}, film_ideas: {}, scenarios: {}, critics: {}, gossip_sources: {}, agents: {}, board_goals: {}, people_records: {}, story_beats: {}, rating_rules: {}, eras: {}, lists: {} };
+  return { actors: {}, directors: {}, studios: {}, genres: {}, franchises: {}, characters: {}, character_types: {}, rights_holders: {}, properties: {}, arcs: {}, universes: {}, films: {}, planned_films: {}, film_ideas: {}, scenarios: {}, critics: {}, gossip_sources: {}, agents: {}, board_goals: {}, people_records: {}, story_beats: {}, story_kinds: {}, rating_rules: {}, eras: {}, lists: {} };
 }

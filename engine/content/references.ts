@@ -89,7 +89,16 @@ export function validateReferences(db: Database): LoadIssue[] {
   }
   for (const b of Object.values(db.story_beats)) {
     for (const g of b.genres ?? []) genre(b.id, g, 'genres');
+    for (const g of b.home) genre(b.id, g, 'home');
+    const kinds = new Set(Object.values(db.story_kinds).map((k) => k.key));
+    for (const k of b.kinds) if (!kinds.has(k)) err(b.id, `unknown story kind "${k}"`);
+    const roles = new Set(b.roles.map((r) => r.key));
+    for (const w of b.ways) for (const m of w.matchAll(/\{(\w+)\}/g)) if (!roles.has(m[1]!)) err(b.id, `ways: "{${m[1]}}" is not one of its roles`);
+    for (const k of [...b.dies, ...b.returns]) if (!roles.has(k)) err(b.id, `dies/returns: "${k}" is not one of its roles`);
+    for (const k of b.fights) if (!db.story_beats[k]) err(b.id, `fights: unknown story beat "${k}"`);
+    if (b.category === 'romance' && b.roles.some((r) => !r.adult)) err(b.id, 'romance: every role must be "adult": true');
   }
+  for (const k of Object.values(db.story_kinds)) for (const g of k.genres) genre(k.id, g, 'genres');
   for (const s of Object.values(db.studios)) if (s.producer?.releasedBy && !db.studios[s.producer.releasedBy]) err(s.id, `unknown releasing studio "${s.producer.releasedBy}"`);
   for (const film of [...Object.values(db.planned_films), ...Object.values(db.film_ideas)]) {
     if (!db.studios[film.studioId]) err(film.id, `unknown studio "${film.studioId}"`);

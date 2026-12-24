@@ -4,11 +4,12 @@ import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame, type Phase } from '../game/store';
 import { FilmPoster, posterOfScript } from '../design/art';
 import { OutlookCard } from './OutlookCard';
+import { StoryStep } from '../play/StoryStep';
 import { CastStep, DirectorStep, PitchStep, ProductionStep, ReleaseStep } from '../play/steps';
 
 const STEPS: { phase: Phase; label: string }[] = [
   { phase: 'pitch', label: 'Pitch' }, { phase: 'director', label: 'Director' }, { phase: 'cast', label: 'Cast' },
-  { phase: 'production', label: 'Production' }, { phase: 'release', label: 'Release' },
+  { phase: 'production', label: 'Production' }, { phase: 'story', label: 'Story' }, { phase: 'release', label: 'Release' },
 ];
 
 /** The steps of making one film, from pitch to release plan, with the greenlight sheet beside them. */
@@ -51,6 +52,7 @@ export function GreenlightFlow() {
         {phase === 'director' && <DirectorStep />}
         {phase === 'cast' && <CastStep />}
         {phase === 'production' && <ProductionStep />}
+        {phase === 'story' && <StoryStep />}
         {phase === 'release' && <ReleaseStep />}
       </div>
 
@@ -72,7 +74,7 @@ export function GreenlightFlow() {
               return names.length > 0 && <tr key={label}><td>{label}</td><td>{names.join(', ')}</td></tr>;
             })}
             <tr><td>Rating</td><td>{ratingEffects(ctx, ctx.db.genres[d.offer.pitch.script.genre]!, ctx.db.studios[g.save.studioId]!, d.content, d.beatIds, (d.release ?? g.save.date).year).rating}</td></tr>
-            <tr><td>Beats</td><td>{d.beatIds.map((b) => ctx.db.story_beats[b]?.name).join(', ') || '—'}</td></tr>
+            <tr><td>Story</td><td>{d.story ? 'Your version' : 'As written'}{d.beatIds.length > 0 && <span className="sub"> {d.beatIds.map((b) => ctx.db.story_beats[b]?.name).join(', ')}</span>}</td></tr>
             <tr><td>Schedule</td><td>{(() => {
               const sc = scheduleFor(ctx, d.offer.pitch.script, absWeek(g.save.date));
               return <>shoot {sc.wrap - sc.shootStart} wk, post {sc.ready - sc.wrap} wk; ready {dateLabel(fromAbsWeek(sc.ready))}{d.release ? `, ${absWeek(d.release) - sc.ready} wk to spare` : ''}</>;

@@ -90,8 +90,8 @@ const audit = () => {
       const n = await page.locator('.part').count();
       for (let i = 0; i < n; i++) { await page.locator('.part').nth(i).click(); await page.locator('table.pick tbody tr:not(.dim):not(.sel)').first().click(); }
       await page.getByRole('button', { name: /Into production/ }).click();
-      await page.locator('.beat:not(.dim)').first().click();
     });
+    await step('greenlight-story', async () => { await page.getByRole('button', { name: /Book the story/ }).click(); await page.getByRole('button', { name: 'Shocking' }).click(); await page.locator('.st-more').click(); });
     await step('greenlight-release', () => page.getByRole('button', { name: /Plan the release/ }).click());
     const nav = page.locator('.cmd nav button:not(:disabled)'); const n = await nav.count();
     for (let i = 0; i < n; i++) await step(`tab-${(await nav.nth(i).innerText()).replace(/\W+/g, '-').toLowerCase()}`, () => nav.nth(i).click());

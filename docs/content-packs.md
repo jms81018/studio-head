@@ -22,6 +22,7 @@ my-pack/
 ├─ board_goals.json     goals the board can set each year
 ├─ people_records.json  records people and studios can hold
 ├─ story_beats.json     bookable story moments (twists, deaths, cameos…)
+├─ story_kinds.json     kinds of story across genres (heist, superhero, slasher…)
 ├─ rating_rules.json    ratings and the content each allows, by era
 ├─ titles.json          word lists (merged across packs): film title patterns and words
 ├─ loglines.json        word lists: logline templates, heroes, goals, threats
@@ -632,6 +633,27 @@ A bad record is skipped; the rest of the pack still loads.
 `hype_tour_flat`, `hype_tour_ego`, `hype_tour_spoil_good`, `hype_tour_spoil_bad`. They can use `{title}`,
 `{star}` (for tours, the person touring), `{director}`, `{studio}`, `{genre}` and `{date}`. The numbers are
 in `config/balance.json` under `hype`.
+
+## Story moments (`story_beats.json`, `story_kinds.json`)
+
+What can go in a film's story card. One moment:
+
+```json
+{ "id": "mypack:beat.bridge_duel", "name": "Duel on the bridge", "category": "other", "group": "Fantasy", "storyOnly": true,
+  "description": "Nobody else can cross.", "segments": ["setpiece", "climax"], "home": ["base:genre.fantasy"], "kinds": ["quest"],
+  "skill": "action", "styles": ["crowd"], "roles": [{ "key": "a", "want": "hero" }, { "key": "b", "want": "villain" }],
+  "ways": ["{a} beats {b} on the bridge", "{b} throws {a} from the bridge"], "tags": { "violence": 1 } }
+```
+
+- **segments:** `opening`, `middle`, `setpiece`, `climax`, `ending`, `credits`.
+- **home / kinds:** genres and story kinds it belongs to. Leave both out for any film. Elsewhere it can be booked by hand, marked a gamble. `genres` forbids it outright everywhere else.
+- **roles / ways:** each way is a sentence; `{a}` is replaced by the character's name. A way needs only the people it names. `want` (`hero`, `villain`, `other`, `support`, `cameo`) guides who is suggested. `"adult": true` keeps young characters out; every role of a `romance` must have it.
+- **dies / returns:** roles who are dead afterwards, or who may come back from the dead.
+- **fights:** moments no draft or quick fill puts in the same film.
+- **storyOnly:** told, not scored. Leave it out, and give `quality`, `hype`, `audience`, for a moment that changes the film.
+
+A story kind has a `key` (what `kinds` uses), a `name`, its `genres`, and `words` that mark a script as that kind when its title or logline has them.
+Character types can carry `"side": "villain"`.
 
 ## Character types (`character_types.json`)
 
