@@ -1,5 +1,5 @@
 import { posterFor } from '../../../engine';
-import { logoUrl, posterOfRecord, PosterThumb, StudioPlate } from '../design/art';
+import { drawnRecord, logoUrl, posterOfRecord, PosterThumb, StudioPlate } from '../design/art';
 import { useMemo, useState } from 'react';
 import {
   YOU, comingFrom, headOf, feudRecord, fromAbsWeek, industryYear, isWorking, studioFilms, type FilmToDate, type IndustryRow,
@@ -182,7 +182,7 @@ export function StudioPage({ studioId }: { studioId: string }) {
             const dir = f.people.find((b) => b.role === 'director');
             return (
               <div key={f.id} className="comingrow"><span>{dateLabel(fromAbsWeek(f.week)).replace(/,.*/, '')}</span>
-                <div><PosterThumb db={ctx.db} poster={posterFor(ctx.db, { id: f.id, title: f.title })} /><b>{f.title}</b> <span className="sub">{ctx.db.genres[f.genre]?.name}</span>{(lead || dir) && <div className="sub">{lead && <PersonLink id={lead.personId} />}{lead && dir && ', '}{dir && <>directed by <PersonLink id={dir.personId} /></>}</div>}</div></div>
+                <div><PosterThumb db={ctx.db} poster={posterFor(ctx.db, { id: f.id, title: f.title })} film={{ title: f.title, genre: f.genre, year: fromAbsWeek(f.week).year, studioId: studio.id, people: f.people }} /><b>{f.title}</b> <span className="sub">{ctx.db.genres[f.genre]?.name}</span>{(lead || dir) && <div className="sub">{lead && <PersonLink id={lead.personId} />}{lead && dir && ', '}{dir && <>directed by <PersonLink id={dir.personId} /></>}</div>}</div></div>
             );
           }) : <p className="h-empty">Nothing dated.</p>}
         </section>
@@ -216,7 +216,7 @@ export function StudioPage({ studioId }: { studioId: string }) {
             const mine = save.films.some((x) => x.id === f.id);
             return (
               <tr key={f.id} className={mine ? 'link' : ''} onClick={() => mine && g.setView({ kind: 'results', filmId: f.id })}>
-                <td>{dateLabel({ year: f.year, week: f.week })}</td><td><PosterThumb db={ctx.db} poster={posterOfRecord(ctx.db, f)} /><b>{f.title}</b>{partners.length > 0 && <span className="sub"> with {partners.join(', ')}</span>}</td><td>{ctx.db.genres[f.genre]?.name}</td><td>{f.rating}</td>
+                <td>{dateLabel({ year: f.year, week: f.week })}</td><td><PosterThumb db={ctx.db} poster={posterOfRecord(ctx.db, f)} film={drawnRecord(f)} /><b>{f.title}</b>{partners.length > 0 && <span className="sub"> with {partners.join(', ')}</span>}</td><td>{ctx.db.genres[f.genre]?.name}</td><td>{f.rating}</td>
                 <td>{lead ? lead.id ? <PersonLink id={lead.id} /> : lead.name : <span className="sub">Unknowns</span>}</td><td className="r">{money(f.opening)}</td>
                 <td className="r">{money(worldwide)}{running && <span className="sub"> so far</span>}</td><td className="r">{f.criticScore}</td><td className="r">{f.audienceScore}</td>
               </tr>

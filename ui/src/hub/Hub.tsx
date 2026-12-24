@@ -15,7 +15,7 @@ import { historyFilms,
 import { RecordWatch } from './PeopleRecords';
 import { AwardsPage, AwardWatch, Ceremony } from './Awards';
 import { Portrait } from '../components/Portrait';
-import { leadIds, Photo, posterOfRecord, posterOfScript, PosterThumb, RecordPoster } from '../design/art';
+import { drawnRecord, drawnScript, leadIds, Photo, posterOfRecord, posterOfScript, PosterThumb, RecordPoster, type DrawnFilm } from '../design/art';
 import { FightBanner, Tape, type Corner, type TapeRow } from '../design/Banner';
 import { SkinScope, useSkin } from '../design/theme';
 import { dateLabel, money, personName } from '../game/format';
@@ -235,6 +235,11 @@ function Feature({ ctx, game, page, opened }: { ctx: SimContext; game: Game; pag
 
 function Chart({ ctx, rows, title }: { ctx: SimContext; rows: ChartRow[]; title?: string }) {
   const g = useGame();
+  // My own films by production, everyone's by their record.
+  const charted = (r: ChartRow): DrawnFilm => {
+    const p = r.productionId ? g.save?.slate.find((x) => x.id === r.productionId) : undefined, rec = p ? undefined : g.world.films.find((f) => f.id === r.filmId);
+    return p ? drawnScript(p.pitch.script, p.release.year, r.studioId, p.cast, p.directorId) : rec ? drawnRecord(rec) : { title: r.title, genre: r.genre, year: g.save?.date.year ?? 1985, studioId: r.studioId, people: [] };
+  };
   const [tv, setTv] = useState(false), hasTv = !title && !!g.save && rivalTvOn(tvCtx(ctx, g.save));
   return (
     <section className="pn boxoffice">
@@ -244,7 +249,7 @@ function Chart({ ctx, rows, title }: { ctx: SimContext; rows: ChartRow[]; title?
         <thead><tr><th>#</th><th>Film</th><th className="r">Weekend</th><th className="r">Chg</th><th className="r">Total</th></tr></thead>
         <tbody>{rows.slice(0, 10).map((r) => (
           <tr key={r.filmId} className={`link ${r.productionId ? 'you' : ''}`} onClick={() => g.setView(r.productionId ? { kind: 'event', productionId: r.productionId } : { kind: 'studio', studioId: r.studioId })}>
-            <td>{r.rank}</td><td className="t"><span className="filmcell"><PosterThumb db={ctx.db} poster={posterFor(ctx.db, { id: r.filmId, title: r.title })} /><span><b>{r.title}</b><small>{studioShort(ctx, r.studioId)}</small></span></span></td><td className="r">{money(r.weekend)}</td>
+            <td>{r.rank}</td><td className="t"><span className="filmcell"><PosterThumb db={ctx.db} poster={posterFor(ctx.db, { id: r.filmId, title: r.title })} film={charted(r)} /><span><b>{r.title}</b><small>{studioShort(ctx, r.studioId)}</small></span></span></td><td className="r">{money(r.weekend)}</td>
             <td className="r">{r.change === null ? <span className="neu">New</span> : `${Math.round(r.change * 100)}%`}</td><td className="r">{money(r.total)}</td>
           </tr>
         ))}</tbody>
@@ -442,7 +447,7 @@ function OurFilms({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
               return (
                 <tr key={p.id} className="link film" title={p.result ? 'Watch the opening weekend again' : 'Hype, trailer, press tour, spend and date'}
                   onClick={() => (p.result ? g.setView({ kind: 'event', productionId: p.id }) : hypeEnabled(ctx) && g.setView({ kind: 'campaign', productionId: p.id }))}>
-                  <td><PosterThumb db={ctx.db} poster={posterOfScript(ctx.db, p.pitch.script, leadIds(p.cast))} /><b>{p.pitch.script.title}</b><div className="sub">{ctx.db.genres[p.pitch.script.genre]?.name} · script {p.pitch.coverage}</div>{todo > 0 && <div className="h-alert">Decision needed: see the in-tray</div>}</td>
+                  <td><PosterThumb db={ctx.db} poster={posterOfScript(ctx.db, p.pitch.script, leadIds(p.cast))} film={drawnScript(p.pitch.script, p.release.year, save.studioId, p.cast, p.directorId)} /><b>{p.pitch.script.title}</b><div className="sub">{ctx.db.genres[p.pitch.script.genre]?.name} · script {p.pitch.coverage}</div>{todo > 0 && <div className="h-alert">Decision needed: see the in-tray</div>}</td>
                   <td>{STAGE_LABEL[stageOf(ctx, p, save.date)]}</td>
                   <td>{!p.result && <ScheduleStrip p={p} now={now} />}<div className="sub">{cardNote(ctx, save, p)}</div></td>
                   <td>{dateLabel(p.release)}</td>

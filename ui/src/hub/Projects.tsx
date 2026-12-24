@@ -1,5 +1,5 @@
 import { posterFor } from '../../../engine';
-import { leadIds, posterOfScript, PosterThumb } from '../design/art';
+import { drawnMade, drawnScript, leadIds, posterOfScript, PosterThumb } from '../design/art';
 import { useMemo, useState } from 'react';
 import {
   absWeek, fromAbsWeek, scriptWorkCost, scriptWorkOn, scriptWorkProblem, weeksOfWork, setReport, holdQuote, runChoicesOn, developmentCap, developmentUsed, filmCap, filmsInProgress, hypeEnabled, hypeMeter, openIncidents, stageOf, trackingFor,
@@ -50,7 +50,7 @@ export function Projects() {
               const c = p.contingency, set = setReport(ctx, save, p);
               return (
                 <tr key={p.id} className="link" onClick={() => g.setView(alerts ? { kind: 'hub' } : { kind: 'campaign', productionId: p.id })} title={alerts ? 'Decide in the in-tray' : 'Open the campaign desk'}>
-                  <td><PosterThumb db={ctx.db} poster={posterOfScript(ctx.db, p.pitch.script, leadIds(p.cast))} /><b>{p.pitch.script.title}</b><div className="sub">{genre(p.pitch.script.genre)} · script {p.pitch.coverage}</div>{alerts > 0 && <div className="h-alert">{alerts === 1 ? 'A decision is waiting' : `${alerts} decisions are waiting`} in the in-tray</div>}</td>
+                  <td><PosterThumb db={ctx.db} poster={posterOfScript(ctx.db, p.pitch.script, leadIds(p.cast))} film={drawnScript(p.pitch.script, p.release.year, save.studioId, p.cast, p.directorId)} /><b>{p.pitch.script.title}</b><div className="sub">{genre(p.pitch.script.genre)} · script {p.pitch.coverage}</div>{alerts > 0 && <div className="h-alert">{alerts === 1 ? 'A decision is waiting' : `${alerts} decisions are waiting`} in the in-tray</div>}</td>
                   <td>{STAGE_LABEL[stageOf(ctx, p, save.date)]}</td>
                   <td className="wide"><ScheduleStrip p={p} now={now} /><div className="sub">{set ? <>Day {set.day} of {set.days}{set.behind > 0 && <b className="bad"> · {set.behind} days lost</b>} · the set is <b className={set.mood === 'poisonous' || set.mood === 'tense' ? 'bad' : set.mood === 'easy' ? 'good' : ''}>{set.mood}</b></> : cardNote(ctx, save, p)}</div></td>
                   <td>{dateLabel(p.release)}</td>
@@ -74,7 +74,7 @@ export function Projects() {
             <thead><tr><th>Film</th><th>Opened</th><th className="r">Opening</th><th>So far</th><th className="r">Critics</th><th className="r">Audiences</th><th className="r">Cost</th>{runChoicesOn(ctx) && <th>Hold screens</th>}</tr></thead>
             <tbody>{inTheaters.map((p) => { const hold = holdQuote(ctx, save, p, absWeek(save.date) + 1); return (
               <tr key={p.id} className="link" onClick={() => g.setView({ kind: 'event', productionId: p.id })} title="Replay the opening weekend">
-                <td><PosterThumb db={ctx.db} poster={posterOfScript(ctx.db, p.pitch.script, leadIds(p.cast))} /><b>{p.pitch.script.title}</b><div className="sub">{genre(p.pitch.script.genre)}</div></td>
+                <td><PosterThumb db={ctx.db} poster={posterOfScript(ctx.db, p.pitch.script, leadIds(p.cast))} film={drawnScript(p.pitch.script, p.release.year, save.studioId, p.cast, p.directorId)} /><b>{p.pitch.script.title}</b><div className="sub">{genre(p.pitch.script.genre)}</div></td>
                 <td>{dateLabel(p.release)}</td>
                 <td className="r">{money(p.result!.boxOffice.weekly[0] ?? 0)}</td>
                 <td>{cardNote(ctx, save, p)}</td>
@@ -94,7 +94,7 @@ export function Projects() {
           <tbody>
             {(save.projects ?? []).map((p) => (
               <tr key={p.planId} className="link ownplan" onClick={() => open(p)}>
-                <td><PosterThumb db={ctx.db} poster={posterOfScript(ctx.db, p.pitch.script)} /><b>{p.pitch.script.title}</b><div className="sub">{p.pitch.script.logline}</div></td>
+                <td><PosterThumb db={ctx.db} poster={posterOfScript(ctx.db, p.pitch.script)} film={drawnScript(p.pitch.script, save.date.year, save.studioId)} /><b>{p.pitch.script.title}</b><div className="sub">{p.pitch.script.logline}</div></td>
                 <td>{genre(p.pitch.script.genre)}</td><td><b>{p.pitch.coverage}</b></td>
                 <td>{p.paid ? 'Won from a rival' : 'Our own'}, planned for {dateLabel(p.release)} <button className="h-btn small" onClick={(e) => { e.stopPropagation(); g.pass(p.planId); }} title="Let this film go">Pass</button></td>
                 <td className="r">{p.paid ? 'paid' : money(p.price)}</td><td className="r">{money(p.budgetNeeded)}</td>
@@ -157,7 +157,7 @@ function OpenToBids() {
           const bid = save.bids?.find((b) => b.planId === film.id);
           return (
             <tr key={film.id}>
-              <td><PosterThumb db={ctx.db} poster={film.poster} /><b>{film.title}</b><div className="sub">{project.pitch.script.logline}</div></td>
+              <td><PosterThumb db={ctx.db} poster={film.poster} film={drawnScript(project.pitch.script, save.date.year, film.studioId)} /><b>{film.title}</b><div className="sub">{project.pitch.script.logline}</div></td>
               <td>{ctx.db.studios[film.studioId]?.shortName}</td>
               <td>{ctx.db.genres[film.genre]?.name}</td><td><b>{project.pitch.coverage}</b></td>
               <td>{dateLabel(project.release)}</td><td>{until - now} wk</td>
@@ -196,7 +196,7 @@ function Released({ films }: { films: MadeFilm[] }) {
           <thead><tr><th>Film</th>{head('opened', 'Opened')}<th>Rated</th><th>Director</th>{head('cost', 'Cost')}{head('opening', 'Opening')}{head('worldwide', 'Worldwide')}{head('profit', 'Profit')}{head('critics', 'Critics')}{head('audiences', 'Audiences')}</tr></thead>
           <tbody>{rows.map((f, i) => (
             <tr key={f.id ?? `${f.title}-${i}`} className={f.id ? 'link' : ''} onClick={() => f.id && g.setView({ kind: 'results', filmId: f.id })}>
-              <td><PosterThumb db={ctx.db} poster={posterFor(ctx.db, f)} /><b>{f.title}</b><div className="sub">{ctx.db.genres[f.genre]?.name} · {f.verdict}</div></td>
+              <td><PosterThumb db={ctx.db} poster={posterFor(ctx.db, f)} film={drawnMade(f, g.save!.studioId)} /><b>{f.title}</b><div className="sub">{ctx.db.genres[f.genre]?.name} · {f.verdict}</div></td>
               <td>{dateLabel(f.release)}</td><td>{f.rating ?? '—'}</td><td><PersonLink id={f.directorId} /></td>
               <td className="r">{money(f.cost)}</td><td className="r">{money(f.openingWeekend)}</td><td className="r">{money(f.worldwide)}</td>
               <td className={`r ${f.profit >= 0 ? 'good' : 'bad'}`}>{money(f.profit)}</td><td className="r">{f.criticScore}</td><td className="r">{f.audienceScore}</td>

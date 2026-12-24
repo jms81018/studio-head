@@ -284,9 +284,9 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .bids .offers { white-space: nowrap; } .bids .offers button { padding: 3px 7px; margin-right: 4px; } .bids .offers button.on { background: var(--acc); color: var(--bg); }
 
 /* Posters and logos from art packs */
-.h-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.h-poster img { display: block; width: 100%; height: 100%; object-fit: cover; } .h-poster.wide { background: #000; } .h-poster.wide img { object-fit: contain; } .pthumb { overflow: hidden; } .pthumb svg { display: block; width: 100%; height: 100%; }
 .pthumb { display: inline-block; float: left; width: 22px; height: 32px; margin-right: 7px; object-fit: cover; background: var(--well); border: 1px solid var(--line); }
-.filmcell { display: flex; align-items: center; min-width: 0; } .filmcell > span:last-child { min-width: 0; } .filmcell .pthumb { float: none; flex: none; } .calweek .pthumb { width: 16px; height: 24px; margin-right: 5px; }
+.filmcell { display: flex; align-items: center; min-width: 0; } .filmcell > span:last-child { min-width: 0; } .filmcell .pthumb { float: none; flex: none; } .calweek > div > div { display: flow-root; } .calweek .pthumb { width: 16px; height: 24px; margin-right: 5px; }
 .haslogo { background: #f4f4f2 !important; display: inline-flex; align-items: center; justify-content: center; } .haslogo img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
 .studio-plate.haslogo { width: 130px; height: 62px; padding: 6px 8px; } .studio-name.haslogo { display: flex; height: 64px; padding: 8px 12px; }
 .logochip { width: 44px; height: 24px; padding: 2px 3px; margin-right: 7px; vertical-align: middle; flex: none; } .logochip.big { width: 78px; height: 40px; padding: 4px 6px; }

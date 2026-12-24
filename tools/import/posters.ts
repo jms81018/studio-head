@@ -31,8 +31,11 @@ export function fileIn(article: string, ...fields: string[]): string | undefined
   return undefined;
 }
 
-/** A poster stands upright; a wide picture in its place is a still or a title card. */
-export const uprightPicture = (f: CommonsFile) => !f.width || !f.height || f.height >= f.width * 1.15;
+/**
+ * A poster stands upright; a wide picture in its place is usually a still or a title card. British cinema posters are wide too (4 by 3),
+ * so one up to that shape counts when the article or the file calls it a poster.
+ */
+export const posterPicture = (f: CommonsFile, called = '') => !f.width || !f.height || f.height >= f.width * 1.15 || (f.width <= f.height * 1.5 && /poster|one[- ]sheet|\bquad\b/i.test(called));
 
 export const posterCredit = (name: string, f: CommonsFile): ArtCredit => ({
   name, author: plain(f.author) || 'the rights holder', license: freeLicense(f.license) ? f.license! : 'NOT FREE: copyrighted, private use only',
@@ -42,7 +45,7 @@ export const posterCredit = (name: string, f: CommonsFile): ArtCredit => ({
 /** The file a credit's page shows: ".../File:Some_logo.svg". */
 export const fileOfPage = (page: string | undefined) => (page ? decodeURIComponent(page.slice(page.lastIndexOf('File:') + 5)).replace(/_/g, ' ') : undefined);
 
-interface Want { key: string; name: string; file: string }
+interface Want { key: string; name: string; file: string; /** The caption and the file's name. */ called?: string }
 
 async function main() {
   const { root, start } = dataRoot();
@@ -64,7 +67,7 @@ async function main() {
   const missing: string[] = [];
 
   /** Download into the pack a few at a time, so stopping halfway keeps what is done. */
-  const fetchAll = async (kind: 'logos' | 'posters', wants: Want[], width: number, fits: (f: CommonsFile) => boolean) => {
+  const fetchAll = async (kind: 'logos' | 'posters', wants: Want[], width: number, fits: (f: CommonsFile, w: Want) => boolean) => {
     let done = 0;
     for (const group of chunks(wants, 50)) {
       const files = await net.wikiFiles([...new Set(group.map((w) => w.file))].sort(), width);
@@ -73,7 +76,7 @@ async function main() {
         const credits: Record<string, ArtCredit> = {};
         for (const w of part) {
           const f = files.get(w.file);
-          if (!f?.url || !fits(f)) { missing.push(w.name); continue; }
+          if (!f?.url || !fits(f, w)) { missing.push(w.name); continue; }
           const got = await net.image(f.url);
           const ext = extOf(got.type);
           if (!ext) { missing.push(w.name); continue; }
@@ -89,7 +92,7 @@ async function main() {
   const want = (id: string, name: string, article: string, ...fields: string[]): Want[] => {
     const file = fileIn(article, ...fields);
     if (!file) { missing.push(name); return []; }
-    return [{ key: recordKey(id), name, file }];
+    return [{ key: recordKey(id), name, file, called: `${withoutNotes(field(article, 'caption'))} ${file}` }];
   };
   const todo = <T extends { id: string }>(list: T[], have: Set<string>) => list.filter((x) => !have.has(recordKey(x.id)) || !kept[recordKey(x.id)]);
 
@@ -118,7 +121,7 @@ async function main() {
   for (const group of chunks(needPoster, 200)) {
     const title = (f: { id: string }) => articleOf.get(source(f.id) ?? '');
     const text = await net.intros(group.flatMap((f) => title(f) ?? []));
-    await fetchAll('posters', group.flatMap((f) => want(f.id, `${f.title} (${f.year})`, text.get(title(f) ?? '') ?? '', 'image')), POSTER_WIDTH, uprightPicture);
+    await fetchAll('posters', group.flatMap((f) => want(f.id, `${f.title} (${f.year})`, text.get(title(f) ?? '') ?? '', 'image')), POSTER_WIDTH, (f, w) => posterPicture(f, w.called));
   }
   const logoKeys = [...inPack('logos')];
   const withLogo = studios.filter((s) => logoKeys.some((k) => k === recordKey(s.id) || k.startsWith(`${recordKey(s.id)}.from-`)));

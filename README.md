@@ -177,6 +177,7 @@ npm run import:pictures                                       # free photos for 
 npm run import:world                                          # build a private real-world universe (docs/importer.md)
 node tools/dev/universe-check.cjs                              # with npm run dev running: play in a replacement universe
 node tools/dev/agents-check.cjs                                # with npm run dev running: agents' letters, answers and the Agents page
+node tools/dev/posters-check.cjs                               # the same: no list shows a blank poster
 node tools/dev/industry-check.cjs                              # with npm run dev running: Industry, studio pages, News and gossip
 node tools/dev/pages-check.cjs                                 # with npm run dev running: the pages, Projects, Talent, Back/Forward
 node tools/dev/skills-check.cjs                                # with npm run dev running: genre columns, marks and sorting when casting

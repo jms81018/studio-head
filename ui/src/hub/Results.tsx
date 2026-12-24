@@ -7,7 +7,7 @@ import {
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { starOf } from './Hub';
-import { FilmPoster, posterOfRecord, PosterThumb } from '../design/art';
+import { drawnMade, drawnRecord, FilmPoster, posterOfRecord, PosterThumb } from '../design/art';
 import { RecordBanner } from '../design/Banner';
 import { FilmAwards } from './Awards';
 import { EarnersTab, PeopleRecordsTab } from './PeopleRecords';
@@ -163,7 +163,7 @@ export function Records({ initialTab = 'topWorldwide' }: { initialTab?: Tab }) {
   const name = (r: FilmRecord) => ctx.db.studios[r.studioId]?.shortName ?? 'Indie';
   const holder = tab === 'topWorldwide' || tab === 'topOpening' || isScore ? rows[0] : undefined;
   const bars: BarRow[] = rows.map((r) => ({
-    label: <><PosterThumb db={ctx.db} poster={posterOfRecord(ctx.db, r.film)} /><b>{r.film.title}</b> {r.film.studioId === save.studioId && '★'}</>,
+    label: <><PosterThumb db={ctx.db} poster={posterOfRecord(ctx.db, r.film)} film={drawnRecord(r.film)} /><b>{r.film.title}</b> {r.film.studioId === save.studioId && '★'}</>,
     sub: `${r.film.year} · ${name(r.film)} · ${ctx.db.genres[r.film.genre]?.name ?? ''}`,
     value: Math.abs(r.value),
     display: isScore ? r.value : money(r.value),
@@ -225,7 +225,7 @@ function Lineage() {
           return (
             <li key={r.film.id} className={`${mine ? 'mine' : ''} ${r.until ? '' : 'standing'}`}>
               <span className="yr">{r.film.year}</span>
-              <span className="who"><PosterThumb db={ctx.db} poster={posterOfRecord(ctx.db, r.film)} /><b>{r.film.title}</b>{mine && ' ★'}<br /><span className="sub">{studio(r.film)}{lead(r.film) && ` · ${lead(r.film)}`}{r.previous && ` · took it from ${r.previous.title}`}</span></span>
+              <span className="who"><PosterThumb db={ctx.db} poster={posterOfRecord(ctx.db, r.film)} film={drawnRecord(r.film)} /><b>{r.film.title}</b>{mine && ' ★'}<br /><span className="sub">{studio(r.film)}{lead(r.film) && ` · ${lead(r.film)}`}{r.previous && ` · took it from ${r.previous.title}`}</span></span>
               <span className="bar"><i style={{ width: `${Math.max(4, (r.value / max) * 100)}%` }} /></span>
               <span className="val">{meta.money ? money(r.value) : r.value}</span>
               <span className="held">{r.until ? `held ${held < 1 ? 'under a year' : `${held} yr${held > 1 ? 's' : ''}`}` : `standing · ${held < 1 ? 'new' : `${held} yr${held > 1 ? 's' : ''}`}`}</span>
@@ -250,7 +250,7 @@ function OurFilms() {
       <tbody>
         {films.map((f, i) => (
           <tr key={f.id ?? `${f.title}-${i}`} className={f.id ? 'link' : ''} onClick={() => f.id && g.setView({ kind: 'results', filmId: f.id })}>
-            <td><PosterThumb db={ctx.db} poster={posterFor(ctx.db, f)} /><b>{f.title}</b><div className="sub">{ctx.db.genres[f.genre]?.name} · {f.verdict}</div></td>
+            <td><PosterThumb db={ctx.db} poster={posterFor(ctx.db, f)} film={drawnMade(f, g.save!.studioId)} /><b>{f.title}</b><div className="sub">{ctx.db.genres[f.genre]?.name} · {f.verdict}</div></td>
             <td>{dateLabel(f.release)}</td><td>{f.criticScore}</td><td>{f.audienceScore}</td><td>{money(f.worldwide)}</td>
             <td className={f.profit >= 0 ? 'good' : 'bad'}>{money(f.profit)}</td>
           </tr>

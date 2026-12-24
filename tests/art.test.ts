@@ -7,7 +7,7 @@ import { fsPackSource } from '../platform/node/fsPackSource';
 import { modsPackSource } from '../platform/desktop/modsSource';
 import { writeArt, writeMyPictures } from '../platform/desktop/artWriter';
 import { creditOf, freeLicense, plain } from '../tools/import/pictures';
-import { fileIn, posterCredit, uprightPicture } from '../tools/import/posters';
+import { fileIn, posterCredit, posterPicture } from '../tools/import/posters';
 
 const person = (id: string, first: string, last: string, source?: string) => ({ id, name: { first, last }, stats: {}, ...(source ? { ext: { source } } : {}) }) as unknown as Actor;
 const people = [person('x:actor.a', 'Ada', 'Quill', 'Q123'), person('x:director.a', 'Ada', 'Quill', 'Q123'), person('x:actor.b', 'Zoë', "O'Marsh"), person('x:actor.c', 'Sam', 'Twin'), person('x:actor.d', 'Sam', 'Twin')];
@@ -125,8 +125,12 @@ describe('posters and logos', () => {
     expect(fileIn(box('[[File:Lighthouse.png|250px|alt=A lamp]]'), 'image')).toBe('Lighthouse.png');
     expect(fileIn(box('<!-- no.jpg --> Lamp (film).JPG <ref>x</ref>'), 'image')).toBe('Lamp (film).JPG');
     expect(fileIn(box(''), 'image')).toBeUndefined();
-    expect(uprightPicture({ page: '', width: 270, height: 400 })).toBe(true);
-    expect(uprightPicture({ page: '', width: 400, height: 225 })).toBe(false);
+    expect(posterPicture({ page: '', width: 270, height: 400 })).toBe(true);
+    expect(posterPicture({ page: '', width: 400, height: 225 })).toBe(false);
+    // A British cinema poster is wide; a still of the same shape isn't a poster, nor is a banner far wider.
+    expect(posterPicture({ page: '', width: 365, height: 273 }, 'Theatrical release poster')).toBe(true);
+    expect(posterPicture({ page: '', width: 365, height: 273 }, 'The cast on the set')).toBe(false);
+    expect(posterPicture({ page: '', width: 800, height: 273 }, 'Poster')).toBe(false);
     expect(posterCredit('X', { page: 'p', license: 'Fair use' }).license).toMatch(/NOT FREE/);
     expect(posterCredit('X', { page: 'p', license: 'Public domain' }).license).toBe('Public domain');
   });

@@ -152,6 +152,8 @@ import * as Portrait from './portrait.js';
     },
   };
 
+  // Film grain: invisible at list size, and slow to draw a hundred times.
+  const GRAIN = /\s*<defs><filter id="po\d+gr">.*?<\/defs>\s*<rect[^>]*gr\)"\/>/s;
   /** f: { title, tagline, genre, year, studio: {name}, cast: [person], director, rating, quote, quoteBy } */
   function svg(film, opts = {}) {
     const f = { ...film, tagline: film.tagline ?? '' };
@@ -162,7 +164,7 @@ import * as Portrait from './portrait.js';
     const r = Portrait.rng(f.title);
     return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Poster for ${esc(f.title)}">${tpl(f, id, r)}
       <defs><filter id="${id}gr"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 ${era === 'classic' ? 0.16 : 0.05} 0"/></filter></defs>
-      <rect width="${W}" height="${H}" filter="url(#${id}gr)"/></svg>`;
+      <rect width="${W}" height="${H}" filter="url(#${id}gr)"/></svg>`.replace(opts.small ? GRAIN : '', '');
   }
 
 const TEMPLATES = Object.keys(T);
