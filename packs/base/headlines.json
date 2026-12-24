@@ -145,6 +145,36 @@
     "Audiences stop waiting for more of ‘{title}’",
     "The loose end in ‘{title}’ stays loose as {studio} moves on"
   ],
+  "fans_recast": [
+    "{star} takes over as {character} from {before}",
+    "A new {character}: {star} steps in for {before}",
+    "{studio} recasts {character}; {star} follows {before}"
+  ],
+  "fans_love": [
+    "{star} as {character}? Fans have waited for this",
+    "Fans cheer as {star} is named {character}",
+    "‘{title}’ finds its {character}, and the letters are kind"
+  ],
+  "fans_split": [
+    "Fans split over {star} as {character}",
+    "{star} as {character}: ask two fans, get two answers",
+    "Not everyone is sold on {star} as {character}"
+  ],
+  "fans_backlash": [
+    "Fans protest: {star} is not their {character}",
+    "‘{title}’ has fans of {character} writing letters",
+    "{studio} stands by {star} as {character} while fans object"
+  ],
+  "fans_won": [
+    "They doubted {star}. Now {star} is {character}",
+    "Fans take it back: {star} wins them over as {character}",
+    "‘{title}’ turns the doubters: {star} owns the part of {character}"
+  ],
+  "fans_lost": [
+    "Fans wanted {star} as {character}. After ‘{title}’, fewer do",
+    "The dream casting that wasn’t: {star} and {character}",
+    "‘{title}’ cools fans on {star} as {character}"
+  ],
   "crossover": [
     "{worlds} share a screen in ‘{title}’",
     "‘{title}’ brings {worlds} together",

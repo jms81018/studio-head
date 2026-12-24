@@ -9,6 +9,7 @@ import type { CastSlot } from '../model/production';
 import type { SimContext } from '../sim/quality';
 import { rolesOf, storyLine, storyParts, type StoryCard } from '../sim/story';
 import { characterStatus, charactersOf, poolCharacter } from './characters';
+import { fanPoints } from './portrayal';
 import type { PlaySave, Production } from './state';
 
 export interface Bond { a: string; b: string; kind: string; week: number; title: string }
@@ -125,5 +126,5 @@ export function deadProblems(ctx: SimContext, play: PlaySave, cast: readonly (Ca
 }
 
 /** Everything that adds hype points to a film's opening: the campaign's swing, and what its people's last film promised. */
-export const openingPoints = (ctx: SimContext, play: PlaySave, p: Pick<Production, 'campaign' | 'cast' | 'release'>): number =>
-  (p.campaign?.swing ?? 0) + promiseHype(ctx, play, p.cast.map((c) => c.characterId), absWeek(p.release));
+export const openingPoints = (ctx: SimContext, play: PlaySave, p: Pick<Production, 'campaign' | 'cast' | 'release' | 'fans'>): number =>
+  (p.campaign?.swing ?? 0) + fanPoints(ctx, p) + promiseHype(ctx, play, p.cast.map((c) => c.characterId), absWeek(p.release));

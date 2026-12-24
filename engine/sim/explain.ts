@@ -86,6 +86,8 @@ export function behindTheScenes(ctx: SimContext, r: Omit<FilmResult, 'competitor
   if (r.quality.event === 'magic') out.push({ text: 'Lightning in a bottle: everything clicked on set.', tone: 'good' });
   for (const p of r.quality.performances) {
     if (p.inspired) out.push({ text: `${name(p.personId)}'s against-type turn was inspired.`, tone: 'good' });
+    else if ((p.match ?? 0) > ctx.cfg.casting.match.sd) out.push({ text: `${name(p.personId)} was born to play the part.`, tone: 'good' });
+    else if ((p.match ?? 0) < -ctx.cfg.casting.match.sd) out.push({ text: `${name(p.personId)} never found the part.`, tone: 'bad' });
     else if (p.againstType) out.push({ text: `${name(p.personId)} was miscast.`, tone: 'bad' });
   }
   for (const b of r.beats.beats) {

@@ -40,4 +40,6 @@ export interface FilmPlan {
   budget: number;
   /** When shooting happens; stats are read as of this date. */
   shootDate: GameDate;
+  /** Hidden match of each person with their part, in quality points (play/portrayal.ts). Absent while the rule is off. */
+  match?: Record<string, number>;
 }

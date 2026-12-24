@@ -18,3 +18,10 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 
    The new film limits help the largest studio. Its lowest cash falls to about $76M on average, from $302M. The bot makes its own films without judging them, so these are worst cases for a player who picks.
    Suggestion: switch it on with the new limits for the largest studios, but first find out why a small studio's own films lose 90% of the time.
+
+3. **Should promises to audiences change the opening?** A tease that is kept would add up to 8 hype points and a broken one take 5. Built and off (`story.promises.enabled`); not measured yet.
+
+4. **Should the hidden match and fans' first reaction count?** Built and off. The 300-game test is running.
+
+5. **Should story choices count toward quality?** Built and off. The 300-game test is running. Early reading: careful booking is worth too much at today's setting, so expect a lower one.
+

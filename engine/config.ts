@@ -355,6 +355,8 @@ export const BalanceConfig = z.object({
     outlook: z.object({ samples: z.number().int().min(50).max(5000), critic: z.number(), perGrade: z.number(), criticSd: z.number().min(0), audience: z.number(), link: z.number(), audienceSd: z.number().min(0) }),
   }),
   characters: z.object({
+    /** Fans on a character's casting (play/portrayal.ts). points: hype points at full love and full agreement. */
+    fans: z.object({ enabled: z.boolean(), points: z.number().min(0), fitMid: z.number(), perFit: z.number(), perYear: z.number(), type: z.number(), attachment: z.number().min(0) }),
     popularity: z.object({ likedAt: z.number(), perPoint: z.number().min(0), cameoShare: z.number().min(0).max(1), fadePerYear: z.number().min(0), fadeFloor: z.number().min(0).max(100) }),
   }),
   rights: z.object({
@@ -388,6 +390,8 @@ export const BalanceConfig = z.object({
     }),
   }),
   casting: z.object({
+    /** Hidden match between actor and part, in quality points; it replaces part of the luck. tests: screen tests a film, testSd: how far off they read. */
+    match: z.object({ enabled: z.boolean(), sd: z.number().min(0), testSd: z.number().min(0), tests: z.number().int().min(0) }),
     ensembles: z.boolean(), overlap: z.boolean(), rivalCasts: z.boolean(), scaleFees: z.boolean(), belowLeadPay: z.number().positive(),
     sizes: z.array(z.object({
       below: z.number().positive(),

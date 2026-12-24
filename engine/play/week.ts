@@ -11,6 +11,7 @@
  */
 import { dropLapsed, noteRightsUse, rightsHeadline, rightsMemo, rightsNews } from './rights';
 import { deadProblems, noteCanon, openingPoints, promisePeople, promisesWeek } from './canon';
+import { castMatches, fansOnCast, noteVerdicts } from './portrayal';
 import { characterProblems, characterStatus, crossoverSources, noteCharacterFates, poolCharacter } from './characters';
 import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
 import { bookedStory, storyLeak, storyReport } from './storyplay';
@@ -430,6 +431,8 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   const play: PlaySave = { ...game.play, slate: [...game.play.slate], bookings: [...game.play.bookings], flows: [...game.play.flows], ledger: game.play.ledger.map((l) => ({ ...l })) };
   const costs = greenlightCosts(ctx, play, c);
   const production = setUp(ctx, play, c, costs, play.date);
+  const fans = fansOnCast(ctx, play, game.world, c.pitch.script, c.cast);
+  if (fans) production.fans = fans;
   play.development = play.development.filter((h) => h.pitch.script.id !== c.pitch.script.id);
   if (play.projects) play.projects = play.projects.filter((x) => x.planId !== c.pitch.script.planId);
   const learned = learnFocus(ctx, play, c.pitch.script.genre);
@@ -1049,7 +1052,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         if (inc.week !== now) continue;
         if (inc.kind === 'screening' && inc.reading === undefined) {
           // The test audience sees the film as it stands now (exact, from the film's own stream), read with noise.
-          const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit };
+          const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit, ...castMatches(ctx, play, p.pitch.script, p.cast) };
           const told = bookedStory(ctx, play, p, plan);
           const truth = previewQuality(ctx, { plan, beatIds: p.beatIds, ...(told ? { story: told } : {}), production: { ...productionEffect(p.incidents.filter((i) => i.choice)), costAdjust: 0 } }, new Rng(`${play.saveSeed}:film:${p.id}`));
           const reading = Math.round(clamp(truth + new Rng(`${play.saveSeed}:screening:${inc.id}`).normal(0, ctx.cfg.production.post.screening.readingSd), 1, 100));
@@ -1083,13 +1086,20 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       }
       r = absWeek(p.release);
     }
+    // A pool character's casting: its own dice, so the rest of the week's news is the same with or without it.
+    if (p.fans && !p.result && now === g + 1) {
+      const f = p.fans;
+      const key = f.mood === 'backlash' ? 'fans_backlash' : f.instead ? 'fans_recast' : f.mood === 'love' ? 'fans_love' : f.mood === 'split' ? 'fans_split' : undefined;
+      const character = poolCharacter(ctx, play, f.characterId)?.name;
+      if (key && character) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:fans:${p.id}`), key, { ...vars, star: personName(ctx, f.personId), character, before: f.instead ? personName(ctx, f.instead) : '' }, usedNews, '', monthOf(date)), [p.id]);
+    }
     // The campaign (step 8c): fans react to the casting, the trailer runs, the tour goes out, the meter moves.
     if (hypeEnabled(ctx) && !p.result && now < r) {
       if (now === g + 1) {
         const c = p.campaign?.lines.find((l) => l.kind === 'casting');
         if (c && Math.abs(c.points) >= 5) say(hypeNews(c.points > 0 ? 'hype_cast_love' : 'hype_cast_backlash', vars), [p.id]);
       }
-      const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit };
+      const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit, ...castMatches(ctx, play, p.pitch.script, p.cast) };
       const before = p.campaign?.tourSpent ?? 0;
       const events = campaignWeek(ctx, play, p, now, () => previewQuality(ctx, {
         plan, beatIds: p.beatIds, ...((told) => (told ? { story: told } : {}))(bookedStory(ctx, play, p, plan)), ...(p.incidents ? { production: { ...productionEffect(p.incidents.filter((i) => i.choice)), costAdjust: 0 } } : {}),
@@ -1121,7 +1131,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
 
     if (now === r && !p.result) {
       tracked.set(p.id, trackingFor(ctx, play, p).opening);
-      const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit };
+      const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit, ...castMatches(ctx, play, p.pitch.script, p.cast) };
       const waste = p.marketingWaste ?? 0;
       const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: (p.contingency ? p.contingency.used - p.contingency.held : 0) + waste } : undefined;
       const told = bookedStory(ctx, play, p, plan);
@@ -1137,9 +1147,11 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const back = p.cast.flatMap((c) => (p.story && c.characterId && characterStatus(ctx, play, c.characterId).status === 'dead' ? [c.characterId] : []));
       noteCharacterFates(ctx, play, p);
       const kept = noteCanon(ctx, play, p);
+      const turned = noteVerdicts(play, p, result);
       const storyDice = new Rng(`${play.saveSeed}:canon:${p.id}`);
       const canonNews = (key: string, v: Record<string, string>) => say(freshHeadline(ctx.db, storyDice, key, { ...vars, ...v }, usedNews, '', monthOf(date)), [p.id]);
       for (const id of back) if (characterStatus(ctx, play, id).status === 'alive') canonNews('character_returns', { character: poolCharacter(ctx, play, id)!.name });
+      for (const x of turned) canonNews(x.turn === 'won' ? 'fans_won' : 'fans_lost', { star: personName(ctx, x.personId), character: poolCharacter(ctx, play, x.characterId)!.name });
       for (const x of kept.slice(0, 1)) canonNews('promise_kept', { before: x.title });
       const worlds = crossoverSources(ctx, play, p.cast.map((c) => c.characterId));
       // Its own dice, so the rest of the week's news is the same with or without it.

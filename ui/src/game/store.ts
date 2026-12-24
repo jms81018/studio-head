@@ -1,4 +1,4 @@
-import { createCharacter, promoteCharacter, type NewCharacter, type PartPicks } from '../../../engine';
+import { createCharacter, promoteCharacter, holdScreenTest, type NewCharacter, type PartPicks } from '../../../engine';
 import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
 import { slateCovers, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
@@ -181,6 +181,8 @@ interface GameState {
   makeCharacter: (c: NewCharacter) => string;
   /** Keep a part from one of your films as a character. */
   promote: (filmId: string, as: string) => string;
+  /** Hold a screen test for a part of the film being planned. */
+  screenTest: (slot: { partId: string; characterId?: string }, personId: string) => void;
   setPhase: (p: Phase) => void;
   setDraft: (patch: Partial<Draft>) => void;
   newPitches: () => void;
@@ -468,6 +470,10 @@ export const useGame = create<GameState>((set, get) => {
       const out = createCharacter(base!, save!, c);
       set({ save: out.play, dirty: true });
       return out.id;
+    },
+    screenTest: (slot, personId) => {
+      const { base, save, draft } = get();
+      if (base && save && draft.offer) set({ save: holdScreenTest(base, save, draft.offer.pitch.script, slot, personId), dirty: true });
     },
     promote: (filmId, as) => {
       const { base, save, world } = get();

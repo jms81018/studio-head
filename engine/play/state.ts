@@ -2,6 +2,7 @@ import type { StoryCard } from '../sim/story';
 import type { StoryReport } from './storyplay';
 import type { PlayerCharacter } from './player';
 import type { Canon } from './canon';
+import type { FanTake, Verdict } from './portrayal';
 import type { CharactersState } from './characters';
 import type { BigWeekend } from '../world/peopleRecords';
 import type { CashNote } from './books';
@@ -176,6 +177,8 @@ export interface Production {
   campaign?: Campaign;
   /** What happened on set, for the results screen and (later) the gossip column. */
   log?: LogLine[];
+  /** What fans made of a pool character's casting, on the day. */
+  fans?: FanTake;
   /** How its story went down, from release week. */
   told?: StoryReport;
   /** Set on release week. */
@@ -299,6 +302,9 @@ export interface PlaySave {
   rightsUsed?: Record<string, number>;
   /** Relationships and promises the studio's booked stories left behind (play/canon.ts). */
   canon?: Canon;
+  /** What fans made of each portrayal of a pool character, and the screen tests held (play/portrayal.ts). */
+  verdicts?: Verdict[];
+  screenTests?: string[];
   /** Story combinations this studio has found (story_combos.json ids). */
   playbook?: string[];
   /** People the player is keeping an eye on (the Talent page). */

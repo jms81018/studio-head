@@ -47,6 +47,7 @@ const ToldSchema = z.object({
   voices: z.array(z.object({ criticId: z.string(), good: z.boolean(), text: z.string() })),
 });
 const ProductionSchema = z.object({
+  fans: z.object({ characterId: z.string(), personId: z.string(), score: z.number(), mood: z.enum(['love', 'warm', 'split', 'backlash']), instead: z.string().optional(), why: z.string(), points: z.number() }).optional(),
   told: ToldSchema.optional(),
   id: z.string(), pitch: PitchSchema, directorId: z.string(),
   cast: z.array(z.object({ personId: z.string(), role: z.enum(['lead', 'co_lead', 'supporting', 'ensemble', 'cameo', 'voice']), characterId: z.string().optional(), partId: z.string().optional(), as: z.string().optional() })),
@@ -158,6 +159,8 @@ const PlaySaveSchema = z.object({
     id: z.string(), genre: z.string(), scope: z.enum(['small', 'standard', 'big']), director: z.object({ id: z.string(), fee: z.number() }).optional(),
     fee: z.number(), ordered: GameDate, due: z.number().int(),
   })).optional(),
+  verdicts: z.array(z.object({ characterId: z.string(), personId: z.string(), value: z.number(), week: z.number().int(), title: z.string() })).optional(),
+  screenTests: z.array(z.string()).optional(),
   canon: z.object({
     bonds: z.array(z.object({ a: z.string(), b: z.string(), kind: z.string(), week: z.number().int(), title: z.string() })),
     promises: z.array(z.object({

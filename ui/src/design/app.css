@@ -332,3 +332,4 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .rightsmap .h-filters { display: flex; gap: 8px; margin: 8px 0; align-items: center; }
 .rightscols { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 10px; }
 .rightscols .well { max-height: calc(100vh - 290px); overflow: auto; }
+.fans.love, .fansline .love { color: var(--good); } .fans.backlash, .fansline .backlash { color: var(--bad); } .fansline { margin: 4px 0; } .suitcol button { padding: 0 6px; font-size: 11px; } .testword { color: var(--acc); }

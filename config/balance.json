@@ -583,7 +583,7 @@
     "crowdScale": 30
   },
   "_characters": "The character pool. Popularity is SHOWN ONLY: it touches no result. After a film it moves perPoint for each audience point above or below likedAt, times the film's reach (square root of its share of the year's biggest film; a cameo counts cameoShare). Gains shrink near 100. An unused year costs fadePerYear, down to fadeFloor.",
-  "characters": { "popularity": { "likedAt": 60, "perPoint": 1.2, "cameoShare": 0.2, "fadePerYear": 1, "fadeFloor": 20 } },
+  "characters": { "_fans": "W4: what fans make of who plays a pool character. The mood and the headlines are always there; its effect on the opening is OFF until the owner has seen it measured.", "fans": { "enabled": false, "points": 10, "fitMid": 60, "perFit": 2, "perYear": 4, "type": 12, "attachment": 0.6 }, "popularity": { "likedAt": 60, "perPoint": 1.2, "cameoShare": 0.2, "fadePerYear": 1, "fadeFloor": 20 } },
   "rights": {
     "_readme": "Character rights (docs/proposals/rights.md). warnWeeks: memos before our own rights end, then weekly for lastWeeks. publicWarnYears: memos before something of ours becomes free. publicDomain.terms: from that calendar year, a work is protected for so many years after publication and is free the January after. The 95-year term (in force from 1999) is why nothing new became free between 1999 and 2018.",
     "warnWeeks": [104, 52, 26, 13], "lastWeeks": 4, "publicWarnYears": [5, 3, 1],
@@ -615,6 +615,8 @@
   },
   "casting": {
     "_readme": "Bigger casts (docs/proposals/casting.md, workload.md). ensembles: scripts need casts that grow with scope (sizes: the first row whose `below` is above the script's scope; [fewest, most] per tier) instead of three people. overlap: the narrow availability rule: anyone below starDraw can hold up to maxJobs at once, leads and co-leads still clash with each other, and ensemble and cameo parts are booked only shortBookingWeeks; stars take one job at a time. rivalCasts: rival films fill the same tiers. ON (owner approved after 300 paired games from 1985 and from 2005, with the director change; casting.md round 4).",
+    "_match": "W4: a hidden match between actor and part, rolled per save. OFF until the owner has seen it measured. It replaces part of quality.noiseSd, so films made without looking come out exactly as spread as before; screen tests let a player do better.",
+    "match": { "enabled": false, "sd": 4, "testSd": 2.5, "tests": 3 },
     "ensembles": true,
     "overlap": true,
     "rivalCasts": true,

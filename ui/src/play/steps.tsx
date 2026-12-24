@@ -4,7 +4,7 @@ import { contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBef
 import { TRAILER_NOTE } from '../hub/CampaignDesk';
 import { useMemo, useRef, useState } from 'react';
 import {
-  actorOptions, buyProblems, CASTING_STYLES, castInStyle, castingBudgets, characterSuit, partFee, partProblem, scriptParts, slotFor, developmentCap, directorOptions, filmCap, openFilms, slateCovers, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
+  fanTake, screenTest, testsLeft, actorOptions, buyProblems, CASTING_STYLES, castInStyle, castingBudgets, characterSuit, partFee, partProblem, scriptParts, slotFor, developmentCap, directorOptions, filmCap, openFilms, slateCovers, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
   genreSkills, type GenreSkill, type ActorOption, type Booking, type CastingStyle, type CastSlot, CONTENT_TAGS, genreContent, ratingEffects, type ContentTag,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
@@ -171,6 +171,8 @@ export function DirectorStep() {
 const genderName = (x: 'male' | 'female' | 'any') => (x === 'any' ? '' : x === 'male' ? 'man, ' : 'woman, ');
 const roleName = (r: CastSlot['role']) => ({ lead: 'Lead', co_lead: 'Co-lead', supporting: 'Supporting', ensemble: 'Ensemble', voice: 'Voice lead', cameo: 'Cameo' })[r];
 
+const FAN_MOOD = { love: 'Fans love it', warm: 'Fans are fine with it', split: 'Fans are split', backlash: 'Fans are against it' };
+
 export function CastStep() {
   const g = useGame();
   const ctx = ctxOf(g);
@@ -210,6 +212,10 @@ export function CastStep() {
   const rows = [...sorted.filter((o) => !partProblem(ctx, o, part)), ...sorted.filter((o) => partProblem(ctx, o, part))];
   const open = parts.filter((p, i) => !locked[i] && !p.optional).length;
   const put = (next: (CastSlot | null)[], sugg: Set<string>) => g.setDraft({ cast: dressCast(ctx, g.save!, offer.pitch.script, next, picks), suggested: [...sugg] });
+  const world = g.world, save = g.save;
+  const takeOf = (i: number) => { const c = cast[i]; return c ? fanTake(ctx, save, world, offer.pitch.script, c, cast.filter((x): x is CastSlot => x !== null)) : undefined; };
+  const partSlot = { partId: part.id, ...(picks?.[part.id] ? { characterId: picks[part.id]! } : {}) };
+  const left = testsLeft(ctx, save, offer.pitch.script);
   const cross = crossoverSources(ctx, g.save, Object.values(picks ?? {}));
   const setCharacter = (id: string | undefined) => {
     // Read afresh: someone just created is only in the newest save.
@@ -259,7 +265,8 @@ export function CastStep() {
               </div>
               <b className="part-name">{p.character.name}</b>
               <div className="sub part-type">{p.character.type} · {genderName(p.character.gender)}{p.character.age.min}–{p.character.age.max}</div>
-              {o ? <div className="part-who"><Portrait person={o.actor} size={24} /><b>{personName(o.actor)}</b><b className="part-fee">{money(partFee(ctx, o, p, parts))}</b><span className="sub">fit {o.fit} · draw {Math.round(o.stats.draw!)}</span></div>
+              {o ? <div className="part-who"><Portrait person={o.actor} size={24} /><b>{personName(o.actor)}</b><b className="part-fee">{money(partFee(ctx, o, p, parts))}</b><span className="sub">fit {o.fit} · draw {Math.round(o.stats.draw!)}</span>
+                {((t) => t && <span className={`sub fans ${t.mood}`} title={t.why}>{FAN_MOOD[t.mood]}</span>)(takeOf(i))}</div>
                 : <div className="part-who empty">{p.optional ? 'Nobody (fine)' : sel === i ? 'Pick someone below' : 'Open'}</div>}
             </div>
           );
@@ -293,6 +300,7 @@ export function CastStep() {
       {cross.length > 0 && <p className="sub"><b>Crossover:</b> {cross.join(' and ')}.</p>}
       {choosing && <CharacterPicker key={part.id} part={part} role={roleName(role).toLowerCase()} taken={Object.values(picks ?? {})} {...(picks?.[part.id] ? { picked: picks[part.id]! } : {})} onPick={setCharacter} onClose={() => setChoosing(false)} />}
       <h2>{part.character.name} {!choosing && <button type="button" className="h-btn ghost" onClick={() => setChoosing(true)}>Change character</button>} <span className="sub">{roleName(role).toLowerCase()} · {part.character.type.toLowerCase()} · {genderName(part.character.gender)}{part.character.age.min}–{part.character.age.max} · {part.character.traits.join(', ')}</span></h2>
+      {((t) => t && <p className="sub fansline"><b className={t.mood}>{FAN_MOOD[t.mood]}.</b> {t.why}{ctx.cfg.characters.fans.enabled ? '' : ' Talk only: it doesn\'t change the opening.'}</p>)(takeOf(sel))}
       <SkillKey kind="actor" />
       <div className="tablewrap"><table className="dense pick">
         <thead>
@@ -313,7 +321,8 @@ export function CastStep() {
                 <td><Portrait person={o.actor} size={24} /></td>
                 <td><b>{personName(o.actor)}</b>{taken >= 0 && <span className="tag">{parts[taken]!.character.name}</span>}{b ? <Busy b={b} /> : problem && <span className="sub"> {problem}</span>}</td>
                 <td>{o.age}</td>
-                <td className="suitcol">{s.ageGap ? `${s.ageGap} yr too ${o.age < part.character.age.min ? 'young' : 'old'}` : s.type ? '✓ the type' : s.type === false ? 'not the type' : 'right age'}{s.rewrite && <span title="Written for another gender; casting them means a rewrite"> · rewrite</span>}</td>
+                <td className="suitcol">{s.ageGap ? `${s.ageGap} yr too ${o.age < part.character.age.min ? 'young' : 'old'}` : s.type ? '✓ the type' : s.type === false ? 'not the type' : 'right age'}{s.rewrite && <span title="Written for another gender; casting them means a rewrite"> · rewrite</span>}
+                  {ctx.cfg.casting.match.enabled && !problem && ((w) => w ? <b className="testword"> {w}</b> : left > 0 && <button type="button" onClick={(e) => { e.stopPropagation(); g.screenTest(partSlot, o.actor.id); }} title={`${left} left for this film`}>Test</button>)(screenTest(ctx, save, offer.pitch.script, partSlot, o.actor.id))}</td>
                 <td><Stat v={fitOf(o)} /></td><td><Stat v={o.stats.draw!} /></td><td><Stat v={o.stats.charisma!} /></td><td><Stat v={o.stats.range!} /></td>
                 <td><Stat v={o.stats.action!} /></td><td><Stat v={o.stats.comedy!} /></td><td><Stat v={o.stats.drama!} /></td>
                 <GenreCells skills={skills.get(o.actor.id)!} current={genre.id} />

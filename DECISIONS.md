@@ -281,3 +281,12 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 | **Only a story the player booked leaves facts** (`engine/play/canon.ts`): relationships and promises, between characters from the pool. Untouched drafts leave none. | Nobody is held to a story they never chose, and every game without booking stays identical. |
 | **A dead character needs a return beat to be cast again.** Return beats are `byHand`: no draft, quick fill or director ever picks one. | A resurrection should be a decision. |
 | Steamworks itself comes after version one. | Achievements, cloud saves and Workshop need the desktop app first. |
+
+## Who plays whom (W4)
+
+- Fans react when a pool character is cast (fit on paper, type, age, and how much they liked the last person in the part) and again after
+  the film. They remember the verdict, not the first reaction. Headlines and notes only: the effect on the opening is off
+  (`characters.fans.enabled`) until measured and approved.
+- The hidden match replaces part of today's luck instead of adding to it. Off (`casting.match.enabled`) until measured and approved.
+- An untouched script never brings back a dead character: the first moment they are in has to be the one that brings them back.
+

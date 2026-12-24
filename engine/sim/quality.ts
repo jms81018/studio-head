@@ -34,6 +34,8 @@ export interface PerformanceResult {
   againstType: boolean;
   /** An against-type gamble that paid off. Critics and fans notice. */
   inspired: boolean;
+  /** Hidden match with the part, in quality points, when the rule is on. */
+  match?: number;
 }
 
 /**
@@ -52,6 +54,8 @@ export interface QualityBreakdown {
   budgetRatio: number;
   budgetEffect: number;
   noise: number;
+  /** What the hidden matches were worth, when the rule is on. */
+  matchEffect?: number;
   event: 'magic' | 'troubled' | null;
   eventEffect: number;
   /** Production risk 0–1 (ego vs professionalism of director and leads). */
@@ -158,7 +162,7 @@ export function computeQuality(ctx: SimContext, plan: FilmPlan, rng: Rng, produc
     performance = clamp(performance, 0, 100);
     const delta = performance - c.neutral;
     const contribution = delta * (delta >= 0 ? c.impactAbove : c.impactBelow);
-    performances.push({ personId: actor.id, role: slot.role, fit, performance, contribution, againstType, inspired });
+    performances.push({ personId: actor.id, role: slot.role, fit, performance, contribution, againstType, inspired, ...(plan.match?.[actor.id] !== undefined ? { match: plan.match[actor.id]! } : {}) });
     (groups[slot.role] ??= []).push(contribution);
   }
   // Weighted average over the role groups present (a lone lead counts fully).
@@ -183,7 +187,20 @@ export function computeQuality(ctx: SimContext, plan: FilmPlan, rng: Rng, produc
   else budgetEffect = q.budget.overfundBonus * genre.spectacle * Math.log2(Math.min(ratio, q.budget.overfundCap));
 
   // 5. Everything else: noise and rare events.
-  const noise = rng.normal(0, q.noiseSd);
+  let noise = rng.normal(0, q.noiseSd);
+  // The hidden match takes the place of part of this luck: weighed like the cast, with the luck cut so the overall spread is unchanged.
+  let matchEffect = 0;
+  if (plan.match && groupWeightSum > 0) {
+    let share = 0;
+    for (const role of Object.keys(groups) as CastSlot['role'][]) {
+      const list = plan.cast.filter((x) => x.role === role && ctx.db.actors[x.personId]);
+      matchEffect += c.groupWeights[role] * (list.reduce((s, x) => s + (plan.match![x.personId] ?? 0), 0) / list.length);
+      share += (c.groupWeights[role] ** 2 * list.filter((x) => plan.match![x.personId] !== undefined).length) / list.length ** 2;
+    }
+    matchEffect /= groupWeightSum;
+    const sd = c0.match.sd * Math.sqrt(share) / groupWeightSum;
+    noise *= Math.sqrt(Math.max(0, 1 - (sd / q.noiseSd) ** 2));
+  }
   const risk = productionRisk(ctx, plan);
   let event: QualityBreakdown['event'] = null;
   let eventEffect = 0;
@@ -200,10 +217,10 @@ export function computeQuality(ctx: SimContext, plan: FilmPlan, rng: Rng, produc
     eventEffect = q.events.magicBonus;
   }
 
-  const quality = Math.round(clamp(story + castEffect + budgetEffect + noise + eventEffect, 1, 100));
+  const quality = Math.round(clamp(story + castEffect + matchEffect + budgetEffect + noise + eventEffect, 1, 100));
   return {
     script, directorExecution: exec, story, castScore, castEffect, performances,
-    budgetNeeded: needed, budgetRatio: ratio, budgetEffect, noise, event, eventEffect, risk, quality,
+    budgetNeeded: needed, budgetRatio: ratio, budgetEffect, noise, ...(plan.match ? { matchEffect } : {}), event, eventEffect, risk, quality,
   };
 }
 

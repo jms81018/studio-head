@@ -87,3 +87,10 @@ Each script needs a budget (the genre's typical budget × the script's scale, in
 | A lead and supporting cast with every stat at 1 | 40 | 0% | – | 40 (cast hits the −18 floor) |
 
 Reproduce with `npx tsx tools/dev/quality-scenarios.ts` and `npx tsx tools/dev/miscast.ts`.
+
+## The hidden match (built, off)
+
+`casting.match`: each actor has a hidden match with each part, rolled per save, `sd` quality points either way. Nothing in anybody's
+history counts, so there is no right answer to look up. The cast's matches are weighed like their performances. Part of the luck
+(`quality.noiseSd`) is taken away to make room, so films cast without looking are spread exactly as before. A few screen tests a film
+read the match with some error; the results screen says who was born to play the part and who never found it.
