@@ -145,6 +145,10 @@ The first two stages are built and on (information only). Open:
   move no money but hardly help, because most wins are for people, and only 12% of rivals' films have a named director. So these films also get first call on good
   directors and on leads who suit the genre. That can take people you want, so it runs over 300 paired games (`boxOffice.rivalPrestige`).
   Another lever, information only: voters who weigh the film more than the person's skill (`awards.performance` 0.65, trying 0.5 and 0.35).
+  **Result, 300 paired ten-year games at Silver Harbor from 1985:** awards a year (of 20) 7.8 → 6.6, Best Director 1.8 → 1.1, Best Picture hardly
+  moves (0.41 → 0.38). It costs money: margin 37.9% → 34.2%, -$118M (±60) over ten years; profitable years 72% → 71%, nobody goes broke.
+  Voters who weigh the film more (0.35) move no money: 7.8 → 6.6 alone, 5.5 with the prestige films, but Best Picture wins rise (0.41 → 0.51 alone, 0.48 with both).
+  Suggestion: both on.
 - **The board's awards goal** (`awards.goals`, off): at three wins a year Silver Harbor would never miss it, so I stopped its test. New targets
   and 300 paired games are next.
 - **The first night in 2008:** I went with my suggestion, so the game decides it, and it can differ from real life.
