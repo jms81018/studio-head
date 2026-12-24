@@ -32,7 +32,7 @@ export interface Outlook {
   chance: number;
 }
 
-export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known' | 'version' | 'rightsCut'> & Partial<Pick<Production, 'pattern' | 'platform'>>;
+export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known' | 'version' | 'rightsCut'> & Partial<Pick<Production, 'pattern' | 'platform' | 'notices'>>;
 
 const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
 
@@ -79,12 +79,12 @@ export function outlookFor(ctx: SimContext, play: PlaySave, p: OutlookPlan, cost
   const x = inputsFor(ctx, play, p);
   const steps = GRADES.indexOf('B-') - Math.max(0, GRADES.indexOf(p.pitch.coverage));
   const rng = new Rng(`${play.saveSeed}:outlook:${p.pitch.script.id}`);
-  const cities = p.platform, star = bigName(ctx, x.leadDraw, x.year);
+  const cities = p.platform, out = cities ?? p.notices, star = bigName(ctx, x.leadDraw, x.year);
   const patternOf = (critic: number, audience: number): PatternEffect | undefined => (!patternsOn(ctx) || !p.pattern ? undefined : p.pattern === 'limited' ? limitedEffect(ctx) : platformEffect(ctx, x.genre, star, critic, audience, cities?.choice ?? deskChoice(ctx, critic, audience)));
   return summary(ctx, play, p.release.year, cost, Array.from({ length: o.samples }, () => {
     const z = rng.normal(0, 1);
-    const criticScore = cities?.criticScore ?? clamp(o.critic + steps * o.perGrade + z * o.criticSd, 1, 100);
-    const audienceScore = cities?.audienceScore ?? clamp(o.audience + (p.version?.audience ?? 0) + steps * o.perGrade * o.link + z * o.criticSd * o.link + rng.normal(0, o.audienceSd), 1, 100);
+    const criticScore = out?.criticScore ?? clamp(o.critic + steps * o.perGrade + z * o.criticSd, 1, 100);
+    const audienceScore = out?.audienceScore ?? clamp(o.audience + (p.version?.audience ?? 0) + steps * o.perGrade * o.link + z * o.criticSd * o.link + rng.normal(0, o.audienceSd), 1, 100);
     const pattern = patternOf(criticScore, audienceScore), unspent = p.pattern === 'platform' && pattern ? p.marketing * (1 - pattern.marketing) : 0;
     return { ...runOf(computeBoxOffice(ctx, { ...x, criticScore, audienceScore, marketingSpend: x.marketingSpend - unspent, ...(pattern ? { pattern } : {}) }, rng)), ...(unspent ? { saved: unspent } : {}) };
   }), p.rightsCut);

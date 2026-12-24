@@ -420,3 +420,11 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Reviews replace names:** from a few cities, scores above 72 earn more than a wide opening would and lower ones less; stars and spectacle count for less.
 - **The reviews are the real ones,** the same the film would have had opening wide. The luck is the same too.
 - With every film wide, a game is identical to one with the system off (tested).
+
+## Release patterns, stage F2: festivals (built, off)
+
+- **Four fictional festivals** in `festivals.json`. They belong to the universe, so a replacement mod shows none until it brings its own.
+- **A premiere publishes the real reviews early.** They are the ones the film would have had anyway.
+- **Being passed over costs only the fee,** and the reviews stay secret.
+- **A prize is honor:** three legacy points, a little talk, a line on the results. Rivals' wins are news only.
+- **One festival at a time.** A film passed over can try another.

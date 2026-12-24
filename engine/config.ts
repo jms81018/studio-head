@@ -385,6 +385,11 @@ export const BalanceConfig = z.object({
     /** T2, between titles: most hype points either way, most of a premiere, the share that counts between joined worlds with nobody in common, weeks until it's forgotten, a setup paid off or broken, and how much a story leans on the last one. */
     links: z.object({ enabled: z.boolean(), universe: z.number(), points: z.number(), premiere: z.number(), fadeWeeks: z.number(), setup: z.number(), broken: z.number(), homework: z.record(z.string(), z.object({ gain: z.number(), newcomers: z.number() })) }),
   }),
+  /** Festivals (play/festivals.ts): entry fee in base-year dollars, and hype points from the reviews at a premiere. */
+  festivals: z.object({
+    enabled: z.boolean(), fee: z.number().min(0), enterWeeks: z.number().int().min(1), prestige: z.number(), sd: z.number().min(0), field: z.number(),
+    par: z.number(), hype: z.number(), prizeHype: z.number(), maxHype: z.number(), prizeLegacy: z.number(),
+  }),
   /** How films open (play/pattern.ts, docs/proposals/release.md). */
   patterns: z.object({
     enabled: z.boolean(), weeks: z.number().int().min(1), upfront: z.number().min(0).max(1), neutral: z.number(), word: z.number(), wordRange: z.tuple([z.number(), z.number()]), star: z.number(), spectacle: z.number(),

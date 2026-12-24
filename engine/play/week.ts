@@ -15,6 +15,7 @@ import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx,
 import { replaceQuote, swapPerson } from './replace';
 import { tvOn, tvWeek } from './tv';
 import { citiesWeek, choiceOf, patternEffect, patternsOn } from './pattern';
+import { festivalsIn, festivalsOn, festivalWeek, rivalWinner } from './festivals';
 import { bigName } from '../sim/boxoffice';
 import { starPower } from '../sim/parts';
 import { inheritShows, rivalTvNews } from './tvRivals';
@@ -969,6 +970,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   // Hype headlines have their own dice, so a campaign never moves anything else.
   const hypeRng = new Rng(`${play.saveSeed}:hype:${now}`);
   const hypeNews = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, hypeRng, key, vars, new Set(usedNews), '', monthOf(date));
+  const festivalWon = new Set<string>();
   const usedGossip = new Set(gossip?.rumors.filter((r) => now - r.week < 26).map((r) => r.text) ?? []);
   const rumorCtx = (): RumorContext => ({
     ctx, play, now, rng: new Rng(`${play.saveSeed}:gossip:${now}`), used: usedGossip,
@@ -1208,6 +1210,18 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       }, new Rng(`${play.saveSeed}:film:${p.id}`));
       return { plan, told, result };
     };
+    // The festival it is entered in is on: picked or not, how the premiere went, and whether it won.
+    if (p.festival?.state === 'entered' && now < r) {
+      const o = festivalWeek(ctx, play, p, now, () => { const { criticScore, audienceScore, reviews } = judge({}).result; return { criticScore, audienceScore, reviews }; });
+      if (o) {
+        const fest = o.festival.name, dice = new Rng(`${play.saveSeed}:festnews:${p.id}`);
+        if (o.prize) festivalWon.add(o.festival.id);
+        inbox(play, date, 'campaign', o.picked ? `‘${title}’ at the ${fest}` : `The ${fest} passes on ‘${title}’`,
+          o.picked ? `Critics ${o.notices.criticScore}, audiences ${o.notices.audienceScore}, and everyone can read the reviews now. ${o.prize ? `It won the ${o.festival.prize}. ` : ''}${o.hype >= 0 ? 'People are talking about it.' : 'The talk is not kind.'}`
+            : 'They were polite about it. The entry fee is gone; nothing else is lost, and no reviews are out.', o.picked, p.id);
+        if (o.picked) say(freshHeadline(ctx.db, dice, o.prize ? 'festival_prize' : o.hype >= 0 ? 'festival_good' : 'festival_bad', { ...vars, festival: fest, prize: o.festival.prize, critic: o.notices.criticScore }, usedNews, '', monthOf(date)), [p.id]);
+      }
+    }
     // A platform release opens in its first cities: the reviews are out, and there are weeks left to decide.
     if (patternsOn(ctx) && p.pattern === 'platform' && !p.platform && !p.result && now >= citiesWeek(ctx, p) && now < r) {
       if (now < p.schedule.ready) {
@@ -1233,7 +1247,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         p.marketing -= kept;
         p.costs = { ...p.costs, marketing: p.marketing };
       }
-      const { plan, told, result } = judge({ ...(pattern ? { pattern } : {}), ...(p.platform ? { notices: { criticScore: p.platform.criticScore, audienceScore: p.platform.audienceScore, reviews: p.platform.reviews } } : {}) });
+      const { plan, told, result } = judge({ ...(pattern ? { pattern } : {}), ...((n) => (n ? { notices: { criticScore: n.criticScore, audienceScore: n.audienceScore, reviews: n.reviews } } : {}))(p.platform ?? p.notices) });
+      if (p.festival?.prize) { result.legacy += cfg.festivals.prizeLegacy; result.record.legacy = result.legacy; }
       p.result = stripResult(result);
       p.told = storyReport(ctx, play, p, plan, told);
       const back = p.cast.flatMap((c) => (p.story && c.characterId && characterStatus(ctx, play, c.characterId).status === 'dead' ? [c.characterId] : []));
@@ -1273,6 +1288,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         legs: Math.round(res.boxOffice.legs * 100) / 100, ...((res.boxOffice.factors.front ?? 1) > 1 ? { front: Math.round(res.boxOffice.factors.front! * 100) / 100 } : {}),
         ...(distributorCut(ctx, ctx.db.studios[play.studioId]) ? { cut: distributorCut(ctx, ctx.db.studios[play.studioId]) } : {}),
         ...(p.rightsCut ? { rightsCut: p.rightsCut } : {}),
+        ...(p.festival?.prize ? { prize: `${ctx.db.festivals[p.festival.id]?.prize ?? 'Top prize'}, ${ctx.db.festivals[p.festival.id]?.name ?? 'a festival'}` } : {}),
         reviews: res.reviews.map((v) => ({ criticId: v.criticId, score: v.score, quote: v.quote })),
         notes: behindTheScenes(ctx, res),
         ...(p.told ? { told: p.told } : {}),
@@ -1290,6 +1306,12 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     }
   }
   if (opened.length) ctx = playContext(ctx, play);
+
+  // Festivals on this week: when we didn't win, a rival's film did.
+  if (festivalsOn(ctx)) for (const f of festivalsIn(ctx, now)) {
+    const w = festivalWon.has(f.id) ? undefined : rivalWinner(ctx, play, f, now);
+    if (w) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:festival:${f.id}:${now}`), 'festival_rival', { title: w.title, studio: studioOf(w.studioId), festival: f.name, prize: f.prize }, usedNews, '', monthOf(date)));
+  }
 
   // 5. Rival films open; their credits come from the bookings made when they started shooting.
   let rivalCareerChanged = false;

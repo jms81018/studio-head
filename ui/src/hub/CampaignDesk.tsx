@@ -2,7 +2,7 @@ import { StoryLines } from '../play/StoryStep';
 import { useMemo, useState } from 'react';
 import {
   absWeek, officialOffer, campaignOf, expectedCost, outlookFor, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
-  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production, patternsOn, patternProblem, choiceOf, type PlatformChoice, type ReleasePattern } from '../../../engine';
+  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production, patternsOn, patternProblem, choiceOf, festivalOptions, festivalsOn, type PlatformChoice, type ReleasePattern } from '../../../engine';
 import { crowdLevel, dateLabel, money, personName, seasonLabel } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { OutlookCard } from './OutlookCard';
@@ -60,6 +60,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
   const tour = draft.tour ?? c.tour;
   const release = draft.release ?? p.release;
   const quote = campaignQuote(ctx, save, p, draft);
+  const fests = festivalOptions(ctx, save, { ...p, release, pattern: pattern === 'wide' ? undefined : pattern } as Production);
   const changed = Object.keys(draft).length > 0;
   const tracking = trackingFor(ctx, save, p);
   const value = hypeMeter(ctx, save, p);
@@ -102,6 +103,20 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
               return <label key={x} className="opt-row"><input type="radio" name="pattern" checked={pattern === x} disabled={!!no} onChange={() => setDraft({ ...draft, pattern: x })} />
                 {' '}<b>{PATTERN_NOTE[x][0]}</b> <span className="sub">{no ?? PATTERN_NOTE[x][1]}</span></label>;
             })}
+          </section>}
+          {festivalsOn(ctx) && <section className="panel">
+            <h2>Festivals <span className="sub">a premiere publishes the reviews early: good ones add hype, bad ones cost it</span></h2>
+            {p.festival && <p>{p.festival.state === 'entered' ? <>Entered in the <b>{ctx.db.festivals[p.festival.id]?.name}</b>, {dateLabel(fromAbsWeek(p.festival.week))}.</>
+              : p.festival.state === 'passed' ? <>The {ctx.db.festivals[p.festival.id]?.name} passed on it.</>
+                : <>It premiered at the <b>{ctx.db.festivals[p.festival.id]?.name}</b>{p.festival.prize ? ` and won the ${ctx.db.festivals[p.festival.id]?.prize}` : ''}. Critics <b>{p.notices?.criticScore}</b>, audiences <b>{p.notices?.audienceScore}</b>.</>}</p>}
+            {p.festival?.state !== 'entered' && !p.notices && (fests.length ? <table className="tour"><thead><tr><th /><th>Festival</th><th>Held</th><th>Likes</th><th>Picks films around</th><th>Fee</th></tr></thead><tbody>
+              {fests.map((o) => { const likes = Object.entries(o.festival.tastes).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3); return (
+                <tr key={o.festival.id + o.week} title={o.festival.bio}>
+                  <td><input type="checkbox" aria-label={`Enter the ${o.festival.name}`} disabled={!!o.problem} checked={draft.festival === o.festival.id && !o.problem} onChange={() => { const { festival, ...rest } = draft; setDraft(festival === o.festival.id ? rest : { ...rest, festival: o.festival.id }); }} /></td>
+                  <td>{o.festival.name}{o.problem && <div className="sub">{o.problem}</div>}</td><td>{dateLabel(fromAbsWeek(o.week))}</td>
+                  <td>{likes.map(([id]) => ctx.db.genres[id]?.name.toLowerCase()).join(', ')}</td><td>{o.festival.standard}</td><td>{money(o.fee)}</td>
+                </tr>); })}
+            </tbody></table> : <p className="sub">None between now and the opening.</p>)}
           </section>}
           <section className="panel">
             <h2>Trailer</h2>

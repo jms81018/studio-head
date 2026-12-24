@@ -32,7 +32,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await mine().click();
   // The booked date may be too soon for it: move it later in the same change, as a player would.
   const date = page.getByLabel('Release date'), opts = await date.locator('option').evaluateAll((o) => o.map((x) => x.value));
-  await date.selectOption(opts[Math.min(opts.length - 1, opts.indexOf(await date.inputValue()) + 6)]);
+  await date.selectOption(opts[Math.min(opts.length - 1, opts.indexOf(await date.inputValue()) + 14)]);
   await pick('A few cities first').check();
   await btn('Confirm changes').click();
   if (!(await pick('A few cities first').isChecked())) errors.push('the choice was not kept');

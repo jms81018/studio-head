@@ -739,6 +739,27 @@
     "{director} is behind on ‘{title}’, and the schedule has no slack left.",
     "the ‘{title}’ crew has been told to keep next month free."
   ],
+  "festival_prize": [
+    "‘{title}’ takes the {prize} at the {festival}",
+    "{studio} wins at the {festival}: the {prize} goes to ‘{title}’",
+    "Standing ovation, then the {prize}: ‘{title}’ owns the {festival}"
+  ],
+  "festival_good": [
+    "‘{title}’ gets a warm welcome at the {festival}",
+    "Critics leave the {festival} talking about ‘{title}’",
+    "{critic} from the critics: ‘{title}’ arrives at the {festival}"
+  ],
+  "festival_bad": [
+    "Walkouts at the {festival} during ‘{title}’",
+    "‘{title}’ lands with a thud at the {festival}",
+    "A cold night at the {festival} for {studio} and ‘{title}’"
+  ],
+  "festival_rival": [
+    "‘{title}’ from {studio} takes the {prize} at the {festival}",
+    "The {festival} gives its {prize} to ‘{title}’",
+    "{studio} goes home from the {festival} with the {prize}",
+    "Jury loves ‘{title}’: the {prize} at the {festival}"
+  ],
   "cities_good": [
     "‘{title}’ sells out its first few cities",
     "Lines around the block for ‘{title}’, on the few screens that have it",

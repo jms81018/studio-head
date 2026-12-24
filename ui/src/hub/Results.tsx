@@ -75,6 +75,7 @@ export function FilmResults({ filmId }: { filmId: string }) {
             <div className="ig-big"><CountUp value={f.worldwide} format={money} /></div>
             <p className="sub" style={{ margin: '2px 0 12px' }}>Opened to {money(f.openingWeekend)}{rank ? ` · No. ${rank} of ${f.release.year} so far` : ''}</p>
             <span className="ig-verdict" style={{ color: ok ? 'var(--good)' : 'var(--bad)' }}>{f.verdict}</span>
+            {f.prize && <p style={{ marginTop: 10 }}><b>Won the {f.prize}</b></p>}
             <p className="sub" style={{ marginTop: 10 }}>Return on cost: {f.roi.toFixed(2)}×</p>
           </div>
         </section>

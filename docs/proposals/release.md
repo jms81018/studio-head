@@ -1,6 +1,6 @@
 # Design: release patterns, festivals and international timing
 
-> **Status: F1 built, switched off** (`patterns.enabled`); F2 and F3 not built. Each is measured over 300 or more paired games, and switched on only when the owner
+> **Status: F1 and F2 built, switched off** (`patterns.enabled`, `festivals.enabled`); F3 not built. Each is measured over 300 or more paired games, and switched on only when the owner
 > approves. A standard wide release, opening everywhere at once, must give exactly today's numbers.
 
 **Why:** today every film lives or dies on one weekend. Small, good films need another way to win.
@@ -41,7 +41,8 @@ Four fictional festivals in pack data (`festivals.json`), so mods can bring thei
 
 - **Entering** needs a finished film and a small fee. A festival picks a few; its taste, your prestige and what early viewers thought decide.
 - **The premiere** publishes the reviews early. Good ones add hype and help a platform release; bad ones cost hype, and everyone has read them.
-- **A prize** adds prestige and a line to the poster. No money.
+- **A prize** adds three legacy points, a little extra hype and a line on the film's results. No money. (A studio's prestige never changes during a game, so it can't add that yet.)
+- **How much:** a premiere moves hype by up to 7 points either way, about 7% on the opening at most.
 - **What you learn:** the real critics' score, weeks before you must commit the campaign.
 - Rivals enter too: news and prizes only.
 

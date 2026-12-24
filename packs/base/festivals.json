@@ -1,0 +1,69 @@
+[
+  {
+    "id": "base:festival.frostline",
+    "name": "Frostline Film Festival",
+    "shortName": "Frostline",
+    "week": 4,
+    "from": 1978,
+    "tastes": {
+      "base:genre.drama": 6,
+      "base:genre.horror": 5,
+      "base:genre.comedy": 3,
+      "base:genre.action": -10,
+      "base:genre.fantasy": -6
+    },
+    "standard": 68,
+    "prize": "Silver Pine",
+    "bio": "Three screens and a school gym in a ski town. Distributors arrive with checkbooks and leave with frostbite."
+  },
+  {
+    "id": "base:festival.santa_marea",
+    "name": "Santa Marea International Film Festival",
+    "shortName": "Santa Marea",
+    "week": 20,
+    "from": 1947,
+    "tastes": {
+      "base:genre.drama": 6,
+      "base:genre.romance": 4,
+      "base:genre.horror": -6,
+      "base:genre.action": -6
+    },
+    "standard": 78,
+    "prize": "Golden Sail",
+    "bio": "The grandest steps in the business, on a coast nobody can afford. A cold room here is colder than anywhere."
+  },
+  {
+    "id": "base:festival.night_howl",
+    "name": "Night Howl Convention",
+    "shortName": "Night Howl",
+    "week": 29,
+    "from": 1974,
+    "tastes": {
+      "base:genre.horror": 8,
+      "base:genre.scifi": 8,
+      "base:genre.fantasy": 7,
+      "base:genre.action": 5,
+      "base:genre.drama": -10,
+      "base:genre.romance": -10
+    },
+    "standard": 66,
+    "prize": "Iron Claw",
+    "bio": "A convention hall full of rubber masks and very strong opinions. They will queue all night, and tell everyone."
+  },
+  {
+    "id": "base:festival.lakeshore",
+    "name": "Lakeshore Festival of Film",
+    "shortName": "Lakeshore",
+    "week": 37,
+    "from": 1969,
+    "tastes": {
+      "base:genre.drama": 5,
+      "base:genre.thriller": 4,
+      "base:genre.comedy": 3,
+      "base:genre.romance": 3
+    },
+    "standard": 74,
+    "prize": "Audience Lantern",
+    "bio": "The public votes, so the prize goes to films people like. The long autumn runs start here."
+  }
+]

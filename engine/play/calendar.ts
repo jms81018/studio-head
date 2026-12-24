@@ -9,7 +9,7 @@ import { openPromises } from './canon';
 import { openDeals } from './contracts';
 import { anyName } from './player';
 
-export type CalendarKind = 'shoot' | 'wrap' | 'ready' | 'trailer' | 'campaign' | 'tour' | 'opening' | 'script' | 'board' | 'rights' | 'promise' | 'deal';
+export type CalendarKind = 'shoot' | 'wrap' | 'ready' | 'trailer' | 'campaign' | 'tour' | 'opening' | 'script' | 'board' | 'rights' | 'promise' | 'deal' | 'festival';
 
 export interface CalendarEvent {
   /** Absolute week. */
@@ -23,7 +23,7 @@ export interface CalendarEvent {
 
 const LABEL: Record<CalendarKind, string> = {
   shoot: 'starts shooting', wrap: 'wraps', ready: 'is finished', trailer: 'trailer', campaign: 'campaign money goes out',
-  tour: 'press tour', opening: 'opens', script: 'script due', rights: 'rights end unless a film starts shooting', promise: 'audiences stop waiting for more', deal: 'deal with us ends', board: "The board's verdict and new goals",
+  festival: 'festival', tour: 'press tour', opening: 'opens', script: 'script due', rights: 'rights end unless a film starts shooting', promise: 'audiences stop waiting for more', deal: 'deal with us ends', board: "The board's verdict and new goals",
 };
 
 function filmDates(ctx: SimContext, p: Production): [CalendarKind, number][] {
@@ -35,6 +35,7 @@ function filmDates(ctx: SimContext, p: Production): [CalendarKind, number][] {
   if (hypeEnabled(ctx)) {
     const c = campaignOf(p);
     out.push(['trailer', c.trailerRan ?? r - trailerWeeksBefore(ctx, c.trailer)]);
+    if (p.festival) out.push(['festival', p.festival.week]);
     if (c.tour.length) out.push(['tour', c.tourRan ?? r - ctx.cfg.hype.tour.weeksBefore]);
   }
   return out;

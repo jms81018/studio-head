@@ -12,6 +12,7 @@ my-pack/
 ├─ executives.json       producers and studio bosses
 ├─ studios.json
 ├─ networks.json         who buys television shows
+├─ festivals.json        film festivals
 ├─ shows.json            television shows running at the start or due later
 ├─ genres.json
 ├─ franchises.json
@@ -150,6 +151,18 @@ doesn't use yet (future features, other mods); unknown keys are ignored.
 Like an actor, with
 `"stats": { "vision", "craft", "actorDirection", "commercial" }` and
 `"hidden": { "consistency", "ego", "budgetDiscipline", "professionalism" }`.
+
+### Festival (`festivals.json`)
+
+```json
+{ "id": "mypack:festival.night_market", "name": "Night Market Film Festival", "shortName": "Night Market", "week": 33, "from": 1980,
+  "tastes": { "base:genre.horror": 8, "base:genre.romance": -8 }, "standard": 68, "prize": "Paper Lantern", "bio": "…" }
+```
+
+- `week` is the week of the year it is held. `from` and `to` are optional years.
+- `standard` is about the critics' score a film needs to be picked. `tastes` move that a few points by genre.
+- Films are sold in headlines as "the {prize} at the {festival}", so choose names that read well after "the".
+- A replacement universe brings its own. Without any, its games have none. Headlines: `festival_prize`, `festival_good`, `festival_bad`, `festival_rival`.
 
 ### Network (`networks.json`)
 

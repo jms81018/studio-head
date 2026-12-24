@@ -19,9 +19,10 @@ import { absWeek, fromAbsWeek } from '../ai/bots';
 import type { PlaySave, Production } from './state';
 import { trackingFor } from './paper';
 import { bookingClash } from './desk';
+import { festivalOptions } from './festivals';
 import { patternProblem, type PlatformChoice, type ReleasePattern } from './pattern';
 
-export type HypeKind = 'casting' | 'leak' | 'trailer' | 'tour';
+export type HypeKind = 'casting' | 'leak' | 'trailer' | 'tour' | 'festival';
 
 export interface HypeLine {
   week: number;
@@ -189,6 +190,8 @@ export interface CampaignChange {
   pattern?: ReleasePattern | 'wide';
   /** What a film playing its first cities does next. */
   choice?: PlatformChoice;
+  /** Enter it in this festival. */
+  festival?: string;
 }
 
 /** What a change would cost or waste right now, for the screen that offers it. */
@@ -228,6 +231,13 @@ export function campaignQuote(ctx: SimContext, play: PlaySave, p: Production, x:
   if (x.release && absWeek(x.release) !== r && p.platform) problems.push('It is already playing in its first cities.');
   const pattern = x.pattern ?? p.pattern ?? 'wide';
   if (x.pattern && x.pattern !== (p.pattern ?? 'wide') || (x.release && p.pattern === 'platform' && !p.platform)) { const w = patternProblem(ctx, p, pattern, now, x.release ? absWeek(x.release) : r, started); if (w && pattern !== 'wide') problems.push(w); else if (w && x.pattern) problems.push(w); }
+  if (x.festival) {
+    const o = festivalOptions(ctx, play, { ...p, ...(x.release ? { release: x.release } : {}), ...(x.pattern ? { pattern: x.pattern === 'wide' ? undefined : x.pattern } : {}) } as Production).find((f) => f.festival.id === x.festival);
+    if (!o) problems.push('That festival is not before it opens.');
+    else if (o.problem) problems.push(o.problem);
+    else { dueNow += o.fee; if (dueNow > play.cash) problems.push('Not enough cash.'); }
+  }
+  if (x.release && absWeek(x.release) !== r && p.festival?.state === 'entered' && absWeek(x.release) - (pattern === 'platform' ? ctx.cfg.patterns.weeks : 0) <= p.festival.week) problems.push('It is entered in a festival after that.');
   if (x.choice && !p.platform) problems.push('It isn\'t playing anywhere yet.');
   if (x.trailer && x.trailer !== c.trailer) {
     if (c.trailerRan !== undefined) problems.push('The trailer has already run.');
@@ -259,6 +269,11 @@ export function applyCampaignChange(ctx: SimContext, play: PlaySave, p: Producti
   }
   if (x.pattern) { if (x.pattern === 'wide') delete p.pattern; else p.pattern = x.pattern; }
   if (x.choice && p.platform) p.platform = { ...p.platform, choice: x.choice };
+  if (x.festival) {
+    const o = festivalOptions(ctx, play, p).find((f) => f.festival.id === x.festival)!;
+    p.festival = { id: x.festival, week: o.week, paid: o.fee, state: 'entered' };
+    p.campaign = { ...campaignOf(p), tourSpent: campaignOf(p).tourSpent + o.fee };
+  }
   if (x.trailer || x.tour) p.campaign = { ...campaignOf(p), ...(x.trailer ? { trailer: x.trailer } : {}), ...(x.tour ? { tour: [...x.tour] } : {}) };
   return q;
 }

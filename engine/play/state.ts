@@ -14,6 +14,7 @@ import type { BigWeekend } from '../world/peopleRecords';
 import type { CashNote } from './books';
 import type { Campaign } from './campaign';
 import type { PlatformRun, ReleasePattern } from './pattern';
+import type { FestivalEntry, Notices } from './festivals';
 import type { ContentChoice } from '../sim/ratings';
 import type { Difficulty } from './difficulty';
 import type { FinanceState } from '../sim/finance';
@@ -73,6 +74,8 @@ export interface MadeFilm {
   cut?: number;
   /** What partners in the rights took of the rest. */
   rightsCut?: number;
+  /** The festival whose top prize it won. */
+  prize?: string;
   reviews?: { criticId: string; score: number; quote: string }[];
   notes?: { text: string; tone: 'good' | 'bad' | 'learn' | 'plain' }[];
   /** Live production: the production log, kept as plain lines. */
@@ -191,6 +194,9 @@ export interface Production {
   /** How it opens, when not wide everywhere (play/pattern.ts), and how its first cities went. */
   pattern?: ReleasePattern;
   platform?: PlatformRun;
+  /** The festival it was entered in (play/festivals.ts), and the reviews once it has premiered there. */
+  festival?: FestivalEntry;
+  notices?: Notices;
   /** What happened on set, for the results screen and (later) the gossip column. */
   log?: LogLine[];
   /** Settlements and scenes shot again after replacing people (play/replace.ts). */

@@ -161,6 +161,7 @@ npx tsx tools/dev/start-year.ts 2015                           # a later start: 
 npm run test:desktop                                           # drives the real desktop app: mods, broken mod, saves
 node tools/dev/browser-check.cjs                               # with npm run dev running: plays the hub in a
                                                                # real browser, screenshots to reports/screens/
+node tools/dev/festivals-check.cjs                             # enter a festival and see how it goes
 node tools/dev/pattern-check.cjs                               # release patterns: a few cities first, then the decision
 node tools/dev/campaign-check.cjs                              # with npm run dev running: trailer, press tour, spend and date changes
 node tools/dev/casting-check.cjs                               # with npm run dev running: parts, Cast the rest, on a full event-size cast

@@ -120,6 +120,26 @@ export const Network = z.object({
 });
 export type Network = z.infer<typeof Network>;
 
+/** A film festival (docs/proposals/release.md): once a year, with a taste of its own. */
+export const Festival = z.object({
+  id: Id,
+  name: z.string().min(1),
+  shortName: z.string().optional(),
+  /** The week of the year it is held. */
+  week: Week,
+  from: Year.optional(),
+  to: Year.optional(),
+  /** Genres it likes, or doesn't. */
+  tastes: GenreBonusMap.default({}),
+  /** About the reviews a film needs to be picked. */
+  standard: Score,
+  /** What the top prize is called. */
+  prize: z.string().min(1),
+  bio: z.string().default(''),
+  ext: Ext,
+});
+export type Festival = z.infer<typeof Festival>;
+
 // ─── Studios ─────────────────────────────────────────────────────────────────
 
 export const BRAND_AXES = ['familyFriendly', 'prestige', 'edgy', 'blockbuster'] as const;
