@@ -17,9 +17,11 @@ function pickOr(rng: Rng, words: string[], fallback: string) {
 
 const SMALL_WORDS = new Set(['the', 'of', 'and', 'a', 'an', 'in', 'on', 'for', 'to', 'at', 'from', 'with', 'last', 'night', 'little', 'big']);
 
-/** "The The Tenant" → "The Tenant", "A The Visitor" → "The Visitor", doubled spaces gone. */
+/** "The The Tenant" → "The Tenant", "The They Wait" → "They Wait", "A Oasis" → "An Oasis", doubled spaces gone. */
 export function tidyTitle(t: string): string {
-  return t.replace(/\b(?:The|A|An) (The|A|An) /g, '$1 ').replace(/\s+/g, ' ').trim();
+  return t.replace(/\b(?:The|A|An) (The|A|An) /g, '$1 ')
+    .replace(/^(?:The|A|An) (?=(?:They|We|It|I|Who|What|Don't|Do|Never|Nobody|No|My|Our|His|Her|All|Every|Until|When|Where|How|Before|After)\b)/, '')
+    .replace(/\b([Aa]) (?=[AEIOaeio]|Un(?!i)|Up|Ug)/g, '$1n ').replace(/\s+/g, ' ').trim();
 }
 
 /** The words of a title that count when checking for repeats ("The Silent Harbor" → silent, harbor). */
@@ -50,14 +52,18 @@ export function generateTitle(ctx: SimContext, rng: Rng, genre: Genre, avoid?: S
     pattern = cities.includes(place)
       ? pattern.replace(/\bthe \{place\}/gi, '{place}')
       : pattern.replace(/\b(to|from|in|at|of|under) \{place\}/gi, '$1 the {place}');
-    return tidyTitle(fill(pattern, {
+    // Drawn in this order, always: the dice must not move.
+    const words = {
       adjective: mix(g('.adjective'), list(db, 'titles.adjective'), 0.55, 'Untitled'),
       noun: mix(g(''), list(db, 'titles.noun'), 0.5, 'Project'),
       place,
       name: pickOr(rng, names, 'Sam'),
       name2: pickOr(rng, names, 'Max'),
       thing: mix(g('.phrase'), list(db, 'titles.noun'), 1, 'Project'),
-    }));
+    };
+    // "Sonny and Sonny": the next name in the list instead. With `avoid`, the re-roll below has always seen to it.
+    if (words.name2 === words.name && !avoid) words.name2 = names[(names.indexOf(words.name) + 1) % names.length] ?? words.name2;
+    return tidyTitle(fill(pattern, words));
   };
   let title = make();
   for (let i = 0; avoid && i < 24; i++) {
@@ -85,13 +91,17 @@ export function generateLogline(ctx: SimContext, rng: Rng, genre?: Genre): strin
     const own = slug ? list(db, `loglines.genre.${slug}.${key}`) : [];
     return own.length && rng.chance(0.75) ? rng.pick(own) : pickOr(rng, list(db, `loglines.${key}`), fallback);
   };
-  const line = fill(pick('template', '{hero} must {goal}.'), {
-    hero: pick('hero', 'a stranger'),
-    goal: pick('goal', 'set things right'),
-    threat: pick('threat', 'trouble'),
-  });
+  // Drawn in this order, always: the dice must not move.
+  const template = pick('template', '{hero} must {goal}.'), hero = pick('hero', 'a stranger'), goal = pick('goal', 'set things right'), threat = pick('threat', 'trouble');
+  const many = /^(two|three|four|five|six|seven|the (?!.*s of ).*s$)/i.test(hero), manyThreats = /[^s]s$/.test(threat) && !/^(a|an|one) /i.test(threat);
+  const line = fill(template.replace(many ? /(\{hero\}) (has|sets) / : /$^/, (_, h: string, v: string) => `${h} ${v === 'has' ? 'have' : 'set'} `)
+    .replace(manyThreats ? '{threat} catches' : '\0', '{threat} catch'), { hero, goal, threat });
   return line.charAt(0).toUpperCase() + line.slice(1);
 }
+
+/** Best grade first. */
+export const gradeRank = (grade: string) => ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'].indexOf(grade);
+export const byGrade = (a: { pitch: { coverage: string } }, b: { pitch: { coverage: string } }) => gradeRank(a.pitch.coverage) - gradeRank(b.pitch.coverage);
 
 export function coverageGrade(ctx: SimContext, quality: number, rng: Rng): string {
   const est = quality + rng.normal(0, ctx.cfg.pitch.coverageSd);

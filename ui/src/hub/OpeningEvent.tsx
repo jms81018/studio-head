@@ -1,3 +1,4 @@
+import { useOptions } from '../game/options';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { heatZone, openingStory, personStatsAt, type OpeningStory, type RecordNote } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
@@ -17,7 +18,8 @@ const KIND: Record<string, string> = { opening: 'opening weekend', critic: 'revi
 
 /** Counts up to `steps`, one beat at a time; `finish` jumps to the end. Still for players who ask for less motion. */
 function useBeats(steps: number, delay: (step: number) => number, key: string) {
-  const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const asked = useOptions((o) => o.still);
+  const still = useMemo(() => asked || matchMedia('(prefers-reduced-motion: reduce)').matches, [asked]);
   const [at, setAt] = useState({ key, n: still ? steps : 0 });
   const n = at.key === key ? at.n : still ? steps : 0;
   useEffect(() => {

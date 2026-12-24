@@ -1,3 +1,4 @@
+import { useOptions } from '../game/options';
 import { logoUrl, StudioPlate } from '../design/art';
 import { useMemo, useState } from 'react';
 import { applyScenarios, decisionLine, scenarioIssues, distributorCut, convertMoney, defaultBalance, firstStartYear, lastStartYear, monthOf, presetDifficulty, startWeek, type Difficulty, type SimContext, type WorldHistory, type Studio, type Submissions } from '../../../engine';
@@ -11,6 +12,7 @@ import { WhoAreYou, type Who } from './WhoAreYou';
  * then the world build with its progress bar.
  */
 export function NewGameScreen() {
+  const guide = useOptions((o) => o.guide);
   const { base, packs, startStudio, building, setScreen, universe, universes, switchUniverse } = useGame();
   const first = base ? firstStartYear(base) : 1985;
   const last = base ? lastStartYear(base) : 2025;
@@ -145,6 +147,7 @@ export function NewGameScreen() {
       </section>
 
       <div className="next">
+        <label className="opt-row"><input type="checkbox" checked={guide} onChange={(e) => useOptions.getState().set({ guide: e.target.checked })} /> Talk me through my first film</label>
         <button className="primary big" disabled={!chosen || clashes.length > 0} onClick={() => chosen && void startStudio(chosen.id, year, { ...(subs ? { submissions: subs } : {}), difficulty: diff, scenarios: chosenScenarios, history, characterRights: rights, publicDomain: pd, ...(who ? { player: who } : {}) })}>
           {chosen ? `Run ${chosen.shortName ?? chosen.name} from ${year}` : 'Pick a studio'}
         </button>

@@ -110,6 +110,7 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 /* ── The frame: status bar, page, command bar ── */
 .app main { padding: 10px; }
 .app.playing { height: calc(100vh / var(--z)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.guide { display: flex; align-items: center; gap: 10px; padding: 5px 10px; background: var(--note); border-bottom: 1px solid var(--acc); } .guide p { margin: 0; flex: 1; } .guide b { color: var(--acc); } .guide button { flex: none; }
 .app.playing > main { overflow: auto; position: relative; } .app.playing > main > .page { height: 100%; }
 .topbar { background: var(--well); border-bottom: 1px solid var(--line); }
 .tb-line { display: flex; align-items: stretch; height: 34px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
@@ -268,7 +269,7 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
   .casting .part { padding: 2px 6px; } .casting .part-type { display: none; } .casting .part { display: grid; grid-template-columns: minmax(0, 1fr) auto; line-height: 1.2; } .casting .part-name { grid-area: 1 / 1; font-size: 13px; overflow-wrap: anywhere; } .casting .part-top { grid-area: 1 / 2; min-height: 0; gap: 4px; font-size: 11px; } .casting .part-act button { padding: 0 4px; font-size: 11px; line-height: 1.1; } .casting .part-who { grid-area: 2 / 1 / 3 / 3; margin: 0; min-height: 0; font-size: 12px; grid-template-columns: minmax(0, 1fr) auto; } .casting .part-who :is(.portrait, .sub) { display: none; }
   .casting .castrest { padding: 3px 10px; margin-bottom: 4px; } .casting .castrest-total b { font-size: 14px; } .h-greenlight .casting h2 { margin: 4px 0; }
   .casting table.pick :is(th, td) { padding-top: 1px; padding-bottom: 1px; } .casting table.pick .hiddencol .rangebar { line-height: 1.05; white-space: nowrap; font-size: 10.5px; } .casting table.pick .tag { padding: 0 4px; }
-  .casting table.pick .suitcol { line-height: 1.05; max-width: 68px; font-size: 11px; } .casting table.pick th { line-height: 1.1; } .casting table.pick th:last-child { white-space: nowrap; }
+  .casting table.pick .suitcol { line-height: 1.05; max-width: 62px; font-size: 11px; } .casting table.pick th { line-height: 1.1; } .casting table.pick th:last-child { white-space: nowrap; }
   .casting table.pick .portrait { width: 20px !important; height: 20px !important; }
 }
 @media (max-width: 1400px) { .boxoffice .h-chart td { padding: 1px 3px; font-size: 12px; } .boxoffice .h-chart th { padding-left: 3px; padding-right: 3px; } .boxoffice th:nth-child(1) { width: 22px; } .boxoffice th:nth-child(3), .boxoffice th:nth-child(5) { width: 54px; } .boxoffice th:nth-child(4) { width: 38px; } .boxoffice td.t { line-height: 1.12; } .boxoffice td.t small { font-size: 10.5px; } }
@@ -290,6 +291,7 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .studio-plate.haslogo { width: 130px; height: 62px; padding: 6px 8px; } .studio-name.haslogo { display: flex; height: 64px; padding: 8px 12px; }
 .logochip { width: 44px; height: 24px; padding: 2px 3px; margin-right: 7px; vertical-align: middle; flex: none; } .logochip.big { width: 78px; height: 40px; padding: 4px 6px; }
 .tablewrap table.dense.pick th, .tablewrap table.dense.pick td { padding-left: 4px; padding-right: 4px; }
+@media (max-width: 1400px) { .tablewrap table.dense.pick :is(th, td) { padding-left: 2px; padding-right: 2px; } }
 /* Timeline: this world beside the other */
 .tl { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; padding-top: 10px; }
 .tl-turns { padding: 8px 12px; max-height: calc(100vh - 260px); overflow: auto; } .tl-turns h3 { margin: 0 0 6px; }

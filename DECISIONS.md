@@ -474,3 +474,12 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Bug fixed: "Sim until something needs me" ran past trouble on set and test screenings.** Options had no entry for those items, so the default answer was always taken.
   A test now fails if any kind of item that asks for attention can't stop the sim. The balance bots never used that button, so no measurement changes.
 - **Small trouble can be left to the line producer:** the player sets a cost, and only trouble whose dearest answer is below it goes by without stopping.
+
+## The first-film guide (step 9)
+
+- **A line, not a lesson.** The guide is one strip under the top bar with the next thing to do, a button that goes there and an
+  outline round what it means. It never blocks a click, and it is worked out from the save and the page, not from a script, so
+  it can't fall out of step. It ends by itself after the first film's results. No engine or economy effect.
+- **Generated words are corrected after the dice, never by rolling again,** so a wording fix can't change how a game plays out.
+- **Script grades sort by grade.** They were sorted alphabetically (A, A+, A-), so agents brought people for the second best
+  script, and the "best script" memos could name it.

@@ -323,7 +323,7 @@ Next actions:
 9. **Creation tools, tutorial and polish:**
    - Create an actor, director, studio and franchise in game, saved in the content pack format, with
      portrait images.
-   - Short interactive tutorial for the first film.
+   - Short interactive tutorial for the first film: **built** (a guide line under the top bar, `ui/src/game/guide.ts`).
    - Retire the old film desk tab (the greenlight screens already use the hub look).
    - Magazine-style actor profiles; profit, prestige and legacy dashboard.
 
@@ -337,9 +337,8 @@ Next actions:
   only what a film has taken so far.)
 - Rival films don't change their actors' careers, and competition runs one way.
 - Rival posters can show a face when the tale of the tape says "Unknowns".
-- Chart re-entries show no last-week rank.
 - The economy feels easy with the sample cast (see step 7).
-- Random title combinations are occasionally odd ("Nora Goes to Boardwalk").
+- Random title combinations are occasionally odd in meaning; their grammar is checked (`tests/wording.test.ts`).
 - Visual polish waits for a designer.
 - Desktop: the macOS build must be made on a Mac (electron-builder can't make a .dmg on Linux), and the
   Windows build is made from Linux but not yet run on Windows. No builds are code-signed, so Windows

@@ -9,6 +9,7 @@
  * Everything here is a pure function of (pack content, game state): the UI calls advanceWeek or
  * simUntil and renders what comes back.
  */
+import { byGrade } from '../sim/pitch';
 import { rightsCut } from './rightsDeals';
 import { cofinanceOn, othersShare, partnerOffers, settleStakes, stakeOffers } from './cofinance';
 import { dropLapsed, noteRightsUse, rightsHeadline, rightsMemo, rightsNews } from './rights';
@@ -351,7 +352,7 @@ export function startGame(
   const early = rivalSlate(ctx, play, startYear).filter((f) => f.record.week <= play.date.week).map((f) => f.record);
   if (early.length) world = { ...world, films: [...world.films, ...(early as SaveWorld['films'])] };
   const studio = ctx.db.studios[studioId]!;
-  const best = [...offered.offers].sort((a, b) => a.pitch.coverage.localeCompare(b.pitch.coverage))[0];
+  const best = [...offered.offers].sort(byGrade)[0];
   inbox(play, play.date, 'welcome', `Welcome to ${studio.name}`, !offered.offers.length ? `The keys to the lot are yours, with ${moneyText(play.cash)} in the bank and a board that expects results by the end of ${startYear}.` : freshHeadline(ctx.db, new Rng(`${saveSeed}:welcome`), 'memo_welcome', {
     studio: studio.name, year: startYear, cash: moneyText(play.cash), count: offered.offers.length,
     best: best?.pitch.script.title ?? 'nothing yet', grade: best?.pitch.coverage ?? '—',
@@ -798,7 +799,7 @@ function logLine(ctx: SimContext, play: PlaySave, p: Production, inc: Incident, 
   }
   const line: LogLine = { week: absWeek(play.date), text, people: inc.people, known };
   (p.log ??= []).push(line);
-  if (known === 'press') leakTalk(ctx, p, line.week, inc.kind === 'dailies', `Word from the set: ${text}`);
+  if (known === 'press') leakTalk(ctx, p, line.week, inc.kind === 'dailies' || (inc.reading ?? 0) >= 60, `Word from the set: ${text}`);
   return line;
 }
 
@@ -1615,7 +1616,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     play.pitchCounter = offered.save.pitchCounter;
     play.desk = { offers: offered.offers, arrived: date };
     const idle = !play.slate.some((p) => !p.result);
-    const ranked = [...offered.offers].sort((a, b) => a.pitch.coverage.localeCompare(b.pitch.coverage));
+    const ranked = [...offered.offers].sort(byGrade);
     inbox(play, date, 'scripts', `${offered.offers.length} new scripts on the desk`, memo('memo_scripts', {
       count: offered.offers.length, titles: listTitles(offered.offers.map((o) => o.pitch.script.title)),
       best: ranked[0]?.pitch.script.title ?? '', grade: ranked[0]?.pitch.coverage ?? '',

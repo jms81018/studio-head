@@ -290,8 +290,8 @@ export function OptionsScreen({ onClose }: { onClose: () => void }) {
         </section>
       )}
       <section>
-        <h2>Tutorial</h2>
-        <p className="sub">The first-film tutorial arrives with step 9.</p>
+        <h2>Guide</h2>
+        <label className="opt-row"><input type="checkbox" checked={o.guide} onChange={(e) => o.set({ guide: e.target.checked })} /> Talk me through my first film <span className="sub">a line at the top of the screen, in any game without a finished film</span></label>
       </section>
       <p><button className="link" onClick={() => { if (confirm('Put every option back to its default?')) o.reset(); }}>Reset to defaults</button>
         {(Object.keys(DEFAULT_OPTIONS) as (keyof typeof DEFAULT_OPTIONS)[]).every((k) => JSON.stringify(DEFAULT_OPTIONS[k]) === JSON.stringify(o[k])) && <span className="sub"> (all defaults)</span>}</p>

@@ -1,3 +1,4 @@
+import { Guide } from './hub/Guide';
 import { useEffect, useState, useCallback } from 'react';
 import { loadPacks, type LoadResult } from '../../engine';
 import { freshPackSource, packSource } from './platform/desktop';
@@ -89,7 +90,7 @@ export function App() {
 
   return (
     <div className="app playing">
-      <TopBar alerts={contested + errors} />
+      <div><TopBar alerts={contested + errors} /><Guide /></div>
       <main key={view}>
         {errors > 0 && view !== 'mods' && (
           <div className="mod-alert" role="alert">

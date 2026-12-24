@@ -50,7 +50,7 @@ export function newEditMod(name: string, author = 'me', taken: Iterable<string> 
   for (let n = 2; used.has(dir) || used.has(dir.replace(/-/g, '_')); n++) dir = `${root}-${n}`;
   const manifest = PackManifest.parse({
     id: dir.replace(/-/g, '_'), name: name.trim() || 'My edits', version: '1.0.0', formatVersion: PACK_FORMAT_VERSION, author,
-    description: 'Made with the Studio Head database editor.', dependencies: [universe.id], loadAfter: [], currencyYear: universe.currencyYear, ext: { editor: true },
+    description: 'Made with the database editor.', dependencies: [universe.id], loadAfter: [], currencyYear: universe.currencyYear, ext: { editor: true },
   });
   return { dir, manifest, patches: {}, added: emptyAdded(), otherPatches: [] };
 }

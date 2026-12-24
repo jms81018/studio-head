@@ -13,6 +13,8 @@ export interface Options {
   beforeOpening: 0 | 1 | 2 | 4 | 8;
   /** Trouble on set whose dearest answer costs less than this is left to the line producer; 0 = always ask. */
   leaveUnder: number;
+  /** Talk a new player through their first film. */
+  guide: boolean;
   /** Stronger lines and brighter small text. */
   contrast: boolean;
   /** Nothing moves by itself: no animation, and the news line stays put. */
@@ -50,6 +52,7 @@ export const DEFAULT_OPTIONS: Options = {
   castingStyle: 'balanced',
   beforeOpening: 0,
   leaveUnder: 0,
+  guide: true,
   contrast: false,
   still: false,
 };

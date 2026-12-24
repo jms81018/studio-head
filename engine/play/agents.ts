@@ -8,6 +8,7 @@
  * What an agent says about a client's temperament is only as good as the agent. Claims are checked against what
  * the player has learned, never against the true number before then.
  */
+import { byGrade } from '../sim/pitch';
 import type { Agent } from '../model/entities';
 import type { CastSlot } from '../model/production';
 import type { GameDate } from '../model/world';
@@ -178,7 +179,7 @@ function draftOffer(ctx: SimContext, play: PlaySave, rng: Rng, agent: Agent, kin
   }
   if (kind === 'part') {
     // A script you own first; otherwise the best thing on your desk.
-    const desk = [...play.desk.offers].sort((x, y) => x.pitch.coverage.localeCompare(y.pitch.coverage)).slice(0, 1);
+    const desk = [...play.desk.offers].sort(byGrade).slice(0, 1);
     const on = play.development.length ? rng.pick(play.development) : desk[0];
     if (!on) return undefined;
     const pool = clientsFor(ctx, play, agent, on.pitch.script, on.budgetNeeded).leads.filter((o) => o.fit >= a.minFit).slice(0, 5);
@@ -352,7 +353,7 @@ export function agentsAtGreenlight(play: PlaySave, people: readonly string[]) {
 export function scriptForOffer(play: PlaySave, o: AgentOffer): PitchOffer | undefined {
   const all = [...play.development, ...play.desk.offers];
   if (o.scriptId) return all.find((x) => x.pitch.script.id === o.scriptId);
-  const best = (list: PitchOffer[]) => list.filter((x) => x.pitch.script.genre === o.genre).sort((x, y) => x.pitch.coverage.localeCompare(y.pitch.coverage))[0];
+  const best = (list: PitchOffer[]) => list.filter((x) => x.pitch.script.genre === o.genre).sort(byGrade)[0];
   return best(play.development) ?? best(play.desk.offers);
 }
 

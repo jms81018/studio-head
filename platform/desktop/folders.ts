@@ -19,8 +19,8 @@ export function desktopFolders(documentsDir: string, override?: string): Desktop
   return { root, saves: join(root, 'Saves'), mods: join(root, 'Mods') };
 }
 
-const MODS_README = `STUDIO HEAD mods folder
-=======================
+const MODS_README = `Mods folder
+===========
 
 Put each mod in its own folder here. A mod folder needs a pack.json, plus any data files
 (actors.json, studios.json, patches.json ...) and an images folder.

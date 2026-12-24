@@ -107,7 +107,7 @@ Kept short for version one:
 - **Autosave:** every 4 weeks (default), every week, or only at key moments.
 - **Interface:** text size (three steps), confirm before overwriting saves (on).
 - **Folders** (desktop): show the saves and mods folders, with buttons to open them.
-- **Tutorial:** show it again on the next new game (once the tutorial exists, step 9).
+- **Tutorial:** "Talk me through my first film", also a tick on New Game (**built**, step 9).
 
 Settings are stored outside saves, per computer. Game rules (difficulty, hidden stat visibility,
 board patience) belong to each game and are set in New Game when step 8 adds difficulty.

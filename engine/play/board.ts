@@ -108,7 +108,7 @@ export function boardWeek(ctx: SimContext, play: PlaySave, world: SaveWorld, boa
   if (!board.goals.length && board.proposed.length && now >= (board.opened ?? absWeek({ year: board.year, week: 1 })) + ctx.cfg.board.strikeWeeks && board.year === date.year) {
     Object.assign(board, strikeOne(board.proposed));
     const dropped = board.proposed.find((g) => g.id === board.struck);
-    out.memos.push({ title: `The board's goals for ${board.year} are set`, body: `With no word from your office, the board dropped "${dropped?.text ?? ''}". The year's goals: ${board.goals.map((g) => `• ${g.text}`).join(' ')}`, attention: false });
+    out.memos.push({ title: `The board's goals for ${board.year} are set`, body: `With no word from your office, the board dropped “${(dropped?.text ?? '').replace(/\.$/, '')}”. The year's goals: ${board.goals.map((g) => `• ${g.text}`).join(' ')}`, attention: false });
   }
   if (date.week === 27 && board.goals.length && board.year === date.year) {
     const p = goalProgress(play, world);

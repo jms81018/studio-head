@@ -54,6 +54,9 @@ The desktop app keeps your files in **Documents/Studio Head**:
 A broken mod never stops the game: a banner names it, the Mods screen lists each error with the file,
 and everything else loads. Steam isn't wired in yet (after version one).
 
+**Your first film:** a line under the top bar says what to do next, from picking a script to the final results. It reads the
+game as it stands, so you can wander off and come back. "Stop the guide" ends it; New Game and Options turn it back on.
+
 **The main menu** comes first: **Continue** (the most recent save), **New Game** (start year, studio,
 then the world is built), **Load Game**, **Database editor**, **Mods**, **Options** (which memos stop
 "Sim until", how often to autosave, text size), **Credits** and, on desktop, **Quit**. In a game, **Menu**
