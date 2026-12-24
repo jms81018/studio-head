@@ -584,6 +584,13 @@
   },
   "_characters": "The character pool. Popularity is SHOWN ONLY: it touches no result. After a film it moves perPoint for each audience point above or below likedAt, times the film's reach (square root of its share of the year's biggest film; a cameo counts cameoShare). Gains shrink near 100. An unused year costs fadePerYear, down to fadeFloor.",
   "characters": { "_fans": "W4: what fans make of who plays a pool character. The mood and the headlines are always there; its effect on the opening is OFF until the owner has seen it measured.", "fans": { "enabled": false, "points": 10, "fitMid": 60, "perFit": 2, "perYear": 4, "type": 12, "attachment": 0.6 }, "popularity": { "likedAt": 60, "perPoint": 1.2, "cameoShare": 0.2, "fadePerYear": 1, "fadeFloor": 20 } },
+  "contracts": {
+    "_readme": "Deals for several films (docs/proposals/contracts.md, C1). OFF until the owner has seen it measured. A deal's price holds today's fee plus `foresight` of where the person's fee is heading over its years. advanceShare of the first fee is paid at signing and taken off it; payoutShare of every unused film is due when the deal ends.",
+    "enabled": false, "films": [2, 5], "years": [2, 6], "starFilms": 3, "yearsPerFilm": 2, "stepMax": 0.3,
+    "advanceShare": 0.25, "payoutShare": 0.5, "buyoutCut": 0.15,
+    "rounds": 3, "egoWalks": 70, "insult": 0.6, "coolWeeks": 26, "holdWeeks": 26, "renewWeeks": 26, "warnWeeks": [26, 8],
+    "wants": { "foresight": 0.5, "security": 0.06, "moodSd": 0.05 }
+  },
   "rights": {
     "_readme": "Character rights (docs/proposals/rights.md). warnWeeks: memos before our own rights end, then weekly for lastWeeks. publicWarnYears: memos before something of ours becomes free. publicDomain.terms: from that calendar year, a work is protected for so many years after publication and is free the January after. The 95-year term (in force from 1999) is why nothing new became free between 1999 and 2018.",
     "warnWeeks": [104, 52, 26, 13], "lastWeeks": 4, "publicWarnYears": [5, 3, 1],

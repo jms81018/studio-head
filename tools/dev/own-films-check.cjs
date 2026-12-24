@@ -94,7 +94,7 @@ const text = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, JSON.s
   await page.getByRole('button', { name: /Shelve this film/ }).click();
   await page.screenshot({ path: out + 'own-shelve.png' });
   await page.getByRole('button', { name: /Yes, shelve/ }).click();
-  await page.waitForSelector('.ourfilms');
+  await page.waitForFunction(() => { const l = document.querySelector('.ourfilms'); return l && !/Ownfilm 2/.test(l.innerText); }, null, { timeout: 10000 }).catch(() => {});
   need(!/Ownfilm 2/.test(await page.locator('.ourfilms').innerText()), 'a shelved film leaves the slate');
   let opened = false;
   for (let i = 0; i < 14 && !opened; i++) { await page.getByRole('button', { name: /^Next week$/i }).click(); await page.waitForTimeout(100); opened = await page.locator('.ev-actions').count() > 0; }

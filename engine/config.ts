@@ -359,6 +359,15 @@ export const BalanceConfig = z.object({
     fans: z.object({ enabled: z.boolean(), points: z.number().min(0), fitMid: z.number(), perFit: z.number(), perYear: z.number(), type: z.number(), attachment: z.number().min(0) }),
     popularity: z.object({ likedAt: z.number(), perPoint: z.number().min(0), cameoShare: z.number().min(0).max(1), fadePerYear: z.number().min(0), fadeFloor: z.number().min(0).max(100) }),
   }),
+  contracts: z.object({
+    enabled: z.boolean(), films: z.tuple([z.number().int(), z.number().int()]), years: z.tuple([z.number().int(), z.number().int()]),
+    /** Most films a star will promise; most years per film anyone accepts. */ starFilms: z.number().int(), yearsPerFilm: z.number().positive(), stepMax: z.number().min(0),
+    advanceShare: z.number().min(0).max(1), payoutShare: z.number().min(0).max(1), buyoutCut: z.number().min(0).max(1),
+    /** Rounds of talks (one fewer from egoWalks up), the share of the asking price that insults, weeks before they talk again. */ rounds: z.number().int().min(1), egoWalks: z.number(), insult: z.number(), coolWeeks: z.number().int(),
+    holdWeeks: z.number().int(), renewWeeks: z.number().int(), warnWeeks: z.array(z.number().int()),
+    /** How much of where they're heading the price contains, the discount someone fading gives, the spread of their mood. */
+    wants: z.object({ foresight: z.number().min(0).max(1), security: z.number(), moodSd: z.number().min(0) }),
+  }),
   rights: z.object({
     /** Memos this many weeks before our own rights end, then every week for the last few. */ warnWeeks: z.array(z.number().int().min(1)), lastWeeks: z.number().int().min(0),
     /** Memos this many years before something of ours becomes public domain. */ publicWarnYears: z.array(z.number().int().min(1)),

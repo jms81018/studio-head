@@ -17,7 +17,7 @@ interface Page {
 /** The game's pages, in order: number keys 1 to 9 and 0 open them. */
 const PAGES: Page[] = [
   { key: '1', label: 'Studio', view: { kind: 'hub' }, covers: ['event'] },
-  { key: '2', label: 'Talent', view: { kind: 'talent' }, covers: ['person', 'agents', 'characters'] },
+  { key: '2', label: 'Talent', view: { kind: 'talent' }, covers: ['person', 'agents', 'characters', 'deals'] },
   { key: '3', label: 'Projects', view: { kind: 'projects' }, covers: ['greenlight', 'commission', 'campaign', 'results'] },
   { key: '4', label: 'Industry', view: { kind: 'industry' }, covers: ['studio'] },
   { key: '5', label: 'Finances', view: { kind: 'finances' } },

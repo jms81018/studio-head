@@ -1,3 +1,4 @@
+import { agreedFees, ownView } from './contracts';
 import { offMarket } from './player';
 import type { StoryCard } from '../sim/story';
 import type { TrailerTiming } from '../sim/hype';
@@ -59,7 +60,7 @@ function withoutPlanned(cfg: SimContext['cfg']): SimContext['cfg'] {
 /** The engine context with this save's permanent stat changes applied. */
 export function playContext(base: SimContext, save: PlaySave): SimContext {
   const cfg = difficultyConfig(base.cfg, difficultyOf(base.cfg, save.settings));
-  return { ...offMarket(withRolledHidden(base, save.saveSeed), save.player?.personId), cfg: save.planned ? cfg : withoutPlanned(cfg), statChanges: indexStatChanges(save.statChanges) };
+  return { ...offMarket(withRolledHidden(base, save.saveSeed), save.player?.personId), cfg: save.planned ? cfg : withoutPlanned(cfg), statChanges: indexStatChanges(save.statChanges), ...((deals) => (deals ? { deals } : {}))(cfg.contracts.enabled ? agreedFees(save) : undefined) };
 }
 
 export const releaseLeadWeeks = (ctx: SimContext) => ctx.cfg.studioSim.leadTimeWeeks;
@@ -176,6 +177,7 @@ export interface DirectorOption {
 
 export function directorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): DirectorOption[] {
   const genre = ctx.db.genres[plan.script.genre]!;
+  save = ownView(save);
   const busy = unavailable(ctx, save, scheduleFor(ctx, plan.script, absWeek(save.date)).ready);
   return Object.values(ctx.db.directors)
     .filter((d) => canHire(ctx.cfg, d, save.date.year, plan.script.planId, 0))
@@ -215,6 +217,7 @@ export function actorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): A
   const genre = ctx.db.genres[plan.script.genre]!;
   const now = absWeek(save.date);
   const until = actorsFreeAt(ctx, scheduleFor(ctx, plan.script, now), now);
+  save = ownView(save);
   const any = unavailable(ctx, save, until);
   const overlap = ctx.cfg.casting.overlap;
   const clash = (id: string, role: CastSlot['role']) => {

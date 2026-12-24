@@ -1,11 +1,11 @@
+import { DealBox } from './Deals';
 import { posterOfRecord, PosterThumb } from '../design/art';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RecordBadges } from './PeopleRecords';
 import { create } from 'zustand';
 import {
   YOU, absWeek, agentOf, agentsEnabled, actorFee, directorFee, genreSkills, hiddenRanges, historyFilms, isWorking, personStatsAt,
-  type Actor, type Booking, type Director, type PlaySave,
-} from '../../../engine';
+  type Actor, type Booking, type Director, type PlaySave, contractsOn, marketCtx, openDeals } from '../../../engine';
 import { GENRE_NOTE, SKILL_NOTE, SkillKey, GenreCells, GenreHeads, RangeBar, SortHead, Stat } from '../components/bits';
 import { Portrait } from '../components/Portrait';
 import { Photo } from '../design/art';
@@ -93,6 +93,7 @@ export function Talent() {
           <button className={kind === 'actor' ? 'on' : ''} onClick={() => pick('actor')}>Actors</button>
           <button className={kind === 'director' ? 'on' : ''} onClick={() => pick('director')}>Directors</button>
           {agentsEnabled(ctx) && <button onClick={() => g.setView({ kind: 'agents' })}>Agents</button>}
+          {contractsOn(ctx) && <button onClick={() => g.setView({ kind: 'deals' })}>Deals{openDeals(save).length > 0 && ` (${openDeals(save).length})`}</button>}
         </div>
         <span className="h-filters">
           <input type="search" placeholder="Find a name" aria-label="Find a name" value={q} onChange={(e) => set({ q: e.target.value })} />
@@ -163,6 +164,7 @@ export function PersonPage({ personId }: { personId: string }) {
   const hidden = hiddenRanges(ctx, save, p);
   const agent = agentsEnabled(ctx) && isWorking(ctx.cfg, p, save.date.year, 0) ? agentOf(ctx, p.id, save.date.year) : undefined;
   const now = absWeek(save.date);
+  const market = marketCtx(ctx);
   const booked = save.bookings.filter((b) => b.personId === personId && b.to > now).sort((a, b) => a.from - b.from);
   const working = isWorking(ctx.cfg, p, save.date.year, 0);
   const first = Math.max(p.debutYear, save.date.year - 20);
@@ -228,12 +230,13 @@ export function PersonPage({ personId }: { personId: string }) {
           <h3 className="bar">Asks for</h3>
           <div className="sec">
             <table className="kv"><tbody>
-              {actor ? (['lead', 'co_lead', 'supporting', 'ensemble', 'voice', 'cameo'] as const).filter((r) => ctx.cfg.casting.ensembles || (r !== 'co_lead' && r !== 'ensemble')).map((r) => <tr key={r}><td>{r === 'co_lead' ? 'Co-lead' : r[0]!.toUpperCase() + r.slice(1)}</td><td><b>{money(actorFee(ctx, actor, r, save.date))}</b></td></tr>)
-                : <tr><td>Per film</td><td><b>{money(directorFee(ctx, director!, save.date))}</b></td></tr>}
+              {actor ? (['lead', 'co_lead', 'supporting', 'ensemble', 'voice', 'cameo'] as const).filter((r) => ctx.cfg.casting.ensembles || (r !== 'co_lead' && r !== 'ensemble')).map((r) => <tr key={r}><td>{r === 'co_lead' ? 'Co-lead' : r[0]!.toUpperCase() + r.slice(1)}</td><td><b>{money(actorFee(market, actor, r, save.date))}</b></td></tr>)
+                : <tr><td>Per film</td><td><b>{money(directorFee(market, director!, save.date))}</b></td></tr>}
               {agent && <tr><td>Agent</td><td><button type="button" className="namelink" onClick={() => g.setView({ kind: 'agents', agentId: agent.id })}>{agent.name}</button><div className="sub">{agent.agency}</div></td></tr>}
             </tbody></table>
           </div>
         </section>
+        {contractsOn(ctx) && <DealBox key={p.id} personId={p.id} />}
         <section className="pn">
           <h3 className="bar">Booked</h3>
           <div className="sec">{booked.length ? booked.map((b) => <p key={b.filmId + b.from}><b>{b.title}</b>, {ctx.db.studios[b.studioId]?.shortName ?? 'Indie'} <span className="sub">{b.from <= now ? `for another ${b.to - now} wk` : `starts in ${b.from - now} wk`}</span></p>) : <p className="h-empty">Nothing on the books.</p>}</div>

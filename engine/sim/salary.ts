@@ -25,6 +25,8 @@ export function actorMarketRate(ctx: SimContext, draw: number, ego: number, year
  */
 export function actorFee(ctx: SimContext, actor: Actor, role: CastSlot['role'], date: GameDate, scale = 1): number {
   const s = ctx.cfg.salary;
+  const agreed = ctx.deals?.[actor.id];
+  if (agreed !== undefined) return Math.round(agreed * s.roleShare[role] * scale);
   const now = personStatsAt(ctx.cfg, actor, date, ctx.statChanges);
   const basis = feeBasis(ctx, now.stats, experience(ctx.cfg.salary.experienceYears, actor.debutYear, date.year));
   const market = actorMarketRate(ctx, basis, now.hidden.ego!, date.year);
@@ -56,6 +58,8 @@ export function feeBasis(ctx: SimContext, stats: Readonly<Record<string, number>
 }
 
 export function directorFee(ctx: SimContext, director: Director, date: GameDate): number {
+  const agreed = ctx.deals?.[director.id];
+  if (agreed !== undefined) return agreed;
   const s = ctx.cfg.salary;
   const st = personStatsAt(ctx.cfg, director, date, ctx.statChanges).stats;
   // Priced on what they deliver on screen and at the box office, as far as their track record shows it.

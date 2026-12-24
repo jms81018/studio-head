@@ -86,7 +86,7 @@ export const tourable = (p: Production) => p.cast.filter((x) => x.role !== 'came
 /** Why this person can't tour (undefined = they can, as things stand). */
 export function tourProblem(ctx: SimContext, play: PlaySave, p: Production, personId: string): string | undefined {
   const r = absWeek(p.release);
-  const b = bookingClash({ ...play, bookings: play.bookings.filter((x) => x.filmId !== p.id) }, personId, r - ctx.cfg.hype.tour.weeksBefore, r);
+  const b = bookingClash({ ...play, bookings: play.bookings.filter((x) => x.filmId !== p.id && !x.hold) }, personId, r - ctx.cfg.hype.tour.weeksBefore, r);
   return b ? `busy on ‘${b.title}’` : undefined;
 }
 

@@ -1,6 +1,7 @@
 import type { StoryCard } from '../sim/story';
 import type { StoryReport } from './storyplay';
 import type { PlayerCharacter } from './player';
+import type { Deal, Talks } from './contracts';
 import type { Canon } from './canon';
 import type { FanTake, Verdict } from './portrayal';
 import type { CharactersState } from './characters';
@@ -108,6 +109,8 @@ export interface Booking {
   role: CreditRole;
   /** A rival's part beyond the principal cast (casting.rivalCasts): doesn't use up the rivals' hiring share. */
   extra?: boolean;
+  /** Not a film: a date someone under a deal keeps open for us (play/contracts.ts). */
+  hold?: true;
 }
 
 /** Money that moves on a later week: marketing goes out before release, rentals come in after. */
@@ -118,7 +121,7 @@ export interface CashFlow {
   filmId: string;
 }
 
-export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board' | 'agent' | 'rights' | 'story';
+export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board' | 'agent' | 'rights' | 'story' | 'deal';
 
 export interface InboxItem {
   id: number;
@@ -177,6 +180,8 @@ export interface Production {
   campaign?: Campaign;
   /** What happened on set, for the results screen and (later) the gossip column. */
   log?: LogLine[];
+  /** personId → the lead fee agreed in a deal, for people hired under one. */
+  dealFees?: Record<string, number>;
   /** What fans made of a pool character's casting, on the day. */
   fans?: FanTake;
   /** How its story went down, from release week. */
@@ -305,6 +310,9 @@ export interface PlaySave {
   /** What fans made of each portrayal of a pool character, and the screen tests held (play/portrayal.ts). */
   verdicts?: Verdict[];
   screenTests?: string[];
+  /** Deals for several films, past and present, and talks under way (play/contracts.ts). */
+  deals?: Deal[];
+  talks?: Talks[];
   /** Story combinations this studio has found (story_combos.json ids). */
   playbook?: string[];
   /** People the player is keeping an eye on (the Talent page). */

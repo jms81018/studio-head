@@ -1,6 +1,6 @@
 # Contracts: the short design
 
-> Status: **design, being built switched off** (`contracts.enabled: false`). Nothing here changes a fee, a booking or a
+> Status: **C1 built, switched off**, being measured (`contracts.enabled: false`). Nothing here changes a fee, a booking or a
 > result until it has been measured over 300 or more paired games and the owner has approved it. Every number is a starting guess.
 
 **In one line:** sign people for several films before you need them and before they get expensive, and live with it when you were wrong.
@@ -9,7 +9,7 @@
 
 | Term | What it means |
 |---|---|
-| Films (2 to 5) | How many they owe you, and how many you owe them. The same field counts seasons when television arrives |
+| Films (2 to 5) | How many they owe you, and how many you owe them. Seasons join when television arrives |
 | Years (2 to 6) | How long you have to use them |
 | Fee | The fee for a lead today. Smaller parts are paid their usual share of it |
 | Step | How much the fee rises with each film used |

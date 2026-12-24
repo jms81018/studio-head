@@ -17,6 +17,8 @@ export interface SimContext {
   statChanges?: StatChangeIndex;
   /** Set when a replacement universe is loaded (world/universe.ts). */
   universe?: UniverseRules;
+  /** personId → a lead's fee agreed in a deal, in place of the market's (play/contracts.ts). */
+  deals?: Readonly<Record<string, number>>;
   /** The years the pack itself plans, when a save's own decisions are laid over it (world/whatif.ts). */
   planYears?: ReadonlySet<number>;
 }

@@ -11,6 +11,7 @@
  */
 import { dropLapsed, noteRightsUse, rightsHeadline, rightsMemo, rightsNews } from './rights';
 import { deadProblems, noteCanon, openingPoints, promisePeople, promisesWeek } from './canon';
+import { advanceFor, contractsWeek, dealMemo, filmCtx, marketCtx, ownView, useDeals } from './contracts';
 import { castMatches, fansOnCast, noteVerdicts } from './portrayal';
 import { characterProblems, characterStatus, crossoverSources, noteCharacterFates, poolCharacter } from './characters';
 import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
@@ -374,7 +375,8 @@ export function greenlightCosts(ctx: SimContext, play: PlaySave, c: Pick<FilmCho
   const fees = Math.round(c.cast.reduce((s, x) => s + actorFee(ctx, ctx.db.actors[x.personId]!, x.role, play.date, feeScaleOf(ctx, ctx.db.actors[x.personId], x.role, roles, play.date)), 0) + dFee);
   const production = Math.round(c.budget);
   const dueScript = held ? 0 : script;
-  return { script, scriptPaid: !!held, production, fees, marketing: c.marketing, upfront: dueScript + production + fees, total: script + production + fees + c.marketing };
+  const advance = ctx.deals ? advanceFor(play, [c.directorId, ...c.cast.map((x) => x.personId)]) : 0;
+  return { script, scriptPaid: !!held, production, fees, marketing: c.marketing, upfront: dueScript + production + fees - advance, total: script + production + fees + c.marketing };
 }
 
 /** The earliest week this film could open if greenlit today: the week its post-production ends. */
@@ -407,6 +409,7 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   if (!c.cast.length) out.push('No cast.');
   out.push(...characterProblems(ctx, play, c.cast), ...deadProblems(ctx, play, c.cast, c.story).map((x) => x.text));
   const spans = bookingSpans(ctx, play, c.pitch.script);
+  const mine = ownView(play);
   const people = [c.directorId, ...c.cast.map((x) => x.personId)];
   if (new Set(people).size !== people.length) out.push('Someone is booked twice.');
   for (const id of people) {
@@ -415,7 +418,7 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
     if (tied && !(plan && tied.includes(plan))) { out.push(`${personName(ctx, id)} only comes with another film.`); continue; }
     const [from, to] = id === c.directorId ? spans.director : spans.actors;
     const role = c.cast.find((x) => x.personId === id)?.role;
-    const b = id === c.directorId || !role ? bookingClash(play, id, from, to) : roleClash(ctx, play, id, from, bookedUntil(ctx, role, from, to), role);
+    const b = id === c.directorId || !role ? bookingClash(mine, id, from, to) : roleClash(ctx, mine, id, from, bookedUntil(ctx, role, from, to), role);
     if (!b) continue;
     const p = ctx.db.actors[id] ?? ctx.db.directors[id];
     out.push(`${p ? `${p.name.first} ${p.name.last}` : id} is busy on ‘${b.title}’.`);
@@ -433,6 +436,7 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   const production = setUp(ctx, play, c, costs, play.date);
   const fans = fansOnCast(ctx, play, game.world, c.pitch.script, c.cast);
   if (fans) production.fans = fans;
+  if (ctx.deals) useDeals(play, production);
   play.development = play.development.filter((h) => h.pitch.script.id !== c.pitch.script.id);
   if (play.projects) play.projects = play.projects.filter((x) => x.planId !== c.pitch.script.planId);
   const learned = learnFocus(ctx, play, c.pitch.script.genre);
@@ -629,7 +633,7 @@ export function setAgentLetters(game: Game, agents: AgentLetters): Game {
 
 // ─── Live production: problems during the shoot ──────────────────────────────
 
-const incidentFilm = (p: Production): IncidentFilm => ({ budget: p.budget, directorId: p.directorId, cast: p.cast, greenlit: p.greenlit });
+const incidentFilm = (p: Production): IncidentFilm => ({ budget: p.budget, directorId: p.directorId, cast: p.cast, greenlit: p.greenlit, ...(p.dealFees ? { dealFees: p.dealFees } : {}) });
 
 /** Problems on this film that have surfaced and wait for a decision. */
 export const openIncidents = (play: PlaySave, p: Production): Incident[] =>
@@ -772,7 +776,7 @@ function delaySchedule(ctx: SimContext, play: PlaySave, p: Production, weeks: nu
     if (!next) return { ...b, to: wrap };
     const actor = ctx.db.actors[b.personId];
     const slot = p.cast.find((x) => x.personId === b.personId);
-    const fee = actor && slot ? actorFee(ctx, actor, slot.role, p.greenlit, feeScaleOf(ctx, actor, slot.role, p.cast.map((x) => x.role), p.greenlit)) : 0;
+    const fee = actor && slot ? actorFee(filmCtx(ctx, p), actor, slot.role, p.greenlit, feeScaleOf(ctx, actor, slot.role, p.cast.map((x) => x.role), p.greenlit)) : 0;
     conflicts.push({
       id: `${play.saveSeed}.${p.id}-c${n0 + conflicts.length + 1}`, kind: 'conflict', week: now, people: [b.personId],
       amount: Math.round(ctx.cfg.production.post.conflict.buyoutFeeShare * fee), defaultChoice: 'around',
@@ -880,7 +884,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const rng = new Rng(`${play.saveSeed}:week:${now}`);
   const firstItem = play.nextId;
   // Never the same text twice: memos against the whole in-tray, headlines against the last two months.
-  const usedMemo = new Set(play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights' && i.kind !== 'story').map((i) => i.body));
+  const usedMemo = new Set(play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights' && i.kind !== 'story' && i.kind !== 'deal').map((i) => i.body));
   const usedNews = new Set(world.chronicle.weekly.filter((e) => now - absWeek(e.date) < 8).map((e) => e.text));
   const memo = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedMemo, '', monthOf(date));
   const news = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedNews, '', monthOf(date));
@@ -1136,7 +1140,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: (p.contingency ? p.contingency.used - p.contingency.held : 0) + waste } : undefined;
       const told = bookedStory(ctx, play, p, plan);
       const points = openingPoints(ctx, play, p);
-      const result = simulateFilm(ctx, {
+      const result = simulateFilm(filmCtx(ctx, p), {
         plan, beatIds: p.beatIds, ...(told ? { story: told } : {}), release: { date: p.release, marketing: p.marketing - waste }, ...(live ? { production: live } : {}), ...(p.content ? { content: p.content } : {}),
         ...(points || p.campaign?.tourSpent ? { campaign: { points, tourCost: p.campaign?.tourSpent ?? 0 } } : {}),
         saveSeed: play.saveSeed, discovered: play.discovered, scriptCost: p.costs.script,
@@ -1205,7 +1209,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     // A planned film shot before the game began was never booked: it keeps its own people.
     const own = play.planned && !booked.length ? (ctx.db.planned_films[f.record.id]?.credits ?? []).flatMap((c) => (c.personId ? [{ personId: c.personId, role: c.role }] : [])) : [];
     const credits = booked.length ? booked.map((b) => ({ personId: b.personId, role: b.role })) : own;
-    newRecords.push(credits.length ? { ...f.record, credits: withFees(ctx, credits, booked[0]?.from ?? now - s.leadTimeWeeks) } : f.record);
+    newRecords.push(credits.length ? { ...f.record, credits: withFees(marketCtx(ctx), credits, booked[0]?.from ?? now - s.leadTimeWeeks) } : f.record);
     // Whoever had the part was busy, with us or with someone else.
     const plan = play.planned && booked.length ? ctx.db.planned_films[f.record.id] : undefined;
     const planLead = plan?.credits.find((c) => c.role === 'lead' || c.role === 'voice')?.personId;
@@ -1442,8 +1446,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   }
 
   // 9. Agents write in. Last, with their own dice and memo ids, so an unanswered letter changes nothing.
-  const letters = [...play.inbox.filter((i) => i.kind === 'agent').slice(-AGENT_MEMOS), ...play.inbox.filter((i) => i.kind === 'rights' || i.kind === 'story').slice(-AGENT_MEMOS)];
-  play.inbox = play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights' && i.kind !== 'story');
+  const letters = [...play.inbox.filter((i) => i.kind === 'agent').slice(-AGENT_MEMOS), ...play.inbox.filter((i) => i.kind === 'rights' || i.kind === 'story' || i.kind === 'deal').slice(-AGENT_MEMOS)];
+  play.inbox = play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights' && i.kind !== 'story' && i.kind !== 'deal');
   if (play.inbox.length > cfg.pipeline.inboxKeep) play.inbox = play.inbox.slice(-cfg.pipeline.inboxKeep);
   play.inbox = [...play.inbox, ...letters].sort((a, b) => absWeek(a.date) - absWeek(b.date));
   if (agentsEnabled(ctx) && !play.over) {
@@ -1468,6 +1472,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       if (n.kind === 'lapsed' && n.studioId === play.studioId) dropLapsed(ctx, play, now);
     });
   }
+  // Deals: reminders, and the ones that end.
+  if (!play.over) contractsWeek(ctx, play).forEach((n, i) => play.inbox.push({ id: RIGHTS_IDS + now * 100 + 80 + i, date, kind: 'deal', ...dealMemo(ctx, play, n) }));
   // 11. Promises to the audience.
   if (!play.over) {
     const dice = new Rng(`${play.saveSeed}:promises:${now}`);

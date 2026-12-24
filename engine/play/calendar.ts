@@ -6,8 +6,10 @@ import type { PlaySave, Production } from './state';
 import { absWeek } from '../ai/bots';
 import { myDeadlines } from './rights';
 import { openPromises } from './canon';
+import { openDeals } from './contracts';
+import { anyName } from './player';
 
-export type CalendarKind = 'shoot' | 'wrap' | 'ready' | 'trailer' | 'campaign' | 'tour' | 'opening' | 'script' | 'board' | 'rights' | 'promise';
+export type CalendarKind = 'shoot' | 'wrap' | 'ready' | 'trailer' | 'campaign' | 'tour' | 'opening' | 'script' | 'board' | 'rights' | 'promise' | 'deal';
 
 export interface CalendarEvent {
   /** Absolute week. */
@@ -21,7 +23,7 @@ export interface CalendarEvent {
 
 const LABEL: Record<CalendarKind, string> = {
   shoot: 'starts shooting', wrap: 'wraps', ready: 'is finished', trailer: 'trailer', campaign: 'campaign money goes out',
-  tour: 'press tour', opening: 'opens', script: 'script due', rights: 'rights end unless a film starts shooting', promise: 'audiences stop waiting for more', board: "The board's verdict and new goals",
+  tour: 'press tour', opening: 'opens', script: 'script due', rights: 'rights end unless a film starts shooting', promise: 'audiences stop waiting for more', deal: 'deal with us ends', board: "The board's verdict and new goals",
 };
 
 function filmDates(ctx: SimContext, p: Production): [CalendarKind, number][] {
@@ -50,6 +52,7 @@ export function studioCalendar(ctx: SimContext, save: PlaySave, from: number, to
     out.push({ week: absWeek(f.release), kind: 'opening', title: f.title, text: 'opened', ...(f.id ? { filmId: f.id } : {}) });
   }
   for (const c of save.commissions ?? []) out.push({ week: c.due, kind: 'script', title: ctx.db.genres[c.genre]?.name ?? 'Commissioned', text: LABEL.script });
+  for (const d of openDeals(save)) out.push({ week: d.until, kind: 'deal', title: anyName(ctx.db, save.player, d.personId), text: LABEL.deal });
   for (const p of openPromises(save)) out.push({ week: p.due, kind: 'promise', title: p.title, text: LABEL.promise });
   for (const d of myDeadlines(ctx, save)) out.push({ week: d.week, kind: 'rights', title: d.property.name, text: d.end.why === 'unused' ? LABEL.rights : 'rights end' });
   if (save.board) for (let y = save.date.year + 1; absWeek({ year: y, week: 1 }) < to; y++) out.push({ week: absWeek({ year: y, week: 1 }), kind: 'board', title: '', text: LABEL.board });

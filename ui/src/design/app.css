@@ -333,3 +333,4 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .rightscols { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 10px; }
 .rightscols .well { max-height: calc(100vh - 290px); overflow: auto; }
 .fans.love, .fansline .love { color: var(--good); } .fans.backlash, .fansline .backlash { color: var(--bad); } .fansline { margin: 4px 0; } .suitcol button { padding: 0 6px; font-size: 11px; } .testword { color: var(--acc); }
+.dealform { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .dealform > :is(p, .row) { grid-column: 1 / 3; } .dealform input { width: 72px; } .dealbox .row { flex-wrap: wrap; gap: 6px; margin: 6px 0; } .dealbox .row input { width: 52px; }

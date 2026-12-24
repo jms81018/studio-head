@@ -290,3 +290,9 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - The hidden match replaces part of today's luck instead of adding to it. Off (`casting.match.enabled`) until measured and approved.
 - An untouched script never brings back a dead character: the first moment they are in has to be the one that brings them back.
 
+## Contracts, step 1
+
+- Off (`contracts.enabled`) until measured over 300 paired games and approved. Film by film hiring stays exactly as it was.
+- A deal's price already contains half of where the person's fee is heading, so signing is no free discount.
+- The number of rounds they'll talk for depends on their hidden ego, so the screen never shows it.
+- Renewing moves the films still owed into the new deal, so renewing never costs a payout.

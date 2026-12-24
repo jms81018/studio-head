@@ -18,6 +18,7 @@
  * Everything here is pure: the weekly loop (play/week.ts) and the balance bots (ai/studioRun.ts) call
  * the same functions.
  */
+import { filmCtx } from './contracts';
 import type { FilmPlan } from '../model/production';
 import { personStatsAt } from '../sim/aging';
 import { feeScaleOf } from '../sim/parts';
@@ -85,6 +86,7 @@ export interface IncidentFilm {
   directorId: string;
   cast: FilmPlan['cast'];
   greenlit: FilmPlan['shootDate'];
+  dealFees?: Record<string, number>;
 }
 
 const cfgOf = (ctx: SimContext) => ctx.cfg.production.incidents;
@@ -183,7 +185,7 @@ export function incidentChoices(ctx: SimContext, inc: Incident, film: IncidentFi
     case 'walkout': {
       const lead = ctx.db.actors[a ?? ''];
       const slot = film.cast.find((x) => x.personId === a);
-      const fee = lead && slot ? actorFee(ctx, lead, slot.role, film.greenlit, feeScaleOf(ctx, lead, slot.role, film.cast.map((x) => x.role), film.greenlit)) : 0;
+      const fee = lead && slot ? actorFee(filmCtx(ctx, film), lead, slot.role, film.greenlit, feeScaleOf(ctx, lead, slot.role, film.cast.map((x) => x.role), film.greenlit)) : 0;
       const pro = 50; // a player can't see professionalism, so the odds shown are the typical ones
       const talk = (pro / 100) * -P * k.walkout.talkSuccess + (1 - pro / 100) * -P;
       return [

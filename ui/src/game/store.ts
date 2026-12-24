@@ -1,4 +1,4 @@
-import { createCharacter, promoteCharacter, holdScreenTest, type NewCharacter, type PartPicks } from '../../../engine';
+import { createCharacter, promoteCharacter, holdScreenTest, negotiate, buyOut, holdDate, type DealTerms, type DealAnswer, type NewCharacter, type PartPicks } from '../../../engine';
 import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
 import { slateCovers, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
@@ -64,6 +64,7 @@ export type HubView =
   | { kind: 'player' }
   | { kind: 'characters'; characterId?: string }
   | { kind: 'agents'; agentId?: string }
+  | { kind: 'deals' }
   | { kind: 'database' }
   | { kind: 'mods' };
 
@@ -181,6 +182,11 @@ interface GameState {
   makeCharacter: (c: NewCharacter) => string;
   /** Keep a part from one of your films as a character. */
   promote: (filmId: string, as: string) => string;
+  /** Offer someone a deal for several films; a yes signs it. */
+  offerDeal: (personId: string, terms: DealTerms) => DealAnswer;
+  /** Pay to end a deal, or hold a start week with someone (no week lets it go). */
+  endDeal: (dealId: string) => void;
+  holdDate: (personId: string, week?: number) => void;
   /** Hold a screen test for a part of the film being planned. */
   screenTest: (slot: { partId: string; characterId?: string }, personId: string) => void;
   setPhase: (p: Phase) => void;
@@ -471,6 +477,15 @@ export const useGame = create<GameState>((set, get) => {
       set({ save: out.play, dirty: true });
       return out.id;
     },
+    offerDeal: (personId, terms) => {
+      const { base, save } = get();
+      const out = negotiate(base!, save!, personId, terms);
+      set({ ...gameState(get().packBase!, { play: out.play, world: get().world }), dirty: true });
+      if (out.answer.says === 'yes') autosave(get, set);
+      return out.answer;
+    },
+    endDeal: (id) => { const { base, save, world, packBase } = get(); set({ ...gameState(packBase!, { play: buyOut(base!, save!, id), world }), dirty: true }); autosave(get, set); },
+    holdDate: (personId, week) => { const { base, save } = get(); set({ save: holdDate(base!, save!, personId, week), dirty: true }); },
     screenTest: (slot, personId) => {
       const { base, save, draft } = get();
       if (base && save && draft.offer) set({ save: holdScreenTest(base, save, draft.offer.pitch.script, slot, personId), dirty: true });

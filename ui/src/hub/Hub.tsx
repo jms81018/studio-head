@@ -1,3 +1,4 @@
+import { DealsPage } from './Deals';
 import { CharactersPage } from './Characters';
 import { PlayerPage } from './PlayerPage';
 import { posterFor } from '../../../engine';
@@ -56,6 +57,7 @@ export function Hub() {
       {g.view.kind === 'studio' && <StudioPage key={g.view.studioId} studioId={g.view.studioId} />}
       {g.view.kind === 'news' && <News />}
       {g.view.kind === 'board' && <BoardPage />}
+      {g.view.kind === 'deals' && <DealsPage />}
       {g.view.kind === 'agents' && <AgentsPage agentId={g.view.agentId} />}
       {g.view.kind === 'person' && <PersonPage personId={g.view.personId} />}
       {g.view.kind === 'player' && <PlayerPage />}
@@ -471,6 +473,7 @@ const MEMO_FROM: Record<string, string> = {
 };
 /** Who signs a memo: a named member of staff from the pack (headlines.staff.<kind>), steady per memo. */
 const senderOf = (ctx: SimContext, i: InboxItem) => {
+  if (i.kind === 'deal') return 'Business affairs';
   if (i.kind === 'agent') return agentMemoSender(ctx, i) ?? 'An agent';
   const staff = ctx.db.lists[`headlines.staff.${i.kind}`] ?? [];
   return staff.length ? staff[(i.id * 7 + i.kind.length) % staff.length]! : MEMO_FROM[i.kind];

@@ -47,6 +47,7 @@ const ToldSchema = z.object({
   voices: z.array(z.object({ criticId: z.string(), good: z.boolean(), text: z.string() })),
 });
 const ProductionSchema = z.object({
+  dealFees: z.record(z.string(), z.number()).optional(),
   fans: z.object({ characterId: z.string(), personId: z.string(), score: z.number(), mood: z.enum(['love', 'warm', 'split', 'backlash']), instead: z.string().optional(), why: z.string(), points: z.number() }).optional(),
   told: ToldSchema.optional(),
   id: z.string(), pitch: PitchSchema, directorId: z.string(),
@@ -108,11 +109,11 @@ const PlaySaveSchema = z.object({
   pitchCounter: z.number().int().min(0),
   slate: z.array(z.lazy(() => ProductionSchema)),
   bookings: z.array(z.object({
-    personId: z.string(), from: z.number().int(), to: z.number().int(), filmId: z.string(), title: z.string(), studioId: z.string(), role: CreditRole, extra: z.boolean().optional(),
+    personId: z.string(), from: z.number().int(), to: z.number().int(), filmId: z.string(), title: z.string(), studioId: z.string(), role: CreditRole, extra: z.boolean().optional(), hold: z.literal(true).optional(),
   })),
   flows: z.array(z.object({ week: z.number().int(), amount: z.number(), kind: z.enum(['marketing', 'theatrical', 'ancillary']), filmId: z.string() })),
   inbox: z.array(z.object({
-    id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board', 'agent', 'rights', 'story']),
+    id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board', 'agent', 'rights', 'story', 'deal']),
     title: z.string(), body: z.string(), filmId: z.string().optional(), incidentId: z.string().optional(), attention: z.boolean(), boardStrike: z.boolean().optional(),
     agentId: z.string().optional(), offerId: z.string().optional(),
   })),
@@ -161,6 +162,11 @@ const PlaySaveSchema = z.object({
   })).optional(),
   verdicts: z.array(z.object({ characterId: z.string(), personId: z.string(), value: z.number(), week: z.number().int(), title: z.string() })).optional(),
   screenTests: z.array(z.string()).optional(),
+  deals: z.array(z.object({
+    id: z.string(), personId: z.string(), films: z.number().int(), years: z.number().int(), fee: z.number(), step: z.number(), characterId: z.string().optional(), used: z.number().int(),
+    signed: z.number().int(), until: z.number().int(), advance: z.number(), state: z.enum(['open', 'done', 'ended', 'bought_out', 'lapsed']), paidOut: z.number().optional(),
+  })).optional(),
+  talks: z.array(z.object({ personId: z.string(), rounds: z.number().int(), week: z.number().int(), coolUntil: z.number().int().optional() })).optional(),
   canon: z.object({
     bonds: z.array(z.object({ a: z.string(), b: z.string(), kind: z.string(), week: z.number().int(), title: z.string() })),
     promises: z.array(z.object({
