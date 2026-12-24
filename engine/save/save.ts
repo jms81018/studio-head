@@ -84,7 +84,7 @@ const PlaySaveSchema = z.object({
     theatrical: z.number().optional(), ancillary: z.number().optional(),
     why: z.array(z.object({ text: z.string(), tone: z.enum(['good', 'bad']) })).optional(),
     costs: z.object({ script: z.number(), production: z.number(), fees: z.number(), marketing: z.number() }).optional(),
-    legs: z.number().optional(),
+    legs: z.number().optional(), front: z.number().optional(), cut: z.number().optional(),
     reviews: z.array(z.object({ criticId: z.string(), score: z.number(), quote: z.string() })).optional(),
     notes: z.array(z.object({ text: z.string(), tone: z.enum(['good', 'bad', 'learn', 'plain']) })).optional(),
     shoot: z.array(z.string()).optional(),

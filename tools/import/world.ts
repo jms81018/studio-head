@@ -70,7 +70,7 @@ async function main() {
   console.log(`Building the ${START} universe. The first run downloads for a while; reruns reuse it.\n`);
   const net = new Net(join(work, 'cache'));
   const base = await loadPacks(fsPackSource(fileURLToPath(new URL('../../packs', import.meta.url))));
-  const universe = { startYear: START, startWeek: 1, inventNewcomers: false, rollHidden: true };
+  const universe = { startYear: START, startWeek: 1, inventNewcomers: false, rollHidden: true, boxOffice: 'opening_led' as const };
   const ctx = { ...contextFor(base, universeConfig(defaultBalance, universe)), universe };
   const cfg = ctx.cfg;
 

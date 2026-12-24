@@ -49,13 +49,16 @@ describe('your own planned films', () => {
     expect(g.play.slate[1]!.release).toEqual({ year: 2008, week: 20 });
     const without = startGame(contextFor(res, defaultBalance), ME, 2008, 'own');
     const paid = g.play.slate.reduce((s, p) => s + p.costs.script + p.costs.production + p.costs.fees, 0);
-    expect(without.play.cash - g.play.cash).toBe(paid);
+    // The old regime paid half; the film still carries its full cost.
+    const owed = g.play.slate.reduce((s, p) => s + (p.costs.script + p.costs.production + p.costs.fees) - Math.round((p.costs.script + p.costs.production + p.costs.fees) * (1 - cfg.boxOffice.plannedFilms!.own.madeShare)), 0);
+    expect(Math.abs(owed - paid / 2)).toBeLessThan(5);
+    expect(without.play.cash - g.play.cash).toBe(owed);
     // The reported budget covers the people on it.
     const c = g.play.slate[1]!.costs;
     expect(c.production).toBeGreaterThanOrEqual(18e6);
     expect(c.production).toBeLessThan(30e6);
     if (c.production > 18e6) expect(Math.abs(c.production + c.fees - 30e6)).toBeLessThan(3e6);
-    expect(g.play.ledger.find((l) => l.year === 2008)!.spent).toBe(paid);
+    expect(g.play.ledger.find((l) => l.year === 2008)!.spent).toBe(owed);
   });
   it('are as big as a rival would make them, though part of the budget pays the people', () => {
     const c = play(g);

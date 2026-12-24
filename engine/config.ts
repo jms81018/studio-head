@@ -120,6 +120,19 @@ export const BalanceConfig = z.object({
   boxOffice: z.object({
     marketSize: z.record(z.string().regex(/^\d{4}$/), z.number().positive()),
     baseOpening: z.number().positive(),
+    /** Only for universes that ask for it (`"boxOffice": "opening_led"`). Every curve is by year. */
+    openingLed: z.object({
+      /** The first weekend is this many times bigger, out of the same total; by genre, an exponent on that; and never shorter a run than minLegs openings. */
+      frontLoad: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)), genreFront: z.record(z.string(), z.number().min(0)), minLegs: z.number().min(1),
+      /** Films above their genre's usual size reach more people: exponent on the size (up to maxSize), less for genres without spectacle. */
+      bigFilm: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)), bigFilmFloor: z.number().min(0).max(1), maxSize: z.number().min(1),
+      /** How much of the usual pull stars and quality keep. */
+      starPull: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)), qualityPull: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)),
+      /** Genres that grew or shrank. */
+      genreTaste: z.record(z.string(), z.record(z.string().regex(/^\d{4}$/), z.number().min(0))),
+    }),
+    /** What a producing company pays the studio that releases its films, as a share of everything the film earns it. */
+    distributorCut: z.number().min(0).max(1),
     season: z.record(z.string().regex(/^\d+$/), z.number().positive()),
     starWeight: z.number(), franchiseWeight: z.number(),
     criticsOpeningWeight: z.number(), criticsLegsWeight: z.number(),
@@ -147,8 +160,10 @@ export const BalanceConfig = z.object({
         inheritWeeks: z.number().int().min(0), arriveWeeks: z.number().int().min(1),
         /** Weeks after its own date that an untouched project is dropped. */
         lapseWeeks: z.number().int().min(1),
-        /** Made films may use up this share of the starting cash. */
+        /** Made films are taken on until their full cost reaches this share of the starting cash. */
         maxShareOfCash: z.number().min(0).max(1),
+        /** Of a made film's cost, the share still to pay from your cash; the rest was paid before you took over. */
+        madeShare: z.number().min(0).max(1),
         /** Of a reported budget, at least this much is production rather than fees. */
         minOnScreen: z.number().min(0).max(1),
         /** Weeks a made film sat finished before its opening. */

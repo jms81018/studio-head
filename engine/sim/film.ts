@@ -5,7 +5,7 @@ import { feeScaleOf, starPower } from './parts';
 import { personStatsAt } from './aging';
 import { generateBackgroundSlate, type BackgroundFilm } from './background';
 import { applyBeats, type BeatsOutcome } from './beats';
-import { computeBoxOffice, crowding, studioRevenue, type BoxOfficeResult } from './boxoffice';
+import { computeBoxOffice, crowding, distributorCut, studioRevenue, type BoxOfficeResult } from './boxoffice';
 import { computeQuality, type ProductionOutcome, type QualityBreakdown, type SimContext } from './quality';
 import { receive, type Review } from './reception';
 import { discoveriesFromFilm, drawChanges, legacyPoints, verdictFor, type Discovery } from './results';
@@ -143,7 +143,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     year: release.date.year, week: release.date.week, genre,
     criticScore: reception.criticScore, audienceScore: reception.audienceScore,
     leadDraw, franchiseFanbase: franchise?.fanbase ?? 0, fanReactionPct: beats.fanReactionPct, hypePct: beats.hypePct, inspired,
-    marketingSpend: release.marketing, budgetRatio: quality.budgetRatio, distribution: studio.distribution,
+    marketingSpend: release.marketing, budgetRatio: quality.budgetRatio, scope: plan.script.scope, distribution: studio.distribution,
     crowdingBefore: crowd.before, crowdingAfter: crowd.after, ratingMultiplier: ratingFx.reach * (1 + ratingFx.brandPct / 100),
     campaignMultiplier: hypeMultiplier(ctx, input.campaign?.points ?? 0),
   }, rng);
@@ -161,7 +161,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const productionCost = plan.budget + (input.production?.costAdjust ?? 0);
   const marketingCost = release.marketing + (input.campaign?.tourCost ?? 0);
   const totalCost = scriptCost + productionCost + feesTotal + marketingCost;
-  const rev = studioRevenue(ctx, boxOffice.domestic, boxOffice.international, release.date.year);
+  const rev = studioRevenue(ctx, boxOffice.domestic, boxOffice.international, release.date.year, distributorCut(ctx, studio));
   const revenue = rev.total;
   const profit = revenue - totalCost;
   const roi = totalCost > 0 ? revenue / totalCost : 0;

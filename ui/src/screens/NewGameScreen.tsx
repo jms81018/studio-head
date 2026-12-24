@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { convertMoney, defaultBalance, firstStartYear, lastStartYear, monthOf, presetDifficulty, startWeek, type Difficulty, type Studio, type Submissions } from '../../../engine';
+import { distributorCut, convertMoney, defaultBalance, firstStartYear, lastStartYear, monthOf, presetDifficulty, startWeek, type Difficulty, type Studio, type Submissions } from '../../../engine';
 import { Stat } from '../components/bits';
 import { money, textOn } from '../game/format';
 import { useGame } from '../game/store';
@@ -75,6 +75,7 @@ export function NewGameScreen() {
                 <tr><td>Cash</td><td><b>{money(cashIn(s))}</b></td></tr>
                 <tr><td>Prestige</td><td><Stat v={s.prestige} /></td></tr>
                 <tr><td>Distribution</td><td>home <Stat v={s.distribution.domestic} /> abroad <Stat v={s.distribution.international} /></td></tr>
+                {s.producer?.releasedBy && <tr><td>Released by</td><td>{base.db.studios[s.producer.releasedBy]?.shortName ?? base.db.studios[s.producer.releasedBy]?.name}, for {Math.round(distributorCut(base, s) * 100)}% of the income</td></tr>}
                 <tr><td>Known for</td><td>{Object.keys(s.genreSpecialties).map((g) => base.db.genres[g]?.name).join(', ') || '—'}</td></tr>
               </tbody></table>
             </button>

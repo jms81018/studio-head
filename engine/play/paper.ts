@@ -9,7 +9,7 @@ import { absWeek, fromAbsWeek } from '../ai/bots';
 import { personStatsAt } from '../sim/aging';
 import type { BackgroundFilm } from '../sim/background';
 import { hypeMultiplier } from '../sim/hype';
-import { computeBoxOffice, crowding, weeklyRun } from '../sim/boxoffice';
+import { computeBoxOffice, crowding, frontLoad, weeklyRun } from '../sim/boxoffice';
 import { scriptNeeds, type SimContext } from '../sim/quality';
 import { starPower } from '../sim/parts';
 import { clamp, mean } from '../sim/util';
@@ -179,13 +179,13 @@ export function trackingFor(ctx: SimContext, play: PlaySave, p: Production): Tra
   const bo = computeBoxOffice(ctx, {
     year: p.release.year, week: p.release.week, genre, criticScore: 60, audienceScore: 65,
     leadDraw, franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false,
-    marketingSpend: p.marketing, budgetRatio: p.budget / Math.max(1, scriptNeeds(ctx, genre, p.pitch.script, p.greenlit.year)),
+    marketingSpend: p.marketing, scope: p.pitch.script.scope, budgetRatio: p.budget / Math.max(1, scriptNeeds(ctx, genre, p.pitch.script, p.greenlit.year)),
     distribution: studio.distribution, crowdingBefore: crowd.before, crowdingAfter: crowd.after, campaignMultiplier: hypeMultiplier(ctx, p.campaign?.swing ?? 0),
   }, MEAN_RNG);
-  return heatOf(ctx, bo.openingWeekend, bo.factors);
+  return heatOf(ctx, bo.openingWeekend, bo.factors, frontLoad(ctx, p.release.year, genre.id));
 }
 
-function heatOf(ctx: SimContext, opening: number, f: Record<string, number>): Tracking {
+function heatOf(ctx: SimContext, opening: number, f: Record<string, number>, front = 1): Tracking {
   const k = ctx.cfg.pipeline.heatScale;
   const pts = (x: number | undefined) => Math.round(k * Math.log2(Math.max(1e-3, x ?? 1)));
   const parts: HeatPart[] = [
@@ -193,12 +193,13 @@ function heatOf(ctx: SimContext, opening: number, f: Record<string, number>): Tr
     { label: 'Marketing', value: pts(f.marketing) },
     { label: 'Time of year', value: pts(f.season) },
     { label: 'Competition', value: pts(f.competition) },
-    { label: 'Genre appeal', value: pts(f.genre) },
+    { label: 'Genre appeal', value: pts((f.genre ?? 1) * (f.taste ?? 1)) },
     { label: 'Spectacle', value: pts(f.spectacle) },
+    { label: 'Big production', value: pts(f.scale) },
     { label: 'Distribution', value: pts(f.distribution) },
     { label: 'Trailer and tours', value: pts(f.campaign) },
   ].filter((x) => x.value !== 0);
-  const reference = ctx.cfg.boxOffice.baseOpening * (f.market ?? 1) * (f.ticketPrice ?? 1);
+  const reference = ctx.cfg.boxOffice.baseOpening * front * (f.market ?? 1) * (f.ticketPrice ?? 1);
   return { opening: Math.round(opening), heat: Math.round(clamp(50 + k * Math.log2(opening / reference), 1, 99)), parts };
 }
 

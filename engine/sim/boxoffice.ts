@@ -1,4 +1,4 @@
-import type { Genre } from '../model/entities';
+import type { Genre, Studio } from '../model/entities';
 import type { Rng } from '../rng/rng';
 import { convertMoney, priceIndex } from './economy';
 import { budgetNeeded, type SimContext } from './quality';
@@ -19,6 +19,8 @@ export interface BoxOfficeInputs {
   inspired: boolean;
   marketingSpend: number;
   budgetRatio: number;
+  /** Production size against the genre's usual one (1 = usual). */
+  scope?: number;
   distribution: { domestic: number; international: number };
   /** Competitors released in the weeks before/at release, and after. See crowding(). */
   crowdingBefore: number;
@@ -55,9 +57,17 @@ export function marketSize(ctx: SimContext, year: number): number {
   return keyframes(ctx.cfg.boxOffice.marketSize, year);
 }
 
+const openingLed = (ctx: SimContext) => (ctx.universe?.boxOffice === 'opening_led' ? ctx.cfg.boxOffice.openingLed : undefined);
+
+/** How front-loaded openings are in a year (1 = as in the base game). It moves money to the first weekend; the total stays the same. */
+export function frontLoad(ctx: SimContext, year: number, genreId?: string): number {
+  const o = openingLed(ctx);
+  return o ? Math.pow(keyframes(o.frontLoad, year), (genreId ? o.genreFront[genreId] : undefined) ?? 1) : 1;
+}
+
 /** Normalized strength of a film for competition purposes: its opening relative to a baseline opening that year. */
 export function competitorStrength(ctx: SimContext, openingWeekend: number, year: number): number {
-  return openingWeekend / (ctx.cfg.boxOffice.baseOpening * marketSize(ctx, year) * priceIndex(ctx.cfg, 'ticketPrice', year) / priceIndex(ctx.cfg, 'ticketPrice', ctx.cfg.economy.baseYear));
+  return openingWeekend / (ctx.cfg.boxOffice.baseOpening * frontLoad(ctx, year) * marketSize(ctx, year) * priceIndex(ctx.cfg, 'ticketPrice', year) / priceIndex(ctx.cfg, 'ticketPrice', ctx.cfg.economy.baseYear));
 }
 
 /** How crowded the release window is, from other films' release weeks and strengths. */
@@ -83,8 +93,11 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
   const b = ctx.cfg.boxOffice;
   const tix = priceIndex(ctx.cfg, 'ticketPrice', x.year) / priceIndex(ctx.cfg, 'ticketPrice', ctx.cfg.economy.baseYear);
   const season = seasonFactor(ctx, x.week);
+  const led = openingLed(ctx);
+  const starPull = led ? keyframes(led.starPull, x.year) : 1;
+  const qualityPull = led ? keyframes(led.qualityPull, x.year) : 1;
 
-  const star = Math.exp(b.starWeight * (x.leadDraw - 50) / 50);
+  const star = Math.exp(starPull * b.starWeight * (x.leadDraw - 50) / 50);
   const franchise = x.franchiseFanbase > 0 ? Math.max(0.5, 1 + b.franchiseWeight * x.franchiseFanbase / 100 + x.fanReactionPct / 100) : 1;
   const reviews = Math.exp(b.criticsOpeningWeight * (x.criticScore - 60) / 40);
   const ratio = x.marketingSpend / Math.max(1, typicalMarketing(ctx, x.genre, x.year));
@@ -99,23 +112,31 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
   const campaign = x.campaignMultiplier ?? 1;
 
   const market = marketSize(ctx, x.year);
-  const openingWeekend = b.baseOpening * market * tix * season * x.genre.audienceSize * star * franchise * reviews * awareness * spectacle * distribution * hype * competition * luck * rating * campaign;
+  const scale = led ? Math.pow(clamp(x.scope ?? 1, 1, led.maxSize), keyframes(led.bigFilm, x.year) * (led.bigFilmFloor + (1 - led.bigFilmFloor) * clamp(x.genre.spectacle, 0, 1))) : 1;
+  const tasteYears = led?.genreTaste[x.genre.id];
+  const taste = tasteYears ? keyframes(tasteYears, x.year) : 1;
+  const evenOpening = scale * taste * b.baseOpening * market * tix * season * x.genre.audienceSize * star * franchise * reviews * awareness * spectacle * distribution * hype * competition * luck * rating * campaign;
 
   const laterCompetition = (1 + b.competitionWeight * 0.5 * normal / (season * b.releasesPerWeek)) / (1 + b.competitionWeight * 0.5 * x.crowdingAfter / (season * b.releasesPerWeek));
-  const legs = clamp(
-    b.legsBase * x.genre.legs * Math.exp(b.legsAudienceWeight * (x.audienceScore - 65) / 25) * Math.exp(b.criticsLegsWeight * (x.criticScore - 60) / 40)
+  const evenLegs = clamp(
+    b.legsBase * x.genre.legs * Math.exp(qualityPull * b.legsAudienceWeight * (x.audienceScore - 65) / 25) * Math.exp(qualityPull * b.criticsLegsWeight * (x.criticScore - 60) / 40)
       * laterCompetition * Math.exp(rng.normal(0, b.legsSigma)),
     b.legsMin, b.legsMax,
   );
   // Word of mouth, scaled by genre: loved spectacle becomes a phenomenon, small films stay small.
-  const breakout = Math.exp(x.genre.breakout * b.breakoutWeight * (x.audienceScore - b.breakoutCenter) / 20);
-  const domestic = openingWeekend * legs * breakout;
+  const breakout = Math.exp(qualityPull * x.genre.breakout * b.breakoutWeight * (x.audienceScore - b.breakoutCenter) / 20);
+  const run = evenLegs * breakout;
+  const domestic = evenOpening * evenLegs * breakout;
+  // Front-loading moves money from the later weeks to the first weekend.
+  const front = led ? Math.max(1, Math.min(frontLoad(ctx, x.year, x.genre.id), run / Math.min(run, led.minLegs))) : 1;
+  const openingWeekend = evenOpening * front;
+  const legs = evenLegs / front;
 
   const weekly = weeklyRun(ctx, openingWeekend, domestic);
 
   const intlRatio = keyframes(b.internationalRatio, x.year) * x.genre.internationalAppeal
     * (1 + b.internationalDistributionWeight * (x.distribution.international - b.distributionReference) / 100)
-    * Math.exp(b.internationalStarWeight * (x.leadDraw - 50) / 50)
+    * Math.exp(starPull * b.internationalStarWeight * (x.leadDraw - 50) / 50)
     * Math.exp(rng.normal(0, b.internationalSigma));
   const international = domestic * Math.max(0, intlRatio);
 
@@ -125,7 +146,7 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
     domestic: Math.round(domestic),
     international: Math.round(international),
     legs,
-    factors: { market, season, genre: x.genre.audienceSize, breakout, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, rating, campaign, legs, internationalRatio: intlRatio, ticketPrice: tix },
+    factors: { market, season, genre: x.genre.audienceSize, breakout, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, rating, campaign, legs, internationalRatio: intlRatio, ticketPrice: tix, ...(led ? { scale, taste, front } : {}) },
   };
 }
 
@@ -161,13 +182,16 @@ export interface StudioRevenue {
   total: number;
 }
 
-/** What the studio actually takes home from a film's grosses. */
-export function studioRevenue(ctx: SimContext, domestic: number, international: number, year: number): StudioRevenue {
+/** The cut a company pays the studio that releases its films (0 for one that releases its own). */
+export const distributorCut = (ctx: SimContext, studio: Pick<Studio, 'producer'> | undefined): number => (studio?.producer?.releasedBy ? ctx.cfg.boxOffice.distributorCut : 0);
+
+/** What the studio actually takes home from a film's grosses, after a distributor's `cut` of it. */
+export function studioRevenue(ctx: SimContext, domestic: number, international: number, year: number, cut = 0): StudioRevenue {
   const b = ctx.cfg.boxOffice;
-  const theatrical = domestic * b.studioShareDomestic + international * b.studioShareInternational;
+  const theatrical = (domestic * b.studioShareDomestic + international * b.studioShareInternational) * (1 - cut);
   // Trial switch (absent = off): home video and TV also earn on part of the international gross.
   const intl = b.ancillaryInternationalWeight ? keyframes(b.ancillaryInternationalWeight, year) : 0;
-  const ancillary = (domestic + intl * international) * keyframes(b.ancillaryShare, year);
+  const ancillary = (domestic + intl * international) * keyframes(b.ancillaryShare, year) * (1 - cut);
   return { theatrical, ancillary, total: theatrical + ancillary };
 }
 

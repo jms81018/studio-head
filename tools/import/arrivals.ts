@@ -2,7 +2,7 @@ import { feeBasis, actorMarketRate, type BalanceConfig, type SimContext } from '
 import { fameAt, percentiles, type CareerCredit, type Fame, type FameMix } from './fame';
 import type { Candidate } from './select';
 import type { SourcePerson } from './sources';
-import { actorMeasures, actorTags, directorMeasures, directorTag, genreFit, peakAge, poolShare, quantile, rankMap, type BaseSpread, type PersonSummary, type Rated } from './stats';
+import { actorMeasures, actorTags, directorMeasures, directorTag, genreFit, peakAge, poolShare, quantile, rankMap, starDiscount, type BaseSpread, type PersonSummary, type Rated } from './stats';
 
 /**
  * The second batch: real people whose careers begin after the game opens. They arrive in the year of their first billed film, or the
@@ -100,7 +100,7 @@ export function rateNewActors(list: readonly Arrival[], sums: ReadonlyMap<string
   return new Map(list.map((c) => {
     const s = sums.get(c.id)!;
     const stats: Record<string, number> = { draw: Math.round(quantile(spread, far.get(c.id)!)), ...Object.fromEntries(Object.entries(skills).map(([k, m]) => [k, Math.round(m.get(c.id)!)])) };
-    const fee = Math.round(actorMarketRate(o.universe, feeBasis(o.universe, stats, 1), 50, o.feeYear) / 1000) * 1000;
+    const fee = Math.round(actorMarketRate(o.universe, feeBasis(o.universe, stats, 1), 50, o.feeYear) * starDiscount(stats.draw!) / 1000) * 1000;
     return [c.id, { stats, now: stats, fee, genres: genreFit(s, pool, 13, 2), tags: actorTags(s, { action: rank.action(c.id), comedy: rank.comedy(c.id), drama: rank.drama(c.id), lead: rank.lead(c.id), age: 25 }), career: career(c, s, o.endYear, 25, 50) }];
   }));
 }

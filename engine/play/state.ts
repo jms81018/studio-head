@@ -50,6 +50,10 @@ export interface MadeFilm {
   /** Cost lines, legs, the critics' reviews and what happened behind the scenes (weekly game only). */
   costs?: { script: number; production: number; fees: number; marketing: number };
   legs?: number;
+  /** How front-loaded runs were that year, if they were (legs are that much shorter). */
+  front?: number;
+  /** The releasing studio's cut, already taken from the income. */
+  cut?: number;
   reviews?: { criticId: string; score: number; quote: string }[];
   notes?: { text: string; tone: 'good' | 'bad' | 'learn' | 'plain' }[];
   /** Live production: the production log, kept as plain lines. */

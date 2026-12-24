@@ -1,8 +1,8 @@
 /**
  * The player's own planned films (docs/proposals/real-slate.md, step 2). Playing a studio with planned films:
  *
- *   opens soon  → finished or nearly so when the game starts. It is on the slate, with its cast and director, and its cost
- *                 is taken from the starting cash.
+ *   opens soon  → finished or nearly so when the game starts. It is on the slate, with its cast and director, and what is
+ *                 still owed on it comes out of the starting cash.
  *   opens later → a project that arrives about a year ahead with a script, director and cast attached. Greenlight it as it
  *                 is, change anything, or pass.
  *

@@ -165,6 +165,12 @@ export function baseSpread(ctx: SimContext, year: number): BaseSpread {
   return { actor: now(Object.values(ctx.db.actors)), director: now(Object.values(ctx.db.directors)) };
 }
 
+/**
+ * What the biggest names cost, against the going rate. Under the opening-led box office a star moves a film's takings less, so
+ * at the full rate they aren't worth hiring: full price up to a draw of 40, sliding to 40% less at 80 and above.
+ */
+export const starDiscount = (draw: number) => 1 - 0.4 * clamp((draw - 40) / 40, 0, 1);
+
 export interface Rated { stats: Record<string, number>; genres: Record<G, number>; career: { curve: Curve; peakAge?: number; retireAge?: number }; tags: string[]; fee: number; now: Record<string, number> }
 export interface RateInput { startYear: number; feeYear: number; universe: SimContext; base: BaseSpread }
 
@@ -239,7 +245,7 @@ export function rateActors(list: readonly Candidate[], sums: ReadonlyMap<string,
     // Priced at the going rate, moved up to 15% either way by how the last three years compare with the whole career.
     const w = (l: CareerCredit[]) => sum(l.map((x) => x.weight * Math.sqrt(x.money / 1e6))) / Math.max(1, new Set(l.map((x) => x.film.year)).size);
     const heat = clamp(w(s.credits.filter((x) => x.film.year >= o.startYear - 3)) / Math.max(0.5, w(s.credits)) - 1, -1, 1);
-    const fee = Math.round((actorMarketRate(o.universe, feeBasis(o.universe, peak, 1), 50, o.feeYear) * (1 + 0.15 * heat)) / 1000) * 1000;
+    const fee = Math.round((actorMarketRate(o.universe, feeBasis(o.universe, peak, 1), 50, o.feeYear) * (1 + 0.15 * heat) * starDiscount(peak.draw!)) / 1000) * 1000;
     return [c.id, {
       stats: peak, genres, fee, now: stats, tags: actorTags(s, { action: action(c.id), comedy: comedy(c.id), drama: drama(c.id), lead: lead(c.id), age: a }),
       career: { curve: curve.curve, peakAge: curve.peakAge, ...retire(a, fame(c.id)) },

@@ -24,11 +24,15 @@ export function FilmResults({ filmId }: { filmId: string }) {
   const leads = f.leadIds.map((id) => ctx.db.actors[id]!).filter(Boolean);
   const theatrical = f.theatrical ?? f.worldwide * 0.5;
   const ancillary = f.ancillary ?? 0;
+  // Older results have no cut; one that has it shows the income before it, then what the releasing studio kept.
+  const gross = 1 - (f.cut ?? 0);
+  const releaser = studio.producer?.releasedBy ? ctx.db.studios[studio.producer.releasedBy] : undefined;
   const money_in: BarRow[] = [
     { label: 'Domestic gross', sub: 'tickets sold at home', value: f.domestic ?? f.worldwide, display: money(f.domestic ?? f.worldwide), tone: 'soft' },
     { label: 'International gross', sub: 'tickets sold abroad', value: f.international ?? 0, display: money(f.international ?? 0), tone: 'soft' },
-    { label: 'Theatrical rentals', sub: "the studio's share of tickets", value: theatrical, display: money(theatrical) },
-    { label: 'Home video & TV', sub: 'arrives after the run', value: ancillary, display: money(ancillary), tone: 'hi' },
+    { label: 'Theatrical rentals', sub: "the studio's share of tickets", value: theatrical / gross, display: money(theatrical / gross) },
+    { label: 'Home video & TV', sub: 'arrives after the run', value: ancillary / gross, display: money(ancillary / gross), tone: 'hi' },
+    ...(f.cut ? [{ label: 'Distributor\'s cut', sub: `${releaser?.shortName ?? releaser?.name ?? 'the distributor'} keeps ${Math.round(f.cut * 100)}%`, value: (theatrical + ancillary) * (1 / gross - 1), display: `−${money((theatrical + ancillary) * (1 / gross - 1))}`, tone: 'neg' } as BarRow] : []),
     ...(f.costs ? ([
       { label: 'Script', value: f.costs.script, display: `−${money(f.costs.script)}`, tone: 'neg' },
       { label: 'Production', sub: 'the shoot', value: f.costs.production, display: `−${money(f.costs.production)}`, tone: 'neg' },
@@ -74,7 +78,7 @@ export function FilmResults({ filmId }: { filmId: string }) {
           {f.weekly?.length ? <WeekColumns values={f.weekly.slice(0, 16)} /> : <p className="sub">No weekly figures for this film.</p>}
           {f.weekly && f.weekly.length > 1 && <p className="sub">Second weekend held {pct((f.weekly[1] ?? 0) / Math.max(1, f.weekly[0]!))} of the first.</p>}
           {f.legs !== undefined && (
-            <p className="sub">Legs {f.legs.toFixed(1)}× the opening weekend{f.legs < 2.5 ? ': word of mouth killed it.' : f.legs > 4 ? ': word of mouth carried it.' : '.'}</p>
+            <p className="sub">Legs {f.legs.toFixed(1)}× the opening weekend{f.legs * (f.front ?? 1) < 2.5 ? ': word of mouth killed it.' : f.legs * (f.front ?? 1) > 4 ? ': word of mouth carried it.' : '.'}</p>
           )}
           {f.reviews && f.reviews.length > 0 && (
             <>

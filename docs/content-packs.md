@@ -95,6 +95,9 @@ A pack with a `universe` block replaces the base universe instead of adding to i
 - `startWeek`: the week a game opens in, 1 to 52. Left out, it is 10 (early March), as in the base game; 1 is the first week of January.
   Later start years (up to `lastStartYear`) play the years in between, as in the base game. Slow-earned fame and early exits apply to
   people who debut from `startYear` on (from 1985 in the base game).
+- `boxOffice`: `"opening_led"` makes films earn as they did from the 2000s on: more of the same total on the first weekend, bigger
+  openings for films made on a big scale, and less pull from stars and quality (`boxOffice.openingLed` in `balance.json`). Left out,
+  the base game's rules apply. Stars are worth less under it, so price them lower than the going rate.
 - `inventNewcomers`: `false` means only the pack's own people arrive, in their `debutYear`.
 - `rollHidden`: hidden traits left at exactly 50 are rolled for each save; any other value is kept.
 - `tone`: how the game writes about the pack's people. `"neutral"` (used when it is left out) is for real people: headlines,
@@ -470,7 +473,7 @@ years are generated as usual. **Switched off for now** (`boxOffice.plannedFilms.
 - `budget` is in the film's own year's dollars. Without it, a normal one is rolled; without `rating`, the genre's usual one is used.
 - The player's own studio's films stay off the rivals' calendar. They are the player's instead:
   - Films opening within `own.inheritWeeks` (35) of the start are already made: the biggest first, up to the studio's limit and
-    `own.maxShareOfCash` (60%) of its starting cash, which pays for them. The player can move, re-market or shelve them.
+    `own.maxShareOfCash` (60%) of its starting cash. The player pays `own.madeShare` (half) of what they cost; the rest was paid before. The player can move, re-market or shelve them.
   - Later ones arrive `own.arriveWeeks` (52) ahead as projects with a script, director and cast attached. The player can make them as they
     are, change anything (title too), or pass. One left undecided 26 weeks past its date falls through.
   - A script's quality is rolled per save. `own.scriptShift` makes these films as good on average as when a rival makes them.

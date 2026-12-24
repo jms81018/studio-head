@@ -45,9 +45,10 @@ export function explainResult(ctx: SimContext, r: Omit<FilmResult, 'competitors'
     add(rt.fanPenalty > 0, `Fans expected more ${rt.fanShort.join(' and ')} and said so.`, 'bad', rt.fanPenalty / 25);
   }
 
-  // The run after the opening
-  add(r.boxOffice.legs < 2.4, `Word of mouth killed it after the opening (audiences gave it ${r.audienceScore}).`, 'bad', ln(r.boxOffice.legs / legsNormal));
-  add(r.boxOffice.legs > 4.5, `Word of mouth carried it for weeks (audiences gave it ${r.audienceScore}).`, 'good', ln(r.boxOffice.legs / legsNormal));
+  // The run after the opening, against a normal one for the era
+  const legs = r.boxOffice.legs * g('front');
+  add(legs < 2.4, `Word of mouth killed it after the opening (audiences gave it ${r.audienceScore}).`, 'bad', ln(legs / legsNormal));
+  add(legs > 4.5, `Word of mouth carried it for weeks (audiences gave it ${r.audienceScore}).`, 'good', ln(legs / legsNormal));
   add(g('breakout') > 1.25, 'It broke out: audiences loved it and kept coming back.', 'good', ln(g('breakout')));
   add(g('breakout') < 0.8, 'Audiences shrugged, and a film like this needs them to love it.', 'bad', ln(g('breakout')));
   add(r.criticScore < 40, `Critics savaged it (${r.criticScore}).`, 'bad', (40 - r.criticScore) / 60);

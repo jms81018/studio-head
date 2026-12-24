@@ -9,6 +9,7 @@
  * Everything here is a pure function of (pack content, game state): the UI calls advanceWeek or
  * simUntil and renders what comes back.
  */
+import { distributorCut } from '../sim/boxoffice';
 import { noteCash } from './books';
 import type { Actor, Director } from '../model/entities';
 import type { Database } from '../model/pack';
@@ -300,8 +301,9 @@ export function startGame(
   if (play.slate.length || play.projects?.length) {
     const made = play.slate.map((p) => p.pitch.script.title);
     const next = (play.projects ?? []).map((p) => p.pitch.script.title);
+    const paidForMade = play.ledger.reduce((s, l) => s + l.spent, 0);
     inbox(play, play.date, 'scripts', 'The slate you inherit', [
-      made.length ? `${made.length === 1 ? 'One film is' : `${made.length} films are`} already made and paid for: ${listTitles(made)}. You can move them, change their campaigns or shelve them.` : '',
+      made.length ? `${made.length === 1 ? 'One film is' : `${made.length} films are`} already made: ${listTitles(made)}. We paid what was still owed on ${made.length === 1 ? 'it' : 'them'}, ${moneyText(paidForMade)}. You can move them, change their campaigns or shelve them.` : '',
       play.moved?.length ? `The studio couldn't carry everything it had made, so ${listTitles(play.moved.map((m) => ctx.db.planned_films[m.planId]!.title))} went to other studios.` : '',
       next.length ? `Next in line, with people attached: ${listTitles(next)}. Greenlight them as they are, change them, or pass.` : '',
     ].filter(Boolean).join(' '), false);
@@ -407,7 +409,7 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   return { game: { ...game, play }, production };
 }
 
-/** A film made before the game began: it goes on the slate as if greenlit back then, and is paid for now. */
+/** A film made before the game began: it goes on the slate as if greenlit back then, and what is still owed on it is paid now. */
 function inherit(ctx: SimContext, play: PlaySave, x: { project: StudioProject; release: number; greenlit: number }): void {
   const p = x.project;
   const genre = ctx.db.genres[p.pitch.script.genre]!;
@@ -418,6 +420,10 @@ function inherit(ctx: SimContext, play: PlaySave, x: { project: StudioProject; r
   };
   const now = absWeek(play.date);
   const film = setUp(ctx, play, c, greenlightCosts(ctx, play, c), fromAbsWeek(x.greenlit));
+  // The film keeps its full cost, so its profit and its people's careers read true; the old regime paid its share.
+  const paid = Math.round((film.costs.script + film.costs.production + film.costs.fees) * (1 - ctx.cfg.boxOffice.plannedFilms!.own.madeShare));
+  play.cash += paid;
+  ledgerYear(play, play.date.year).spent -= paid;
   // Whatever went wrong before today is in the budget already.
   if (film.incidents) film.incidents = film.incidents.filter((i) => i.week > now);
   if (film.contingency && film.schedule.ready <= now) film.contingency = { held: film.contingency.held, used: film.contingency.held, refunded: 0 };
@@ -1103,7 +1109,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         theatrical: Math.round(res.revenueSplit.theatrical), ancillary: Math.round(res.revenueSplit.ancillary),
         why: explainResult(ctx, res).map((x) => ({ text: x.text, tone: x.tone })),
         costs: { script: res.costs.script, production: res.costs.production, fees: res.costs.feesTotal, marketing: res.costs.marketing },
-        legs: Math.round(res.boxOffice.legs * 100) / 100,
+        legs: Math.round(res.boxOffice.legs * 100) / 100, ...((res.boxOffice.factors.front ?? 1) > 1 ? { front: Math.round(res.boxOffice.factors.front! * 100) / 100 } : {}),
+        ...(distributorCut(ctx, ctx.db.studios[play.studioId]) ? { cut: distributorCut(ctx, ctx.db.studios[play.studioId]) } : {}),
         reviews: res.reviews.map((v) => ({ criticId: v.criticId, score: v.score, quote: v.quote })),
         notes: behindTheScenes(ctx, res),
         ...(p.log?.length ? { shoot: p.log.map((l) => l.text) } : {}),

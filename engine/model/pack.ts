@@ -23,6 +23,11 @@ export const UniverseRules = z.object({
    * invent misbehaviour, injuries or quotes: right for real people. "full" keeps the base game's voice, for invented ones.
    */
   tone: z.enum(['neutral', 'full']).optional(),
+  /**
+   * How films earn. "opening_led": as in the 2000s, runs are front-loaded, films made on a big scale open bigger, and stars and
+   * quality move the gross less (balance.json, boxOffice.openingLed). Left out: the base game's rules.
+   */
+  boxOffice: z.enum(['opening_led']).optional(),
   /** Hidden traits left at 50 are rolled for each save. */
   rollHidden: z.boolean().default(false),
 });

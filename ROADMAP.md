@@ -289,7 +289,8 @@ Next actions:
       5. Checks: no base names, balance comparison, a played first year, screenshots.
       6. Second batch, people who debut later: **built**. Their potential is rolled per save: **on**.
       - Fame change (`docs/proposals/fame.md`): **on** in every universe, with rarer breakouts.
-      - The replacement universe is far too easy (margin 66% against about 28%): find the cause, propose a fix in its data only.
+      - The replacement universe was far too easy (margin 66% against about 28%): **fixed** with the opening-led box office and lower star fees, in that universe only.
+      - **Known issue to revisit:** its most expensive dramas ($50M and up) open at about twice the real figure.
       **The visual redesign** (UI only, `redesign` branch): **built on every screen and merged.**
       **People's records** (`people_records.json`): **built**. Open question: starting totals for universes whose book starts late
       (`docs/proposals/people-records.md`); until then the screens say which year they count from.

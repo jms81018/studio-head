@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  BOOK_LINES, cashLine, creditLimit, difficultyOf, dueByFilm, fromAbsWeek, linesOf, netLevel, netOf, profitBy, weeklyBooks,
+  BOOK_LINES, cashLine, creditLimit, difficultyOf, distributorCut, dueByFilm, fromAbsWeek, linesOf, netLevel, netOf, profitBy, weeklyBooks,
   type BookLine, type BookLines, type OwedFilm,
 } from '../../../engine';
 import { LineChart } from '../design/LineChart';
@@ -34,6 +34,7 @@ export function Finances() {
   const [by, setBy] = useState<'genre' | 'star' | 'director'>('genre');
   const [all, setAll] = useState(false);
   const studio = ctx.db.studios[save.studioId]!;
+  const releaser = studio.producer?.releasedBy ? ctx.db.studios[studio.producer.releasedBy] : undefined;
   const net = netLevel(difficultyOf(ctx.cfg, save.settings));
   const terms = ctx.cfg.difficulty.net[net]!;
   const limit = creditLimit(ctx.cfg, net, studio.tier, save.date.year);
@@ -71,7 +72,7 @@ export function Finances() {
 
   return (
     <div className="h-sheet h-page finpage">
-      <div className="h-sheet-head"><h1>Finances</h1><span className="sub">{studio.name} · week {save.date.week}, {save.date.year}</span></div>
+      <div className="h-sheet-head"><h1>Finances</h1><span className="sub">{studio.name} · week {save.date.week}, {save.date.year}{releaser ? ` · ${releaser.shortName ?? releaser.name} releases our films and keeps ${Math.round(distributorCut(ctx, studio) * 100)}%, already taken off below` : ''}</span></div>
       <div className="fin-top">
         <section>
           <h3 className="h-kicker">Cash</h3>

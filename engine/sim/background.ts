@@ -60,7 +60,7 @@ export function generateBackgroundSlate(
         leadDraw: clamp(rng.normal(b.backgroundDrawMean, b.backgroundDrawSd), 1, 100),
         franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false,
         marketingSpend: typicalMarketing(ctx, genre, opts.year) * scope * Math.exp(rng.normal(0, 0.4)),
-        budgetRatio,
+        budgetRatio, scope,
         distribution: studio?.distribution ?? { domestic: 50, international: 40 },
         // Background films face an ordinary week's competition.
         crowdingBefore: normalCrowding(ctx, seasonFactor(ctx, week)), crowdingAfter: normalCrowding(ctx, seasonFactor(ctx, week)),
@@ -139,7 +139,7 @@ function plannedFilms(ctx: SimContext, saveSeed: string, films: PlannedFilm[], s
         year, week: f.week, genre, criticScore, audienceScore, leadDraw,
         franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false,
         marketingSpend: typicalMarketing(ctx, genre, year) * scope * Math.exp(rng.normal(0, 0.4)),
-        budgetRatio, distribution: ctx.db.studios[f.studioId]?.distribution ?? { domestic: 50, international: 40 },
+        budgetRatio, scope, distribution: ctx.db.studios[f.studioId]?.distribution ?? { domestic: 50, international: 40 },
         crowdingBefore: usualCrowd, crowdingAfter: usualCrowd,
       }, rng);
       const record: FilmRecord = {
