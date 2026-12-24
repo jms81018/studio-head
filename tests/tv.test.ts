@@ -7,6 +7,8 @@ import { loadBase } from './helpers';
 
 const res = await loadBase();
 const on = contextFor(res, { ...defaultBalance, tv: { ...defaultBalance.tv, enabled: true } });
+/** Television without anyone else's shows. */
+const alone = contextFor(res, { ...defaultBalance, tv: { ...defaultBalance.tv, enabled: true, rivals: { ...defaultBalance.tv.rivals, enabled: false } } });
 const STUDIO = 'base:studio.silver_harbor';
 const g0 = startGame(on, STUDIO, 1985, 'tv');
 const ctxOf = (g: Game) => playContext(gameContext(on, g.world), g.play);
@@ -29,7 +31,7 @@ describe('television', () => {
     expect(defaultBalance.tv.enabled).toBe(false);
     const off = contextFor(res, defaultBalance);
     expect(tvOn(off)).toBe(false);
-    const [a, b] = [weeks(startGame(off, STUDIO, 1985, 'same'), 60, off), weeks(startGame(on, STUDIO, 1985, 'same'), 60)];
+    const [a, b] = [weeks(startGame(off, STUDIO, 1985, 'same'), 60, off), weeks(startGame(alone, STUDIO, 1985, 'same'), 60, alone)];
     expect(b.play).toEqual(a.play);
     expect(b.world).toEqual(a.world);
   });

@@ -3,6 +3,8 @@ import { episodeCost, episodeFee, fromAbsWeek, liveShows, networksOn, pilotCost,
 import { dateLabel, money } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { PersonLink } from './Talent';
+import { StudioLink } from './Industry';
+import { mayDecisions, ratingsChart, seasonChart, rivalShows, rivalTvOn, type MayShow } from '../../../engine';
 import { commissionQuote, reviveQuote, runnerPrice, scriptConcepts, MOMENTS, momentOptions, momentText, poolCharacter, showCharacters } from '../../../engine';
 
 const grade = (n: number) => (n >= 78 ? 'A' : n >= 66 ? 'B' : n >= 54 ? 'C' : n >= 42 ? 'D' : 'F');
@@ -27,6 +29,7 @@ export function ShowsPage() {
   const [error, setError] = useState('');
   const [to, setTo] = useState('');
   const [pastId, setPast] = useState('');
+  const [tab, setTab] = useState<'ours' | 'ratings' | 'may'>('ours');
   if (!tvOn(ctx)) return <div className="h-sheet h-page"><div className="h-sheet-head"><h1>Shows</h1></div><p className="h-empty">There is no television in this game.</p></div>;
   const run = (f: () => void) => { try { f(); setError(''); } catch (e) { setError((e as Error).message); } };
   const live = liveShows(save), past = (save.tv?.shows ?? []).filter((s) => s.state === 'over').reverse(), cap = showCap(ctx, save);
@@ -34,8 +37,10 @@ export function ShowsPage() {
   const genre = (id: string) => ctx.db.genres[id]?.name ?? '';
   return (
     <div className="h-sheet h-page showspage">
-      <div className="h-sheet-head"><h1>Shows</h1><span className="sub">{live.length} of {cap} running</span><span className="h-actions">{!making && <button className="h-btn" disabled={live.length >= cap} onClick={() => setMaking(true)}>Make a pilot</button>}</span></div>
+      <div className="h-sheet-head"><h1>Shows</h1>{rivalTvOn(ctx) && <div className="tabs" role="tablist">{([['ours', 'Ours'], ['ratings', 'Ratings'], ['may', 'May']] as const).map(([t, l]) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{l}</button>)}</div>}<span className="sub">{live.length} of {cap} running</span><span className="h-actions">{!making && <button className="h-btn" disabled={live.length >= cap} onClick={() => setMaking(true)}>Make a pilot</button>}</span></div>
       {error && <p role="alert" className="bad">{error}</p>}
+      {tab === 'ratings' && <Ratings />}{tab === 'may' && <May />}
+      {tab === 'ours' && <>
       {making && <PilotForm close={() => setMaking(false)} />}
       {live.map((s) => { const x = seasonOf(s)!, n = net(s.networkId)!, last = x.level.at(-1), watching = last === undefined ? undefined : viewersOf(ctx, s, last, year), mood = showMood(ctx, s); return (
         <section className="panel showcard" key={s.id}><h2>{s.title} <small>{genre(s.genre)}, {s.minutes === 30 ? 'half hour' : 'hour'} on {n.name}</small></h2>
@@ -69,8 +74,53 @@ export function ShowsPage() {
           {past.map((s) => { const r = s.seasons.reduce((t, x) => t + x.income - x.cost, 0); return <tr key={s.id} className={s.id === pastId ? 'sel' : ''}><td><button type="button" className="namelink" onClick={() => setPast(s.id === pastId ? '' : s.id)}>{s.title}</button></td><td>{net(s.networkId)?.shortName}</td><td className="r">{s.made}</td><td className={`r ${r < 0 ? 'bad' : 'good'}`} title="Before reruns and the pilot">{money(r)}</td><td>{showMood(ctx, s)}</td></tr>; })}
         </tbody></table>{(() => { const s = past.find((x) => x.id === pastId); return s ? <PastShow key={s.id} show={s} run={run} /> : <p className="sub">Pick a show to bring it back or make its film.</p>; })()}</section>}
       </div>
+      </>}
     </div>
   );
+}
+
+/** The most watched shows this week as table rows, shared by the hub and this page. */
+export function RatingsTable({ rows }: { rows?: number }) {
+  const g = useGame();
+  const ctx = playContext(ctxOf(g)!, g.save!), week = ratingsChart(ctx, g.save!, rows ?? 10), quiet = week.length < 8, chart = quiet ? seasonChart(ctx, g.save!, rows ?? 10) : week;
+  if (!chart.length) return <p className="h-empty story">Nothing new on television this week.</p>;
+  return <table className="h-chart num tvchart"><thead><tr><th>#</th><th>Show</th><th className="r">{quiet ? 'Average' : 'Viewers'}</th>{!quiet && <th className="r">Chg</th>}</tr></thead><tbody>
+    {chart.map((r, i) => <tr key={r.id} className={r.mine ? 'you' : ''}><td>{i + 1}</td><td className="t"><b>{r.title}</b><small>{ctx.db.networks[r.networkId]?.shortName ?? ctx.db.networks[r.networkId]?.name}, {ctx.db.studios[r.studioId]?.shortName}</small></td>
+      <td className="r">{r.viewers.toFixed(1)}M</td>{!quiet && <td className="r">{r.change === undefined ? <span className="neu">New</span> : `${r.change > 0 ? '+' : ''}${Math.round(r.change * 100)}%`}</td>}</tr>)}
+  </tbody></table>;
+}
+
+/** This week's chart, and every rival show in town. */
+function Ratings() {
+  const g = useGame();
+  const ctx = playContext(ctxOf(g)!, g.save!), save = g.save!, year = save.date.year;
+  const [networkId, setNetwork] = useState('');
+  const all = rivalShows(ctx, save).filter((v) => !networkId || v.show.networkId === networkId).sort((a, b) => ctx.db.networks[a.show.networkId]!.name.localeCompare(ctx.db.networks[b.show.networkId]!.name) || b.average - a.average);
+  return <div className="showsplit ratings">
+    <section className="panel"><h2>{ratingsChart(ctx, save, 8).length < 8 ? 'Most watched this season' : 'Most watched this week'}</h2><RatingsTable rows={20} /></section>
+    <section className="panel"><h2>On the schedules <select aria-label="Network" value={networkId} onChange={(e) => setNetwork(e.target.value)}><option value="">Every network</option>{networksOn(ctx, year).map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}</select></h2>
+      <table className="h-table num"><thead><tr><th>Show</th><th>Network</th><th>From</th><th className="r">Season</th><th className="r">Average</th><th>Standing</th></tr></thead><tbody>
+        {all.map(({ show, season, state, average, onAir }) => { const v = viewersOf(ctx, show, average, year); return <tr key={show.id}><td><b>{show.title}</b><div className="sub">{ctx.db.genres[show.genre]?.name}{show.leadId && !(save.tv?.shows ?? []).some((s) => s.state !== 'over' && s.regulars.includes(show.leadId!)) && <>, with <PersonLink id={show.leadId} /></>}</div></td>
+          <td>{ctx.db.networks[show.networkId]?.shortName ?? ctx.db.networks[show.networkId]?.name}</td><td><StudioLink id={show.studioId} short /></td><td className="r">{season.n}</td><td className="r">{v === undefined ? 'kept quiet' : `${v.toFixed(1)}M`}</td>
+          <td className={state === 'renewed' ? 'good' : state === 'cancelled' ? 'bad' : ''}>{state === 'running' ? (onAir ? 'on the air' : 'waiting to hear') : state}</td></tr>; })}
+      </tbody></table></section>
+  </div>;
+}
+
+/** May: what every broadcast network kept, dropped and ordered. */
+function May() {
+  const g = useGame();
+  const ctx = playContext(ctxOf(g)!, g.save!), save = g.save!;
+  const [year, setYear] = useState(mayDecisions(ctx, save).length ? save.date.year : save.date.year - 1);
+  const nets = mayDecisions(ctx, save, year), later = mayDecisions(ctx, save, year + 1).length > 0;
+  const lines = (l: MayShow[], none: string) => l.length ? l.map((s) => <div key={s.title} className={s.mine ? 'mine' : ''}><b>{s.title}</b> <span className="sub">{ctx.db.studios[s.studioId]?.shortName}{s.seasons ? `, ${s.seasons} season${s.seasons === 1 ? '' : 's'}` : ''}</span></div>) : <span className="sub">{none}</span>;
+  return <section className="maypage">
+    <div className="maybar"><h2>May {year}: the networks decide</h2><span className="calyear"><button className="h-btn ghost" aria-label="Year before" disabled={year <= save.startYear - 5} onClick={() => setYear(year - 1)}>←</button><button className="h-btn ghost" aria-label="Year after" disabled={!later} onClick={() => setYear(year + 1)}>→</button></span></div>
+    <table className="h-table maytable"><thead><tr><th>Network</th><th>Coming back</th><th>Cancelled</th><th>New this autumn</th></tr></thead><tbody>
+      {nets.map((n) => <tr key={n.network.id}><td><b>{n.network.name}</b></td><td>{lines(n.renewed, 'Nothing')}</td><td className="gone">{lines(n.cancelled, 'Nothing')}</td><td>{lines(n.fresh, 'Nothing')}</td></tr>)}
+    </tbody></table>
+    <p className="sub">Cable, premium and streaming networks decide show by show, whenever a season ends.</p>
+  </section>;
 }
 
 /** A show that is over: bring it back, or order its film. */

@@ -116,7 +116,7 @@ Every film and season in a universe is an entry on one timeline, tied to the sam
 |---|---|---|
 | **T1, built** (off; season moments, home video and board goals for shows still to come) | Networks, shows, seasons, viewers, renew or cancel, money | Producers (player character), contracts |
 | **T2, built** (off; spin-offs tried out inside a season still to come) | Shared characters and crossovers across shows and films, the Universe page | T1, the character pool |
-| **T3** | Rival studios' shows, ratings chart, May as an event | T1 |
+| **T3, built** (comes on with television; information only, so rivals' shows book nobody and don't compete with yours for viewers) | Rival studios' shows, ratings chart, May as an event | T1 |
 | **T4** | Imported shows and networks | T1, planned slates |
 
 T2's box office effects replace the separate "popularity and crossover effects" step of the character pool, so they are designed

@@ -326,6 +326,15 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **The effect is off** (`tv.links.enabled`), as is television itself, until the owner has seen it measured. It replaces the character pool's
   separate popularity and crossover step. The estimates, the hype meter and opening night read the same stored figure.
 
+## Television step T3: rivals' shows (built, comes on with television)
+
+- **Rivals' shows are worked out from the save's seed, never stored.** They cost no space, work in old saves, and their past can't change.
+- **Information only.** They book nobody, move no money and take no viewers from your shows, so films play exactly the same with them on or
+  off (tested). Letting them compete for actors, slots or viewers would change the economy and needs the owner.
+- They follow your shows' rules for viewers, renewals and early axes. Each network keeps its size; the lead is a working actor, never a star.
+- The chart shows the week's new episodes, and the season's averages when few shows are new. Networks that keep figures secret aren't in it.
+- May is one table of what each broadcast network kept, dropped and ordered. Cable and premium decide show by show.
+
 ## What If step W6: shows (built, off with television)
 
 - **Film to show:** any film script we hold can be shot as a pilot instead. Its hidden quality goes with it, and it stops being a film. For a

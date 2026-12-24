@@ -55,6 +55,18 @@ require('fs').mkdirSync(out, { recursive: true });
   await btn('Finances').click();
   must(/Making shows/.test(await page.locator('body').innerText()), 'the books have lines for television');
   await page.screenshot({ path: out + 'shows-3-books.png' });
+  // Everyone else's television: the ratings, May and the hub's chart.
+  await btn('Shows').click();
+  await page.getByRole('tab', { name: 'Ratings' }).click();
+  must(await page.locator('.ratings .tvchart tbody tr').count() >= 5 && await page.locator('.ratings .h-table tbody tr').count() >= 20, 'rivals have shows and a chart');
+  await page.screenshot({ path: out + 'shows-5-ratings.png' });
+  await page.getByRole('tab', { name: 'May' }).click();
+  must(await page.locator('.maytable tbody tr').count() >= 3 && await page.locator('.maytable .gone b').count() >= 1, 'May shows what each network decided');
+  await page.screenshot({ path: out + 'shows-6-may.png' });
+  await btn('Studio').first().click();
+  await page.getByRole('tab', { name: 'Television' }).click();
+  must(await page.locator('.hub-r .tvchart tbody tr').count() >= 5, 'the hub has the ratings beside the box office');
+  await page.screenshot({ path: out + 'shows-7-hub.png' });
   console.log(errors.length ? errors.join('\n') : 'no errors');
   await browser.close();
   process.exit(errors.length ? 1 : 0);

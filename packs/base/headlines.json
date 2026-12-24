@@ -210,6 +210,8 @@
   "tv_kept": ["‘{show}’ picks up the thread on {network}"],
   "tv_death": ["Viewers in shock: {character} dies on ‘{show}’", "‘{show}’ kills off {character}"],
   "tv_crossover": ["‘{show}’ and ‘{other}’ share one story this week", "Worlds meet as ‘{show}’ crosses over with ‘{other}’"],
+  "tv_top": ["‘{show}’ ends the season as {network}'s crown jewel, and the country's favourite", "Nothing on television beat ‘{show}’ this season", "{studio} has the most watched show in the country: ‘{show}’"],
+  "tv_gone": ["{network} cancels ‘{show}’ after {seasons} seasons", "The end for ‘{show}’: {network} says {seasons} seasons is enough", "{network} clears its schedule, and ‘{show}’ is out"],
   "tv_reruns": ["{studio} sells ‘{show}’ into reruns", "‘{show}’ will never be off the air again"],
   "rival_deal": [
     "{star} signs for several pictures at {studio}",

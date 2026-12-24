@@ -15,6 +15,7 @@ import { clamp, keyframes } from '../sim/util';
 import { marketFee } from './contracts';
 import { roleClash } from './desk';
 import { airMoments, keepPromises, premiereLift, showCharacters, type Moment } from './links';
+import { rivalTitles } from './tvRivals';
 import type { SaveWorld } from '../save/save';
 import type { CommissionScope, PlaySave } from './state';
 import { orderCommission } from './scripts';
@@ -82,16 +83,20 @@ export const episodesMade = (s: Show): number => s.made;
 
 // ─── What you can make ──────────────────────────────────────────────────────
 
+export function showTitle(ctx: SimContext, dice: Rng): string {
+  const word = (k: string) => { const l = list(ctx.db, `titles.${k}`); return l.length ? dice.pick(l) : 'Untitled'; };
+  return dice.pick(list(ctx.db, 'titles.tv_pattern').length ? list(ctx.db, 'titles.tv_pattern') : ['{place}']).replace('{place}', word('tv_place')).replace('{thing}', word('tv_thing')).replace('{name}', word('tv_name')).replace('{name}', word('tv_name'));
+}
 /** This quarter's ideas. */
 export function showConcepts(ctx: SimContext, play: PlaySave): ShowConcept[] {
   const q = Math.floor((play.date.week - 1) / 13), key = `${play.date.year}.${q}`;
   const dice = new Rng(`${play.saveSeed}:tvdesk:${key}`);
-  const used = new Set((play.tv?.shows ?? []).map((s) => s.title));
-  const genres = Object.keys(ctx.db.genres), word = (k: string) => { const l = list(ctx.db, `titles.${k}`); return l.length ? dice.pick(l) : 'Untitled'; };
+  const used = new Set([...(play.tv?.shows ?? []).map((s) => s.title), ...rivalTitles(ctx, play)]);
+  const genres = Object.keys(ctx.db.genres);
   const told = new Set<string>();
   return Array.from({ length: ctx.cfg.tv.concepts }, (_, i) => {
     const genre = dice.pick(genres), minutes: 30 | 60 = ctx.db.genres[genre]!.name === 'Comedy' || dice.chance(0.15) ? 30 : 60;
-    const title = dice.pick(list(ctx.db, 'titles.tv_pattern').length ? list(ctx.db, 'titles.tv_pattern') : ['{place}']).replace('{place}', word('tv_place')).replace('{thing}', word('tv_thing')).replace('{name}', word('tv_name')).replace('{name}', word('tv_name'));
+    const title = showTitle(ctx, dice);
     const premises = list(ctx.db, minutes === 30 ? 'loglines.tv_half' : 'loglines.tv_hour').filter((p) => !told.has(p));
     const premise = premises.length ? dice.pick(premises) : '';
     told.add(premise);

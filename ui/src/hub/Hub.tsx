@@ -1,4 +1,5 @@
-import { ShowsPage } from './Shows';
+import { RatingsTable, ShowsPage } from './Shows';
+import { playContext as tvCtx, rivalTvOn } from '../../../engine';
 import { DealsPage } from './Deals';
 import { CharactersPage } from './Characters';
 import { UniversePage } from './Universe';
@@ -231,10 +232,12 @@ function Feature({ ctx, game, page, opened }: { ctx: SimContext; game: Game; pag
 
 function Chart({ ctx, rows, title }: { ctx: SimContext; rows: ChartRow[]; title?: string }) {
   const g = useGame();
+  const [tv, setTv] = useState(false), hasTv = !title && !!g.save && rivalTvOn(tvCtx(ctx, g.save));
   return (
     <section className="pn boxoffice">
-      <h3 className="bar">{title ?? 'Weekend box office'}</h3>
-      {rows.length ? <table className="h-chart num">
+      {hasTv ? <div className="tabs" role="tablist">{([[false, 'Weekend box office'], [true, 'Television']] as const).map(([t, l]) => <button key={l} role="tab" aria-selected={tv === t} className={tv === t ? 'on' : ''} onClick={() => setTv(t)}>{l}</button>)}</div>
+        : <h3 className="bar">{title ?? 'Weekend box office'}</h3>}
+      {hasTv && tv ? <RatingsTable /> : rows.length ? <table className="h-chart num">
         <thead><tr><th>#</th><th>Film</th><th className="r">Weekend</th><th className="r">Chg</th><th className="r">Total</th></tr></thead>
         <tbody>{rows.slice(0, 10).map((r) => (
           <tr key={r.filmId} className={`link ${r.productionId ? 'you' : ''}`} onClick={() => g.setView(r.productionId ? { kind: 'event', productionId: r.productionId } : { kind: 'studio', studioId: r.studioId })}>

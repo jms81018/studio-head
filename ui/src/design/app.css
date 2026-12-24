@@ -342,6 +342,7 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .pilotcols { display: grid; grid-template-columns: 1fr 1.1fr 270px; gap: 16px; padding: 10px; } .pilotidea { display: flex; gap: 8px; margin-bottom: 8px; line-height: 1.35; } .pilotcols label:not(.pilotidea) { display: grid; gap: 3px; margin-bottom: 8px; }
 .pilotcols > div { min-width: 0; } .pilotcols select, .showdo select { width: 100%; min-width: 0; } .pilotcast { max-height: 300px; overflow: auto; } .pilotcast tr { cursor: pointer; }
 .showsplit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.ratings { grid-template-columns: 2fr 3fr; } .ratings h2 select { margin-left: 8px; } .tvchart small { display: block; } .maybar { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 6px; } .maybar h2 { margin: 0; } .maytable td { vertical-align: top; } .maytable .gone b { text-decoration: line-through; } .maytable .mine b { color: var(--gold, #e8bf5a); }
 .sortby { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }
 
 .universepage .panel { margin-top: 10px; } .unisplit { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; align-items: start; } .uniscroll { max-height: calc(100vh - 260px); overflow: auto; }

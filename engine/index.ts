@@ -58,6 +58,7 @@ export * from './play/portrayal';
 export * from './play/contracts';
 export * from './play/replace';
 export * from './play/tv';
+export * from './play/tvRivals';
 export * from './play/links';
 export * from './play/shared';
 export * from './play/rightsDeals';

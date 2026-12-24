@@ -14,6 +14,7 @@ import { deadProblems, noteCanon, openingPoints, promisePeople, promisesWeek } f
 import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx, marketCtx, ownView, useDeals } from './contracts';
 import { replaceQuote, swapPerson } from './replace';
 import { tvOn, tvWeek } from './tv';
+import { rivalTvNews } from './tvRivals';
 import { linkedSlate } from './links';
 import { holdersYear, knownMultiplier, knownSlate, loanProblems, marketWeek, noteHolders, useGrants } from './rightsDeals';
 import { rivalUse } from './rightsMarket';
@@ -1543,6 +1544,11 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (n.title) play.inbox.push({ id: RIGHTS_IDS + now * 100 + 70 + (i % 10), date, kind: 'tv', title: n.title, body: n.body, attention: n.attention });
     if (n.headline) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:tvnews:${now}:${n.showId}`), n.headline.key, { ...n.headline.vars, studio: studio.name }, usedNews, '', monthOf(date)));
   });
+  if (!play.over) {
+    const news = rivalTvNews(ctx, play);
+    for (const n of news) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:rivaltvnews:${now}:${n.key}`), n.key, n.vars, usedNews, '', monthOf(date)));
+    if (news.length && play.tv?.shows.length) play.inbox.push({ id: RIGHTS_IDS + now * 100 + 68, date, kind: 'tv', title: 'May: the networks have decided', body: 'Who is coming back, who is gone and what is new this autumn is on the Shows page.', attention: false });
+  }
   play.slate = linkedSlate(ctx, play, world);
   play.slate = knownSlate(ctx, play, world);
   play.slate = versionSlate(ctx, play, world);

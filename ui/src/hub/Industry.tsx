@@ -10,6 +10,7 @@ import { dateLabel, money } from '../game/format';
 import { ctxOf, gameOf, useGame } from '../game/store';
 import { PersonLink } from './Talent';
 import { RightsMap } from './RightsMap';
+import { playContext, rivalShows } from '../../../engine';
 
 export const TIER: Record<string, string> = { major: 'Major', mini_major: 'Mini-major', indie: 'Independent' };
 const FILMS_SHOWN = 20;
@@ -127,6 +128,7 @@ export function StudioPage({ studioId }: { studioId: string }) {
     };
   }, [ctx.db, save, g.world, studioId]);
   if (!studio) return <div className="h-sheet"><p>No such studio in this game.</p></div>;
+  const shows = rivalShows(playContext(ctx, save), save).filter((v) => v.show.studioId === studioId && v.state !== 'cancelled');
   const head = ours ? undefined : headOf(ctx.db, studioId, save.date.year);
   const profile = (studio.ext as { profile?: { signature?: string; reputation?: string } } | undefined)?.profile;
   const by: Record<string, (f: FilmToDate) => number> = { date: (f) => f.film.year * 100 + f.film.week, gross: (f) => f.worldwide, critics: (f) => f.film.criticScore, audiences: (f) => f.film.audienceScore };
@@ -183,6 +185,7 @@ export function StudioPage({ studioId }: { studioId: string }) {
           <h3 className="h-kicker">What they make, last five years</h3>
           {genres.length ? genres.map(([id, n]) => <div key={id} className="mixrow"><span>{ctx.db.genres[id]?.name}</span><span className="sharebar"><i style={{ width: `${(100 * n) / most}%` }} /></span><span>{n}</span></div>) : <p className="h-empty">Nothing yet.</p>}
         </section>
+        {shows.length > 0 && <section><h3 className="h-kicker">On television</h3>{shows.map(({ show, season }) => <div key={show.id}><b>{show.title}</b> <span className="sub">{ctx.db.networks[show.networkId]?.shortName ?? ctx.db.networks[show.networkId]?.name}, season {season.n}</span></div>)}</section>}
         {people.length > 0 && <section><h3 className="h-kicker">Regulars</h3>{people.map(([id, x]) => <div key={id}><PersonLink id={id} /> <span className="sub">{x.n} films, last in {x.last}</span></div>)}</section>}
       </div>
       <h3 className="h-kicker">Films</h3>

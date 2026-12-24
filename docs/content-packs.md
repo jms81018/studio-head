@@ -161,6 +161,7 @@ Like an actor, with
   to watch and when they decide (`tv.kinds` in `config/balance.json`).
 - `reach` 70 is usual for its kind. `patience` is how long it stands by a weak show. `tastes`: genres it wants (or doesn't, below zero).
 - A replacement universe brings its own. Without any, its games have no television.
+- Rival studios fill each network's schedule: `tv.rivals.slots` in `config/balance.json` says how many shows each kind runs. A show's studio follows the studio's size and `genreSpecialties`, its genre the network's `tastes`. Longer word lists mean fewer titles that sound alike.
 - Show titles and premises are word lists: `tv_pattern`, `tv_place`, `tv_thing`, `tv_name` in `titles.json`, `tv_hour` and `tv_half` in `loglines.json`.
 
 ### Producer or executive (`executives.json`)
