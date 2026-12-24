@@ -125,8 +125,10 @@ Expected: sharing steadies a small studio and costs a little profit. **Question 
 
 The first two stages are built and on (information only). Open:
 
-- **The board's awards goal** (`awards.goals`, off): being measured over 300 paired games before I ask to switch it on.
-- **Winning too often?** A trial bot at a prestige major wins several awards a year, because its films average 71 with critics against rivals' 51.
-  I left the voting honest instead of holding you back. Tell me after playing if it feels too easy.
+- **Winning too often.** A trial bot at Silver Harbor (the prestige major) won 8.6 awards a year between the two bodies, out of about 19, and never
+  fewer than four (36 years over four careers). Its films average 71 with critics against rivals' 51. The design wanted most years to be a
+  loss. Suggestion: voters tire of a studio that won a lot last year, a few points off, for rivals as well. It moves no money.
+- **The board's awards goal** (`awards.goals`, off): at three wins a year Silver Harbor would never miss it, so I stopped its test. New targets
+  and 300 paired games once the point above is settled.
 - **The first night in 2008:** I went with my suggestion, so the game decides it, and it can differ from real life.
 - **Campaigns (stage 3):** should one be able to backfire? Suggestion: yes, but rarely. Nothing that moves money is built.
