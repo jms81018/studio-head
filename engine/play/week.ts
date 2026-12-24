@@ -330,7 +330,7 @@ export function startGame(
   if (tv) {
     play.tv = tv;
     const now = absWeek(play.date);
-    for (const s of tv.shows) if (s.state !== 'waiting') s.regulars.forEach((personId, i) => play.bookings.push({ personId, from: now, to: now + s.seasons[0]!.order - s.seasons[0]!.level.length + 2, filmId: s.id, title: s.title, studioId, role: i ? 'supporting' : 'lead' }));
+    for (const s of tv.shows) if (s.state !== 'waiting') s.regulars.forEach((personId, i) => play.bookings.push({ personId, from: now, to: Math.max(now, s.seasons[0]!.start) + s.seasons[0]!.order - s.seasons[0]!.level.length + 2, filmId: s.id, title: s.title, studioId, role: i ? 'supporting' : 'lead' }));
   }
   rivalSignings(ctx, play, world);
   // Rival shoots that started before day one are already under way.

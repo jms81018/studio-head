@@ -178,7 +178,8 @@ Written to `networks.json` and `shows.json` in the mod. Television itself is swi
 
 ```json
 { "networks": [{ "name": "Channel One", "shortName": "One", "kind": "premium", "reach": 75, "skip": false }],
-  "makers": { "Pine Pictures": ["Tall Pine Television"] } }
+  "makers": { "Pine Pictures": ["Tall Pine Television"] },
+  "skipShows": ["A Show To Leave Out"] }
 ```
 
 ## Planned films and producing companies

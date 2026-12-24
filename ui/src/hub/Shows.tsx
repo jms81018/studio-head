@@ -43,7 +43,7 @@ export function ShowsPage() {
       {tab === 'ours' && <>
       {making && <PilotForm close={() => setMaking(false)} />}
       {live.map((s) => { const x = seasonOf(s)!, n = net(s.networkId)!, last = x.level.at(-1), watching = last === undefined ? undefined : viewersOf(ctx, s, last, year), mood = showMood(ctx, s); return (
-        <section className="panel showcard" key={s.id}><h2>{s.title} <small>{genre(s.genre)}, {s.minutes === 30 ? 'half hour' : 'hour'} on {n.name}</small></h2>
+        <section className="panel showcard" key={s.id}><h2>{s.title} <small>{genre(s.genre)}, {s.minutes === 30 ? 'half hour' : 'hour'} on {n.shortName ?? n.name}</small></h2>
           <div className="showbody">
             <table className="kv"><tbody>
               <tr><td>{n.shortName ?? n.name}</td><td className={/delighted|happy/.test(mood) ? 'good' : /cancel|down/.test(mood) ? 'bad' : ''}>{mood}</td></tr>
@@ -53,7 +53,7 @@ export function ShowsPage() {
               <tr><td>An episode costs</td><td>{money(episodeCost(ctx, s, year) + regularsCost(ctx, s, save.date))}, they pay {money(episodeFee(ctx, s, year))}</td></tr>
             </tbody></table>
             <div>{ctx.cfg.tv.kinds[n.kind]!.secret ? <p className="sub">The network keeps the figures to itself.</p> : <Levels show={s} />}
-              <p>{s.regulars.map((id, i) => <span key={id}>{i ? ', ' : ''}<PersonLink id={id} />{s.characters?.[id] && <span className="sub"> as {poolCharacter(ctx, save, s.characters[id]!)?.name}</span>}</span>)}{s.runnerId && <span className="sub">. Run by {(() => { const p = ctx.db.executives[s.runnerId]; return p ? `${p.name.first} ${p.name.last}` : 'nobody'; })()}</span>}</p>
+              <p>{s.regulars.map((id, i) => <span key={id}>{i ? ', ' : ''}<PersonLink id={id} />{s.characters?.[id] && <span className="sub"> as {poolCharacter(ctx, save, s.characters[id]!)?.name}</span>}</span>)}{(() => { const rest = (s.planId ? ctx.db.shows[s.planId]?.cast ?? [] : []).filter((c) => !c.personId || !s.regulars.includes(c.personId)).map((c) => c.name); return rest.length ? <span className="sub">{s.regulars.length ? ', ' : ''}{rest.join(', ')}</span> : null; })()}{s.runnerId && <span className="sub">. Run by {(() => { const p = ctx.db.executives[s.runnerId]; return p ? `${p.name.first} ${p.name.last}` : 'nobody'; })()}</span>}</p>
               <p className="sub">{s.premise}</p><Moments show={s} run={run} /></div>
             <div className="showdo">
               {s.state === 'passed' && !s.moved && <><select aria-label={`Offer ${s.title} to`} value={to} onChange={(e) => setTo(e.target.value)}><option value="">Another network…</option>{networksOn(ctx, year).filter((o) => o.id !== s.networkId).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>

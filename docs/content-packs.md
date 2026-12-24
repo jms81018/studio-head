@@ -174,7 +174,7 @@ Like an actor, with
 ```
 
 - `year` and `week` are its first episode. Shows from before the start are on the air when the game opens; later ones arrive when due. How each
-  one does is rolled in every save.
+  one does is rolled in every save. Those due within 17 weeks of the start are already ordered.
 - `studioId` left out: an independent company makes it. If you play its studio, a running show is yours and a later one is offered to you first.
 - `viewers` (millions, optional) sets how strong a running show is at the start. `cast` is in billing order; `personId` only for people in your pack.
 - Generated shows fill the slots left over. A replacement universe gets none until its own shows run out.

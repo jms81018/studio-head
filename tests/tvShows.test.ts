@@ -39,6 +39,18 @@ describe('a pack’s own shows', () => {
     const v = rivalShows(c, g0.play).find((x) => x.show.planId === 't:show.theirs')!;
     expect(v).toMatchObject({ show: { studioId: RIVAL, leadName: 'Nobody Known' }, season: { n: 4 } });
   });
+  it('one of ours due just after the game opens is already ordered, and starts on time', () => {
+    const early = { ...pack, db: { ...pack.db, shows: { ...shows, 't:show.soon': mk('soon', { studioId: STUDIO, year: 1985, week: 14, cast: cast(6) }), 't:show.other': mk('other', { studioId: RIVAL, year: 1985, week: 15 }) } } };
+    const b = contextFor(early, cfg);
+    let g = startGame(b, STUDIO, 1985, 'soon');
+    const mine = () => liveShows(g.play).find((s) => s.planId === 't:show.soon')!;
+    const other = () => rivalShows(playContext(gameContext(b, g.world), g.play), g.play).find((v) => v.show.planId === 't:show.other');
+    expect(mine()).toMatchObject({ state: 'ordered', made: 0, seasons: [{ n: 1, start: absWeek({ year: 1985, week: 14 }), level: [] }] });
+    expect(other()).toBeUndefined();
+    while (absWeek(g.play.date) < absWeek({ year: 1985, week: 16 })) g = advanceWeek(gameContext(b, g.world), g).game;
+    expect(mine()).toMatchObject({ state: 'air' });
+    expect(other()!.season).toMatchObject({ n: 1, start: absWeek({ year: 1985, week: 15 }) });
+  });
   it('one of ours is offered before it is due; made, it is ours alone', () => {
     expect(ownShowIdeas(c, at(1985, 2)).map((s) => s.id)).toEqual(['t:show.next']);
     const idea = showConcepts(c, at(1985, 2))[0]!;

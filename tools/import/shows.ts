@@ -11,13 +11,16 @@ import type { SourcePerson } from './sources';
 import { studioKey, type StudioPick } from './studios';
 
 /** Importer/networks.json, yours to edit: networks to change or skip, and which companies belong to a studio. */
-export interface TvSettings { networks?: { name: string; shortName?: string; kind?: Network['kind']; reach?: number; patience?: number; from?: number; skip?: boolean }[]; makers?: Record<string, string[]> }
+export interface TvSettings { networks?: { name: string; shortName?: string; kind?: Network['kind']; reach?: number; patience?: number; from?: number; skip?: boolean }[]; makers?: Record<string, string[]>; /** Titles to leave out. */ skipShows?: string[] }
 export interface SourceShow {
   id: string; title: string; article?: string; links: number; start: string; end?: string; networks: string[]; genres: string[]; minutes?: 30 | 60; companies: string[]; starring: { title: string; plain: boolean }[]; cast: string[]; premise?: string;
 }
 interface SourceNetwork { id: string; name: string; kinds: string[]; from?: number; country?: string }
 
 const usa = 'wd:Q30';
+/** Shows a network can have at the start (half as many new ones a year), and the fewest that make a network worth having. */
+const MOST: Record<Network['kind'], number> = { broadcast: 11, cable: 6, premium: 5, streaming: 8 };
+const FEWEST = 8, ADULT = 19;
 /** Series, sitcoms, animated series, miniseries left out. */
 const SERIES = 'wd:Q5398426 wd:Q21191270 wd:Q581714 wd:Q117467246 wd:Q526877';
 const NOT_DRAMA = /reality|game show|talk show|quiz|news|documentary|docu|variety|sports|soap opera|telenovela|late-night|children|preschool|kids|teen sitcom|educational|sketch|talent|cooking|professional wrestling|anime|web series|miniseries|awards/i;
@@ -25,6 +28,12 @@ const KIDS_NETWORK = /children|kids|preschool/i;
 /** An infobox's genre field as plain words, with the ones television uses turned into the film list's. */
 const genreWords = (raw: string) => raw.replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/gi, '').replace(/<ref[\s\S]*?<\/ref>/gi, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\{\{[a-z ]+\|/gi, '*').split(/[*\n,]|<br[^>]*>/).map((x) => x.replace(/[{}|]/g, '').trim().toLowerCase()).filter(Boolean)
   .map((x) => (/sitcom|mockument/.test(x) ? `${x} comedy` : /procedural|detective|police/.test(x) ? `${x} crime` : x));
+/** What a show is first said to be: its genres are listed in order, unlike a film's. */
+export function showGenre(s: { genres: readonly string[] }): G {
+  if (s.genres.some((g) => /animat/i.test(g))) return 'animation';
+  for (const g of s.genres) { const m = mainGenre({ genres: [g] }); if (m !== 'drama' || /drama/i.test(g)) return m; }
+  return mainGenre({ genres: [...s.genres] });
+}
 const yearOf = (d: string) => new Date(d).getUTCFullYear();
 const weekOf = (d: string) => { const x = new Date(d); return Math.min(52, Math.max(1, Math.ceil((x.getUTCMonth() * 30.4 + x.getUTCDate()) / 7.02))); };
 const say = (s: string) => process.stdout.write(`\r  ${s.padEnd(70)}`);
@@ -46,13 +55,14 @@ export function seasonRatings(article: string): Map<string, number> {
   return out;
 }
 
-/** A show's runs, oldest first: one that came back years later has two ("first_aired2" and so on). An open run has no end. */
+/** A show's runs, oldest first. Moving network between seasons is the same run; one that came back years later has two ("first_aired2" and so on). An open run has no end. */
 export function runs(text: string): { from: string; to?: string }[] {
   const out: { from: string; to?: string }[] = [];
   for (const k of ['', '2', '3', '4']) {
     const dates = (f: string) => [...field(text, f + k).matchAll(/\|\s*(\d{4})\s*\|\s*(\d{1,2})\s*\|\s*(\d{1,2})/g)].map((m) => `${m[1]}-${m[2]!.padStart(2, '0')}-${m[3]!.padStart(2, '0')}`);
     const [from, sameField] = dates('first_aired'), to = dates('last_aired').at(-1) ?? sameField;
-    if (from) out.push({ from, ...(to ? { to } : {}) });
+    const before = out.at(-1);
+    if (from && before?.to && Date.parse(from) - Date.parse(before.to) < 450 * 864e5) { if (to) before.to = to; else delete before.to; } else if (from) out.push({ from, ...(to ? { to } : {}) });
   }
   return out;
 }
@@ -63,7 +73,7 @@ export const leftOut = (text: string): boolean => {
 };
 
 /** Minutes with the breaks: under forty is a half-hour show. */
-export const showLength = (raw: string): 30 | 60 | undefined => { const m = [...raw.matchAll(/(\d{2,3})/g)].map((x) => Number(x[1])).filter((v) => v >= 15 && v <= 120); return m.length ? (Math.max(...m.slice(0, 2)) < 40 ? 30 : 60) : undefined; };
+export const showLength = (raw: string): 30 | 60 | undefined => { const m = [...raw.matchAll(/(\d{2,3})/g)].map((x) => Number(x[1])).filter((v) => v >= 15 && v <= 120); const two = m.slice(0, 2); return two.length ? (two.reduce((a, b) => a + b, 0) / two.length < 37 ? 30 : 60) : undefined; };
 
 export async function fetchShows(net: Net, startYear: number, endYear: number, minLinks: number): Promise<{ shows: SourceShow[]; networks: Map<string, SourceNetwork> }> {
   say('television shows');
@@ -100,15 +110,24 @@ export async function fetchShows(net: Net, startYear: number, endYear: number, m
       const r = runs(t), run = r.find((x) => !x.to || x.to >= open) ?? (r.length ? undefined : { from: s.start, ...(s.end ? { to: s.end } : {}) });
       if (!run || leftOut(t)) { shows.delete(s.id); continue; }
       s.start = run.from; if (run.to) s.end = run.to; else delete s.end;
-      // Who was in it, and who made it, as the article stood when the game opens.
-      if (s.start < open) {
-        const then = await net.introAsOf(s.article!, `${startYear}-01-15`), cast = credited(field(then, 'starring')), made = names(field(then, 'company'));
-        if (cast.length) s.starring = cast;
-        if (made.length) s.companies = [...made, ...s.companies];
-      }
     }
   }
   const kept = list.filter((s) => shows.has(s.id) && s.starring.length && yearOf(s.start) <= endYear);
+  // Who was in it, and who made it, as the article stood when the game opens. Old versions come one at a time, so only for shows that can get a slot.
+  const count = new Map<string, number>(), asked = new Map<string, number>();
+  for (const s of kept) for (const n of s.networks) count.set(n, (count.get(n) ?? 0) + 1);
+  const early = kept.filter((s) => s.start < open).sort((a, b) => b.links - a.links || a.id.localeCompare(b.id)).filter((s) => {
+    const home = s.networks.filter((n) => count.get(n)! >= FEWEST && (asked.get(n) ?? 0) < MOST.broadcast + 1);
+    for (const n of home) asked.set(n, (asked.get(n) ?? 0) + 1);
+    return home.length > 0;
+  });
+  n = 0;
+  for (const s of early) {
+    say(`shows as they stood at the start ${++n} of ${early.length}`);
+    const then = await net.introAsOf(s.article!, `${startYear}-01-15`), cast = credited(field(then, 'starring')).filter((x) => x.title !== s.article && !/^(List of|Characters of|See )| characters$/i.test(x.title)), made = names(field(then, 'company'));
+    if (cast.length) s.starring = cast;
+    if (made.length) s.companies = [...made, ...s.companies];
+  }
   const titles = [...new Set(kept.flatMap((s) => s.starring.slice(0, 6).map((x) => x.title)))];
   const ids = new Map<string, string>();
   n = 0;
@@ -132,8 +151,6 @@ export async function fetchShows(net: Net, startYear: number, endYear: number, m
   return { shows: kept, networks };
 }
 
-const MOST: Record<Network['kind'], number> = { broadcast: 11, cable: 6, premium: 5, streaming: 8 };
-const FEWEST = 8, ADULT = 19;
 
 export interface TvOptions {
   startYear: number; settings: TvSettings; picks: readonly StudioPick[]; ratings: ReadonlyMap<string, number>; homes: number;
@@ -166,7 +183,8 @@ export function television(src: { shows: readonly SourceShow[]; networks: Readon
   const unplaced = new Map<string, number>(), kindOf = new Map(networks.map((n) => [String(n.ext!.source), n]));
   const maker = (s: SourceShow) => { for (const c of s.companies) { const p = alias.get(studioKey(c)) ?? alias.get(studioKey(c.replace(/\b(Domestic |Network )?(Television|TV)\b.*$/i, ''))); if (p) return p; } for (const c of s.companies.slice(0, 3)) unplaced.set(c, (unplaced.get(c) ?? 0) + 1); return undefined; };
   const room = new Map<string, number>(), shows: TvShow[] = [];
-  for (const s of [...src.shows].sort((a, b) => b.links - a.links || a.id.localeCompare(b.id))) {
+  const skip = new Set((o.settings.skipShows ?? []).map((x) => x.toLowerCase()));
+  for (const s of [...src.shows].filter((x) => !skip.has(x.title.toLowerCase())).sort((a, b) => b.links - a.links || a.id.localeCompare(b.id))) {
     const home = s.networks.map((n) => kindOf.get(n)).find(Boolean);
     if (!home) continue;
     const year = yearOf(s.start), week = weekOf(s.start), running = year < o.startYear || s.start < `${o.startYear}-01-05`;
@@ -181,7 +199,7 @@ export function television(src: { shows: readonly SourceShow[]; networks: Readon
       return [{ ...(known ? { personId: known } : {}), name: p.name }];
     }).slice(0, 4);
     shows.push({
-      id: o.showId(s.id), title: s.title, networkId: home.id, ...(made ? { studioId: o.studioId(made) } : {}), genre: o.genreId(mainGenre(s)), minutes: s.minutes ?? (mainGenre(s) === 'comedy' ? 30 : 60), premise: '', year, week,
+      id: o.showId(s.id), title: s.title, networkId: home.id, ...(made ? { studioId: o.studioId(made) } : {}), genre: o.genreId(showGenre(s)), minutes: s.minutes ?? (showGenre(s) === 'comedy' ? 30 : 60), premise: '', year, week,
       ...(rating ? { viewers: Math.round(rating * o.homes) / 100 } : {}), cast, ext: { source: s.id },
     });
   }
@@ -189,7 +207,7 @@ export function television(src: { shows: readonly SourceShow[]; networks: Readon
 }
 function genreMix(l: readonly SourceShow[]): Record<G, number> {
   const out = Object.fromEntries(GENRES.map((g) => [g, 0])) as Record<G, number>;
-  for (const s of l) out[mainGenre(s)] += 1 / l.length;
+  for (const s of l) out[showGenre(s)] += 1 / l.length;
   return out;
 }
 /** Who might lead a show: looked up so that ages are known. */

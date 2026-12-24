@@ -1,0 +1,71 @@
+# Design: release patterns, festivals and international timing
+
+> **Status: design. Being built switched off** (`release.enabled`), measured over 300 or more paired games, and switched on only when the owner
+> approves. A standard wide release, opening everywhere at once, must give exactly today's numbers.
+
+**Why:** today every film lives or dies on one weekend. Small, good films need another way to win.
+
+## 1. How a film opens
+
+You choose on the campaign screen, and can change it until four weeks before release.
+
+| Pattern | What happens | Good for | Risk |
+|---|---|---|---|
+| **Wide** | Today's release | Stars, spectacle, known names | One weekend decides it |
+| **Platform** | A few cities first. After three weeks you decide: go wide, grow slowly, or stop | Films critics and audiences will love | Weak reviews end it before most people could see it |
+| **Limited** | A small release that stays small | Films you already doubt | Small whatever happens |
+
+**In plain English:**
+
+- A film's drawing power is worked out as today, with the same luck. The pattern then decides how much of it turns into tickets.
+- **Platform** opens at about 4% of a wide opening, with about a third of the campaign money spent. The rest is spent only if you expand.
+- **Expanding** depends on reviews and word of mouth instead of stars. Average reviews earn **less** than opening wide would have; very good
+  ones earn more. The break-even is about 72 from critics and audiences together, so it rewards knowing what you have.
+- **Stopping** keeps the unspent campaign money. That is the real safety: a flop costs less.
+- **Limited** sells about 12% of a wide run for a quarter of the campaign.
+- Spectacle loses most from a platform release, because its audience comes on the first weekend.
+
+## 2. Festivals
+
+Four fictional festivals in pack data (`festivals.json`), so mods can bring their own.
+
+| Festival | When | Taste |
+|---|---|---|
+| A winter festival | January | First films, small dramas and horror |
+| A spring festival on the coast | May | Prestige drama, big premieres |
+| An early autumn festival | September | Films hoping for a long run |
+| A genre convention | July | Horror, sci-fi, fantasy, action |
+
+- **Entering** needs a finished film and a small fee. A festival picks a few; its taste, your prestige and what early viewers thought decide.
+- **The premiere** publishes the reviews early. Good ones add hype and help a platform release; bad ones cost hype, and everyone has read them.
+- **A prize** adds prestige and a line to the poster. No money.
+- **What you learn:** the real critics' score, weeks before you must commit the campaign.
+- Rivals enter too: news and prizes only.
+
+## 3. Overseas
+
+| Choice | What happens |
+|---|---|
+| **Same day** (today) | Today's numbers |
+| **Later** | Four to ten weeks after. Overseas moves with how the film did at home: a hit gains up to 10%, a flop loses up to 15% |
+
+## 4. Holding screens
+
+From week three you can spend a little each week to keep a film in theaters. It pays only while audiences still love it.
+
+## 5. What must stay true
+
+- Off, or on with every film wide and same day: identical to today, to the dollar. A test holds this.
+- **Choosing well should help small, good films, not everyone.** Target for a bot that chooses sensibly: no more than about 3 points of margin
+  for a major, more for an indie, and no pattern that is always best.
+- A bot that opens everything on a platform must do worse than one that opens everything wide.
+
+## 6. Stages
+
+| Stage | What |
+|---|---|
+| **F1** | Wide, platform and limited; the week-three decision; results that explain it; bots; measurement |
+| **F2** | Festivals in pack data, with news and prizes |
+| **F3** | Overseas timing and holding screens |
+
+Later: a second test screening with an audience you choose, and rivals' small films opening on platforms.

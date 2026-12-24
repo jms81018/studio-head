@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leftOut, networkKind, runs, seasonRatings, showLength, television, type SourceShow, type TvOptions } from '../tools/import/shows';
+import { showGenre, leftOut, networkKind, runs, seasonRatings, showLength, television, type SourceShow, type TvOptions } from '../tools/import/shows';
 import type { StudioPick } from '../tools/import/studios';
 
 /** Invented shows and networks only: this repo holds no real-world data. */
@@ -12,9 +12,14 @@ describe('importer: television', () => {
     expect(runs(box('| first_aired = {{Start date|2003|09|23}} – present\n| last_aired = '))).toEqual([{ from: '2003-09-23' }]);
   });
 
+  it('counts a move to another network as the same run, and files a show under what it is first said to be', () => {
+    expect(runs(box('| first_aired = {{Start date|2005|9|13}}\n| last_aired = {{End date|2006|5|4}}\n| first_aired2 = {{Start date|2006|9|28}}\n| last_aired2 = {{End date|2020|11|19}}'))).toEqual([{ from: '2005-09-13', to: '2020-11-19' }]);
+    expect([['crime drama', 'black comedy'], ['medical drama'], ['military', 'action television'], ['animated sitcom comedy', 'science fiction'], ['odd']].map((genres) => showGenre({ genres }))).toEqual(['thriller', 'drama', 'action', 'animation', 'drama']);
+  });
+
   it('reads lengths, network kinds and the season ratings', () => {
     expect(showLength('39–44 minutes')).toBe(60);
-    expect(showLength('22 minutes')).toBe(30);
+    expect(['22 minutes', '22–42 minutes'].map(showLength)).toEqual([30, 30]);
     expect(showLength('')).toBeUndefined();
     expect([['subscription video on demand'], ['American cable channel'], ['subscription television channel'], ['television network'], ['thing']].map(networkKind)).toEqual(['streaming', 'cable', 'premium', 'broadcast', 'cable']);
     const grid = "| ''[[Harbor Lights (TV series)|Harbor Lights]]'' {{small|(8/10.5)}}\n| ''[[Tin Star]]'' {{small|(8:15 p.m.)}} {{small|(10/9.7)<br/>(Tied)}}\n| ''[[Nobody Home]]''";
