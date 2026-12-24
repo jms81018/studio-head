@@ -503,3 +503,11 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Agnes Thorley’s bio** called them a "zero-time winner"; the worked-out past gives them seven wins, so the bio changed, as before with stats.
 - **The awards goal is off.** It changes which goals the board proposes, and so confidence and firing.
 - **A strong studio wins a lot.** Measured numbers and the open choice are in docs/questions.md, question 16.
+
+## Television and contracts switched on
+
+- **Owner: "Yes to all three: television on, contracts on for me and rivals, and awards voters tire of recent winners."** Measured first over 300
+  paired games each (docs/questions.md, questions 6 and 7).
+- With all of them switched off, the same seeds still give the same games to the dollar, so nothing else moved.
+- **Voters' fatigue** is 1.5 points per recent award there, fading over three years, 12 at most, for every studio. Last year alone barely showed.
+- Links between shows and films, buying rights and the other built systems stay off until each is measured and approved.

@@ -17,7 +17,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.getByRole('button', { name: /^Run / }).click();
   await page.waitForSelector('.hub');
   for (let i = 0; i < 12; i++) await page.getByRole('button', { name: /^Next week$/i }).click();
-  await page.click('.tabs button >> nth=1');
+  await page.locator('.tabs', { hasText: 'Headlines' }).locator('button').nth(1).click();
   await page.waitForSelector('.h-gossip');
   const items = await page.locator('.h-gossip > p').count();
   await page.click('.sources summary');

@@ -72,6 +72,16 @@ describe('awards season', () => {
     expect(fav / n).toBeLessThan(0.8);
   });
 
+  it('voters tire of a studio that keeps winning, whoever it is', () => {
+    const films = historyFilms(ctx.db, { films: [] }, 1985), best = contenders(ctx, industry, films, 1980, [], 'x').find((c) => c.id === 'picture')!.nominees[0]!;
+    const studio = films.find((f) => f.id === best.filmId)!.studioId, before = films.find((f) => f.studioId === studio && f.year === 1979)!;
+    const won = (n: number, year = 1979) => Array.from({ length: n }, () => ({ awardId: industry.id, category: 'script', year, filmId: before.id, won: true }));
+    const score = (records: ReturnType<typeof won>) => contenders(ctx, { ...industry, nominees: 10 }, films, 1980, records, 'x').find((c) => c.id === 'picture')!.nominees.find((n) => n.filmId === best.filmId)?.score ?? 0;
+    expect(best.score - score(won(2))).toBeCloseTo(3);
+    expect(best.score - score(won(2, 1977))).toBeCloseTo(1);
+    expect(best.score - score(won(2, 1976))).toBe(0);
+  });
+
   it('lets the column guess, and settles every guess on the night', () => {
     let g = start; const seen = new Map<string, string | undefined>();
     for (let i = 0; i < 160; i++) { g = weeks(g, 1); for (const r of g.play.gossip!.rumors) if (r.kind === 'award') { seen.set(r.id, r.settled); if (r.settled) expect(r.settled === 'called').toBe(r.truth); } }

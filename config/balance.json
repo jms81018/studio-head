@@ -607,8 +607,8 @@
   "_characters": "The character pool. Popularity is SHOWN ONLY: it touches no result. After a film it moves perPoint for each audience point above or below likedAt, times the film's reach (square root of its share of the year's biggest film; a cameo counts cameoShare). Gains shrink near 100. An unused year costs fadePerYear, down to fadeFloor.",
   "characters": { "_fans": "W4: what fans make of who plays a pool character. The mood and the headlines are always there; its effect on the opening is OFF until the owner has seen it measured.", "fans": { "enabled": false, "points": 10, "fitMid": 60, "perFit": 2, "perYear": 4, "type": 12, "attachment": 0.6 }, "_pull": "What known characters sell. OFF until measured with rights.deals.", "pull": { "enabled": false, "strength": 0.4, "others": 0.25, "crossover": 0.5, "tired": 0.5, "tiredYears": 3, "parts": { "lead": 1, "voice": 1, "co_lead": 1, "supporting": 0.5, "ensemble": 0.1, "cameo": 0.1 } }, "popularity": { "likedAt": 60, "perPoint": 1.2, "cameoShare": 0.2, "fadePerYear": 1, "fadeFloor": 20 } },
   "tv": {
-    "_readme": "Television (docs/proposals/television.md, T1). OFF until the owner has seen it measured. Money in 1985 dollars. A level of 1 is what the network hoped for.",
-    "enabled": false, "maxShows": { "major": 4, "mini_major": 2, "indie": 1 }, "concepts": 5, "regulars": 3, "regularShare": 0.025, "raise": 0.08, "star": { "from": 55, "perPoint": 0.09 },
+    "_readme": "Television (docs/proposals/television.md, T1). ON (owner approved after 300 paired games). Money in 1985 dollars. A level of 1 is what the network hoped for.",
+    "enabled": true, "maxShows": { "major": 4, "mini_major": 2, "indie": 1 }, "concepts": 5, "regulars": 3, "regularShare": 0.025, "raise": 0.08, "star": { "from": 55, "perPoint": 0.09 },
     "episode": { "half": 400000, "hour": 1000000 }, "pilot": { "cost": 1.6, "weeks": 8 },
     "may": 20, "fall": 38, "shootAhead": 8,
     "kinds": {
@@ -657,11 +657,11 @@
     "small": { "open": 0.1, "run": 0.4 }, "stop": { "open": 0.04, "run": 0.04 }, "limited": { "open": 0.04, "run": 0.15, "marketing": 0.25 }, "auto": { "wide": 66, "small": 56 }
   },
   "contracts": {
-    "_readme": "Deals for several films (docs/proposals/contracts.md, C1). OFF until the owner has seen it measured. A deal's price holds today's fee plus `foresight` of where the person's fee is heading over its years. advanceShare of the first fee is paid at signing and taken off it; payoutShare of every unused film is due when the deal ends.",
-    "enabled": false, "films": [2, 5], "years": [2, 6], "starFilms": 3, "yearsPerFilm": 2, "stepMax": 0.3,
+    "_readme": "Deals for several films (docs/proposals/contracts.md). ON for the player and for rivals (owner approved after 300 paired games). A deal's price holds today's fee plus `foresight` of where the person's fee is heading over its years. advanceShare of the first fee is paid at signing and taken off it; payoutShare of every unused film is due when the deal ends.",
+    "enabled": true, "films": [2, 5], "years": [2, 6], "starFilms": 3, "yearsPerFilm": 2, "stepMax": 0.3,
     "advanceShare": 0.25, "payoutShare": 0.5, "buyoutCut": 0.15,
     "rounds": 3, "egoWalks": 70, "insult": 0.6, "coolWeeks": 26, "holdWeeks": 26, "renewWeeks": 26, "warnWeeks": [26, 8],
-    "rivals": { "enabled": false, "perTier": { "major": 5, "mini_major": 3, "indie": 1 }, "minFilms": 2, "years": [2, 4], "renew": 0.6, "loan": 0.2, "ownPull": 3, "poachWeeks": 13, "poachChance": 0.35, "poachOver": 0.1, "answerWeeks": 4 },
+    "rivals": { "enabled": true, "perTier": { "major": 5, "mini_major": 3, "indie": 1 }, "minFilms": 2, "years": [2, 4], "renew": 0.6, "loan": 0.2, "ownPull": 3, "poachWeeks": 13, "poachChance": 0.35, "poachOver": 0.1, "answerWeeks": 4 },
     "replace": { "redo": { "lead": 0.5, "voice": 0.3, "co_lead": 0.3, "supporting": 0.15, "ensemble": 0.04, "cameo": 0.02, "director": 0.15 }, "weeks": { "director": 3, "actor": 1 }, "settleBefore": 0.5 },
     "raise": { "from": 1.5, "share": 0.5, "grudge": 0.15 },
     "wants": { "foresight": 0.5, "security": 0.06, "moodSd": 0.05 }

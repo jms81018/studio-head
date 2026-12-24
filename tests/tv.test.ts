@@ -27,9 +27,9 @@ const season = (quality: number, order = 10, g = g0) => ({ n: 1, order, start: a
 const held = (): Game => buyScript(gameContext(on, g0.world), g0, g0.play.desk.offers[0]!.pitch.script.id);
 
 describe('television', () => {
-  it('is off, and a studio that makes no shows plays the same with it on', () => {
-    expect(defaultBalance.tv.enabled).toBe(false);
-    const off = contextFor(res, defaultBalance);
+  it('is on, and a studio that makes no shows plays the same with it on', () => {
+    expect(defaultBalance.tv.enabled).toBe(true);
+    const off = contextFor(res, { ...defaultBalance, tv: { ...defaultBalance.tv, enabled: false } });
     expect(tvOn(off)).toBe(false);
     const [a, b] = [weeks(startGame(off, STUDIO, 1985, 'same'), 60, off), weeks(startGame(alone, STUDIO, 1985, 'same'), 60, alone)];
     expect(b.play).toEqual(a.play);

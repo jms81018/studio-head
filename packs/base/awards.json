@@ -17,7 +17,9 @@
     "weights": {
       "audience": 0,
       "luck": 4,
-      "swing": 0
+      "swing": 0,
+      "swept": 1.5,
+      "sweptMax": 12
     },
     "categories": [
       {
@@ -104,7 +106,9 @@
       "owedMax": 5,
       "recentWin": 5,
       "luck": 4.5,
-      "swing": 5.5
+      "swing": 5.5,
+      "swept": 1.5,
+      "sweptMax": 12
     },
     "categories": [
       {

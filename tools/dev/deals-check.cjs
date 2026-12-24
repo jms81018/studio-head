@@ -22,8 +22,13 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.getByRole('button', { name: /^Run / }).click();
   await page.waitForSelector('.hub', { timeout: 120000 });
   await page.getByRole('button', { name: 'Talent', exact: true }).click();
-  await page.locator('table.talent tbody tr').nth(20).locator('button.namelink, .namelink').first().click();
   const box = page.locator('.dealbox');
+  // Somebody no rival has signed.
+  for (let i = 20; i < 40; i++) {
+    await page.locator('table.talent tbody tr').nth(i).locator('button.namelink, .namelink').first().click();
+    if (await box.getByRole('button', { name: 'Offer several films' }).isEnabled()) break;
+    await page.getByRole('button', { name: 'Talent', exact: true }).click();
+  }
   await box.getByRole('button', { name: 'Offer several films' }).click();
   const fee = box.locator('label', { hasText: 'First film' }).locator('input');
   const start = Number(await fee.inputValue());

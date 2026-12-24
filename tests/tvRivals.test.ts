@@ -13,7 +13,7 @@ const run = (b: typeof on, n: number) => { let g: Game = startGame(b, STUDIO, 19
 
 describe('other studios’ television', () => {
   it('is off with television, and changes no film, booking or money when it is on', () => {
-    const off = contextFor(res, defaultBalance);
+    const off = contextFor(res, { ...defaultBalance, tv: { ...defaultBalance.tv, enabled: false } });
     expect(rivalTvOn(off)).toBe(false);
     expect(rivalShows(off, g0.play)).toEqual([]);
     const [a, b] = [run(quiet, 75), run(on, 75)];

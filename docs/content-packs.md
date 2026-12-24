@@ -171,7 +171,7 @@ Like an actor, with
 ```json
 { "id": "mypack:award.harbor", "name": "Harbor Awards", "shortName": "the Harbors", "trophy": "Harbor", "from": 1930,
   "closes": 52, "nominations": 4, "week": 11, "nominees": 5, "past": true, "tastes": { "base:genre.drama": 3 },
-  "weights": { "audience": 0.25, "scale": 2, "late": 2.5, "owed": 1.5, "owedMax": 5, "recentWin": 5, "luck": 4.5, "swing": 5.5 },
+  "weights": { "audience": 0.25, "scale": 2, "late": 2.5, "owed": 1.5, "owedMax": 5, "recentWin": 5, "swept": 1.5, "sweptMax": 12, "luck": 4.5, "swing": 5.5 },
   "categories": [
     { "id": "picture", "name": "Best Picture", "for": "picture" },
     { "id": "lead_actress", "name": "Best Actress", "for": "lead", "gender": "female" },
@@ -183,7 +183,8 @@ Like an actor, with
   named; a week after `closes` is in the same year, an earlier one in the next. Leave `nominations` out for a body that only names winners.
 - **What a vote weighs:** the critics' score, moved toward the audience's by `audience` (0 to 1), plus points for `scale` (big films), `late`
   (opened in the last quarter) and `tastes`. For people, also `owed` points per earlier nomination without a win, up to `owedMax`, less
-  `recentWin` for someone who won lately. `luck` is spread in who gets named, `swing` how far a race can still turn. All are points out of 100.
+  `recentWin` for someone who won lately. A studio's films lose `swept` points for each award it won here last year (two thirds of that the year
+  after, then a third), up to `sweptMax`. `luck` is spread in who gets named, `swing` how far a race can still turn. All are points out of 100.
 - **Categories:** `for` is `picture`, `director`, `lead`, `supporting`, `newcomer`, `script` or `popular`. `gender`, `genre`, `from` and `to`
   are optional; `least` skips a year with fewer films or people than that.
 - `past: true` works out winners for the years before the game from the pack's own films, by the same rule. Use `false` for a real body, so no

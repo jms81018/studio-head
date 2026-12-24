@@ -64,7 +64,7 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    Careful booking is worth too much everywhere; booking at random changes nothing. Suggestion: about half strength (`story.score.scale` 0.25).
    That is being measured now, before I ask to switch it on.
 
-6. **Should contracts be switched on?** All three steps are built and off. 300 paired ten-year games from 1985:
+6. **Contracts: ON for you and for rivals (owner).** Being checked at two small studios now, together with television. 300 paired ten-year games from 1985:
 
    | Who the bot signs | Margin | Profitable years | Profit over ten years |
    |---|---|---|---|
@@ -87,16 +87,16 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 
    Suggestion: switch on signing for you and for rivals.
 
-7. **Should television be switched on?** Measured: 300 paired games, a major making four shows at a time, 1985 to 1996.
+7. **Television: ON (owner).** Two small studios are being tested now. Measured at a major: 300 paired games, a major making four shows at a time, 1985 to 1996.
 
    | Over the whole game | Shows, cash so far | Still to come from reruns and sales abroad | Shows in all | Games where shows end ahead | Studio profit against no television |
    |---|---|---|---|---|---|
    | Careful choices | −$40M (±14) | +$182M (±10) | +$143M (±15) | 84% | −$82M (±84) |
    | Careless choices | −$69M (±10) | +$92M (±8) | +$23M (±14) | 56% | −$57M (±81) |
 
-   Shows cost first and pay late. The studio's own profit doesn't clearly change. Suggestion: switch it on.
+   Shows cost first and pay late. The studio's own profit doesn't clearly change.
 8. **Shows and films that affect each other** (`tv.links.enabled`): built, off, not measured yet. It can only matter once television is on, so
-   it is measured after question 7 is settled.
+   it can be measured now.
 
 9. **Buying rights, and what a known character sells** (`rights.deals.enabled`, `characters.pull.enabled`): built and off. In a three-game
    probe the plan's starting numbers were far too generous: a license cost under $2M a film and the bot's profit roughly doubled, so
@@ -137,10 +137,12 @@ Expected: sharing steadies a small studio and costs a little profit. **Question 
 
 The first two stages are built and on (information only). Open:
 
-- **Winning too often.** A trial bot at Silver Harbor (the prestige major) won 8.6 awards a year between the two bodies, out of about 19, and never
-  fewer than four (36 years over four careers). Its films average 71 with critics against rivals' 51. The design wanted most years to be a
-  loss. Suggestion: voters tire of a studio that won a lot last year, a few points off, for rivals as well. It moves no money.
+- **Winning too often: voters now tire of a studio that keeps winning (owner), rivals included.** 1.5 points off its films per award won there
+  last year, less for the two years before, 12 at most. It helps, but not enough: on four Silver Harbor games it went from 9.4 to 7.2 awards a year out of
+  20, and Best Picture from nearly every year to about every second. Twice the strength only reaches 6.5. The cause is the films: the bot's
+  average 71 with critics, rivals' 51. Open: leave it, or give rivals a few prestige films a year that critics like (this would change their films, so
+  it needs measuring).
 - **The board's awards goal** (`awards.goals`, off): at three wins a year Silver Harbor would never miss it, so I stopped its test. New targets
-  and 300 paired games once the point above is settled.
+  and 300 paired games are next.
 - **The first night in 2008:** I went with my suggestion, so the game decides it, and it can differ from real life.
 - **Campaigns (stage 3):** should one be able to backfire? Suggestion: yes, but rarely. Nothing that moves money is built.

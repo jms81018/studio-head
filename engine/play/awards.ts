@@ -49,9 +49,13 @@ export function eligibleFilms(b: AwardBody, films: readonly FilmRecord[], year: 
 }
 
 /** What earlier years did to the people in this race. */
-interface Past { nominated: Map<string, number>; lastWin: Map<string, number>; newcomers: Set<string> }
-function pastOf(b: AwardBody, records: readonly AwardRecord[], year: number, memory: number): Past {
-  const p: Past = { nominated: new Map(), lastWin: new Map(), newcomers: new Set() };
+interface Past { nominated: Map<string, number>; lastWin: Map<string, number>; newcomers: Set<string>; /** Recent wins here, by studio: last year's in full, two years ago two thirds, three a third. */ studios: Map<string, number> }
+function pastOf(b: AwardBody, records: readonly AwardRecord[], year: number, memory: number, studioOf: ReadonlyMap<string, string>): Past {
+  const p: Past = { nominated: new Map(), lastWin: new Map(), newcomers: new Set(), studios: new Map() };
+  for (const r of records) {
+    const ago = year - r.year, s = r.won && r.awardId === b.id && ago >= 1 && ago <= 3 ? studioOf.get(r.filmId ?? '') : undefined;
+    if (s) p.studios.set(s, (p.studios.get(s) ?? 0) + (4 - ago) / 3);
+  }
   const kind = new Map(b.categories.map((c) => [c.id, c.for]));
   for (const r of records) {
     if (r.awardId !== b.id || r.year >= year || !r.personId) continue;
@@ -79,8 +83,10 @@ function field(ctx: SimContext, b: AwardBody, c: AwardCategory, films: readonly 
     const genre = ctx.db.genres[f.genre];
     const taste = b.tastes[f.genre] ?? 0;
     const late = f.week >= 40 && f.week <= b.closes ? w.late : 0;
+    // Voters tire of a studio that keeps winning, whoever it is.
+    const tired = Math.min(w.sweptMax, (past.studios.get(f.studioId) ?? 0) * w.swept);
     const size = w.scale * clamp(Math.log10(Math.max(1, worldwide(f)) / typical), -1, 1);
-    const film = f.criticScore + (f.audienceScore - f.criticScore) * w.audience + size + late + (c.genre ? 0 : taste);
+    const film = f.criticScore + (f.audienceScore - f.criticScore) * w.audience + size + late + (c.genre ? 0 : taste) - tired;
     if (c.for === 'picture' || c.for === 'script') { add(f, film); continue; }
     if (c.for === 'popular') { add(f, f.audienceScore + k.popularScale * clamp(Math.log10(Math.max(1, worldwide(f)) / typical), -1, 1.5)); continue; }
     for (const x of f.credits) {
@@ -116,7 +122,7 @@ function field(ctx: SimContext, b: AwardBody, c: AwardCategory, films: readonly 
 
 /** One year's contenders in every category, best first. A category without enough to choose from isn't given. */
 export function contenders(ctx: SimContext, b: AwardBody, films: readonly FilmRecord[], year: number, records: readonly AwardRecord[], seed: string): AwardSeason['categories'] {
-  const mine = eligibleFilms(b, films, year), past = pastOf(b, records, year, ctx.cfg.awards.owedYears);
+  const mine = eligibleFilms(b, films, year), past = pastOf(b, records, year, ctx.cfg.awards.owedYears, new Map(films.map((f) => [f.id, f.studioId])));
   return categoriesIn(b, year).flatMap((c) => {
     const all = field(ctx, b, c, mine, year, past, seed);
     return all.length < c.least ? [] : [{ id: c.id, nominees: all.slice(0, b.nominees) }];

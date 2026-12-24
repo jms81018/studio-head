@@ -185,6 +185,9 @@ export const AwardBody = z.object({
     owedMax: z.number().min(0).max(20).default(0),
     /** Taken from somebody who won lately. */
     recentWin: z.number().min(0).max(20).default(0),
+    /** Points off a studio's films for each award it won here lately (last year in full, fading over three years), up to sweptMax. */
+    swept: z.number().min(0).max(20).default(0),
+    sweptMax: z.number().min(0).max(40).default(0),
     /** Luck in who is noticed at all, and how far the race can swing after that. */
     luck: z.number().min(0).max(20).default(3),
     swing: z.number().min(0).max(20).default(3),

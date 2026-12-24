@@ -6,8 +6,10 @@ import {
 import { loadBase } from './helpers';
 
 const res = await loadBase();
-const off = contextFor(res, defaultBalance);
-const on = contextFor(res, { ...defaultBalance, contracts: { ...defaultBalance.contracts, enabled: true } });
+const rivalsOff = { ...defaultBalance.contracts, rivals: { ...defaultBalance.contracts.rivals, enabled: false } };
+const off = contextFor(res, { ...defaultBalance, contracts: { ...rivalsOff, enabled: false } });
+// The player's own deals by themselves; rivals' are tested further down.
+const on = contextFor(res, { ...defaultBalance, contracts: rivalsOff });
 const g0 = startGame(on, 'base:studio.silver_harbor', 1985, 'deals');
 const ctxOf = (g: Game, b = on) => playContext(gameContext(b, g.world), g.play);
 const plan = simplePlan(ctxOf(g0), g0.play)!;
@@ -17,8 +19,8 @@ const sign = (g: Game, id: string, t = terms()): Game => ({ ...g, play: negotiat
 const weeks = (g: Game, n: number) => { for (let i = 0; i < n; i++) g = advanceWeek(gameContext(on, g.world), g).game; return g; };
 
 describe('talks', () => {
-  it('are closed while contracts are off', () => {
-    expect(defaultBalance.contracts.enabled).toBe(false);
+  it('are on for everyone, and closed when a pack switches contracts off', () => {
+    expect([defaultBalance.contracts.enabled, defaultBalance.contracts.rivals.enabled]).toEqual([true, true]);
     expect(() => negotiate(ctxOf(g0, off), g0.play, LEAD, terms({ fee: 1e7 }))).toThrow(/switched off/);
   });
   it('a fair offer signs, and the advance is paid', () => {
