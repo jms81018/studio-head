@@ -21,7 +21,7 @@ export function GreenlightFlow() {
     if (!ctx || !g.save || !d.offer) return null;
     const cast = d.cast.filter((c): c is CastSlot => c !== null);
     return greenlightCosts(ctx, g.save, {
-      pitch: d.offer.pitch, directorId: d.directorId ?? '', cast, budget: d.offer.budgetNeeded * d.budgetRatio, marketing: d.marketing ?? 0,
+      pitch: d.offer.pitch, directorId: d.directorId ?? '', cast, budget: d.offer.budgetNeeded * d.budgetRatio, marketing: d.marketing ?? 0, ...(d.prep ? { prep: d.prep } : {}),
     });
   }, [ctx?.db, g.save, g.draft]);
   // What it has to make and probably will. Until they are chosen: the first free date and a normal campaign.
@@ -29,11 +29,11 @@ export function GreenlightFlow() {
     const d = g.draft;
     if (!ctx || !g.save || !d.offer || !costs || !d.directorId || !d.cast.some((c) => c && (c.role === 'lead' || c.role === 'voice'))) return null;
     const { script } = d.offer.pitch;
-    const release = d.release ?? earliestRelease(ctx, g.save, script);
+    const release = d.release ?? earliestRelease(ctx, g.save, script, d.prep);
     const marketing = d.marketing ?? suggestedMarketing(ctx, ctx.db.genres[script.genre]!, script.scope, release.year);
     return outlookFor(ctx, g.save, {
       pitch: d.offer.pitch, cast: d.cast.filter((c): c is CastSlot => c !== null), budget: d.offer.budgetNeeded * d.budgetRatio, marketing, release, greenlit: g.save.date, beatIds: d.beatIds, ...(d.story ? { story: d.story } : {}),
-      ...(d.content ? { content: d.content } : {}), known: knownPull(ctx, g.save, g.world, d.cast), ...((v) => (v.open || v.audience ? { version: { open: v.open, audience: v.audience } } : {}))(versionEffect(ctx, g.save, g.world, { cast: d.cast, genre: script.genre })), ...(rightsCut(ctx, g.save, d.cast) ? { rightsCut: rightsCut(ctx, g.save, d.cast) } : {}),
+      ...(d.content ? { content: d.content } : {}), ...(d.prep ? { prep: d.prep } : {}), known: knownPull(ctx, g.save, g.world, d.cast), ...((v) => (v.open || v.audience ? { version: { open: v.open, audience: v.audience } } : {}))(versionEffect(ctx, g.save, g.world, { cast: d.cast, genre: script.genre })), ...(rightsCut(ctx, g.save, d.cast) ? { rightsCut: rightsCut(ctx, g.save, d.cast) } : {}),
     }, costs.total - costs.marketing + marketing);
   }, [ctx?.db, g.save, g.draft, costs]);
   if (!ctx || !g.save) return null;
@@ -80,7 +80,7 @@ export function GreenlightFlow() {
             <tr><td>Rating</td><td>{ratingEffects(ctx, ctx.db.genres[d.offer.pitch.script.genre]!, ctx.db.studios[g.save.studioId]!, d.content, contentBeats(ctx, d.beatIds, d.story, () => storyDraft(ctx, d.offer!.pitch.script)), (d.release ?? g.save.date).year).rating}</td></tr>
             <tr><td>Story</td><td>{d.story ? 'Your version' : 'As written'}{d.beatIds.length > 0 && <span className="sub"> {d.beatIds.map((b) => ctx.db.story_beats[b]?.name).join(', ')}</span>}</td></tr>
             <tr><td>Schedule</td><td>{(() => {
-              const sc = scheduleFor(ctx, d.offer.pitch.script, absWeek(g.save.date));
+              const sc = scheduleFor(ctx, d.offer.pitch.script, absWeek(g.save.date), d.prep);
               return <>shoot {sc.wrap - sc.shootStart} wk, post {sc.ready - sc.wrap} wk; ready {dateLabel(fromAbsWeek(sc.ready))}{d.release ? `, ${absWeek(d.release) - sc.ready} wk to spare` : ''}</>;
             })()}</td></tr>
             <tr><td>Release</td><td>{d.release ? dateLabel(d.release) : '—'}</td></tr>

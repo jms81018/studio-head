@@ -83,6 +83,8 @@ export * from './play/festivals';
 export * from './play/run';
 export * from './play/report';
 export * from './play/drafts';
+export * from './sim/prep';
+export * from './play/edit';
 export * from './play/calendar';
 export * from './play/books';
 export * from './play/industry';

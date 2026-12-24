@@ -388,6 +388,20 @@
         "enabled": false,
         "notes": { "weeks": 1, "cost": 0.004, "sd": 5 },
         "rewrite": { "weeks": 5, "priceShare": 0.5, "least": 0.012, "par": 60, "pull": 0.25, "sd": 7, "fade": 0.6, "most": 2 }
+      },
+      "_prep": "Before the shoot. cost: share of the budget, on top; feeCost: share of the fees; pre, shoot: weeks; quality, critics, audience, legacy: points; late, over: chance of one more late stretch (1 to lateWeeks) or overspend (overShare of the budget); steadier: share of cast inconsistency removed; gamble: added chance that casting against type comes off. Effects are offered from this much spectacle.",
+      "prep": {
+        "enabled": false, "effectsFrom": 0.5, "lateWeeks": 3, "overShare": 0.05,
+        "location": { "cost": 0.08, "quality": 2, "late": 0.25, "over": 0.2 },
+        "real": { "cost": 0.05, "shoot": 2, "critics": 4, "legacy": 1, "late": 0.15, "over": 0.2 },
+        "digital": { "shoot": -2, "critics": -3, "legacy": -1 },
+        "rehearsal": { "feeCost": 0.05, "pre": 2, "quality": 1, "steadier": 0.4, "gamble": 0.08 }
+      },
+      "_edit": "After the test screening. The director's cut moves critics by perVision for each point of vision above par (at most `most`) and audiences by a little; the studio's cut trades critics for audiences, and that director won't work with us for sourWeeks. Trimming for a milder rating costs trimQuality points; the ratings rules do the rest. Locked lockWeeks before the opening.",
+      "edit": {
+        "enabled": false, "lockWeeks": 1, "trimQuality": -1.5,
+        "director": { "par": 60, "perVision": 0.15, "most": 5, "audience": -2 },
+        "studio": { "critics": -4, "audience": 3, "sourWeeks": 78 }
       }
     },
     "incidents": {

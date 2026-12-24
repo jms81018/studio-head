@@ -1,3 +1,5 @@
+import type { Prep } from '../model/production';
+import { prepEffect } from './prep';
 import type { BalanceConfig } from '../config';
 import { parseId } from '../model/common';
 import type { Actor, Director, Genre } from '../model/entities';
@@ -57,6 +59,8 @@ export interface QualityBreakdown {
   budgetNeeded: number;
   budgetRatio: number;
   budgetEffect: number;
+  /** The choices made before the shoot, when any were. */
+  prep?: Prep;
   noise: number;
   /** What the hidden matches were worth, when the rule is on. */
   matchEffect?: number;
@@ -141,6 +145,7 @@ export function computeQuality(ctx: SimContext, plan: FilmPlan, rng: Rng, produc
   const c0 = ctx.cfg.casting;
   const dStats = personStatsAt(ctx.cfg, director, plan.shootDate, ctx.statChanges).stats;
   const handling = 1 + c.directorInfluence * (dStats.actorDirection! - 50) / 50;
+  const prep = prepEffect(ctx, plan.prep);
   const performances: PerformanceResult[] = [];
   const groups: Partial<Record<CastSlot['role'], number[]>> = {};
   for (const slot of plan.cast) {
@@ -149,13 +154,13 @@ export function computeQuality(ctx: SimContext, plan: FilmPlan, rng: Rng, produc
     const ch = c0.characterFit.enabled ? slotCharacter(ctx, plan.script, slot) : undefined;
     const fit = clamp(castFit(ctx, actor, genre, plan) + (ch ? characterSuit(ctx, actor, ch, year).points : 0), 0, 100);
     const now = personStatsAt(ctx.cfg, actor, plan.shootDate, ctx.statChanges);
-    const sd = c.inconsistencySd * (100 - now.hidden.consistency!) / 100;
+    const sd = c.inconsistencySd * (1 - prep.steadier) * (100 - now.hidden.consistency!) / 100;
     let performance = fit * handling + rng.normal(0, sd);
     const againstType = slot.role !== 'cameo' && slot.role !== 'ensemble' && fit < c.againstType.fitBelow;
     let inspired = false;
     if (againstType) {
       const at = c.againstType;
-      const chance = clamp(at.baseChance + at.rangeBonus * (now.stats.range! - 50) / 50, 0, at.maxChance);
+      const chance = clamp(at.baseChance + at.rangeBonus * (now.stats.range! - 50) / 50, 0, at.maxChance) + prep.gamble;
       if (rng.next() < chance) {
         inspired = true;
         performance = Math.max(performance, c.neutral + at.inspiredLift);
@@ -221,10 +226,10 @@ export function computeQuality(ctx: SimContext, plan: FilmPlan, rng: Rng, produc
     eventEffect = q.events.magicBonus;
   }
 
-  const quality = Math.round(clamp(story + castEffect + matchEffect + budgetEffect + noise + eventEffect, 1, 100));
+  const quality = Math.round(clamp(story + castEffect + matchEffect + budgetEffect + noise + eventEffect + prep.quality, 1, 100));
   return {
     script, directorExecution: exec, story, castScore, castEffect, performances,
-    budgetNeeded: needed, budgetRatio: ratio, budgetEffect, noise, ...(plan.match ? { matchEffect } : {}), event, eventEffect, risk, quality,
+    budgetNeeded: needed, budgetRatio: ratio, budgetEffect, ...(plan.prep ? { prep: plan.prep } : {}), noise, ...(plan.match ? { matchEffect } : {}), event, eventEffect, risk, quality,
   };
 }
 

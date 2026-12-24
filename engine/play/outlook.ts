@@ -3,6 +3,7 @@
  * nothing here changes the game. It knows what the studio knows: the readers' grade, the cast, the campaign and the calendar,
  * never the script's hidden quality. After opening it knows the opening and the scores, and guesses the run.
  */
+import { editEffect } from './edit';
 import { overseasEffect, opensLater } from './run';
 import { trackingFor } from './paper';
 import { openingPoints } from './canon';
@@ -15,6 +16,7 @@ import { hypeMultiplier } from '../sim/hype';
 import { scriptNeeds, type SimContext } from '../sim/quality';
 import { ratingEffects } from '../sim/ratings';
 import { starPower } from '../sim/parts';
+import { prepEffect } from '../sim/prep';
 import { clamp } from '../sim/util';
 import { Rng } from '../rng/rng';
 import { competitorsAround } from './desk';
@@ -34,7 +36,7 @@ export interface Outlook {
   chance: number;
 }
 
-export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known' | 'version' | 'rightsCut'> & Partial<Pick<Production, 'pattern' | 'platform' | 'notices' | 'overseas'>>;
+export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known' | 'version' | 'rightsCut'> & Partial<Pick<Production, 'prep' | 'directorId' | 'cut' | 'trimmed' | 'pattern' | 'platform' | 'notices' | 'overseas'>>;
 
 const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
 
@@ -80,15 +82,15 @@ export function outlookFor(ctx: SimContext, play: PlaySave, p: OutlookPlan, cost
   const o = ctx.cfg.pipeline.outlook;
   const x = inputsFor(ctx, play, p);
   const steps = GRADES.indexOf('B-') - Math.max(0, GRADES.indexOf(p.pitch.coverage));
-  const rng = new Rng(`${play.saveSeed}:outlook:${p.pitch.script.id}`);
+  const rng = new Rng(`${play.saveSeed}:outlook:${p.pitch.script.id}`), prep = prepEffect(ctx, p.prep), edit = (p.directorId && editEffect(ctx, { ...p, directorId: p.directorId })) || { quality: 0, critics: 0, audience: 0 };
   const cities = p.platform, out = cities ?? p.notices, star = bigName(ctx, x.leadDraw, x.year);
   // Overseas later: it follows how the opening at home did against what the trade expected.
   const later = opensLater(ctx, p), expected = later ? trackingFor(ctx, play, p as Production).opening : 1;
   const patternOf = (critic: number, audience: number): PatternEffect | undefined => (!patternsOn(ctx) || !p.pattern ? undefined : p.pattern === 'limited' ? limitedEffect(ctx) : platformEffect(ctx, x.genre, star, critic, audience, cities?.choice ?? deskChoice(ctx, critic, audience)));
   return summary(ctx, play, p.release.year, cost, Array.from({ length: o.samples }, () => {
     const z = rng.normal(0, 1);
-    const criticScore = out?.criticScore ?? clamp(o.critic + steps * o.perGrade + z * o.criticSd, 1, 100);
-    const audienceScore = out?.audienceScore ?? clamp(o.audience + (p.version?.audience ?? 0) + steps * o.perGrade * o.link + z * o.criticSd * o.link + rng.normal(0, o.audienceSd), 1, 100);
+    const criticScore = out?.criticScore ?? clamp(o.critic + prep.quality + prep.critics + edit.quality + edit.critics + steps * o.perGrade + z * o.criticSd, 1, 100);
+    const audienceScore = out?.audienceScore ?? clamp(o.audience + (prep.quality + edit.quality) * o.link + prep.audience + edit.audience + (p.version?.audience ?? 0) + steps * o.perGrade * o.link + z * o.criticSd * o.link + rng.normal(0, o.audienceSd), 1, 100);
     const pattern = patternOf(criticScore, audienceScore), unspent = p.pattern === 'platform' && pattern ? p.marketing * (1 - pattern.marketing) : 0;
     return { ...runOf(computeBoxOffice(ctx, { ...x, criticScore, audienceScore, marketingSpend: x.marketingSpend - unspent, ...(pattern ? { pattern } : {}), ...(later ? { overseas: (opening: number) => overseasEffect(ctx, opening / Math.max(1, expected), audienceScore) } : {}) }, rng)), ...(unspent ? { saved: unspent } : {}) };
   }), p.rightsCut);

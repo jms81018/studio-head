@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
-// Deeper production in a browser: hold a script, have it read and rewritten, then watch a film's set from the Projects page.
+// Deeper production in a browser: hold a script, have it read and rewritten, choose how a film is shot, watch its set, then decide the cut.
 //   node tools/dev/depth-check.cjs [url] [screenshot folder]
-const url = (process.argv[2] ?? 'http://localhost:5173/') + '?set=production.depth.scripts.enabled=true';
+const url = (process.argv[2] ?? 'http://localhost:5173/') + '?set=production.depth.scripts.enabled=true&set=production.depth.prep.enabled=true&set=production.depth.edit.enabled=true';
 const out = (process.argv[3] ?? 'reports/screens') + '/';
 require('fs').mkdirSync(out, { recursive: true });
 (async () => {
@@ -31,7 +31,11 @@ require('fs').mkdirSync(out, { recursive: true });
   await page.click('table.pick tbody tr:not(.dim) >> nth=0'); await btn(/Cast the film/).click();
   const slots = await page.locator('.part').count();
   for (let i = 0; i < slots; i++) { await page.locator('.part').nth(i).click(); await page.locator('table.pick tbody tr:not(.dim):not(.sel)').first().click(); }
-  await btn(/Into production/).click(); await btn(/Plan the release/).click();
+  await btn(/Into production/).click();
+  await btn('On location').click(); await btn('Two weeks').click();
+  await page.screenshot({ path: out + 'depth-4-prep.png' });
+  if (!(await page.getByText(/\+2 wk/).count())) errors.push('rehearsal never showed its price');
+  await btn(/Plan the release/).click();
   const cals = page.locator('.cal');
   for (let i = 0; i < await cals.count(); i++) { await cals.nth(i).click(); if (await btn(/^Greenlight$/).isEnabled()) break; }
   await btn(/^Greenlight$/).click();
@@ -47,7 +51,21 @@ require('fs').mkdirSync(out, { recursive: true });
   if (!seen) errors.push('no report from the set');
   await page.screenshot({ path: out + 'depth-2-report.png' });
   if (seen) { await page.locator('tr.link', { hasText: 'the set is' }).first().click(); if (await page.getByText('On set').count()) await page.screenshot({ path: out + 'depth-3-set.png' }); }
+  let cut = false;
+  for (let i = 0; i < 40 && !cut; i++) {
+    if (await page.locator('.ev').count()) await btn('Back to the office').click().catch(() => {});
+    await btn(/^Next week/).first().click().catch(() => {}); await page.waitForTimeout(150);
+    await btn('Projects').first().click();
+    const row = page.locator('tr.link', { hasText: /ready|post|set is/i }).first();
+    if (await row.count()) { await row.click(); cut = (await btn('The studio’s cut').count()) > 0; }
+  }
+  if (!cut) errors.push('the edit never came up');
+  else {
+    await page.screenshot({ path: out + 'depth-5-edit.png' });
+    await btn('The studio’s cut').click();
+    if (!(await page.getByText('This is the one that opens.').count())) errors.push('the cut was not kept');
+  }
   await browser.close();
   if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-  console.log('Deeper production: read, rewritten and reported from the set, no errors.');
+  console.log('Deeper production: read, rewritten, prepared, reported and cut from the set, no errors.');
 })().catch((e) => { console.error(e); process.exit(1); });

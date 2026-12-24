@@ -22,6 +22,8 @@ import { filmCtx } from './contracts';
 import type { FilmPlan } from '../model/production';
 import { personStatsAt } from '../sim/aging';
 import { feeScaleOf } from '../sim/parts';
+import type { Prep } from '../model/production';
+import { prepEffect } from '../sim/prep';
 import { productionRisk, type SimContext } from '../sim/quality';
 import { actorFee } from '../sim/salary';
 import { clamp } from '../sim/util';
@@ -268,6 +270,15 @@ export function rollPostEvents(ctx: SimContext, plan: FilmPlan, sc: Schedule, rn
     out.push({ id: `${filmId}-d2`, kind: 'postdelay', week, people: [plan.directorId], weeks: rng.int(c.postDelay.weeksMin, c.postDelay.weeksMax), defaultChoice: 'noted' });
   }
   out.push({ id: `${filmId}-d3`, kind: 'screening', week: Math.max(sc.wrap, sc.ready - c.screening.weeksBeforeReady), people: [plan.directorId], defaultChoice: 'release' });
+  return out;
+}
+
+/** What the choices before the shoot bring on: one more late stretch, one more overspend. Their own dice. */
+export function prepTrouble(ctx: SimContext, p: { prep?: Prep; schedule: Schedule; directorId: string; budget: number }, rng: Rng, filmId: string): Incident[] {
+  const e = prepEffect(ctx, p.prep), c = ctx.cfg.production.depth.prep, out: Incident[] = [];
+  const weekIn = () => p.schedule.shootStart + Math.floor(Math.max(1, p.schedule.wrap - p.schedule.shootStart) * rng.next());
+  if (rng.chance(e.late)) out.push({ id: `${filmId}-w1`, kind: 'overrun', week: weekIn(), people: [p.directorId], weeks: rng.int(1, c.lateWeeks), defaultChoice: 'noted' });
+  if (rng.chance(e.over)) out.push({ id: `${filmId}-w2`, kind: 'overage', week: weekIn(), people: [p.directorId], amount: Math.round(p.budget * c.overShare * (0.5 + rng.next())), defaultChoice: 'approve' });
   return out;
 }
 

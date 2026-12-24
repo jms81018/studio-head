@@ -61,6 +61,10 @@ export function explainResult(ctx: SimContext, r: Omit<FilmResult, 'competitors'
 
   // Production and money
   add(r.quality.event === 'troubled', 'A troubled shoot hurt the film.', 'bad', 0.3);
+  const prep = r.quality.prep;
+  add(prep?.where === 'location', 'Shooting on location showed on the screen.', 'good', 0.12);
+  add(prep?.effects === 'real', 'Critics loved that the effects were built for real.', 'good', 0.2);
+  add(prep?.effects === 'digital', 'Critics found it all effects.', 'bad', 0.16);
   add(r.quality.budgetEffect <= -4, 'It looked cheap: the budget was too thin for the script.', 'bad', -r.quality.budgetEffect / 25);
   add(r.quality.performances.some((p) => p.againstType && !p.inspired), 'Miscasting hurt the film.', 'bad', 0.25);
   add(r.quality.performances.some((p) => p.inspired), 'An against-type performance became the talk of the town.', 'good', 0.3);

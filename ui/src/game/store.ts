@@ -2,7 +2,7 @@ import { createCharacter, promoteCharacter, holdScreenTest, negotiate, buyOut, a
 import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
 import { slateCovers, holdScreens, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, replacePerson, bookMoment, answerRightsOffer, sellAsOfficial, offerForRights, type RightsAnswer, type RightsTerms, linkedSlate, changeRunner, dropMoment, filmOfShow, reviveShow, setHomework, type CommissionScope, type Homework, type MomentKind, type MomentOption, makePilot, shopShow, cutPrice, endShow, type NewShow, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
-  absWeek, advanceWeek, buyScript, workOnScript, type ScriptWork, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Reality, type Submissions, type WorldHistory, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
+  absWeek, advanceWeek, buyScript, workOnScript, type ScriptWork, type Prep, editFilm, type Cut, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Reality, type Submissions, type WorldHistory, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, firstStartYear, contextFor, saveUniverse, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
   type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
@@ -93,6 +93,8 @@ export interface Draft {
   story?: StoryCard;
   /** When the trailer runs (step 8c); omitted = standard. */
   trailer?: TrailerTiming;
+  /** Choices before the shoot; omitted = the usual way. */
+  prep?: Prep;
   /** Content levels (step 8b); omitted tags stay at the genre's usual level. */
   content?: ContentChoice;
   marketing?: number;
@@ -102,7 +104,7 @@ export interface Draft {
 /** A fresh draft for a script. One of the studio's own projects brings its director, cast and date with it. */
 export function draftFor(ctx: SimContext, save: PlaySave, o: PitchOffer & Partial<HeldScript> & Partial<StudioProject>): Partial<Draft> {
   const project = o.planId ? (o as StudioProject) : undefined;
-  if (!project) return { offer: o, directorId: o.director?.id, cast: [], characters: undefined, suggested: undefined, beatIds: [], story: undefined, budgetRatio: 1, marketing: undefined, release: undefined };
+  if (!project) return { offer: o, directorId: o.director?.id, cast: [], characters: undefined, suggested: undefined, beatIds: [], story: undefined, prep: undefined, budgetRatio: 1, marketing: undefined, release: undefined };
   const script = o.pitch.script;
   const plan = draftPlan(save, o.pitch, o.budgetNeeded);
   const director = directorOptions(ctx, save, plan).find((d) => d.director.id === project.directorId && !d.busy)?.director.id;
@@ -210,6 +212,8 @@ interface GameState {
   tv(move: TvMove): void;
   /** Sell one of our films as the official version of a public work. */
   official(filmId: string): void;
+  /** Whose cut opens, and trimming for a milder rating. */
+  edit(filmId: string, x: { cut?: Cut; trim?: boolean }): void;
   /** Send a held script to a reader or back to the writers. */
   scriptWork(scriptId: string, kind: ScriptWork): void;
   /** Start or stop paying to hold a film's screens. */
@@ -592,6 +596,7 @@ export const useGame = create<GameState>((set, get) => {
       autosave(get, set);
     },
 
+    edit: (id, x) => { const { packBase, save, world } = get(); set({ ...gameState(packBase!, editFilm(gameContext(packBase!, world), { play: save!, world }, id, x)), dirty: true }); autosave(get, set); },
     scriptWork: (id, kind) => { const { packBase, save, world } = get(); set({ ...gameState(packBase!, workOnScript(gameContext(packBase!, world), { play: save!, world }, id, kind)), dirty: true }); autosave(get, set); },
     hold: (filmId, on) => { const { packBase, save, world } = get(); set({ ...gameState(packBase!, holdScreens({ play: save!, world }, filmId, on)), dirty: true }); autosave(get, set); },
     official: (filmId) => { const { packBase, save, world } = get(); set({ ...gameState(packBase!, { play: sellAsOfficial(playContext(gameContext(packBase!, world), save!), save!, world, filmId), world }), dirty: true }); autosave(get, set); },
@@ -675,7 +680,7 @@ export const useGame = create<GameState>((set, get) => {
       const cast = d.cast.filter((c): c is CastSlot => c !== null);
       return {
         pitch: d.offer.pitch, directorId: d.directorId, cast, budget: Math.round(d.offer.budgetNeeded * d.budgetRatio),
-        beatIds: d.beatIds, ...(d.story ? { story: d.story } : {}), ...(d.content ? { content: d.content } : {}), ...(d.trailer ? { trailer: d.trailer } : {}), marketing: d.marketing, release: d.release,
+        beatIds: d.beatIds, ...(d.story ? { story: d.story } : {}), ...(d.content ? { content: d.content } : {}), ...(d.trailer ? { trailer: d.trailer } : {}), ...(d.prep ? { prep: d.prep } : {}), marketing: d.marketing, release: d.release,
       };
     },
 

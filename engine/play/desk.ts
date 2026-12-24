@@ -1,3 +1,4 @@
+import { sourOn } from './edit';
 import { agreedFees, loanRates, ownView } from './contracts';
 import { offMarket } from './player';
 import type { StoryCard } from '../sim/story';
@@ -11,7 +12,7 @@ import type { ContentChoice } from '../sim/ratings';
  * wrap this; the save shape here is the part of the real save that a single film touches.
  */
 import type { Actor, Director, Genre, Studio } from '../model/entities';
-import type { CastSlot, FilmPlan, Script } from '../model/production';
+import type { Prep, CastSlot, FilmPlan, Script } from '../model/production';
 import type { DiscoveredStats, GameDate, KnownRange, StatChange } from '../model/world';
 import { absWeek, fromAbsWeek } from '../ai/bots';
 import { ageAt, canHire, indexStatChanges, personStatsAt } from '../sim/aging';
@@ -183,13 +184,14 @@ export function directorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan)
   const busy = unavailable(ctx, save, scheduleFor(ctx, plan.script, absWeek(save.date)).ready);
   return Object.values(ctx.db.directors)
     .filter((d) => canHire(ctx.cfg, d, save.date.year, plan.script.planId, 0))
-    .map((d) => ({
+    .map((d) => ({ d, no: busy.get(d.id) ?? sourOn(save, d.id) }))
+    .map(({ d, no }) => ({
       director: d, age: ageAt(d, save.date.year),
       execution: Math.round(directorExecution(ctx, d, genre, plan)),
       fee: directorFee(ctx, d, save.date),
       stats: personStatsAt(ctx.cfg, d, save.date, ctx.statChanges).stats as Record<string, number>,
       hidden: hiddenRanges(ctx, save, d),
-      ...(busy.has(d.id) ? { busy: busy.get(d.id)! } : {}),
+      ...(no ? { busy: no } : {}),
     }))
     .sort((a, b) => b.execution - a.execution);
 }
@@ -290,8 +292,8 @@ export function competitorsAround(ctx: SimContext, save: PlaySave, date: GameDat
 }
 
 /** The weeks this film could open in: from the week its post-production would end, for four months (or past `include`, if later). */
-export function releaseWeeks(ctx: SimContext, save: PlaySave, script?: Pick<Script, 'genre' | 'scope'>, include?: GameDate): ReleaseWeek[] {
-  const first = script ? scheduleFor(ctx, script, absWeek(save.date)).ready : absWeek(save.date) + releaseLeadWeeks(ctx) - 4;
+export function releaseWeeks(ctx: SimContext, save: PlaySave, script?: Pick<Script, 'genre' | 'scope'>, include?: GameDate, prep?: Prep): ReleaseWeek[] {
+  const first = script ? scheduleFor(ctx, script, absWeek(save.date), prep).ready : absWeek(save.date) + releaseLeadWeeks(ctx) - 4;
   return rivalWeeks(ctx, save, first, Math.max(18, include ? absWeek(include) - first + 6 : 0));
 }
 
@@ -326,6 +328,8 @@ export interface FilmChoices {
   release: GameDate;
   /** Content levels (step 8b); omitted = the genre's usual content. */
   content?: ContentChoice;
+  /** Choices before the shoot (sim/prep.ts); omitted = the usual way. */
+  prep?: Prep;
   /** When the trailer runs (step 8c); omitted = standard. */
   trailer?: TrailerTiming;
 }

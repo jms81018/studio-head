@@ -6,6 +6,7 @@ import { personStatsAt } from './aging';
 import { generateBackgroundSlate, type BackgroundFilm } from './background';
 import { applyBeats, type BeatsOutcome } from './beats';
 import { bothCuts, computeBoxOffice, crowding, distributorCut, studioRevenue, type BoxOfficeResult } from './boxoffice';
+import { prepEffect } from './prep';
 import { computeQuality, type ProductionOutcome, type QualityBreakdown, type SimContext } from './quality';
 import { receive, type Review } from './reception';
 import { discoveriesFromFilm, drawChanges, legacyPoints, verdictFor, type Discovery } from './results';
@@ -59,6 +60,8 @@ export interface SimulateFilmInput {
   pattern?: { open: number; run: number; marketing: number };
   /** Overseas opens later (play/run.ts): the effect on it, from the opening at home and the audience score. */
   overseas?: (opening: number, audience: number) => number;
+  /** What was decided in the edit (play/edit.ts), in points. */
+  edit?: { quality: number; critics: number; audience: number };
   /** The reviews are already out: a platform release's, from its first cities. */
   notices?: { criticScore: number; audienceScore: number; reviews: Review[] };
 }
@@ -133,7 +136,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   // 1. Production
   const quality = computeQuality(ctx, plan, rng, input.production);
   const beats = applyBeats(ctx, input.beatIds, genre.id, !!franchise, quality.directorExecution, rng);
-  const finalQuality = Math.round(clamp(quality.quality + bookedQuality(ctx, beats.qualityTotal, input.story), 1, 100));
+  const finalQuality = Math.round(clamp(quality.quality + bookedQuality(ctx, beats.qualityTotal, input.story) + (input.edit?.quality ?? 0), 1, 100));
 
   const ratingFx = ratingEffects(ctx, genre, studio, input.content, [...input.beatIds, ...(input.story?.content ?? [])], release.date.year);
 
@@ -145,10 +148,13 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const failedGamble = quality.performances.some((p) => p.againstType && !p.inspired);
 
   // 3. Reviews and audiences
+  const prep = prepEffect(ctx, plan.prep);
+  const shift = prep.critics + (input.edit?.critics ?? 0);
+  const critics = shift ? Object.fromEntries(Object.keys(db.critics).map((id) => [id, shift + (input.story?.critics[id] ?? 0)])) : input.story?.critics;
   const fresh = receive(ctx, {
     title: plan.script.title, genre, year: release.date.year, quality: finalQuality,
     directorVision: dNow.vision!, directorCommercial: dNow.commercial!, directorName: `${director.name.first} ${director.name.last}`,
-    leadName, leadDraw, leadCharisma, budgetRatio: quality.budgetRatio, inspired, failedGamble, beatAudience: beats.audience + (input.story?.audience ?? 0) + (input.version?.audience ?? 0), ratingFx, ...(input.story ? { storyCritics: input.story.critics } : {}),
+    leadName, leadDraw, leadCharisma, budgetRatio: quality.budgetRatio, inspired, failedGamble, beatAudience: beats.audience + (input.story?.audience ?? 0) + (input.version?.audience ?? 0) + prep.audience + (input.edit?.audience ?? 0), ratingFx, ...(critics ? { storyCritics: critics } : {}),
   }, rng);
   const reception = input.notices ? { ...fresh, ...input.notices } : fresh;
 
@@ -190,10 +196,11 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   // 7. Aftermath: careers, legacy, what the player learned
   const filmId = input.filmId ?? `film.${release.date.year}.${rng.int(0, 2 ** 31 - 1).toString(36)}`;
   const statChanges = drawChanges(ctx, plan.cast, quality.performances, roi, release.date, filmId, plan.script.title);
-  const legacy = legacyPoints(ctx, {
+  const earned = legacyPoints(ctx, {
     criticScore: reception.criticScore, audienceScore: reception.audienceScore, worldwide, year: release.date.year,
     inspired, magic: quality.event === 'magic',
   });
+  const legacy = prep.legacy ? Math.max(0, earned + prep.legacy) : earned;
   const people = [
     { personId: director.id, hidden: personStatsAt(ctx.cfg, director, plan.shootDate, ctx.statChanges).hidden, isDirector: true, isLead: false },
     ...plan.cast.filter((c) => db.actors[c.personId]).map((c) => ({

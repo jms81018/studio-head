@@ -1,3 +1,4 @@
+import type { Prep } from '../model/production';
 import type { StoryCard } from '../sim/story';
 import type { StoryReport } from './storyplay';
 import type { PlayerCharacter } from './player';
@@ -205,6 +206,12 @@ export interface Production {
   heldCost?: number;
   /** What happened on set, for the results screen and (later) the gossip column. */
   log?: LogLine[];
+  /** Choices before the shoot and what they added to the cost (sim/prep.ts). */
+  prep?: Prep;
+  prepCost?: number;
+  /** The edit (play/edit.ts): whose cut opens, and whether scenes were cut for a milder rating. */
+  cut?: 'director' | 'studio';
+  trimmed?: true;
   /** Settlements and scenes shot again after replacing people (play/replace.ts). */
   replaceCost?: number;
   /** personId → the lead fee agreed in a deal, for people hired under one. */
@@ -324,6 +331,8 @@ export interface PlaySave {
   // ─── Weekly game (save format 3) ───
   slate: Production[];
   bookings: Booking[];
+  /** Directors who won't work with us until an absolute week (play/edit.ts). */
+  sour?: Record<string, number>;
   flows: CashFlow[];
   inbox: InboxItem[];
   desk: { offers: PitchOffer[]; arrived: GameDate };

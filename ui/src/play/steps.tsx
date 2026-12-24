@@ -1,6 +1,6 @@
 import { crossoverSources, dressCast, partsWith } from '../../../engine';
 import { CharacterPicker } from './CharacterPicker';
-import { contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
+import { hasEffects, prepCost, prepEffect, prepOn, type Genre, type Prep, contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
 import { TRAILER_NOTE } from '../hub/CampaignDesk';
 import { useMemo, useRef, useState } from 'react';
 import {
@@ -352,6 +352,7 @@ function Busy({ b }: { b: Booking }) {
   const studio = ctx.db.studios[b.studioId];
   const mine = b.studioId === g.save.studioId;
   const weeks = b.to - (g.save.date.year * 52 + g.save.date.week - 1);
+  if (b.filmId === 'sour') return <div className="sub busy-note">Won’t work with us for {weeks} wk: we took their last film away</div>;
   return <div className="sub busy-note">Busy: {mine ? 'your' : `${studio?.shortName ?? 'a rival'}'s`} ‘{b.title}’, free in {weeks} wk</div>;
 }
 
@@ -376,6 +377,7 @@ export function ProductionStep() {
         </div>
         <input className="wide" type="range" min={0.5} max={2} step={0.05} value={r} onChange={(e) => g.setDraft({ budgetRatio: Number(e.target.value) })} />
       </div>
+      {prepOn(ctx) && <PrepPanel genre={genre} />}
       <ContentPanel />
       <div className="next"><CastSoFar />
         <button onClick={() => g.setPhase('cast')}>← Back</button>
@@ -383,6 +385,58 @@ export function ProductionStep() {
         <button className="primary" onClick={() => g.setPhase('story')}>Book the story →</button>
       </div>
     </div>
+  );
+}
+
+// ─── Before the shoot ───────────────────────────────────────────────────────
+
+const PREP_CHOICES: { key: keyof Prep; name: string; ways: { value: Prep[keyof Prep] | undefined; label: string; note: string }[] }[] = [
+  { key: 'where', name: 'Where', ways: [
+    { value: undefined, label: 'Studio lot', note: 'The usual way' },
+    { value: 'location', label: 'On location', note: 'Looks better. Weather and delays are likelier' },
+  ] },
+  { key: 'effects', name: 'Effects', ways: [
+    { value: undefined, label: 'A mix', note: 'The usual way' },
+    { value: 'real', label: 'Built for real', note: 'Critics like it. Slower, and more can go wrong' },
+    { value: 'digital', label: 'Mostly effects', note: 'Quicker. Critics are cooler, and it dates badly' },
+  ] },
+  { key: 'rehearse', name: 'Rehearsal', ways: [
+    { value: undefined, label: 'None', note: 'The usual way' },
+    { value: true, label: 'Two weeks', note: 'A steadier cast, and a better chance for anyone cast against type' },
+  ] },
+];
+
+function PrepPanel({ genre }: { genre: Genre }) {
+  const g = useGame();
+  const ctx = ctxOf(g), offer = g.draft.offer;
+  if (!ctx || !offer || !g.save) return null;
+  const cast = g.draft.cast.filter((c): c is CastSlot => c !== null);
+  const costs = greenlightCosts(ctx, g.save, { pitch: offer.pitch, directorId: g.draft.directorId ?? '', cast, budget: offer.budgetNeeded * g.draft.budgetRatio, marketing: 0 });
+  const say = (p: Prep) => {
+    const cost = prepCost(ctx, p, costs.production, costs.fees), e = prepEffect(ctx, p), wk = e.pre + e.shoot;
+    return [cost ? `+${money(cost)}` : '', wk ? `${wk > 0 ? '+' : '−'}${Math.abs(wk)} wk` : ''].filter(Boolean).join(', ');
+  };
+  return (
+    <>
+      <h2>Before the shoot</h2>
+      <div className="panel content-panel"><table className="kv"><tbody>
+        {PREP_CHOICES.filter((x) => x.key !== 'effects' || hasEffects(ctx, genre)).map((x) => {
+          const now = x.ways.find((w) => w.value === g.draft.prep?.[x.key]) ?? x.ways[0]!;
+          return (
+            <tr key={x.key}><td>{x.name}</td><td>
+              <div className="levels">{x.ways.map((w) => (
+                <button key={w.label} className={`lvl ${w === now ? 'on' : ''} ${w.value === undefined ? 'usual' : ''}`} onClick={() => {
+                  const next: Prep = { ...g.draft.prep, [x.key]: w.value };
+                  if (w.value === undefined) delete next[x.key];
+                  g.setDraft({ prep: Object.keys(next).length ? next : undefined });
+                }}>{w.label}</button>
+              ))}</div>
+              <span className="sub"> {now.note}{now.value !== undefined && ` · ${say({ [x.key]: now.value })}`}</span>
+            </td></tr>
+          );
+        })}
+      </tbody></table></div>
+    </>
   );
 }
 
@@ -450,7 +504,7 @@ export function ReleaseStep() {
   const g = useGame();
   const ctx = ctxOf(g);
   const offer = g.draft.offer;
-  const weeks = useMemo(() => (ctx && g.save ? releaseWeeks(ctx, g.save, g.draft.offer?.pitch.script, g.draft.release) : []), [ctx?.db, g.save, g.draft.offer]);
+  const weeks = useMemo(() => (ctx && g.save ? releaseWeeks(ctx, g.save, g.draft.offer?.pitch.script, g.draft.release, g.draft.prep) : []), [ctx?.db, g.save, g.draft.offer]);
   if (!ctx || !offer || !g.save) return null;
   const genre = ctx.db.genres[offer.pitch.script.genre]!;
   const sel = weeks.find((w) => g.draft.release && w.date.year === g.draft.release.year && w.date.week === g.draft.release.week);
@@ -458,7 +512,7 @@ export function ReleaseStep() {
   const marketing = g.draft.marketing ?? typical;
   const choices = sel ? {
     pitch: offer.pitch, directorId: g.draft.directorId ?? '', cast: g.draft.cast.filter((c): c is CastSlot => c !== null),
-    budget: Math.round(offer.budgetNeeded * g.draft.budgetRatio), beatIds: g.draft.beatIds, ...(g.draft.content ? { content: g.draft.content } : {}), marketing, release: sel.date,
+    budget: Math.round(offer.budgetNeeded * g.draft.budgetRatio), beatIds: g.draft.beatIds, ...(g.draft.content ? { content: g.draft.content } : {}), ...(g.draft.prep ? { prep: g.draft.prep } : {}), marketing, release: sel.date,
   } : null;
   const problems = choices && g.base ? greenlightProblems(g.base, g.save, choices) : [];
   const costs = choices ? greenlightCosts(ctx, g.save, choices) : null;

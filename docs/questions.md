@@ -98,3 +98,10 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 **A test thrown away.** The 300-game test of rivals changing the plan (Historical, Realistic, Chaos) finished, but a fault spoiled it: when a
 rival made one of the later "possible" films, our own film limit fell to a normal major's (6 instead of 18). The fault is fixed and tested. The
 test is running again.
+
+## 14. Deeper production: script work, choices before the shoot, the edit
+
+Built and switched off: reader's notes and rewrites (`production.depth.scripts`), location, effects and rehearsal (`.prep`), and the
+director's cut, the studio's cut and trimming for a rating (`.edit`). Being measured over 300 paired games at a major. The target is that
+choosing sensibly is worth no more than about 3 points of margin for all three together, and choosing at random loses.
+**Question when it is done:** switch them on?

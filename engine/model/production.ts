@@ -31,6 +31,9 @@ export interface CastSlot {
 }
 
 /** Everything the player decided for a film, as the engine sees it. */
+/** Choices before the shoot (sim/prep.ts). Anything absent is the usual way. */
+export interface Prep { where?: 'location'; effects?: 'real' | 'digital'; rehearse?: true }
+
 export interface FilmPlan {
   script: Script;
   studioId: string;
@@ -40,6 +43,8 @@ export interface FilmPlan {
   budget: number;
   /** When shooting happens; stats are read as of this date. */
   shootDate: GameDate;
+  /** Choices before the shoot. Absent: the usual way. */
+  prep?: Prep;
   /** Hidden match of each person with their part, in quality points (play/portrayal.ts). Absent while the rule is off. */
   match?: Record<string, number>;
 }

@@ -2,7 +2,7 @@ import { StoryLines } from '../play/StoryStep';
 import { useMemo, useState } from 'react';
 import {
   absWeek, officialOffer, campaignOf, expectedCost, outlookFor, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
-  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production, patternsOn, patternProblem, choiceOf, festivalOptions, festivalsOn, setReport, runChoicesOn, type PlatformChoice, type ReleasePattern } from '../../../engine';
+  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production, patternsOn, patternProblem, choiceOf, festivalOptions, festivalsOn, editOn, editProblem, trimFor, cutEffect, ratingEffects, contentBeats, storyDraft, setReport, runChoicesOn, type PlatformChoice, type ReleasePattern } from '../../../engine';
 import { crowdLevel, dateLabel, money, personName, seasonLabel } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { OutlookCard } from './OutlookCard';
@@ -130,6 +130,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
                 </tr>); })}
             </tbody></table> : <p className="sub">None between now and the opening.</p>)}
           </section>}
+          {editOn(ctx) && <EditPanel ctx={ctx} film={p} now={now} />}
           <section className="panel">
             <h2>Trailer</h2>
             {TRAILER_TIMINGS.map((t) => (
@@ -195,6 +196,28 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
         </aside>
       </div>
     </div>
+  );
+}
+
+const by = (n: number) => (n ? `${n > 0 ? '+' : '−'}${Math.abs(n)}` : 'no change');
+
+/** After the test screening: whose cut opens, and cutting for a milder rating. Nothing here can be taken back. */
+function EditPanel({ ctx, film: p, now }: { ctx: SimContext; film: Production; now: number }) {
+  const g = useGame(), problem = editProblem(ctx, p, now);
+  if (problem && !p.cut && !p.trimmed) return null;
+  const trim = p.trimmed ? undefined : trimFor(ctx, p), who = personName(ctx.db.directors[p.directorId]!);
+  const effects = (content: Production['content']) => ratingEffects(ctx, ctx.db.genres[p.pitch.script.genre]!, ctx.db.studios[g.save!.studioId]!, content, contentBeats(ctx, p.beatIds, p.story, () => storyDraft(ctx, p.pitch.script)), p.release.year);
+  const was = effects(p.content), fx = trim && effects(trim.content), draw = (e: typeof was) => e.reach * (1 + e.brandPct / 100);
+  return (
+    <section className="panel">
+      <h2>The edit <span className="sub">there is no going back on these; left alone, the cut you screened opens</span></h2>
+      {(['director', 'studio'] as const).map((cut) => { const e = cutEffect(ctx, p, cut); return (
+        <p key={cut}><button className="h-btn ghost" disabled={!!problem || !!p.cut} onClick={() => g.edit(p.id, { cut })}>{cut === 'director' ? 'The director’s cut' : 'The studio’s cut'}</button>
+          {' '}{p.cut === cut ? <b>This is the one that opens. </b> : null}<span className="sub">Critics {by(e.critics)}, audiences {by(e.audience)}.{cut === 'studio' && ` ${who} won’t work with us for ${Math.round(ctx.cfg.production.depth.edit.studio.sourWeeks / 52 * 10) / 10} years.`}</span></p>); })}
+      {p.trimmed && <p>Scenes were cut for the rating.</p>}
+      {trim && fx && !problem && <p><button className="h-btn ghost" onClick={() => g.edit(p.id, { trim: true })}>Cut scenes for {trim.rating.startsWith('R') || trim.rating.startsWith('N') ? 'an' : 'a'} {trim.rating}</button>
+        {' '}<span className="sub">Opening {by(Math.round((draw(fx) / draw(was) - 1) * 100))}{Math.round((draw(fx) / draw(was) - 1) * 100) !== 0 && '%'}, a slightly weaker film{fx.fanPenalty > was.fanPenalty && `, and fans miss the ${fx.fanShort.join(' and ')}: audiences −${fx.fanPenalty - was.fanPenalty}`}.</span></p>}
+    </section>
   );
 }
 

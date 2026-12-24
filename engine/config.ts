@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import rawBalance from '../config/balance.json';
 
+/** What one choice before the shoot does (sim/prep.ts). */
+const PrepPart = z.partialRecord(z.enum(['cost', 'feeCost', 'pre', 'shoot', 'quality', 'critics', 'audience', 'legacy', 'late', 'over', 'steadier', 'gamble']), z.number());
+
 const CurvePreset = z.object({
   peakAge: z.number().min(10).max(90),
   plateauYears: z.number().min(0).max(40),
@@ -245,6 +248,15 @@ export const BalanceConfig = z.object({
         enabled: z.boolean(),
         notes: z.object({ weeks: z.number().int().min(1), cost: z.number().min(0), sd: z.number().min(0) }),
         rewrite: z.object({ weeks: z.number().int().min(1), priceShare: z.number(), least: z.number(), par: z.number(), pull: z.number(), sd: z.number(), fade: z.number(), most: z.number().int() }),
+      }),
+      prep: z.object({
+        enabled: z.boolean(), effectsFrom: z.number(), lateWeeks: z.number().int().min(1), overShare: z.number().min(0),
+        location: PrepPart, real: PrepPart, digital: PrepPart, rehearsal: PrepPart,
+      }),
+      edit: z.object({
+        enabled: z.boolean(), lockWeeks: z.number().int().min(0), trimQuality: z.number(),
+        director: z.object({ par: z.number(), perVision: z.number(), most: z.number(), audience: z.number() }),
+        studio: z.object({ critics: z.number(), audience: z.number(), sourWeeks: z.number().int() }),
       }),
     }),
     shootWeeks: z.record(z.string(), z.number().min(1).max(52)), postWeeks: z.record(z.string(), z.number().min(1).max(60)),

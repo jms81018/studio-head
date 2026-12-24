@@ -11,6 +11,8 @@
 import { parseId } from '../model/common';
 import type { Script } from '../model/production';
 import type { Studio } from '../model/entities';
+import type { Prep } from '../model/production';
+import { prepEffect } from '../sim/prep';
 import type { SimContext } from '../sim/quality';
 import { clamp } from '../sim/util';
 import { ownsPlanned } from '../sim/background';
@@ -34,11 +36,11 @@ export function plannedWeeks(ctx: SimContext, script: Pick<Script, 'genre' | 'sc
   return { pre: ctx.cfg.pipeline.preProductionWeeks, shoot, post };
 }
 
-/** The schedule for a film greenlit on absolute week `greenlit`. */
-export function scheduleFor(ctx: SimContext, script: Pick<Script, 'genre' | 'scope'>, greenlit: number): Schedule {
-  const w = plannedWeeks(ctx, script);
-  const shootStart = greenlit + w.pre;
-  const wrap = shootStart + w.shoot;
+/** The schedule for a film greenlit on absolute week `greenlit`, with its choices before the shoot. */
+export function scheduleFor(ctx: SimContext, script: Pick<Script, 'genre' | 'scope'>, greenlit: number, prep?: Prep): Schedule {
+  const w = plannedWeeks(ctx, script), extra = prepEffect(ctx, prep);
+  const shootStart = greenlit + w.pre + extra.pre;
+  const wrap = shootStart + Math.max(1, w.shoot + extra.shoot);
   return { shootStart, wrap, ready: wrap + w.post };
 }
 

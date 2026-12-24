@@ -1,6 +1,6 @@
 # Design: deeper production
 
-> **Status: P1 built and on; P2 built, off** (`production.depth.scripts.enabled`); P3 and P4 not built. P1 is information only. P2 to P4 change money or quality: each is built switched off
+> **Status: P1 built and on; P2, P3 and P4 built, off** (`production.depth.scripts`, `.prep` and `.edit`). P1 is information only. P2 to P4 change money or quality: each is built switched off
 > (`production.depth.*`), measured over 300 or more paired games, and switched on only when the owner approves.
 > **Doing nothing must always give exactly today's film.** Every choice below is a trade, never a free bonus.
 
@@ -42,7 +42,7 @@ After the test screening, when it matters:
 
 | Choice | What it does |
 |---|---|
-| **Whose cut** | **The director's:** follows their vision, for better or worse, and they remember it. **The studio's:** safer with audiences, duller for critics, and they remember that too. Left alone: today's film |
+| **Whose cut** | **The director's:** follows their vision, for better or worse, and audiences are a little cooler. **The studio's:** safer with audiences, duller for critics, and they won't work with us again for a year and a half. Left alone: today's film |
 | **Trim for a rating** | Cut a scene to win a lower rating. Reach goes up as the ratings rules already say; fans of the genre notice |
 
 **Already in the game:** replacing someone before the wrap, test screenings, pickups and reshoots, overtime, moving the date.

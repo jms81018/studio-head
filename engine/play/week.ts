@@ -16,6 +16,9 @@ import { replaceQuote, swapPerson } from './replace';
 import { tvOn, tvWeek } from './tv';
 import { citiesWeek, choiceOf, patternEffect, patternsOn } from './pattern';
 import { festivalsIn, festivalsOn, festivalWeek, rivalWinner } from './festivals';
+import type { Prep } from '../model/production';
+import { prepCost, prepOn } from '../sim/prep';
+import { decideEdit, editEffect, editProblem, sourOn, type Cut } from './edit';
 import { finishScriptWork, scriptWorkCost, scriptWorkProblem, sendScript, type ScriptWork } from './drafts';
 import { holdWeek, opensLater, overseasEffect } from './run';
 import { bigName } from '../sim/boxoffice';
@@ -64,7 +67,7 @@ import { answerBids, bidProblems, joinPeople, openFilms, pickUp, slateCovers, so
 import { deliverCommissions, developmentUsed, learnFocus, orderCommission, submissionsSetting, type CommissionRequest } from './scripts';
 import {
   contingencyFor, incidentChoices, incidentsEnabled, lateIncident, postEnabled, productionEffect, resolveIncident, rollIncidents,
-  rollPostEvents, screeningGap, type Incident, type IncidentFilm,
+  prepTrouble, rollPostEvents, screeningGap, type Incident, type IncidentFilm,
 } from './incidents';
 import { knownRange, reveal } from '../sim/discovery';
 import { rivalFor, trackingFor, weekendChart } from './paper';
@@ -384,12 +387,14 @@ export interface GreenlightCosts {
   production: number;
   fees: number;
   marketing: number;
+  /** What the choices before the shoot add. */
+  prep: number;
   /** Paid now: script, production budget and fees. */
   upfront: number;
   total: number;
 }
 
-export function greenlightCosts(ctx: SimContext, play: PlaySave, c: Pick<FilmChoices, 'pitch' | 'directorId' | 'cast' | 'budget' | 'marketing'>): GreenlightCosts {
+export function greenlightCosts(ctx: SimContext, play: PlaySave, c: Pick<FilmChoices, 'pitch' | 'directorId' | 'cast' | 'budget' | 'marketing' | 'prep'>): GreenlightCosts {
   const held: { price: number; director?: { id: string; fee: number } } | undefined = heldScript(play, c.pitch.script.id) ?? play.projects?.find((p) => p.paid && p.pitch.script.id === c.pitch.script.id);
   const script = held ? held.price : scriptPrice(ctx, c.pitch.script, c.pitch.coverage, play.date.year);
   const d = ctx.db.directors[c.directorId];
@@ -398,19 +403,20 @@ export function greenlightCosts(ctx: SimContext, play: PlaySave, c: Pick<FilmCho
   const roles = c.cast.map((x) => x.role);
   const fees = Math.round(c.cast.reduce((s, x) => s + actorFee(ctx, ctx.db.actors[x.personId]!, x.role, play.date, feeScaleOf(ctx, ctx.db.actors[x.personId], x.role, roles, play.date)), 0) + dFee);
   const production = Math.round(c.budget);
+  const prep = prepCost(ctx, c.prep, production, fees);
   const dueScript = held ? 0 : script;
   const advance = ctx.deals ? advanceFor(play, [c.directorId, ...c.cast.map((x) => x.personId)]) : 0;
-  return { script, scriptPaid: !!held, production, fees, marketing: c.marketing, upfront: dueScript + production + fees - advance, total: script + production + fees + c.marketing };
+  return { script, scriptPaid: !!held, production, fees, marketing: c.marketing, prep, upfront: dueScript + production + prep + fees - advance, total: script + production + prep + fees + c.marketing };
 }
 
 /** The earliest week this film could open if greenlit today: the week its post-production ends. */
-export const earliestRelease = (ctx: SimContext, play: PlaySave, script: Pick<Script, 'genre' | 'scope'>) =>
-  fromAbsWeek(scheduleFor(ctx, script, absWeek(play.date)).ready);
+export const earliestRelease = (ctx: SimContext, play: PlaySave, script: Pick<Script, 'genre' | 'scope'>, prep?: Prep) =>
+  fromAbsWeek(scheduleFor(ctx, script, absWeek(play.date), prep).ready);
 
 /** How long each person on a film greenlit today is booked: actors to wrap (at least personBusyWeeks), the director to the end of post. */
-export function bookingSpans(ctx: SimContext, play: PlaySave, script: Pick<Script, 'genre' | 'scope'>): { actors: [number, number]; director: [number, number] } {
+export function bookingSpans(ctx: SimContext, play: PlaySave, script: Pick<Script, 'genre' | 'scope'>, prep?: Prep): { actors: [number, number]; director: [number, number] } {
   const now = absWeek(play.date);
-  const sc = scheduleFor(ctx, script, now);
+  const sc = scheduleFor(ctx, script, now, prep);
   return { actors: [now, actorsFreeAt(ctx, sc, now)], director: [now, sc.ready] };
 }
 
@@ -423,17 +429,18 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   const out: string[] = [];
   const costs = greenlightCosts(ctx, play, c);
   const plan = c.pitch.script.planId;
+  if (sourOn(play, c.directorId)) out.push(`${personName(ctx, c.directorId)} won’t work with us yet: we took their last film away.`);
   if (plan && !play.projects?.some((x) => x.planId === plan)) out.push('That project is no longer yours to make.');
   if (heldScript(play, c.pitch.script.id)?.work) out.push('The script is still being worked on.');
   if (costs.upfront > play.cash) out.push(`Not enough cash: ${moneyText(costs.upfront)} is due now and you have ${moneyText(play.cash)}.`);
-  if (absWeek(c.release) < absWeek(earliestRelease(ctx, play, c.pitch.script))) out.push('That release date is too soon to finish the film.');
+  if (absWeek(c.release) < absWeek(earliestRelease(ctx, play, c.pitch.script, c.prep))) out.push('That release date is too soon to finish the film.');
   const studio = ctx.db.studios[play.studioId];
   if (play.over) out.push('The game is over.');
   if (filmsInProgress(play.slate) >= filmCap(ctx, studio)) out.push(`The studio already has ${filmCap(ctx, studio)} films between greenlight and release, its limit; one must open first.`);
   if (!ctx.db.directors[c.directorId]) out.push('No director.');
   if (!c.cast.length) out.push('No cast.');
   out.push(...characterProblems(ctx, play, c.cast), ...loanProblems(ctx, play, c.cast), ...deadProblems(ctx, play, c.cast, c.story).map((x) => x.text));
-  const spans = bookingSpans(ctx, play, c.pitch.script);
+  const spans = bookingSpans(ctx, play, c.pitch.script, c.prep);
   const mine = ownView(play);
   const people = [c.directorId, ...c.cast.map((x) => x.personId)];
   if (new Set(people).size !== people.length) out.push('Someone is booked twice.');
@@ -501,8 +508,9 @@ function setUp(ctx: SimContext, play: PlaySave, c: FilmChoices, costs: Greenligh
   const id = `p${play.nextId++}`;
   const production: Production = {
     id, pitch: c.pitch, directorId: c.directorId, cast: c.cast, budget: costs.production, beatIds: c.beatIds, ...(c.story ? { story: c.story } : {}), ...(c.content ? { content: c.content } : {}), marketing: c.marketing,
-    greenlit, release: c.release, schedule: scheduleFor(ctx, c.pitch.script, absWeek(greenlit)),
-    costs: { script: costs.script, production: costs.production, fees: costs.fees, marketing: costs.marketing },
+    greenlit, release: c.release, schedule: scheduleFor(ctx, c.pitch.script, absWeek(greenlit), c.prep),
+    costs: { script: costs.script, production: costs.production + costs.prep, fees: costs.fees, marketing: costs.marketing },
+    ...(c.prep && prepOn(ctx) ? { prep: c.prep, prepCost: costs.prep } : {}),
   };
   if (incidentsEnabled(ctx)) {
     const plan: FilmPlan = { script: c.pitch.script, studioId: play.studioId, directorId: c.directorId, cast: c.cast, budget: production.budget, shootDate: play.date };
@@ -517,6 +525,9 @@ function setUp(ctx: SimContext, play: PlaySave, c: FilmChoices, costs: Greenligh
     production.incidents = [...(production.incidents ?? []), ...post].sort((a, b) => a.week - b.week);
     production.contingency ??= { held: 0, used: 0 };
     production.log ??= [];
+  }
+  if (production.prep && production.incidents) {
+    production.incidents = [...production.incidents, ...prepTrouble(ctx, production, new Rng(`${play.saveSeed}:prep:${id}`), `${play.saveSeed}.${id}`)].sort((a, b) => a.week - b.week);
   }
   if (hypeEnabled(ctx)) {
     production.campaign = newCampaign(c.trailer);
@@ -726,7 +737,18 @@ export function changeCampaign(base: SimContext, game: Game, filmId: string, x: 
   return { ...game, play };
 }
 
-/** Start or stop paying to hold a film's screens, week by week. */
+/** Decide whose cut opens, or cut scenes for a milder rating. */
+export function editFilm(base: SimContext, game: Game, filmId: string, x: { cut?: Cut; trim?: boolean }): Game {
+  const ctx = playContext(base, game.play), p = game.play.slate.find((f) => f.id === filmId);
+  if (!p) throw new Error('That film is no longer on the slate.');
+  const problem = editProblem(ctx, p, absWeek(game.play.date));
+  if (problem) throw new Error(problem);
+  const play = { ...game.play }, next = decideEdit(ctx, play, p, x);
+  play.slate = play.slate.map((f) => (f === p ? next : f));
+  return { ...game, play };
+}
+
+/** Start or stop paying to keep a playing film's screens. */
 export function holdScreens(game: Game, filmId: string, on: boolean): Game {
   return { ...game, play: { ...game.play, slate: game.play.slate.map((p) => (p.id === filmId && p.result ? { ...p, holding: on } : p)) } };
 }
@@ -1135,7 +1157,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         if (inc.week !== now) continue;
         if (inc.kind === 'screening' && inc.reading === undefined) {
           // The test audience sees the film as it stands now (exact, from the film's own stream), read with noise.
-          const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit, ...castMatches(ctx, play, p.pitch.script, p.cast) };
+          const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit, ...(p.prep ? { prep: p.prep } : {}), ...castMatches(ctx, play, p.pitch.script, p.cast) };
           const told = bookedStory(ctx, play, p, plan);
           const truth = previewQuality(ctx, { plan, beatIds: p.beatIds, ...(told ? { story: told } : {}), production: { ...productionEffect(p.incidents.filter((i) => i.choice)), costAdjust: 0 } }, new Rng(`${play.saveSeed}:film:${p.id}`));
           const reading = Math.round(clamp(truth + new Rng(`${play.saveSeed}:screening:${inc.id}`).normal(0, ctx.cfg.production.post.screening.readingSd), 1, 100));
@@ -1182,7 +1204,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         const c = p.campaign?.lines.find((l) => l.kind === 'casting');
         if (c && Math.abs(c.points) >= 5) say(hypeNews(c.points > 0 ? 'hype_cast_love' : 'hype_cast_backlash', vars), [p.id]);
       }
-      const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit, ...castMatches(ctx, play, p.pitch.script, p.cast) };
+      const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit, ...(p.prep ? { prep: p.prep } : {}), ...castMatches(ctx, play, p.pitch.script, p.cast) };
       const before = p.campaign?.tourSpent ?? 0;
       const events = campaignWeek(ctx, play, p, now, () => previewQuality(ctx, {
         plan, beatIds: p.beatIds, ...((told) => (told ? { story: told } : {}))(bookedStory(ctx, play, p, plan)), ...(p.incidents ? { production: { ...productionEffect(p.incidents.filter((i) => i.choice)), costAdjust: 0 } } : {}),
@@ -1214,9 +1236,9 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
 
     // The film as it will be judged. `ready`: how it opens, once that is settled.
     const judge = (ready: Partial<Parameters<typeof simulateFilm>[1]>) => {
-      const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit, ...castMatches(ctx, play, p.pitch.script, p.cast) };
+      const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit, ...(p.prep ? { prep: p.prep } : {}), ...castMatches(ctx, play, p.pitch.script, p.cast) };
       const waste = p.marketingWaste ?? 0;
-      const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: (p.contingency ? p.contingency.used - p.contingency.held : 0) + waste + (p.replaceCost ?? 0) } : p.replaceCost ? { event: null, effect: 0, costAdjust: p.replaceCost } : undefined;
+      const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: (p.contingency ? p.contingency.used - p.contingency.held : 0) + waste + (p.replaceCost ?? 0) + (p.prepCost ?? 0) } : p.replaceCost ? { event: null, effect: 0, costAdjust: p.replaceCost } : undefined;
       const told = bookedStory(ctx, play, p, plan);
       const points = openingPoints(ctx, play, p);
       const result = simulateFilm(filmCtx(ctx, p), {
@@ -1226,7 +1248,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         ...(p.rightsCut ? { rightsCut: p.rightsCut } : {}),
         ...(points || p.campaign?.tourSpent ? { campaign: { points, tourCost: p.campaign?.tourSpent ?? 0 } } : {}),
         saveSeed: play.saveSeed, discovered: play.discovered, scriptCost: p.costs.script,
-        competitors: competitorsAround(ctx, play, p.release), filmId: `${studioPack(play.studioId)}:film.${play.saveSeed}-${p.id}`, ...ready,
+        competitors: competitorsAround(ctx, play, p.release), filmId: `${studioPack(play.studioId)}:film.${play.saveSeed}-${p.id}`, ...((e) => (e ? { edit: e } : {}))(editEffect(ctx, p)), ...ready,
       }, new Rng(`${play.saveSeed}:film:${p.id}`));
       return { plan, told, result };
     };

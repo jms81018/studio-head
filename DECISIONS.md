@@ -447,3 +447,12 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Reader's notes** give a much sharper grade for the same draft. **A rewrite** pulls the hidden quality toward 60, with luck: weak scripts usually gain, strong ones usually lose. At most two, the second doing less.
 - The old draft is gone: there is no going back to it.
 - The cost is added to the script's price, so a film's profit counts it.
+
+## Deeper production, P3 and P4: before the shoot, and the edit (built, off)
+
+- **Before the shoot:** location, effects (only for genres with spectacle) and rehearsal. Each has a usual way that is exactly today's film. The money goes on top of the budget and doesn't count as a bigger film.
+- **The trouble they bring uses its own dice,** so a film's other problems are the same whichever way it is shot.
+- **Rehearsal gives one quality point as well as a steadier cast.** Without it a measured 3,600 films showed no gain at all unless someone was cast against type.
+- **The edit** opens after the test screening and locks a week before the opening, or once anyone has seen the film (a festival, first cities).
+- **The director's cut** moves critics by the director's vision and cools audiences a little. **The studio's cut** does the reverse of a good one, and that director refuses us for a year and a half: a real cost that needs no new fee formula.
+- **Trimming** only offers a milder rating that cuts alone can reach. If a story moment sets the rating, it isn't offered.
