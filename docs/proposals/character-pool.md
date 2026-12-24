@@ -43,6 +43,8 @@ Saves keep only changes: status, popularity by year, and created characters. The
 
 ## 4. Rights
 
+> Expanded in [rights.md](rights.md), which also covers the public domain. That plan is waiting for approval.
+
 | Whose character | With rights on |
 |---|---|
 | Your studio's own, or one you created | Free |
