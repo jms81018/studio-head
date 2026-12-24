@@ -359,6 +359,20 @@ export const BalanceConfig = z.object({
     fans: z.object({ enabled: z.boolean(), points: z.number().min(0), fitMid: z.number(), perFit: z.number(), perYear: z.number(), type: z.number(), attachment: z.number().min(0) }),
     popularity: z.object({ likedAt: z.number(), perPoint: z.number().min(0), cameoShare: z.number().min(0).max(1), fadePerYear: z.number().min(0), fadeFloor: z.number().min(0).max(100) }),
   }),
+  /** Television (docs/proposals/television.md). Levels are shares of what a network expects from a show, 1 = as hoped. Money in 1985 dollars. */
+  tv: z.object({
+    enabled: z.boolean(), maxShows: z.record(z.string(), z.number().int()), concepts: z.number().int(), regulars: z.number().int(), regularShare: z.number(), raise: z.number(), /** Known faces ask more: extra per point of draw above `from`. */ star: z.object({ from: z.number(), perPoint: z.number() }),
+    episode: z.object({ half: z.number(), hour: z.number() }), pilot: z.object({ cost: z.number(), weeks: z.number().int() }),
+    may: z.number().int(), fall: z.number().int(), shootAhead: z.number().int(),
+    /** order: episodes a season; cost and pays: of the usual episode; par: homes expected to watch, percent by year; may: decides in May; wait: weeks from order to air; secret: keeps the figures and the reruns. */
+    kinds: z.record(z.string(), z.object({ order: z.number().int(), cost: z.number(), pays: z.number(), par: z.record(z.string(), z.number()), may: z.boolean(), wait: z.number().int(), secret: z.boolean() })),
+    homes: z.record(z.string(), z.number()), runner: z.object({ mean: z.number(), sd: z.number(), none: z.number() }),
+    quality: z.object({ concept: z.number(), runner: z.number(), cast: z.number(), budget: z.number(), sd: z.number(), seasonSd: z.number(), tiresAfter: z.number().int(), tires: z.number() }),
+    pick: z.object({ need: z.number(), sd: z.number(), taste: z.number(), draw: z.number() }),
+    viewers: z.object({ par: z.number(), perPoint: z.number(), taste: z.number(), slotSd: z.number(), draw: z.number(), settle: z.number(), weekSd: z.number() }),
+    pull: z.object({ after: z.number().int(), below: z.number(), chance: z.number() }), renew: z.object({ need: z.number(), patience: z.number(), perCut: z.number(), steep: z.number() }),
+    abroad: z.number(), reruns: z.object({ from: z.number().int(), perEpisode: z.number(), quarters: z.number().int(), finale: z.number() }), fame: z.object({ perLevel: z.number(), max: z.number() }),
+  }),
   contracts: z.object({
     enabled: z.boolean(), films: z.tuple([z.number().int(), z.number().int()]), years: z.tuple([z.number().int(), z.number().int()]),
     /** Most films a star will promise; most years per film anyone accepts. */ starFilms: z.number().int(), yearsPerFilm: z.number().positive(), stepMax: z.number().min(0),

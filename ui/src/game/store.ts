@@ -1,7 +1,7 @@
 import { createCharacter, promoteCharacter, holdScreenTest, negotiate, buyOut, answerOfferFor, answerRaise, holdDate, type DealTerms, type DealAnswer, type NewCharacter, type PartPicks } from '../../../engine';
 import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
-import { slateCovers, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, replacePerson, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
+import { slateCovers, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, replacePerson, makePilot, shopShow, cutPrice, endShow, type NewShow, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
   absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Reality, type Submissions, type WorldHistory, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, firstStartYear, contextFor, saveUniverse, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
@@ -44,6 +44,8 @@ export type Phase = 'pitch' | 'director' | 'cast' | 'production' | 'story' | 're
 export type Screen = 'menu' | 'new' | 'load' | 'editor' | 'pictures' | 'mods' | 'options' | 'credits' | 'game';
 
 /** What the hub is showing. */
+export type TvMove = { do: 'pilot'; show: NewShow } | { do: 'shop'; id: string; networkId: string } | { do: 'cut'; id: string } | { do: 'end'; id: string; on: boolean };
+
 export type HubView =
   | { kind: 'hub' }
   | { kind: 'greenlight' }
@@ -65,6 +67,7 @@ export type HubView =
   | { kind: 'characters'; characterId?: string }
   | { kind: 'agents'; agentId?: string }
   | { kind: 'deals' }
+  | { kind: 'shows' }
   | { kind: 'database' }
   | { kind: 'mods' };
 
@@ -200,6 +203,8 @@ interface GameState {
   bid(planId: string, level?: BidLevel): void;
   /** Cancel a film that hasn't opened. */
   shelve(filmId: string): void;
+  /** Everything you do with shows. */
+  tv(move: TvMove): void;
   /** Replace someone on a film before it wraps. */
   replace(filmId: string, oldId: string, newId: string): void;
   /** Buy the drafted script and hold it in development. */
@@ -569,6 +574,14 @@ export const useGame = create<GameState>((set, get) => {
     replace: (filmId, oldId, newId) => {
       const { packBase, save, world } = get();
       set({ ...gameState(packBase!, replacePerson(gameContext(packBase!, world), { play: save!, world }, filmId, oldId, newId)), dirty: true });
+      autosave(get, set);
+    },
+
+    tv: (m) => {
+      const { packBase, save, world } = get();
+      const ctx = playContext(gameContext(packBase!, world), save!);
+      const play = m.do === 'pilot' ? makePilot(ctx, save!, m.show) : m.do === 'shop' ? shopShow(ctx, save!, m.id, m.networkId) : m.do === 'cut' ? cutPrice(save!, m.id, 0.1) : endShow(save!, m.id, m.on);
+      set({ ...gameState(packBase!, { play, world }), dirty: true });
       autosave(get, set);
     },
 

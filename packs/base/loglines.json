@@ -143,5 +143,24 @@
     "expose a conspiracy",
     "find a missing child",
     "prove they're not crazy"
+  ],
+  "tv_hour": [
+    "A disgraced surgeon rebuilds a county hospital nobody wants to fund.",
+    "Two detectives who can't stand each other inherit the city's coldest cases.",
+    "A lawyer takes only the clients every other firm has turned away.",
+    "A family runs the last ferry on a coast with too many secrets.",
+    "A night radio host starts getting calls about crimes that haven't happened yet.",
+    "A mountain rescue team spends more time saving each other.",
+    "A small town wakes up to find one road in and none out.",
+    "Three sisters take over their father's debts, and his enemies."
+  ],
+  "tv_half": [
+    "Five strangers share one phone line and no secrets.",
+    "A failing hotel is run by the family it bankrupted.",
+    "A substitute teacher keeps getting the same class.",
+    "A retired spy tries to run a bakery.",
+    "Two divorced couples end up as neighbours.",
+    "The worst local news team in the state is also the only one.",
+    "A landlord moves in with the tenants to teach them a lesson."
   ]
 }

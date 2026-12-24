@@ -15,6 +15,8 @@ const LINE: Record<BookLine, { label: string; hint: string; out?: boolean }> = {
   marketing: { label: 'Marketing', hint: 'Campaigns and press tours', out: true },
   overhead: { label: 'Running costs', hint: 'Offices, staff and the distribution arm', out: true },
   interest: { label: 'Bank interest', hint: 'On what we owe', out: true },
+  tvIn: { label: 'Television income', hint: 'Networks, sales abroad and reruns' },
+  tvOut: { label: 'Making shows', hint: 'Pilots, episodes and the regulars', out: true },
 };
 /** Costs read as money going out. */
 const Cell = ({ v, line }: { v: number; line?: BookLine }) => {
@@ -50,7 +52,7 @@ export function Finances() {
     const total = Object.fromEntries(BOOK_LINES.map((k) => [k, save.ledger.reduce((t, l) => t + (l[k] ?? 0), 0)])) as BookLines;
     cols.push({ key: 'all', label: `Since ${save.startYear}`, lines: total });
   }
-  const lines = BOOK_LINES.filter((k) => k !== 'interest' || cols.some((c) => c.lines.interest));
+  const lines = BOOK_LINES.filter((k) => (k !== 'interest' && k !== 'tvIn' && k !== 'tvOut') || cols.some((c) => c.lines[k]));
   const rows = profitBy(save, by);
   const openFilm = (id: string) => {
     if (save.slate.some((p) => p.id === id && !p.result)) g.setView({ kind: 'campaign', productionId: id });

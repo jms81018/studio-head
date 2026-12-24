@@ -6,7 +6,7 @@ import { absWeek, fromAbsWeek } from '../ai/bots';
 import type { CashFlow, LedgerYear, PlaySave } from './state';
 
 /** The lines of the books, income first. */
-export const BOOK_LINES = ['theatrical', 'ancillary', 'spent', 'marketing', 'overhead', 'interest'] as const;
+export const BOOK_LINES = ['theatrical', 'ancillary', 'spent', 'marketing', 'overhead', 'interest', 'tvIn', 'tvOut'] as const;
 export type BookLine = (typeof BOOK_LINES)[number];
 export type BookLines = Record<BookLine, number>;
 
@@ -21,7 +21,8 @@ export interface CashNote {
 export const WEEKS_KEPT = 104;
 const QUARTER = 13;
 
-const totalsOf = (ledger: LedgerYear[]) => BOOK_LINES.map((k) => Math.round(ledger.reduce((t, l) => t + (l[k] ?? 0), 0)));
+/** Television's totals are left out while there are none. */
+const totalsOf = (ledger: LedgerYear[]) => BOOK_LINES.slice(0, ledger.some((l) => l.tvIn || l.tvOut) ? undefined : 6).map((k) => Math.round(ledger.reduce((t, l) => t + (l[k] ?? 0), 0)));
 
 /** Close the week: note cash and totals, and thin what has grown old. */
 export function noteCash(play: PlaySave): CashNote[] {
@@ -54,8 +55,8 @@ export function weeklyBooks(play: PlaySave, count: number): BookWeek[] {
   return out;
 }
 
-export const netOf = (l: BookLines) => l.theatrical + l.ancillary - l.spent - l.marketing - l.overhead - l.interest;
-export const linesOf = (l: LedgerYear): BookLines => ({ theatrical: l.theatrical, ancillary: l.ancillary, spent: l.spent, marketing: l.marketing, overhead: l.overhead, interest: l.interest ?? 0 });
+export const netOf = (l: BookLines) => l.theatrical + l.ancillary - l.spent - l.marketing - l.overhead - l.interest + l.tvIn - l.tvOut;
+export const linesOf = (l: LedgerYear): BookLines => ({ theatrical: l.theatrical, ancillary: l.ancillary, spent: l.spent, marketing: l.marketing, overhead: l.overhead, interest: l.interest ?? 0, tvIn: l.tvIn ?? 0, tvOut: l.tvOut ?? 0 });
 
 export interface OwedFilm {
   filmId: string;

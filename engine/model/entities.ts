@@ -99,6 +99,27 @@ export const Executive = z.object({
 });
 export type Executive = z.infer<typeof Executive>;
 
+// ─── Networks ────────────────────────────────────────────────────────────────
+
+/** Somebody who buys shows (docs/proposals/television.md). `kind` picks its order size, prices and rules in balance.json tv.kinds. */
+export const Network = z.object({
+  id: Id,
+  name: z.string().min(1),
+  shortName: z.string().optional(),
+  kind: z.enum(['broadcast', 'cable', 'premium', 'streaming']),
+  from: Year,
+  to: Year.optional(),
+  /** How many homes it reaches, against others of its kind (70 = usual). */
+  reach: Score,
+  /** Genres it wants, or doesn't. */
+  tastes: GenreBonusMap.default({}),
+  /** How long it stands by a weak show. */
+  patience: Score,
+  bio: z.string().default(''),
+  ext: Ext,
+});
+export type Network = z.infer<typeof Network>;
+
 // ─── Studios ─────────────────────────────────────────────────────────────────
 
 export const BRAND_AXES = ['familyFriendly', 'prestige', 'edgy', 'blockbuster'] as const;

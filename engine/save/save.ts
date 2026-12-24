@@ -113,7 +113,7 @@ const PlaySaveSchema = z.object({
   })),
   flows: z.array(z.object({ week: z.number().int(), amount: z.number(), kind: z.enum(['marketing', 'theatrical', 'ancillary']), filmId: z.string() })),
   inbox: z.array(z.object({
-    id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board', 'agent', 'rights', 'story', 'deal']),
+    id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board', 'agent', 'rights', 'story', 'deal', 'tv']),
     title: z.string(), body: z.string(), filmId: z.string().optional(), incidentId: z.string().optional(), attention: z.boolean(), boardStrike: z.boolean().optional(),
     agentId: z.string().optional(), offerId: z.string().optional(), personId: z.string().optional(),
   })),
@@ -169,6 +169,15 @@ const PlaySaveSchema = z.object({
   })).optional(),
   rivalDeals: z.array(z.object({ personId: z.string(), studioId: z.string(), until: z.number().int() })).optional(),
   grudges: z.array(z.string()).optional(),
+  tv: z.object({
+    next: z.number().int(), known: z.array(z.string()), flows: z.array(z.object({ week: z.number().int(), amount: z.number(), showId: z.string() })),
+    shows: z.array(z.object({
+      id: z.string(), title: z.string(), genre: z.string(), minutes: z.union([z.literal(30), z.literal(60)]), premise: z.string(), networkId: z.string(), runnerId: z.string().optional(), regulars: z.array(z.string()), scale: z.number(),
+      state: z.enum(['pilot', 'passed', 'ordered', 'air', 'waiting', 'over']), answer: z.number().int().optional(), price: z.number(), ending: z.literal(true).optional(), moved: z.literal(true).optional(),
+      why: z.enum(['passed', 'cancelled', 'pulled', 'ended']).optional(), sold: z.number().int(), made: z.number().int(),
+      seasons: z.array(z.object({ n: z.number().int(), order: z.number().int(), start: z.number().int(), quality: z.number(), level: z.array(z.number()), viewers: z.number().optional(), cost: z.number(), income: z.number(), pulled: z.literal(true).optional() })),
+    })),
+  }).optional(),
   talks: z.array(z.object({ personId: z.string(), rounds: z.number().int(), week: z.number().int(), coolUntil: z.number().int().optional() })).optional(),
   canon: z.object({
     bonds: z.array(z.object({ a: z.string(), b: z.string(), kind: z.string(), week: z.number().int(), title: z.string() })),
@@ -179,7 +188,7 @@ const PlaySaveSchema = z.object({
   }).optional(),
   rightsUsed: z.record(z.string(), z.number().int()).optional(),
   commissionCounter: z.number().int().min(0).optional(),
-  ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number(), interest: z.number().optional() })),
+  ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number(), interest: z.number().optional(), tvIn: z.number().optional(), tvOut: z.number().optional() })),
   cashLog: z.array(z.object({ week: z.number().int(), cash: z.number(), totals: z.array(z.number()) })).optional(),
   nextId: z.number().int().min(1),
   agents: z.object({

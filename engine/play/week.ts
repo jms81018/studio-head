@@ -13,6 +13,7 @@ import { dropLapsed, noteRightsUse, rightsHeadline, rightsMemo, rightsNews } fro
 import { deadProblems, noteCanon, openingPoints, promisePeople, promisesWeek } from './canon';
 import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx, marketCtx, ownView, useDeals } from './contracts';
 import { replaceQuote, swapPerson } from './replace';
+import { tvOn, tvWeek } from './tv';
 import { castMatches, fansOnCast, noteVerdicts } from './portrayal';
 import { characterProblems, characterStatus, crossoverSources, noteCharacterFates, poolCharacter } from './characters';
 import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
@@ -245,7 +246,7 @@ const ledgerYear = (play: PlaySave, year: number): LedgerYear => {
   return y;
 };
 
-export const ledgerProfit = (l: LedgerYear) => l.theatrical + l.ancillary - l.spent - l.marketing - l.overhead - (l.interest ?? 0);
+export const ledgerProfit = (l: LedgerYear) => l.theatrical + l.ancillary - l.spent - l.marketing - l.overhead - (l.interest ?? 0) + (l.tvIn ?? 0) - (l.tvOut ?? 0);
 
 /**
  * Board memos take ids from their own range so they never shift the shared counter that also names
@@ -918,7 +919,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const rng = new Rng(`${play.saveSeed}:week:${now}`);
   const firstItem = play.nextId;
   // Never the same text twice: memos against the whole in-tray, headlines against the last two months.
-  const usedMemo = new Set(play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights' && i.kind !== 'story' && i.kind !== 'deal').map((i) => i.body));
+  const usedMemo = new Set(play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights' && i.kind !== 'story' && i.kind !== 'deal' && i.kind !== 'tv').map((i) => i.body));
   const usedNews = new Set(world.chronicle.weekly.filter((e) => now - absWeek(e.date) < 8).map((e) => e.text));
   const memo = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedMemo, '', monthOf(date));
   const news = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedNews, '', monthOf(date));
@@ -1512,6 +1513,11 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     const signed = rivalSignings(ctx, play, world)[0];
     if (signed) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:dealnews:${now}`), 'rival_deal', { star: personName(ctx, signed.personId), studio: ctx.db.studios[signed.studioId]!.name }, usedNews, '', monthOf(date)));
   }
+  // Television: this week's episodes, answers and money.
+  if (!play.over && tvOn(ctx)) tvWeek(ctx, play).forEach((n, i) => {
+    play.inbox.push({ id: RIGHTS_IDS + now * 100 + 70 + (i % 10), date, kind: 'tv', title: n.title, body: n.body, attention: n.attention });
+    if (n.headline) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:tvnews:${now}:${n.showId}`), n.headline.key, { ...n.headline.vars, studio: studio.name }, usedNews, '', monthOf(date)));
+  });
   // 11. Promises to the audience.
   if (!play.over) {
     const dice = new Rng(`${play.saveSeed}:promises:${now}`);

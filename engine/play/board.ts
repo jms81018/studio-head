@@ -12,7 +12,7 @@ import type { SaveWorld } from '../save/save';
 import type { PlaySave } from './state';
 import type { Game } from './week';
 
-const ledgerProfit = (l: PlaySave['ledger'][number]) => l.theatrical + l.ancillary - l.spent - l.marketing - l.overhead;
+const ledgerProfit = (l: PlaySave['ledger'][number]) => l.theatrical + l.ancillary - l.spent - l.marketing - l.overhead + (l.tvIn ?? 0) - (l.tvOut ?? 0);
 
 export const boardEnabled = (ctx: SimContext) => ctx.cfg.board.enabled && Object.keys(ctx.db.board_goals).length > 0;
 

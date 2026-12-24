@@ -305,3 +305,12 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - Replacing someone (`contracts.replace`) is possible until the wrap. It costs the settlement, the new fee, scenes shot again and weeks. There is no
   hidden quality penalty: the film is as good as its new people make it.
 - Whoever is replaced remembers it as a grudge. An actor back in a part fans liked them in gets a warmer first reaction.
+
+## Television, step T1
+
+- Off (`tv.enabled`) until measured over 300 paired games and approved. A studio that makes no shows plays identically with it on (tested).
+- You carry the gap between an episode's cost and the network's fee. The payoff is sales abroad each season and reruns from 88 episodes.
+- A showrunner's skill is rolled in every save and seen only after they have run a show for you. It is never read from who they are.
+- Known faces charge extra for television, so film stars rarely pay for themselves in a show.
+- A show turned down or cancelled can be offered to one other network, once.
+- Shows have their own lines in the books and count in the year's profit.

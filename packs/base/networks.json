@@ -1,0 +1,153 @@
+[
+  {
+    "id": "base:network.bluebell",
+    "name": "Bluebell Broadcasting",
+    "shortName": "Bluebell",
+    "kind": "broadcast",
+    "from": 1928,
+    "reach": 80,
+    "patience": 70,
+    "tastes": {
+      "base:genre.comedy": 10,
+      "base:genre.drama": 6,
+      "base:genre.horror": -10
+    },
+    "bio": "The oldest wireless company in the country, and it still says goodnight to the nation."
+  },
+  {
+    "id": "base:network.corinth",
+    "name": "Corinth Television",
+    "shortName": "Corinth",
+    "kind": "broadcast",
+    "from": 1941,
+    "reach": 76,
+    "patience": 50,
+    "tastes": {
+      "base:genre.drama": 12,
+      "base:genre.thriller": 6,
+      "base:genre.animation": -6
+    },
+    "bio": "Hospitals, courtrooms and Sunday night."
+  },
+  {
+    "id": "base:network.goldcrown",
+    "name": "Goldcrown Network",
+    "shortName": "Goldcrown",
+    "kind": "broadcast",
+    "from": 1948,
+    "reach": 72,
+    "patience": 40,
+    "tastes": {
+      "base:genre.comedy": 12,
+      "base:genre.action": 8,
+      "base:genre.drama": -2
+    },
+    "bio": "Loud, sunny and quick to cancel."
+  },
+  {
+    "id": "base:network.voltage",
+    "name": "Channel Voltage",
+    "shortName": "Voltage",
+    "kind": "broadcast",
+    "from": 1987,
+    "reach": 52,
+    "patience": 65,
+    "tastes": {
+      "base:genre.scifi": 10,
+      "base:genre.horror": 6,
+      "base:genre.comedy": 4,
+      "base:genre.animation": 10
+    },
+    "bio": "The fourth network, on the air with whatever the others were afraid of."
+  },
+  {
+    "id": "base:network.nightlight",
+    "name": "Nightlight",
+    "shortName": "Nightlight",
+    "kind": "cable",
+    "from": 1981,
+    "reach": 72,
+    "patience": 60,
+    "tastes": {
+      "base:genre.horror": 14,
+      "base:genre.thriller": 10,
+      "base:genre.romance": -8
+    },
+    "bio": "Nothing starts before nine."
+  },
+  {
+    "id": "base:network.open_range",
+    "name": "Open Range",
+    "shortName": "Open Range",
+    "kind": "cable",
+    "from": 1983,
+    "reach": 75,
+    "patience": 75,
+    "tastes": {
+      "base:genre.action": 12,
+      "base:genre.drama": 6
+    },
+    "bio": "Trucks, storms and people who don't talk much."
+  },
+  {
+    "id": "base:network.skyhook",
+    "name": "Skyhook",
+    "shortName": "Skyhook",
+    "kind": "cable",
+    "from": 1992,
+    "reach": 70,
+    "patience": 70,
+    "tastes": {
+      "base:genre.scifi": 16,
+      "base:genre.fantasy": 12,
+      "base:genre.romance": -8
+    },
+    "bio": "A channel for people who count the moons."
+  },
+  {
+    "id": "base:network.parlor",
+    "name": "The Parlor Channel",
+    "shortName": "Parlor",
+    "kind": "cable",
+    "from": 1984,
+    "reach": 68,
+    "patience": 80,
+    "tastes": {
+      "base:genre.romance": 16,
+      "base:genre.drama": 6,
+      "base:genre.horror": -15
+    },
+    "bio": "Tea, letters and long looks."
+  },
+  {
+    "id": "base:network.cloakroom",
+    "name": "Cloakroom",
+    "shortName": "Cloakroom",
+    "kind": "premium",
+    "from": 1976,
+    "reach": 74,
+    "patience": 80,
+    "tastes": {
+      "base:genre.drama": 12,
+      "base:genre.thriller": 8,
+      "base:genre.comedy": 4,
+      "base:genre.animation": -8
+    },
+    "bio": "Subscribers only, and it lets you say anything."
+  },
+  {
+    "id": "base:network.candlewick",
+    "name": "Candlewick",
+    "shortName": "Candlewick",
+    "kind": "streaming",
+    "from": 2012,
+    "reach": 80,
+    "patience": 45,
+    "tastes": {
+      "base:genre.scifi": 6,
+      "base:genre.thriller": 8,
+      "base:genre.fantasy": 6
+    },
+    "bio": "Orders ten at once and never says how many watched."
+  }
+]

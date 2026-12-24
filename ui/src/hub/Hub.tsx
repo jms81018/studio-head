@@ -1,3 +1,4 @@
+import { ShowsPage } from './Shows';
 import { DealsPage } from './Deals';
 import { CharactersPage } from './Characters';
 import { PlayerPage } from './PlayerPage';
@@ -58,6 +59,7 @@ export function Hub() {
       {g.view.kind === 'news' && <News />}
       {g.view.kind === 'board' && <BoardPage />}
       {g.view.kind === 'deals' && <DealsPage />}
+      {g.view.kind === 'shows' && <ShowsPage />}
       {g.view.kind === 'agents' && <AgentsPage agentId={g.view.agentId} />}
       {g.view.kind === 'person' && <PersonPage personId={g.view.personId} />}
       {g.view.kind === 'player' && <PlayerPage />}
@@ -524,6 +526,7 @@ function InTray({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
     }
     if (i.offerId) return <OfferActions ctx={ctx} save={save} id={i.offerId} />;
     if (i.kind === 'deal' && i.personId) return <button type="button" className="h-btn" onClick={() => g.setView({ kind: 'person', personId: i.personId! })}>Open their page</button>;
+    if (i.kind === 'tv') return <button type="button" className="h-btn" onClick={() => g.setView({ kind: 'shows' })}>Open Shows</button>;
     if (i.boardStrike) {
       const b = save.board;
       if (b && !b.goals.length && b.proposed.length) {

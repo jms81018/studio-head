@@ -1,6 +1,6 @@
 # Proposal: television, and stories that cross between shows and films
 
-> Status: **approved, in the order of section 8; nothing built.** Selling to networks comes first; owning a network or a
+> Status: **approved, in the order of section 8; T1 built, switched off (`tv.enabled`).** Selling to networks comes first; owning a network or a
 > streaming service stays on the roadmap for later. The owner moved TV up from version three. It uses the node model in
 > [universes.md](universes.md) and the characters in [character-pool.md](character-pool.md). Every number is a starting
 > guess; none is switched on without 300 or more paired games and the owner's approval.
@@ -114,7 +114,7 @@ Every film and season in a universe is an entry on one timeline, tied to the sam
 
 | Step | What | Needs |
 |---|---|---|
-| **T1** | Networks, shows, seasons, viewers, renew or cancel, money | Producers (player character), contracts |
+| **T1, built** (off; season moments, home video and board goals for shows still to come) | Networks, shows, seasons, viewers, renew or cancel, money | Producers (player character), contracts |
 | **T2** | Shared characters and crossovers across shows and films, the Universe page | T1, the character pool |
 | **T3** | Rival studios' shows, ratings chart, May as an event | T1 |
 | **T4** | Imported shows and networks | T1, planned slates |

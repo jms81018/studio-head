@@ -39,6 +39,6 @@ describe('the books', () => {
     for (let y = 0; y < 40; y++) for (let w = 1; w <= 52; w++) { play = { ...play, date: { year: 1985 + y, week: w } }; play.cashLog = noteCash(play); }
     expect(play.cashLog!.length).toBeLessThan(WEEKS_KEPT + 40 * 4 + 5);
     expect(play.cashLog![0]!.week).toBeLessThan(absWeek({ year: 1985, week: 14 }));
-    expect(play.cashLog!.at(-1)!.totals).toHaveLength(BOOK_LINES.length);
+    expect(play.cashLog!.at(-1)!.totals).toHaveLength(BOOK_LINES.length - 2); // no television, so its two lines are left out
   });
 });

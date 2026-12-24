@@ -17,12 +17,36 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    | Rival films in 2008, then 2011 | 146, 150 | 180, 157 | 178, 157 | 142, 143 | 181, 147 | 140, 140 | 184, 143 |
 
    The new film limits help the largest studio. Its lowest cash falls to about $76M on average, from $302M. The bot makes its own films without judging them, so these are worst cases for a player who picks.
-   Suggestion: switch it on with the new limits for the largest studios, but first find out why a small studio's own films lose 90% of the time.
+   **Why a small studio's own films lose so often** (8 games looked at film by film, so a diagnosis, not a measurement):
+   - **Reach.** The importer rates reach from films released before the start. A company that had barely begun gets the second lowest
+     reach in the mod, so films that cost about $30M open at $4M to $6M.
+   - **Average films.** Planned films score about 45 with critics. That is what an average film gets, and an average film loses money
+     here. The bot does better with its own films because it picks the best scripts.
+   - **The bot skips the big ones.** It never made the studio's largest planned films: it spends at most 30% of its cash on one, and the
+     two films already finished cost it about $35M in losses first. A player can choose otherwise.
+
+   Suggestion: switch it on with the new limits, and let the importer rate reach from a studio's planned releases too. That changes
+   mod data only, and needs one importer run.
 
 3. **Should promises to audiences change the opening?** A tease that is kept would add up to 8 hype points and a broken one take 5. Built and off (`story.promises.enabled`); not measured yet.
 
 4. **Should the hidden match and fans' first reaction count?** Built and off. The 300-game test is running.
 
-5. **Should story choices count toward quality?** Built and off. The 300-game test is running. Early reading: careful booking is worth too much at today's setting, so expect a lower one.
+5. **Should story choices count toward quality?** Built and off. 300 paired ten-year games from 1985 are done; 2005 and 2008 are running.
+
+   | How the story is booked | Margin | Profitable years | Profit over ten years |
+   |---|---|---|---|
+   | Script's own draft (as today) | 29.2% | 70.6% | |
+   | At random | 29.3% | 69.9% | +$6M (±43) |
+   | For the crowd | 31.1% | 70.6% | +$40M (±49) |
+   | For critics | 26.1% | 68.7% | −$64M (±45) |
+   | For shock | 27.7% | 68.8% | −$28M (±47) |
+   | For a series | 32.1% | 71.5% | +$63M (±47) |
+   | Carefully, best of many | 44.5% | 76.9% | +$328M (±53) |
+
+   Careful booking is worth too much. Suggestion: about half strength (`story.score.scale` 0.25), measured again before it goes on.
 
 6. **Should contracts be switched on?** All three steps are built and off. The 300-game test of signing people is running (nobody, regulars, rising people, stars at their peak); rivals' deals come next.
+
+7. **Should television be switched on?** The first step is built and off. A trial bot running four shows at a major makes about $11M a year
+   when it chooses well and $3M when it doesn't. The 300-game test comes next.

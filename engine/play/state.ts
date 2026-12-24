@@ -2,6 +2,7 @@ import type { StoryCard } from '../sim/story';
 import type { StoryReport } from './storyplay';
 import type { PlayerCharacter } from './player';
 import type { Deal, RivalDeal, Talks } from './contracts';
+import type { TvState } from './tv';
 import type { Canon } from './canon';
 import type { FanTake, Verdict } from './portrayal';
 import type { CharactersState } from './characters';
@@ -121,7 +122,7 @@ export interface CashFlow {
   filmId: string;
 }
 
-export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board' | 'agent' | 'rights' | 'story' | 'deal';
+export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board' | 'agent' | 'rights' | 'story' | 'deal' | 'tv';
 
 export interface InboxItem {
   id: number;
@@ -237,6 +238,9 @@ export interface LedgerYear {
   ancillary: number;
   /** Interest paid on the credit line (step 8a). */
   interest?: number;
+  /** Television: what networks and reruns paid, and what the shows cost. */
+  tvIn?: number;
+  tvOut?: number;
 }
 
 /** How closely rivals keep to the universe's planned films. */
@@ -320,6 +324,8 @@ export interface PlaySave {
   /** People signed to other studios, and those we refused a raise. */
   rivalDeals?: RivalDeal[];
   grudges?: string[];
+  /** The studio's shows (play/tv.ts). */
+  tv?: TvState;
   /** Story combinations this studio has found (story_combos.json ids). */
   playbook?: string[];
   /** People the player is keeping an eye on (the Talent page). */

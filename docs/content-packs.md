@@ -11,6 +11,7 @@ my-pack/
 ├─ directors.json
 ├─ executives.json       producers and studio bosses
 ├─ studios.json
+├─ networks.json         who buys television shows
 ├─ genres.json
 ├─ franchises.json
 ├─ characters.json
@@ -148,6 +149,19 @@ doesn't use yet (future features, other mods); unknown keys are ignored.
 Like an actor, with
 `"stats": { "vision", "craft", "actorDirection", "commercial" }` and
 `"hidden": { "consistency", "ego", "budgetDiscipline", "professionalism" }`.
+
+### Network (`networks.json`)
+
+```json
+{ "id": "mypack:network.channel_x", "name": "Channel X", "shortName": "X", "kind": "cable", "from": 1983, "to": 2010,
+  "reach": 70, "patience": 60, "tastes": { "base:genre.horror": 12, "base:genre.romance": -8 }, "bio": "…" }
+```
+
+- `kind`: `broadcast`, `cable`, `premium` or `streaming`. It sets the episodes in a season, what they pay, how many are expected
+  to watch and when they decide (`tv.kinds` in `config/balance.json`).
+- `reach` 70 is usual for its kind. `patience` is how long it stands by a weak show. `tastes`: genres it wants (or doesn't, below zero).
+- A replacement universe brings its own. Without any, its games have no television.
+- Show titles and premises are word lists: `tv_pattern`, `tv_place`, `tv_thing`, `tv_name` in `titles.json`, `tv_hour` and `tv_half` in `loglines.json`.
 
 ### Producer or executive (`executives.json`)
 One record type for both, because people move between the jobs. Information only: they have no skills or fees.

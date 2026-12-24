@@ -180,6 +180,11 @@
     "{before} is out of ‘{title}’, {star} is in",
     "{studio} makes a change on ‘{title}’: {star} for {before}"
   ],
+  "tv_ordered": ["{network} orders ‘{show}’ from {studio}", "{studio}'s ‘{show}’ gets a full season at {network}"],
+  "tv_renewed": ["‘{show}’ will be back on {network}", "{network} renews ‘{show}’"],
+  "tv_cancelled": ["{network} cancels ‘{show}’", "‘{show}’ is off the air at {network}"],
+  "tv_finale": ["‘{show}’ says goodbye", "Viewers see off ‘{show}’ on {network}"],
+  "tv_reruns": ["{studio} sells ‘{show}’ into reruns", "‘{show}’ will never be off the air again"],
   "rival_deal": [
     "{star} signs for several pictures at {studio}",
     "{studio} ties up {star}",
