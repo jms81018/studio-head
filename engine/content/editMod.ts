@@ -15,7 +15,7 @@ import { validateReferences } from './references';
 import { scenarioProblems, type ScenarioProblem } from './scenarios';
 import type { PackSource } from './source';
 
-export const EDITABLE = ['actors', 'directors', 'executives', 'studios', 'properties', 'characters', 'rights_holders', 'franchises', 'critics', 'gossip_sources', 'scenarios'] as const;
+export const EDITABLE = ['actors', 'directors', 'executives', 'studios', 'properties', 'characters', 'rights_holders', 'franchises', 'critics', 'gossip_sources', 'films', 'scenarios'] as const;
 export type Editable = (typeof EDITABLE)[number];
 
 /** Files the editor writes and owns inside its mod folder (plus images/). */

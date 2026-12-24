@@ -1,0 +1,42 @@
+const { chromium } = require('playwright');
+// Change a finished film and a critic's own lines in the database editor, save, and see both kept.
+//   node tools/dev/film-editor-check.cjs [url] [screenshot folder]
+const url = process.argv[2] ?? 'http://localhost:5173/', out = (process.argv[3] ?? 'reports/screens') + '/';
+require('fs').mkdirSync(out, { recursive: true });
+(async () => {
+  const browser = await chromium.launch(), page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), errors = [];
+  page.setDefaultTimeout(20000);
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  page.on('dialog', (d) => d.accept());
+  const btn = (name) => page.getByRole('button', { name, exact: true });
+  const field = (label) => page.locator('.ed-field', { has: page.locator('.ed-label', { hasText: new RegExp('^' + label) }) }).locator('input, textarea, select').first();
+  const open = async (tab, name) => { await btn(tab).click(); await page.fill('.ed-list input[type=search]', name); await page.locator('.ed-list li button', { hasText: name }).first().click(); await page.waitForSelector('.ed-form-head'); };
+  await page.goto(url);
+  await page.click('.mm-btn >> text=Database editor'); await page.waitForSelector('.editor .ed-list');
+  await open('Films', 'The Extreme Hunter');
+  await field('critics').fill('91');
+  await btn('+ add someone').click();
+  if (!(await btn('Save mod').isDisabled())) errors.push('a film with nobody picked could be saved');
+  const who = page.getByLabel('Who', { exact: true }).last();
+  await who.fill('Buck Stoddard'); await who.blur();
+  await page.getByLabel('Plays', { exact: true }).last().fill('The Ferryman');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: out + 'film-editor-1-film.png' });
+  await open('Critics', 'Harriet Vance');
+  await field('loved it').fill('{title} is worth the ferry fare.\n{lead} rows the whole way.'); await field('loved it').blur();
+  await page.locator('fieldset', { hasText: 'Their own review lines' }).first().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: out + 'film-editor-2-critic.png' });
+  await btn('Save mod').click(); await page.fill('.ask input', 'Ferry edits'); await page.click('.ask button[type=submit]');
+  await page.waitForSelector('.ed-note >> text=Saved');
+  await page.reload();
+  await page.click('.mm-btn >> text=Database editor'); await page.waitForSelector('.editor .ed-list');
+  await open('Films', 'The Extreme Hunter');
+  if ((await field('critics').inputValue()) !== '91') errors.push('the critics’ score was not kept');
+  if ((await page.getByLabel('Plays', { exact: true }).last().inputValue()) !== 'The Ferryman') errors.push('the new credit was not kept');
+  await open('Critics', 'Harriet Vance');
+  if (!(await field('loved it').inputValue()).includes('rows the whole way')) errors.push('the review lines were not kept');
+  console.log(errors.length ? errors.join('\n') : 'film editor: OK');
+  await browser.close();
+  process.exit(errors.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

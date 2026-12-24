@@ -110,3 +110,9 @@ choosing sensibly is worth no more than about 3 points of margin for all three t
 
 Built and switched off (`cofinance.enabled`): share your film with another studio, or buy into a rival's. Being measured over 300 paired games at an indie and a major.
 Expected: sharing steadies a small studio and costs a little profit. **Question when it is done:** switch it on?
+
+## 16. Awards season
+
+A design is ready: `docs/proposals/awards.md`. Nothing is built. Four questions at its end: real or invented award names in the 2008 mod,
+who decides the first night there, whether a campaign can backfire, and when to build it. **Suggestion:** real names (private mod only), let the
+game decide, yes but rarely, and the two stages without money effects next.

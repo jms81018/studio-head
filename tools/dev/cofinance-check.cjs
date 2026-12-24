@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 // Co-financing in a browser: share a film with another studio, then buy into a rival's.
 //   node tools/dev/cofinance-check.cjs [url] [screenshot folder]
-const url = (process.argv[2] ?? 'http://localhost:5173/') + '?set=cofinance.enabled=true';
+const url = (process.argv[2] ?? 'http://localhost:5173/') + '?set=cofinance.enabled=true&set=cofinance.sell.interest=1&set=cofinance.sell.refuseBelow=-9';
 const out = (process.argv[3] ?? 'reports/screens') + '/';
 require('fs').mkdirSync(out, { recursive: true });
 (async () => {

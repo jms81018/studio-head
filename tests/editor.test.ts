@@ -134,7 +134,7 @@ describe('database editor mod', () => {
     const mod = { ...newEditMod('Hand made'), dir: 'hand-made' };
     await expect(api.writeEditMod('hand-made', editModFiles(mod), {})).rejects.toThrow(/didn't make/);
     await expect(api.writeEditMod('../escape', editModFiles(mod), {})).rejects.toThrow(/not a usable/);
-    await expect(api.writeEditMod('ok', { ...editModFiles(mod), 'films.json': '[]' }, {})).rejects.toThrow(/doesn't write/);
+    await expect(api.writeEditMod('ok', { ...editModFiles(mod), 'genres.json': '[]' }, {})).rejects.toThrow(/doesn't write/);
     await expect(api.writeEditMod('ok', editModFiles(mod), { '../../x.png': PNG })).rejects.toThrow(/images must/);
     expect(JSON.parse(await readFile(join(hand, 'pack.json'), 'utf8')).name).toBe('Hand');
   });

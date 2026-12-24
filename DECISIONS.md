@@ -470,7 +470,7 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Scenarios are made in the database editor and saved in the same kind of mod** as every other edit, so there is one format to share. The preview uses the game's own
   words for the change, and problems use the pack checker's.
 - **The editor covers five more record types:** rights holders, franchises, critics, gossip sources and scenarios. "Check my mod" lists only problems the mod itself causes.
-  "Where is it used?" finds every record that mentions one. Films, critics' review lines and awards are still edited in JSON.
+  "Where is it used?" finds every record that mentions one. Finished films (facts, results, cast) and critics' own review lines are edited there too. Awards wait for a format.
 - **Bug fixed: "Sim until something needs me" ran past trouble on set and test screenings.** Options had no entry for those items, so the default answer was always taken.
   A test now fails if any kind of item that asks for attention can't stop the sim. The balance bots never used that button, so no measurement changes.
 - **Small trouble can be left to the line producer:** the player sets a cost, and only trouble whose dearest answer is below it goes by without stopping.
@@ -483,3 +483,6 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Generated words are corrected after the dice, never by rolling again,** so a wording fix can't change how a game plays out.
 - **Script grades sort by grade.** They were sorted alphabetically (A, A+, A-), so agents brought people for the second best
   script, and the "best script" memos could name it.
+- **Generated posters print only what the game knows.** They used to credit a fixed invented composer and producer, and some carried an
+  invented rave, in every universe. A film with no known names shows a silhouette, not an invented face.
+- **The app icon** is the marquee with a star and no letters, so a change of title doesn't touch it (`ui/public/icon.svg`, `build/icon.png`).

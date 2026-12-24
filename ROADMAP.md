@@ -319,7 +319,7 @@ Next actions:
    8. Later from the same proposal, not scheduled: morale and demands; relationships and chemistry (at most about
       four quality points either way, and discoverable through results, screen tests and gossip); awards with step 9.
    9. **Now:** release patterns ([release.md](docs/proposals/release.md)): **F1 to F3 built** (patterns; festivals; overseas timing and holding screens), **off, being measured.** Next: deeper production ([production.md](docs/proposals/production.md), **the report from the set is on; script notes, choices before the shoot and the edit built, off**, being measured).
-   10. Bigger Database editor and deeper Options, with step 9. **Editor and most options built** (docs/proposals/depth.md); awards wait for step 9.
+   10. Bigger Database editor and deeper Options, with step 9. **Editor and most options built** (docs/proposals/depth.md); awards wait for step 9: design in docs/proposals/awards.md, **waiting for the owner**.
 9. **Creation tools, tutorial and polish:**
    - Create an actor, director, studio and franchise in game, saved in the content pack format, with
      portrait images.
@@ -336,7 +336,6 @@ Next actions:
 - Rival films' full totals are known the week they open, so records can show a final gross early. (Industry shows
   only what a film has taken so far.)
 - Rival films don't change their actors' careers, and competition runs one way.
-- Rival posters can show a face when the tale of the tape says "Unknowns".
 - The economy feels easy with the sample cast (see step 7).
 - Random title combinations are occasionally odd in meaning; their grammar is checked (`tests/wording.test.ts`).
 - Visual polish waits for a designer.
@@ -344,7 +343,6 @@ Next actions:
   Windows build is made from Linux but not yet run on Windows. No builds are code-signed, so Windows
   SmartScreen and macOS Gatekeeper will warn.
 - Desktop: changing a mod needs "Reload mods" or a restart; there's no live reload.
-- Desktop: the app has no icon yet.
 
 ## After version one
 

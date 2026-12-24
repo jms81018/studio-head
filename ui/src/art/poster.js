@@ -11,7 +11,9 @@ import * as Portrait from './portrait.js';
   const W = 270, H = 400;
   /** A supplied picture, faded out at the edges so it sits in the artwork. */
   const photo = (p, x, y, w) => { const m = `ph${uid++}`; return `<svg x="${x}" y="${y}" width="${w}" height="${w * 1.25}" viewBox="0 0 200 250"><defs><radialGradient id="${m}g" cx="50%" cy="42%" r="58%"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="${m}"><rect width="200" height="250" fill="url(#${m}g)"/></mask></defs><image href="${esc(p.photo)}" width="200" height="250" preserveAspectRatio="xMidYMin slice" mask="url(#${m})"/></svg>`; };
-  const face = (p, x, y, w, opts = {}) => p.photo ? photo(p, x, y, w) : Portrait.svg(p, { backdrop: false, treatment: false, ...opts })
+  /** Nobody anyone has heard of: a shape, not an invented face. */
+  const shadow = (x, y, w) => `<g transform="translate(${x} ${y}) scale(${w / 100})" fill="#0a0808"><ellipse cx="50" cy="42" rx="19" ry="24"/><path d="M42 60h16v14c18 4 30 14 33 51H9c3-37 15-47 33-51z"/></g>`;
+  const face = (p, x, y, w, opts = {}) => p.unknown ? shadow(x, y, w) : p.photo ? photo(p, x, y, w) : Portrait.svg(p, { backdrop: false, treatment: false, ...opts })
     .replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${w * 1.25}" preserveAspectRatio="xMidYMid slice" `);
   const family = (year) => (year >= 2005 ? 'modern' : year >= 1993 ? 'nineties' : 'classic');
   const FAMILY_OF_GENRE = { action: 'action', thriller: 'horror', horror: 'horror', comedy: 'comedy', animation: 'comedy', romance: 'romance', drama: 'drama', 'sci-fi': 'scifi', scifi: 'scifi', fantasy: 'scifi' };
@@ -21,7 +23,7 @@ import * as Portrait from './portrait.js';
     const fill = light ? '#f4efe6' : '#1a1a1a';
     return `<g font-family="'Oswald',sans-serif" fill="${fill}" text-anchor="middle" opacity=".88">
       <text x="${W / 2}" y="${H - 34}" font-size="7.4" font-weight="500" letter-spacing=".4">${esc(f.studio.name.toUpperCase())} PRESENTS   ${esc(names)}</text>
-      <text x="${W / 2}" y="${H - 24}" font-size="5.6" font-weight="300" letter-spacing=".3" transform="scale(1 1.5)" transform-origin="${W / 2} ${H - 24}">${f.director ? `A ${esc(f.director.toUpperCase())} FILM   ` : ''}MUSIC BY HAL OSTROWSKI   PRODUCED BY MAE DUNMORE${f.director ? `   DIRECTED BY ${esc(f.director.toUpperCase())}` : ''}</text>
+      <text x="${W / 2}" y="${H - 24}" font-size="5.6" font-weight="300" letter-spacing=".3" transform="scale(1 1.5)" transform-origin="${W / 2} ${H - 24}">${f.director ? `A ${esc(f.director.toUpperCase())} FILM   ` : ''}${f.director ? `DIRECTED BY ${esc(f.director.toUpperCase())}` : ''}</text>
       </g><g transform="translate(${W - 34},${H - 22})"><rect width="24" height="13" fill="none" stroke="${fill}" stroke-width=".8"/><text x="12" y="9.6" font-family="'Oswald',sans-serif" font-weight="700" font-size="8.5" fill="${fill}" text-anchor="middle">${esc(f.rating)}</text></g>`;
   }
   const chrome = (id, a = '#ffffff', b = '#6b7fa3', c = '#20263a') =>
@@ -144,14 +146,15 @@ import * as Portrait from './portrait.js';
         return `<rect width="${W}" height="${H}" fill="#f4f1ea"/>${face(f.cast[0], -20, 20, 310)}
           <rect y="250" width="${W}" height="150" fill="#f4f1ea"/>
           ${as('Playfair')}<text x="${W / 2}" y="290" text-anchor="middle" font-family="'Playfair Display',serif" font-size="${fitTitle(f.title, 240, 26)}" fill="#1c1c1c">${esc(f.title)}</text>
-          <text x="${W / 2}" y="314" text-anchor="middle" font-family="'Oswald',sans-serif" font-size="8.5" fill="#6d1f1f" letter-spacing="1.5">“${esc(f.quote || 'A TRIUMPH')}”</text>
-          <text x="${W / 2}" y="326" text-anchor="middle" font-family="'Oswald',sans-serif" font-size="6.5" fill="#555" letter-spacing="1.5">${esc((f.quoteBy || 'HARRIET VANCE').toUpperCase())}</text>${billing(f, id, false)}`;
+          ${f.quote ? `<text x="${W / 2}" y="314" text-anchor="middle" font-family="'Oswald',sans-serif" font-size="8.5" fill="#6d1f1f" letter-spacing="1.5">“${esc(f.quote)}”</text>
+          <text x="${W / 2}" y="326" text-anchor="middle" font-family="'Oswald',sans-serif" font-size="6.5" fill="#555" letter-spacing="1.5">${esc((f.quoteBy || '').toUpperCase())}</text>` : ''}${billing(f, id, false)}`;
       },
     },
   };
 
   /** f: { title, tagline, genre, year, studio: {name}, cast: [person], director, rating, quote, quoteBy } */
-  function svg(f, opts = {}) {
+  function svg(film, opts = {}) {
+    const f = { ...film, tagline: film.tagline ?? '' };
     const fam = FAMILY_OF_GENRE[f.genre] || 'drama';
     const era = opts.family || family(f.year);
     const tpl = T[fam][era === 'nineties' ? 'modern' : era];

@@ -31,6 +31,7 @@ function createWindow() {
     minWidth: 1100,
     minHeight: 700,
     title: GAME_TITLE,
+    icon: join(__dirname, '../dist/icon.png'),
     backgroundColor: '#0a0808',
     autoHideMenuBar: true,
     webPreferences: {
