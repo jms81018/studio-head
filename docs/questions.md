@@ -55,8 +55,9 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    | Rising people | 30.6% | 69.8% | +$33M (±46) |
    | Stars at their peak | 37.6% | 73.8% | +$197M (±50) |
 
-   The stars' gain looks like better casting, not the contract: a bot that casts the same kind of stars without signing them does as well
-   (99 of 300 games so far, stars +$10M ±53 against it). Suggestion: switch on once that and rivals' deals are measured.
+   **The stars' gain is better casting, not the contract.** A bot that casts the same kind of stars without signing them makes just as much
+   (298 games: signing them is worth −$42M, ±43, against it). So contracts are a choice about who is available and at what price, not free
+   money. Suggestion: switch on signing once rivals' deals are measured.
 
 7. **Should television be switched on?** The first step is built and off. A trial bot running four shows at a major makes about $11M a year
    when it chooses well and $3M when it doesn't. The 300-game test comes next.
@@ -67,6 +68,8 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    probe the plan's starting numbers were far too generous: a license cost under $2M a film and the bot's profit roughly doubled, so
    these can't go on as planned. Two changes are in the 300-game test: prices up to five times higher, and a hero who sells
    less after each recent film ("tired", 0.5 a film over three years). The second isn't in the approved plan and needs the owner's yes.
+
+10. **Rivals dealing in rights** (`rights.rivals.enabled`): built and off. Measured after question 9 settles the prices.
 
 **A test thrown away.** The 300-game test of rivals changing the plan (Historical, Realistic, Chaos) finished, but a fault spoiled it: when a
 rival made one of the later "possible" films, our own film limit fell to a normal major's (6 instead of 18). The fault is fixed and tested. The
