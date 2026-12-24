@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import {
-  absWeek, campaignOf, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
+  absWeek, campaignOf, expectedCost, outlookFor, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
   trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming,
 } from '../../../engine';
 import { crowdLevel, dateLabel, money, personName, seasonLabel } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
+import { OutlookCard } from './OutlookCard';
 
 export const TRAILER_NOTE: Record<TrailerTiming, string> = {
   early: 'Shows the film months ahead. A strong film builds; a weak one is found out.',
@@ -35,6 +36,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
   const [draft, setDraft] = useState<CampaignChange>({});
   const [ending, setEnding] = useState(false);
   const weeks = useMemo(() => (p ? rivalWeeks(ctx, save, Math.max(p.schedule.ready, absWeek(save.date)), 30) : []), [ctx.db, save, p]);
+  const outlook = useMemo(() => (p && !p.result ? outlookFor(ctx, save, { ...p, marketing: draft.marketing ?? p.marketing, release: draft.release ?? p.release }, expectedCost(p) - p.marketing + (draft.marketing ?? p.marketing)) : undefined), [ctx.db, save, p, draft]);
   const back = <button className="h-btn ghost" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>;
   if (!p || p.result) return <div className="h-greenlight"><div className="h-sheet-head"><h1>The campaign</h1>{back}</div><p>This film has opened.</p></div>;
   const c = campaignOf(p);
@@ -122,6 +124,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
             {quote.wasted > 0 && <tr><td>Campaign money wasted</td><td className="bad">{money(quote.wasted)}</td></tr>}
             {tourTotal > 0 && c.tourRan === undefined && <tr><td>Tour, paid when it starts</td><td>{money(tourTotal)}</td></tr>}
           </tbody></table>
+          {outlook && <><h2>Outlook</h2><OutlookCard o={outlook} note={changed ? 'With the changes above.' : 'Moves as you change the spend or the date.'} /></>}
           {quote.problems.map((x) => <p key={x} className="bad">{x}</p>)}
           <button className="primary" disabled={!changed || quote.problems.length > 0} onClick={() => { g.changeCampaign(p.id, draft); setDraft({}); }}>Confirm changes</button>
           <h2>Shelve it</h2>

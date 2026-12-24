@@ -4,6 +4,7 @@ import { dateLabel, money, personName } from '../game/format';
 import { openingKey, useSeen } from '../game/seen';
 import { ctxOf, gameOf, useGame } from '../game/store';
 import { starOf, studioShort } from './Hub';
+import { OutlookCard } from './OutlookCard';
 import { FightBanner, RecordBanner, type TapeRow } from '../design/Banner';
 import { RecordPoster } from '../design/art';
 import { useSkin } from '../design/theme';
@@ -70,7 +71,7 @@ export function OpeningEvent({ productionId }: { productionId: string }) {
   const go = () => (beat.done ? setStage(stage + 1) : beat.finish());
 
   return (
-    <div className="ev" role="dialog" aria-label={`${e.title}: ${p.pitch.script.title}`}>
+    <div className={`ev${last ? ' ev-last' : ''}`} role="dialog" aria-label={`${e.title}: ${p.pitch.script.title}`}>
       <ol className="ev-stages">
           {STAGES.map((s, i) => <li key={s} className={i === stage ? 'on' : i < stage ? 'done' : ''} aria-current={i === stage ? 'step' : undefined}>{i < stage ? <button type="button" onClick={() => setStage(i)}>{s}</button> : s}</li>)}
         </ol>
@@ -197,16 +198,29 @@ function Fallout({ story, n }: { story: OpeningStory; n: number }) {
   const g = useGame();
   const db = ctxOf(g)!.db;
   const mark = (r: RecordNote, v: number) => (r.kind === 'opening' ? money(v) : v);
+  const o = story.outlook;
+  const d = story.director;
   const col = (i: number) => `ev-fall ${n > i ? '' : 'wait'}`;
   return (
+    <>
+    {o && <div className={`ev-money ${n > 0 ? '' : 'wait'}`}>
+      <div>
+        <h3>{o.profit.mid < 0 ? 'Projected loss' : 'Projected profit'}</h3>
+        <b className={`ev-sum ${o.profit.mid < 0 ? 'l' : 'w'}`}>{o.profit.mid < 0 ? '−' : '+'}{money(Math.abs(o.profit.mid))}</b>
+        <p>On {money(o.cost)} spent, once every ticket, tape and TV sale is in.</p>
+      </div>
+      <div><h3>The rest of the run</h3><OutlookCard o={o} night /></div>
+      <div className="ev-chair"><h3>The chairman</h3><p>{story.chairman}</p></div>
+    </div>}
     <div className="ev-falls">
       <div className={col(0)}>
-        <h3>The stars</h3>
+        <h3>The stars and the director</h3>
         {story.stars.length ? story.stars.slice(0, 6).map((s) => {
           const who = db.actors[s.personId] ?? db.directors[s.personId];
           const up = s.to > s.from;
-          return <div key={s.personId + s.stat} className="ev-move"><span className={up ? 'w' : 'l'}>{up ? '▲' : '▼'}</span><span>{who ? personName(who) : 'Someone'}<em>{STAT[s.stat] ?? s.stat}</em></span><b>{s.from} → {s.to}</b></div>;
-        }) : <p>Nobody's standing moved.</p>}
+          return <div key={s.personId + s.stat} className="ev-move"><span className={up ? 'w' : 'l'}>{up ? '▲' : '▼'}</span><span>{who ? personName(who) : 'Someone'}<em>{STAT[s.stat] ?? s.stat}{s.fee && money(s.fee.from) !== money(s.fee.to) && `; asks ${money(s.fee.to)}, was ${money(s.fee.from)}`}</em></span><b>{s.from} → {s.to}</b></div>;
+        }) : <p>No star's standing moved.</p>}
+        {d && db.directors[d.personId] && <p><b>{personName(db.directors[d.personId]!)}</b> {d.films === 0 ? `has a first film in the book, reviewed at ${d.critic}.` : `earned reviews of ${d.critic}, against ${d.average} on average before. ${d.place === 1 ? 'Their best yet.' : d.place > d.films ? 'Their worst yet.' : `No. ${d.place} of their ${d.films + 1} films.`}`}</p>}
       </div>
       <div className={col(1)}>
         <h3>The record book</h3>
@@ -229,5 +243,6 @@ function Fallout({ story, n }: { story: OpeningStory; n: number }) {
         {!story.headlines.length && !story.gossip.length && <p>Not a word in print.</p>}
       </div>
     </div>
+    </>
   );
 }

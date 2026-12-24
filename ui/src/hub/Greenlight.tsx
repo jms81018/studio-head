@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
-import { absWeek, fromAbsWeek, greenlightCosts, ratingEffects, scheduleFor, type CastSlot } from '../../../engine';
+import { absWeek, earliestRelease, fromAbsWeek, greenlightCosts, ratingEffects, outlookFor, scheduleFor, suggestedMarketing, type CastSlot } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame, type Phase } from '../game/store';
 import { FilmPoster, posterOfScript } from '../design/art';
+import { OutlookCard } from './OutlookCard';
 import { CastStep, DirectorStep, PitchStep, ProductionStep, ReleaseStep } from '../play/steps';
 
 const STEPS: { phase: Phase; label: string }[] = [
@@ -22,6 +23,18 @@ export function GreenlightFlow() {
       pitch: d.offer.pitch, directorId: d.directorId ?? '', cast, budget: d.offer.budgetNeeded * d.budgetRatio, marketing: d.marketing ?? 0,
     });
   }, [ctx?.db, g.save, g.draft]);
+  // What it has to make and probably will. Until they are chosen: the first free date and a normal campaign.
+  const outlook = useMemo(() => {
+    const d = g.draft;
+    if (!ctx || !g.save || !d.offer || !costs || !d.directorId || !d.cast.some((c) => c && (c.role === 'lead' || c.role === 'voice'))) return null;
+    const { script } = d.offer.pitch;
+    const release = d.release ?? earliestRelease(ctx, g.save, script);
+    const marketing = d.marketing ?? suggestedMarketing(ctx, ctx.db.genres[script.genre]!, script.scope, release.year);
+    return outlookFor(ctx, g.save, {
+      pitch: d.offer.pitch, cast: d.cast.filter((c): c is CastSlot => c !== null), budget: d.offer.budgetNeeded * d.budgetRatio, marketing, release, greenlit: g.save.date, beatIds: d.beatIds,
+      ...(d.content ? { content: d.content } : {}),
+    }, costs.total - costs.marketing + marketing);
+  }, [ctx?.db, g.save, g.draft, costs]);
   if (!ctx || !g.save) return null;
   const stepIdx = Math.max(0, STEPS.findIndex((s) => s.phase === g.phase));
   const phase = STEPS[stepIdx]!.phase;
@@ -42,6 +55,7 @@ export function GreenlightFlow() {
       </div>
 
       <aside className="sheet panel">
+        {outlook && <><h2>Outlook</h2><OutlookCard o={outlook} note={!d.release || d.marketing === undefined ? 'With a normal campaign on the first free date until you choose.' : 'From the readers\u2019 grade, the cast, the campaign and the calendar.'} /></>}
         <h2>Greenlight sheet</h2>
         {d.offer ? (
           <FilmPoster title={d.offer.pitch.script.title} genreId={d.offer.pitch.script.genre} year={(d.release ?? g.save.date).year}

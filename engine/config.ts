@@ -352,6 +352,7 @@ export const BalanceConfig = z.object({
     inboxKeep: z.number().int().min(10).max(500), simUntilMaxWeeks: z.number().int().min(1).max(260),
     newActorsPerYear: z.number().int().min(0).max(200), newDirectorsPerYear: z.number().int().min(0).max(50),
     heatScale: z.number().min(1).max(60), crowdScale: z.number().min(1).max(60),
+    outlook: z.object({ samples: z.number().int().min(50).max(5000), critic: z.number(), perGrade: z.number(), criticSd: z.number().min(0), audience: z.number(), link: z.number(), audienceSd: z.number().min(0) }),
   }),
   casting: z.object({
     ensembles: z.boolean(), overlap: z.boolean(), rivalCasts: z.boolean(), scaleFees: z.boolean(), belowLeadPay: z.number().positive(),

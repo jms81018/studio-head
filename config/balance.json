@@ -567,6 +567,8 @@
     "peopleRecords": true,
     "pitchDeskEveryWeeks": 6,
     "chartSize": 10,
+    "_outlook": "Break-even figures and expected ranges, shown on screen only. A film with a B- script is expected to score `critic` with critics (sd criticSd) and `audience` with audiences, perGrade more for each grade above; audiences follow critics by `link`, plus audienceSd of their own. Fitted to played games; change it when quality is retuned.",
+    "outlook": { "samples": 300, "critic": 65, "perGrade": 3.2, "criticSd": 13, "audience": 72, "link": 0.4, "audienceSd": 6.5 },
     "_friday": "Opening weekend as told on screen only: Friday's share of the weekend, and how far that share wanders, so the Friday projection can miss. Never touches the money.",
     "fridayShare": 0.36,
     "fridayFog": 0.07,

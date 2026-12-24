@@ -48,6 +48,7 @@ export * from './play/scripts';
 export * from './play/own';
 export * from './play/whatif';
 export * from './play/drift';
+export * from './play/outlook';
 export * from './play/timeline';
 export * from './world/whatif';
 export * from './content/scenarios';

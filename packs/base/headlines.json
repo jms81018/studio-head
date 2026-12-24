@@ -1189,5 +1189,33 @@
     "‘{title}’ gets its green light at last: {studio} aims for {now}",
     "Years of talk, now a date: ‘{title}’ opens in {now}",
     "{studio} says yes to ‘{title}’"
+  ],
+  "chairman_smash": [
+    "“{amount} clear, if this holds. Tell {star} I'd like lunch. Tell the bank I'm busy.”",
+    "“I had the number read to me twice. {amount}. Start on the next one tonight.”",
+    "“Whatever you did on ‘{title}’, write it down before you forget it.”",
+    "“My wife's dentist has seen it. Everyone's dentist has seen it. {amount}. Well done.”"
+  ],
+  "chairman_hit": [
+    "“{amount} up by the end of it, they tell me. That's what the building is for.”",
+    "“A good weekend. Don't frame the figures yet, but buy the frame.”",
+    "“‘{title}’ pays for two of your bad ideas. Choose them carefully.”",
+    "“{amount}. I can take that upstairs without a speech.”"
+  ],
+  "chairman_fine": [
+    "“It washes its face. {amount} over, if the crowd keeps coming. I've had worse Mondays.”",
+    "“{cost} out, {cost} and a bit back. Nobody gets a statue for that, and nobody gets a call from me.”",
+    "“‘{title}’ will do. I'd like the next one to do more than that.”"
+  ],
+  "chairman_loss": [
+    "“We'll be {amount} short on ‘{title}’. I can explain that once. Not twice.”",
+    "“People liked it, you say. I'd have liked {amount}.”",
+    "“{amount} down. What did we learn, and could we have learned it cheaper?”"
+  ],
+  "chairman_disaster": [
+    "“{amount}. Gone. Close the door behind you, and sit.”",
+    "“I've read the figures for ‘{title}’. I'd rather not read them again. {amount}.”",
+    "“We spent {cost} on this. For that I could have bought every one of those people dinner.”",
+    "“The board will ask me about ‘{title}’. I'm going to tell them to ask you.”"
   ]
 }

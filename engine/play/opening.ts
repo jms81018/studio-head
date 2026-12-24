@@ -10,6 +10,8 @@ import { goalMet, typicalOpenings } from '../sim/board';
 import type { SimContext } from '../sim/quality';
 import { clamp } from '../sim/util';
 import { Rng } from '../rng/rng';
+import { actorFee } from '../sim/salary';
+import { openingOutlook, type Outlook } from './outlook';
 import { historyFilms, recordValue, type RecordKind } from '../world/records';
 import { playContext } from './desk';
 import { crowdReaction, feudRecord, rivalFor, trackingFor, weekendChart, type Feud, type MainEvent, type Tracking } from './paper';
@@ -31,6 +33,12 @@ export interface RecordNote {
   old: { title: string; year: number; value: number; studioId: string };
 }
 
+/** What the film did for its director: these reviews beside the films they made before. */
+export interface DirectorNote { personId: string; critic: number; films: number; average: number; place: number }
+
+/** How the chairman takes the projected return (cost back = 1). */
+const moodOf = (roi: number) => (roi >= 2.5 ? 'smash' : roi >= 1.5 ? 'hit' : roi >= 1 ? 'fine' : roi >= 0.75 ? 'loss' : 'disaster');
+
 export interface BoardNote { goal: string; text: string; tone: 'good' | 'bad' | 'plain' }
 
 export interface OpeningStory {
@@ -46,7 +54,11 @@ export interface OpeningStory {
   exitLine: string;
   /** Place on the weekend chart (null if off it). */
   rank: number | null;
-  stars: { personId: string; stat: string; from: number; to: number; reason: string }[];
+  stars: { personId: string; stat: string; from: number; to: number; reason: string; /** An actor's asking price for a lead, before and after. */ fee?: { from: number; to: number } }[];
+  /** The money as it looks on opening night, and what the chairman makes of it. */
+  outlook?: Outlook;
+  chairman: string;
+  director?: DirectorNote;
   records: RecordNote[];
   /** Records this film gave its people and the studio that week, and the ones they are now close to. */
   people: PeopleNote[];
@@ -113,6 +125,14 @@ export function openingStory(base: SimContext, game: Game, productionId: string)
     const from = stars.get(key)?.from ?? Math.round((personStatsAt(ctx.cfg, person, p.release, before.statChanges).stats as Record<string, number>)[c.stat] ?? 0);
     stars.set(key, { personId: c.personId, stat: c.stat, from, to: Math.round(clamp((stars.get(key)?.to ?? from) + c.delta, 1, 100)), reason: c.reason });
   }
+  for (const s of stars.values()) {
+    const a = s.stat === 'draw' && s.from !== s.to ? ctx.db.actors[s.personId] : undefined;
+    if (a) s.fee = { from: actorFee(before, a, 'lead', p.release), to: actorFee(ctx, a, 'lead', p.release) };
+  }
+  const outlook = openingOutlook(before, beforePlay, p);
+  const helm = ctx.db.directors[p.directorId];
+  const history = historyFilms(ctx.db, world, play.startYear);
+  const earlier = history.filter((f) => f.id !== r.record.id && absWeek({ year: f.year, week: f.week }) < now && f.credits.some((c) => c.role === 'director' && c.personId === p.directorId));
 
   const board: BoardNote[] = [];
   const b = play.board;
@@ -147,9 +167,15 @@ export function openingStory(base: SimContext, game: Game, productionId: string)
     exitLine: freshHeadline(ctx.db, new Rng(`${play.saveSeed}:exit:${p.id}`), `exit_poll_${mood}`, {
       title: r.title, star: lead ? lead.name.billing ?? `${lead.name.first} ${lead.name.last}` : 'the lead',
     }, new Set()),
+    ...(outlook ? { outlook } : {}),
+    chairman: freshHeadline(ctx.db, new Rng(`${play.saveSeed}:chairman:${p.id}`), `chairman_${moodOf(1 + (outlook?.profit.mid ?? 0) / Math.max(1, outlook?.cost ?? 1))}`, {
+      title: r.title, amount: moneyText(Math.abs(outlook?.profit.mid ?? 0)), cost: moneyText(outlook?.cost ?? 0), director: helm ? helm.name.billing ?? `${helm.name.first} ${helm.name.last}` : 'the director',
+      star: lead ? lead.name.billing ?? `${lead.name.first} ${lead.name.last}` : 'the lead',
+    }, new Set()),
+    ...(helm ? { director: { personId: helm.id, critic: r.criticScore, films: earlier.length, average: earlier.length ? Math.round(earlier.reduce((t, f) => t + f.criticScore, 0) / earlier.length) : 0, place: 1 + earlier.filter((f) => f.criticScore > r.criticScore).length } } : {}),
     rank: weekendChart(ctx, game, p.release).find((x) => x.productionId === p.id)?.rank ?? null,
     stars: [...stars.values()].filter((s) => s.to !== s.from).sort((x, y) => Math.abs(y.to - y.from) - Math.abs(x.to - x.from)),
-    records: recordsBroken(historyFilms(ctx.db, world, play.startYear), r.record),
+    records: recordsBroken(history, r.record),
     people: peopleNotes(ctx, game, r.record),
     board, ...(b && board.length ? { confidence: b.confidence } : {}),
     gossip: (play.gossip?.rumors ?? []).filter((x) => x.settled && x.settledWeek === now && ids.has(x.subject))
