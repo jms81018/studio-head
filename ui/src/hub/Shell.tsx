@@ -1,3 +1,4 @@
+import { logoUrl, StudioPlate } from '../design/art';
 import { useEffect, useMemo, useState } from 'react';
 import { absWeek, boardMood, committedSpend, filmsInProgress, filmCap, ledgerProfit, moneyOwed, openIncidents } from '../../../engine';
 import { useSkin } from '../design/theme';
@@ -42,7 +43,7 @@ export function TopBar({ alerts }: { alerts: number }) {
   return (
     <header className="topbar">
       <div className="tb-line">
-        <span className="tb-studio" style={{ borderLeftColor: studio.colors.primary === '#111111' ? studio.colors.secondary : studio.colors.primary }}>{studio.name}</span>
+        <span className="tb-studio" style={{ borderLeftColor: studio.colors.primary === '#111111' ? studio.colors.secondary : studio.colors.primary }}>{logoUrl(studio, save.date) && <StudioPlate studio={studio} date={save.date} short className="logochip" />}{studio.name}</span>
         <b>{dateLabel(save.date)} · week {save.date.week}</b>
         <span><span>Cash</span><b className={save.cash < 0 ? 'bad' : ''}>{money(save.cash)}</b></span>
         <span><span>Owed to us</span><b>{money(moneyOwed(save))}</b></span>

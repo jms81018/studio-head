@@ -32,6 +32,9 @@ export function simplePlan(ctx: SimContext, play: PlaySave, maxShareOfCash = 0.6
   for (const offer of [...own, ...offers]) {
     const project = own.find((p) => p === offer);
     if (GRADES.indexOf(offer.pitch.coverage) > GRADES.indexOf('C')) continue;
+    // Out of reach before anyone is paid: don't bother casting it.
+    const g0 = ctx.db.genres[offer.pitch.script.genre]!;
+    if (offer.budgetNeeded + suggestedMarketing(ctx, g0, offer.pitch.script.scope, play.date.year) > play.cash * maxShareOfCash) continue;
     const plan = draftPlan(play, offer.pitch, offer.budgetNeeded);
     const directors = directorOptions(ctx, play, plan).filter((d) => !d.busy);
     const director = directors.find((d) => d.director.id === project?.directorId) ?? directors[0];

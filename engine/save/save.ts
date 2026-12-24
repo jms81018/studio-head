@@ -104,6 +104,7 @@ const PlaySaveSchema = z.object({
   development: z.array(z.lazy(() => OfferSchema.extend({
     bought: GameDate, commissioned: z.boolean().optional(), director: z.object({ id: z.string(), fee: z.number() }).optional(),
   }))),
+  planned: z.boolean().optional(),
   projects: z.array(z.lazy(() => OfferSchema.extend({
     planId: z.string(), release: GameDate, directorId: z.string().optional(), partners: z.array(z.string()), arrived: GameDate, paid: z.literal(true).optional(),
     cast: z.array(z.object({ personId: z.string(), role: z.enum(['lead', 'co_lead', 'supporting', 'ensemble', 'cameo', 'voice']), characterId: z.string().optional(), partId: z.string().optional(), as: z.string().optional() })),

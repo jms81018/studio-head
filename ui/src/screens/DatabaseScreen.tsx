@@ -1,4 +1,4 @@
-import { textOn } from '../game/format';
+import { logoUrl, StudioPlate } from '../design/art';
 import { useMemo, useState } from 'react';
 import {
   genreSkills,
@@ -70,7 +70,7 @@ export function DatabaseScreen({ res }: { res: LoadResult }) {
       </div>
       {view === 'actors' && <ActorsView res={res} year={year} history={history} />}
       {view === 'directors' && <DirectorsView res={res} year={year} history={history} />}
-      {view === 'studios' && <StudiosView res={res} />}
+      {view === 'studios' && <StudiosView res={res} year={year} />}
       {view === 'source' && <SourceView res={res} year={year} nameOf={nameOf} portrayals={portrayals} />}
       {view === 'universes' && <UniversesView res={res} nameOf={nameOf} />}
       {view === 'characters' && <CharactersView res={res} nameOf={nameOf} portrayals={portrayals} />}
@@ -224,7 +224,7 @@ function PersonCard({ person, kind, res, credits, year }: {
   );
 }
 
-function StudiosView({ res }: { res: LoadResult }) {
+function StudiosView({ res, year }: { res: LoadResult; year: number }) {
   return (
     <section className="panel">
       <h2>Studios</h2>
@@ -234,7 +234,7 @@ function StudiosView({ res }: { res: LoadResult }) {
           const specialties = Object.entries(s.genreSpecialties).sort((a, b) => b[1] - a[1]).map(([g]) => res.db.genres[g]?.name ?? g);
           return (
             <div key={s.id} className="studio" style={{ borderColor: s.colors.primary }}>
-              <div className="studio-name" style={{ background: s.colors.primary, color: textOn(s.colors.primary, s.colors.secondary) }}>{s.name}</div>
+              <StudioPlate studio={s} date={{ year, week: 1 }} className="studio-name" />{logoUrl(s, { year, week: 1 }) && <b>{s.name}</b>}
               <div className="kicker">{p?.specialty}</div>
               <div className="sub">{words(s.tier)} · est. {s.founded} · {money(s.cash)} · prestige {s.prestige} · reach {s.distribution.domestic}/{s.distribution.international}</div>
               <p>{s.bio}</p>

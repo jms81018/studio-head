@@ -443,7 +443,18 @@ function setPath(obj: Record<string, unknown>, dotted: string, value: unknown) {
 }
 
 /** Turn a pack-relative portrait path into a packs-root-relative asset key, or drop it if the file is missing. */
-function resolvePortrait(rec: { portrait?: string }, dir: string, fileSet: Set<string>, pid: string, file: string, issues: LoadIssue[]) {
+/** Portraits and logos: pack-relative paths become asset keys; missing files are dropped with a warning. */
+function resolvePortrait(rec: { portrait?: string; logo?: string; logos?: { image: string }[] }, dir: string, fileSet: Set<string>, pid: string, file: string, issues: LoadIssue[]) {
+  if (rec.logo && !rec.logo.startsWith(dir + '/')) {
+    if (fileSet.has(rec.logo)) rec.logo = `${dir}/${rec.logo}`;
+    else { issues.push({ severity: 'warning', pack: pid, file, message: `logo "${rec.logo}" not found; the studio's name will be used` }); delete rec.logo; }
+  }
+  if (rec.logos) rec.logos = rec.logos.flatMap((l) => {
+    if (l.image.startsWith(dir + '/')) return [l];
+    if (fileSet.has(l.image)) return [{ ...l, image: `${dir}/${l.image}` }];
+    issues.push({ severity: 'warning', pack: pid, file, message: `logo "${l.image}" not found; ignored` });
+    return [];
+  });
   if (!rec.portrait) return;
   if (rec.portrait.startsWith(dir + '/')) return; // already resolved
   if (!fileSet.has(rec.portrait)) {

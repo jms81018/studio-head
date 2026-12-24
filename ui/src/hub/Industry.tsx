@@ -1,10 +1,12 @@
+import { posterFor } from '../../../engine';
+import { logoUrl, posterOfRecord, PosterThumb, StudioPlate } from '../design/art';
 import { useMemo, useState } from 'react';
 import {
   comingFrom, feudRecord, fromAbsWeek, industryYear, isWorking, studioFilms, type FilmToDate, type IndustryRow,
   leadOnFilm,
 } from '../../../engine';
 import { SortHead, Stat } from '../components/bits';
-import { dateLabel, money, textOn } from '../game/format';
+import { dateLabel, money } from '../game/format';
 import { ctxOf, gameOf, useGame } from '../game/store';
 import { PersonLink } from './Talent';
 
@@ -73,7 +75,7 @@ export function Industry() {
           return (
             <tr key={r.studio.id} className={`link ${r.studio.id === save.studioId ? 'you' : ''}`} onClick={() => g.setView({ kind: 'studio', studioId: r.studio.id })}>
               <td>{r.rank}{move !== 0 && <i className={`trend ${move > 0 ? 'good' : 'bad'}`} title={`${r.lastRank}${r.lastRank === 1 ? 'st' : r.lastRank === 2 ? 'nd' : r.lastRank === 3 ? 'rd' : 'th'} the year before`}>{move > 0 ? `▲${move}` : `▼${-move}`}</i>}</td>
-              <td><Swatch id={r.studio.id} /><b><StudioLink id={r.studio.id} /></b><div className="sub">{TIER[r.studio.tier]}</div></td>
+              <td>{logoUrl(r.studio, save.date) ? <StudioPlate studio={r.studio} date={save.date} short className="logochip" /> : <Swatch id={r.studio.id} />}<b><StudioLink id={r.studio.id} /></b><div className="sub">{TIER[r.studio.tier]}</div></td>
               <td>{topGenres(r, ctx.db.genres)}</td>
               <td className="r">{r.releases ? money(r.gross) : '—'}</td>
               <td className="wide"><span className="sharebar"><i style={{ width: `${(100 * r.gross) / top}%` }} /></span><span className="sub">{pct(r.share)}</span></td>
@@ -128,7 +130,7 @@ export function StudioPage({ studioId }: { studioId: string }) {
   return (
     <div className="h-sheet h-page person studiopage">
       <div className="h-sheet-head">
-        <span className="studio-plate" style={{ background: studio.colors.primary, color: textOn(studio.colors.primary, studio.colors.secondary) }}>{studio.shortName}</span>
+        <StudioPlate studio={studio} date={save.date} short className="studio-plate" />
         <div>
           <div className="h-kicker">{TIER[studio.tier]}{ours && ' · yours'}</div>
           <h1>{studio.name}</h1>
@@ -154,7 +156,7 @@ export function StudioPage({ studioId }: { studioId: string }) {
             const dir = f.people.find((b) => b.role === 'director');
             return (
               <div key={f.id} className="comingrow"><span>{dateLabel(fromAbsWeek(f.week)).replace(/,.*/, '')}</span>
-                <div><b>{f.title}</b> <span className="sub">{ctx.db.genres[f.genre]?.name}</span>{(lead || dir) && <div className="sub">{lead && <PersonLink id={lead.personId} />}{lead && dir && ', '}{dir && <>directed by <PersonLink id={dir.personId} /></>}</div>}</div></div>
+                <div><PosterThumb db={ctx.db} poster={posterFor(ctx.db, { id: f.id, title: f.title })} /><b>{f.title}</b> <span className="sub">{ctx.db.genres[f.genre]?.name}</span>{(lead || dir) && <div className="sub">{lead && <PersonLink id={lead.personId} />}{lead && dir && ', '}{dir && <>directed by <PersonLink id={dir.personId} /></>}</div>}</div></div>
             );
           }) : <p className="h-empty">Nothing dated.</p>}
         </section>
@@ -187,7 +189,7 @@ export function StudioPage({ studioId }: { studioId: string }) {
             const mine = save.films.some((x) => x.id === f.id);
             return (
               <tr key={f.id} className={mine ? 'link' : ''} onClick={() => mine && g.setView({ kind: 'results', filmId: f.id })}>
-                <td>{dateLabel({ year: f.year, week: f.week })}</td><td><b>{f.title}</b>{partners.length > 0 && <span className="sub"> with {partners.join(', ')}</span>}</td><td>{ctx.db.genres[f.genre]?.name}</td><td>{f.rating}</td>
+                <td>{dateLabel({ year: f.year, week: f.week })}</td><td><PosterThumb db={ctx.db} poster={posterOfRecord(ctx.db, f)} /><b>{f.title}</b>{partners.length > 0 && <span className="sub"> with {partners.join(', ')}</span>}</td><td>{ctx.db.genres[f.genre]?.name}</td><td>{f.rating}</td>
                 <td>{lead ? lead.id ? <PersonLink id={lead.id} /> : lead.name : <span className="sub">Unknowns</span>}</td><td className="r">{money(f.opening)}</td>
                 <td className="r">{money(worldwide)}{running && <span className="sub"> so far</span>}</td><td className="r">{f.criticScore}</td><td className="r">{f.audienceScore}</td>
               </tr>

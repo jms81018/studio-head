@@ -1,18 +1,19 @@
 /**
- * Art packs: portraits kept apart from the people they show. Any pack may hold images/people/<key>.jpg (or .png, .webp), where the key is
+ * Art packs: pictures kept apart from what they show. Any pack may hold images/people/<key>.jpg (or .png, .webp), where the key is
  *  - the person's source id (ext.source, e.g. "q123"), the same in every pack that has them, or
  *  - their record id with ":" written "__", e.g. "base__actor.dana_whitlock".
+ * Film posters (images/posters/) and studio logos (images/logos/) work the same way, keyed by record id: "base__film.dead_reckoning".
  * The loader matches them by key once all packs are in, so one art pack serves every era pack, and rebuilding a
  * database never touches its pictures. Later packs win; the player's own pictures load last.
  * Pure: no file system.
  */
 import { z } from 'zod';
-import type { Actor, Director } from '../model/entities';
+import type { Actor, Director, PlannedFilm, Studio } from '../model/entities';
 import { PACK_FORMAT_VERSION, PackManifest, type Database } from '../model/pack';
 
 type Person = Actor | Director;
 
-export const ART_IMAGE_RE = /^images\/people\/[a-z0-9_.-]+\.(png|jpe?g|webp)$/;
+export const ART_IMAGE_RE = /^images\/(?:people|posters|logos)\/[a-z0-9_.-]+\.(png|jpe?g|webp)$/;
 export const MY_PICTURES = 'my-pictures';
 
 /** credits.json in an art pack: who made each picture and on what terms. `hidden` turns down another pack's picture. */
@@ -35,16 +36,41 @@ export function artKey(p: Person): string {
   const s = p.ext?.source;
   return typeof s === 'string' && /^[a-z0-9_-]+$/i.test(s) ? s.toLowerCase() : p.id.toLowerCase().replace(':', '__');
 }
+/** The key a film's poster or a studio's logo is saved under. */
+export const recordKey = (id: string) => id.toLowerCase().replace(':', '__');
+/** A logo used from a date on is saved as "<key>.from-2020" or "<key>.from-2020-06". */
+const DATED_LOGO = /^(.+)\.from-(\d{4})(?:-(\d{2}))?$/;
+export const datedLogoKey = (id: string, from: number, month = 1) => `${recordKey(id)}.from-${from}${month > 1 ? `-${String(month).padStart(2, '0')}` : ''}`;
+
+/** The logo a studio uses on a date: the latest one that has started, else its undated logo, else its earliest. */
+export function logoAt(studio: Pick<Studio, 'logo' | 'logos'>, date: { year: number; week: number }): string | undefined {
+  const at = date.year * 12 + Math.floor(((date.week - 1) * 12) / 52);
+  const list = [...(studio.logos ?? [])].sort((a, b) => a.from - b.from || a.month - b.month);
+  return list.filter((l) => l.from * 12 + l.month - 1 <= at).at(-1)?.image ?? studio.logo ?? list[0]?.image;
+}
 const keysOf = (p: Person) => [p.id.toLowerCase().replace(':', '__'), artKey(p)];
 
 const keyOfPath = (path: string) => path.slice(path.lastIndexOf('/') + 1, path.lastIndexOf('.')).toLowerCase();
 
 /** Give everyone the picture an art pack has for them. One a data pack set itself stays, unless the player chose another. */
 export function applyArt(db: Database, packs: readonly { dir: string; files: readonly string[]; credits: ArtCredits; mine?: boolean }[]): number {
-  const art = new Map<string, { path?: string; credit?: ArtCredit | undefined; mine: boolean }>();
+  type Art = Map<string, { path?: string; credit?: ArtCredit | undefined; mine: boolean }>;
+  const art: Art = new Map(), posters: Art = new Map(), logos: Art = new Map();
   for (const p of packs) {
     for (const [k, c] of Object.entries(p.credits)) if (c.hidden) art.set(k.toLowerCase(), { mine: !!p.mine });
-    for (const f of p.files) if (ART_IMAGE_RE.test(f)) art.set(keyOfPath(f), { path: `${p.dir}/${f}`, credit: p.credits[keyOfPath(f)], mine: !!p.mine });
+    for (const f of p.files) if (ART_IMAGE_RE.test(f)) (f.startsWith('images/people/') ? art : f.startsWith('images/posters/') ? posters : logos).set(keyOfPath(f), { path: `${p.dir}/${f}`, credit: p.credits[keyOfPath(f)], mine: !!p.mine });
+  }
+  for (const table of [db.films, db.planned_films]) for (const f of Object.values(table)) { const a = posters.get(recordKey(f.id)); if (a) f.poster = a.path!; }
+  const dated = new Map<string, NonNullable<Studio['logos']>>();
+  for (const [k, a] of logos) {
+    const m = DATED_LOGO.exec(k);
+    if (m) dated.set(m[1]!, [...(dated.get(m[1]!) ?? []), { from: Number(m[2]), month: Number(m[3] ?? 1), image: a.path! }]);
+  }
+  for (const s of Object.values(db.studios)) {
+    const a = logos.get(recordKey(s.id));
+    if (a && (!s.logo || a.mine)) s.logo = a.path!;
+    const d = dated.get(recordKey(s.id));
+    if (d && !s.logos) s.logos = d;
   }
   if (!art.size) return 0;
   let n = 0;
@@ -62,6 +88,29 @@ export function applyArt(db: Database, packs: readonly { dir: string; files: rea
 /** "Photo: Ada Quill, CC BY-SA 4.0". */
 export function creditLine(c: ArtCredit): string {
   return `Photo: ${[c.author, c.license].filter(Boolean).join(', ') || 'yours'}`;
+}
+
+const byTitle = new WeakMap<object, Map<string, PlannedFilm>>();
+function plansByTitle(plans: Record<string, PlannedFilm>) {
+  let m = byTitle.get(plans);
+  if (!m) byTitle.set(plans, (m = new Map(Object.values(plans).map((f) => [f.title, f]))));
+  return m;
+}
+
+/**
+ * The poster an art pack has for a film. A planned film's shows who is in it and what it is called, so once it has been
+ * retitled or its lead recast, it no longer fits (undefined: the game draws its own).
+ */
+export function posterFor(db: Pick<Database, 'films' | 'planned_films' | 'actors'>, f: { id?: string | undefined; planId?: string | undefined; title: string; leadIds?: readonly string[] | undefined }): string | undefined {
+  const past = f.id ? db.films[f.id] : undefined;
+  if (past) return past.poster;
+  // One of the player's own films carries a production id: its title leads back to the plan.
+  const plan: PlannedFilm | undefined = db.planned_films[f.planId ?? f.id ?? ''] ?? plansByTitle(db.planned_films).get(f.title);
+  if (!plan?.poster || plan.title !== f.title) return undefined;
+  const lead = plan.credits.find((c) => c.role === 'lead' || c.role === 'voice');
+  if (!lead || !f.leadIds?.length) return plan.poster;
+  const same = f.leadIds.some((id) => (lead.personId ? id === lead.personId : db.actors[id] && fullName(db.actors[id]) === lead.name));
+  return same ? plan.poster : undefined;
 }
 
 /** Words of a name, without accents, dots or capitals. */
@@ -108,5 +157,5 @@ export function matchArt(files: readonly string[], people: readonly Person[]): A
 /** The credits as text, to go with the pictures. */
 export function creditsText(credits: ArtCredits): string {
   const rows = Object.entries(credits).filter(([, c]) => !c.hidden && c.license).sort(([, a], [, b]) => (a.name ?? '').localeCompare(b.name ?? ''));
-  return ['Photo credits', '', ...rows.map(([k, c]) => [`${c.name ?? k}`, `  ${c.author ?? 'unknown author'}, ${c.license}${c.licenseUrl ? ` (${c.licenseUrl})` : ''}`, `  ${c.source ?? ''}${c.changes ? ` (${c.changes})` : ''}`].join('\n')), ''].join('\n');
+  return ['Picture credits', '', ...rows.map(([k, c]) => [`${c.name ?? k}`, `  ${c.author ?? 'unknown author'}, ${c.license}${c.licenseUrl ? ` (${c.licenseUrl})` : ''}`, `  ${c.source ?? ''}${c.changes ? ` (${c.changes})` : ''}`].join('\n')), ''].join('\n');
 }

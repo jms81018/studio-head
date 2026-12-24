@@ -97,7 +97,7 @@ const audit = (hub) => {
     await step('hub-first', async () => {}, true);
     await tool('Greenlight');
     await step('greenlight-1-script', () => page.click('.pitch >> nth=0'));
-    await step('greenlight-2-director', async () => { await btn(/Buy the script/).click(); await page.click('table.pick tbody tr:not(.dim) >> nth=0'); });
+    await step('greenlight-2-director', async () => { await btn(/Buy the script|Develop it/).click(); await page.click('table.pick tbody tr:not(.dim) >> nth=0'); });
     await step('greenlight-3-cast', async () => {
       await btn(/Cast the film/).click();
       for (let i = 0; i < await page.locator('.part').count(); i++) { await page.locator('.part').nth(i).click(); await page.locator('table.pick tbody tr:not(.dim):not(.sel)').first().click(); }

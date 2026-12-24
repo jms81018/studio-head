@@ -19,6 +19,8 @@ export interface StudioChoice { name: string; shortName?: string; tier?: Studio[
   /** Producers: films to count as its own that the source doesn't credit to it; with onlyTitles, exactly these. */
   titles?: string[];
   onlyTitles?: boolean;
+  /** Its logos by date, as Wikipedia or Commons file names (tools/import/posters.ts): each is used from its date until the next. */
+  logos?: { from: string; file: string }[];
 }
 
 /** "Bluebell Pictures", "Bluebell Films" and "Bluebell Releasing" are one company. */

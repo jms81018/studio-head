@@ -148,6 +148,11 @@ describe('your own planned films', () => {
     const raw = JSON.parse(JSON.stringify(toSaveFile(g.play, res.packs, 'x', 'x', g.world)));
     const back = readSaveFile(raw, res.packs).save;
     expect(back.play.projects).toEqual(g.play.projects);
+    // Nothing a game needs may be dropped on the way through a file.
+    expect(back.play).toEqual(JSON.parse(JSON.stringify(g.play)));
+    let on = g;
+    for (let i = 0; i < 12; i++) on = week(on);
+    expect(readSaveFile(JSON.parse(JSON.stringify(toSaveFile(on.play, res.packs, 'x', 'x', on.world))), res.packs).save.play).toEqual(JSON.parse(JSON.stringify(on.play)));
     expect(back.world.people).toEqual(JSON.parse(JSON.stringify(g.world.people)));
     const q = (seed: string) => startGame(ctx, ME, 2008, seed).play.slate.map((p) => p.pitch.script.quality);
     expect(q('own')).toEqual(g.play.slate.map((p) => p.pitch.script.quality));

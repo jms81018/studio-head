@@ -154,6 +154,7 @@ Like an actor, with
   "playable": true,
   "colors": { "primary": "#1d2b4f", "secondary": "#c0c7d1" },
   "logo": "images/studios/silver_harbor.png",
+  "logos": [{ "from": 2001, "month": 6, "image": "images/studios/silver_harbor_2001.png" }],
   "bio": "…",
   "cash": 120000000, "prestige": 78,
   "distribution": { "domestic": 85, "international": 75 },
@@ -562,19 +563,23 @@ The in-game database editor (main menu) saves ordinary packs, marked as its own 
 
 ## Art packs
 
-Portraits can live in a pack of their own, apart from the people they show. Mark the pack with `"ext": { "art": true }` and name each file after the person:
+Portraits, film posters and studio logos can live in a pack of their own, apart from what they show. Mark the pack with `"ext": { "art": true }` and name each file after the person:
 
 ```
 Mods/my-faces/
   pack.json
   images/people/q123.jpg                       the person's source id (ext.source), the same in every pack that has them
   images/people/base__actor.dana_whitlock.png  or the record id, with ":" written "__"
+  images/posters/base__film.dead_reckoning.jpg a film's or planned film's record id
+  images/logos/base__studio.meridian.png       a studio's record id
+  images/logos/base__studio.meridian.from-2001-06.png  the logo it uses from June 2001 (or .from-2001)
   credits.json                                 { "q123": { "name", "author", "license", "licenseUrl", "source" } }
 ```
 
-- PNG, JPEG or WebP, upright 4:5 (480 × 600 is plenty).
+- PNG, JPEG or WebP. Portraits upright 4:5 (480 × 600 is plenty), posters upright 2:3 (300 wide), logos any shape on a transparent or light background: they sit on a light plate.
 - The picture shows everywhere the person does: Talent, their page, casting, posters and news. The credit shows on their page.
-- A portrait that a data pack sets itself stays. Between art packs, the later one wins.
+- A planned film's poster goes once it has been retitled or its lead recast; films and studios without a picture keep the drawn poster and the coloured name.
+- A portrait or logo that a data pack sets itself stays. Between art packs, the later one wins.
 - `Mods/my-pictures` is written by the game's Pictures screen and beats every other pack. An entry with `"hidden": true` turns down another pack's picture.
 
 ## Checking a pack

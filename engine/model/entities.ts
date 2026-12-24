@@ -89,7 +89,10 @@ export const Studio = z.object({
   tier: z.enum(['major', 'mini_major', 'indie']),
   playable: z.boolean().default(true),
   colors: z.object({ primary: HexColor, secondary: HexColor }),
+  /** The studio's logo (image path in the pack). */
   logo: z.string().optional(),
+  /** Logos by date, for a studio that has changed its look: each is used from its year (and month) until the next. Before the first, `logo` or the first. */
+  logos: z.array(z.object({ from: Year, month: z.number().int().min(1).max(12).default(1), image: z.string() })).optional(),
   bio: z.string().default(''),
   /** Starting cash in the pack's currencyYear dollars (scaled to the chosen start year). */
   cash: Money,
@@ -437,6 +440,8 @@ export const Film = z.object({
   /** Setups this film pays off, as "<film id>#<setup id>". */
   paysOff: z.array(z.string().regex(/^.+#[a-z0-9_]+$/)).default([]),
   facts: z.array(CanonFact.omit({ filmId: true })).default([]),
+  /** Set by the loader from an art pack. */
+  poster: z.string().optional(),
   ext: Ext,
 });
 export type Film = z.infer<typeof Film>;
@@ -471,6 +476,8 @@ export const PlannedFilm = z.object({
   partners: z.array(z.string()).default([]),
   /** Billing order, director included. */
   credits: z.array(PlannedCredit).default([]),
+  /** Set by the loader from an art pack. */
+  poster: z.string().optional(),
   ext: Ext,
 });
 export type PlannedFilm = z.infer<typeof PlannedFilm>;

@@ -116,6 +116,20 @@ Debut year is the first film in the source, or a recorded start of work up to ei
 
 The mod opens in the first week of January (`startWeek: 1`), so nothing from the start year has happened yet.
 
+## Posters and logos
+
+```
+npm run import:posters
+```
+
+Run it after `import:world`. English Wikipedia's articles name a logo for each studio and a poster for most films.
+
+- **Private.** Most posters are copyrighted. These are small copies (300 pixels wide) for your own play on this PC. They go to `Mods/real-2008-posters`, marked "NOT FREE" in its `CREDITS.txt`. Never share that folder or put it in a repository; the importer refuses to write into one.
+- **Order:** logos, then upcoming films, then past films from the newest back. It is slow on purpose, because Wikipedia limits how fast it can be read. Stop whenever you like and run it again: it carries on. `-- --films 700` stops after the first 700.
+- **Logos by date:** a studio's article shows today's logo. To use the one it had at the time, name the files in `studios.json`: `"logos": [{ "from": "1994", "file": "Some logo.svg" }, { "from": "2020-08", "file": "Newer logo.svg" }]`. Each is used from its date until the next, so logos change as the years pass.
+- **No picture?** The game draws its own poster, and shows the studio's name in its colours.
+- **Changed films:** a planned film's poster is used until you retitle the film or recast its lead. Then the game draws a new one.
+
 ## Pictures
 
 ```

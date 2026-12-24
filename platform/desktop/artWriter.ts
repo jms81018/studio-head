@@ -8,12 +8,12 @@ export const MAX_ART_BYTES = 5 * 1024 * 1024;
 
 /**
  * Adds pictures to an art pack in the mods folder. Like the editor's writer it is narrow: only into a new folder or one marked as an art
- * pack, only pictures under images/people/ and their credits. A `null` credit forgets the entry. A new picture replaces the person's old one.
+ * pack, only pictures of people, posters and logos, and their credits. A `null` credit forgets the entry. A new picture replaces the person's old one.
  */
 export async function writeArt(modsRoot: string, dir: string, manifest: PackManifest, images: Record<string, Uint8Array>, credits: Record<string, ArtCredit | null>, remove: readonly string[] = []): Promise<void> {
   if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(dir)) throw new Error(`"${dir}" is not a usable mod folder name`);
   for (const [p, bytes] of Object.entries(images)) {
-    if (!ART_IMAGE_RE.test(p)) throw new Error(`pictures must be PNG, JPEG or WebP under images/people/: ${p}`);
+    if (!ART_IMAGE_RE.test(p)) throw new Error(`pictures must be PNG, JPEG or WebP under images/people/, images/posters/ or images/logos/: ${p}`);
     if (bytes.byteLength > MAX_ART_BYTES) throw new Error(`${p} is larger than 5 MB`);
   }
   if (!isArtPack(manifest)) throw new Error('pack.json must mark the pack as an art pack');
@@ -28,10 +28,13 @@ export async function writeArt(modsRoot: string, dir: string, manifest: PackMani
     await rename(`${full}.tmp`, full);
   };
   const key = (f: string) => f.slice(f.lastIndexOf('/') + 1, f.lastIndexOf('.'));
-  const gone = new Set([...Object.keys(images).map(key), ...remove]);
-  const old = await readdir(insideRoot(folder, 'images/people')).catch(() => [] as string[]);
+  const gone = new Set(remove);
+  const kinds = ['people', 'posters', 'logos'] as const;
+  const old = (await Promise.all(kinds.map(async (k) => (await readdir(insideRoot(folder, `images/${k}`)).catch(() => [] as string[])).map((f) => `images/${k}/${f}`)))).flat();
+  const fresh = new Set(Object.keys(images).map((p) => p.slice(0, p.lastIndexOf('.'))));
   for (const [p, bytes] of Object.entries(images)) await put(p, bytes);
-  for (const f of old) if (gone.has(key(f)) && !images[`images/people/${f}`]) await rm(insideRoot(folder, `images/people/${f}`), { force: true });
+  // A new picture replaces the old one of the same thing, whatever its type.
+  for (const f of old) if (!images[f] && (fresh.has(f.slice(0, f.lastIndexOf('.'))) || gone.has(key(f)))) await rm(insideRoot(folder, f), { force: true });
   const have = ArtCredits.safeParse(await json('credits.json'));
   const next: ArtCredits = have.success ? have.data : {};
   for (const [k, c] of Object.entries(credits)) if (c) next[k] = c; else delete next[k];

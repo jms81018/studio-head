@@ -11,6 +11,7 @@
     "validate-pack": "tsx tools/validate-pack.ts",
     "import:world": "tsx tools/import/world.ts",
     "import:pictures": "tsx tools/import/pictures.ts",
+    "import:posters": "tsx tools/import/posters.ts",
     "check": "npm run typecheck && npm test && npm run validate-pack",
     "balance": "tsx tools/balance/report.ts",
     "desktop:main": "node tools/build-electron.mjs",

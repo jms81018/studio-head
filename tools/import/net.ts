@@ -12,7 +12,7 @@ const PAUSE = { wikidata: 400, wikipedia: 2500, commons: 2500, pictures: 700 };
 type Site = keyof typeof PAUSE;
 
 /** A photo on Wikimedia Commons: where to get it at the size asked for, and who to thank. */
-export interface CommonsFile { url?: string; page: string; author?: string; license?: string; licenseUrl?: string }
+export interface CommonsFile { url?: string; width?: number; height?: number; page: string; author?: string; license?: string; licenseUrl?: string }
 
 export class Net {
   downloads = 0;
@@ -77,9 +77,14 @@ export class Net {
   }
 
   /** Details of Commons files: name asked for → file. */
-  async commons(names: readonly string[], width: number): Promise<Map<string, CommonsFile>> {
+  commons(names: readonly string[], width: number) { return this.files('commons', names, width); }
+
+  /** Details of the files English Wikipedia articles show: its own (often copyrighted) and those on Commons. */
+  wikiFiles(names: readonly string[], width: number) { return this.files('wikipedia', names, width); }
+
+  private async files(site: 'commons' | 'wikipedia', names: readonly string[], width: number): Promise<Map<string, CommonsFile>> {
     const out = new Map<string, CommonsFile>();
-    const file = (n: string) => this.file(`photo:${width}:${n}`);
+    const file = (n: string) => this.file(`${site === 'commons' ? 'photo' : 'wikifile'}:${width}:${n}`);
     const missing = names.filter((n) => {
       if (!existsSync(file(n))) return true;
       out.set(n, JSON.parse(gunzipSync(readFileSync(file(n))).toString('utf8')) as CommonsFile);
@@ -87,16 +92,16 @@ export class Net {
       return false;
     });
     for (const part of chunks(missing, 50)) {
-      const params = new URLSearchParams({ action: 'query', titles: part.map((n) => `File:${n}`).join('|'), prop: 'imageinfo', iiprop: 'url|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl', iiurlwidth: String(width), format: 'json', formatversion: '2', maxlag: '5' });
-      const raw = await this.fetch('commons', `https://commons.wikimedia.org/w/api.php?${params}`, {}) as {
-        query: { pages: { title: string; imageinfo?: { thumburl?: string; descriptionurl: string; extmetadata?: Record<string, { value: string }> }[] }[]; normalized?: { from: string; to: string }[] };
+      const params = new URLSearchParams({ action: 'query', titles: part.map((n) => `File:${n}`).join('|'), prop: 'imageinfo', iiprop: site === 'commons' ? 'url|extmetadata' : 'url|size|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl', iiurlwidth: String(width), format: 'json', formatversion: '2', maxlag: '5' });
+      const raw = await this.fetch(site, `https://${site === 'commons' ? 'commons.wikimedia.org' : 'en.wikipedia.org'}/w/api.php?${params}`, {}) as {
+        query: { pages: { title: string; imageinfo?: { thumburl?: string; width?: number; height?: number; descriptionurl: string; extmetadata?: Record<string, { value: string }> }[] }[]; normalized?: { from: string; to: string }[] };
       };
       const to = new Map((raw.query.normalized ?? []).map((n) => [n.from, n.to]));
       const page = new Map(raw.query.pages.map((p) => [p.title, p.imageinfo?.[0]]));
       for (const n of part) {
         const i = page.get(to.get(`File:${n}`) ?? `File:${n}`);
         const m = (k: string) => i?.extmetadata?.[k]?.value;
-        const f: CommonsFile = { page: i?.descriptionurl ?? '', ...(i?.thumburl ? { url: i.thumburl } : {}), ...(m('Artist') ? { author: m('Artist')! } : {}), ...(m('LicenseShortName') ? { license: m('LicenseShortName')! } : {}), ...(m('LicenseUrl') ? { licenseUrl: m('LicenseUrl')! } : {}) };
+        const f: CommonsFile = { page: i?.descriptionurl ?? '', ...(i?.thumburl ? { url: i.thumburl } : {}), ...(i?.width && i.height ? { width: i.width, height: i.height } : {}), ...(m('Artist') ? { author: m('Artist')! } : {}), ...(m('LicenseShortName') ? { license: m('LicenseShortName')! } : {}), ...(m('LicenseUrl') ? { licenseUrl: m('LicenseUrl')! } : {}) };
         out.set(n, f);
         this.save(file(n), JSON.stringify(f));
       }

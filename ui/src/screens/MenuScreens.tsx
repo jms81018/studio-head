@@ -3,7 +3,7 @@ import { Portrait } from '../components/Portrait';
 import { askText } from '../components/AskDialog';
 import { firstStartYear, lettersSetting, type AgentLetters, difficultyOf, submissionsSetting, isWorking, personStatsAt, type Actor, type Difficulty, type LoadResult, type SimContext, type SaveListing, type Submissions } from '../../../engine';
 import { Marquee } from '../design/Marquee';
-import { Photo } from '../design/art';
+import { logoUrl, Photo, StudioPlate } from '../design/art';
 import { dateLabel, money, personName } from '../game/format';
 import { FolderButtons, useFolders } from '../components/FolderButtons';
 import { DEFAULT_OPTIONS, STOP_KINDS, useOptions, type AutosaveEvery, type TextSize } from '../game/options';
@@ -103,10 +103,12 @@ function menuStar(res: LoadResult, famous: Actor[], starId?: string) {
 function ContinueCard({ save }: { save: SaveListing }) {
   const s = save.summary;
   const o = s?.opening;
+  const base = useGame().base;
+  const studio = s && base ? Object.values(base.db.studios).find((x) => x.name === s.studioName) : undefined;
   return (
     <>
       <h3 className="bar">Continue</h3>
-      <p className="mm-title">{s?.studioName ?? save.label}</p>
+      <p className="mm-title">{studio && s && logoUrl(studio, s) && <StudioPlate studio={studio} date={s} short className="logochip big" />}{s?.studioName ?? save.label}</p>
       {s && <table className="kv"><tbody>
         <tr><td>Date</td><td><b>{dateLabel({ year: s.year, week: s.week })} · week {s.week}</b></td></tr>
         <tr><td>Cash</td><td><b className={s.cash < 0 ? 'bad' : ''}>{money(s.cash)}</b></td></tr>

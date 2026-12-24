@@ -30,7 +30,7 @@ export function creditOf(name: string, f: CommonsFile): ArtCredit {
   return { name, author: plain(f.author) || 'unknown author', license: f.license!, ...(f.licenseUrl ? { licenseUrl: f.licenseUrl } : {}), source: f.page, changes: 'made smaller; the game crops it' };
 }
 
-const extOf = (type: string | null) => (type?.includes('png') ? 'png' : type?.includes('webp') ? 'webp' : type?.includes('jpeg') ? 'jpg' : undefined);
+export const extOf = (type: string | null) => (type?.includes('png') ? 'png' : type?.includes('webp') ? 'webp' : type?.includes('jpeg') ? 'jpg' : undefined);
 
 async function main() {
   const { root, start } = dataRoot();

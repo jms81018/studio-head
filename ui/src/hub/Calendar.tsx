@@ -1,3 +1,4 @@
+import { posterOfRecord, PosterThumb } from '../design/art';
 import { useMemo, useState } from 'react';
 import {
   absWeek, fromAbsWeek, rivalWeeks, studioCalendar, type CalendarEvent, type Production,
@@ -84,7 +85,7 @@ export function Calendar() {
                     ))}
                     {rivals.slice(0, SHOWN).map((r) => (
                       <div key={r.record.id} className={r.strength >= 1.5 ? 'big' : ''} title={`${r.record.title}: ${ctx.db.studios[r.record.studioId]?.name ?? 'Independent'}, ${ctx.db.genres[r.record.genre]?.name}`}>
-                        {r.record.title} <span className="sub">{studioShort(ctx, r.record.studioId)} · {ctx.db.genres[r.record.genre]?.name}</span>
+                        <PosterThumb db={ctx.db} poster={posterOfRecord(ctx.db, r.record)} />{r.record.title} <span className="sub">{studioShort(ctx, r.record.studioId)} · {ctx.db.genres[r.record.genre]?.name}</span>
                       </div>
                     ))}
                     {rivals.length > SHOWN && <div className="sub" title={rivals.slice(SHOWN).map((r) => r.record.title).join(', ')}>and {rivals.length - SHOWN} more</div>}

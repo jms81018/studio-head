@@ -39,8 +39,11 @@ export interface CastingDraft {
 /** Extra points for someone in a part, on top of fit and looks. */
 type Taste = (o: ActorOption, part: Part) => number;
 
+/** Everyone who could play each part, scored but for money. Finding the right price asks the same question many times over. */
+type Rated = Map<number, { o: ActorOption; score: number; fee: number }[]>;
+
 /** Fees as they weigh on the choice: points of fit per share of the parts' money. */
-function pick(ctx: SimContext, parts: readonly Part[], options: readonly ActorOption[], locked: readonly (CastSlot | null)[], year: number, price: number, taste?: Taste): CastingDraft {
+function pick(ctx: SimContext, parts: readonly Part[], options: readonly ActorOption[], locked: readonly (CastSlot | null)[], year: number, price: number, taste?: Taste, rated: Rated = new Map()): CastingDraft {
   const used = new Set(locked.flatMap((c) => (c ? [c.personId] : [])));
   const w = ctx.cfg.quality.cast.groupWeights;
   const value = ctx.cfg.casting.fill.starValue;
@@ -50,15 +53,22 @@ function pick(ctx: SimContext, parts: readonly Part[], options: readonly ActorOp
     if (have) return have;
     if (part.optional) return null;
     let best: ActorOption | undefined, bestScore = -Infinity, bestFee = 0;
-    for (const o of options) {
-      if (used.has(o.actor.id) || partProblem(ctx, o, part)) continue;
-      const fee = partFee(ctx, o, part, parts);
-      const suit = characterSuit(ctx, o.actor, part.character, year);
-      // Someone near the part's age and type, even while that is only for show.
-      const looks = -Math.min(12, suit.ageGap) - (suit.rewrite ? 6 : 0) + (suit.type ? 3 : 0);
-      const star = taste ? taste(o, part) : isLeadRole(part.role) ? value * ((o.stats.draw ?? 0) - 50) * (part.role === 'co_lead' ? 0.5 : 1) : 0;
-      const score = w[part.role] * (o.fit + looks + star) - price * fee;
-      if (score > bestScore) { best = o; bestScore = score; bestFee = fee; }
+    let list = rated.get(i);
+    if (!list) {
+      list = [];
+      for (const o of options) {
+        if (partProblem(ctx, o, part)) continue;
+        const suit = characterSuit(ctx, o.actor, part.character, year);
+        // Someone near the part's age and type, even while that is only for show.
+        const looks = -Math.min(12, suit.ageGap) - (suit.rewrite ? 6 : 0) + (suit.type ? 3 : 0);
+        const star = taste ? taste(o, part) : isLeadRole(part.role) ? value * ((o.stats.draw ?? 0) - 50) * (part.role === 'co_lead' ? 0.5 : 1) : 0;
+        list.push({ o, score: w[part.role] * (o.fit + looks + star), fee: partFee(ctx, o, part, parts) });
+      }
+      rated.set(i, list);
+    }
+    for (const x of list) {
+      const score = x.score - price * x.fee;
+      if (score > bestScore && !used.has(x.o.actor.id)) { best = x.o; bestScore = score; bestFee = x.fee; }
     }
     if (!best) return null;
     used.add(best.actor.id);
@@ -85,7 +95,8 @@ export function castInStyle(
     return fame + st.perYear * Math.max(0, st.youngAge - o.age) + st.upside * Math.max(0, o.fit - draw) - f.repeatPenalty * (seen.get(o.actor.id) ?? 0);
   };
   const parts = scriptParts(ctx, script);
-  const at = (price: number) => pick(ctx, parts, options, locked, date.year, price, taste);
+  const rated: Rated = new Map();
+  const at = (price: number) => pick(ctx, parts, options, locked, date.year, price, taste, rated);
   let lo = (f.costWeight * st.cost * 100) / Math.max(1, filmBudget), hi = lo;
   let best = at(hi);
   for (let i = 0; i < 24 && best.spent > budget; i++) { lo = hi; hi *= 2; best = at(hi); }
@@ -104,7 +115,8 @@ export function castTheRest(
   locked: readonly (CastSlot | null)[], budget: number, date: GameDate,
 ): CastingDraft {
   const parts = scriptParts(ctx, script);
-  const at = (price: number) => pick(ctx, parts, options, locked, date.year, price);
+  const rated: Rated = new Map();
+  const at = (price: number) => pick(ctx, parts, options, locked, date.year, price, undefined, rated);
   let best = at(0);
   if (best.spent <= budget) return best;
   // Find the lowest weight on money that brings the bill inside the budget.
