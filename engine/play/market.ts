@@ -8,7 +8,7 @@
  */
 import type { PlannedFilm } from '../model/entities';
 import { Rng } from '../rng/rng';
-import { ownsPlanned } from '../sim/background';
+import { ownsPlanned, plansYear } from '../sim/background';
 import type { SimContext } from '../sim/quality';
 import { absWeek, fromAbsWeek } from '../ai/bots';
 import { attachedPeople, projectFor } from './own';
@@ -141,5 +141,5 @@ export function slateCovers(ctx: SimContext, play: PlaySave): boolean {
   const m = settings(ctx);
   if (!m || !play.planned) return false;
   const now = absWeek(play.date);
-  return Object.values(ctx.db.planned_films).some((f) => opens(f) >= now + m.aheadWeeks[0] && opens(f) <= now + m.aheadWeeks[1]);
+  return Object.values(ctx.db.planned_films).some((f) => plansYear(ctx, f.year) && opens(f) >= now + m.aheadWeeks[0] && opens(f) <= now + m.aheadWeeks[1]);
 }

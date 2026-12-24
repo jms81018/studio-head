@@ -1155,5 +1155,39 @@
   ],
   "neutral.fixed.talk_no": [
     "No agreement: the shoot was finished with as little of them as possible."
+  ],
+  "turn_cast": [
+    "{now} is in and {was} is out as the lead of {studio}'s ‘{title}’",
+    "{studio} hands the lead in ‘{title}’ to {now}; {was} was in talks",
+    "{was} won't be making ‘{title}’ after all. {now} has the part",
+    "The part {was} let go: {now} signs on for ‘{title}’",
+    "{now} beats the field to ‘{title}’, a part long linked to {was}"
+  ],
+  "turn_crew": [
+    "{now} will direct ‘{title}’, not {was}",
+    "{studio} changes captains: {now} takes over ‘{title}’ from {was}",
+    "{was} and ‘{title}’ part over schedules; {now} steps in",
+    "New hands on ‘{title}’: {now} has the director's chair"
+  ],
+  "turn_move": [
+    "{studio} moves ‘{title}’ to {now}",
+    "‘{title}’ gives up {was} for {now}",
+    "Calendar shuffle: ‘{title}’ will open in {now}",
+    "{studio} rethinks ‘{title}’, now due in {now}"
+  ],
+  "turn_cancel": [
+    "‘{title}’ is off. The cameras won't roll",
+    "No go for ‘{title}’: the project has been dropped",
+    "‘{title}’ goes back on the shelf before a foot of film is shot"
+  ],
+  "turn_studio": [
+    "{now} takes ‘{title}’ off {was}'s hands",
+    "‘{title}’ changes lots, from {was} to {now}",
+    "{was} lets ‘{title}’ go; {now} will make it"
+  ],
+  "turn_make": [
+    "‘{title}’ gets its green light at last: {studio} aims for {now}",
+    "Years of talk, now a date: ‘{title}’ opens in {now}",
+    "{studio} says yes to ‘{title}’"
   ]
 }

@@ -32,7 +32,7 @@ import { Rng } from '../rng/rng';
 import type { SaveWorld } from '../save/save';
 import { suggestedMarketing, blocks, bookedUntil, bookingClash, competitorsAround, isStar, roleClash, shortBooking, newPlaySave, offerPitches, playContext, rivalSlate, type FilmChoices } from './desk';
 import { freshHeadline, listTitles, moneyText, phrase } from './text';
-import type { StudioProject, AgentLetters, Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult, Submissions } from './state';
+import type { StudioProject, AgentLetters, Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult, Submissions, Decision, WorldHistory } from './state';
 import { actorsFreeAt, developmentCap, filmCap, filmsInProgress, scheduleFor } from './schedule';
 import { difficultyOf, netLevel, type Difficulty } from './difficulty';
 import { creditLimit, financeWeek, newFinance } from '../sim/finance';
@@ -55,6 +55,7 @@ import { historyFilms, recordValue, standingRecord, yearsBetween } from '../worl
 import { boardEnabled, boardWeek, openBoardYear, type BoardStep } from './board';
 import { newBoard } from '../sim/board';
 import { whatIfContext } from '../world/whatif';
+import { driftRivals } from './drift';
 import { applyScenarios, decisionLine, logDecisions, playedDifferently } from './whatif';
 import { compactGossip, copyGossip, driftReliability, gossipEnabled, leakRumor, makeRumors, newGossip, settleRumors, type RumorContext } from './gossip';
 
@@ -265,16 +266,22 @@ function inbox(play: PlaySave, date: GameDate, kind: InboxKind, title: string, b
 export function startGame(
   packBase: SimContext, studioId: string, startYear: number, saveSeed: string,
   past: { world: SaveWorld; statChanges: StatChange[] } = { world: emptyGameWorld(), statChanges: [] },
-  opts: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[] } = {},
+  opts: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory } = {},
 ): Game {
   let world = past.world;
   const decided = applyScenarios(packBase, opts.scenarios ?? [], startYear, saveSeed);
   if (decided) world = { ...world, whatIf: decided.whatIf };
+  // Rivals' own changes of mind, in games that use the planned films.
+  const canDrift = packBase.cfg.boxOffice.plannedFilms?.enabled && packBase.cfg.boxOffice.plannedFilms.drift.enabled;
+  const drift = canDrift ? driftRivals(whatIfContext(packBase, world.whatIf), opts.history ?? 'realistic', studioId, startYear, saveSeed, new Set(Object.keys(world.whatIf?.planned ?? {}))) : undefined;
+  if (drift?.log.length) world = { ...world, whatIf: { scenarios: world.whatIf?.scenarios ?? [], films: world.whatIf?.films ?? {}, planned: { ...world.whatIf?.planned, ...drift.planned } } };
   const base = gameContext(packBase, world);
   let play = newPlaySave(base, studioId, startYear, saveSeed);
   play.statChanges = [...past.statChanges, ...(decided?.fame ?? [])];
   if (decided) play.decisions = decided.log;
+  if (drift) logDecisions(play, drift.log.map((d) => ({ ...d, by: 'rival' as const })));
   if (opts.submissions || opts.difficulty) play.settings = { ...(opts.submissions ? { submissions: opts.submissions } : {}), ...(opts.difficulty ? { difficulty: opts.difficulty } : {}) };
+  if (canDrift) play.settings = { ...play.settings, history: opts.history ?? 'realistic' };
   if (opts.difficulty && opts.difficulty.cash !== 1) play.cash = Math.round(play.cash * opts.difficulty.cash);
   let ctx = playContext(base, play);
   // Your own planned films: the people who come with them join first, so everyone else sees them.
@@ -493,13 +500,19 @@ function letGo(ctx: SimContext, play: PlaySave, planId: string): string {
   return `${ctx.db.studios[m.studioId]!.name} ${play.taken?.includes(planId) || ctx.db.planned_films[planId]!.studioId === m.studioId ? 'will make it without us' : 'has picked it up'}, for ${monthOf(m)}.`;
 }
 
+/** The log's line for a film we let go, with whoever makes it now. */
+const passed = (ctx: SimContext, play: PlaySave, planId: string, title: string): Decision => {
+  const to = play.moved?.find((m) => m.planId === planId)?.studioId;
+  return { week: absWeek(play.date), by: 'you', do: 'pass', filmId: planId, title, ...(to ? { now: ctx.db.studios[to]?.shortName ?? ctx.db.studios[to]?.name } : {}) };
+};
+
 /** Pass on one of the studio's own projects. A rival may make it instead. */
 export function passProject(base: SimContext, game: Game, planId: string): Game {
   const p = game.play.projects?.find((x) => x.planId === planId);
   if (!p) return game;
   const play: PlaySave = { ...game.play, projects: game.play.projects!.filter((x) => x !== p), inbox: [...game.play.inbox] };
-  logDecisions(play, [{ week: absWeek(play.date), by: 'you', do: 'pass', filmId: planId, title: p.pitch.script.title }]);
   inbox(play, play.date, 'scripts', `We pass on ‘${p.pitch.script.title}’`, letGo(playContext(base, play), play, planId), false);
+  logDecisions(play, [passed(base, play, planId, p.pitch.script.title)]);
   return { ...game, play };
 }
 
@@ -1104,7 +1117,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       for (const d of result.discoveries) discovered[d.personId] = { ...discovered[d.personId], [d.stat]: d.range };
       play.flows.push({ week: r + s.theatricalPayoutWeeks, amount: result.revenueSplit.theatrical, kind: 'theatrical', filmId: p.id });
       play.flows.push({ week: r + s.ancillaryPayoutWeeks, amount: result.revenueSplit.ancillary, kind: 'ancillary', filmId: p.id });
-      newRecords.push({ ...result.record, credits: result.record.credits.map((c) => ({ ...c, fee: result.costs.fees.find((f) => f.personId === c.personId && f.role === c.role)?.fee ?? 0 })) });
+      newRecords.push({ ...result.record, credits: result.record.credits.map((c) => ({ ...c, fee: result.costs.fees.find((f) => f.personId === c.personId && f.role === c.role)?.fee ?? 0 })), ...(p.pitch.script.planId ? { planId: p.pitch.script.planId } : {}) });
       opened.push(p.id);
     }
 
@@ -1147,6 +1160,11 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     const own = play.planned && !booked.length ? (ctx.db.planned_films[f.record.id]?.credits ?? []).flatMap((c) => (c.personId ? [{ personId: c.personId, role: c.role }] : [])) : [];
     const credits = booked.length ? booked.map((b) => ({ personId: b.personId, role: b.role })) : own;
     newRecords.push(credits.length ? { ...f.record, credits: withFees(ctx, credits, booked[0]?.from ?? now - s.leadTimeWeeks) } : f.record);
+    // Whoever had the part was busy, with us or with someone else.
+    const plan = play.planned && booked.length ? ctx.db.planned_films[f.record.id] : undefined;
+    const planLead = plan?.credits.find((c) => c.role === 'lead' || c.role === 'voice')?.personId;
+    const gotLead = booked.find((b) => b.role === 'lead' || b.role === 'voice')?.personId;
+    if (planLead && gotLead && planLead !== gotLead) logDecisions(play, [{ week: now, by: 'rival', do: 'cast', filmId: f.record.id, title: f.record.title, was: personName(ctx, planLead), now: personName(ctx, gotLead) }]);
     // Trial switch (off by default): rival hits and flops move their actors' draw too.
     const rcar = cfg.results.rivalCareers;
     if (rcar?.enabled && credits.length && f.record.budget > 0) {
@@ -1239,6 +1257,10 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       if (crossed) say(news('milestone', { ...rowVars(row), mark: moneyText(Math.round(crossed / 1e6) * 1e6) }), [row.filmId]);
     }
   } else say(news('slow_week', { month: monthOf(date) }));
+  // Rivals changing their minds about a planned film: the biggest two this week. Their own dice, as for hype.
+  const turns = (play.decisions ?? []).filter((d) => d.week === now && d.by === 'rival' && !newRecords.some((r) => r.id === d.filmId)).sort((a, b) => (ctx.db.planned_films[b.filmId]?.budget ?? 0) - (ctx.db.planned_films[a.filmId]?.budget ?? 0)).slice(0, 2);
+  const turnRng = new Rng(`${play.saveSeed}:turns:${now}`);
+  for (const d of turns) say(freshHeadline(ctx.db, turnRng, `turn_${d.do}`, { title: d.title, was: d.was ?? '', now: d.now ?? '', studio: studioOf(ctx.db.planned_films[d.filmId]?.studioId ?? '') }, new Set(usedNews), '', monthOf(date)), [d.filmId]);
   // Records held by people and studios. The words have their own dice, so nothing else moves.
   if (cfg.pipeline.peopleRecords) for (const n of peopleRecordNews(ctx, { play, world }, game.world, usedNews)) say(n.text, n.refs);
   for (const rec of newRecords) {
@@ -1297,6 +1319,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         `${p.pitch.script.logline} Planned for ${monthOf(p.release)}, script graded ${p.pitch.coverage}, about ${moneyText(p.budgetNeeded)} to shoot. Greenlight it as it is, change what you like, or pass.`, true);
     }
     for (const p of lapsed) inbox(play, date, 'scripts', `‘${p.pitch.script.title}’ falls through`, `It waited too long for a decision. ${letGo(ctx, play, p.planId)}`, false);
+    logDecisions(play, lapsed.map((p) => passed(ctx, play, p.planId, p.pitch.script.title)));
     // Answers to last week's offers for rivals' films, then the films newly open to bids.
     const answers = answerBids(ctx, play);
     if (answers.won.length || answers.lost.length) play.bids = [];
@@ -1307,6 +1330,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       play.projects = [...(play.projects ?? []), ...answers.won.map((w) => w.project)];
     }
     for (const { film, project } of answers.won) {
+      logDecisions(play, [{ week: now, by: 'you', do: 'studio', filmId: film.id, title: film.title, was: studioOf(film.studioId), now: studio.name }]);
       play.cash -= project.price;
       ledgerYear(play, date.year).spent += project.price;
       inbox(play, date, 'scripts', `‘${film.title}’ is ours`, `${studioOf(film.studioId)} took ${moneyText(project.price)} for it. ${project.pitch.script.logline} Planned for ${monthOf(project.release)}. It's with our own pictures now.`, true);

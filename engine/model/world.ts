@@ -81,6 +81,8 @@ export interface FilmRecord {
   franchiseId?: string;
   credits: FilmCredit[];
   source: 'pack' | 'player' | 'background';
+  /** The planned film this was, when the player made it (rivals' keep the plan's own id). */
+  planId?: string;
 }
 
 /** Data-only for now: awards shows arrive after version one. */

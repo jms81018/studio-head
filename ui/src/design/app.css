@@ -286,3 +286,9 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .studio-plate.haslogo { width: 130px; height: 62px; padding: 6px 8px; } .studio-name.haslogo { display: flex; height: 64px; padding: 8px 12px; }
 .logochip { width: 44px; height: 24px; padding: 2px 3px; margin-right: 7px; vertical-align: middle; flex: none; } .logochip.big { width: 78px; height: 40px; padding: 4px 6px; }
 .tablewrap table.dense.pick th, .tablewrap table.dense.pick td { padding-left: 4px; padding-right: 4px; }
+/* Timeline: this world beside the other */
+.tl { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; padding-top: 10px; }
+.tl-turns { padding: 8px 12px; max-height: calc(100vh - 260px); overflow: auto; } .tl-turns h3 { margin: 0 0 6px; }
+.tl-turns ol { list-style: none; margin: 0; padding: 0; } .tl-turns li { padding: 6px 0; border-top: 1px solid var(--line); } .tl-turns li .sub { display: block; } .tl-turns li.mine { border-left: 3px solid var(--acc); padding-left: 8px; }
+.tl-main .well { max-height: calc(100vh - 340px); overflow: auto; } .tl-apart { margin: 0 0 8px; } .tl-table td { vertical-align: top; } .tl-new { color: var(--acc); font-weight: 700; }
+.tl-table th:nth-child(6), .tl-table td:nth-child(6) { border-left: 1px solid var(--rule); }

@@ -36,6 +36,8 @@ const NEW_DIRECTORS = Number(arg('new-directors') ?? 3);
 const END = Math.max(START + 4, new Date().getUTCFullYear() - 1);
 /** Years of real releases after the start that studios have planned. */
 const PLANNED_YEARS = 3;
+/** Films kept per later year as ideas (film_ideas.json). */
+const IDEAS_PER_YEAR = 40;
 const FILMS_PER_YEAR = 150;
 const MIN_LINKS = 10;
 
@@ -238,19 +240,34 @@ async function main() {
     directorRecs.push({ ...d, attachedTo: theirs.filter((f) => f.directors.slice(0, 2).includes(c.id)).map((f) => `${PACK}:film.${f.id.toLowerCase()}`), ext: { ...d.ext, ...(xdSum.get(c.id)!.credits.length < 2 ? { estimated: [...((d.ext?.estimated as string[]) ?? []), 'stats'] } : {}) } });
     everyD.add(c.id);
   }
-  const planned = plannedFilms(theirs, {
+  const slateOptions: Parameters<typeof plannedFilms>[1] = {
     studioOf, partnersOf, people: castPeople, genreId, studioId: (k) => `${PACK}:studio.${slug(k)}`, filmId: (f) => `${PACK}:film.${f.id.toLowerCase()}`,
     known: (kind, id) => ((kind === 'actor' ? everyA : everyD).has(id) ? pid(kind, id) : undefined),
-  });
+  };
+  const planned = plannedFilms(theirs, slateOptions);
+
+  // 6c. The biggest and best known films of later years, as ideas: on nobody's calendar until someone makes them.
+  const possible = Array.from({ length: Math.max(0, END - START - PLANNED_YEARS + 1) }, (_, i) => START + PLANNED_YEARS + i).flatMap((y) =>
+    allFilms.filter((f) => f.year === y).map((f) => ({ ...f, distributors: f.distributors.filter((d) => !streaming.has(studioKey(d))) }))
+      .filter((f) => studioOf(f)).sort((a, b) => b.links - a.links || a.id.localeCompare(b.id)).slice(0, IDEAS_PER_YEAR));
+  for (const [id, p] of await fetchPeople(net, slatePeople(possible).filter((id) => !castPeople.has(id)))) castPeople.set(id, p);
+  const ideas = plannedFilms(possible, slateOptions);
 
   // 7. Write the mod. Only the importer's own files are replaced; edits live in their own mod and load on top.
   mkdirSync(mod, { recursive: true });
-  for (const f of ['actors.json', 'directors.json', 'studios.json', 'films.json', 'planned_films.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
+  for (const f of ['actors.json', 'directors.json', 'studios.json', 'films.json', 'planned_films.json', 'film_ideas.json', 'reality.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
   write(join(mod, 'actors.json'), actorRecs);
   write(join(mod, 'directors.json'), directorRecs);
   write(join(mod, 'studios.json'), studios);
   write(join(mod, 'films.json'), history);
   write(join(mod, 'planned_films.json'), planned);
+  write(join(mod, 'film_ideas.json'), ideas);
+  // How they really did, as published and never estimated. Only the timeline screen reads this file; the simulation can't.
+  const laterOpenings = await fetchOpenings(net, END);
+  write(join(mod, 'reality.json'), Object.fromEntries([...theirs, ...possible].flatMap((f) => {
+    const [opening, gross] = [laterOpenings.known(f), f.worldwide];
+    return opening || gross ? [[`${PACK}:film.${f.id.toLowerCase()}`, { ...(opening ? { opening: Math.round(opening) } : {}), ...(gross ? { gross: Math.round(gross) } : {}) }]] : [];
+  })));
   write(join(mod, 'titles.json'), { taken: [...new Set(allFilms.map((f) => f.title.replace(/^(The|A|An) /, '')))].sort() });
   write(join(mod, 'SOURCES.txt'), 'Facts from Wikidata (public domain, CC0) and English Wikipedia (CC BY-SA 4.0, https://en.wikipedia.org).\nRatings, fees and studio numbers are worked out by formula and are not anyone\'s opinion of a real person. Hidden traits are random in every save.\nFor private use: do not publish this folder.\n');
   write(join(mod, 'pack.json'), {
@@ -268,7 +285,7 @@ async function main() {
   write(join(work, 'ratings.txt'), ratingsReport(report));
   if (!existsSync(studioFile)) write(join(work, 'studios-suggested.json'), { _readme: 'Rename to studios.json to choose studios yourself: list them, merge labels with "aliases", set "tier" (major, mini_major, indie).', studios: picks.map((p) => ({ name: p.choice.name, tier: p.tier, aliases: [] })) });
 
-  console.log(`\n${actors.chosen.length} actors and ${directors.chosen.length} directors at the start, ${newActors.length} actors and ${newDirectors.length} directors arriving by ${END}, ${visiting.length} more directors with their own upcoming films, ${studios.length} studios, ${history.length} past films, ${planned.length} planned for ${START} to ${START + PLANNED_YEARS - 1} (${net.downloads} downloads, ${net.cached} from the cache).`);
+  console.log(`\n${actors.chosen.length} actors and ${directors.chosen.length} directors at the start, ${newActors.length} actors and ${newDirectors.length} directors arriving by ${END}, ${visiting.length} more directors with their own upcoming films, ${studios.length} studios, ${history.length} past films, ${planned.length} planned for ${START} to ${START + PLANNED_YEARS - 1}, ${ideas.length} later films as ideas (${net.downloads} downloads, ${net.cached} from the cache).`);
   if (notFound.length) console.log(`Not found on the always-include list: ${notFound.join(', ')}`);
   const arriving = new Map([...newActors, ...newDirectors].map((c) => [c.person.name, c.arrives]));
   for (const r of [...actors.refused, ...directors.refused]) console.log(arriving.has(r.name) ? `${r.name} arrives in ${arriving.get(r.name)}: ${r.why}` : `Can't include ${r.name}: ${r.why}`);

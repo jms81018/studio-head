@@ -561,6 +561,12 @@ The in-game database editor (main menu) saves ordinary packs, marked as its own 
   `remove` patch) as they are. It only ever writes into a new folder or one marked `"editor": true`,
   so it never overwrites a mod you wrote yourself.
 
+## How films really did (`reality.json`)
+
+Optional, for universes based on something that happened. `{ "<film id>": { "opening": 25000000, "gross": 90000000 } }`, in the dollars
+of the film's year. Only History's **Timeline** tab reads it, and hides each film until its date has passed. It is kept out of the
+game's content, so it can't influence a result.
+
 ## Scenarios (What If)
 
 `scenarios.json` (or one file each in `scenarios/`) lists other starting points, offered at New Game:

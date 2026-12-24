@@ -1,6 +1,6 @@
 import { logoUrl, StudioPlate } from '../design/art';
 import { useMemo, useState } from 'react';
-import { applyScenarios, decisionLine, scenarioIssues, distributorCut, convertMoney, defaultBalance, firstStartYear, lastStartYear, monthOf, presetDifficulty, startWeek, type Difficulty, type SimContext, type Studio, type Submissions } from '../../../engine';
+import { applyScenarios, decisionLine, scenarioIssues, distributorCut, convertMoney, defaultBalance, firstStartYear, lastStartYear, monthOf, presetDifficulty, startWeek, type Difficulty, type SimContext, type WorldHistory, type Studio, type Submissions } from '../../../engine';
 import { Stat } from '../components/bits';
 import { money } from '../game/format';
 import { useGame } from '../game/store';
@@ -18,6 +18,7 @@ export function NewGameScreen() {
   const [studioId, setStudioId] = useState<string | null>(null);
   const [subs, setSubs] = useState<Submissions | null>(null);
   const [diff, setDiff] = useState<Difficulty>(() => presetDifficulty(defaultBalance, 'normal'));
+  const [history, setHistory] = useState<WorldHistory>('realistic');
   const [picked, setPicked] = useState<string[]>([]);
   const scenarios = useMemo(() => (base ? scenarioCards(base, year) : []), [base, year]);
   if (!base) return null;
@@ -97,6 +98,9 @@ export function NewGameScreen() {
             <span className="sub ng-changes">{s.lines.join(' ')}</span></label>
         ))}
         {clashes.map((c) => <p key={c} className="ng-clash" role="alert">{c} Untick one of them.</p>)}
+        {base.cfg.boxOffice.plannedFilms?.enabled && base.cfg.boxOffice.plannedFilms.drift.enabled && Object.keys(base.db.planned_films).length > 0 && ([['historical', 'Historical', 'rivals stay close to what really happened, until you interfere'], ['realistic', 'Realistic', 'about 1 in 5 of their films goes differently'], ['chaos', 'Chaos', 'more than half do; every save is another planet']] as [WorldHistory, string, string][]).map(([v, l, n]) => (
+          <label key={v} className="opt-row"><input type="radio" name="history" checked={history === v} onChange={() => setHistory(v)} /> <b>{l}</b> <span className="sub">{n}</span></label>
+        ))}
         {scenarios.length > 0 && <p className="sub">Pick any, or none to start from the world as it was. Changed films get new results, rolled for this game.</p>}
       </section>
 
@@ -120,7 +124,7 @@ export function NewGameScreen() {
       </section>
 
       <div className="next">
-        <button className="primary big" disabled={!chosen || clashes.length > 0} onClick={() => chosen && void startStudio(chosen.id, year, { ...(subs ? { submissions: subs } : {}), difficulty: diff, scenarios: chosenScenarios })}>
+        <button className="primary big" disabled={!chosen || clashes.length > 0} onClick={() => chosen && void startStudio(chosen.id, year, { ...(subs ? { submissions: subs } : {}), difficulty: diff, scenarios: chosenScenarios, history })}>
           {chosen ? `Run ${chosen.shortName ?? chosen.name} from ${year}` : 'Pick a studio'}
         </button>
       </div>

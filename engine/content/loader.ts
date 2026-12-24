@@ -2,7 +2,7 @@ import { applyArt, ArtCredits, ART_IMAGE_RE, isArtPack } from './art';
 import type { z } from 'zod';
 import { parseId } from '../model/common';
 import {
-  COLLECTIONS, COLLECTION_NAMES, LIST_FILES, ListFile, Patch, PackManifest, RESERVED_FILES, emptyDatabase,
+  COLLECTIONS, COLLECTION_NAMES, LIST_FILES, ListFile, Patch, PackManifest, RESERVED_FILES, Reality, emptyDatabase,
   UNIVERSE_COLLECTIONS, type CollectionName, type Database, type UniverseRules,
 } from '../model/pack';
 import type { PackSource } from './source';
@@ -88,6 +88,8 @@ export interface LoadResult {
   universes: UniverseInfo[];
   /** Pack id → currencyYear, for converting that pack's money values. */
   currencyYears: Record<string, number>;
+  /** Real results for the timeline screen only (reality.json). Kept apart from the content the game plays with. */
+  reality?: Reality;
   hasErrors: boolean;
 }
 
@@ -109,6 +111,7 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
   const fieldWriters: Record<string, Record<string, string>> = {};
   const db = emptyDatabase();
   const packs: LoadedPack[] = [];
+  const reality: Reality = {};
 
   // 1. Manifests
   let dirs: string[] = [];
@@ -205,6 +208,12 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
 
     for (const file of files) {
       if (file === 'pack.json' || file === 'patches.json' || IMAGE_RE.test(file) || (file === 'credits.json' && isArtPack(pack.manifest))) continue;
+      if (file === 'reality.json') {
+        const data = pack.neutralOnly ? undefined : Reality.safeParse(await readJson(source, pack.dir, file, pid, issues));
+        if (data?.success) Object.assign(reality, data.data);
+        else if (data) issues.push({ severity: 'error', pack: pid, file, message: 'expected { "<film id>": { "opening": 1, "gross": 1 } }' });
+        continue;
+      }
       const collection = collectionForFile(file);
       if (collection === 'reserved') continue;
       if (collection !== null && typeof collection === 'object') {
@@ -327,7 +336,7 @@ export async function loadPacks(source: PackSource, options: LoadOptions = {}): 
   const currencyYears: Record<string, number> = {};
   for (const p of packs) currencyYears[p.manifest.id] = p.manifest.currencyYear;
 
-  return { db, packs, issues, conflicts, origins, ...(universe ? { universe } : {}), universes, currencyYears, hasErrors: issues.some((i) => i.severity === 'error') };
+  return { db, packs, issues, conflicts, origins, ...(universe ? { universe } : {}), universes, currencyYears, ...(Object.keys(reality).length ? { reality } : {}), hasErrors: issues.some((i) => i.severity === 'error') };
 }
 
 // ─── helpers ─────────────────────────────────────────────────────────────────

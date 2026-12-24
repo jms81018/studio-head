@@ -124,6 +124,13 @@ export const ListFile = z.record(z.string(), z.array(z.string()));
 /** Files the loader understands but that are not read yet (later steps). */
 export const RESERVED_FILES = ['content_tags', 'events', 'awards'] as const;
 
+/**
+ * reality.json: how a universe's planned films turned out in real life, by film id. Never part of the Database, so no rule of
+ * the game can read it: only the timeline screen gets it.
+ */
+export const Reality = z.record(z.string(), z.object({ opening: z.number().min(0).optional(), gross: z.number().min(0).optional() }));
+export type Reality = z.infer<typeof Reality>;
+
 export interface Database {
   actors: Record<string, Actor>;
   directors: Record<string, Director>;

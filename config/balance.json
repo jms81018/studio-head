@@ -249,6 +249,15 @@
     "plannedFilms": {
       "enabled": false, "unknownLeadMax": 40,
       "own": { "inheritWeeks": 35, "arriveWeeks": 52, "lapseWeeks": 26, "maxShareOfCash": 0.6, "madeShare": 0.5, "minOnScreen": 0.6, "slackWeeks": 4, "scriptShift": 9, "capShare": 0.7, "capMax": 20 },
+      "_drift": "How often rivals decide differently from the plan (docs/proposals/what-if.md, W2). Off until measured and approved. rate: the chance a rival film changes; rolls: how many times it is tried; then what changes, by weight. ideas: the chance a film idea gets made.",
+      "drift": {
+        "enabled": false, "moveWeeks": [4, 26], "ageSpread": 9,
+        "levels": {
+          "historical": { "rate": 0.05, "rolls": 1, "ideas": 0, "what": { "cast": 25, "crew": 25, "move": 50, "cancel": 0, "studio": 0 } },
+          "realistic": { "rate": 0.2, "rolls": 1, "ideas": 0.1, "what": { "cast": 40, "crew": 25, "move": 25, "cancel": 6, "studio": 4 } },
+          "chaos": { "rate": 0.45, "rolls": 2, "ideas": 0.3, "what": { "cast": 35, "crew": 20, "move": 15, "cancel": 15, "studio": 15 } }
+        }
+      },
       "market": { "pickUpChance": 0.75, "delayWeeks": [8, 20], "perMonth": 3, "aheadWeeks": [42, 60], "openWeeks": 6, "askMultiple": 1.5, "maxBids": 3,
         "offers": { "low": { "price": 0.7, "chance": 0.35 }, "ask": { "price": 1, "chance": 0.75 }, "high": { "price": 1.4, "chance": 0.95 } } }
     },

@@ -120,6 +120,7 @@ const PlaySaveSchema = z.object({
   settings: z.object({
     submissions: z.enum(['on', 'focus', 'off']).optional(),
     agents: z.enum(['often', 'normal', 'off']).optional(),
+    history: z.enum(['historical', 'realistic', 'chaos']).optional(),
     difficulty: z.object({
       preset: z.enum(['easy', 'normal', 'hard', 'custom']), cash: z.number().positive(), rivals: z.enum(['low', 'normal', 'high']), events: z.number().min(0),
       scandals: z.enum(['off', 'normal', 'high']), patience: z.enum(['patient', 'normal', 'impatient']), hiddenStats: z.enum(['wide', 'normal', 'narrow', 'shown']),
@@ -174,7 +175,7 @@ const FilmRecordSchema = z.object({
   rating: Rating, budget: z.number(), opening: z.number(), domestic: z.number(), international: z.number(),
   criticScore: z.number(), audienceScore: z.number(), legacy: z.number(), franchiseId: z.string().optional(),
   credits: z.array(z.object({ personId: z.string(), role: CreditRole, characterId: z.string().optional(), as: z.string().optional(), fee: z.number().optional() })),
-  source: z.enum(['player', 'background']),
+  source: z.enum(['player', 'background']), planId: z.string().optional(),
 });
 
 /**

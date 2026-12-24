@@ -22,6 +22,6 @@ export function whatIfContext(packBase: SimContext, w: WhatIf | undefined): SimC
   let by = cache.get(packBase);
   if (!by) cache.set(packBase, (by = new WeakMap()));
   let ctx = by.get(w);
-  if (!ctx) by.set(w, (ctx = { ...packBase, db: { ...packBase.db, planned_films: overlay(packBase.db.planned_films, w.planned), films: overlay(packBase.db.films, w.films) } }));
+  if (!ctx) by.set(w, (ctx = { ...packBase, planYears: new Set(Object.values(packBase.db.planned_films).map((f) => f.year)), db: { ...packBase.db, planned_films: overlay(packBase.db.planned_films, w.planned), films: overlay(packBase.db.films, w.films) } }));
   return ctx;
 }

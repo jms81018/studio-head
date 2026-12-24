@@ -14,7 +14,7 @@ import { absWeek, fromAbsWeek } from '../ai/bots';
 import { ageAt, canHire, indexStatChanges, personStatsAt } from '../sim/aging';
 import { beatAllowed } from '../sim/beats';
 import { crowding, normalCrowding, seasonFactor, typicalMarketing } from '../sim/boxoffice';
-import { generateBackgroundSlate, plannedSlate, movedFilms, type BackgroundFilm } from '../sim/background';
+import { generateBackgroundSlate, plannedSlate, plansYear, type BackgroundFilm } from '../sim/background';
 import { knownRange } from '../sim/discovery';
 import { startWeek, withRolledHidden } from '../world/universe';
 import { convertMoney } from '../sim/economy';
@@ -249,10 +249,12 @@ export function rivalSlate(ctx: SimContext, save: PlaySave, year: number): Backg
   const key = `${save.saveSeed}|${save.studioId}|${year}|${ctx.cfg.boxOffice.releasesPerWeek}${save.planned ? `|planned|${JSON.stringify([save.moved, save.taken])}` : ''}`;
   let slate = byKey.get(key);
   if (!slate) {
-    slate = save.planned ? plannedSlate(ctx, save.saveSeed, year, save.studioId, save.startYear, save) : undefined;
-    if (!slate) {
+    // The pack's plans fill the years it covers. Elsewhere a film moved or made there joins the usual releases.
+    const planned = save.planned ? plannedSlate(ctx, save.saveSeed, year, save.studioId, save.startYear, save) : [];
+    if (save.planned && plansYear(ctx, year)) slate = planned;
+    else {
       slate = generateBackgroundSlate(ctx, new Rng(`${save.saveSeed}:slate:${year}`), { year, fromWeek: 1, toWeek: 52, excludeStudioId: save.studioId });
-      if (save.planned && save.moved?.length) slate = [...slate, ...movedFilms(ctx, save.saveSeed, year, save.startYear, save)].sort((a, b) => a.record.week - b.record.week);
+      if (planned.length) slate = [...slate, ...planned].sort((a, b) => a.record.week - b.record.week);
     }
     byKey.set(key, slate);
   }

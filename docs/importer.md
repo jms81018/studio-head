@@ -153,6 +153,10 @@ Streaming services are never counted as distributors of films from before the st
 
 - The three years from the start are written to `planned_films.json`: title, studio, date, genre, budget, rating, director and the first
   six billed. Real grosses, reviews and awards are not. Films from studios that aren't in the mod are left out.
+- `film_ideas.json` holds the 40 best known films of each later year, up to last year. They are on nobody's calendar until a scenario or a
+  rival makes one.
+- `reality.json` holds published grosses, and openings for films that opened at number one. Nothing in it is estimated, and only the
+  Timeline tab reads it.
 - **Their directors.** A director who isn't among the 61 but made a film before the start is rated on that record with the measures above, against the 61, whose
   own numbers don't change. A short record is pulled toward an ordinary director (half at two films), and with one film it is flagged as
   estimated. They come with their own planned films (`attachedTo`) and can't be hired for others. A first-time director is left as a name, and the game gives them ordinary numbers in each save.

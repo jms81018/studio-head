@@ -28,7 +28,7 @@ export function decisionLine(d: Decision): string {
     case 'cast': return `${d.now} ${d.was ? `takes the part ${d.was} was up for` : 'joins the cast'} in ${t}.`;
     case 'crew': return `${d.now} directs ${t}${d.was ? ` instead of ${d.was}` : ''}.`;
     case 'cancel': return d.by === 'you' ? `We shelved ${t}.` : `${t} isn't happening.`;
-    case 'pass': return `We passed on ${t}.`;
+    case 'pass': return `We passed on ${t}${d.now ? `, and ${d.now} is making it` : '. Nobody made it'}.`;
     case 'move': return `${t} opens in ${d.now}${d.was ? ` instead of ${d.was}` : ''}.`;
     case 'studio': return `${d.now} makes ${t}${d.was ? ` instead of ${d.was}` : ''}.`;
     case 'make': return `${t} gets made${d.now ? `, for ${d.now}` : ''}.`;

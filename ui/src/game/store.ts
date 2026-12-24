@@ -1,7 +1,7 @@
 import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
 import { slateCovers, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
-  absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Submissions, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
+  absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Reality, type Submissions, type WorldHistory, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, firstStartYear, contextFor, saveUniverse, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
   type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
@@ -115,6 +115,8 @@ export interface LastAdvance { weeks: number; reason?: string; events: InboxItem
 interface GameState {
   /** Pack content only. */
   packBase: SimContext | null;
+  /** Real results for the timeline screen. Never handed to the engine's rules. */
+  reality: Reality;
   /** Pack content plus people who entered the business during this game. */
   base: SimContext | null;
   /** The universe in play or about to be, and every one installed. */
@@ -163,7 +165,7 @@ interface GameState {
   /** A save file from disk joins the list as its own save, then loads. */
   importSave: (text: string) => Promise<void>;
   /** Starts a new game. A start after 1985 first plays the years in between (see `building`). */
-  startStudio: (studioId: string, startYear: number, opts?: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[] }) => Promise<void>;
+  startStudio: (studioId: string, startYear: number, opts?: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory }) => Promise<void>;
   /** Set while the world builder plays the years before a later start. */
   building: { year: number; target: number; progress: number } | null;
   setPhase: (p: Phase) => void;
@@ -307,6 +309,7 @@ export const useGame = create<GameState>((set, get) => {
 
   return {
     packBase: null,
+    reality: {},
     base: null,
     packs: [],
     universe: null,
@@ -331,7 +334,7 @@ export const useGame = create<GameState>((set, get) => {
 
     init: (res) => {
       const packBase = contextFor(res, devBalance());
-      set({ packBase, base: packBase, packs: res.packs, universe: res.universe ?? null, universes: res.universes });
+      set({ packBase, base: packBase, packs: res.packs, reality: res.reality ?? {}, universe: res.universe ?? null, universes: res.universes });
       void get().refreshSaves();
     },
 

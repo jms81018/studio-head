@@ -122,8 +122,9 @@ async function main() {
   }
   const logoKeys = [...inPack('logos')];
   const withLogo = studios.filter((s) => logoKeys.some((k) => k === recordKey(s.id) || k.startsWith(`${recordKey(s.id)}.from-`)));
+  const havePosters = inPack('posters');
   const none = studios.filter((s) => !withLogo.includes(s));
-  console.log(`\n${withLogo.length} of ${studios.length} studios have a logo${none.length ? ` (none for ${none.map((s) => s.name).join(', ')})` : ''}, ${films.length - todo(films, inPack('posters')).length} of these ${films.length} films have a poster.\nPictures: ${pack}`);
+  console.log(`\n${withLogo.length} of ${studios.length} studios have a logo${none.length ? ` (none for ${none.map((s) => s.name).join(', ')})` : ''}, ${films.filter((f) => havePosters.has(recordKey(f.id))).length} of these ${films.length} films have a poster.\nPictures: ${pack}`);
   if (missing.length) console.log(`No usable picture: ${missing.slice(0, 15).join(', ')}${missing.length > 15 ? ` and ${missing.length - 15} more` : ''}. The game draws its own for these.`);
 }
 

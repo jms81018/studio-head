@@ -10,6 +10,7 @@ import { FilmPoster, posterOfRecord, PosterThumb } from '../design/art';
 import { RecordBanner } from '../design/Banner';
 import { EarnersTab, PeopleRecordsTab } from './PeopleRecords';
 import { PersonLink } from './Talent';
+import { hasTimeline, WorldTimeline } from './Timeline';
 import { Bars, CountUp, WeekColumns, type BarRow } from '../design/widgets';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -125,14 +126,14 @@ export function FilmResults({ filmId }: { filmId: string }) {
   );
 }
 
-type Tab = 'topWorldwide' | 'topOpening' | 'topCritic' | 'topAudience' | 'biggestFlops' | 'numberOnes' | 'lineage' | 'people' | 'earners' | 'ours';
+type Tab = 'topWorldwide' | 'topOpening' | 'topCritic' | 'topAudience' | 'biggestFlops' | 'numberOnes' | 'lineage' | 'people' | 'earners' | 'ours' | 'world';
 const TABS: [Tab, string][] = [
   ['topWorldwide', 'Worldwide'], ['topOpening', 'Openings'], ['topCritic', 'Critics'], ['topAudience', 'Audiences'], ['biggestFlops', 'Flops'], ['numberOnes', 'No. 1 by year'],
-  ['lineage', 'Record lineage'], ['people', 'People and studios'], ['earners', 'Top earners'], ['ours', 'Our films'],
+  ['lineage', 'Record lineage'], ['people', 'People and studios'], ['earners', 'Top earners'], ['ours', 'Our films'], ['world', 'Timeline'],
 ];
 
 /** Tabs with a layout of their own. */
-const BOOKS = ['lineage', 'people', 'earners', 'ours'] as const;
+const BOOKS = ['lineage', 'people', 'earners', 'ours', 'world'] as const;
 const isBook = (t: Tab): t is (typeof BOOKS)[number] => (BOOKS as readonly string[]).includes(t);
 
 /** All-time records: the history book, as infographic bars. Your films are highlighted. */
@@ -169,11 +170,11 @@ export function Records({ initialTab = 'topWorldwide' }: { initialTab?: Tab }) {
         {name(holder.film)}, {holder.film.year}. {rows[1] && <>Next is {rows[1].film.title} with {isScore ? rows[1].value : money(rows[1].value)}.</>}
       </RecordBanner>}
       <div className="ig-tabs">
-        {TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+        {TABS.filter(([k]) => k !== 'world' || hasTimeline(save, g.world)).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
         {!isBook(tab) && <label style={{ marginLeft: 'auto' }}><input type="checkbox" checked={adjusted} onChange={(e) => setAdjusted(e.target.checked)} /> At {save.date.year} ticket prices</label>}
       </div>
-      {tab === 'people' ? <PeopleRecordsTab /> : tab === 'earners' ? <EarnersTab /> : tab === 'lineage' ? <Lineage /> : tab === 'ours' ? <OurFilms /> : <Bars key={tab + adjusted} rows={bars} wide />}
-      {tab !== 'people' && tab !== 'earners' && <p className="sub" style={{ marginTop: 10 }}>★ and yellow bars are your studio's films. {g.world.films.length + Object.values(ctx.db.films).filter((f) => f.year < save.startYear).length} films in the book.</p>}
+      {tab === 'people' ? <PeopleRecordsTab /> : tab === 'earners' ? <EarnersTab /> : tab === 'lineage' ? <Lineage /> : tab === 'ours' ? <OurFilms /> : tab === 'world' ? <WorldTimeline /> : <Bars key={tab + adjusted} rows={bars} wide />}
+      {tab !== 'people' && tab !== 'earners' && tab !== 'world' && <p className="sub" style={{ marginTop: 10 }}>★ and yellow bars are your studio's films. {g.world.films.length + Object.values(ctx.db.films).filter((f) => f.year < save.startYear).length} films in the book.</p>}
     </div>
   );
 }

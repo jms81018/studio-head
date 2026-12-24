@@ -214,6 +214,9 @@ export interface LedgerYear {
   interest?: number;
 }
 
+/** How closely rivals keep to the universe's planned films. */
+export type WorldHistory = 'historical' | 'realistic' | 'chaos';
+
 export interface Decision {
   /** Absolute week it was decided. */
   week: number;
@@ -268,7 +271,7 @@ export interface PlaySave {
   /** Board goals and confidence. Absent in older saves until their first week. */
   board?: BoardState;
   /** Game settings that belong to this save. Absent = defaults. */
-  settings?: { submissions?: Submissions; difficulty?: Difficulty; agents?: AgentLetters };
+  settings?: { submissions?: Submissions; difficulty?: Difficulty; agents?: AgentLetters; history?: WorldHistory };
   /** Agents' offers and how each agent's word has held up. Absent in older saves until their next week. */
   agents?: AgentsState;
   /** The safety net: debt, the one bailout, weeks below zero. Absent until money first runs short. */

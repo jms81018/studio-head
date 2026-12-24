@@ -173,6 +173,15 @@ export const BalanceConfig = z.object({
         /** Films at once: this share of the studio's planned films a year, never below its size's usual limit. */
         capShare: z.number().min(0), capMax: z.number().int().min(1),
       }),
+      /** Rivals deciding differently from the plan (engine/play/drift.ts). */
+      drift: z.object({
+        enabled: z.boolean(),
+        moveWeeks: z.tuple([z.number().int().min(1), z.number().int().min(1)]), ageSpread: z.number().positive(),
+        levels: z.record(z.enum(['historical', 'realistic', 'chaos']), z.object({
+          rate: z.number().min(0).max(1), rolls: z.number().int().min(1), ideas: z.number().min(0).max(1),
+          what: z.object({ cast: z.number().min(0), crew: z.number().min(0), move: z.number().min(0), cancel: z.number().min(0), studio: z.number().min(0) }),
+        })),
+      }),
       /** Films changing hands (engine/play/market.ts). */
       market: z.object({
         /** Chance another studio picks up a film you pass on, let lapse or cancel before its shoot, and how much later it opens. */

@@ -158,8 +158,8 @@ With no scenario, no change by you and rivals on Historical at zero, a game must
 | Step | What | Comes with |
 |---|---|---|
 | **W1** | Decision records and log, on planned films; the professional tone; scenario files (cast, crew, project) with the picker and clash check | Planned slates |
-| **W2** | Rivals' drift and the three settings | Planned slates, last step |
-| **W3** | Your timeline and news callouts | After W2 |
+| **W2** | Rivals' drift and the three settings. **Built, off** (`plannedFilms.drift.enabled`) until measured and approved | Planned slates, last step |
+| **W3** | Your timeline and news callouts. **Built** | After W2 |
 | **W4** | Hidden match, the two fan beats, recasting between films | Character pool |
 | **W5** | Firing, bringing back, buyouts | Contracts |
 | **W6** | Shows: turn into a show, showrunners, cancel and revive | Television |
