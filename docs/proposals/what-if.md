@@ -1,6 +1,6 @@
 # Proposal: What If
 
-> Status: **approved, not built yet.** Any real decision in film or TV history can go differently, and the
+> Status: **approved. W1 is built** (scenarios, the picker, the clash check and the log of decisions); the rest is not. Any real decision in film or TV history can go differently, and the
 > world reacts. No real names in this file: they belong in the private pack. Every number is a starting guess, needs the owner's
 > approval, and is measured over 300 or more paired games first.
 
@@ -122,7 +122,7 @@ Files in `scenarios/` inside any pack, so mods can carry them:
   "startYear": 1985,
   "changes": [
     { "do": "cast", "film": "mypack:film.mask", "part": "lead", "person": "mypack:actor.understudy" },
-    { "do": "project", "project": "mypack:idea.lost_sequel", "to": "make", "year": 1987 }
+    { "do": "project", "film": "mypack:film.lost_sequel", "to": "make", "year": 1987 }
   ]
 }
 ```

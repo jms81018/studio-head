@@ -561,6 +561,35 @@ The in-game database editor (main menu) saves ordinary packs, marked as its own 
   `remove` patch) as they are. It only ever writes into a new folder or one marked `"editor": true`,
   so it never overwrites a mod you wrote yourself.
 
+## Scenarios (What If)
+
+`scenarios.json` (or one file each in `scenarios/`) lists other starting points, offered at New Game:
+
+```json
+[{
+  "id": "mypack:scenario.other_lead",
+  "name": "Someone else in the mask",
+  "about": "What if the understudy had got the part?",
+  "startYear": 1985,
+  "changes": [
+    { "do": "cast", "film": "mypack:film.mask", "part": "lead", "person": "mypack:actor.understudy" },
+    { "do": "cast", "film": "mypack:film.mask", "replaces": "mypack:actor.old_villain", "person": "mypack:actor.new_villain" },
+    { "do": "crew", "film": "mypack:film.mask", "person": "mypack:director.someone" },
+    { "do": "project", "film": "mypack:film.sequel", "to": "move", "year": 1986, "week": 20 },
+    { "do": "project", "film": "mypack:film.spinoff", "to": "studio", "studio": "mypack:studio.rival" },
+    { "do": "project", "film": "mypack:film.reboot", "to": "cancel" },
+    { "do": "project", "film": "mypack:film.lost_sequel", "to": "make", "year": 1987, "week": 25 }
+  ]
+}]
+```
+
+- **Films** can be finished (`films.json`), planned (`planned_films.json`) or only an idea (`film_ideas.json`, written like a planned film; it is on nobody's calendar until something makes it). A finished film can be recast, given another director or cancelled, but not moved.
+- **`part`** is the first credit with that role (`lead` if left out). `replaces` names whose part it is, by person id or by name.
+- **A finished film with a new lead or director gets new results**, rolled in each save like a rival's film of its budget. A new supporting actor only changes the credits. The people on it gain or lose the difference in fame. Nothing else in history moves.
+- **`startYear`** is optional. Scenarios start in the universe's first year.
+- **Several can be picked at once.** Two clash when they decide the same thing differently, or one cancels a film the other changes; the player has to drop one.
+- The save keeps the changed films, so it loads without the mod. The pack checker reports missing people and films, contradictions, and changes that do nothing.
+
 ## Art packs
 
 Portraits, film posters and studio logos can live in a pack of their own, apart from what they show. Mark the pack with `"ext": { "art": true }` and name each file after the person:

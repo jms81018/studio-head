@@ -10,12 +10,13 @@ import { tidyPossessive } from '../play/text';
 import { z } from 'zod';
 import type { LoadedPack } from '../content/loader';
 import { Rating } from '../model/common';
-import { Actor, CreditRole, Director } from '../model/entities';
+import { Actor, CreditRole, Director, Film, PlannedFilm } from '../model/entities';
 import type { Chronicle, FilmRecord, GameDate as GameDateT, HistoryBook } from '../model/world';
 import type { PlaySave } from '../play/state';
 import type { SimContext } from '../sim/quality';
 import { addFilms, seedHistoryFromPacks } from '../world/history';
 import { withTalent } from '../world/talent';
+import { whatIfContext } from '../world/whatif';
 
 export const SAVE_FORMAT = 'studio-head-save';
 /** Bump when the save shape changes, and add a migration from the previous version. */
@@ -111,6 +112,10 @@ const PlaySaveSchema = z.object({
   }))).optional(),
   moved: z.array(z.object({ planId: z.string(), studioId: z.string(), year: z.number().int(), week: z.number().int() })).optional(),
   taken: z.array(z.string()).optional(),
+  decisions: z.array(z.object({
+    week: z.number().int(), by: z.enum(['you', 'rival', 'scenario']), do: z.enum(['cast', 'crew', 'cancel', 'pass', 'move', 'studio', 'make']), filmId: z.string(), title: z.string(),
+    was: z.string().optional(), now: z.string().optional(), scenario: z.string().optional(),
+  })).optional(),
   bids: z.array(z.object({ planId: z.string(), level: z.enum(['low', 'ask', 'high']), price: z.number(), week: z.number().int() })).optional(),
   settings: z.object({
     submissions: z.enum(['on', 'focus', 'off']).optional(),
@@ -187,8 +192,17 @@ const WorldSchema = z.object({
     weekly: z.array(z.object({ date: GameDate, kind: z.enum(['headline', 'inbox', 'hype', 'event']), text: z.string(), refs: z.array(z.string()).optional() })),
     years: z.array(z.object({ year: z.number().int(), entryCounts: z.record(z.string(), z.number()), highlights: z.array(z.string()) })),
   }),
+  whatIf: z.object({
+    scenarios: z.array(z.object({ id: z.string(), name: z.string() })),
+    /** Planned films as they now stand; null = it won't be made. */
+    planned: z.record(z.string(), PlannedFilm.nullable()),
+    /** Finished films as they turned out here; null = it was never made. */
+    films: z.record(z.string(), Film.nullable()),
+  }).optional(),
 });
 export type SaveWorld = z.infer<typeof WorldSchema>;
+/** What scenarios (and, later, rivals) decided differently. Whole records, so a save still loads when the mod is gone. */
+export type WhatIf = NonNullable<SaveWorld['whatIf']>;
 
 export const emptyWorld = (): SaveWorld => ({ people: { actors: [], directors: [] }, films: [], awards: [], chronicle: { weekly: [], years: [] } });
 
@@ -403,9 +417,9 @@ export interface RestoredSave {
 export function restoreSave(packBase: SimContext, file: SaveFile): RestoredSave {
   const { world, play } = file;
   const base = world.people.actors.length || world.people.directors.length
-    ? withTalent(packBase, { actors: world.people.actors as Actor[], directors: world.people.directors as Director[] })
-    : packBase;
-  const history = seedHistoryFromPacks(packBase.db, play.startYear);
+    ? withTalent(whatIfContext(packBase, world.whatIf), { actors: world.people.actors as Actor[], directors: world.people.directors as Director[] })
+    : whatIfContext(packBase, world.whatIf);
+  const history = seedHistoryFromPacks(whatIfContext(packBase, world.whatIf).db, play.startYear);
   addFilms(history, world.films as FilmRecord[]);
   history.awards.push(...world.awards);
   return { base, play, history, chronicle: world.chronicle as Chronicle };

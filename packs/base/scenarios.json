@@ -1,0 +1,62 @@
+[
+  {
+    "id": "base:scenario.someone_else_hunts",
+    "name": "Someone else hunts",
+    "about": "Cole Brannigan was the studio's second choice. What if the first one had said yes?",
+    "startYear": 1985,
+    "changes": [
+      {
+        "do": "cast",
+        "film": "base:film.the_extreme_hunter",
+        "part": "lead",
+        "person": "base:actor.buck_stoddard"
+      }
+    ]
+  },
+  {
+    "id": "base:scenario.hunt_called_off",
+    "name": "The hunt is called off",
+    "about": "The Extreme Hunter never got past the script stage.",
+    "startYear": 1985,
+    "changes": [
+      {
+        "do": "project",
+        "film": "base:film.the_extreme_hunter",
+        "to": "cancel"
+      }
+    ]
+  },
+  {
+    "id": "base:scenario.grounded",
+    "name": "Kovac stays on the ground",
+    "about": "Sid Kovac turned down space and wires alike. Two other careers got the parts.",
+    "startYear": 1985,
+    "changes": [
+      {
+        "do": "cast",
+        "film": "base:film.prairie_rising",
+        "part": "lead",
+        "person": "base:actor.jill_drake"
+      },
+      {
+        "do": "cast",
+        "film": "base:film.what_the_wire_heard",
+        "part": "lead",
+        "person": "base:actor.tess_whitaker"
+      }
+    ]
+  },
+  {
+    "id": "base:scenario.kincaid_blast",
+    "name": "Rosa Kincaid lights the fuse",
+    "about": "Bert Sloane was busy, so Blast Radius of Cape Ivy went to Rosa Kincaid.",
+    "startYear": 1985,
+    "changes": [
+      {
+        "do": "crew",
+        "film": "base:film.blast_radius",
+        "person": "base:director.rosa_kincaid"
+      }
+    ]
+  }
+]

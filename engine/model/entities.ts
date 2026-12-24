@@ -482,6 +482,31 @@ export const PlannedFilm = z.object({
 });
 export type PlannedFilm = z.infer<typeof PlannedFilm>;
 
+// ─── What If (docs/proposals/what-if.md) ─────────────────────────────────────
+
+/** One decision that goes differently. Used by scenarios, rivals and the log alike. */
+export const WhatIfChange = z.discriminatedUnion('do', [
+  /** Someone else plays the part: the first credit with that role, or the one held by `replaces` (a person id or a name). */
+  z.object({ do: z.literal('cast'), film: Id, part: CreditRole.exclude(['director']).default('lead'), replaces: z.string().optional(), person: Id }).strict(),
+  /** Someone else directs. */
+  z.object({ do: z.literal('crew'), film: Id, job: z.literal('director').default('director'), person: Id }).strict(),
+  /** Cancel it, move it (year, week), hand it to another studio, or make a film that was only an idea (film_ideas.json). */
+  z.object({ do: z.literal('project'), film: Id, to: z.enum(['cancel', 'move', 'studio', 'make']), year: Year.optional(), week: Week.optional(), studio: Id.optional() }).strict(),
+]);
+export type WhatIfChange = z.infer<typeof WhatIfChange>;
+
+/** A different starting point, picked at New Game. Several can be combined unless they clash. */
+export const Scenario = z.object({
+  id: Id,
+  name: z.string().min(1),
+  about: z.string().default(''),
+  /** The start year it is written for. Left out: the universe's first. */
+  startYear: Year.optional(),
+  changes: z.array(WhatIfChange).min(1),
+  ext: Ext,
+});
+export type Scenario = z.infer<typeof Scenario>;
+
 // ─── Critics ─────────────────────────────────────────────────────────────────
 
 const QuoteTiers = z.object({

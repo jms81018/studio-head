@@ -150,3 +150,6 @@ function plannedFilms(ctx: SimContext, saveSeed: string, films: PlannedFilm[], s
       return { record, strength: competitorStrength(ctx, bo.openingWeekend, year) };
     });
 }
+
+/** A finished film as it would have done with other people: rolled like a rival's film of its own budget, with its lead as famous as they were that year. */
+export const rollFinished = (ctx: SimContext, saveSeed: string, f: PlannedFilm): FilmRecord => plannedFilms(ctx, saveSeed, [f], f.year)[0]!.record;

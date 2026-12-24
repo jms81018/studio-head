@@ -54,6 +54,8 @@ import { peopleRecordNews, withFees } from './peopleNews';
 import { historyFilms, recordValue, standingRecord, yearsBetween } from '../world/records';
 import { boardEnabled, boardWeek, openBoardYear, type BoardStep } from './board';
 import { newBoard } from '../sim/board';
+import { whatIfContext } from '../world/whatif';
+import { applyScenarios, decisionLine, logDecisions, playedDifferently } from './whatif';
 import { compactGossip, copyGossip, driftReliability, gossipEnabled, leakRumor, makeRumors, newGossip, settleRumors, type RumorContext } from './gossip';
 
 /** A running game: the play section and the world section of a save. */
@@ -72,6 +74,7 @@ const contexts = new WeakMap<SimContext, WeakMap<object, SimContext>>();
  * Every weekly-game function expects this as its `base`. Cached, so calling it every week is cheap.
  */
 export function gameContext(packBase: SimContext, world: SaveWorld): SimContext {
+  packBase = whatIfContext(packBase, world.whatIf);
   if (!world.people.actors.length && !world.people.directors.length) return packBase;
   let byPeople = contexts.get(packBase);
   if (!byPeople) contexts.set(packBase, (byPeople = new WeakMap()));
@@ -262,12 +265,15 @@ function inbox(play: PlaySave, date: GameDate, kind: InboxKind, title: string, b
 export function startGame(
   packBase: SimContext, studioId: string, startYear: number, saveSeed: string,
   past: { world: SaveWorld; statChanges: StatChange[] } = { world: emptyGameWorld(), statChanges: [] },
-  opts: { submissions?: Submissions; difficulty?: Difficulty } = {},
+  opts: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[] } = {},
 ): Game {
   let world = past.world;
+  const decided = applyScenarios(packBase, opts.scenarios ?? [], startYear, saveSeed);
+  if (decided) world = { ...world, whatIf: decided.whatIf };
   const base = gameContext(packBase, world);
   let play = newPlaySave(base, studioId, startYear, saveSeed);
-  play.statChanges = [...past.statChanges];
+  play.statChanges = [...past.statChanges, ...(decided?.fame ?? [])];
+  if (decided) play.decisions = decided.log;
   if (opts.submissions || opts.difficulty) play.settings = { ...(opts.submissions ? { submissions: opts.submissions } : {}), ...(opts.difficulty ? { difficulty: opts.difficulty } : {}) };
   if (opts.difficulty && opts.difficulty.cash !== 1) play.cash = Math.round(play.cash * opts.difficulty.cash);
   let ctx = playContext(base, play);
@@ -298,6 +304,7 @@ export function startGame(
     studio: studio.name, year: startYear, cash: moneyText(play.cash), count: offered.offers.length,
     best: best?.pitch.script.title ?? 'nothing yet', grade: best?.pitch.coverage ?? '—',
   }, new Set()), false);
+  if (decided) inbox(play, play.date, 'welcome', 'The world as it stands', `${decided.whatIf.scenarios.map((x) => x.name).join('. ')}. ${decided.log.map((d) => decisionLine(d)).join(' ')}`, false);
   if (play.slate.length || play.projects?.length) {
     const made = play.slate.map((p) => p.pitch.script.title);
     const next = (play.projects ?? []).map((p) => p.pitch.script.title);
@@ -403,6 +410,7 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   if (play.projects) play.projects = play.projects.filter((x) => x.planId !== c.pitch.script.planId);
   const learned = learnFocus(ctx, play, c.pitch.script.genre);
   if (learned) play.focusLearned = learned;
+  logDecisions(play, playedDifferently(ctx, c, play.date));
   // The script leaves the desk.
   play.desk = { ...play.desk, offers: play.desk.offers.filter((o) => o.pitch.script.id !== c.pitch.script.id) };
   agentsAtGreenlight(play, [c.directorId, ...c.cast.map((x) => x.personId)]);
@@ -490,6 +498,7 @@ export function passProject(base: SimContext, game: Game, planId: string): Game 
   const p = game.play.projects?.find((x) => x.planId === planId);
   if (!p) return game;
   const play: PlaySave = { ...game.play, projects: game.play.projects!.filter((x) => x !== p), inbox: [...game.play.inbox] };
+  logDecisions(play, [{ week: absWeek(play.date), by: 'you', do: 'pass', filmId: planId, title: p.pitch.script.title }]);
   inbox(play, play.date, 'scripts', `We pass on ‘${p.pitch.script.title}’`, letGo(playContext(base, play), play, planId), false);
   return { ...game, play };
 }
@@ -531,6 +540,7 @@ export function shelveFilm(base: SimContext, game: Game, filmId: string): Game {
     inbox: src.inbox.map((m) => (m.filmId === filmId && m.attention ? { ...m, attention: false } : m)),
   };
   if (back) ledgerYear(play, play.date.year).spent -= back;
+  if (p.pitch.script.planId) logDecisions(play, [{ week: now, by: 'you', do: 'cancel', filmId: p.pitch.script.planId, title: p.pitch.script.title }]);
   const lost = p.costs.script + p.costs.production + p.costs.fees - back;
   inbox(play, play.date, 'production', `‘${p.pitch.script.title}’ is shelved`, `We won't finish or release it. ${moneyText(lost)} already spent is gone${back ? `; ${moneyText(back)} of contingency comes back` : ''}. Everyone on it is free again.${p.pitch.script.planId && now < p.schedule.shootStart ? ` ${letGo(playContext(base, play), play, p.pitch.script.planId)}` : ''}`, false);
   return { ...game, play };

@@ -1,6 +1,6 @@
 import { logoUrl, StudioPlate } from '../design/art';
-import { useState } from 'react';
-import { distributorCut, convertMoney, defaultBalance, firstStartYear, lastStartYear, monthOf, presetDifficulty, startWeek, type Difficulty, type Studio, type Submissions } from '../../../engine';
+import { useMemo, useState } from 'react';
+import { applyScenarios, decisionLine, scenarioIssues, distributorCut, convertMoney, defaultBalance, firstStartYear, lastStartYear, monthOf, presetDifficulty, startWeek, type Difficulty, type SimContext, type Studio, type Submissions } from '../../../engine';
 import { Stat } from '../components/bits';
 import { money } from '../game/format';
 import { useGame } from '../game/store';
@@ -18,7 +18,11 @@ export function NewGameScreen() {
   const [studioId, setStudioId] = useState<string | null>(null);
   const [subs, setSubs] = useState<Submissions | null>(null);
   const [diff, setDiff] = useState<Difficulty>(() => presetDifficulty(defaultBalance, 'normal'));
+  const [picked, setPicked] = useState<string[]>([]);
+  const scenarios = useMemo(() => (base ? scenarioCards(base, year) : []), [base, year]);
   if (!base) return null;
+  const chosenScenarios = picked.filter((id) => scenarios.some((s) => s.id === id));
+  const clashes = scenarioIssues(base, chosenScenarios);
 
   if (building) {
     return (
@@ -47,7 +51,7 @@ export function NewGameScreen() {
         <h2><span>1</span> Universe</h2>
         {universes.map((u) => (
           <label key={u.id} className="opt-row"><input type="radio" name="universe" checked={universe?.id === u.id}
-            onChange={() => { setYear(null); setStudioId(null); void switchUniverse?.(u.id); }} /> <b>{u.name}</b> <span className="sub">{u.description}</span></label>
+            onChange={() => { setYear(null); setStudioId(null); setPicked([]); void switchUniverse?.(u.id); }} /> <b>{u.name}</b> <span className="sub">{u.description}</span></label>
         ))}
         {universes.length < 2 && <p className="sub">A mod that replaces the whole universe shows up here once it's in your mods folder.</p>}
       </section>
@@ -85,7 +89,19 @@ export function NewGameScreen() {
       </section>
 
       <section className="ng-step">
-        <h2><span>4</span> Scripts</h2>
+        <h2><span>4</span> What if…</h2>
+        {scenarios.length === 0 && <p className="sub">{year > first ? `Scenarios start in ${first}.` : 'No scenarios in this universe yet. A mod can add some.'}</p>}
+        {scenarios.map((s) => (
+          <label key={s.id} className="opt-row"><input type="checkbox" checked={picked.includes(s.id)}
+            onChange={(e) => setPicked(e.target.checked ? [...picked, s.id] : picked.filter((x) => x !== s.id))} /> <b>{s.name}</b> <span className="sub">{s.about}</span>
+            <span className="sub ng-changes">{s.lines.join(' ')}</span></label>
+        ))}
+        {clashes.map((c) => <p key={c} className="ng-clash" role="alert">{c} Untick one of them.</p>)}
+        {scenarios.length > 0 && <p className="sub">Pick any, or none to start from the world as it was. Changed films get new results, rolled for this game.</p>}
+      </section>
+
+      <section className="ng-step">
+        <h2><span>5</span> Scripts</h2>
         {([['on', 'Scripts arrive on the desk', 'about 7 in 10 in the kinds of picture your studio is known for'], ['focus', 'Only our kind of picture', 'every script that arrives fits the studio'], ['off', 'Off', 'nothing arrives unasked; you commission every script']] as [Submissions, string, string][]).map(([v, l, n]) => (
           <label key={v} className="opt-row"><input type="radio" name="subs" checked={(subs ?? chosen?.submissions ?? 'on') === v} onChange={() => setSubs(v)} /> <b>{l}</b> <span className="sub">{n}</span></label>
         ))}
@@ -93,23 +109,35 @@ export function NewGameScreen() {
       </section>
 
       <section className="ng-step">
-        <h2><span>5</span> Difficulty</h2>
+        <h2><span>6</span> Difficulty</h2>
         <DifficultyPicker value={diff} onChange={setDiff} />
       </section>
 
       <section className="ng-step">
-        <h2><span>6</span> Content</h2>
+        <h2><span>7</span> Content</h2>
         <p className="sub">This game uses {loaded.length === 1 ? 'the base pack only' : `${loaded.length} packs, in this order`}: {loaded.map((p) => `${p.manifest.name} ${p.manifest.version}`).join(' · ')}.
           {' '}<button className="link" onClick={() => setScreen('mods')}>Mods…</button></p>
       </section>
 
       <div className="next">
-        <button className="primary big" disabled={!chosen} onClick={() => chosen && void startStudio(chosen.id, year, { ...(subs ? { submissions: subs } : {}), difficulty: diff })}>
+        <button className="primary big" disabled={!chosen || clashes.length > 0} onClick={() => chosen && void startStudio(chosen.id, year, { ...(subs ? { submissions: subs } : {}), difficulty: diff, scenarios: chosenScenarios })}>
           {chosen ? `Run ${chosen.shortName ?? chosen.name} from ${year}` : 'Pick a studio'}
         </button>
       </div>
     </div>
   );
+}
+
+/** The scenarios that can start a game in this year, each with what it changes in plain words. */
+function scenarioCards(base: SimContext, year: number) {
+  if (year !== firstStartYear(base)) return [];
+  const slate = base.cfg.boxOffice.plannedFilms?.enabled;
+  return Object.values(base.db.scenarios).filter((s) => (s.startYear ?? year) === year).flatMap((s) => {
+    // While planned films are switched off, a scenario about them would change nothing.
+    if (!slate && !s.changes.some((c) => base.db.films[c.film])) return [];
+    const lines = (applyScenarios(base, [s.id], year, 'preview')?.log ?? []).map(decisionLine);
+    return lines.length ? [{ id: s.id, name: s.name, about: s.about, lines }] : [];
+  });
 }
 
 const PRESET_NOTES: Record<'easy' | 'normal' | 'hard', string> = {

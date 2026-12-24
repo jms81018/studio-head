@@ -54,6 +54,7 @@ input[type=range], input[type=checkbox], input[type=radio] { accent-color: var(-
 .badge, .contested .tag, .error .tag { background: var(--alarm); } .warning .tag { background: var(--tag-warn); }
 .tag:first-child { margin-left: 0; }
 .opt-row { display: block; margin: 4px 0; } .opt-row code { font: 12px monospace; color: var(--mut); }
+.ng-changes { display: block; margin-left: 24px; color: var(--ink); } .ng-clash { margin: 6px 0; color: var(--bad); font-weight: 700; }
 .kicker { font: 700 12px var(--f); color: var(--acc); }
 
 /* ── Panels, heading bars, tabs, tables: every screen is made of these ── */

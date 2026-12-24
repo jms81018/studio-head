@@ -214,6 +214,20 @@ export interface LedgerYear {
   interest?: number;
 }
 
+export interface Decision {
+  /** Absolute week it was decided. */
+  week: number;
+  by: 'you' | 'rival' | 'scenario';
+  do: 'cast' | 'crew' | 'cancel' | 'pass' | 'move' | 'studio' | 'make';
+  filmId: string;
+  title: string;
+  /** People, studios or dates, as words. */
+  was?: string;
+  now?: string;
+  /** The scenario's id. */
+  scenario?: string;
+}
+
 export interface PlaySave {
   saveSeed: string;
   studioId: string;
@@ -234,6 +248,8 @@ export interface PlaySave {
   moved?: MovedFilm[];
   taken?: string[];
   bids?: Bid[];
+  /** Where this world differs from what was planned: one line each (docs/proposals/what-if.md). */
+  decisions?: Decision[];
   // ─── Weekly game (save format 3) ───
   slate: Production[];
   bookings: Booking[];
