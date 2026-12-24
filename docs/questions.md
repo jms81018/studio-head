@@ -41,7 +41,7 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 
    Neither moves money for a studio that ignores it. Screen tests pay for themselves, by a little. **Suggestion: switch both on.**
 
-5. **Should story choices count toward quality?** Built and off. 300 paired ten-year games from 1985 are done; 2005 and 2008 are running.
+5. **Should story choices count toward quality?** Built and off. 300 paired ten-year games each from 1985, 2005 and 2008. First, every style from 1985:
 
    | How the story is booked | Margin | Profitable years | Profit over ten years |
    |---|---|---|---|
@@ -53,7 +53,16 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    | For a series | 32.1% | 71.5% | +$63M (±47) |
    | Carefully, best of many | 44.5% | 76.9% | +$328M (±53) |
 
-   Careful booking is worth too much. Suggestion: about half strength (`story.score.scale` 0.25), measured again before it goes on.
+   Then today's way against careful booking, by start:
+
+   | Start | Margin, own draft | Margin, careful | Profitable years | Profit over ten years |
+   |---|---|---|---|---|
+   | 1985 | 29.2% | 44.5% | 70.6% → 76.9% | +$328M (±53) |
+   | 2005 | 3.4% | 13.3% | 50.4% → 58.7% | +$466M (±91) |
+   | 2008 mod | 33.8% | 43.5% | 72.9% → 76.2% | +$694M (±178) |
+
+   Careful booking is worth too much everywhere; booking at random changes nothing. Suggestion: about half strength (`story.score.scale` 0.25).
+   That is being measured now, before I ask to switch it on.
 
 6. **Should contracts be switched on?** All three steps are built and off. 300 paired ten-year games from 1985:
 
