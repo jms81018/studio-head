@@ -609,6 +609,12 @@
     "links": { "_readme": "T2: what one title does for the next. OFF until measured and approved.", "enabled": false, "universe": 0.4, "points": 10, "premiere": 0.15, "fadeWeeks": 156, "setup": 2, "broken": 4,
       "homework": { "alone": { "gain": 0.5, "newcomers": 0 }, "better": { "gain": 1, "newcomers": 1 }, "essential": { "gain": 1.6, "newcomers": 5 } } }
   },
+  "run": {
+    "_readme": "After the opening (docs/proposals/release.md, F3). OFF until the owner has seen it measured. overseas: opening abroad `weeks` later changes the overseas gross by opening x ln(opening / tracking) + audience x (audience score - par), kept between worst and best; its money comes that much later. hold: from week `from` a studio can pay `cost` of the week's gross to sell base + slope x (audience - par) more tickets that week, kept between min and max, times fade for every week already held.",
+    "enabled": false,
+    "overseas": { "weeks": 6, "opening": 0.12, "audience": 0.004, "par": 72, "best": 0.1, "worst": -0.15 },
+    "hold": { "from": 3, "cost": 0.08, "base": 0.12, "slope": 0.01, "par": 78, "min": 0.02, "max": 0.3, "fade": 0.85 }
+  },
   "festivals": {
     "_readme": "Festivals (docs/proposals/release.md, F2). OFF until the owner has seen them measured. A film is picked when its reviews + the festival's taste + prestige x (studio prestige - 50) / 50 + luck (sd) reach the festival's standard. A premiere publishes the reviews and adds (critics - par) x hype points, prizeHype more for the top prize, never beyond maxHype either way (balance hype.openingWeight turns points into tickets). The prize goes to a film `field` points above the standard. Entries close enterWeeks before.",
     "enabled": false, "fee": 60000, "enterWeeks": 2, "prestige": 4, "sd": 5, "field": 9, "par": 72, "hype": 0.35, "prizeHype": 3, "maxHype": 7, "prizeLegacy": 3

@@ -385,6 +385,12 @@ export const BalanceConfig = z.object({
     /** T2, between titles: most hype points either way, most of a premiere, the share that counts between joined worlds with nobody in common, weeks until it's forgotten, a setup paid off or broken, and how much a story leans on the last one. */
     links: z.object({ enabled: z.boolean(), universe: z.number(), points: z.number(), premiere: z.number(), fadeWeeks: z.number(), setup: z.number(), broken: z.number(), homework: z.record(z.string(), z.object({ gain: z.number(), newcomers: z.number() })) }),
   }),
+  /** After the opening (play/run.ts): overseas later than home, and paying to hold screens. */
+  run: z.object({
+    enabled: z.boolean(),
+    overseas: z.object({ weeks: z.number().int().min(1), opening: z.number(), audience: z.number(), par: z.number(), best: z.number(), worst: z.number() }),
+    hold: z.object({ from: z.number().int().min(1), cost: z.number(), base: z.number(), slope: z.number(), par: z.number(), min: z.number(), max: z.number(), fade: z.number() }),
+  }),
   /** Festivals (play/festivals.ts): entry fee in base-year dollars, and hype points from the reviews at a premiere. */
   festivals: z.object({
     enabled: z.boolean(), fee: z.number().min(0), enterWeeks: z.number().int().min(1), prestige: z.number(), sd: z.number().min(0), field: z.number(),

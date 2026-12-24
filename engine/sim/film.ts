@@ -57,6 +57,8 @@ export interface SimulateFilmInput {
   rightsCut?: number;
   /** Not a wide release (play/pattern.ts). */
   pattern?: { open: number; run: number; marketing: number };
+  /** Overseas opens later (play/run.ts): the effect on it, from the opening at home and the audience score. */
+  overseas?: (opening: number, audience: number) => number;
   /** The reviews are already out: a platform release's, from its first cities. */
   notices?: { criticScore: number; audienceScore: number; reviews: Review[] };
 }
@@ -163,7 +165,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     leadDraw, franchiseFanbase: franchise?.fanbase ?? 0, fanReactionPct: beats.fanReactionPct, hypePct: beats.hypePct, inspired,
     marketingSpend: release.marketing, budgetRatio: quality.budgetRatio, scope: plan.script.scope, distribution: studio.distribution,
     crowdingBefore: crowd.before, crowdingAfter: crowd.after, ratingMultiplier: ratingFx.reach * (1 + ratingFx.brandPct / 100),
-    campaignMultiplier: hypeMultiplier(ctx, input.campaign?.points ?? 0), ...(input.known ? { knownMultiplier: input.known } : {}), ...(input.version ? { versionMultiplier: 1 + input.version.open } : {}), ...(input.pattern ? { pattern: input.pattern } : {}),
+    campaignMultiplier: hypeMultiplier(ctx, input.campaign?.points ?? 0), ...(input.known ? { knownMultiplier: input.known } : {}), ...(input.version ? { versionMultiplier: 1 + input.version.open } : {}), ...(input.pattern ? { pattern: input.pattern } : {}), ...((o) => (o ? { overseas: (opening: number) => o(opening, reception.audienceScore) } : {}))(input.overseas),
   }, rng);
   const worldwide = boxOffice.domestic + boxOffice.international;
 

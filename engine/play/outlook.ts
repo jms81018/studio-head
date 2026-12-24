@@ -3,6 +3,8 @@
  * nothing here changes the game. It knows what the studio knows: the readers' grade, the cast, the campaign and the calendar,
  * never the script's hidden quality. After opening it knows the opening and the scores, and guesses the run.
  */
+import { overseasEffect, opensLater } from './run';
+import { trackingFor } from './paper';
 import { openingPoints } from './canon';
 import { knownMultiplier } from './rightsDeals';
 import { contentBeats } from './storyplay';
@@ -32,7 +34,7 @@ export interface Outlook {
   chance: number;
 }
 
-export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known' | 'version' | 'rightsCut'> & Partial<Pick<Production, 'pattern' | 'platform' | 'notices'>>;
+export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known' | 'version' | 'rightsCut'> & Partial<Pick<Production, 'pattern' | 'platform' | 'notices' | 'overseas'>>;
 
 const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
 
@@ -80,13 +82,15 @@ export function outlookFor(ctx: SimContext, play: PlaySave, p: OutlookPlan, cost
   const steps = GRADES.indexOf('B-') - Math.max(0, GRADES.indexOf(p.pitch.coverage));
   const rng = new Rng(`${play.saveSeed}:outlook:${p.pitch.script.id}`);
   const cities = p.platform, out = cities ?? p.notices, star = bigName(ctx, x.leadDraw, x.year);
+  // Overseas later: it follows how the opening at home did against what the trade expected.
+  const later = opensLater(ctx, p), expected = later ? trackingFor(ctx, play, p as Production).opening : 1;
   const patternOf = (critic: number, audience: number): PatternEffect | undefined => (!patternsOn(ctx) || !p.pattern ? undefined : p.pattern === 'limited' ? limitedEffect(ctx) : platformEffect(ctx, x.genre, star, critic, audience, cities?.choice ?? deskChoice(ctx, critic, audience)));
   return summary(ctx, play, p.release.year, cost, Array.from({ length: o.samples }, () => {
     const z = rng.normal(0, 1);
     const criticScore = out?.criticScore ?? clamp(o.critic + steps * o.perGrade + z * o.criticSd, 1, 100);
     const audienceScore = out?.audienceScore ?? clamp(o.audience + (p.version?.audience ?? 0) + steps * o.perGrade * o.link + z * o.criticSd * o.link + rng.normal(0, o.audienceSd), 1, 100);
     const pattern = patternOf(criticScore, audienceScore), unspent = p.pattern === 'platform' && pattern ? p.marketing * (1 - pattern.marketing) : 0;
-    return { ...runOf(computeBoxOffice(ctx, { ...x, criticScore, audienceScore, marketingSpend: x.marketingSpend - unspent, ...(pattern ? { pattern } : {}) }, rng)), ...(unspent ? { saved: unspent } : {}) };
+    return { ...runOf(computeBoxOffice(ctx, { ...x, criticScore, audienceScore, marketingSpend: x.marketingSpend - unspent, ...(pattern ? { pattern } : {}), ...(later ? { overseas: (opening: number) => overseasEffect(ctx, opening / Math.max(1, expected), audienceScore) } : {}) }, rng)), ...(unspent ? { saved: unspent } : {}) };
   }), p.rightsCut);
 }
 
@@ -97,10 +101,11 @@ export function openingOutlook(ctx: SimContext, play: PlaySave, p: Production): 
   const base = inputsFor(ctx, play, p), pattern = patternEffect(ctx, p, base.genre, bigName(ctx, base.leadDraw, base.year));
   const x = { ...base, criticScore: r.criticScore, audienceScore: r.audienceScore, ...(pattern ? { pattern } : {}) };
   const rng = new Rng(`${play.saveSeed}:outlook:night:${p.id}`);
+  const abroad = opensLater(ctx, p) ? overseasEffect(ctx, r.boxOffice.openingWeekend / Math.max(1, trackingFor(ctx, play, { ...p, result: undefined } as unknown as Production).opening), r.audienceScore) : 1;
   return summary(ctx, play, p.release.year, r.costs.total, Array.from({ length: ctx.cfg.pipeline.outlook.samples }, () => {
     const run = runOf(computeBoxOffice(ctx, x, rng));
     const k = r.boxOffice.openingWeekend / Math.max(1, run.opening);
-    return { opening: r.boxOffice.openingWeekend, domestic: run.domestic * k, international: run.international * k };
+    return { opening: r.boxOffice.openingWeekend, domestic: run.domestic * k, international: run.international * k * abroad };
   }), p.rightsCut);
 }
 

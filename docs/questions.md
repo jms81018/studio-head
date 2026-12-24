@@ -92,6 +92,9 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 12. **Owning whole studios:** scenarios only, buying a rival's library, or buying the studio itself? Proposal at the end of
     `docs/proposals/what-if.md`. Suggestion: the first two, and the third later together with owning a network.
 
+13. **Release patterns** (`patterns.enabled`), **festivals** (`festivals.enabled`), **overseas timing and holding screens** (`run.enabled`): built and off,
+    being measured. With nothing chosen, a game is identical to today's.
+
 **A test thrown away.** The 300-game test of rivals changing the plan (Historical, Realistic, Chaos) finished, but a fault spoiled it: when a
 rival made one of the later "possible" films, our own film limit fell to a normal major's (6 instead of 18). The fault is fixed and tested. The
 test is running again.

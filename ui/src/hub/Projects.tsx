@@ -2,7 +2,7 @@ import { posterFor } from '../../../engine';
 import { leadIds, posterOfScript, PosterThumb } from '../design/art';
 import { useMemo, useState } from 'react';
 import {
-  absWeek, developmentCap, developmentUsed, filmCap, filmsInProgress, hypeEnabled, hypeMeter, openIncidents, stageOf, trackingFor,
+  absWeek, holdQuote, runChoicesOn, developmentCap, developmentUsed, filmCap, filmsInProgress, hypeEnabled, hypeMeter, openIncidents, stageOf, trackingFor,
   bidProblems, openFilms, type BidLevel, type MadeFilm, type PitchOffer, type Production,
 } from '../../../engine';
 import { SortHead } from '../components/bits';
@@ -71,8 +71,8 @@ export function Projects() {
         <>
           <h3 className="h-kicker">In theaters</h3>
           <table className="h-table num">
-            <thead><tr><th>Film</th><th>Opened</th><th className="r">Opening</th><th>So far</th><th className="r">Critics</th><th className="r">Audiences</th><th className="r">Cost</th></tr></thead>
-            <tbody>{inTheaters.map((p) => (
+            <thead><tr><th>Film</th><th>Opened</th><th className="r">Opening</th><th>So far</th><th className="r">Critics</th><th className="r">Audiences</th><th className="r">Cost</th>{runChoicesOn(ctx) && <th>Hold screens</th>}</tr></thead>
+            <tbody>{inTheaters.map((p) => { const hold = holdQuote(ctx, save, p, absWeek(save.date) + 1); return (
               <tr key={p.id} className="link" onClick={() => g.setView({ kind: 'event', productionId: p.id })} title="Replay the opening weekend">
                 <td><PosterThumb db={ctx.db} poster={posterOfScript(ctx.db, p.pitch.script, leadIds(p.cast))} /><b>{p.pitch.script.title}</b><div className="sub">{genre(p.pitch.script.genre)}</div></td>
                 <td>{dateLabel(p.release)}</td>
@@ -80,8 +80,9 @@ export function Projects() {
                 <td>{cardNote(ctx, save, p)}</td>
                 <td className="r">{p.result!.criticScore}</td><td className="r">{p.result!.audienceScore}</td>
                 <td className="r">{money(cost(p))}</td>
+                {runChoicesOn(ctx) && <td onClick={(e) => e.stopPropagation()}>{hold || p.holding ? <label title="Pay theaters each week to keep it playing. It pays only while audiences love it."><input type="checkbox" checked={!!p.holding} onChange={(e) => g.hold(p.id, e.target.checked)} aria-label={`Hold screens for ${p.pitch.script.title}`} /> {hold ? <>costs {money(hold.cost)}, brings in <b className={hold.income >= hold.cost ? 'good' : 'bad'}>{money(hold.income)}</b> next week</> : 'the run is ending'}</label> : <span className="sub">from week {ctx.cfg.run.hold.from}</span>}</td>}
               </tr>
-            ))}</tbody>
+            ); })}</tbody>
           </table>
         </>
       )}

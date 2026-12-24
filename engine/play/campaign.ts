@@ -190,6 +190,8 @@ export interface CampaignChange {
   pattern?: ReleasePattern | 'wide';
   /** What a film playing its first cities does next. */
   choice?: PlatformChoice;
+  /** Overseas the same day, or later. */
+  overseas?: 'same' | 'later';
   /** Enter it in this festival. */
   festival?: string;
 }
@@ -238,6 +240,8 @@ export function campaignQuote(ctx: SimContext, play: PlaySave, p: Production, x:
     else { dueNow += o.fee; if (dueNow > play.cash) problems.push('Not enough cash.'); }
   }
   if (x.release && absWeek(x.release) !== r && p.festival?.state === 'entered' && absWeek(x.release) - (pattern === 'platform' ? ctx.cfg.patterns.weeks : 0) <= p.festival.week) problems.push('It is entered in a festival after that.');
+  if (x.overseas && !ctx.cfg.run.enabled) problems.push('Films open everywhere at once.');
+  if (x.overseas && started && (x.overseas === 'later') !== (p.overseas === 'later')) problems.push('The campaign has started: overseas is booked.');
   if (x.choice && !p.platform) problems.push('It isn\'t playing anywhere yet.');
   if (x.trailer && x.trailer !== c.trailer) {
     if (c.trailerRan !== undefined) problems.push('The trailer has already run.');
@@ -267,6 +271,7 @@ export function applyCampaignChange(ctx: SimContext, play: PlaySave, p: Producti
     play.flows = play.flows.map((f) => (f.kind === 'marketing' && f.filmId === p.id ? { ...f, week: Math.max(now + 1, r - ctx.cfg.studioSim.marketingWeeksBefore) } : f));
     if (q.wasted) p.marketingWaste = (p.marketingWaste ?? 0) + q.wasted;
   }
+  if (x.overseas === 'later') p.overseas = 'later'; else if (x.overseas) delete p.overseas;
   if (x.pattern) { if (x.pattern === 'wide') delete p.pattern; else p.pattern = x.pattern; }
   if (x.choice && p.platform) p.platform = { ...p.platform, choice: x.choice };
   if (x.festival) {

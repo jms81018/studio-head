@@ -197,6 +197,12 @@ export interface Production {
   /** The festival it was entered in (play/festivals.ts), and the reviews once it has premiered there. */
   festival?: FestivalEntry;
   notices?: Notices;
+  /** Overseas opens some weeks after home (play/run.ts). Absent: the same day. */
+  overseas?: 'later';
+  /** Paying to hold its screens each week, the weeks held so far and what they cost. */
+  holding?: boolean;
+  held?: number;
+  heldCost?: number;
   /** What happened on set, for the results screen and (later) the gossip column. */
   log?: LogLine[];
   /** Settlements and scenes shot again after replacing people (play/replace.ts). */

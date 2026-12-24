@@ -1,6 +1,6 @@
 # Design: release patterns, festivals and international timing
 
-> **Status: F1 and F2 built, switched off** (`patterns.enabled`, `festivals.enabled`); F3 not built. Each is measured over 300 or more paired games, and switched on only when the owner
+> **Status: F1 to F3 built, switched off** (`patterns.enabled`, `festivals.enabled`, `run.enabled`). Each is measured over 300 or more paired games, and switched on only when the owner
 > approves. A standard wide release, opening everywhere at once, must give exactly today's numbers.
 
 **Why:** today every film lives or dies on one weekend. Small, good films need another way to win.
@@ -51,11 +51,12 @@ Four fictional festivals in pack data (`festivals.json`), so mods can bring thei
 | Choice | What happens |
 |---|---|
 | **Same day** (today) | Today's numbers |
-| **Later** | Four to ten weeks after. Overseas moves with how the film did at home: a hit gains up to 10%, a flop loses up to 15% |
+| **Later** | Six weeks after. Overseas moves with how the film did at home (the opening against tracking, and the audience score): a hit gains up to 10%, a flop loses up to 15%. The overseas money comes six weeks later too |
 
 ## 4. Holding screens
 
-From week three you can spend a little each week to keep a film in theaters. It pays only while audiences still love it.
+From week three a tick box on the Projects page keeps a film in theaters, for 8% of the week's gross. It shows what next week would cost and bring in.
+It pays only while audiences love the film (about 80 and up), and each week held helps less than the last.
 
 ## 5. What must stay true
 

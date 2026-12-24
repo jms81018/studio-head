@@ -80,6 +80,7 @@ export * from './play/opening';
 export * from './play/campaign';
 export * from './play/pattern';
 export * from './play/festivals';
+export * from './play/run';
 export * from './play/calendar';
 export * from './play/books';
 export * from './play/industry';

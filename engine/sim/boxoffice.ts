@@ -35,6 +35,8 @@ export interface BoxOfficeInputs {
   versionMultiplier?: number;
   /** Not a wide release (play/pattern.ts): times the opening and the run, and the share of the usual campaign it needs. */
   pattern?: { open: number; run: number; marketing: number };
+  /** Overseas opens later: what the overseas gross is multiplied by, once the opening at home is known. */
+  overseas?: (opening: number) => number;
 }
 
 export interface BoxOfficeResult {
@@ -152,7 +154,7 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
     * (1 + b.internationalDistributionWeight * (x.distribution.international - b.distributionReference) / 100)
     * Math.exp(starPull * b.internationalStarWeight * (x.leadDraw - 50) / 50)
     * Math.exp(rng.normal(0, b.internationalSigma));
-  const international = domestic * Math.max(0, intlRatio);
+  const international = domestic * Math.max(0, intlRatio) * (x.overseas?.(openingWeekend) ?? 1);
 
   return {
     openingWeekend: Math.round(openingWeekend),

@@ -428,3 +428,9 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Being passed over costs only the fee,** and the reviews stay secret.
 - **A prize is honor:** three legacy points, a little talk, a line on the results. Rivals' wins are news only.
 - **One festival at a time.** A film passed over can try another.
+
+## Release patterns, stage F3: overseas timing and holding screens (built, off)
+
+- **Overseas later** is one choice (six weeks), not a calendar of countries. It moves only the overseas gross and when its money arrives.
+- **Holding screens** is a tick box that stays on until you untick it, so it doesn't add a click every week. The price and the return are shown.
+- With neither chosen, a game is identical to one with the system off (tested).

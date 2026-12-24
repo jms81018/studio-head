@@ -16,6 +16,7 @@ import { replaceQuote, swapPerson } from './replace';
 import { tvOn, tvWeek } from './tv';
 import { citiesWeek, choiceOf, patternEffect, patternsOn } from './pattern';
 import { festivalsIn, festivalsOn, festivalWeek, rivalWinner } from './festivals';
+import { holdWeek, opensLater, overseasEffect } from './run';
 import { bigName } from '../sim/boxoffice';
 import { starPower } from '../sim/parts';
 import { inheritShows, rivalTvNews } from './tvRivals';
@@ -28,7 +29,7 @@ import { characterProblems, characterStatus, crossoverSources, noteCharacterFate
 import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
 import { bookedStory, storyLeak, storyReport } from './storyplay';
 import { storyDraft } from '../sim/story';
-import { distributorCut } from '../sim/boxoffice';
+import { bothCuts, distributorCut, studioRevenue } from '../sim/boxoffice';
 import { noteCash } from './books';
 import type { Actor, Director } from '../model/entities';
 import type { Database } from '../model/pack';
@@ -711,6 +712,11 @@ export function changeCampaign(base: SimContext, game: Game, filmId: string, x: 
   return { ...game, play };
 }
 
+/** Start or stop paying to hold a film's screens, week by week. */
+export function holdScreens(game: Game, filmId: string, on: boolean): Game {
+  return { ...game, play: { ...game.play, slate: game.play.slate.map((p) => (p.id === filmId && p.result ? { ...p, holding: on } : p)) } };
+}
+
 /** Pay for a decided problem: from the contingency first, past it from cash. */
 function settleIncident(play: PlaySave, p: Production, inc: Incident) {
   const c = p.contingency;
@@ -1247,7 +1253,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         p.marketing -= kept;
         p.costs = { ...p.costs, marketing: p.marketing };
       }
-      const { plan, told, result } = judge({ ...(pattern ? { pattern } : {}), ...((n) => (n ? { notices: { criticScore: n.criticScore, audienceScore: n.audienceScore, reviews: n.reviews } } : {}))(p.platform ?? p.notices) });
+      const later = opensLater(ctx, p), expected = tracked.get(p.id)!;
+      const { plan, told, result } = judge({ ...(pattern ? { pattern } : {}), ...(later ? { overseas: (opening: number, audience: number) => overseasEffect(ctx, opening / Math.max(1, expected), audience) } : {}), ...((n) => (n ? { notices: { criticScore: n.criticScore, audienceScore: n.audienceScore, reviews: n.reviews } } : {}))(p.platform ?? p.notices) });
       if (p.festival?.prize) { result.legacy += cfg.festivals.prizeLegacy; result.record.legacy = result.legacy; }
       p.result = stripResult(result);
       p.told = storyReport(ctx, play, p, plan, told);
@@ -1268,10 +1275,21 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       play.statChanges = [...play.statChanges, ...result.statChanges];
       const discovered: DiscoveredStats = play.discovered;
       for (const d of result.discoveries) discovered[d.personId] = { ...discovered[d.personId], [d.stat]: d.range };
-      play.flows.push({ week: r + s.theatricalPayoutWeeks, amount: result.revenueSplit.theatrical, kind: 'theatrical', filmId: p.id });
+      // Overseas later: its share of the ticket money comes that much later too.
+      const abroad = later ? result.revenueSplit.theatrical - studioRevenue(ctx, result.boxOffice.domestic, 0, p.release.year, bothCuts(distributorCut(ctx, studio), p.rightsCut)).theatrical : 0;
+      play.flows.push({ week: r + s.theatricalPayoutWeeks, amount: result.revenueSplit.theatrical - abroad, kind: 'theatrical', filmId: p.id });
+      if (abroad > 0) play.flows.push({ week: r + s.theatricalPayoutWeeks + cfg.run.overseas.weeks, amount: abroad, kind: 'theatrical', filmId: p.id });
       play.flows.push({ week: r + s.ancillaryPayoutWeeks, amount: result.revenueSplit.ancillary, kind: 'ancillary', filmId: p.id });
       newRecords.push({ ...result.record, credits: result.record.credits.map((c) => ({ ...c, fee: result.costs.fees.find((f) => f.personId === c.personId && f.role === c.role)?.fee ?? 0 })), ...(p.pitch.script.planId ? { planId: p.pitch.script.planId } : {}) });
       opened.push(p.id);
+    }
+
+    const hold = p.result && now > r ? holdWeek(ctx, play, p, now) : undefined;
+    if (hold) {
+      play.cash -= hold.cost;
+      ledgerYear(play, date.year).marketing += hold.cost;
+      play.flows.push({ week: now + s.theatricalPayoutWeeks, amount: hold.theatrical, kind: 'theatrical', filmId: p.id }, { week: Math.max(now + 1, r + s.ancillaryPayoutWeeks), amount: hold.ancillary, kind: 'ancillary', filmId: p.id });
+      world.films = world.films.map((f) => (f.id === p.result!.record.id ? { ...f, domestic: p.result!.boxOffice.domestic } : f));
     }
 
     if (p.result && now >= r + runWeeks(ctx, p.result)) {

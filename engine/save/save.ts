@@ -68,6 +68,7 @@ const ProductionSchema = z.object({
   pattern: z.enum(['platform', 'limited']).optional(),
   platform: z.object({ criticScore: z.number(), audienceScore: z.number(), reviews: ResultSchema.shape.reviews, choice: z.enum(['wide', 'small', 'stop']).optional() }).optional(),
   festival: z.object({ id: z.string(), week: z.number().int(), paid: z.number(), state: z.enum(['entered', 'picked', 'passed']), prize: z.boolean().optional() }).optional(),
+  overseas: z.literal('later').optional(), holding: z.boolean().optional(), held: z.number().int().optional(), heldCost: z.number().optional(),
   notices: z.object({ criticScore: z.number(), audienceScore: z.number(), reviews: ResultSchema.shape.reviews }).optional(),
   campaign: z.object({
     trailer: z.enum(['early', 'standard', 'late']), trailerRan: z.number().int().optional(), tour: z.array(z.string()), tourRan: z.number().int().optional(),

@@ -2,7 +2,7 @@ import { StoryLines } from '../play/StoryStep';
 import { useMemo, useState } from 'react';
 import {
   absWeek, officialOffer, campaignOf, expectedCost, outlookFor, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
-  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production, patternsOn, patternProblem, choiceOf, festivalOptions, festivalsOn, type PlatformChoice, type ReleasePattern } from '../../../engine';
+  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production, patternsOn, patternProblem, choiceOf, festivalOptions, festivalsOn, runChoicesOn, type PlatformChoice, type ReleasePattern } from '../../../engine';
 import { crowdLevel, dateLabel, money, personName, seasonLabel } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { OutlookCard } from './OutlookCard';
@@ -47,7 +47,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
   const [draft, setDraft] = useState<CampaignChange>({});
   const [ending, setEnding] = useState(false);
   const weeks = useMemo(() => (p ? rivalWeeks(ctx, save, Math.max(p.schedule.ready, absWeek(save.date)), 30) : []), [ctx.db, save, p]);
-  const outlook = useMemo(() => (p && !p.result ? outlookFor(ctx, save, { ...p, pattern: (draft.pattern ?? p.pattern) === 'wide' ? undefined : (draft.pattern ?? p.pattern) as ReleasePattern | undefined, ...(p.platform ? { platform: { ...p.platform, ...(draft.choice ? { choice: draft.choice } : {}) } } : {}), marketing: draft.marketing ?? p.marketing, release: draft.release ?? p.release }, expectedCost(p) - p.marketing + (draft.marketing ?? p.marketing)) : undefined), [ctx.db, save, p, draft]);
+  const outlook = useMemo(() => (p && !p.result ? outlookFor(ctx, save, { ...p, overseas: (draft.overseas ?? p.overseas) === 'later' ? 'later' : undefined, pattern: (draft.pattern ?? p.pattern) === 'wide' ? undefined : (draft.pattern ?? p.pattern) as ReleasePattern | undefined, ...(p.platform ? { platform: { ...p.platform, ...(draft.choice ? { choice: draft.choice } : {}) } } : {}), marketing: draft.marketing ?? p.marketing, release: draft.release ?? p.release }, expectedCost(p) - p.marketing + (draft.marketing ?? p.marketing)) : undefined), [ctx.db, save, p, draft]);
   const pattern = draft.pattern ?? p?.pattern ?? 'wide';
   const back = <button className="h-btn ghost" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>;
   if (!p || p.result) return <div className="h-greenlight"><div className="h-sheet-head"><h1>The campaign</h1>{back}</div><p>This film has opened.</p></div>;
@@ -103,6 +103,12 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
               return <label key={x} className="opt-row"><input type="radio" name="pattern" checked={pattern === x} disabled={!!no} onChange={() => setDraft({ ...draft, pattern: x })} />
                 {' '}<b>{PATTERN_NOTE[x][0]}</b> <span className="sub">{no ?? PATTERN_NOTE[x][1]}</span></label>;
             })}
+          </section>}
+          {runChoicesOn(ctx) && <section className="panel">
+            <h2>Overseas</h2>
+            {([['same', 'Same day', 'Everywhere at once, as always.'], ['later', 'Later', `${ctx.cfg.run.overseas.weeks} weeks after home. A hit gains up to ${Math.round(ctx.cfg.run.overseas.best * 100)}% overseas, a flop loses up to ${Math.round(-ctx.cfg.run.overseas.worst * 100)}%, and the money comes later.`]] as const).map(([x, name, note]) => (
+              <label key={x} className="opt-row"><input type="radio" name="overseas" checked={(draft.overseas ?? p.overseas ?? 'same') === x} disabled={started && (p.overseas ?? 'same') !== x} onChange={() => setDraft({ ...draft, overseas: x })} />
+                {' '}<b>{name}</b> <span className="sub">{note}</span></label>))}
           </section>}
           {festivalsOn(ctx) && <section className="panel">
             <h2>Festivals <span className="sub">a premiere publishes the reviews early: good ones add hype, bad ones cost it</span></h2>
