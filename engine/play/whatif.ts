@@ -32,6 +32,7 @@ export function decisionLine(d: Decision): string {
     case 'move': return `${t} opens in ${d.now}${d.was ? ` instead of ${d.was}` : ''}.`;
     case 'studio': return `${d.now} makes ${t}${d.was ? ` instead of ${d.was}` : ''}.`;
     case 'show': return `${t} becomes a show${d.now ? `, for ${d.now}` : ''}.`;
+    case 'universe': return `${d.title} ${d.now}.`;
     case 'make': return `${t} gets made${d.now ? `, for ${d.now}` : ''}.`;
   }
 }

@@ -197,5 +197,5 @@ describe('saves and the headless runner', () => {
     expect(a.endCashReal).toBe(b.endCashReal);
     const r = runStudio(ctx, new Rng('r2'), { studioId: 'base:studio.cobblestone', skill: 'random', startYear: 1985, years: 8, generatedTalent: TALENT, difficulty: presetDifficulty(cfg, 'hard') });
     if (r.broke) expect(r.bankruptYear ?? r.firedYear).toBeDefined();
-  }, 60_000);
+  });
 });

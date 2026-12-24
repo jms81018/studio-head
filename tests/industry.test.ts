@@ -32,4 +32,4 @@ it('the industry table counts only what films have taken so far, and shares add 
   expect(coming.length).toBeGreaterThan(0);
   expect(coming.every((f) => f.week > now && f.week <= now + 26)).toBe(true);
   expect(studioFilms(ctx, g, 'base:studio.ninth_circle').some((f) => f.film.source === 'player')).toBe(true);
-}, 60000);
+});

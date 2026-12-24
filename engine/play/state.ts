@@ -3,6 +3,7 @@ import type { StoryReport } from './storyplay';
 import type { PlayerCharacter } from './player';
 import type { Deal, RivalDeal, Talks } from './contracts';
 import type { Homework } from './links';
+import type { UniversesState } from './shared';
 import type { TvState } from './tv';
 import type { Canon } from './canon';
 import type { FanTake, Verdict } from './portrayal';
@@ -257,7 +258,7 @@ export interface Decision {
   /** Absolute week it was decided. */
   week: number;
   by: 'you' | 'rival' | 'scenario';
-  do: 'cast' | 'crew' | 'cancel' | 'pass' | 'move' | 'studio' | 'make' | 'show';
+  do: 'cast' | 'crew' | 'cancel' | 'pass' | 'move' | 'studio' | 'make' | 'show' | 'universe';
   filmId: string;
   title: string;
   /** People, studios or dates, as words. */
@@ -296,6 +297,8 @@ export interface PlaySave {
   inbox: InboxItem[];
   desk: { offers: PitchOffer[]; arrived: GameDate };
   /** Scripts bought and held (save format 4). */
+  /** Universes the player has joined or split (play/shared.ts). */
+  universes?: UniversesState;
   development: HeldScript[];
   ledger: LedgerYear[];
   /** Cash and running totals at the end of each week, for the Finances page. Absent in older saves until their next week. */

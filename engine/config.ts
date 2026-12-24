@@ -376,8 +376,8 @@ export const BalanceConfig = z.object({
     change: z.object({ runner: z.number(), revive: z.number(), years: z.number(), perMissing: z.number() }),
     /** Big moments: how many a season, a guest's fee against a regular's, and what each adds to that week's viewers. */
     moments: z.object({ max: z.number().int(), guestFee: z.number(), lift: z.record(z.string(), z.number()) }),
-    /** T2, between titles: most hype points either way, most of a premiere, weeks until it's forgotten, a setup paid off or broken, and how much a story leans on the last one. */
-    links: z.object({ enabled: z.boolean(), points: z.number(), premiere: z.number(), fadeWeeks: z.number(), setup: z.number(), broken: z.number(), homework: z.record(z.string(), z.object({ gain: z.number(), newcomers: z.number() })) }),
+    /** T2, between titles: most hype points either way, most of a premiere, the share that counts between joined worlds with nobody in common, weeks until it's forgotten, a setup paid off or broken, and how much a story leans on the last one. */
+    links: z.object({ enabled: z.boolean(), universe: z.number(), points: z.number(), premiere: z.number(), fadeWeeks: z.number(), setup: z.number(), broken: z.number(), homework: z.record(z.string(), z.object({ gain: z.number(), newcomers: z.number() })) }),
   }),
   contracts: z.object({
     enabled: z.boolean(), films: z.tuple([z.number().int(), z.number().int()]), years: z.tuple([z.number().int(), z.number().int()]),

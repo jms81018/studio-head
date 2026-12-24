@@ -102,7 +102,7 @@ describe('board goals', () => {
     expect(titles).toMatch(/Midyear/);
     expect(titles).toMatch(/verdict on 1985/);
     expect(titles).toMatch(/goals for 1986/);
-  }, 30_000);
+  });
 
   it('drops its least important goal if you don\'t strike one', () => {
     const g = play(on, 'board-default', 5);
@@ -122,7 +122,7 @@ describe('board goals', () => {
     const r2 = runStudio(off, new Rng('board-run'), { studioId: MID, skill: 'competent', startYear: 1985, years: 3, generatedTalent: T });
     expect(r1.endCashReal).toBe(r2.endCashReal);
     expect(r1.board.length).toBe(3);
-  }, 60_000);
+  });
 
   it('saves and loads the board', () => {
     const g = play(on, 'board-save', 30);

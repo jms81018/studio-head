@@ -339,3 +339,14 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 
 - A studio's film limit comes from the years its pack's slate covers. When a rival made a later "possible" film, those years were counted too
   and the limit fell. It now uses the pack's own years only. Nothing that is switched on was affected.
+
+## What If step W7: universes of our own (built; information only for now)
+
+- **Join or split:** any worlds we hold the rights to can be joined under a name, or taken out of the universe they came in. Both are logged as
+  big differences. A pack's universes are the starting position (`engine/play/shared.ts`).
+- **Phases** are a plan of titles and years. An entry can be tied to a real film or show and then follows it. Nothing is ever forced.
+- **Kill or save off screen:** a character can be announced dead or alive without a film to tell it. It stands as a broken promise, so it will cost
+  hype once the owner approves promises (`story.promises.enabled`).
+- **What it does later:** another title from the same universe with nobody in common carries over 40% of what the same people would. That is part of
+  the links effect, which is off (`tv.links.enabled`).
+- The Universe page is there without television too.

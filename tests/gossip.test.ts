@@ -182,7 +182,7 @@ describe('gossip column', () => {
     }
     const called = b.play.gossip!.rumors.filter((r) => r.kind === 'behaviour' && r.settled === 'called').length;
     if (called) expect(narrower).toBeGreaterThan(0);
-  }, 30_000);
+  });
 
   it('source cards show beats, leanings and track record, never reliability', () => {
     const cards = sourceCards(on, G.play);

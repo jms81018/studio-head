@@ -32,7 +32,7 @@ describe('the books', () => {
     expect(profitBy(g.play, 'director').reduce((t, r) => t + r.films, 0)).toBe(g.play.films.length);
     const past = g.play.board!.history[0]!;
     for (const goal of past.goals) expect(pastGoalText(playContext(base, g.play), res.db.studios[g.play.studioId]!, goal)).toBeTruthy();
-  }, 60000);
+  });
 
   it('thin old weeks so 40 years stay small', () => {
     let play = { date: { year: 1985, week: 1 }, cash: 5e7, ledger: [], cashLog: [] } as unknown as PlaySave;

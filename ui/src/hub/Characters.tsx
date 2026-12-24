@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ARCHETYPE_NAMES, characterPool, characterProfile, fromAbsWeek, bondsOf, canonOf, promisePeople, rightsNote, traitRights, worldwide, timeline, tvOn } from '../../../engine';
+import { characterLock, settleFate, ARCHETYPE_NAMES, characterPool, characterProfile, fromAbsWeek, bondsOf, canonOf, promisePeople, rightsNote, traitRights, worldwide, timeline, tvOn } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { Portrait } from '../components/Portrait';
@@ -25,6 +25,7 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
   const best = p?.players[0];
   const seasons = p && tvOn(ctx) ? timeline(ctx, save, g.world).filter((e) => e.kind === 'season' && e.characters.includes(p.character.id)) : [];
   const died = p?.status.event;
+  const canSettle = p && (p.status.status === 'dead' || p.status.status === 'alive') && !characterLock(ctx, save, p.character.id);
   return (
     <div className="personpage charpage">
       <div className="side charlist"><section className="pn">
@@ -41,7 +42,8 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
           <div className="sec">
             {p.character.description && <p>{p.character.description}</p>}
             <table className="kv"><tbody>
-              <tr><td>Status</td><td>{p.status.status}{died && ` since ‘${died.title}’ (${dateLabel(fromAbsWeek(died.week))})`}</td></tr>
+              <tr><td>Status</td><td>{p.status.status}{died && ` since ${died.filmId ? `‘${died.title}’` : died.title} (${dateLabel(fromAbsWeek(died.week))})`}</td></tr>
+              {canSettle && <tr><td>Off screen</td><td><button type="button" className="namelink" title="No film or show tells it. Audiences feel cheated." onClick={() => g.canon((c, s) => settleFate(c, s, p.character.id, p.status.status === 'dead' ? 'alive' : 'dead'))}>{p.status.status === 'dead' ? 'Announce they are alive after all' : 'Announce their death'}</button></td></tr>}
               <tr><td>Rights</td><td>{rightsNote(ctx, save, p.character.id)}</td></tr>
               <tr><td>Playing age</td><td>{p.character.playingAge.min}–{p.character.playingAge.max}</td></tr>
               {p.character.traits.length > 0 && <tr><td>Traits</td><td>{p.character.traits.join(', ').replaceAll('_', ' ')}</td></tr>}

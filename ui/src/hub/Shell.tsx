@@ -59,7 +59,7 @@ export function TopBar({ alerts }: { alerts: number }) {
           {tool('Greenlight a film', () => { g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); }, g.view.kind === 'greenlight')}
           {tool('Commission a script', () => g.setView({ kind: 'commission' }), g.view.kind === 'commission')}
           {tvOn(ctx) && tool('Shows', () => g.setView({ kind: 'shows' }), g.view.kind === 'shows')}
-          {tvOn(ctx) && tool('Universe', () => g.setView({ kind: 'universe' }), g.view.kind === 'universe')}
+          {tool('Universe', () => g.setView({ kind: 'universe' }), g.view.kind === 'universe')}
           {tool('You', () => g.setView({ kind: 'player' }), g.view.kind === 'player', save.player?.name ?? 'Your profile')}
           {tool('Characters', () => g.setView({ kind: 'characters' }), g.view.kind === 'characters')}
           {tool('Agents', () => g.setView({ kind: 'agents' }), g.view.kind === 'agents')}

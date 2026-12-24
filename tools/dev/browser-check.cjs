@@ -77,8 +77,8 @@ require('fs').mkdirSync(out, { recursive: true });
     await page.getByRole('button', { name: 'Back to the office' }).click();
   } else errors.push('no opening event reached');
 
-  // Play out until the books close.
-  for (let i = 0; i < 6 && !(await page.getByRole('button', { name: 'Open the books' }).count()); i++) {
+  // Play out until the books close. How often something else needs attention first differs from game to game.
+  for (let i = 0; i < 20 && !(await page.getByRole('button', { name: 'Open the books' }).count()); i++) {
     await page.getByRole('button', { name: /Sim until/ }).click();
     await page.waitForTimeout(150);
     if (await page.locator('.ev').count()) await page.getByRole('button', { name: 'Back to the office' }).click().catch(() => {});

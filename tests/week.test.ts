@@ -284,7 +284,7 @@ describe('text variety', () => {
     }
     // Memos carry specifics: titles in quotes, money figures.
     expect(g.play.inbox.filter((i) => /‘.+’/.test(i.body)).length).toBeGreaterThan(g.play.inbox.length * 0.7);
-  }, 60000);
+  });
 
   it('skips variants that need a value the moment lacks, and makes a repeat different when it must', () => {
     const lists = { ...db.lists, 'headlines.t': ['A {rival} B', 'Plain {title}'] };

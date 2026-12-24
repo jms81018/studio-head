@@ -68,7 +68,7 @@ describe('a deal', () => {
     expect(end.play.deals![0]).toMatchObject({ state: 'ended', paidOut: due });
     const memos = end.play.inbox.filter((i) => i.kind === 'deal');
     expect(memos.map((m) => m.title).join()).toMatch(/deal is over/);
-  }, 60000);
+  });
   it('holds a date rivals can’t book across, and never against us', () => {
     const now = absWeek(signed.play.date);
     const play = holdDate(ctxOf(signed), signed.play, LEAD, now + 1), g = { ...signed, play };
@@ -113,7 +113,7 @@ describe('rivals’ deals', () => {
     expect(dealWith(game.play, free.id)).toBeUndefined();
     expect(game.play.deals!.find((x) => x.id === d.id)).toMatchObject({ paidOut: 0, goes: d.offer!.studioId });
     expect(rivalDeal(game.play, free.id)?.studioId).toBe(d.offer!.studioId);
-  }, 60000);
+  });
   it('refusing a raise is remembered at the next talks', () => {
     const s = sign(g0, LEAD), d = dealWith(s.play, LEAD)!;
     const asked = { ...s.play, deals: [{ ...d, request: { fee: d.fee * 1.5, by: 99999 } }] };
@@ -158,7 +158,7 @@ describe('replacing someone on a film', () => {
     expect(done.costs!.fees + done.costs!.production).toBeGreaterThan(before.fees + before.production);
     const late = weeks(start.game, sc.wrap + 1 - absWeek(start.game.play.date));
     expect(replaceQuote(ctxOf(late), late.play, film(late), LEAD).problems.join()).toMatch(/too late/);
-  }, 60000);
+  });
   it('works for the director, and survives saving', () => {
     const s = swap(start.game, start.production.directorId);
     expect(film(s.game).directorId).toBe(s.newId);

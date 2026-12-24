@@ -13,6 +13,7 @@ import { canonOf, promisesKeptBy, type StoryPromise } from './canon';
 import { characterLock, characterPool, charactersOf, characterStatus, poolCharacter, type PoolCharacter } from './characters';
 import { lastPortrayal } from './portrayal';
 import type { PlaySave, Production } from './state';
+import { sharesUniverse } from './shared';
 import { liveShows, regularFee, seasonOf, type Season, type Show } from './tv';
 
 export type Homework = 'alone' | 'better' | 'essential';
@@ -73,10 +74,13 @@ export interface LeadIn { from: Entry; /** −1 to 1: liked, seen and recent. */
 /** The last thing audiences saw these characters in, and how much of its audience comes along. */
 export function leadIn(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, characters: readonly string[], week: number, self?: string, entries = timeline(ctx, play, world)): LeadIn | undefined {
   const who = new Set(characters);
-  const from = entries.filter((e) => e.state !== 'coming' && e.liked !== undefined && e.week < week && e.id !== self && (!self || !e.id.startsWith(`${self}.`)) && e.characters.some((c) => who.has(c))).at(-1);
+  const seen = entries.filter((e) => e.state !== 'coming' && e.liked !== undefined && e.week < week && e.id !== self && (!self || !e.id.startsWith(`${self}.`)));
+  // The same people, or failing that another corner of the same universe, which counts for less.
+  const people = seen.filter((e) => e.characters.some((c) => who.has(c))).at(-1);
+  const from = people ?? (characters.length ? seen.filter((e) => sharesUniverse(ctx, play, characters, e.characters)).at(-1) : undefined);
   if (!from) return undefined;
   const fade = clamp(1 - (week - from.week) / ctx.cfg.tv.links.fadeWeeks, 0, 1);
-  return { from, strength: from.liked! * from.seen! * fade };
+  return { from, strength: from.liked! * from.seen! * fade * (people ? 1 : ctx.cfg.tv.links.universe) };
 }
 
 /** The setup a season makes for this film: in place, or not yet shown. */

@@ -32,7 +32,7 @@ describe('television', () => {
     const [a, b] = [weeks(startGame(off, STUDIO, 1985, 'same'), 60, off), weeks(startGame(on, STUDIO, 1985, 'same'), 60)];
     expect(b.play).toEqual(a.play);
     expect(b.world).toEqual(a.world);
-  }, 60000);
+  });
   it('a pilot is paid for, books its regulars and gets an answer in May', () => {
     const n = idea(g0), g = start(g0, n), s = show(g);
     expect(g0.play.cash - g.play.cash).toBe(pilotCost(ctxOf(g0), { ...n, minutes: n.concept.minutes }, g0.play.date));
@@ -70,7 +70,7 @@ describe('television', () => {
     const good = Array.from({ length: 12 }, (_, k) => run(85, k)), bad = Array.from({ length: 12 }, (_, k) => run(45, k));
     expect(good.filter((x) => x.renewed).length).toBeGreaterThan(bad.filter((x) => x.renewed).length + 5);
     expect(good.reduce((t, x) => t + x.level, 0)).toBeGreaterThan(bad.reduce((t, x) => t + x.level, 0) * 1.5);
-  }, 60000);
+  });
   it('88 episodes bring rerun money, and a planned ending is ours', () => {
     let g = force(start(g0), { state: 'air', made: 87, networkId: 'base:network.nightlight', seasons: [{ ...season(70, 3) }] });
     g = { ...g, play: endShow(g.play, show(g).id, true) };

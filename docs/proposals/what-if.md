@@ -163,7 +163,7 @@ With no scenario, no change by you and rivals on Historical at zero, a game must
 | **W4** | Hidden match, the two fan beats, recasting between films. **Built**; the match (`casting.match`) and fans' effect on the opening (`characters.fans`) are off until measured and approved | Character pool |
 | **W5** | Firing, bringing back, buyouts | Contracts |
 | **W6** | Shows: turn into a show, showrunners, cancel and revive. **Built**, off with television (`tv.enabled`) | Television |
-| **W7** | Universes: connect, split, phases, kill or save | Television step T2 |
+| **W7** | Universes: connect, split, phases, kill or save. **Built**; what carries over is off (`tv.links.enabled`) | Television step T2 |
 | **W8** | Ownership of characters, then of studios | Buying rights |
 | **W9** | Scenario editor | Database editor work |
 

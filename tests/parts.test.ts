@@ -182,5 +182,5 @@ describe('the narrow availability rule', () => {
     for (const f of rivals) { const ids = f.credits.map((c) => c.personId); expect(new Set(ids).size).toBe(ids.length); }
     const back = readSaveFile(JSON.parse(saveToText(toSaveFile(g.play, [], new Date(0).toISOString(), 'x', g.world))), []);
     expect(JSON.stringify(back)).toContain('"co_lead"');
-  }, 60_000);
+  });
 });

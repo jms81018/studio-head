@@ -20,4 +20,4 @@ it('a game saved before bigger casts carries on with them', async () => {
   const g = play(now, { play: file.play, world: file.world }, 80);
   expect(old.play.slate.every((p) => g.play.films.some((f) => f.id === p.id) || g.play.slate.some((q) => q.id === p.id))).toBe(true);
   expect(g.play.slate.some((p) => p.cast.length > 3)).toBe(true);
-}, 60000);
+});

@@ -137,7 +137,7 @@ const PlaySaveSchema = z.object({
   moved: z.array(z.object({ planId: z.string(), studioId: z.string(), year: z.number().int(), week: z.number().int() })).optional(),
   taken: z.array(z.string()).optional(),
   decisions: z.array(z.object({
-    week: z.number().int(), by: z.enum(['you', 'rival', 'scenario']), do: z.enum(['cast', 'crew', 'cancel', 'pass', 'move', 'studio', 'make', 'show']), filmId: z.string(), title: z.string(),
+    week: z.number().int(), by: z.enum(['you', 'rival', 'scenario']), do: z.enum(['cast', 'crew', 'cancel', 'pass', 'move', 'studio', 'make', 'show', 'universe']), filmId: z.string(), title: z.string(),
     was: z.string().optional(), now: z.string().optional(), scenario: z.string().optional(),
   })).optional(),
   bids: z.array(z.object({ planId: z.string(), level: z.enum(['low', 'ask', 'high']), price: z.number(), week: z.number().int() })).optional(),
@@ -180,6 +180,8 @@ const PlaySaveSchema = z.object({
     })),
   }).optional(),
   talks: z.array(z.object({ personId: z.string(), rounds: z.number().int(), week: z.number().int(), coolUntil: z.number().int().optional() })).optional(),
+  universes: z.object({ next: z.number().int(), apart: z.array(z.string()), own: z.array(z.object({ id: z.string(), name: z.string(), worlds: z.array(z.string()),
+    phases: z.array(z.object({ name: z.string(), entries: z.array(z.object({ title: z.string(), year: z.number().int(), madeAs: z.string().optional() })) })) })) }).optional(),
   canon: z.object({
     bonds: z.array(z.object({ a: z.string(), b: z.string(), kind: z.string(), week: z.number().int(), title: z.string() })),
     promises: z.array(z.object({
