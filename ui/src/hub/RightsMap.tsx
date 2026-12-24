@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { fromAbsWeek, holderView, holderWord, rightsAsk, rightsDealsOn, rightsProblem, goingPublic, publicYear, rightsMap, workPopularity, type RightsAnswer, type RightsTerms, type RightsRow } from '../../../engine';
+import { dealKinds, fromAbsWeek, holderView, holderWord, rightsAsk, rightsDealsOn, rightsProblem, sharer, goingPublic, publicYear, rightsMap, workPopularity, type RightsAnswer, type RightsTerms, type RightsRow } from '../../../engine';
 import { ctxOf, useGame } from '../game/store';
 import { dateLabel, money } from '../game/format';
 import { StudioLink } from './Industry';
 
-const KIND: Record<string, string> = { owned: 'owned', license: 'license', option: 'option', shared: 'shared deal', distribution: 'releases only' };
+const KIND: Record<string, string> = { owned: 'owned', license: 'license', option: 'option', shared: 'shared deal', loan: 'on loan', distribution: 'releases only' };
 const FILTERS = { all: 'Everything', mine: 'Ours', rivals: 'Held by rivals', open: 'Nobody has the film rights', ending: 'Ending within two years', free: 'Public domain' } as const;
 const WHAT: Record<string, string> = { comic_series: 'Comic', novel: 'Novel', novel_series: 'Novels', game: 'Game', true_story: 'True story', play: 'Play', film: 'Film', tv_series: 'TV series', toy_line: 'Toys', original: 'Original' };
 
@@ -64,6 +64,7 @@ export function RightsMap() {
 }
 
 /** Talks with a holder: terms on top, then what they think of us. */
+const DEALS: Record<RightsTerms['kind'], string> = { license: 'License', owned: 'Buy it outright', loan: 'Borrow one character', shared: 'Share the rights' };
 function OfferBox({ id, close }: { id: string; close: () => void }) {
   const g = useGame();
   const ctx = ctxOf(g)!, save = g.save!, p = ctx.db.properties[id]!, c = ctx.cfg.rights.deals;
@@ -73,17 +74,20 @@ function OfferBox({ id, close }: { id: string; close: () => void }) {
   const [error, setError] = useState('');
   const holder = ctx.db.rights_holders[p.holderId];
   const view = holderView(ctx, save, p.holderId), problem = rightsProblem(ctx, save, p, g.world);
-  const change = (x: Partial<typeof t>) => { const n = { ...t, ...x }; setT(n); setFee(Math.round(rightsAsk(ctx, save, g.world, p, n) * 0.9)); setSaid(null); };
+  const other = t.kind === 'loan' || t.kind === 'shared' ? ctx.db.studios[sharer(ctx, save, p) ?? ''] : undefined;
+  const kinds = dealKinds(ctx, save, p, g.world), sh = ctx.cfg.rights.sharing;
+  const change = (x: Partial<typeof t>) => { const { characterId: _c, ...base } = { ...t, ...x }, who = x.characterId ?? t.characterId ?? p.characters[0]; const n = { ...base, ...(base.kind === 'loan' && who ? { characterId: who } : {}) }; setT(n); setFee(Math.round(rightsAsk(ctx, save, g.world, p, n) * 0.9)); setSaid(null); };
   return (
     <section className="pn rightsoffer"><h3 className="bar">{p.name}<small>{holder?.name ?? ctx.db.studios[p.holderId]?.name}</small></h3><div className="sec">
-      <p>{holder && `${holderWord(view.score)}, ${view.score} of 100. `}The work is {workPopularity(ctx, save, g.world, p)} of 100 with the public.</p>
+      <p>{other ? `This deal is with ${other.shortName}, who ${other.id === p.holderId ? 'own the work' : 'hold the film rights'}. ` : holder && `${holderWord(view.score)}, ${view.score} of 100. `}The work is {workPopularity(ctx, save, g.world, p)} of 100 with the public.</p>
       {view.notes.slice(0, 3).map((n, i) => <p key={i} className="sub">{n.text} ({n.by > 0 ? '+' : ''}{n.by}).</p>)}
       {!problem && <>
-        <div className="row"><label>Deal <select value={t.kind} onChange={(e) => change({ kind: e.target.value as RightsTerms['kind'] })}><option value="license">License</option>{holder && <option value="owned">Buy it outright</option>}</select></label>
-          {t.kind === 'license' && <><label>Films <input type="number" min={1} max={c.films} value={t.films} onChange={(e) => change({ films: Number(e.target.value) })} /></label><label>Years <input type="number" min={1} max={c.years} value={t.years} onChange={(e) => change({ years: Number(e.target.value) })} /></label></>}</div>
+        <div className="row"><label>Deal <select value={t.kind} onChange={(e) => change({ kind: e.target.value as RightsTerms['kind'] })}>{kinds.map((k) => <option key={k} value={k}>{DEALS[k]}</option>)}</select></label>
+          {t.kind === 'loan' && <label>Who <select value={t.characterId} onChange={(e) => change({ characterId: e.target.value })}>{p.characters.map((c) => <option key={c} value={c}>{ctx.db.characters[c]?.name}</option>)}</select></label>}
+          {t.kind !== 'owned' && <>{t.kind !== 'loan' && <label>Films <input type="number" min={1} max={c.films} value={t.films} onChange={(e) => change({ films: Number(e.target.value) })} /></label>}<label>Years <input type="number" min={1} max={c.years} value={t.years} onChange={(e) => change({ years: Number(e.target.value) })} /></label></>}</div>
         <div className="row"><label>Fee, $K <input type="number" min={0} step={5} value={Math.round(fee / 1000)} onChange={(e) => setFee(Number(e.target.value) * 1000)} /></label>
           <button type="button" className="primary" disabled={fee > save.cash || fee <= 0} onClick={() => { try { setSaid(g.offerRights(id, { ...t, fee })); setError(''); } catch (e) { setError((e as Error).message); } }}>Offer {money(fee)}</button></div>
-        <p className="sub">{t.kind === 'license' ? 'Each film counts when it is greenlit. Films not greenlit in time are lost, and they will mind.' : 'Ours for good, until it becomes public domain.'}</p></>}
+        <p className="sub">{t.kind === 'loan' ? 'One film, a supporting part or less. They can’t be the lead.' : t.kind === 'shared' ? `Cheaper up front, but they take ${Math.round(sh.share * 100)}% of what each film earns.` : t.kind === 'license' ? 'Each film counts when it is greenlit. Films not greenlit in time are lost, and they will mind.' : 'Ours for good, until it becomes public domain.'}</p></>}
       {said && <p role="status" className={said.says === 'yes' ? 'good' : said.says === 'gone' ? 'bad' : ''}>{said.text}{said.ask !== undefined && <> <button type="button" onClick={() => setFee(said.ask!)}>Use {money(said.ask)}</button></>}</p>}
       {problem && !said && <p>{problem}</p>}{error && <p role="alert" className="bad">{error}</p>}
       <button type="button" onClick={close}>Close</button>

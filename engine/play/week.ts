@@ -15,7 +15,7 @@ import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx,
 import { replaceQuote, swapPerson } from './replace';
 import { tvOn, tvWeek } from './tv';
 import { linkedSlate } from './links';
-import { holdersYear, knownMultiplier, knownSlate, marketWeek, noteHolders, useGrants } from './rightsDeals';
+import { holdersYear, knownMultiplier, knownSlate, loanProblems, marketWeek, noteHolders, useGrants } from './rightsDeals';
 import { rivalUse } from './rightsMarket';
 import { castMatches, fansOnCast, noteVerdicts } from './portrayal';
 import { characterProblems, characterStatus, crossoverSources, noteCharacterFates, poolCharacter } from './characters';
@@ -415,7 +415,7 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   if (filmsInProgress(play.slate) >= filmCap(ctx, studio)) out.push(`The studio already has ${filmCap(ctx, studio)} films between greenlight and release, its limit; one must open first.`);
   if (!ctx.db.directors[c.directorId]) out.push('No director.');
   if (!c.cast.length) out.push('No cast.');
-  out.push(...characterProblems(ctx, play, c.cast), ...deadProblems(ctx, play, c.cast, c.story).map((x) => x.text));
+  out.push(...characterProblems(ctx, play, c.cast), ...loanProblems(ctx, play, c.cast), ...deadProblems(ctx, play, c.cast, c.story).map((x) => x.text));
   const spans = bookingSpans(ctx, play, c.pitch.script);
   const mine = ownView(play);
   const people = [c.directorId, ...c.cast.map((x) => x.personId)];
@@ -1185,6 +1185,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const result = simulateFilm(filmCtx(ctx, p), {
         plan, beatIds: p.beatIds, ...(told ? { story: told } : {}), release: { date: p.release, marketing: p.marketing - waste }, ...(live ? { production: live } : {}), ...(p.content ? { content: p.content } : {}),
         ...(knownMultiplier(ctx, p) !== 1 ? { known: knownMultiplier(ctx, p) } : {}),
+        ...(p.rightsCut ? { rightsCut: p.rightsCut } : {}),
         ...(points || p.campaign?.tourSpent ? { campaign: { points, tourCost: p.campaign?.tourSpent ?? 0 } } : {}),
         saveSeed: play.saveSeed, discovered: play.discovered, scriptCost: p.costs.script,
         competitors: competitorsAround(ctx, play, p.release), filmId: `${studioPack(play.studioId)}:film.${play.saveSeed}-${p.id}`,
@@ -1227,6 +1228,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         costs: { script: res.costs.script, production: res.costs.production, fees: res.costs.feesTotal, marketing: res.costs.marketing },
         legs: Math.round(res.boxOffice.legs * 100) / 100, ...((res.boxOffice.factors.front ?? 1) > 1 ? { front: Math.round(res.boxOffice.factors.front! * 100) / 100 } : {}),
         ...(distributorCut(ctx, ctx.db.studios[play.studioId]) ? { cut: distributorCut(ctx, ctx.db.studios[play.studioId]) } : {}),
+        ...(p.rightsCut ? { rightsCut: p.rightsCut } : {}),
         reviews: res.reviews.map((v) => ({ criticId: v.criticId, score: v.score, quote: v.quote })),
         notes: behindTheScenes(ctx, res),
         ...(p.told ? { told: p.told } : {}),

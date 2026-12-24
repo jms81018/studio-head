@@ -116,7 +116,7 @@ export function rightsMarketWeek(ctx: SimContext, play: PlaySave, ask: (p: Prope
   for (const p of Object.values(ctx.db.properties).sort((a, b) => a.id.localeCompare(b.id))) {
     if (p.firstYear > play.date.year || !p.characters.length || isPublic(ctx, play, p) || play.auctions?.some((a) => a.propertyId === p.id)) continue;
     const ours = p.holderId === play.studioId;
-    if ((!ours && ctx.db.studios[p.holderId]) || filmGrants(ctx, play, p.id).some((g) => g.studioId !== p.holderId)) continue;
+    if ((!ours && ctx.db.studios[p.holderId]) || filmGrants(ctx, play, p.id).some((g) => g.studioId !== p.holderId && !g.characters)) continue;
     const who = wanting(ctx, play, p).slice(0, 4);
     if (!who.length || !dice.chance((ours ? c.offerChance : c.buyChance) * popularity(p) / 100)) continue;
     const by = dice.pick(who);

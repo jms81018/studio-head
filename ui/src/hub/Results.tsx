@@ -29,14 +29,15 @@ export function FilmResults({ filmId }: { filmId: string }) {
   const theatrical = f.theatrical ?? f.worldwide * 0.5;
   const ancillary = f.ancillary ?? 0;
   // Older results have no cut; one that has it shows the income before it, then what the releasing studio kept.
-  const gross = 1 - (f.cut ?? 0);
+  const cut = f.cut ?? 0, partners = f.rightsCut ?? 0, gross = (1 - cut) * (1 - partners), before = (theatrical + ancillary) / gross;
   const releaser = studio.producer?.releasedBy ? ctx.db.studios[studio.producer.releasedBy] : undefined;
   const money_in: BarRow[] = [
     { label: 'Domestic gross', sub: 'tickets sold at home', value: f.domestic ?? f.worldwide, display: money(f.domestic ?? f.worldwide), tone: 'soft' },
     { label: 'International gross', sub: 'tickets sold abroad', value: f.international ?? 0, display: money(f.international ?? 0), tone: 'soft' },
     { label: 'Theatrical rentals', sub: "the studio's share of tickets", value: theatrical / gross, display: money(theatrical / gross) },
     { label: 'Home video & TV', sub: 'arrives after the run', value: ancillary / gross, display: money(ancillary / gross), tone: 'hi' },
-    ...(f.cut ? [{ label: 'Distributor\'s cut', sub: `${releaser?.shortName ?? releaser?.name ?? 'the distributor'} keeps ${Math.round(f.cut * 100)}%`, value: (theatrical + ancillary) * (1 / gross - 1), display: `−${money((theatrical + ancillary) * (1 / gross - 1))}`, tone: 'neg' } as BarRow] : []),
+    ...(f.cut ? [{ label: 'Distributor\'s cut', sub: `${releaser?.shortName ?? releaser?.name ?? 'the distributor'} keeps ${Math.round(f.cut * 100)}%`, value: before * cut, display: `−${money(before * cut)}`, tone: 'neg' } as BarRow] : []),
+    ...(partners ? [{ label: 'Rights partners', sub: `their ${Math.round(partners * 100)}% of what we earn`, value: before * (1 - cut) * partners, display: `−${money(before * (1 - cut) * partners)}`, tone: 'neg' } as BarRow] : []),
     ...(f.costs ? ([
       { label: 'Script', value: f.costs.script, display: `−${money(f.costs.script)}`, tone: 'neg' },
       { label: 'Production', sub: 'the shoot', value: f.costs.production, display: `−${money(f.costs.production)}`, tone: 'neg' },

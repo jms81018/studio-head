@@ -189,6 +189,8 @@ export interface StudioRevenue {
 export const distributorCut = (ctx: SimContext, studio: Pick<Studio, 'producer'> | undefined): number => (studio?.producer?.releasedBy ? ctx.cfg.boxOffice.distributorCut : 0);
 
 /** What the studio actually takes home from a film's grosses, after a distributor's `cut` of it. */
+/** A distributor's cut, then the partners' part of the rest. */
+export const bothCuts = (cut: number, rights?: number): number => (rights ? 1 - (1 - cut) * (1 - rights) : cut);
 export function studioRevenue(ctx: SimContext, domestic: number, international: number, year: number, cut = 0): StudioRevenue {
   const b = ctx.cfg.boxOffice;
   const theatrical = (domestic * b.studioShareDomestic + international * b.studioShareInternational) * (1 - cut);

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { crossoverSources, freeVersion, poolCharacter, promisesKeptBy, contentBeats, storyDraft, absWeek, earliestRelease, fromAbsWeek, greenlightCosts, ratingEffects, knownPull, outlookFor, scheduleFor, suggestedMarketing, type CastSlot } from '../../../engine';
+import { crossoverSources, freeVersion, poolCharacter, promisesKeptBy, contentBeats, storyDraft, absWeek, earliestRelease, fromAbsWeek, greenlightCosts, ratingEffects, knownPull, rightsCut, outlookFor, scheduleFor, suggestedMarketing, type CastSlot } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame, type Phase } from '../game/store';
 import { FilmPoster, posterOfScript } from '../design/art';
@@ -33,7 +33,7 @@ export function GreenlightFlow() {
     const marketing = d.marketing ?? suggestedMarketing(ctx, ctx.db.genres[script.genre]!, script.scope, release.year);
     return outlookFor(ctx, g.save, {
       pitch: d.offer.pitch, cast: d.cast.filter((c): c is CastSlot => c !== null), budget: d.offer.budgetNeeded * d.budgetRatio, marketing, release, greenlit: g.save.date, beatIds: d.beatIds, ...(d.story ? { story: d.story } : {}),
-      ...(d.content ? { content: d.content } : {}), known: knownPull(ctx, g.save, g.world, d.cast),
+      ...(d.content ? { content: d.content } : {}), known: knownPull(ctx, g.save, g.world, d.cast), ...(rightsCut(ctx, g.save, d.cast) ? { rightsCut: rightsCut(ctx, g.save, d.cast) } : {}),
     }, costs.total - costs.marketing + marketing);
   }, [ctx?.db, g.save, g.draft, costs]);
   if (!ctx || !g.save) return null;

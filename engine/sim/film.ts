@@ -5,7 +5,7 @@ import { feeScaleOf, starPower } from './parts';
 import { personStatsAt } from './aging';
 import { generateBackgroundSlate, type BackgroundFilm } from './background';
 import { applyBeats, type BeatsOutcome } from './beats';
-import { computeBoxOffice, crowding, distributorCut, studioRevenue, type BoxOfficeResult } from './boxoffice';
+import { bothCuts, computeBoxOffice, crowding, distributorCut, studioRevenue, type BoxOfficeResult } from './boxoffice';
 import { computeQuality, type ProductionOutcome, type QualityBreakdown, type SimContext } from './quality';
 import { receive, type Review } from './reception';
 import { discoveriesFromFilm, drawChanges, legacyPoints, verdictFor, type Discovery } from './results';
@@ -51,6 +51,8 @@ export interface SimulateFilmInput {
   campaign?: { points: number; tourCost: number };
   /** What its known characters do to the opening. Omitted = nobody known. */
   known?: number;
+  /** What partners in the rights take of its earnings. */
+  rightsCut?: number;
 }
 
 export interface Fee {
@@ -170,7 +172,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const productionCost = plan.budget + (input.production?.costAdjust ?? 0);
   const marketingCost = release.marketing + (input.campaign?.tourCost ?? 0);
   const totalCost = scriptCost + productionCost + feesTotal + marketingCost;
-  const rev = studioRevenue(ctx, boxOffice.domestic, boxOffice.international, release.date.year, distributorCut(ctx, studio));
+  const rev = studioRevenue(ctx, boxOffice.domestic, boxOffice.international, release.date.year, bothCuts(distributorCut(ctx, studio), input.rightsCut));
   const revenue = rev.total;
   const profit = revenue - totalCost;
   const roi = totalCost > 0 ? revenue / totalCost : 0;

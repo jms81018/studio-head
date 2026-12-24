@@ -369,3 +369,11 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Ours:** a rival can ask to make one film from it. We keep using it ourselves.
 - **Their films carry the characters,** so a rival's film moves a character's popularity for everyone. In a license's last year any film will do.
 - Rivals' fees aren't taken from any budget, because rivals have no accounts in the game.
+
+## Rights stage R5: loans and shared deals (built, off)
+
+- **Loan:** one character, one film, a supporting part or less. It costs about a third of a license.
+- **Shared deal:** works a rival holds can be used by both of us. Cheaper up front, but the partner takes 10% of what each film earns.
+- **Release-only rights:** when another studio alone may release a work, it takes 8% of a film led by one of its characters. A guest part costs nothing.
+- Cuts come off one after the other, never more than half in all. They show in the forecast before greenlight and on the results.
+- What we already own or hold through the pack stays free to use.

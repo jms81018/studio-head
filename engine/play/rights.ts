@@ -18,7 +18,7 @@ export interface Grant {
   characters?: string[];
   studioId: string;
   media: string[];
-  kind: 'option' | 'license' | 'owned' | 'shared' | 'distribution';
+  kind: 'option' | 'license' | 'owned' | 'shared' | 'distribution' | 'loan';
   from: number;
   until?: number;
   useItOrLoseItYears?: number;

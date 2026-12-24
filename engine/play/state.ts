@@ -70,6 +70,8 @@ export interface MadeFilm {
   front?: number;
   /** The releasing studio's cut, already taken from the income. */
   cut?: number;
+  /** What partners in the rights took of the rest. */
+  rightsCut?: number;
   reviews?: { criticId: string; score: number; quote: string }[];
   notes?: { text: string; tone: 'good' | 'bad' | 'learn' | 'plain' }[];
   /** Live production: the production log, kept as plain lines. */
@@ -197,6 +199,8 @@ export interface Production {
   linked?: number;
   /** What its known characters pull, 0–100 (play/rightsDeals.ts). */
   known?: number;
+  /** The part of its earnings that goes to whoever shares or releases its characters. */
+  rightsCut?: number;
   /** What fans made of a pool character's casting, on the day. */
   fans?: FanTake;
   /** How its story went down, from release week. */

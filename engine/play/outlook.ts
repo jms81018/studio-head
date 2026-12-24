@@ -7,7 +7,7 @@ import { openingPoints } from './canon';
 import { knownMultiplier } from './rightsDeals';
 import { contentBeats } from './storyplay';
 import { storyDraft } from '../sim/story';
-import { computeBoxOffice, crowding, distributorCut, studioRevenue, type BoxOfficeInputs, type BoxOfficeResult } from '../sim/boxoffice';
+import { bothCuts, computeBoxOffice, crowding, distributorCut, studioRevenue, type BoxOfficeInputs, type BoxOfficeResult } from '../sim/boxoffice';
 import { hypeMultiplier } from '../sim/hype';
 import { scriptNeeds, type SimContext } from '../sim/quality';
 import { ratingEffects } from '../sim/ratings';
@@ -31,7 +31,7 @@ export interface Outlook {
   chance: number;
 }
 
-export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known'>;
+export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known' | 'rightsCut'>;
 
 const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
 
@@ -50,8 +50,8 @@ function inputsFor(ctx: SimContext, play: PlaySave, p: OutlookPlan): BoxOfficeIn
   };
 }
 
-function summary(ctx: SimContext, play: PlaySave, year: number, cost: number, runs: { opening: number; domestic: number; international: number }[]): Outlook {
-  const cut = distributorCut(ctx, ctx.db.studios[play.studioId]);
+function summary(ctx: SimContext, play: PlaySave, year: number, cost: number, runs: { opening: number; domestic: number; international: number }[], rights?: number): Outlook {
+  const cut = bothCuts(distributorCut(ctx, ctx.db.studios[play.studioId]), rights);
   const revenue = runs.map((r) => studioRevenue(ctx, r.domestic, r.international, year, cut).total);
   const gross = runs.map((r) => r.domestic + r.international);
   const spread = (l: number[]): Spread => {
@@ -83,7 +83,7 @@ export function outlookFor(ctx: SimContext, play: PlaySave, p: OutlookPlan, cost
     const criticScore = clamp(o.critic + steps * o.perGrade + z * o.criticSd, 1, 100);
     const audienceScore = clamp(o.audience + steps * o.perGrade * o.link + z * o.criticSd * o.link + rng.normal(0, o.audienceSd), 1, 100);
     return runOf(computeBoxOffice(ctx, { ...x, criticScore, audienceScore }, rng));
-  }));
+  }), p.rightsCut);
 }
 
 /** On opening night: the opening and the scores are in, the rest of the run is still a guess. `ctx`: as things stood going in. */
@@ -96,7 +96,7 @@ export function openingOutlook(ctx: SimContext, play: PlaySave, p: Production): 
     const run = runOf(computeBoxOffice(ctx, x, rng));
     const k = r.boxOffice.openingWeekend / Math.max(1, run.opening);
     return { opening: r.boxOffice.openingWeekend, domestic: run.domestic * k, international: run.international * k };
-  }));
+  }), p.rightsCut);
 }
 
 /** What a film in production has cost and will cost, as far as anyone knows. */

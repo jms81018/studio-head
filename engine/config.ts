@@ -404,6 +404,8 @@ export const BalanceConfig = z.object({
     /** Memos this many years before something of ours becomes public domain. */ publicWarnYears: z.array(z.number().int().min(1)),
     /** US rule by calendar year: protected for `years` after publication, free the January after. */
     publicDomain: z.object({ terms: z.array(z.object({ from: z.number().int(), years: z.number().int().min(0) })).min(1) }),
+    /** R5. loan and fee: against a one-film license. share: the partner's part of what we earn. release: the cut of a studio that alone may release a work. */
+    sharing: z.object({ enabled: z.boolean(), loan: z.number(), fee: z.number(), share: z.number(), release: z.number() }),
     rivals: z.object({
       enabled: z.boolean(), /** Licenses a rival holds at once. */ perTier: z.record(z.string(), z.number()), /** Chance a quarter at popularity 100: for an open work, for one of ours. */ buyChance: z.number(), offerChance: z.number(),
       /** Chance a fitting film uses a work they hold. */ useChance: z.number(), /** Works this popular draw bids. */ bidFrom: z.number(), bidders: z.number().int(), bidWeeks: z.number().int(), bidMean: z.number(), bidSd: z.number(), answerWeeks: z.number().int(),

@@ -69,7 +69,8 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    these can't go on as planned. Two changes are in the 300-game test: prices up to five times higher, and a hero who sells
    less after each recent film ("tired", 0.5 a film over three years). The second isn't in the approved plan and needs the owner's yes.
 
-10. **Rivals dealing in rights** (`rights.rivals.enabled`): built and off. Measured after question 9 settles the prices.
+10. **Rivals dealing in rights** (`rights.rivals.enabled`), **loans and shared deals** (`rights.sharing.enabled`): built and off. Measured after question 9 settles the prices.
+    First guesses to approve or change: a loan costs a third of a license, a shared deal 40% up front plus 10% of what the film earns, and a studio that alone may release a work takes 8%.
 
 **A test thrown away.** The 300-game test of rivals changing the plan (Historical, Realistic, Chaos) finished, but a fault spoiled it: when a
 rival made one of the later "possible" films, our own film limit fell to a normal major's (6 instead of 18). The fault is fixed and tested. The
