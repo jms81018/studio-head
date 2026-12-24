@@ -46,12 +46,27 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 
    Careful booking is worth too much. Suggestion: about half strength (`story.score.scale` 0.25), measured again before it goes on.
 
-6. **Should contracts be switched on?** All three steps are built and off. The 300-game test of signing people is running (nobody, regulars, rising people, stars at their peak); rivals' deals come next.
+6. **Should contracts be switched on?** All three steps are built and off. 300 paired ten-year games from 1985:
+
+   | Who the bot signs | Margin | Profitable years | Profit over ten years |
+   |---|---|---|---|
+   | Nobody (as today) | 29.2% | 70.6% | |
+   | Regulars | 31.6% | 71.0% | +$45M (±41) |
+   | Rising people | 30.6% | 69.8% | +$33M (±46) |
+   | Stars at their peak | 37.6% | 73.8% | +$197M (±50) |
+
+   The stars' gain looks like better casting, not the contract: a bot that casts the same kind of stars without signing them does as well
+   (99 of 300 games so far, stars +$10M ±53 against it). Suggestion: switch on once that and rivals' deals are measured.
 
 7. **Should television be switched on?** The first step is built and off. A trial bot running four shows at a major makes about $11M a year
    when it chooses well and $3M when it doesn't. The 300-game test comes next.
 8. **Shows and films that affect each other** (`tv.links.enabled`): built, off, not measured yet. It can only matter once television is on, so
    it is measured after question 7 is settled.
+
+9. **Buying rights, and what a known character sells** (`rights.deals.enabled`, `characters.pull.enabled`): built and off. In a three-game
+   probe the plan's starting numbers were far too generous: a license cost under $2M a film and the bot's profit roughly doubled, so
+   these can't go on as planned. Two changes are in the 300-game test: prices up to five times higher, and a hero who sells
+   less after each recent film ("tired", 0.5 a film over three years). The second isn't in the approved plan and needs the owner's yes.
 
 **A test thrown away.** The 300-game test of rivals changing the plan (Historical, Realistic, Chaos) finished, but a fault spoiled it: when a
 rival made one of the later "possible" films, our own film limit fell to a normal major's (6 instead of 18). The fault is fixed and tested. The

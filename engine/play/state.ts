@@ -4,6 +4,7 @@ import type { PlayerCharacter } from './player';
 import type { Deal, RivalDeal, Talks } from './contracts';
 import type { Homework } from './links';
 import type { UniversesState } from './shared';
+import type { BoughtGrant, HolderView, RightsTalks } from './rightsDeals';
 import type { TvState } from './tv';
 import type { Canon } from './canon';
 import type { FanTake, Verdict } from './portrayal';
@@ -193,6 +194,8 @@ export interface Production {
   homework?: Homework;
   /** Hype points from that title, brought up to date weekly. Absent while links are off. */
   linked?: number;
+  /** What its known characters pull, 0–100 (play/rightsDeals.ts). */
+  known?: number;
   /** What fans made of a pool character's casting, on the day. */
   fans?: FanTake;
   /** How its story went down, from release week. */
@@ -323,6 +326,10 @@ export interface PlaySave {
   characters?: CharactersState;
   /** The last year the studio used each of its grants that can lapse (play/rights.ts). */
   rightsUsed?: Record<string, number>;
+  /** Rights bought in this game, what each holder thinks of us, and talks under way (play/rightsDeals.ts). */
+  grants?: BoughtGrant[];
+  holders?: Record<string, HolderView>;
+  rightsTalks?: RightsTalks[];
   /** Relationships and promises the studio's booked stories left behind (play/canon.ts). */
   canon?: Canon;
   /** What fans made of each portrayal of a pool character, and the screen tests held (play/portrayal.ts). */

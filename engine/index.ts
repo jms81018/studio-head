@@ -60,6 +60,7 @@ export * from './play/replace';
 export * from './play/tv';
 export * from './play/links';
 export * from './play/shared';
+export * from './play/rightsDeals';
 export * from './play/timeline';
 export * from './world/whatif';
 export * from './content/scenarios';

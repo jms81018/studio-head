@@ -153,7 +153,7 @@ export function negotiate(ctx: SimContext, src: PlaySave, personId: string, term
 }
 
 /** Money for a deal goes on this year's production spending. */
-function pay(play: PlaySave, amount: number) {
+export function pay(play: PlaySave, amount: number) {
   if (!amount) return;
   play.cash -= amount;
   const y = play.date.year;

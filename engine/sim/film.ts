@@ -49,6 +49,8 @@ export interface SimulateFilmInput {
   story?: StoryEffect;
   /** Step 8c: hype points from the trailer's timing and press tours, and what the tours cost. Omitted = a normal campaign. */
   campaign?: { points: number; tourCost: number };
+  /** What its known characters do to the opening. Omitted = nobody known. */
+  known?: number;
 }
 
 export interface Fee {
@@ -152,7 +154,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     leadDraw, franchiseFanbase: franchise?.fanbase ?? 0, fanReactionPct: beats.fanReactionPct, hypePct: beats.hypePct, inspired,
     marketingSpend: release.marketing, budgetRatio: quality.budgetRatio, scope: plan.script.scope, distribution: studio.distribution,
     crowdingBefore: crowd.before, crowdingAfter: crowd.after, ratingMultiplier: ratingFx.reach * (1 + ratingFx.brandPct / 100),
-    campaignMultiplier: hypeMultiplier(ctx, input.campaign?.points ?? 0),
+    campaignMultiplier: hypeMultiplier(ctx, input.campaign?.points ?? 0), ...(input.known ? { knownMultiplier: input.known } : {}),
   }, rng);
   const worldwide = boxOffice.domestic + boxOffice.international;
 

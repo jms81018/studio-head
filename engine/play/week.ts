@@ -15,6 +15,7 @@ import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx,
 import { replaceQuote, swapPerson } from './replace';
 import { tvOn, tvWeek } from './tv';
 import { linkedSlate } from './links';
+import { holdersYear, knownMultiplier, knownSlate, noteHolders, useGrants } from './rightsDeals';
 import { castMatches, fansOnCast, noteVerdicts } from './portrayal';
 import { characterProblems, characterStatus, crossoverSources, noteCharacterFates, poolCharacter } from './characters';
 import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
@@ -443,6 +444,8 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   const fans = fansOnCast(ctx, play, game.world, c.pitch.script, c.cast);
   if (fans) production.fans = fans;
   if (ctx.deals || ctx.loans) useDeals(ctx, play, production);
+  useGrants(ctx, play, production);
+  if (ctx.cfg.characters.pull.enabled) play.slate = knownSlate(ctx, play, game.world);
   play.development = play.development.filter((h) => h.pitch.script.id !== c.pitch.script.id);
   if (play.projects) play.projects = play.projects.filter((x) => x.planId !== c.pitch.script.planId);
   const learned = learnFocus(ctx, play, c.pitch.script.genre);
@@ -918,6 +921,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const s = cfg.studioSim;
   const studio = ctx.db.studios[play.studioId]!;
   play.slate = linkedSlate(ctx, play, world);
+  play.slate = knownSlate(ctx, play, world);
   const rng = new Rng(`${play.saveSeed}:week:${now}`);
   const firstItem = play.nextId;
   // Never the same text twice: memos against the whole in-tray, headlines against the last two months.
@@ -1179,6 +1183,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const points = openingPoints(ctx, play, p);
       const result = simulateFilm(filmCtx(ctx, p), {
         plan, beatIds: p.beatIds, ...(told ? { story: told } : {}), release: { date: p.release, marketing: p.marketing - waste }, ...(live ? { production: live } : {}), ...(p.content ? { content: p.content } : {}),
+        ...(knownMultiplier(ctx, p) !== 1 ? { known: knownMultiplier(ctx, p) } : {}),
         ...(points || p.campaign?.tourSpent ? { campaign: { points, tourCost: p.campaign?.tourSpent ?? 0 } } : {}),
         saveSeed: play.saveSeed, discovered: play.discovered, scriptCost: p.costs.script,
         competitors: competitorsAround(ctx, play, p.release), filmId: `${studioPack(play.studioId)}:film.${play.saveSeed}-${p.id}`,
@@ -1189,6 +1194,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       noteCharacterFates(ctx, play, p);
       const kept = noteCanon(ctx, play, p);
       const turned = noteVerdicts(play, p, result);
+      noteHolders(ctx, play, p, result);
       const storyDice = new Rng(`${play.saveSeed}:canon:${p.id}`);
       const canonNews = (key: string, v: Record<string, string>) => say(freshHeadline(ctx.db, storyDice, key, { ...vars, ...v }, usedNews, '', monthOf(date)), [p.id]);
       for (const id of back) if (characterStatus(ctx, play, id).status === 'alive') canonNews('character_returns', { character: poolCharacter(ctx, play, id)!.name });
@@ -1500,6 +1506,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   }
   // 10. Rights: deadlines, lapses and the public domain. Their own dice and memo ids too.
   if (!play.over) {
+    holdersYear(ctx, play);
     const dice = new Rng(`${play.saveSeed}:rights:${now}`);
     rightsNews(ctx, play).forEach((n, i) => {
       const memo = rightsMemo(ctx, play, n);
@@ -1521,6 +1528,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (n.headline) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:tvnews:${now}:${n.showId}`), n.headline.key, { ...n.headline.vars, studio: studio.name }, usedNews, '', monthOf(date)));
   });
   play.slate = linkedSlate(ctx, play, world);
+  play.slate = knownSlate(ctx, play, world);
   // 11. Promises to the audience.
   if (!play.over) {
     const dice = new Rng(`${play.saveSeed}:promises:${now}`);

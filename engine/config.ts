@@ -22,6 +22,8 @@ const BotSkillConfig = z.object({
   greenlightFlexWeeks: z.number().int().min(0).max(26).default(0),
 });
 
+/** How much a holder minds the fans and the money. */
+const Cares = z.object({ fans: z.number(), money: z.number() });
 export const BalanceConfig = z.object({
   aging: z.object({
     curves: z.object({ early_bloomer: CurvePreset, steady: CurvePreset, late_bloomer: CurvePreset }),
@@ -357,6 +359,8 @@ export const BalanceConfig = z.object({
   characters: z.object({
     /** Fans on a character's casting (play/portrayal.ts). points: hype points at full love and full agreement. */
     fans: z.object({ enabled: z.boolean(), points: z.number().min(0), fitMid: z.number(), perFit: z.number(), perYear: z.number(), type: z.number(), attachment: z.number().min(0) }),
+    /** What known characters add to the opening: strength at 100, each part's share, and others' from the same or another world. */
+    pull: z.object({ enabled: z.boolean(), strength: z.number().min(0), others: z.number(), crossover: z.number(), /** How much each film of the last years with them takes off. */ tired: z.number().min(0), tiredYears: z.number().positive(), parts: z.record(z.string(), z.number()) }),
     popularity: z.object({ likedAt: z.number(), perPoint: z.number().min(0), cameoShare: z.number().min(0).max(1), fadePerYear: z.number().min(0), fadeFloor: z.number().min(0).max(100) }),
   }),
   /** Television (docs/proposals/television.md). Levels are shares of what a network expects from a show, 1 = as hoped. Money in 1985 dollars. */
@@ -400,6 +404,15 @@ export const BalanceConfig = z.object({
     /** Memos this many years before something of ours becomes public domain. */ publicWarnYears: z.array(z.number().int().min(1)),
     /** US rule by calendar year: protected for `years` after publication, free the January after. */
     publicDomain: z.object({ terms: z.array(z.object({ from: z.number().int(), years: z.number().int().min(0) })).min(1) }),
+    deals: z.object({
+      enabled: z.boolean(), /** Moves every price together. */ scale: z.number().min(0), /** One film's license as a share of a normal budget, unknown to adored. */ share: z.array(z.number()).length(2),
+      /** Most films and years in a license; what each further film and spare year adds; owning it, in films. */ films: z.number().int(), years: z.number().int(), extraFilm: z.number(), extraYear: z.number(), ownedFilms: z.number(),
+      neverSell: z.array(z.string()), rounds: z.number().int(), insult: z.number(), coolWeeks: z.number().int(),
+      attitude: z.object({
+        start: z.number(), price: z.number(), refuse: z.number(), drift: z.number(), likedAt: z.number(), dislikedAt: z.number(), liked: z.number(), disliked: z.number(), profit: z.number(), unused: z.number(),
+        cares: z.object({ protective: Cares, mercenary: Cares, hands_off: Cares, collaborative: Cares }),
+      }),
+    }),
   }),
   story: z.object({
     /** Chance a set leak also gives away a moment you booked (words only). */ spoilerShare: z.number().min(0).max(1),

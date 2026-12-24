@@ -1,0 +1,31 @@
+// Buying rights in a real browser: find a work, make a low offer, meet the price. node tools/dev/rights-check.cjs <url> <out>
+const { chromium } = require('playwright');
+(async () => {
+  const [url, out] = process.argv.slice(2), errors = [];
+  const must = (ok, what) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) errors.push(what); };
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(url + '?set=rights.deals.enabled=true&set=characters.pull.enabled=true');
+  const btn = (name, o = {}) => page.getByRole('button', { name, ...o });
+  await btn('New Game').click();
+  await page.locator('.studio.pickable').first().click();
+  await btn(/^Run /).click();
+  await page.waitForSelector('.hub', { timeout: 120000 });
+  await btn('Industry', { exact: true }).click();
+  await page.getByRole('tab', { name: 'Rights' }).click();
+  await page.getByLabel('Find a work, owner or character').fill('Humphrey');
+  await btn('Make an offer').first().click();
+  must(/Neutral, 50 of 100/.test(await page.locator('.rightsoffer').innerText()), 'the holder has a view of us');
+  await page.locator('.rightsoffer .primary').click();
+  must(/wants about/.test(await page.getByRole('status').innerText()), 'a low offer gets a price');
+  await btn(/^Use \$/).click();
+  await page.locator('.rightsoffer .primary').click();
+  await page.screenshot({ path: out + 'rights-deal.png' });
+  must(/greenlit by the end of/.test(await page.getByRole('status').innerText()), 'the price is accepted');
+  must(/1 of 1 films left/.test(await page.locator('.rightsmap').innerText()), 'the map shows the license');
+  must(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing runs off the side');
+  console.log(errors.length ? errors.join('\n') : 'no errors');
+  await browser.close();
+  process.exit(errors.length ? 1 : 0);
+})();

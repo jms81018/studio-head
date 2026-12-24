@@ -24,6 +24,9 @@ export interface Grant {
   useItOrLoseItYears?: number;
   source?: string;
   unclear?: true;
+  /** Bought: how many films it covers, and those greenlit under it. */
+  films?: number;
+  made?: string[];
 }
 
 const grantCache = new WeakMap<object, Grant[]>();
@@ -47,6 +50,12 @@ export function allGrants(ctx: SimContext): Grant[] {
   return out;
 }
 
+/** The packs' grants and the ones we bought. */
+export const grantsNow = (ctx: SimContext, play: PlaySave): Grant[] =>
+  !play.grants?.length ? allGrants(ctx) : [...allGrants(ctx), ...play.grants.map(({ paid: _p, ...g }) => ({ ...g, studioId: play.studioId, media: ['film'] }))];
+/** A bought license with every film already greenlit is spent. */
+const spent = (g: Grant) => g.films !== undefined && g.made!.length >= g.films;
+
 export interface GrantEnd { year: number; why: 'term' | 'unused' }
 /** The last year a grant holds, and why it ends then. Undefined: for good. */
 export function grantEnd(ctx: SimContext, play: PlaySave, g: Grant): GrantEnd | undefined {
@@ -63,7 +72,7 @@ export function grantEnd(ctx: SimContext, play: PlaySave, g: Grant): GrantEnd | 
 const holdsIn = (ctx: SimContext, play: PlaySave, g: Grant, year: number) => g.from <= year && (grantEnd(ctx, play, g)?.year ?? Infinity) >= year;
 /** Film grants in force. A distribution grant releases films but can't make them. */
 export const filmGrants = (ctx: SimContext, play: PlaySave, propertyId: string, year = play.date.year): Grant[] =>
-  allGrants(ctx).filter((g) => g.propertyId === propertyId && g.media.includes('film') && g.kind !== 'distribution' && holdsIn(ctx, play, g, year));
+  grantsNow(ctx, play).filter((g) => g.propertyId === propertyId && !spent(g) && g.media.includes('film') && g.kind !== 'distribution' && holdsIn(ctx, play, g, year));
 
 // ─── Public domain ──────────────────────────────────────────────────────────
 
@@ -125,7 +134,7 @@ export function rightsMap(ctx: SimContext, play: PlaySave, films: readonly { cre
   for (const f of films) for (const c of f.credits) { const p = ctx.db.characters[c.characterId ?? '']?.propertyId; if (p) add(p, f.id); }
   return Object.values(ctx.db.properties).filter((p) => p.firstYear <= play.date.year).map((property) => {
     const freeFrom = propertyFreeYear(ctx, property);
-    const grants = allGrants(ctx).filter((g) => g.propertyId === property.id && g.studioId !== property.holderId && holdsIn(ctx, play, g, play.date.year))
+    const grants = grantsNow(ctx, play).filter((g) => g.propertyId === property.id && !spent(g) && g.studioId !== property.holderId && holdsIn(ctx, play, g, play.date.year))
       .map((grant) => { const end = grantEnd(ctx, play, grant); return { grant, ...(end ? { end } : {}) }; });
     return {
       property, holder: ctx.db.rights_holders[property.holderId]?.name ?? ctx.db.studios[property.holderId]?.name ?? 'Nobody', holderIsStudio: !!ctx.db.studios[property.holderId],
@@ -179,7 +188,8 @@ export function rightsNews(ctx: SimContext, play: PlaySave): RightsNews[] {
   const now = absWeek(play.date);
   const at = ctx.cfg.rights.warnWeeks;
   const out: RightsNews[] = [];
-  for (const g of allGrants(ctx)) {
+  for (const g of grantsNow(ctx, play)) {
+    if (spent(g)) continue;
     const property = ctx.db.properties[g.propertyId];
     const end = property && g.media.includes('film') && g.from <= play.date.year && !isPublic(ctx, play, property) ? grantEnd(ctx, play, g) : undefined;
     if (!property || !end) continue;
@@ -203,7 +213,7 @@ export function rightsNews(ctx: SimContext, play: PlaySave): RightsNews[] {
 export const grantLastWeek = (end: GrantEnd): number => absWeek({ year: end.year + 1, week: 1 }) - 1;
 /** Our film grants that end, for the calendar. */
 export const myDeadlines = (ctx: SimContext, play: PlaySave): { week: number; property: Property; end: GrantEnd }[] =>
-  !rightsOn(play) ? [] : allGrants(ctx).flatMap((g) => {
+  !rightsOn(play) ? [] : grantsNow(ctx, play).filter((g) => !spent(g)).flatMap((g) => {
     const property = ctx.db.properties[g.propertyId], end = grantEnd(ctx, play, g);
     return property && end && g.studioId === play.studioId && holdsIn(ctx, play, g, play.date.year) && !isPublic(ctx, play, property) ? [{ week: grantLastWeek(end), property, end }] : [];
   });
@@ -242,11 +252,13 @@ export function rightsHeadline(ctx: SimContext, play: PlaySave, n: RightsNews): 
 /** Films not yet shooting lose characters we no longer have; the parts go back to the script's own. Changes `play`. */
 export function dropLapsed(ctx: SimContext, play: PlaySave, now: number): void {
   for (const p of play.slate) {
+    // A film greenlit under a license we paid for can always be finished.
+    const paidFor = new Set((play.grants ?? []).filter((g) => g.made.includes(p.id)).map((g) => g.propertyId));
     if (p.result || p.schedule.shootStart <= now) continue;
     p.cast = p.cast.map((c) => {
       const from = ctx.db.characters[c.characterId ?? ''];
       const property = ctx.db.properties[from?.propertyId ?? ''];
-      if (!from || !property || property.holderId === play.studioId || isCharacterPublic(ctx, play, from)) return c;
+      if (!from || !property || property.holderId === play.studioId || paidFor.has(property.id) || isCharacterPublic(ctx, play, from)) return c;
       if (filmGrants(ctx, play, property.id).some((g) => g.studioId === play.studioId && (!g.characters || g.characters.includes(from.id)))) return c;
       const { characterId: _c, as: _a, ...rest } = c;
       return rest;

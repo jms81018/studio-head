@@ -1,0 +1,180 @@
+/**
+ * Buying rights (docs/proposals/rights.md, R3): a license for some films or a work outright, from the holder who owns it; what each
+ * holder thinks of us; and what a known character is worth on opening weekend (character-pool.md, section 5).
+ * Off until the owner has seen both measured together: rights.deals.enabled and characters.pull.enabled.
+ */
+import { absWeek } from '../ai/bots';
+import type { Property, RightsHolder } from '../model/entities';
+import type { CastSlot } from '../model/production';
+import type { FilmResult } from '../sim/film';
+import type { SimContext } from '../sim/quality';
+import { budgetNeeded } from '../sim/quality';
+import { clamp } from '../sim/util';
+import type { SaveWorld } from '../save/save';
+import { characterProfile, poolCharacter, popularityNow } from './characters';
+import { pay } from './contracts';
+import { filmGrants, isPublic, propertyFreeYear, publicYear, rightsOn } from './rights';
+import type { PlaySave, Production } from './state';
+import { moneyText } from './text';
+
+/** Rights bought in this game. A grant like the pack's, with a number of films. */
+export interface BoughtGrant {
+  key: string; propertyId: string; kind: 'license' | 'owned'; from: number; until?: number;
+  /** Films it covers, and the ones greenlit under it. Owned: as many as we like. */
+  films?: number; made: string[];
+  paid: number;
+}
+/** What a holder thinks of us, and why. */
+export interface HolderView { score: number; notes: { week: number; by: number; text: string }[] }
+export interface RightsTalks { propertyId: string; rounds: number; week: number; coolUntil?: number }
+
+export const rightsDealsOn = (ctx: SimContext, play: PlaySave) => ctx.cfg.rights.deals.enabled && rightsOn(play);
+
+// ─── Holders ────────────────────────────────────────────────────────────────
+
+export const holderView = (ctx: SimContext, play: PlaySave, holderId: string): HolderView => play.holders?.[holderId] ?? { score: ctx.cfg.rights.deals.attitude.start, notes: [] };
+export function holderWord(score: number): string { return score >= 75 ? 'Delighted with us' : score >= 60 ? 'Warm' : score >= 40 ? 'Neutral' : score >= 20 ? 'Wary' : 'Won’t deal with us'; }
+/** Move what a holder thinks. Changes `play`. */
+function move(ctx: SimContext, play: PlaySave, holderId: string, by: number, text: string): void {
+  const was = holderView(ctx, play, holderId), score = clamp(Math.round(was.score + by), 0, 100);
+  play.holders = { ...play.holders, [holderId]: { score, notes: [{ week: absWeek(play.date), by: score - was.score, text }, ...was.notes].slice(0, 8) } };
+}
+const holdersIn = (ctx: SimContext, play: PlaySave, cast: readonly CastSlot[]): RightsHolder[] =>
+  [...new Set(cast.flatMap((c) => { const p = ctx.db.properties[ctx.db.characters[c.characterId ?? '']?.propertyId ?? '']; return p && !isPublic(ctx, play, p) ? [p.holderId] : []; }))].flatMap((id) => ctx.db.rights_holders[id] ?? []);
+
+/** Opening day: the holders of everyone in it take a view. Changes `play`. */
+export function noteHolders(ctx: SimContext, play: PlaySave, p: Production, r: Pick<FilmResult, 'audienceScore' | 'profit'>): void {
+  if (!rightsDealsOn(ctx, play)) return;
+  const a = ctx.cfg.rights.deals.attitude, title = p.pitch.script.title;
+  for (const h of holdersIn(ctx, play, p.cast)) {
+    const cares = a.cares[h.temperament];
+    const fans = (r.audienceScore >= a.likedAt ? a.liked : r.audienceScore <= a.dislikedAt ? -a.disliked : 0) * cares.fans;
+    const money = (r.profit > 0 ? a.profit : -a.profit) * cares.money;
+    move(ctx, play, h.id, fans + money, `‘${title}’ ${fans > 0 ? 'pleased the fans' : fans < 0 ? 'let the fans down' : 'left the fans unmoved'} and ${money > 0 ? 'made money' : 'lost money'}`);
+  }
+}
+
+// ─── Prices ─────────────────────────────────────────────────────────────────
+
+/** How loved a work is now: its best-known character. */
+export const workPopularity = (ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, p: Property): number => Math.max(0, ...p.characters.map((id) => popularityNow(ctx, play, world, id)));
+/** A normal budget for the kind of film it would be. */
+function normalBudget(ctx: SimContext, play: PlaySave, p: Property): number {
+  const best = Object.entries(p.genres).filter(([g]) => ctx.db.genres[g]).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const genres = best ? [ctx.db.genres[best]!] : Object.values(ctx.db.genres);
+  return genres.reduce((s, g) => s + budgetNeeded(ctx, g, 1, play.date.year), 0) / genres.length;
+}
+export interface RightsTerms { kind: 'license' | 'owned'; films: number; years: number; fee: number }
+/** What the holder wants for it today. */
+export function rightsAsk(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, p: Property, t: Pick<RightsTerms, 'kind' | 'films' | 'years'>): number {
+  const c = ctx.cfg.rights.deals, love = workPopularity(ctx, play, world, p) / 100;
+  const one = normalBudget(ctx, play, p) * (c.share[0]! + (c.share[1]! - c.share[0]!) * love) * c.scale;
+  // Rights that will soon be anybody's are worth less.
+  const free = propertyFreeYear(ctx, p), left = play.settings?.publicDomain === 'freeze' || free === undefined ? Infinity : free - play.date.year;
+  const size = t.kind === 'owned' ? c.ownedFilms * clamp(left / 20, 0.1, 1) : (1 + c.extraFilm * (t.films - 1)) * (1 + c.extraYear * Math.max(0, t.years - 2 * t.films));
+  const feel = 1 + c.attitude.price * (50 - holderView(ctx, play, p.holderId).score) / 50;
+  const raw = one * size * feel, unit = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(1, raw))) - 1));
+  return Math.ceil(raw / unit) * unit;
+}
+
+const talksOn = (play: PlaySave, id: string) => play.rightsTalks?.find((t) => t.propertyId === id);
+/** Why there is nothing to talk about. */
+export function rightsProblem(ctx: SimContext, play: PlaySave, p: Property): string | undefined {
+  const now = absWeek(play.date), holder = ctx.db.rights_holders[p.holderId];
+  if (!rightsDealsOn(ctx, play)) return 'Rights aren’t for sale in this game.';
+  if (isPublic(ctx, play, p, publicYear(play))) return 'It is public domain: anyone may film it.';
+  if (p.holderId === play.studioId) return 'It is ours.';
+  if (!holder) return 'Another studio owns it, and isn’t selling.';
+  if (!p.characters.length) return 'There is nobody in it to film yet.';
+  const grants = filmGrants(ctx, play, p.id);
+  if (grants.some((g) => g.studioId === play.studioId && g.kind === 'owned')) return 'We own the film rights.';
+  const other = grants.find((g) => g.studioId !== play.studioId);
+  if (other) return `${ctx.db.studios[other.studioId]?.name ?? 'Another studio'} has the film rights.`;
+  if (holderView(ctx, play, holder.id).score < ctx.cfg.rights.deals.attitude.refuse) return `${holder.name} won’t deal with us after the last ones.`;
+  const cool = talksOn(play, p.id)?.coolUntil;
+  if (cool !== undefined && cool > now) return `They won’t talk about it for ${cool - now} more weeks.`;
+  return undefined;
+}
+
+export interface RightsAnswer { says: 'yes' | 'price' | 'not_for_sale' | 'gone'; text: string; ask?: number; left: number }
+/** Put an offer to a holder. A yes signs it and pays the fee. */
+export function offerForRights(ctx: SimContext, src: PlaySave, world: Pick<SaveWorld, 'films'>, propertyId: string, terms: RightsTerms): { play: PlaySave; answer: RightsAnswer } {
+  const p = ctx.db.properties[propertyId], problem = p ? rightsProblem(ctx, src, p) : 'No such work.';
+  if (!p || problem) throw new Error(problem);
+  const c = ctx.cfg.rights.deals, now = absWeek(src.date), holder = ctx.db.rights_holders[p.holderId]!;
+  const films = Math.round(clamp(terms.films, 1, c.films)), years = Math.round(clamp(terms.years, 1, c.years)), fee = Math.round(terms.fee);
+  if (fee > src.cash) throw new Error('We don’t have the cash.');
+  const play: PlaySave = { ...src, rightsTalks: (src.rightsTalks ?? []).filter((t) => t.propertyId !== propertyId && (t.coolUntil ?? t.week + 26) > now) };
+  if (terms.kind === 'owned' && c.neverSell.includes(holder.temperament)) return { play: src, answer: { says: 'not_for_sale', text: `${holder.name} will never sell it outright. A license is another matter.`, left: c.rounds } };
+  const ask = rightsAsk(ctx, src, world, p, { kind: terms.kind, films, years });
+  if (fee >= ask) {
+    const was = src.grants?.find((g) => g.propertyId === propertyId && g.kind === 'license' && (g.until ?? Infinity) >= src.date.year);
+    const grant: BoughtGrant = {
+      key: `made:grant.${(src.grants?.length ?? 0) + 1}`, propertyId, kind: terms.kind, from: src.date.year, made: [], paid: fee,
+      ...(terms.kind === 'license' ? { until: src.date.year + years, films } : {}),
+    };
+    play.grants = [...(src.grants ?? []), grant];
+    pay(play, fee);
+    return { play, answer: { says: 'yes', text: terms.kind === 'owned' ? `‘${p.name}’ is ours.` : `${was ? 'Added: ' : ''}${films === 1 ? 'one film' : `${films} films`} of ‘${p.name}’, greenlit by the end of ${grant.until}.`, left: 0 } };
+  }
+  const old = talksOn(src, propertyId), rounds = (old && now - old.week <= 13 && old.coolUntil === undefined ? old.rounds : 0) + (fee < ask * c.insult ? 2 : 1), left = Math.max(0, c.rounds - rounds);
+  play.rightsTalks!.push({ propertyId, rounds, week: now, ...(left ? {} : { coolUntil: now + c.coolWeeks }) });
+  return { play, answer: left ? { says: 'price', ask, left, text: `Not for that. ${holder.name} wants about ${moneyText(ask)}.` } : { says: 'gone', left, text: `${holder.name} has ended the talks. Try again in half a year.` } };
+}
+
+/** A greenlight uses up one film of each license it needs. Changes `play`. */
+export function useGrants(ctx: SimContext, play: PlaySave, p: Production): void {
+  if (!play.grants?.length || !rightsOn(play)) return;
+  const works = new Set(p.cast.flatMap((c) => ctx.db.characters[c.characterId ?? '']?.propertyId ?? []));
+  for (const id of works) {
+    const work = ctx.db.properties[id];
+    if (!work || isPublic(ctx, play, work)) continue;
+    const ours = filmGrants(ctx, play, id).filter((g) => g.studioId === play.studioId);
+    // The pack's own grants cost nothing to use; after them, the license that ends first.
+    if (ours.some((g) => g.films === undefined)) continue;
+    const use = ours.sort((a, b) => (a.until ?? 9999) - (b.until ?? 9999))[0];
+    if (use) play.grants = play.grants.map((g) => (g.key === use.key ? { ...g, made: [...g.made, p.id] } : g));
+  }
+}
+
+/** Each January holders forget a little, and mind the films we never made. Changes `play`. */
+export function holdersYear(ctx: SimContext, play: PlaySave): void {
+  if (play.date.week !== 1 || !rightsDealsOn(ctx, play)) return;
+  const a = ctx.cfg.rights.deals.attitude;
+  if (play.holders) play.holders = Object.fromEntries(Object.entries(play.holders).map(([id, v]) => [id, { ...v, score: Math.round(v.score + (a.start - v.score) * a.drift) }]));
+  for (const g of play.grants ?? []) if (g.films !== undefined && g.until === play.date.year - 1 && g.made.length < g.films) {
+    const p = ctx.db.properties[g.propertyId];
+    if (p) move(ctx, play, p.holderId, -a.unused, `We let ${g.films - g.made.length === 1 ? 'a film' : `${g.films - g.made.length} films`} of ‘${p.name}’ lapse`);
+  }
+}
+
+// ─── What a known character sells ───────────────────────────────────────────
+
+/** Films with them, cameos aside, in the last `tiredYears`: people have just seen them. */
+const seenLately = (ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, id: string): number =>
+  characterProfile(ctx, play, world, id)?.films.filter((x) => x.role !== 'cameo' && absWeek(play.date) - absWeek(x.film) < ctx.cfg.characters.pull.tiredYears * 52).length ?? 0;
+
+/** 0–100: the best-known character, part by part, and some of everyone else's following. */
+export function knownPull(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, cast: readonly (CastSlot | null)[]): number {
+  const k = ctx.cfg.characters.pull;
+  if (!k.enabled) return 0;
+  const all = cast.flatMap((c) => (c?.characterId ? [{ from: poolCharacter(ctx, play, c.characterId)?.source?.id ?? c.characterId, pull: popularityNow(ctx, play, world, c.characterId) * (k.parts[c.role] ?? 0) / (1 + k.tired * seenLately(ctx, play, world, c.characterId)) }] : [])).sort((a, b) => b.pull - a.pull);
+  const seen = new Set<string>();
+  let sum = 0;
+  all.forEach((x, i) => {
+    // The best of each further world brings its own fans: a crossover.
+    sum += x.pull * (i === 0 ? 1 : seen.has(x.from) ? k.others : k.crossover);
+    seen.add(x.from);
+  });
+  return Math.min(100, Math.round(sum));
+}
+export const knownMultiplier = (ctx: SimContext, p: { known?: number }): number => (ctx.cfg.characters.pull.enabled && p.known ? 1 + ctx.cfg.characters.pull.strength * p.known / 100 : 1);
+/** Films to come, with what their characters pull now. */
+export function knownSlate(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>): Production[] {
+  if (!ctx.cfg.characters.pull.enabled) return play.slate;
+  return play.slate.map((p) => {
+    if (p.result) return p;
+    const { known: was, ...rest } = p, known = knownPull(ctx, play, world, p.cast);
+    return known === (was ?? 0) ? p : { ...rest, ...(known ? { known } : {}) };
+  });
+}

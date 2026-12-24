@@ -350,3 +350,13 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **What it does later:** another title from the same universe with nobody in common carries over 40% of what the same people would. That is part of
   the links effect, which is off (`tv.links.enabled`).
 - The Universe page is there without television too.
+
+## Rights stage R3: buying (built, off)
+
+- **What can be bought:** a license for 1 to 3 films within 1 to 8 years, or a work outright, from holders who aren't studios. Protective holders
+  never sell outright. A film counts when it is greenlit, and a film greenlit under a paid license can always be finished.
+- **Holders** keep a view of us from 0 to 100: fans pleased, money made, films never made. Temperament decides what counts. It moves the price up
+  to 25% either way, and below 15 they won't deal.
+- **A known character** multiplies the opening (character-pool.md, section 5). Added while building: `tired`, so the same hero in every film sells
+  less each time. Not in the approved plan; the owner decides with the measurements.
+- **Left for later stages:** options (R4), a share of the gross, creative approval and loans (R5), studios' own works (R4).

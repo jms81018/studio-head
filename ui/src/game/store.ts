@@ -1,7 +1,7 @@
 import { createCharacter, promoteCharacter, holdScreenTest, negotiate, buyOut, answerOfferFor, answerRaise, holdDate, type DealTerms, type DealAnswer, type NewCharacter, type PartPicks } from '../../../engine';
 import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
-import { slateCovers, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, replacePerson, bookMoment, linkedSlate, changeRunner, dropMoment, filmOfShow, reviveShow, setHomework, type CommissionScope, type Homework, type MomentKind, type MomentOption, makePilot, shopShow, cutPrice, endShow, type NewShow, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
+import { slateCovers, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, replacePerson, bookMoment, offerForRights, type RightsAnswer, type RightsTerms, linkedSlate, changeRunner, dropMoment, filmOfShow, reviveShow, setHomework, type CommissionScope, type Homework, type MomentKind, type MomentOption, makePilot, shopShow, cutPrice, endShow, type NewShow, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
   absWeek, advanceWeek, buyScript, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Reality, type Submissions, type WorldHistory, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, firstStartYear, contextFor, saveUniverse, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
@@ -208,6 +208,8 @@ interface GameState {
   shelve(filmId: string): void;
   /** Everything you do with shows. */
   tv(move: TvMove): void;
+  /** Put an offer to a rights holder. */
+  offerRights(propertyId: string, terms: RightsTerms): RightsAnswer;
   /** Join, split or plan a shared universe, or settle a character's fate off screen. */
   canon(change: (ctx: SimContext, play: PlaySave) => PlaySave): void;
   /** Replace someone on a film before it wraps. */
@@ -582,6 +584,12 @@ export const useGame = create<GameState>((set, get) => {
       autosave(get, set);
     },
 
+    offerRights: (id, terms) => {
+      const { packBase, base, save, world } = get(), out = offerForRights(base!, save!, world, id, terms);
+      set({ ...gameState(packBase!, { play: out.play, world }), dirty: true });
+      if (out.answer.says === 'yes') autosave(get, set);
+      return out.answer;
+    },
     canon: (change) => {
       const { packBase, save, world } = get();
       const ctx = playContext(gameContext(packBase!, world), save!), next = change(ctx, save!);

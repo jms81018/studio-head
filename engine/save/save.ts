@@ -47,7 +47,7 @@ const ToldSchema = z.object({
   voices: z.array(z.object({ criticId: z.string(), good: z.boolean(), text: z.string() })),
 });
 const ProductionSchema = z.object({
-  dealFees: z.record(z.string(), z.number()).optional(), replaceCost: z.number().optional(), homework: z.enum(['alone', 'better', 'essential']).optional(), linked: z.number().optional(),
+  dealFees: z.record(z.string(), z.number()).optional(), replaceCost: z.number().optional(), homework: z.enum(['alone', 'better', 'essential']).optional(), linked: z.number().optional(), known: z.number().optional(),
   fans: z.object({ characterId: z.string(), personId: z.string(), score: z.number(), mood: z.enum(['love', 'warm', 'split', 'backlash']), instead: z.string().optional(), why: z.string(), points: z.number() }).optional(),
   told: ToldSchema.optional(),
   id: z.string(), pitch: PitchSchema, directorId: z.string(),
@@ -190,6 +190,9 @@ const PlaySaveSchema = z.object({
     })),
   }).optional(),
   rightsUsed: z.record(z.string(), z.number().int()).optional(),
+  grants: z.array(z.object({ key: z.string(), propertyId: z.string(), kind: z.enum(['license', 'owned']), from: z.number().int(), until: z.number().int().optional(), films: z.number().int().optional(), made: z.array(z.string()), paid: z.number() })).optional(),
+  holders: z.record(z.string(), z.object({ score: z.number(), notes: z.array(z.object({ week: z.number().int(), by: z.number(), text: z.string() })) })).optional(),
+  rightsTalks: z.array(z.object({ propertyId: z.string(), rounds: z.number().int(), week: z.number().int(), coolUntil: z.number().int().optional() })).optional(),
   commissionCounter: z.number().int().min(0).optional(),
   ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number(), interest: z.number().optional(), tvIn: z.number().optional(), tvOut: z.number().optional() })),
   cashLog: z.array(z.object({ week: z.number().int(), cash: z.number(), totals: z.array(z.number()) })).optional(),

@@ -583,7 +583,7 @@
     "crowdScale": 30
   },
   "_characters": "The character pool. Popularity is SHOWN ONLY: it touches no result. After a film it moves perPoint for each audience point above or below likedAt, times the film's reach (square root of its share of the year's biggest film; a cameo counts cameoShare). Gains shrink near 100. An unused year costs fadePerYear, down to fadeFloor.",
-  "characters": { "_fans": "W4: what fans make of who plays a pool character. The mood and the headlines are always there; its effect on the opening is OFF until the owner has seen it measured.", "fans": { "enabled": false, "points": 10, "fitMid": 60, "perFit": 2, "perYear": 4, "type": 12, "attachment": 0.6 }, "popularity": { "likedAt": 60, "perPoint": 1.2, "cameoShare": 0.2, "fadePerYear": 1, "fadeFloor": 20 } },
+  "characters": { "_fans": "W4: what fans make of who plays a pool character. The mood and the headlines are always there; its effect on the opening is OFF until the owner has seen it measured.", "fans": { "enabled": false, "points": 10, "fitMid": 60, "perFit": 2, "perYear": 4, "type": 12, "attachment": 0.6 }, "_pull": "What known characters sell. OFF until measured with rights.deals.", "pull": { "enabled": false, "strength": 0.4, "others": 0.25, "crossover": 0.5, "tired": 0.5, "tiredYears": 3, "parts": { "lead": 1, "voice": 1, "co_lead": 1, "supporting": 0.5, "ensemble": 0.1, "cameo": 0.1 } }, "popularity": { "likedAt": 60, "perPoint": 1.2, "cameoShare": 0.2, "fadePerYear": 1, "fadeFloor": 20 } },
   "tv": {
     "_readme": "Television (docs/proposals/television.md, T1). OFF until the owner has seen it measured. Money in 1985 dollars. A level of 1 is what the network hoped for.",
     "enabled": false, "maxShows": { "major": 4, "mini_major": 2, "indie": 1 }, "concepts": 5, "regulars": 3, "regularShare": 0.025, "raise": 0.08, "star": { "from": 55, "perPoint": 0.09 },
@@ -621,7 +621,14 @@
   "rights": {
     "_readme": "Character rights (docs/proposals/rights.md). warnWeeks: memos before our own rights end, then weekly for lastWeeks. publicWarnYears: memos before something of ours becomes free. publicDomain.terms: from that calendar year, a work is protected for so many years after publication and is free the January after. The 95-year term (in force from 1999) is why nothing new became free between 1999 and 2018.",
     "warnWeeks": [104, 52, 26, 13], "lastWeeks": 4, "publicWarnYears": [5, 3, 1],
-    "publicDomain": { "terms": [{ "from": 0, "years": 56 }, { "from": 1963, "years": 75 }, { "from": 1999, "years": 95 }] }
+    "publicDomain": { "terms": [{ "from": 0, "years": 56 }, { "from": 1963, "years": 75 }, { "from": 1999, "years": 95 }] },
+    "_deals": "R3, OFF until the owner has seen it measured with characters.pull. share: one film's license as a share of a normal budget for its genre, from an unknown work to an adored one.",
+    "deals": {
+      "enabled": false, "scale": 1, "share": [0.03, 0.1], "films": 3, "years": 8, "extraFilm": 0.8, "extraYear": 0.05, "ownedFilms": 8,
+      "neverSell": ["protective"], "rounds": 3, "insult": 0.5, "coolWeeks": 26,
+      "attitude": { "start": 50, "price": 0.25, "refuse": 15, "drift": 0.1, "likedAt": 70, "dislikedAt": 45, "liked": 8, "disliked": 10, "profit": 4, "unused": 8,
+        "cares": { "protective": { "fans": 1.5, "money": 0.5 }, "mercenary": { "fans": 0.5, "money": 1.5 }, "hands_off": { "fans": 0.5, "money": 0.5 }, "collaborative": { "fans": 1.2, "money": 0.8 } } }
+    }
   },
   "story": {
     "_readme": "Booking the story (docs/proposals/story.md, S1): what a script's own draft looks like. None of it changes a film. kindShare: how often a script whose words don't say so still is some kind of story (heist, slasher). sizes: slots per segment, first row whose `below` is above the scope. empty: chance the draft leaves an extra middle slot or the credits open. weights: how a draft picks (made for this kind of story, at home in the genre, fits any film; style = how strongly a quick fill leans). hint: skill from which an actor is right for a moment, or fine.",
