@@ -8,6 +8,7 @@
     "closes": 49,
     "week": 50,
     "tastes": {
+      "base:genre.animation": -15,
       "base:genre.drama": 3,
       "base:genre.thriller": 1,
       "base:genre.horror": -2,
@@ -91,6 +92,7 @@
     "nominations": 4,
     "week": 11,
     "tastes": {
+      "base:genre.animation": -15,
       "base:genre.drama": 4,
       "base:genre.horror": -7,
       "base:genre.comedy": -4,

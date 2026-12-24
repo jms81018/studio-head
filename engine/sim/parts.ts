@@ -9,6 +9,7 @@ import type { CastSlot, Script } from '../model/production';
 import type { GameDate } from '../model/world';
 import { Rng } from '../rng/rng';
 import { personStatsAt } from './aging';
+import { actorFee, actorMarketRate } from './salary';
 import type { SimContext } from './quality';
 import { clamp, fill } from './util';
 
@@ -119,11 +120,16 @@ export function castFeeScale(ctx: SimContext, roles: readonly PartRole[]): numbe
 }
 
 /** That scale for one person: leads, voices and cameos are paid in full, and a star (casting.starDraw) never discounts. */
-export const feeScaleFor = (ctx: SimContext, role: PartRole, roles: readonly PartRole[], draw: number) =>
-  (role === 'co_lead' || role === 'supporting' || role === 'ensemble') && draw < ctx.cfg.casting.starDraw ? castFeeScale(ctx, roles) : 1;
+export const feeScaleFor = (ctx: SimContext, role: PartRole, roles: readonly PartRole[], draw: number, standing = 0) => {
+  const big = ctx.cfg.casting.bigNames;
+  if (big.enabled && standing >= big.from && (role === 'co_lead' || role === 'supporting' || role === 'ensemble')) return role === 'ensemble' ? big.times : 1;
+  return (role === 'co_lead' || role === 'supporting' || role === 'ensemble') && draw < ctx.cfg.casting.starDraw ? castFeeScale(ctx, roles) : 1;
+};
 /** The same, looking the person's draw up. */
 export const feeScaleOf = (ctx: SimContext, actor: Actor | undefined, role: PartRole, roles: readonly PartRole[], date: GameDate) =>
-  actor ? feeScaleFor(ctx, role, roles, personStatsAt(ctx.cfg, actor, date, ctx.statChanges).stats.draw ?? 0) : 1;
+  actor ? feeScaleFor(ctx, role, roles, personStatsAt(ctx.cfg, actor, date, ctx.statChanges).stats.draw ?? 0, ctx.cfg.casting.bigNames.enabled ? standingOf(ctx, actorFee(ctx, actor, 'lead', date), date.year) : 0) : 1;
+/** How big a name someone is: what they ask to lead a film, over the dearest there is. Their fame and their skill both count. */
+export const standingOf = (ctx: SimContext, leadFee: number, year: number) => leadFee / Math.max(1, actorMarketRate(ctx, 100, 50, year));
 
 export interface CharacterSuit {
   /** Years outside the playing age (0 = right for it). */
@@ -167,7 +173,8 @@ export function starPower(ctx: SimContext, cast: readonly CastSlot[], date: Game
 }
 
 /** Big names don't take ensemble parts. */
-export const takesRole = (ctx: SimContext, draw: number, role: PartRole) => role !== 'ensemble' || draw < ctx.cfg.casting.starDraw;
+export const takesRole = (ctx: SimContext, draw: number, role: PartRole, standing = 0) =>
+  role !== 'ensemble' || (draw < ctx.cfg.casting.starDraw && !(ctx.cfg.casting.bigNames.enabled && standing >= ctx.cfg.casting.bigNames.refuse));
 
 /** Scope of a film we only know the budget of (rivals), as a script would have it. */
 export const impliedScope = (budget: number, needed: number) => clamp(needed > 0 ? budget / needed : 1, 0.4, 2.5);

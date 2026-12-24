@@ -26,7 +26,7 @@ import { convertMoney } from '../sim/economy';
 import { simulateFilm, type FilmResult } from '../sim/film';
 import { generatePitch, scriptPrice, titleWords, type Pitch } from '../sim/pitch';
 import { budgetNeeded, castFit, directorExecution, type SimContext } from '../sim/quality';
-import { feeScaleOf, isLeadRole, scriptParts } from '../sim/parts';
+import { feeScaleOf, isLeadRole, scriptParts, standingOf } from '../sim/parts';
 import { actorFee, directorFee } from '../sim/salary';
 import { Rng } from '../rng/rng';
 
@@ -210,6 +210,8 @@ export interface ActorOption {
   fit: number;
   /** What they'd ask for each role in a small cast (see partFee for bigger ones). */
   fees: Record<CastSlot['role'], number>;
+  /** How big a name: their lead fee over the dearest there is (standingOf). */
+  standing: number;
   stats: Record<string, number>;
   hidden: Record<string, KnownRange>;
   /** The job that keeps them from a lead; from a supporting part; from an ensemble part or cameo. */
@@ -236,6 +238,7 @@ export function actorOptions(ctx: SimContext, save: PlaySave, plan: FilmPlan): A
       actor: a, age: ageAt(a, save.date.year),
       fit: Math.round(castFit(ctx, a, genre, plan)),
       fees: Object.fromEntries(roles.map((r) => [r, actorFee(ctx, a, r, save.date)])) as ActorOption['fees'],
+      standing: standingOf(ctx, actorFee(ctx, a, 'lead', save.date), save.date.year),
       stats: personStatsAt(ctx.cfg, a, save.date, ctx.statChanges).stats as Record<string, number>,
       hidden: hiddenRanges(ctx, save, a),
       ...(any.has(a.id) ? prune({ busy: clash(a.id, 'lead'), busySupporting: clash(a.id, 'supporting'), busySmall: clash(a.id, 'ensemble') }) : {}),

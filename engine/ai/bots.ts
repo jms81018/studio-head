@@ -1,6 +1,6 @@
 import type { Actor, Director, Genre } from '../model/entities';
 import { slotFor } from '../play/casting';
-import { characterSuit, feeScaleFor, feeScaleOf, scriptParts, takesRole } from '../sim/parts';
+import { characterSuit, feeScaleFor, feeScaleOf, scriptParts, standingOf, takesRole } from '../sim/parts';
 import type { CastSlot, FilmPlan } from '../model/production';
 import type { GameDate } from '../model/world';
 import type { Rng } from '../rng/rng';
@@ -234,10 +234,11 @@ export function planFilm(view: BotView, skill: BotSkill, rng: Rng): BotPlan | nu
   const roles = parts.map((p) => p.role);
   let actors = available(view, ctx.db.actors, 8, 90);
   if (actors.length < roles.length) return null;
+  const big = (a: Actor) => (cfg.casting.bigNames.enabled ? standingOf(ctx, actorFee(ctx, a, 'lead', date), date.year) : 0);
   const cast: CastSlot[] = [];
   for (const part of parts) {
     const role = part.role;
-    const willing = role === 'ensemble' ? actors.filter((a) => takesRole(ctx, personStatsAt(cfg, a, date, ctx.statChanges).stats.draw!, role)) : actors;
+    const willing = role === 'ensemble' ? actors.filter((a) => takesRole(ctx, personStatsAt(cfg, a, date, ctx.statChanges).stats.draw!, role, big(a))) : actors;
     if (!willing.length) return null;
     let pick: Actor;
     if (skill === 'random') pick = rng.pick(willing);
@@ -246,7 +247,7 @@ export function planFilm(view: BotView, skill: BotSkill, rng: Rng): BotPlan | nu
       const starPart = role === 'lead' || role === 'voice' ? b.drawWeight : role === 'co_lead' ? b.drawWeight * 0.5 : b.drawWeight * 0.2;
       const score = (a: Actor) => {
         const draw = personStatsAt(cfg, a, date, ctx.statChanges).stats.draw!;
-        return castFit(ctx, a, genre, stub) + (cfg.casting.characterFit.enabled ? characterSuit(ctx, a, part.character, date.year).points : 0) + starPart * (draw - 50) - b.costWeight * 100 * actorFee(ctx, a, role, date, feeScaleFor(ctx, role, roles, draw)) / budget;
+        return castFit(ctx, a, genre, stub) + (cfg.casting.characterFit.enabled ? characterSuit(ctx, a, part.character, date.year).points : 0) + starPart * (draw - 50) - b.costWeight * 100 * actorFee(ctx, a, role, date, feeScaleFor(ctx, role, roles, draw, big(a))) / budget;
       };
       pick = willing.reduce((best, a) => (score(a) > score(best) ? a : best));
     }

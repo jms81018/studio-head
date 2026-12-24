@@ -182,7 +182,7 @@ Like an actor, with
 - **Calendar:** films that opened in the 52 weeks up to week `closes` count. `nominations` and `week` are the weeks nominees and winners are
   named; a week after `closes` is in the same year, an earlier one in the next. Leave `nominations` out for a body that only names winners.
 - **What a vote weighs:** the critics' score, moved toward the audience's by `audience` (0 to 1), plus points for `scale` (big films), `late`
-  (opened in the last quarter) and `tastes`. For people, also `owed` points per earlier nomination without a win, up to `owedMax`, less
+  (opened in the last quarter) and `tastes` (the base voters give animation -15, so it is almost never up for the main prizes; categories with a `genre` ignore tastes). For people, also `owed` points per earlier nomination without a win, up to `owedMax`, less
   `recentWin` for someone who won lately. A studio's films lose `swept` points for each award it won here last year (two thirds of that the year
   after, then a third), up to `sweptMax`. `luck` is spread in who gets named, `swing` how far a race can still turn. All are points out of 100.
 - **Categories:** `for` is `picture`, `director`, `lead`, `supporting`, `newcomer`, `script` or `popular`. `gender`, `genre`, `from` and `to`

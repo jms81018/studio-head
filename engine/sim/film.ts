@@ -2,6 +2,7 @@ import type { FilmPlan } from '../model/production';
 import type { DiscoveredStats, FilmRecord, GameDate, StatChange } from '../model/world';
 import type { Rng } from '../rng/rng';
 import { feeScaleOf, starPower } from './parts';
+import { filmSize } from './size';
 import { personStatsAt } from './aging';
 import { generateBackgroundSlate, type BackgroundFilm } from './background';
 import { applyBeats, type BeatsOutcome } from './beats';
@@ -171,7 +172,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     year: release.date.year, week: release.date.week, genre,
     criticScore: reception.criticScore, audienceScore: reception.audienceScore,
     leadDraw, franchiseFanbase: franchise?.fanbase ?? 0, fanReactionPct: beats.fanReactionPct, hypePct: beats.hypePct, inspired,
-    marketingSpend: release.marketing, budgetRatio: quality.budgetRatio, scope: plan.script.scope, distribution: studio.distribution,
+    marketingSpend: release.marketing, budgetRatio: quality.budgetRatio, scope: filmSize(ctx, genre, plan.script.scope, plan.cast, plan.directorId, plan.shootDate), distribution: studio.distribution,
     crowdingBefore: crowd.before, crowdingAfter: crowd.after, ratingMultiplier: ratingFx.reach * (1 + ratingFx.brandPct / 100),
     campaignMultiplier: hypeMultiplier(ctx, input.campaign?.points ?? 0), ...(input.known ? { knownMultiplier: input.known } : {}), ...(input.version ? { versionMultiplier: 1 + input.version.open } : {}), ...(input.pattern ? { pattern: input.pattern } : {}), ...((o) => (o ? { overseas: (opening: number) => o(opening, reception.audienceScore) } : {}))(input.overseas),
   }, rng);

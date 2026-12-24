@@ -134,6 +134,26 @@ describe('cast the rest', () => {
     for (const t of Object.values(sum)) expect(t.aList / t.of).toBeLessThan(0.05);
   });
 
+  it('never suggests a big name, by fame or by price, for a small part', () => {
+    for (const seed of ['b1', 'b2', 'b3']) {
+      const { ctx, s, options, parts, g, need } = setup(seed), by = new Map(options.map((o) => [o.actor.id, o]));
+      for (const { id } of CASTING_STYLES) castInStyle(ctx, s, options, parts.map(() => null), Infinity, need, g.play.date, id).cast.forEach((c, i) => {
+        if (c && ['supporting', 'ensemble'].includes(parts[i]!.role)) expect(by.get(c.personId)!.standing, `${id} ${parts[i]!.role}`).toBeLessThan(0.2);
+      });
+    }
+  });
+
+  it('can make big names refuse or charge more for small parts, off until approved', () => {
+    expect(defaultBalance.casting.bigNames.enabled).toBe(false);
+    const { ctx, options, parts } = setup('b1'), cfg = structuredClone(ctx.cfg); cfg.casting.bigNames.enabled = true;
+    const on = { ...ctx, cfg }, ens = { ...parts[0]!, role: 'ensemble' as const }, all = [...parts, ens];
+    const quiet = options.filter((o) => o.stats.draw! < cfg.casting.starDraw), at = (min: number, max: number) => quiet.find((o) => o.standing >= min && o.standing < max)!;
+    expect(partProblem(on, at(0.2, 9), ens)).toBeTruthy(); expect(partProblem(ctx, at(0.2, 9), ens)).toBeUndefined();
+    const mid = at(0.12, 0.2), small = at(0, 0.1);
+    expect(partFee(on, mid, ens, all)).toBeGreaterThanOrEqual(Math.floor(mid.fees.ensemble * 3));
+    expect(partFee(on, small, ens, all)).toBe(partFee(ctx, small, ens, all));
+  });
+
   it('leaves the smallest parts open when the money cannot stretch', () => {
     const { ctx, s, options, parts, g } = setup('r4');
     const cheapest = Math.min(...options.filter((o) => !partProblem(ctx, o, parts[0]!)).map((o) => partFee(ctx, o, parts[0]!, parts)));

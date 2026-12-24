@@ -8,13 +8,13 @@ import type { GameDate } from '../model/world';
 
 /** What this person asks for this part of this film. */
 export const partFee = (ctx: SimContext, o: ActorOption, part: Part, parts: readonly Part[]): number =>
-  Math.round(o.fees[part.role] * feeScaleFor(ctx, part.role, parts.map((p) => p.role), o.stats.draw ?? 0));
+  Math.round(o.fees[part.role] * feeScaleFor(ctx, part.role, parts.map((p) => p.role), o.stats.draw ?? 0, o.standing));
 
 /** Why this person can't take this part (undefined = they can). */
 export function partProblem(ctx: SimContext, o: ActorOption, part: Part): string | undefined {
   const b = isLeadRole(part.role) ? o.busy : part.role === 'supporting' ? o.busySupporting : o.busySmall;
   if (b) return `busy on ‘${b.title}’`;
-  if (!takesRole(ctx, o.stats.draw ?? 0, part.role)) return "won't take a part this small";
+  if (!takesRole(ctx, o.stats.draw ?? 0, part.role, o.standing)) return "won't take a part this small";
   return undefined;
 }
 
@@ -92,7 +92,12 @@ export function castInStyle(
     const draw = o.stats.draw ?? 0;
     const lead = isLeadRole(part.role);
     const fame = lead ? (part.role === 'co_lead' ? st.coLeadDraw : st.leadDraw) * (Math.min(draw, st.nameDraw) - 50) : -f.aListPenalty * Math.max(0, draw - f.aList);
-    return fame + st.perYear * Math.max(0, st.youngAge - o.age) + st.upside * Math.max(0, o.fit - draw) - f.repeatPenalty * (seen.get(o.actor.id) ?? 0);
+    // One name sells the picture; two are an extravagance.
+    const extravagant = part.role === 'lead' || part.role === 'voice' ? st.overName * Math.max(0, draw - st.nameDraw) * 0.6 : 0;
+    // Nobody that big is asked to play a part this small.
+    const limit = part.role === 'lead' || part.role === 'voice' || (part.role === 'co_lead' && style === 'stars') ? undefined : f.standing[part.role];
+    const tooBig = limit === undefined ? 0 : f.standing.penalty * 100 * Math.max(0, o.standing - limit);
+    return fame - extravagant - tooBig + st.perYear * Math.max(0, st.youngAge - o.age) + st.upside * Math.max(0, o.fit - draw) - f.repeatPenalty * (seen.get(o.actor.id) ?? 0);
   };
   const parts = scriptParts(ctx, script);
   const rated: Rated = new Map();

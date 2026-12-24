@@ -4,6 +4,7 @@ import { gossipColumn, type ColumnItem } from './gossip';
  * against the biggest rival opening the same weekend), exhibitor heat from tracking, the rivalry
  * record between the two studios, and the news. Pure reads of the game state.
  */
+import { filmSize } from '../sim/size';
 import { openingPoints } from './canon';
 import { knownMultiplier } from './rightsDeals';
 import type { FilmRecord, GameDate } from '../model/world';
@@ -183,7 +184,7 @@ export function trackingFor(ctx: SimContext, play: PlaySave, p: Production): Tra
   const bo = computeBoxOffice(ctx, {
     year: p.release.year, week: p.release.week, genre, criticScore: 60, audienceScore: 65,
     leadDraw, franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false,
-    marketingSpend: p.platform && pattern ? p.marketing * pattern.marketing : p.marketing, scope: p.pitch.script.scope, budgetRatio: p.budget / Math.max(1, scriptNeeds(ctx, genre, p.pitch.script, p.greenlit.year)),
+    marketingSpend: p.platform && pattern ? p.marketing * pattern.marketing : p.marketing, scope: filmSize(ctx, genre, p.pitch.script.scope, p.cast, p.directorId, p.greenlit), budgetRatio: p.budget / Math.max(1, scriptNeeds(ctx, genre, p.pitch.script, p.greenlit.year)),
     distribution: studio.distribution, crowdingBefore: crowd.before, crowdingAfter: crowd.after, campaignMultiplier: hypeMultiplier(ctx, openingPoints(ctx, play, p)), knownMultiplier: knownMultiplier(ctx, p), ...(p.version ? { versionMultiplier: 1 + p.version.open } : {}), ...(pattern ? { pattern } : {}),
   }, MEAN_RNG);
   return heatOf(ctx, bo.openingWeekend, bo.factors, frontLoad(ctx, p.release.year, genre.id));

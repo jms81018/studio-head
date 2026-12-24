@@ -131,6 +131,8 @@ export const BalanceConfig = z.object({
       frontLoad: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)), genreFront: z.record(z.string(), z.number().min(0)), minLegs: z.number().min(1),
       /** Films above their genre's usual size reach more people: exponent on the size (up to maxSize), less for genres without spectacle. */
       bigFilm: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)), bigFilmFloor: z.number().min(0).max(1), maxSize: z.number().min(1),
+      /** How much of our own cast's and director's fees count toward the film's size, as they do in a real film's budget. */
+      countFees: z.number().min(0).max(1), usualFees: z.number().min(0),
       /** How much of the usual pull stars and quality keep. */
       starPull: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)), qualityPull: z.record(z.string().regex(/^\d{4}$/), z.number().min(0)),
       /** Genres that grew or shrank. */
@@ -516,12 +518,17 @@ export const BalanceConfig = z.object({
     })).min(1),
     starDraw: z.number().min(0).max(100), maxJobs: z.number().int().min(1),
     shortBookingWeeks: z.object({ ensemble: z.number().int().min(1), cameo: z.number().int().min(1) }),
+    /** People whose lead fee is a big share of the dearest there is: from `refuse` they turn down ensemble parts; from `from` they never discount and ask `times` the usual for one. */
+    bigNames: z.object({ enabled: z.boolean(), from: z.number().min(0), refuse: z.number().min(0), times: z.number().min(1) }),
     coLeadStarShare: z.number().min(0).max(1), coLeadDrawChange: z.number().min(0).max(1),
     characterFit: z.object({ enabled: z.boolean(), agePerYear: z.number().min(0), ageMax: z.number().min(0), typeMatch: z.number().min(0), typeMiss: z.number().min(0), centre: z.number() }),
     fill: z.object({
       starValue: z.number().min(0), costWeight: z.number().min(0),
-      aList: z.number(), aListPenalty: z.number().min(0), repeatPenalty: z.number().min(0),
+      aList: z.number(), aListPenalty: z.number().min(0),
+      /** Standing (lead fee over the dearest there is) above which someone is too big for the part, and points off per 0.01 over. */
+      standing: z.object({ co_lead: z.number(), supporting: z.number(), ensemble: z.number(), cameo: z.number(), penalty: z.number().min(0) }), repeatPenalty: z.number().min(0),
       styles: z.record(z.enum(['stars', 'balanced', 'rising', 'character']), z.object({
+        overName: z.number().min(0),
         cost: z.number().positive(), leadDraw: z.number(), coLeadDraw: z.number(), nameDraw: z.number().min(0).max(100),
         youngAge: z.number(), perYear: z.number().min(0), upside: z.number().min(0),
       })),

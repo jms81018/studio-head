@@ -3,6 +3,7 @@
  * nothing here changes the game. It knows what the studio knows: the readers' grade, the cast, the campaign and the calendar,
  * never the script's hidden quality. After opening it knows the opening and the scores, and guesses the run.
  */
+import { filmSize } from '../sim/size';
 import { othersShare } from './cofinance';
 import { editEffect } from './edit';
 import { overseasEffect, opensLater } from './run';
@@ -49,7 +50,7 @@ function inputsFor(ctx: SimContext, play: PlaySave, p: OutlookPlan): BoxOfficeIn
   const rating = ratingEffects(ctx, genre, studio, p.content, contentBeats(ctx, p.beatIds, p.story, () => storyDraft(ctx, script)), p.release.year);
   return {
     year: p.release.year, week: p.release.week, genre, criticScore: 60, audienceScore: 65, leadDraw: starPower(ctx, p.cast, p.release).draw,
-    franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false, marketingSpend: p.marketing, scope: script.scope,
+    franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false, marketingSpend: p.marketing, scope: filmSize(ctx, genre, script.scope, p.cast, p.directorId, p.greenlit),
     budgetRatio: p.budget / Math.max(1, scriptNeeds(ctx, genre, script, p.greenlit.year)), distribution: studio.distribution,
     crowdingBefore: crowd.before, crowdingAfter: crowd.after, ratingMultiplier: rating.reach * (1 + rating.brandPct / 100),
     campaignMultiplier: hypeMultiplier(ctx, openingPoints(ctx, play, p)), knownMultiplier: knownMultiplier(ctx, p), ...(p.version ? { versionMultiplier: 1 + p.version.open } : {}),

@@ -511,3 +511,10 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - With all of them switched off, the same seeds still give the same games to the dollar, so nothing else moved.
 - **Voters' fatigue** is 1.5 points per recent award there, fading over three years, 12 at most, for every studio. Last year alone barely showed.
 - Links between shows and films, buying rights and the other built systems stay off until each is measured and approved.
+
+## 2008 playtest: casting, awards and reruns (information only, no money formula changed)
+
+- **"Cast the rest" judges a name by price as well as fame.** Someone little known but very dear was slipping into small parts. The standing limits are in `casting.fill.standing`.
+- **Voters are 15 points cooler on animation** in the general categories, which makes a nomination there very rare. The animated film prize is untouched.
+- **The Shows screen shows expected rerun money** beside the loss on each episode, from the same rule that pays it.
+- **Waiting for the owner:** star fees counting toward a film's size, and big names refusing or charging more for small parts (docs/questions.md, 17). Both built, off.

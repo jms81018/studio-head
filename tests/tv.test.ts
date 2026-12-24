@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buyScript, changeRunner, decisionLine, filmOfShow, reviveQuote, reviveShow, scriptConcepts, absWeek, advanceWeek, contextFor, cutPrice, defaultBalance, endShow, gameContext, ledgerProfit, liveShows, makePilot, networksOn, pilotCost, playContext, readSaveFile, regularOptions, seasonOf, shopShow, showCap, showConcepts, showMood, showProblems, showrunners, startGame, toSaveFile, tvOn, viewersOf,
+  buyScript, rerunOutlook, changeRunner, decisionLine, filmOfShow, reviveQuote, reviveShow, scriptConcepts, absWeek, advanceWeek, contextFor, cutPrice, defaultBalance, endShow, gameContext, ledgerProfit, liveShows, makePilot, networksOn, pilotCost, playContext, readSaveFile, regularOptions, seasonOf, shopShow, showCap, showConcepts, showMood, showProblems, showrunners, startGame, toSaveFile, tvOn, viewersOf,
   type Game, type NewShow, type Show,
 } from '../engine';
 import { loadBase } from './helpers';
@@ -27,6 +27,15 @@ const season = (quality: number, order = 10, g = g0) => ({ n: 1, order, start: a
 const held = (): Game => buyScript(gameContext(on, g0.world), g0, g0.play.desk.offers[0]!.pitch.script.id);
 
 describe('television', () => {
+  it('shows the rerun money the game will really pay', () => {
+    const g = force(start(g0), { state: 'air', made: 80, sold: 0, seasons: [{ ...season(60), level: [1, 1.2] }] }), r = rerunOutlook(ctxOf(g), g.play, show(g), 1985)!;
+    expect(r.toGo).toBe(on.cfg.tv.reruns.from - 80);
+    expect(r.worth).toBe(Math.round(r.perEpisode * on.cfg.tv.reruns.from));
+    expect(r.perEpisode).toBeGreaterThan(rerunOutlook(ctxOf(g), g.play, { ...show(g), seasons: [{ ...season(60), level: [0.6] }] }, 1985)!.perEpisode);
+    const stream = Object.values(on.db.networks).find((n) => on.cfg.tv.kinds[n.kind]!.secret);
+    if (stream) expect(rerunOutlook(ctxOf(g), g.play, { ...show(g), networkId: stream.id }, 1985)).toBeUndefined();
+  });
+
   it('is on, and a studio that makes no shows plays the same with it on', () => {
     expect(defaultBalance.tv.enabled).toBe(true);
     const off = contextFor(res, { ...defaultBalance, tv: { ...defaultBalance.tv, enabled: false } });

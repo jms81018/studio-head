@@ -149,3 +149,17 @@ The first two stages are built and on (information only). Open:
   and 300 paired games are next.
 - **The first night in 2008:** I went with my suggestion, so the game decides it, and it can differ from real life.
 - **Campaigns (stage 3):** should one be able to backfire? Suggestion: yes, but rarely. Nothing that moves money is built.
+
+## 17. Star casts, film size and small parts (2008 playtest)
+
+Checked against about 1,060 real films from 1998 to 2007 with known budgets. At the same budget, genre and reviews, a much better known lead added
+only about 8% to the takings (give or take 8), and three famous co-stars about 3% (give or take 7). So the pull of stars is about right.
+What is wrong is size: a real budget includes the stars, but in our game their fees raise the cost and not the size of the film. A modest script with
+five stars costs like an event film and opens like a small one.
+
+- **Fees count toward a film's size** (`boxOffice.openingLed.countFees`, 2008 mod only): built, off. `usualFees` 0.45 is what a film usually pays in
+  fees against its budget: a dearer cast makes the film bigger, a cheaper one smaller. 0 (every fee adds), 0.25 and 0.45 are being measured over 300 paired games.
+- **Big names in small parts** (`casting.bigNames`): built, off. Someone whose lead fee is a fifth of the dearest there is refuses ensemble parts; from an eighth
+  they ask three times the usual for one, and never give the bulk discount of a big cast. Being measured in the same games.
+- **Done already, moves no money:** "Cast the rest" judges how big a name is by price as well as fame, so it no longer offers them small parts;
+  Balanced picks one name and fits around them; voters hardly ever put animation up for the main prizes; the Shows screen has expected rerun money.

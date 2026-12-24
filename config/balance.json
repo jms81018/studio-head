@@ -186,6 +186,8 @@
     "openingLed": {
       "frontLoad": { "1985": 1, "1995": 1.05, "2000": 1.25, "2005": 1.55, "2015": 1.7 }, "genreFront": { "base:genre.drama": 0.3 }, "minLegs": 1.7,
       "bigFilm": { "1995": 0, "2005": 1 }, "bigFilmFloor": 0.35, "maxSize": 4,
+      "_countFees": "How much of our own fees count toward the size of the film, as in a real budget. 0 until the owner has seen it measured.",
+      "countFees": 0, "usualFees": 0.45,
       "starPull": { "1995": 1, "2005": 0.6 }, "qualityPull": { "1995": 1, "2005": 0.6 },
       "genreTaste": { "base:genre.drama": { "1995": 1, "2000": 0.65 }, "base:genre.animation": { "1990": 1, "2000": 1.4, "2005": 1.75 } }
     },
@@ -731,6 +733,8 @@
     "maxJobs": 2,
     "shortBookingWeeks": { "ensemble": 8, "cameo": 2 },
     "_coLead": "A co-lead counts toward star power at coLeadStarShare of a lead, and takes coLeadDrawChange of a lead's rise or fall after a hit or flop.",
+    "_bigNames": "OFF until the owner has seen it measured. Standing = lead fee over the dearest market rate: from `refuse` people turn down ensemble parts; from `from` they never take the bulk discount and ask `times` the usual for one.",
+    "bigNames": { "enabled": false, "from": 0.12, "refuse": 0.2, "times": 3 },
     "coLeadStarShare": 0.25,
     "coLeadDrawChange": 0.7,
     "_characterFit": "How well someone suits the CHARACTER moves their fit: agePerYear lost per year outside the playing age (up to ageMax), typeMatch gained when one of their tags is what the part wants, typeMiss lost when none is, plus centre so a sensible pick scores what it did before. Off: characters are information only.",
@@ -738,12 +742,12 @@
     "_fill": "Cast the rest: how the casting director trades fit, star power (points of fit per point of draw above 50, leads and co-leads) and money. Suggestions only; no effect on results.",
     "_fillStyles": "The casting styles the player picks from, in points of fit. cost multiplies costWeight. leadDraw and coLeadDraw: points per point of draw above 50, counted up to nameDraw (minus = avoids fame). youngAge, perYear: points per year under that age. upside: points per point of fit above draw (better than they are famous). aList, aListPenalty: every style avoids people above that draw below the co-leads. repeatPenalty: per earlier time someone was suggested, so Suggest again brings new faces. starValue is the balance bots' picker.",
     "fill": {
-      "starValue": 0.15, "costWeight": 0.6, "aList": 60, "aListPenalty": 2, "repeatPenalty": 60,
+      "starValue": 0.15, "costWeight": 0.6, "aList": 60, "aListPenalty": 2, "standing": { "co_lead": 0.22, "supporting": 0.13, "ensemble": 0.07, "cameo": 0.1, "penalty": 3 }, "repeatPenalty": 60,
       "styles": {
-        "stars": { "cost": 0.5, "leadDraw": 0.6, "coLeadDraw": 0.4, "nameDraw": 100, "youngAge": 0, "perYear": 0, "upside": 0 },
-        "balanced": { "cost": 1, "leadDraw": 0.6, "coLeadDraw": 0, "nameDraw": 72, "youngAge": 0, "perYear": 0, "upside": 0 },
-        "rising": { "cost": 1.5, "leadDraw": -0.2, "coLeadDraw": -0.2, "nameDraw": 100, "youngAge": 36, "perYear": 1.2, "upside": 0.12 },
-        "character": { "cost": 0.7, "leadDraw": -0.25, "coLeadDraw": -0.25, "nameDraw": 100, "youngAge": 0, "perYear": 0, "upside": 0 }
+        "stars": { "overName": 0, "cost": 0.5, "leadDraw": 0.6, "coLeadDraw": 0.4, "nameDraw": 100, "youngAge": 0, "perYear": 0, "upside": 0 },
+        "balanced": { "overName": 1, "cost": 1, "leadDraw": 0.6, "coLeadDraw": 0, "nameDraw": 60, "youngAge": 0, "perYear": 0, "upside": 0 },
+        "rising": { "overName": 0, "cost": 1.5, "leadDraw": -0.2, "coLeadDraw": -0.2, "nameDraw": 100, "youngAge": 36, "perYear": 1.2, "upside": 0.12 },
+        "character": { "overName": 0, "cost": 0.7, "leadDraw": -0.25, "coLeadDraw": -0.25, "nameDraw": 100, "youngAge": 0, "perYear": 0, "upside": 0 }
       }
     }
   },

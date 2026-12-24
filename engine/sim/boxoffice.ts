@@ -65,7 +65,7 @@ export function marketSize(ctx: SimContext, year: number): number {
   return keyframes(ctx.cfg.boxOffice.marketSize, year);
 }
 
-const openingLed = (ctx: SimContext) => (ctx.universe?.boxOffice === 'opening_led' ? ctx.cfg.boxOffice.openingLed : undefined);
+export const openingLed = (ctx: SimContext) => (ctx.universe?.boxOffice === 'opening_led' ? ctx.cfg.boxOffice.openingLed : undefined);
 
 /** How front-loaded openings are in a year (1 = as in the base game). It moves money to the first weekend; the total stays the same. */
 export function frontLoad(ctx: SimContext, year: number, genreId?: string): number {

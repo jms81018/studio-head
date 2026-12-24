@@ -347,6 +347,7 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .tvline { width: 100%; height: 56px; display: block; } .tvline line { stroke: var(--gold, #e8bf5a); stroke-width: 1; } .tvline .up { fill: #6fcf97; } .tvline .down { fill: #8d8371; }
 .pilotcols { display: grid; grid-template-columns: 1fr 1.1fr 270px; gap: 16px; padding: 10px; } .pilotidea { display: flex; gap: 8px; margin-bottom: 8px; line-height: 1.35; } .pilotcols label:not(.pilotidea) { display: grid; gap: 3px; margin-bottom: 8px; }
 .pilotcols > div { min-width: 0; } .pilotcols select, .showdo select { width: 100%; min-width: 0; } .pilotcast { max-height: 300px; overflow: auto; } .pilotcast tr { cursor: pointer; }
+.pilotmoney { margin-top: 12px; } .pilotcols .kv td:first-child { white-space: nowrap; }
 .showsplit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
 .ratings { grid-template-columns: 2fr 3fr; } .ratings h2 select { margin-left: 8px; } .tvchart small { display: block; } .maybar { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 6px; } .maybar h2 { margin: 0; } .maytable td { vertical-align: top; } .maytable .gone b { text-decoration: line-through; } .maytable .mine b { color: var(--gold, #e8bf5a); }
 .sortby { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }

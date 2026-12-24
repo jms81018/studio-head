@@ -226,6 +226,32 @@ function startSeason(ctx: SimContext, play: PlaySave, s: Show, q: number) {
 }
 
 /** Viewers of an episode in millions, from its level. Undefined where the network keeps the figures. */
+/** What reruns pay for one episode of a show watched at this level (1 = what the network hoped for). */
+const rerunPerEpisode = (ctx: SimContext, s: Pick<Show, 'minutes'> & { ending?: boolean | undefined }, year: number, level: number) => {
+  const r = ctx.cfg.tv.reruns;
+  return convertMoney(ctx.cfg, r.perEpisode * (s.minutes === 30 ? 0.7 : 1), 1985, year, 'productionCost') * clamp(level, 0.2, 2.5) * (s.ending ? 1 + r.finale : 1);
+};
+
+/** The rerun money to expect at today's ratings. Undefined on a network that keeps every right to itself (streaming). */
+export interface RerunOutlook {
+  /** For each episode, once there are enough. */
+  perEpisode: number;
+  /** Episodes that make a rerun package, and how many are still to make. */
+  from: number; toGo: number;
+  /** The first package's worth, or the next one's for a show already in reruns. */
+  worth: number;
+  /** Already sold and still to be paid. */
+  owed: number;
+}
+export function rerunOutlook(ctx: SimContext, play: Pick<PlaySave, 'tv'>, s: Pick<Show, 'networkId' | 'minutes' | 'seasons'> & Partial<Pick<Show, 'id' | 'made' | 'sold' | 'ending'>>, year: number): RerunOutlook | undefined {
+  const n = ctx.db.networks[s.networkId];
+  if (!n || ctx.cfg.tv.kinds[n.kind]!.secret) return undefined;
+  const seen = s.seasons.filter((x) => x.level.length), from = ctx.cfg.tv.reruns.from, made = s.made ?? 0, sold = s.sold ?? 0;
+  const level = seen.length ? seen.reduce((t, x) => t + x.level.reduce((a, b) => a + b, 0) / x.level.length, 0) / seen.length : 1;
+  const perEpisode = Math.round(rerunPerEpisode(ctx, s, year, level));
+  return { perEpisode, from, toGo: Math.max(0, from - made), worth: Math.round(perEpisode * (Math.max(from, made) - sold)), owed: (play.tv?.flows ?? []).filter((f) => s.id !== undefined && f.showId === s.id).reduce((t, f) => t + f.amount, 0) };
+}
+
 export function viewersOf(ctx: SimContext, s: Pick<Show, 'networkId'>, level: number, year: number): number | undefined {
   const n = network(ctx, s), k = kindOf(ctx, n);
   return k.secret ? undefined : Math.round(keyframes(ctx.cfg.tv.homes, year) * (keyframes(k.par, year) / 100) * (n.reach / 70) * level * 10) / 10;
@@ -388,7 +414,7 @@ export function tvWeek(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, '
     for (const old of s.seasons.slice(0, -1)) if (old.level.length > 1) old.level = [Math.round((old.level.reduce((a, b) => a + b, 0) / old.level.length) * 1000) / 1000];
     if (!k.secret && s.made >= c.reruns.from && s.made > s.sold) {
       const all = s.seasons.reduce((t, x) => t + x.level.reduce((a, b) => a + b, 0) / Math.max(1, x.level.length), 0) / s.seasons.length;
-      const worth = (s.made - s.sold) * convertMoney(ctx.cfg, c.reruns.perEpisode * (s.minutes === 30 ? 0.7 : 1), 1985, y, 'productionCost') * clamp(all, 0.2, 2.5) * (s.ending ? 1 + c.reruns.finale : 1);
+      const worth = (s.made - s.sold) * rerunPerEpisode(ctx, s, y, all);
       for (let q = 1; q <= c.reruns.quarters; q++) play.tv.flows.push({ week: now + q * 13, amount: Math.round(worth / c.reruns.quarters), showId: s.id });
       say(s.sold ? `More reruns of ‘${s.title}’ sold` : `‘${s.title}’ goes into reruns`, `${s.made} episodes are enough to run every day somewhere. ${moneyText(worth)} comes in over the next ${Math.round(c.reruns.quarters / 4)} years.`, !s.sold, s.sold ? undefined : 'tv_reruns');
       s.sold = s.made;

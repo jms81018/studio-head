@@ -92,6 +92,7 @@ export * from './play/books';
 export * from './play/industry';
 export * from './play/casting';
 export * from './sim/parts';
+export * from './sim/size';
 export * from './sim/story';
 export * from './sim/storyscore';
 export * from './world/universe';

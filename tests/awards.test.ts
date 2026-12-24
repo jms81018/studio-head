@@ -36,6 +36,16 @@ describe('awards season', () => {
     expect(honours(past, (r) => r.personId)[0]!.wins).toBeGreaterThan(1);
   });
 
+  it('hardly ever puts an animated film up for the main prizes, but still has a prize for them', () => {
+    const past = awardHistory(ctx, start.play, start.world);
+    for (const b of awardBodies(ctx)) {
+      const cat = new Map(b.categories.map((c) => [c.id, c]));
+      const animated = past.filter((r) => r.awardId === b.id && ctx.db.films[r.filmId!]?.genre === 'base:genre.animation');
+      expect(animated.filter((r) => cat.get(r.category)!.for === 'picture' && !cat.get(r.category)!.genre).length).toBeLessThanOrEqual(1);
+      expect(animated.some((r) => cat.get(r.category)!.genre === 'base:genre.animation')).toBe(true);
+    }
+  });
+
   it('runs in a game, is kept in the save, and leaves money and films alone', () => {
     const nights = later.world.awards;
     expect(new Set(nights.map((r) => r.awardId)).size).toBe(2);
