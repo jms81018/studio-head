@@ -257,8 +257,8 @@ function GoalsPanel({ save }: { save: PlaySave }) {
   const open = !b.goals.length;
   return (
     <section className="pn h-board">
-      <h3 className="bar">{open ? `The board proposes: strike one` : `Board goals ${b.year}`}<small><button className="namelink" onClick={() => g.setView({ kind: 'board' })}>Confidence {b.confidence}</button></small></h3>
-      <div className="goals-mini">{goalProgress(save, g.world).map((r) => <div key={r.goal.id} className="h-board-goal">{r.goal.text}{!open && <span className={`goalbar${r.met ? ' met' : ''}`}><i style={{ width: `${Math.round(r.share * 100)}%` }} /></span>}</div>)}</div>
+      <h3 className="bar">{open ? 'The board proposes' : `Board goals ${b.year}`}<small><button className="namelink" onClick={() => g.setView({ kind: 'board' })}>Confidence {b.confidence}</button></small></h3>
+      <div className="goals-mini">{open ? <div className="h-board-goal">{b.proposed.length} goals are on the table. Strike one in the in-tray.</div> : goalProgress(save, g.world).map((r) => <div key={r.goal.id} className="h-board-goal">{r.goal.text}{!open && <span className={`goalbar${r.met ? ' met' : ''}`}><i style={{ width: `${Math.round(r.share * 100)}%` }} /></span>}</div>)}</div>
     </section>
   );
 }

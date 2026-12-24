@@ -563,7 +563,10 @@ export function ReleaseStep() {
           </div>
         </>
       )}
-      {cofinanceOn(ctx) && choices && (
+      {costs?.partnerIs?.co && (
+        <><h2>Co-production</h2><div className="panel"><p>{ctx.db.studios[costs.partnerIs.studioId]!.name} make this one with us, because the characters are theirs. They pay {money(costs.partnerIs.paid)} now, {Math.round(costs.partnerIs.share * 100)}% of everything planned, and take {Math.round(costs.partnerIs.share * 100)}% of what we earn. Overruns stay ours.</p></div></>
+      )}
+      {cofinanceOn(ctx) && choices && !costs?.partnerIs?.co && (
         <>
           <h2>Share the risk</h2>
           <div className="panel">

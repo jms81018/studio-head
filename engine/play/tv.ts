@@ -21,6 +21,7 @@ import type { CommissionScope, PlaySave } from './state';
 import { orderCommission } from './scripts';
 import { moneyText } from './text';
 import { poolCharacter } from './characters';
+import { useShowGrants } from './rightsDeals';
 
 export interface ShowConcept { id: string; title: string; genre: string; minutes: 30 | 60; premise: string; /** One of our film scripts, to be made as a show. */ scriptId?: string; /** One of the studio's own planned shows (shows.json). */ planId?: string; /** What the readers think: 1–100, near the truth. */ read: number }
 export interface Season {
@@ -194,6 +195,7 @@ export function makePilot(ctx: SimContext, src: PlaySave, n: NewShow): PlaySave 
   // The first season's quality is settled when the pilot is shot; the concept's worth goes with it.
   show.seasons = [{ n: 1, order: 0, start: 0, quality: quality(ctx, play, show, conceptWorth(play, n.concept), 1), level: [], cost: 0, income: 0 }];
   tv.shows.push(show);
+  useShowGrants(ctx, play, show.id, Object.values(show.characters ?? {}));
   // A film script made as a show is no longer a film.
   const script = play.development.find((h) => n.concept.scriptId && h.pitch.script.id === n.concept.scriptId)?.pitch.script;
   if (script) {

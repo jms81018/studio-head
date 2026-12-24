@@ -33,8 +33,8 @@ export function GreenlightFlow() {
     const marketing = d.marketing ?? suggestedMarketing(ctx, ctx.db.genres[script.genre]!, script.scope, release.year);
     return outlookFor(ctx, g.save, {
       pitch: d.offer.pitch, cast: d.cast.filter((c): c is CastSlot => c !== null), budget: d.offer.budgetNeeded * d.budgetRatio, marketing, release, greenlit: g.save.date, beatIds: d.beatIds, ...(d.story ? { story: d.story } : {}),
-      ...(d.content ? { content: d.content } : {}), ...(d.prep ? { prep: d.prep } : {}), ...(d.partner ? { partner: d.partner } : {}), known: knownPull(ctx, g.save, g.world, d.cast), ...((v) => (v.open || v.audience ? { version: { open: v.open, audience: v.audience } } : {}))(versionEffect(ctx, g.save, g.world, { cast: d.cast, genre: script.genre })), ...(rightsCut(ctx, g.save, d.cast) ? { rightsCut: rightsCut(ctx, g.save, d.cast) } : {}),
-    }, costs.total - costs.marketing + marketing);
+      ...(d.content ? { content: d.content } : {}), ...(d.prep ? { prep: d.prep } : {}), ...(costs.partnerIs ? { partner: costs.partnerIs } : {}), known: knownPull(ctx, g.save, g.world, d.cast), ...((v) => (v.open || v.audience ? { version: { open: v.open, audience: v.audience } } : {}))(versionEffect(ctx, g.save, g.world, { cast: d.cast, genre: script.genre })), ...(rightsCut(ctx, g.save, d.cast) ? { rightsCut: rightsCut(ctx, g.save, d.cast) } : {}),
+    }, costs.total + (marketing - costs.marketing) * (costs.partnerIs?.co ? 1 - costs.partnerIs.share : 1));
   }, [ctx?.db, g.save, g.draft, costs]);
   if (!ctx || !g.save) return null;
   const stepIdx = Math.max(0, STEPS.findIndex((s) => s.phase === g.phase));
@@ -85,7 +85,7 @@ export function GreenlightFlow() {
             })()}</td></tr>
             <tr><td>Release</td><td>{d.release ? dateLabel(d.release) : '—'}</td></tr>
             {costs.scriptPaid && <tr><td>Script</td><td>{money(costs.script)}, already paid</td></tr>}
-            {costs.partner > 0 && <tr><td>Partner</td><td>{ctx.db.studios[d.partner!.studioId]?.name}: {money(costs.partner)} for {Math.round(d.partner!.share * 100)}%</td></tr>}
+            {costs.partner > 0 && <tr><td>Partner</td><td>{ctx.db.studios[costs.partnerIs!.studioId]?.name}: {money(costs.partner)} for {Math.round(costs.partnerIs!.share * 100)}%</td></tr>}
             <tr><td>Due now</td><td className={costs.upfront > g.save.cash ? 'bad' : ''}>{money(costs.upfront)}</td></tr>
             <tr className="total"><td>Total cost</td><td>{money(costs.total)}</td></tr>
             <tr><td>Cash after greenlight</td><td>{money(g.save.cash - costs.upfront)}</td></tr>

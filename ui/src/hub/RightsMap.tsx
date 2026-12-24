@@ -4,7 +4,7 @@ import { ctxOf, useGame } from '../game/store';
 import { dateLabel, money } from '../game/format';
 import { StudioLink } from './Industry';
 
-const KIND: Record<string, string> = { owned: 'owned', license: 'license', option: 'option', shared: 'shared deal', loan: 'on loan', distribution: 'releases only' };
+const KIND: Record<string, string> = { owned: 'owned', license: 'license', option: 'option', shared: 'shared deal', loan: 'on loan', coproduction: 'co-production', distribution: 'releases only' };
 const FILTERS = { all: 'Everything', mine: 'Ours', rivals: 'Held by rivals', open: 'Nobody has the film rights', ending: 'Ending within two years', free: 'Public domain' } as const;
 const WHAT: Record<string, string> = { comic_series: 'Comic', novel: 'Novel', novel_series: 'Novels', game: 'Game', true_story: 'True story', play: 'Play', film: 'Film', tv_series: 'TV series', toy_line: 'Toys', original: 'Original' };
 
@@ -44,7 +44,7 @@ export function RightsMap() {
               <td><b>{r.property.name}</b><div className="sub">{WHAT[r.property.kind]}, {r.property.firstYear}{r.property.characters.map((c) => ctx.db.characters[c]).filter((c) => c && c.name !== r.property.name).slice(0, 3).map((c) => <span key={c!.id}>, <button type="button" className="namelink" onClick={() => g.setView({ kind: 'characters', characterId: c!.id })}>{c!.name}</button></span>)}</div></td>
               <td>{r.holderIsStudio ? <StudioLink id={r.property.holderId} short /> : r.holder}{deals && !rightsProblem(ctx, save, r.property, g.world) && <div><button type="button" className="namelink" onClick={() => setAsk(r.property.id)}>Make an offer</button></div>}</td>
               <td>{film(r).length ? film(r).map((x) => <div key={x.grant.key}><StudioLink id={x.grant.studioId} short />{x.grant.kind !== 'license' && ` (${KIND[x.grant.kind]})`}{x.grant.unclear && <b title={x.grant.source ?? 'The sources disagree'}> ?</b>}</div>) : r.free ? 'Anyone' : r.holderIsStudio ? 'The owner' : 'Nobody'}</td>
-              <td className={ending(r) ? 'bad' : ''}>{film(r).map((x) => <div key={x.grant.key}>{x.end ? `End of ${x.end.year}` : 'Open'}{x.grant.films !== undefined && <div className="sub">{x.grant.films - x.grant.made!.length} of {x.grant.films} films left</div>}{x.end?.why === 'unused' && <div className="sub">unless a film shoots</div>}</div>)}</td>
+              <td className={ending(r) ? 'bad' : ''}>{film(r).map((x) => <div key={x.grant.key}>{x.end ? `End of ${x.end.year}` : 'Open'}{x.grant.films !== undefined && <div className="sub">{x.grant.films - x.grant.made!.length} of {x.grant.films} {x.grant.media.includes('television') ? 'shows' : 'films'} left</div>}{x.end?.why === 'unused' && <div className="sub">unless a film shoots</div>}</div>)}</td>
               <td>{r.grants.filter((x) => !film(r).includes(x)).map((x) => <div key={x.grant.key}><StudioLink id={x.grant.studioId} short /> <span className="sub">{x.grant.kind === 'distribution' ? KIND.distribution : x.grant.media.join(', ')}{x.end ? `, to ${x.end.year}` : ''}</span></div>)}</td>
               <td className="r">{r.films || '—'}</td>
               <td>{r.free ? <b className="good">Free</b> : save.settings?.publicDomain === 'freeze' ? 'Frozen' : r.freeFrom && r.freeFrom - year <= 60 ? r.freeFrom : 'Far off'}</td>
@@ -69,17 +69,20 @@ export function RightsMap() {
 }
 
 /** Talks with a holder: terms on top, then what they think of us. */
-const DEALS: Record<RightsTerms['kind'], string> = { license: 'License', owned: 'Buy it outright', loan: 'Borrow one character', shared: 'Share the rights' };
+const DEALS: Record<RightsTerms['kind'], string> = { license: 'License', owned: 'Buy it outright', loan: 'Borrow one character', shared: 'Share the rights', coproduction: 'Make one film together', television: 'Television rights' };
 function OfferBox({ id, close }: { id: string; close: () => void }) {
   const g = useGame();
   const ctx = ctxOf(g)!, save = g.save!, p = ctx.db.properties[id]!, c = ctx.cfg.rights.deals;
-  const [t, setT] = useState<Omit<RightsTerms, 'fee'>>({ kind: 'license', films: 1, years: 3 });
-  const [fee, setFee] = useState(() => Math.round(rightsAsk(ctx, save, g.world, p, { kind: 'license', films: 1, years: 3 }) * 0.9));
+  const [t, setT] = useState<Omit<RightsTerms, 'fee'>>(() => {
+    const kind = dealKinds(ctx, save, p, g.world)[0] ?? 'license';
+    return { kind, films: 1, years: 3, ...(kind === 'loan' && p.characters[0] ? { characterId: p.characters[0] } : {}) };
+  });
+  const [fee, setFee] = useState(() => Math.round(rightsAsk(ctx, save, g.world, p, t) * 0.9));
   const [said, setSaid] = useState<RightsAnswer | null>(null);
   const [error, setError] = useState('');
   const holder = ctx.db.rights_holders[p.holderId];
   const view = holderView(ctx, save, p.holderId), problem = rightsProblem(ctx, save, p, g.world);
-  const other = t.kind === 'loan' || t.kind === 'shared' ? ctx.db.studios[sharer(ctx, save, p) ?? ''] : undefined;
+  const other = t.kind === 'loan' || t.kind === 'shared' || t.kind === 'coproduction' ? ctx.db.studios[sharer(ctx, save, p) ?? ''] : undefined;
   const kinds = dealKinds(ctx, save, p, g.world), sh = ctx.cfg.rights.sharing;
   const change = (x: Partial<typeof t>) => { const { characterId: _c, ...base } = { ...t, ...x }, who = x.characterId ?? t.characterId ?? p.characters[0]; const n = { ...base, ...(base.kind === 'loan' && who ? { characterId: who } : {}) }; setT(n); setFee(Math.round(rightsAsk(ctx, save, g.world, p, n) * 0.9)); setSaid(null); };
   return (
@@ -89,10 +92,10 @@ function OfferBox({ id, close }: { id: string; close: () => void }) {
       {!problem && <>
         <div className="row"><label>Deal <select value={t.kind} onChange={(e) => change({ kind: e.target.value as RightsTerms['kind'] })}>{kinds.map((k) => <option key={k} value={k}>{DEALS[k]}</option>)}</select></label>
           {t.kind === 'loan' && <label>Who <select value={t.characterId} onChange={(e) => change({ characterId: e.target.value })}>{p.characters.map((c) => <option key={c} value={c}>{ctx.db.characters[c]?.name}</option>)}</select></label>}
-          {t.kind !== 'owned' && <>{t.kind !== 'loan' && <label>Films <input type="number" min={1} max={c.films} value={t.films} onChange={(e) => change({ films: Number(e.target.value) })} /></label>}<label>Years <input type="number" min={1} max={c.years} value={t.years} onChange={(e) => change({ years: Number(e.target.value) })} /></label></>}</div>
+          {t.kind !== 'owned' && <>{(t.kind === 'license' || t.kind === 'shared') && <label>Films <input type="number" min={1} max={c.films} value={t.films} onChange={(e) => change({ films: Number(e.target.value) })} /></label>}<label>Years <input type="number" min={1} max={c.years} value={t.years} onChange={(e) => change({ years: Number(e.target.value) })} /></label></>}</div>
         <div className="row"><label>Fee, $K <input type="number" min={0} step={5} value={Math.round(fee / 1000)} onChange={(e) => setFee(Number(e.target.value) * 1000)} /></label>
           <button type="button" className="primary" disabled={fee > save.cash || fee <= 0} onClick={() => { try { setSaid(g.offerRights(id, { ...t, fee })); setError(''); } catch (e) { setError((e as Error).message); } }}>Offer {money(fee)}</button></div>
-        <p className="sub">{t.kind === 'loan' ? 'One film, a supporting part or less. They can’t be the lead.' : t.kind === 'shared' ? `Cheaper up front, but they take ${Math.round(sh.share * 100)}% of what each film earns.` : t.kind === 'license' ? 'Each film counts when it is greenlit. Films not greenlit in time are lost, and they will mind.' : 'Ours for good, until it becomes public domain.'}</p></>}
+        <p className="sub">{t.kind === 'television' ? 'One show, for as long as it runs. The years are for getting its pilot shot. Film rights are separate.' : t.kind === 'coproduction' ? `One film, and little to pay up front. They pay ${Math.round(ctx.cfg.rights.coproduction.share * 100)}% of what it costs and take ${Math.round(ctx.cfg.rights.coproduction.share * 100)}% of what it earns.` : t.kind === 'loan' ? 'One film, a supporting part or less. They can’t be the lead.' : t.kind === 'shared' ? `Cheaper up front, but they take ${Math.round(sh.share * 100)}% of what each film earns.` : t.kind === 'license' ? 'Each film counts when it is greenlit. Films not greenlit in time are lost, and they will mind.' : 'Ours for good, until it becomes public domain.'}</p></>}
       {said && <p role="status" className={said.says === 'yes' ? 'good' : said.says === 'gone' ? 'bad' : ''}>{said.text}{said.ask !== undefined && <> <button type="button" onClick={() => setFee(said.ask!)}>Use {money(said.ask)}</button></>}</p>}
       {problem && !said && <p>{problem}</p>}{error && <p role="alert" className="bad">{error}</p>}
       <button type="button" onClick={close}>Close</button>

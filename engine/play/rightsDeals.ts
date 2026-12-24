@@ -11,9 +11,9 @@ import type { SimContext } from '../sim/quality';
 import { budgetNeeded } from '../sim/quality';
 import { clamp } from '../sim/util';
 import type { SaveWorld } from '../save/save';
-import { characterProfile, poolCharacter, popularityNow } from './characters';
+import { characterLock, characterProfile, characterRights, poolCharacter, popularityNow } from './characters';
 import { pay } from './contracts';
-import { filmGrants, isPublic, propertyFreeYear, publicYear, rightsOn } from './rights';
+import { filmGrants, showGrants, isPublic, propertyFreeYear, publicYear, rightsOn } from './rights';
 import { changeOwner } from './owners';
 import { grantsNow, type Grant } from './rights';
 import { interestedIn, rightsMarketOn, rightsMarketWeek, studioLends, type MarketNews } from './rightsMarket';
@@ -22,9 +22,10 @@ import { moneyText } from './text';
 
 /** Rights bought in this game. A grant like the pack's, with a number of films. */
 export interface BoughtGrant {
-  key: string; propertyId: string; kind: 'license' | 'owned' | 'loan' | 'shared'; from: number; until?: number;
+  key: string; propertyId: string; kind: 'license' | 'owned' | 'loan' | 'shared' | 'coproduction'; from: number; until?: number;
   /** A loan: this character only, in a smaller part. Shared: the other side's part of what the film earns. */
   characters?: string[]; share?: number; with?: string;
+  /** A license for a show, not a film. `films` then counts shows. */ media?: 'television';
   /** Films it covers, and the ones greenlit under it. Owned: as many as we like. */
   films?: number; made: string[];
   paid: number;
@@ -69,7 +70,7 @@ function normalBudget(ctx: SimContext, play: PlaySave, p: Property): number {
   const genres = best ? [ctx.db.genres[best]!] : Object.values(ctx.db.genres);
   return genres.reduce((s, g) => s + budgetNeeded(ctx, g, 1, play.date.year), 0) / genres.length;
 }
-export interface RightsTerms { kind: BoughtGrant['kind']; /** Who a loan is for. */ characterId?: string; films: number; years: number; fee: number }
+export interface RightsTerms { kind: BoughtGrant['kind'] | 'television'; /** Who a loan is for. */ characterId?: string; films: number; years: number; fee: number }
 /** What the holder wants for it today. */
 export function rightsAsk(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, p: Property, t: Omit<RightsTerms, 'fee'>): number {
   const c = ctx.cfg.rights.deals, love = workPopularity(ctx, play, world, p) / 100;
@@ -77,7 +78,7 @@ export function rightsAsk(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld
   // Rights that will soon be anybody's are worth less.
   const free = propertyFreeYear(ctx, p), left = play.settings?.publicDomain === 'freeze' || free === undefined ? Infinity : free - play.date.year;
   const s = ctx.cfg.rights.sharing;
-  const size = t.kind === 'loan' ? s.loan : t.kind === 'shared' ? s.fee * (1 + c.extraFilm * (t.films - 1)) : t.kind === 'owned' ? c.ownedFilms * clamp(left / 20, 0.1, 1) : (1 + c.extraFilm * (t.films - 1)) * (1 + c.extraYear * Math.max(0, t.years - 2 * t.films));
+  const size = t.kind === 'loan' ? s.loan : t.kind === 'television' ? ctx.cfg.rights.television.fee * (1 + c.extraYear * Math.max(0, t.years - ctx.cfg.rights.television.years)) : t.kind === 'coproduction' ? ctx.cfg.rights.coproduction.fee : t.kind === 'shared' ? s.fee * (1 + c.extraFilm * (t.films - 1)) : t.kind === 'owned' ? c.ownedFilms * clamp(left / 20, 0.1, 1) : (1 + c.extraFilm * (t.films - 1)) * (1 + c.extraYear * Math.max(0, t.years - 2 * t.films));
   const feel = 1 + c.attitude.price * (50 - holderView(ctx, play, p.holderId).score) / 50;
   const lends = ctx.db.studios[p.holderId] && p.holderId !== play.studioId ? studioLends(ctx, play, world, p) : undefined;
   // Someone else's hit costs more to borrow from than an idle work.
@@ -98,11 +99,14 @@ const wouldSell = (ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'film
 export function dealKinds(ctx: SimContext, play: PlaySave, p: Property, world?: Pick<SaveWorld, 'films'>): RightsTerms['kind'][] {
   if (rightsProblem(ctx, play, p, world)) return [];
   const buy = !buyProblem(ctx, play, p, world), holder = ctx.db.rights_holders[p.holderId], loans = ctx.cfg.rights.sharing.enabled && rightsMarketOn(ctx, play);
-  return [...(buy ? ['license' as const] : []), ...(buy && (holder || wouldSell(ctx, play, world, p)) ? ['owned' as const] : []), ...(loans ? ['loan' as const] : []), ...(sharer(ctx, play, p) ? ['shared' as const] : [])];
+  const other = sharer(ctx, play, p), together = other && ctx.cfg.rights.coproduction.enabled && ctx.cfg.cofinance.enabled && !ctx.db.studios[other]?.producer;
+  return [...(buy ? ['license' as const] : []), ...(buy && (holder || wouldSell(ctx, play, world, p)) ? ['owned' as const] : []), ...(loans && (buy || other) ? ['loan' as const] : []), ...(other ? ['shared' as const] : []),
+    ...(together ? ['coproduction' as const] : []), ...(showProblem(ctx, play, p, world) ? [] : ['television' as const])];
 }
 /** Why there is nothing to talk about. */
 export function rightsProblem(ctx: SimContext, play: PlaySave, p: Property, world?: Pick<SaveWorld, 'films'>): string | undefined {
   const no = buyProblem(ctx, play, p, world);
+  if (no && !showProblem(ctx, play, p, world)) return undefined;
   // What another studio won't sell, it may still lend or share.
   if (!no || !sharer(ctx, play, p) || !p.characters.length || isPublic(ctx, play, p, publicYear(play)) || (talksOn(play, p.id)?.coolUntil ?? 0) > absWeek(play.date) || play.auctions?.some((a) => a.propertyId === p.id)) return no;
   return play.grants?.some((g) => g.propertyId === p.id && g.kind === 'owned') ? no : undefined;
@@ -129,11 +133,36 @@ function buyProblem(ctx: SimContext, play: PlaySave, p: Property, world?: Pick<S
   return undefined;
 }
 
+/** A show needs rights of its own (R7). Off: film rights cover television, as before. */
+export const showRightsOn = (ctx: SimContext, play: PlaySave) => ctx.cfg.rights.television.enabled && ctx.cfg.tv.enabled && rightsDealsOn(ctx, play);
+/** Why we can't ask for the television rights. */
+function showProblem(ctx: SimContext, play: PlaySave, p: Property, world?: Pick<SaveWorld, 'films'>): string | undefined {
+  if (!showRightsOn(ctx, play)) return 'Television rights aren’t dealt in separately.';
+  if (isPublic(ctx, play, p, publicYear(play)) || p.holderId === play.studioId || !p.characters.length) return 'There is nothing to ask for.';
+  const held = showGrants(ctx, play, p.id)[0], holder = ctx.db.rights_holders[p.holderId];
+  if (held) return held.studioId === play.studioId ? 'We have the television rights.' : `${ctx.db.studios[held.studioId]?.name ?? 'Another studio'} has the television rights.`;
+  if (holder ? holderView(ctx, play, holder.id).score < ctx.cfg.rights.deals.attitude.refuse : !rightsMarketOn(ctx, play) || 'no' in studioLends(ctx, play, world, p)) return 'They won’t part with the television rights.';
+  return (talksOn(play, p.id)?.coolUntil ?? 0) > absWeek(play.date) || play.auctions?.some((a) => a.propertyId === p.id) ? 'They won’t talk now.' : undefined;
+}
+/** Why a character can't be in one of our shows. */
+export function showLock(ctx: SimContext, play: PlaySave, id: string): string | undefined {
+  const w = ctx.db.properties[ctx.db.characters[id]?.propertyId ?? ''];
+  if (!showRightsOn(ctx, play) || !w) return characterLock(ctx, play, id);
+  if (w.holderId === play.studioId || characterRights(ctx, play, id).free || showGrants(ctx, play, w.id).some((g) => g.studioId === play.studioId && (!g.characters || g.characters.includes(id)))) return undefined;
+  return 'We don’t have the television rights';
+}
+/** A pilot uses up the show licenses it needs. Changes `play`. */
+export function useShowGrants(ctx: SimContext, play: PlaySave, showId: string, characters: readonly string[]): void {
+  if (!showRightsOn(ctx, play)) return;
+  const keys = new Set([...new Set(characters.map((id) => ctx.db.characters[id]?.propertyId))].flatMap((w) => (w ? showGrants(ctx, play, w).filter((g) => g.studioId === play.studioId).slice(0, 1).map((g) => g.key) : [])));
+  if (keys.size && play.grants) play.grants = play.grants.map((g) => (keys.has(g.key) ? { ...g, made: [...g.made, showId] } : g));
+}
+
 export interface RightsAnswer { says: 'yes' | 'bidding' | 'price' | 'not_for_sale' | 'gone'; text: string; ask?: number; left: number }
 /** The rights change hands and the fee is paid. Changes `play`. */
 function sign(ctx: SimContext, play: PlaySave, t: RightsTerms & { propertyId: string; share?: number; with?: string }): BoughtGrant {
   const grant: BoughtGrant = {
-    key: `made:grant.${(play.grants?.length ?? 0) + 1}`, propertyId: t.propertyId, kind: t.kind, from: play.date.year, made: [], paid: t.fee,
+    key: `made:grant.${(play.grants?.length ?? 0) + 1}`, propertyId: t.propertyId, kind: t.kind === 'television' ? 'license' : t.kind, ...(t.kind === 'television' ? { media: 'television' as const } : {}), from: play.date.year, made: [], paid: t.fee,
     ...(t.kind !== 'owned' ? { until: play.date.year + t.years, films: t.films } : {}),
     ...(t.characterId ? { characters: [t.characterId] } : {}), ...(t.share ? { share: t.share } : {}), ...(t.with ? { with: t.with } : {}),
   };
@@ -151,25 +180,25 @@ export const marketWeek = (ctx: SimContext, play: PlaySave, world: Pick<SaveWorl
 export function offerForRights(ctx: SimContext, src: PlaySave, world: Pick<SaveWorld, 'films'>, propertyId: string, terms: RightsTerms): { play: PlaySave; answer: RightsAnswer } {
   const p = ctx.db.properties[propertyId], problem = p ? rightsProblem(ctx, src, p, world) : 'No such work.';
   if (!p || problem) throw new Error(problem);
-  const c = ctx.cfg.rights.deals, now = absWeek(src.date), holder = ctx.db.rights_holders[p.holderId], other = terms.kind === 'loan' || terms.kind === 'shared' ? sharer(ctx, src, p) : undefined, owner = ctx.db.studios[other ?? '']?.name ?? holder?.name ?? ctx.db.studios[p.holderId]!.name;
+  const c = ctx.cfg.rights.deals, now = absWeek(src.date), holder = ctx.db.rights_holders[p.holderId], other = terms.kind === 'loan' || terms.kind === 'shared' || terms.kind === 'coproduction' ? sharer(ctx, src, p) : undefined, owner = ctx.db.studios[other ?? '']?.name ?? holder?.name ?? ctx.db.studios[p.holderId]!.name;
   const films = Math.round(clamp(terms.films, 1, c.films)), years = Math.round(clamp(terms.years, 1, c.years)), fee = Math.round(terms.fee);
   if (fee > src.cash) throw new Error('We don’t have the cash.');
   const play: PlaySave = { ...src, rightsTalks: (src.rightsTalks ?? []).filter((t) => t.propertyId !== propertyId && (t.coolUntil ?? t.week + 26) > now) };
   if (terms.kind === 'owned' && (holder ? c.neverSell.includes(holder.temperament) : !wouldSell(ctx, src, world, p))) return { play: src, answer: { says: 'not_for_sale', text: `${owner} won’t sell it outright. A license is another matter.`, left: c.rounds } };
   if (!dealKinds(ctx, src, p, world).includes(terms.kind)) throw new Error('They won’t agree to that kind of deal.');
   if (terms.kind === 'loan' && !p.characters.includes(terms.characterId ?? '')) throw new Error('Say who we want to borrow.');
-  const one = terms.kind === 'loan' ? 1 : films;
+  const one = ['loan', 'television', 'coproduction'].includes(terms.kind) ? 1 : films;
   const ask = rightsAsk(ctx, src, world, p, { kind: terms.kind, films: one, years });
   if (fee >= ask) {
-    const rivals = terms.kind === 'loan' || terms.kind === 'shared' ? [] : interestedIn(ctx, src, p, workPopularity(ctx, src, world, p));
+    const rivals = terms.kind !== 'license' && terms.kind !== 'owned' ? [] : interestedIn(ctx, src, p, workPopularity(ctx, src, world, p));
     if (rivals.length) {
       const closes = now + ctx.cfg.rights.rivals.bidWeeks;
       play.auctions = [...(src.auctions ?? []), { propertyId, kind: terms.kind as 'license' | 'owned', films, years, fee, ask, closes, rivals }];
       return { play, answer: { says: 'bidding', left: 0, text: `${owner} likes it, but ${rivals.map((id) => ctx.db.studios[id]?.name ?? 'a rival').join(' and ')} ${rivals.length === 1 ? 'is' : 'are'} interested too. Sealed bids close in ${ctx.cfg.rights.rivals.bidWeeks} weeks, and ours is ${moneyText(fee)}.` } };
     }
-    const was = src.grants?.find((g) => g.propertyId === propertyId && g.kind === 'license' && (g.until ?? Infinity) >= src.date.year);
+    const was = src.grants?.find((g) => g.propertyId === propertyId && g.kind === 'license' && !g.media && (g.until ?? Infinity) >= src.date.year);
     const grant = sign(ctx, play, { propertyId, kind: terms.kind, films: one, years, fee, ...(terms.kind === 'loan' ? { characterId: terms.characterId! } : {}), ...(terms.kind === 'shared' ? { share: ctx.cfg.rights.sharing.share } : {}), ...(other ? { with: other } : {}) });
-    return { play, answer: { says: 'yes', text: terms.kind === 'owned' ? `‘${p.name}’ is ours.` : terms.kind === 'loan' ? `${owner} lends us ${ctx.db.characters[terms.characterId!]?.name} for one film, in a smaller part, greenlit by the end of ${grant.until}.` : terms.kind === 'shared' ? `Agreed: ${films === 1 ? 'one film' : `${films} films`}, and ${owner} takes ${Math.round(ctx.cfg.rights.sharing.share * 100)}% of what we earn from ${films === 1 ? 'it' : 'them'}.` : `${was ? 'Added: ' : ''}${films === 1 ? 'one film' : `${films} films`} of ‘${p.name}’, greenlit by the end of ${grant.until}.`, left: 0 } };
+    return { play, answer: { says: 'yes', text: terms.kind === 'owned' ? `‘${p.name}’ is ours.` : terms.kind === 'television' ? `One show from ‘${p.name}’, for as long as it runs, with its pilot shot by the end of ${grant.until}.` : terms.kind === 'coproduction' ? `Agreed: one film of ‘${p.name}’ with ${owner}, greenlit by the end of ${grant.until}. They pay ${Math.round(ctx.cfg.rights.coproduction.share * 100)}% of what it costs and take the same of what it earns.` : terms.kind === 'loan' ? `${owner} lends us ${ctx.db.characters[terms.characterId!]?.name} for one film, in a smaller part, greenlit by the end of ${grant.until}.` : terms.kind === 'shared' ? `Agreed: ${films === 1 ? 'one film' : `${films} films`}, and ${owner} takes ${Math.round(ctx.cfg.rights.sharing.share * 100)}% of what we earn from ${films === 1 ? 'it' : 'them'}.` : `${was ? 'Added: ' : ''}${films === 1 ? 'one film' : `${films} films`} of ‘${p.name}’, greenlit by the end of ${grant.until}.`, left: 0 } };
   }
   const old = talksOn(src, propertyId), rounds = (old && now - old.week <= 13 && old.coolUntil === undefined ? old.rounds : 0) + (fee < ask * c.insult ? 2 : 1), left = Math.max(0, c.rounds - rounds);
   play.rightsTalks!.push({ propertyId, rounds, week: now, ...(left ? {} : { coolUntil: now + c.coolWeeks }) });
@@ -192,6 +221,12 @@ function grantsUsed(ctx: SimContext, play: PlaySave, cast: readonly (CastSlot | 
     else for (const c of who) { const g = ours.find((x) => x.characters?.includes(c)); if (g?.films !== undefined) used.set(g.key, g); }
   }
   return [...used.values()];
+}
+/** The studio that makes this film with us because the work is theirs, and its share (R7). */
+export function coProducer(ctx: SimContext, play: PlaySave, cast: readonly (CastSlot | null)[]): { studioId: string; share: number } | undefined {
+  if (!play.grants?.some((g) => g.kind === 'coproduction')) return undefined;
+  const key = grantsUsed(ctx, play, cast).find((g) => g.kind === 'coproduction')?.key, w = play.grants.find((g) => g.key === key)?.with;
+  return w ? { studioId: w, share: ctx.cfg.rights.coproduction.share } : undefined;
 }
 /** What others take of a film's earnings: a partner's share, and a studio that alone may release a work. At most half. */
 export function rightsCut(ctx: SimContext, play: PlaySave, cast: readonly (CastSlot | null)[]): number {
@@ -231,7 +266,7 @@ export function holdersYear(ctx: SimContext, play: PlaySave): void {
   if (play.holders) play.holders = Object.fromEntries(Object.entries(play.holders).map(([id, v]) => [id, { ...v, score: Math.round(v.score + (a.start - v.score) * a.drift) }]));
   for (const g of play.grants ?? []) if (g.films !== undefined && g.until === play.date.year - 1 && g.made.length < g.films) {
     const p = ctx.db.properties[g.propertyId];
-    if (p) move(ctx, play, p.holderId, -a.unused, `We let ${g.films - g.made.length === 1 ? 'a film' : `${g.films - g.made.length} films`} of ‘${p.name}’ lapse`);
+    if (p) move(ctx, play, p.holderId, -a.unused, `We let ${g.media ? 'a show' : g.films - g.made.length === 1 ? 'a film' : `${g.films - g.made.length} films`} of ‘${p.name}’ lapse`);
   }
 }
 

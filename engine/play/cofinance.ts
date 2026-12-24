@@ -16,7 +16,7 @@ const rules = (ctx: SimContext) => ctx.cfg.cofinance;
 export const cofinanceOn = (ctx: SimContext) => rules(ctx).enabled;
 
 /** A studio that owns part of one of our films, and what it paid in at the greenlight. */
-export interface FilmPartner { studioId: string; share: number; paid: number }
+export interface FilmPartner { studioId: string; share: number; paid: number; /** A co-production: the work is theirs, so they are in whatever we think of the terms. */ co?: true }
 
 /** What others take of what we earn from a film: partners in the rights, then a partner in the film. */
 export const othersShare = (p: Partial<Pick<Production, 'rightsCut' | 'partner'>>): number => (p.partner ? 1 - (1 - (p.rightsCut ?? 0)) * (1 - p.partner.share) : p.rightsCut ?? 0);

@@ -10,7 +10,8 @@ import { worldwide } from '../world/history';
 import type { SimContext } from '../sim/quality';
 import { clamp } from '../sim/util';
 import { canonOf, promisesKeptBy, type StoryPromise } from './canon';
-import { characterLock, characterPool, charactersOf, characterStatus, poolCharacter, type PoolCharacter } from './characters';
+import { showLock } from './rightsDeals';
+import { characterPool, charactersOf, characterStatus, poolCharacter, type PoolCharacter } from './characters';
 import { lastPortrayal } from './portrayal';
 import type { PlaySave, Production } from './state';
 import { sharesUniverse } from './shared';
@@ -130,7 +131,7 @@ export function premiereLift(ctx: SimContext, play: PlaySave, world: Pick<SaveWo
 /** Who can be a regular's character: ours to use, alive and not in another running show. */
 export function showCharacters(ctx: SimContext, play: PlaySave): PoolCharacter[] {
   const used = new Set(liveShows(play).flatMap(castOf));
-  return characterPool(ctx, play).filter((c) => !used.has(c.id) && !characterLock(ctx, play, c.id) && characterStatus(ctx, play, c.id).status !== 'dead');
+  return characterPool(ctx, play).filter((c) => !used.has(c.id) && !showLock(ctx, play, c.id) && characterStatus(ctx, play, c.id).status !== 'dead');
 }
 
 // ─── A season's moments ─────────────────────────────────────────────────────
@@ -145,7 +146,7 @@ export function momentOptions(ctx: SimContext, play: PlaySave, world: Pick<SaveW
   const has = (k: MomentKind) => booked.some((m) => m.kind === k);
   const name = (id: string) => poolCharacter(ctx, play, id)?.name ?? 'Someone';
   if (!has('guest')) for (const c of characterPool(ctx, play)) {
-    if (mine.has(c.id) || characterLock(ctx, play, c.id) || characterStatus(ctx, play, c.id).status === 'dead') continue;
+    if (mine.has(c.id) || showLock(ctx, play, c.id) || characterStatus(ctx, play, c.id).status === 'dead') continue;
     const personId = lastPortrayal(ctx, play, world, c.id)?.personId;
     if (personId && ctx.db.actors[personId] && !s.regulars.includes(personId)) out.push({ kind: 'guest', who: c.id, personId, fee: Math.round(regularFee(ctx, personId, play.date) * ctx.cfg.tv.moments.guestFee), label: `${c.name} visits` });
   }

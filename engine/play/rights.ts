@@ -18,7 +18,7 @@ export interface Grant {
   characters?: string[];
   studioId: string;
   media: string[];
-  kind: 'option' | 'license' | 'owned' | 'shared' | 'distribution' | 'loan';
+  kind: 'option' | 'license' | 'owned' | 'shared' | 'distribution' | 'loan' | 'coproduction';
   from: number;
   until?: number;
   useItOrLoseItYears?: number;
@@ -52,7 +52,7 @@ export function allGrants(ctx: SimContext): Grant[] {
 
 /** The packs' grants and the ones we bought. */
 export const grantsNow = (ctx: SimContext, play: PlaySave): Grant[] =>
-  !play.grants?.length && !play.rivalGrants?.length ? allGrants(ctx) : [...allGrants(ctx), ...(play.rivalGrants ?? []).map((g) => ({ ...g, media: ['film'] })), ...(play.grants ?? []).map(({ paid: _p, ...g }) => ({ ...g, studioId: play.studioId, media: ['film'] }))];
+  !play.grants?.length && !play.rivalGrants?.length ? allGrants(ctx) : [...allGrants(ctx), ...(play.rivalGrants ?? []).map((g) => ({ ...g, media: ['film'] })), ...(play.grants ?? []).map(({ paid: _p, media, ...g }) => ({ ...g, studioId: play.studioId, media: [media ?? 'film'] }))];
 /** A bought license with every film already greenlit is spent. */
 const spent = (g: Grant) => g.films !== undefined && g.made!.length >= g.films;
 
@@ -73,6 +73,10 @@ const holdsIn = (ctx: SimContext, play: PlaySave, g: Grant, year: number) => g.f
 /** Film grants in force. A distribution grant releases films but can't make them. */
 export const filmGrants = (ctx: SimContext, play: PlaySave, propertyId: string, year = play.date.year): Grant[] =>
   grantsNow(ctx, play).filter((g) => g.propertyId === propertyId && !spent(g) && g.media.includes('film') && g.kind !== 'distribution' && holdsIn(ctx, play, g, year));
+
+/** Television grants in force. */
+export const showGrants = (ctx: SimContext, play: PlaySave, propertyId: string, year = play.date.year): Grant[] =>
+  grantsNow(ctx, play).filter((g) => g.propertyId === propertyId && !spent(g) && g.media.includes('television') && g.kind !== 'distribution' && holdsIn(ctx, play, g, year));
 
 // ─── Public domain ──────────────────────────────────────────────────────────
 

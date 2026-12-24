@@ -10,8 +10,8 @@
  * simUntil and renders what comes back.
  */
 import { byGrade } from '../sim/pitch';
-import { rightsCut } from './rightsDeals';
-import { cofinanceOn, othersShare, partnerOffers, settleStakes, stakeOffers } from './cofinance';
+import { coProducer, rightsCut } from './rightsDeals';
+import { cofinanceOn, othersShare, partnerOffers, settleStakes, stakeOffers, type FilmPartner } from './cofinance';
 import { dropLapsed, noteRightsUse, rightsHeadline, rightsMemo, rightsNews } from './rights';
 import { deadProblems, noteCanon, openingPoints, promisePeople, promisesWeek } from './canon';
 import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx, marketCtx, ownView, useDeals } from './contracts';
@@ -390,8 +390,9 @@ export interface GreenlightCosts {
   production: number;
   fees: number;
   marketing: number;
-  /** What a partner pays in. */
+  /** What a partner pays in, and who it is. */
   partner: number;
+  partnerIs?: FilmPartner;
   /** What the choices before the shoot add. */
   prep: number;
   /** Paid now: script, production budget and fees. */
@@ -409,10 +410,12 @@ export function greenlightCosts(ctx: SimContext, play: PlaySave, c: Pick<FilmCho
   const fees = Math.round(c.cast.reduce((s, x) => s + actorFee(ctx, ctx.db.actors[x.personId]!, x.role, play.date, feeScaleOf(ctx, ctx.db.actors[x.personId], x.role, roles, play.date)), 0) + dFee);
   const production = Math.round(c.budget);
   const prep = prepCost(ctx, c.prep, production, fees);
-  const partner = cofinanceOn(ctx) ? c.partner?.paid ?? 0 : 0;
+  const co = coProducer(ctx, play, c.cast);
+  const partnerIs: FilmPartner | undefined = co ? { ...co, paid: Math.round(co.share * (script + production + prep + fees + c.marketing)), co: true } : cofinanceOn(ctx) ? c.partner : undefined;
+  const partner = partnerIs?.paid ?? 0;
   const dueScript = held ? 0 : script;
   const advance = ctx.deals ? advanceFor(play, [c.directorId, ...c.cast.map((x) => x.personId)]) : 0;
-  return { script, scriptPaid: !!held, production, fees, marketing: c.marketing, prep, partner, upfront: dueScript + production + prep + fees - advance - partner, total: script + production + prep + fees + c.marketing - partner };
+  return { script, scriptPaid: !!held, production, fees, marketing: c.marketing, prep, partner, ...(partnerIs ? { partnerIs } : {}), upfront: dueScript + production + prep + fees - advance - partner, total: script + production + prep + fees + c.marketing - partner };
 }
 
 /** The earliest week this film could open if greenlit today: the week its post-production ends. */
@@ -438,7 +441,7 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   if (sourOn(play, c.directorId)) out.push(`${personName(ctx, c.directorId)} won’t work with us yet: we took their last film away.`);
   if (plan && !play.projects?.some((x) => x.planId === plan)) out.push('That project is no longer yours to make.');
   if (heldScript(play, c.pitch.script.id)?.work) out.push('The script is still being worked on.');
-  if (c.partner && cofinanceOn(ctx)) {
+  if (c.partner && cofinanceOn(ctx) && !costs.partnerIs?.co) {
     const p = c.partner;
     if (!partnerOffers(ctx, play, c, costs.total + costs.partner, rightsCut(ctx, play, c.cast)).some((o) => o.studioId === p.studioId && o.share === p.share && o.paid === p.paid)) out.push(`${ctx.db.studios[p.studioId]?.name ?? 'The partner'}’s terms have changed.`);
   }
@@ -520,7 +523,7 @@ function setUp(ctx: SimContext, play: PlaySave, c: FilmChoices, costs: Greenligh
     id, pitch: c.pitch, directorId: c.directorId, cast: c.cast, budget: costs.production, beatIds: c.beatIds, ...(c.story ? { story: c.story } : {}), ...(c.content ? { content: c.content } : {}), marketing: c.marketing,
     greenlit, release: c.release, schedule: scheduleFor(ctx, c.pitch.script, absWeek(greenlit), c.prep),
     costs: { script: costs.script, production: costs.production + costs.prep, fees: costs.fees, marketing: costs.marketing },
-    ...(c.partner && cofinanceOn(ctx) ? { partner: c.partner } : {}),
+    ...(costs.partnerIs ? { partner: costs.partnerIs } : {}),
     ...(c.prep && prepOn(ctx) ? { prep: c.prep, prepCost: costs.prep } : {}),
   };
   if (incidentsEnabled(ctx)) {

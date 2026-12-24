@@ -457,6 +457,8 @@ export const BalanceConfig = z.object({
     }),
     /** R5. loan and fee: against a one-film license. share: the partner's part of what we earn. release: the cut of a studio that alone may release a work. */
     sharing: z.object({ enabled: z.boolean(), loan: z.number(), fee: z.number(), share: z.number(), release: z.number() }),
+    /** R7. Shows need rights of their own. */ television: z.object({ enabled: z.boolean(), fee: z.number().min(0), years: z.number().int().min(1) }),
+    /** R7. One film made with the studio that holds the work. */ coproduction: z.object({ enabled: z.boolean(), fee: z.number().min(0), share: z.number().min(0).max(0.9) }),
     rivals: z.object({
       enabled: z.boolean(), /** Licenses a rival holds at once. */ perTier: z.record(z.string(), z.number()), /** Chance a quarter at popularity 100: for an open work, for one of ours. */ buyChance: z.number(), offerChance: z.number(),
       /** Chance a fitting film uses a work they hold. */ useChance: z.number(), /** Works this popular draw bids. */ bidFrom: z.number(), bidders: z.number().int(), bidWeeks: z.number().int(), bidMean: z.number(), bidSd: z.number(), answerWeeks: z.number().int(), /** Of their offers for our works, the part that wants to own it. */ buyShare: z.number(),

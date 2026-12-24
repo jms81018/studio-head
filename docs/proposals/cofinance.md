@@ -29,5 +29,5 @@ On the release step, before you greenlight, other studios may offer to come in f
 ## 3. Not in this design
 
 - Rivals sharing films with each other in the books (the 2008 mod names partners already).
-- One film, two studios' characters: comes with rights deals (R7).
+- One film with the studio that holds its characters: **built** as a rights deal (R7, docs/proposals/rights.md, section 11), off.
 - Splitting territories: one studio at home, another overseas.

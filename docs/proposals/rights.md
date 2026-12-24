@@ -232,8 +232,19 @@ The aim is that **fees cost about what the name earns**, so rights pay off throu
 | **R4** | Rivals buying, selling, bidding, rushing | R3 | **Yes** |
 | **R5** | Loans, shared deals, distribution only | R4, crossovers | **Yes** |
 | **R6** | Public domain audience effects, owner responses, rival plans | R4 | **Yes** |
-| **R7** | Television rights in deals; co-production | TV shows; real co-financing | **Yes** |
+| **R7** | Television rights in deals; co-production (**built, off**; section 11) | TV shows; real co-financing | **Yes** |
 | **R8** | Real rights and dates in the private mod | R1; can grow at any time | No |
 
 R1 and R2 ride with the character pool's first half. R3 to R6 are the "buying rights" step after television and crossovers, so the
 approved order doesn't change.
+
+## 11. R7 as built (off)
+
+- **Television rights** (`rights.television`). Switched on, film rights no longer cover shows. A deal covers one show from the
+  work, for as long as it runs, for half of a one-film license; the years are for getting the pilot shot. Whoever owns the work
+  has them already. Making a pilot with one of its characters uses the deal up, and guests from the work need it too. Nobody
+  bids against us for them yet, and rivals' shows don't use real works.
+- **Co-production** (`rights.coproduction`, needs co-financing). The studio that holds a work makes one film of it with us: a
+  small fee (a tenth of a license), then it pays half of everything planned and takes half of the income. Overruns and later
+  spending are ours. It takes the place of any other partner on that film. Holders that aren't studios don't make films.
+- **Prices are first guesses.** Co-production is measured once question 9 in `docs/questions.md` settles what rights cost, with R4 to R6.

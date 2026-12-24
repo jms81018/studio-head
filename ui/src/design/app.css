@@ -110,7 +110,7 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 /* ── The frame: status bar, page, command bar ── */
 .app main { padding: 10px; }
 .app.playing { height: calc(100vh / var(--z)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.guide { display: flex; align-items: center; gap: 10px; padding: 5px 10px; background: var(--note); border-bottom: 1px solid var(--acc); } .guide p { margin: 0; flex: 1; } .guide b { color: var(--acc); } .guide button { flex: none; }
+.guide { display: flex; align-items: center; gap: 10px; padding: 2px 10px; font-size: 12.5px; line-height: 1.25; background: var(--note); border-bottom: 1px solid var(--acc); } .guide p { margin: 0; flex: 1; } .guide b { color: var(--acc); } .guide button { flex: none; height: 22px; min-height: 0; padding: 0 8px; font-size: 12px; } /* On a small window the guide takes the greenlight heading's place, not a row of actors. */ @media (max-height: 800px) { .app:has(.guide) .h-greenlight > .h-sheet-head { display: none; } }
 .app.playing > main { overflow: auto; position: relative; } .app.playing > main > .page { height: 100%; }
 .topbar { background: var(--well); border-bottom: 1px solid var(--line); }
 .tb-line { display: flex; align-items: stretch; height: 34px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
