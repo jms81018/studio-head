@@ -69,7 +69,10 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    money. Suggestion: switch on signing once rivals' deals are measured.
 
 7. **Should television be switched on?** The first step is built and off. A trial bot running four shows at a major makes about $11M a year
-   when it chooses well and $3M when it doesn't. The 300-game test comes next.
+   when it chooses well and $3M when it doesn't. The 300-game test is nearly done.
+   So far (189 games, a major, 1985–96) the studio ends about $106M (±104) lower with television on. Most of that isn't the shows: the films
+   happened to earn $73M (±101) less, which is noise. The shows themselves are $33M (±18) down in cash with $179M (±12) still to come from
+   reruns and sales abroad, and 86% of games end ahead once that is counted. Careless choices: $68M down, $95M to come, 57% ahead.
 8. **Shows and films that affect each other** (`tv.links.enabled`): built, off, not measured yet. It can only matter once television is on, so
    it is measured after question 7 is settled.
 

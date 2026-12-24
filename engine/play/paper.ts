@@ -11,7 +11,8 @@ import { absWeek, fromAbsWeek } from '../ai/bots';
 import { personStatsAt } from '../sim/aging';
 import type { BackgroundFilm } from '../sim/background';
 import { hypeMultiplier } from '../sim/hype';
-import { computeBoxOffice, crowding, frontLoad, weeklyRun } from '../sim/boxoffice';
+import { patternEffect } from './pattern';
+import { bigName, computeBoxOffice, crowding, frontLoad, weeklyRun } from '../sim/boxoffice';
 import { scriptNeeds, type SimContext } from '../sim/quality';
 import { starPower } from '../sim/parts';
 import { clamp, mean } from '../sim/util';
@@ -178,11 +179,12 @@ export function trackingFor(ctx: SimContext, play: PlaySave, p: Production): Tra
   const leadDraw = starPower(ctx, p.cast, p.release).draw;
   const comps = competitorsAround(ctx, play, p.release);
   const crowd = crowding(ctx, comps.map((c) => ({ week: c.record.week, strength: c.strength })), p.release.week);
+  const pattern = patternEffect(ctx, p, genre, bigName(ctx, leadDraw, p.release.year));
   const bo = computeBoxOffice(ctx, {
     year: p.release.year, week: p.release.week, genre, criticScore: 60, audienceScore: 65,
     leadDraw, franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false,
-    marketingSpend: p.marketing, scope: p.pitch.script.scope, budgetRatio: p.budget / Math.max(1, scriptNeeds(ctx, genre, p.pitch.script, p.greenlit.year)),
-    distribution: studio.distribution, crowdingBefore: crowd.before, crowdingAfter: crowd.after, campaignMultiplier: hypeMultiplier(ctx, openingPoints(ctx, play, p)), knownMultiplier: knownMultiplier(ctx, p), ...(p.version ? { versionMultiplier: 1 + p.version.open } : {}),
+    marketingSpend: p.platform && pattern ? p.marketing * pattern.marketing : p.marketing, scope: p.pitch.script.scope, budgetRatio: p.budget / Math.max(1, scriptNeeds(ctx, genre, p.pitch.script, p.greenlit.year)),
+    distribution: studio.distribution, crowdingBefore: crowd.before, crowdingAfter: crowd.after, campaignMultiplier: hypeMultiplier(ctx, openingPoints(ctx, play, p)), knownMultiplier: knownMultiplier(ctx, p), ...(p.version ? { versionMultiplier: 1 + p.version.open } : {}), ...(pattern ? { pattern } : {}),
   }, MEAN_RNG);
   return heatOf(ctx, bo.openingWeekend, bo.factors, frontLoad(ctx, p.release.year, genre.id));
 }

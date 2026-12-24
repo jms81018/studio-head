@@ -739,6 +739,18 @@
     "{director} is behind on ‘{title}’, and the schedule has no slack left.",
     "the ‘{title}’ crew has been told to keep next month free."
   ],
+  "cities_good": [
+    "‘{title}’ sells out its first few cities",
+    "Lines around the block for ‘{title}’, on the few screens that have it",
+    "{studio} starts ‘{title}’ small, and the notices are glowing",
+    "Critics give ‘{title}’ {critic} on its first screens"
+  ],
+  "cities_bad": [
+    "‘{title}’ opens in a few cities to a shrug",
+    "First notices for ‘{title}’ leave {studio} thinking again",
+    "Empty seats at the first screens showing ‘{title}’",
+    "‘{title}’ starts small and may stay that way"
+  ],
   "hype_cast_love": [
     "Fans are cheering {star} for ‘{title}’",
     "{star} in ‘{title}’: the letters pages approve",

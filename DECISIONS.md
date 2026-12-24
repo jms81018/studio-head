@@ -411,3 +411,12 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
   one of its own only after a flop or two idle years.
 - The save keeps the owner, and History lists the change.
 - Whole studios can't be bought yet: proposal in `docs/proposals/what-if.md`.
+
+## Release patterns, stage F1 (built, off)
+
+- **Three ways to open:** wide (today), a few cities first, or limited. Chosen on the campaign screen.
+- **The first cities play before the booked date,** not after it, so the booked weekend stays the main event and the reviews arrive while there is still a choice.
+- **The choice:** go wide, stay small or stop. Left alone, the distribution desk decides, so simming ahead never leaves a film stuck.
+- **Reviews replace names:** from a few cities, scores above 72 earn more than a wide opening would and lower ones less; stars and spectacle count for less.
+- **The reviews are the real ones,** the same the film would have had opening wide. The luck is the same too.
+- With every film wide, a game is identical to one with the system off (tested).

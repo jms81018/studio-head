@@ -55,6 +55,10 @@ export interface SimulateFilmInput {
   version?: { open: number; audience: number };
   /** What partners in the rights take of its earnings. */
   rightsCut?: number;
+  /** Not a wide release (play/pattern.ts). */
+  pattern?: { open: number; run: number; marketing: number };
+  /** The reviews are already out: a platform release's, from its first cities. */
+  notices?: { criticScore: number; audienceScore: number; reviews: Review[] };
 }
 
 export interface Fee {
@@ -139,11 +143,12 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const failedGamble = quality.performances.some((p) => p.againstType && !p.inspired);
 
   // 3. Reviews and audiences
-  const reception = receive(ctx, {
+  const fresh = receive(ctx, {
     title: plan.script.title, genre, year: release.date.year, quality: finalQuality,
     directorVision: dNow.vision!, directorCommercial: dNow.commercial!, directorName: `${director.name.first} ${director.name.last}`,
     leadName, leadDraw, leadCharisma, budgetRatio: quality.budgetRatio, inspired, failedGamble, beatAudience: beats.audience + (input.story?.audience ?? 0) + (input.version?.audience ?? 0), ratingFx, ...(input.story ? { storyCritics: input.story.critics } : {}),
   }, rng);
+  const reception = input.notices ? { ...fresh, ...input.notices } : fresh;
 
   // 4. The release window
   const competitors = input.competitors ?? generateBackgroundSlate(ctx, rng, {
@@ -158,7 +163,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     leadDraw, franchiseFanbase: franchise?.fanbase ?? 0, fanReactionPct: beats.fanReactionPct, hypePct: beats.hypePct, inspired,
     marketingSpend: release.marketing, budgetRatio: quality.budgetRatio, scope: plan.script.scope, distribution: studio.distribution,
     crowdingBefore: crowd.before, crowdingAfter: crowd.after, ratingMultiplier: ratingFx.reach * (1 + ratingFx.brandPct / 100),
-    campaignMultiplier: hypeMultiplier(ctx, input.campaign?.points ?? 0), ...(input.known ? { knownMultiplier: input.known } : {}), ...(input.version ? { versionMultiplier: 1 + input.version.open } : {}),
+    campaignMultiplier: hypeMultiplier(ctx, input.campaign?.points ?? 0), ...(input.known ? { knownMultiplier: input.known } : {}), ...(input.version ? { versionMultiplier: 1 + input.version.open } : {}), ...(input.pattern ? { pattern: input.pattern } : {}),
   }, rng);
   const worldwide = boxOffice.domestic + boxOffice.international;
 

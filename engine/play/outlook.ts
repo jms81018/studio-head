@@ -7,7 +7,8 @@ import { openingPoints } from './canon';
 import { knownMultiplier } from './rightsDeals';
 import { contentBeats } from './storyplay';
 import { storyDraft } from '../sim/story';
-import { bothCuts, computeBoxOffice, crowding, distributorCut, studioRevenue, type BoxOfficeInputs, type BoxOfficeResult } from '../sim/boxoffice';
+import { deskChoice, limitedEffect, patternEffect, patternsOn, platformEffect, type PatternEffect } from './pattern';
+import { bigName, bothCuts, computeBoxOffice, crowding, distributorCut, studioRevenue, type BoxOfficeInputs, type BoxOfficeResult } from '../sim/boxoffice';
 import { hypeMultiplier } from '../sim/hype';
 import { scriptNeeds, type SimContext } from '../sim/quality';
 import { ratingEffects } from '../sim/ratings';
@@ -31,7 +32,7 @@ export interface Outlook {
   chance: number;
 }
 
-export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known' | 'version' | 'rightsCut'>;
+export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known' | 'version' | 'rightsCut'> & Partial<Pick<Production, 'pattern' | 'platform'>>;
 
 const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
 
@@ -50,9 +51,9 @@ function inputsFor(ctx: SimContext, play: PlaySave, p: OutlookPlan): BoxOfficeIn
   };
 }
 
-function summary(ctx: SimContext, play: PlaySave, year: number, cost: number, runs: { opening: number; domestic: number; international: number }[], rights?: number): Outlook {
+function summary(ctx: SimContext, play: PlaySave, year: number, cost: number, runs: { opening: number; domestic: number; international: number; saved?: number }[], rights?: number): Outlook {
   const cut = bothCuts(distributorCut(ctx, ctx.db.studios[play.studioId]), rights);
-  const revenue = runs.map((r) => studioRevenue(ctx, r.domestic, r.international, year, cut).total);
+  const revenue = runs.map((r) => studioRevenue(ctx, r.domestic, r.international, year, cut).total + (r.saved ?? 0));
   const gross = runs.map((r) => r.domestic + r.international);
   const spread = (l: number[]): Spread => {
     const s = [...l].sort((a, b) => a - b);
@@ -78,11 +79,14 @@ export function outlookFor(ctx: SimContext, play: PlaySave, p: OutlookPlan, cost
   const x = inputsFor(ctx, play, p);
   const steps = GRADES.indexOf('B-') - Math.max(0, GRADES.indexOf(p.pitch.coverage));
   const rng = new Rng(`${play.saveSeed}:outlook:${p.pitch.script.id}`);
+  const cities = p.platform, star = bigName(ctx, x.leadDraw, x.year);
+  const patternOf = (critic: number, audience: number): PatternEffect | undefined => (!patternsOn(ctx) || !p.pattern ? undefined : p.pattern === 'limited' ? limitedEffect(ctx) : platformEffect(ctx, x.genre, star, critic, audience, cities?.choice ?? deskChoice(ctx, critic, audience)));
   return summary(ctx, play, p.release.year, cost, Array.from({ length: o.samples }, () => {
     const z = rng.normal(0, 1);
-    const criticScore = clamp(o.critic + steps * o.perGrade + z * o.criticSd, 1, 100);
-    const audienceScore = clamp(o.audience + (p.version?.audience ?? 0) + steps * o.perGrade * o.link + z * o.criticSd * o.link + rng.normal(0, o.audienceSd), 1, 100);
-    return runOf(computeBoxOffice(ctx, { ...x, criticScore, audienceScore }, rng));
+    const criticScore = cities?.criticScore ?? clamp(o.critic + steps * o.perGrade + z * o.criticSd, 1, 100);
+    const audienceScore = cities?.audienceScore ?? clamp(o.audience + (p.version?.audience ?? 0) + steps * o.perGrade * o.link + z * o.criticSd * o.link + rng.normal(0, o.audienceSd), 1, 100);
+    const pattern = patternOf(criticScore, audienceScore), unspent = p.pattern === 'platform' && pattern ? p.marketing * (1 - pattern.marketing) : 0;
+    return { ...runOf(computeBoxOffice(ctx, { ...x, criticScore, audienceScore, marketingSpend: x.marketingSpend - unspent, ...(pattern ? { pattern } : {}) }, rng)), ...(unspent ? { saved: unspent } : {}) };
   }), p.rightsCut);
 }
 
@@ -90,7 +94,8 @@ export function outlookFor(ctx: SimContext, play: PlaySave, p: OutlookPlan, cost
 export function openingOutlook(ctx: SimContext, play: PlaySave, p: Production): Outlook | undefined {
   const r = p.result;
   if (!r) return undefined;
-  const x = { ...inputsFor(ctx, play, p), criticScore: r.criticScore, audienceScore: r.audienceScore };
+  const base = inputsFor(ctx, play, p), pattern = patternEffect(ctx, p, base.genre, bigName(ctx, base.leadDraw, base.year));
+  const x = { ...base, criticScore: r.criticScore, audienceScore: r.audienceScore, ...(pattern ? { pattern } : {}) };
   const rng = new Rng(`${play.saveSeed}:outlook:night:${p.id}`);
   return summary(ctx, play, p.release.year, r.costs.total, Array.from({ length: ctx.cfg.pipeline.outlook.samples }, () => {
     const run = runOf(computeBoxOffice(ctx, x, rng));

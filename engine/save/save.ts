@@ -65,6 +65,8 @@ const ProductionSchema = z.object({
   })).optional(),
   contingency: z.object({ held: z.number(), used: z.number(), refunded: z.number().optional() }).optional(),
   marketingWaste: z.number().optional(),
+  pattern: z.enum(['platform', 'limited']).optional(),
+  platform: z.object({ criticScore: z.number(), audienceScore: z.number(), reviews: ResultSchema.shape.reviews, choice: z.enum(['wide', 'small', 'stop']).optional() }).optional(),
   campaign: z.object({
     trailer: z.enum(['early', 'standard', 'late']), trailerRan: z.number().int().optional(), tour: z.array(z.string()), tourRan: z.number().int().optional(),
     tourSpent: z.number(), swing: z.number(), history: z.array(z.number()),

@@ -14,6 +14,9 @@ import { deadProblems, noteCanon, openingPoints, promisePeople, promisesWeek } f
 import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx, marketCtx, ownView, useDeals } from './contracts';
 import { replaceQuote, swapPerson } from './replace';
 import { tvOn, tvWeek } from './tv';
+import { citiesWeek, choiceOf, patternEffect, patternsOn } from './pattern';
+import { bigName } from '../sim/boxoffice';
+import { starPower } from '../sim/parts';
 import { inheritShows, rivalTvNews } from './tvRivals';
 import { linkedSlate } from './links';
 import { holdersYear, knownMultiplier, knownSlate, loanProblems, marketWeek, noteHolders, useGrants } from './rightsDeals';
@@ -1187,8 +1190,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       say(news('wrap', vars), [p.id]);
     }
 
-    if (now === r && !p.result) {
-      tracked.set(p.id, trackingFor(ctx, play, p).opening);
+    // The film as it will be judged. `ready`: how it opens, once that is settled.
+    const judge = (ready: Partial<Parameters<typeof simulateFilm>[1]>) => {
       const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit, ...castMatches(ctx, play, p.pitch.script, p.cast) };
       const waste = p.marketingWaste ?? 0;
       const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: (p.contingency ? p.contingency.used - p.contingency.held : 0) + waste + (p.replaceCost ?? 0) } : p.replaceCost ? { event: null, effect: 0, costAdjust: p.replaceCost } : undefined;
@@ -1201,8 +1204,36 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         ...(p.rightsCut ? { rightsCut: p.rightsCut } : {}),
         ...(points || p.campaign?.tourSpent ? { campaign: { points, tourCost: p.campaign?.tourSpent ?? 0 } } : {}),
         saveSeed: play.saveSeed, discovered: play.discovered, scriptCost: p.costs.script,
-        competitors: competitorsAround(ctx, play, p.release), filmId: `${studioPack(play.studioId)}:film.${play.saveSeed}-${p.id}`,
+        competitors: competitorsAround(ctx, play, p.release), filmId: `${studioPack(play.studioId)}:film.${play.saveSeed}-${p.id}`, ...ready,
       }, new Rng(`${play.saveSeed}:film:${p.id}`));
+      return { plan, told, result };
+    };
+    // A platform release opens in its first cities: the reviews are out, and there are weeks left to decide.
+    if (patternsOn(ctx) && p.pattern === 'platform' && !p.platform && !p.result && now >= citiesWeek(ctx, p) && now < r) {
+      if (now < p.schedule.ready) {
+        delete p.pattern;
+        inbox(play, date, 'campaign', `‘${title}’ will open wide after all`, 'It isn’t finished in time for its weeks in a few cities. The booked date stands.', false, p.id);
+      } else {
+        const { criticScore, audienceScore, reviews } = judge({}).result;
+        p.platform = { criticScore, audienceScore, reviews };
+        const desk = choiceOf(ctx, p.platform), good = desk === 'wide';
+        inbox(play, date, 'campaign', `‘${title}’ opens in its first cities`, `Critics ${criticScore}, audiences ${audienceScore}. ${{ wide: 'The distribution desk wants to go wide as booked', small: 'The distribution desk would keep it small', stop: 'The distribution desk would stop here and save the rest of the campaign' }[desk]}. That is what happens on ${monthOf(p.release)} unless you say otherwise on the campaign page.`, true, p.id);
+        say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:cities:${p.id}`), good ? 'cities_good' : 'cities_bad', { ...vars, critic: criticScore }, usedNews, '', monthOf(date)), [p.id]);
+      }
+    }
+
+    if (now === r && !p.result) {
+      const genre = ctx.db.genres[p.pitch.script.genre]!, pattern = patternEffect(ctx, p, genre, bigName(ctx, starPower(ctx, p.cast, p.release).draw, p.release.year));
+      tracked.set(p.id, trackingFor(ctx, play, p).opening);
+      if (pattern && p.platform && pattern.marketing < 1) {
+        // The rest of the campaign was never spent.
+        const kept = Math.round((p.marketing - (p.marketingWaste ?? 0)) * (1 - pattern.marketing));
+        play.cash += kept;
+        ledgerYear(play, date.year).marketing -= kept;
+        p.marketing -= kept;
+        p.costs = { ...p.costs, marketing: p.marketing };
+      }
+      const { plan, told, result } = judge({ ...(pattern ? { pattern } : {}), ...(p.platform ? { notices: { criticScore: p.platform.criticScore, audienceScore: p.platform.audienceScore, reviews: p.platform.reviews } } : {}) });
       p.result = stripResult(result);
       p.told = storyReport(ctx, play, p, plan, told);
       const back = p.cast.flatMap((c) => (p.story && c.characterId && characterStatus(ctx, play, c.characterId).status === 'dead' ? [c.characterId] : []));

@@ -318,7 +318,7 @@ Next actions:
       or more paired games, shown to the owner before anything is switched on.
    8. Later from the same proposal, not scheduled: morale and demands; relationships and chemistry (at most about
       four quality points either way, and discoverable through results, screen tests and gossip); awards with step 9.
-   9. **Next:** release patterns, festivals, international timing ([release.md](docs/proposals/release.md), design written, built off first); then deeper production ([depth.md](docs/proposals/depth.md)).
+   9. **Now:** release patterns ([release.md](docs/proposals/release.md)): **F1 built, off, being measured.** Next: festivals, then overseas timing and holding screens; then deeper production ([depth.md](docs/proposals/depth.md)).
    10. Bigger Database editor and deeper Options, with step 9.
 9. **Creation tools, tutorial and polish:**
    - Create an actor, director, studio and franchise in game, saved in the content pack format, with

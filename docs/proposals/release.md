@@ -1,13 +1,13 @@
 # Design: release patterns, festivals and international timing
 
-> **Status: design. Being built switched off** (`release.enabled`), measured over 300 or more paired games, and switched on only when the owner
+> **Status: F1 built, switched off** (`patterns.enabled`); F2 and F3 not built. Each is measured over 300 or more paired games, and switched on only when the owner
 > approves. A standard wide release, opening everywhere at once, must give exactly today's numbers.
 
 **Why:** today every film lives or dies on one weekend. Small, good films need another way to win.
 
 ## 1. How a film opens
 
-You choose on the campaign screen, and can change it until four weeks before release.
+You choose on the campaign screen, and can change it until the campaign starts, four weeks before release. A platform release starts three weeks before the booked date.
 
 | Pattern | What happens | Good for | Risk |
 |---|---|---|---|
@@ -18,11 +18,14 @@ You choose on the campaign screen, and can change it until four weeks before rel
 **In plain English:**
 
 - A film's drawing power is worked out as today, with the same luck. The pattern then decides how much of it turns into tickets.
-- **Platform** opens at about 4% of a wide opening, with about a third of the campaign money spent. The rest is spent only if you expand.
+- **Platform** plays a few cities for three weeks before the booked date. The reviews come out then. The whole campaign is set aside; about
+  two thirds of it comes back if you don't expand. The money from those first cities is small and counted with the rest of the run.
+- **If you say nothing,** the distribution desk decides on the booked date: wide from 66, small from 56, otherwise stop. The memo says which.
 - **Expanding** depends on reviews and word of mouth instead of stars. Average reviews earn **less** than opening wide would have; very good
   ones earn more. The break-even is about 72 from critics and audiences together, so it rewards knowing what you have.
 - **Stopping** keeps the unspent campaign money. That is the real safety: a flop costs less.
-- **Limited** sells about 12% of a wide run for a quarter of the campaign.
+- **Growing slowly** opens at about a tenth of a wide opening and ends at about 40% of its run, more with great reviews.
+- **Limited** sells about 15% of a wide run for a quarter of the campaign.
 - Spectacle loses most from a platform release, because its audience comes on the first weekend.
 
 ## 2. Festivals

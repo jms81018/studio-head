@@ -13,6 +13,7 @@ import type { CharactersState } from './characters';
 import type { BigWeekend } from '../world/peopleRecords';
 import type { CashNote } from './books';
 import type { Campaign } from './campaign';
+import type { PlatformRun, ReleasePattern } from './pattern';
 import type { ContentChoice } from '../sim/ratings';
 import type { Difficulty } from './difficulty';
 import type { FinanceState } from '../sim/finance';
@@ -187,6 +188,9 @@ export interface Production {
   marketingWaste?: number;
   /** Step 8c: hype, trailer and press tours. Absent on films greenlit before it: a normal campaign. */
   campaign?: Campaign;
+  /** How it opens, when not wide everywhere (play/pattern.ts), and how its first cities went. */
+  pattern?: ReleasePattern;
+  platform?: PlatformRun;
   /** What happened on set, for the results screen and (later) the gossip column. */
   log?: LogLine[];
   /** Settlements and scenes shot again after replacing people (play/replace.ts). */

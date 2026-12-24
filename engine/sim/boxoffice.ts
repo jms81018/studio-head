@@ -33,6 +33,8 @@ export interface BoxOfficeInputs {
   knownMultiplier?: number;
   /** Being a version of something anyone can film. */
   versionMultiplier?: number;
+  /** Not a wide release (play/pattern.ts): times the opening and the run, and the share of the usual campaign it needs. */
+  pattern?: { open: number; run: number; marketing: number };
 }
 
 export interface BoxOfficeResult {
@@ -93,6 +95,12 @@ export function normalCrowding(ctx: SimContext, season: number) {
   return b.releasesPerWeek * season * b.overlap.reduce((s, x) => s + x, 0);
 }
 
+/** What the names on the poster are worth to a wide opening (1 = a lead of draw 50). */
+export function bigName(ctx: SimContext, leadDraw: number, year: number): number {
+  const led = openingLed(ctx);
+  return Math.exp((led ? keyframes(led.starPull, year) : 1) * ctx.cfg.boxOffice.starWeight * (leadDraw - 50) / 50);
+}
+
 export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng): BoxOfficeResult {
   const b = ctx.cfg.boxOffice;
   const tix = priceIndex(ctx.cfg, 'ticketPrice', x.year) / priceIndex(ctx.cfg, 'ticketPrice', ctx.cfg.economy.baseYear);
@@ -101,10 +109,10 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
   const starPull = led ? keyframes(led.starPull, x.year) : 1;
   const qualityPull = led ? keyframes(led.qualityPull, x.year) : 1;
 
-  const star = Math.exp(starPull * b.starWeight * (x.leadDraw - 50) / 50);
+  const star = bigName(ctx, x.leadDraw, x.year);
   const franchise = x.franchiseFanbase > 0 ? Math.max(0.5, 1 + b.franchiseWeight * x.franchiseFanbase / 100 + x.fanReactionPct / 100) : 1;
   const reviews = Math.exp(b.criticsOpeningWeight * (x.criticScore - 60) / 40);
-  const ratio = x.marketingSpend / Math.max(1, typicalMarketing(ctx, x.genre, x.year));
+  const ratio = x.marketingSpend / Math.max(1, typicalMarketing(ctx, x.genre, x.year) * (x.pattern?.marketing ?? 1));
   const awareness = Math.max(b.marketingFloor, (1 - Math.exp(-b.marketingCurve * ratio)) / (1 - Math.exp(-b.marketingCurve)));
   const spectacle = Math.exp(b.spectacleWeight * x.genre.spectacle * clamp(Math.log2(Math.max(x.budgetRatio, 1e-6)), -1, 1));
   const distribution = 1 + b.distributionWeight * (x.distribution.domestic - b.distributionReference) / 100;
@@ -132,10 +140,10 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
   // Word of mouth, scaled by genre: loved spectacle becomes a phenomenon, small films stay small.
   const breakout = Math.exp(qualityPull * x.genre.breakout * b.breakoutWeight * (x.audienceScore - b.breakoutCenter) / 20);
   const run = evenLegs * breakout;
-  const domestic = evenOpening * evenLegs * breakout;
+  const domestic = evenOpening * evenLegs * breakout * (x.pattern?.run ?? 1);
   // Front-loading moves money from the later weeks to the first weekend.
   const front = led ? Math.max(1, Math.min(frontLoad(ctx, x.year, x.genre.id), run / Math.min(run, led.minLegs))) : 1;
-  const openingWeekend = evenOpening * front;
+  const openingWeekend = evenOpening * front * (x.pattern?.open ?? 1);
   const legs = evenLegs / front;
 
   const weekly = weeklyRun(ctx, openingWeekend, domestic);
@@ -152,7 +160,7 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
     domestic: Math.round(domestic),
     international: Math.round(international),
     legs,
-    factors: { market, season, genre: x.genre.audienceSize, breakout, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, rating, campaign, ...(known !== 1 ? { known } : {}), ...(version !== 1 ? { version } : {}), legs, internationalRatio: intlRatio, ticketPrice: tix, ...(led ? { scale, taste, front } : {}) },
+    factors: { market, season, genre: x.genre.audienceSize, breakout, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, rating, campaign, ...(known !== 1 ? { known } : {}), ...(version !== 1 ? { version } : {}), ...(x.pattern ? { pattern: x.pattern.run } : {}), legs, internationalRatio: intlRatio, ticketPrice: tix, ...(led ? { scale, taste, front } : {}) },
   };
 }
 

@@ -34,6 +34,9 @@ export function explainResult(ctx: SimContext, r: Omit<FilmResult, 'competitors'
   add(g('luck') > 1.7, 'It caught a wave nobody saw coming: a sleeper hit.', 'good', ln(g('luck')));
   add(g('hype') > 1.12, 'The buzz from its big moments got people talking.', 'good', ln(g('hype')));
 
+  add(g('pattern') > 1.05, 'Opening in a few cities first paid off: the reviews sold it.', 'good', ln(g('pattern')));
+  add(g('pattern') < 0.95 && g('pattern') > 0.6, 'Its weeks in a few cities took the shine off the wide opening.', 'bad', ln(g('pattern')));
+  add(g('pattern') <= 0.6, 'It never played widely, so few people could see it.', 'bad', 0.4);
   add(g('campaign') > 1.04, 'The campaign got people talking: the trailer and the tours paid off.', 'good', ln(g('campaign')));
   add(g('version') > 1.04, 'A new version of something everyone knows made people curious.', 'good', ln(g('version')));
   add(g('version') < 0.97, 'People compared it with a version they already loved.', 'bad', ln(g('version')));

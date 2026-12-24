@@ -385,6 +385,11 @@ export const BalanceConfig = z.object({
     /** T2, between titles: most hype points either way, most of a premiere, the share that counts between joined worlds with nobody in common, weeks until it's forgotten, a setup paid off or broken, and how much a story leans on the last one. */
     links: z.object({ enabled: z.boolean(), universe: z.number(), points: z.number(), premiere: z.number(), fadeWeeks: z.number(), setup: z.number(), broken: z.number(), homework: z.record(z.string(), z.object({ gain: z.number(), newcomers: z.number() })) }),
   }),
+  /** How films open (play/pattern.ts, docs/proposals/release.md). */
+  patterns: z.object({
+    enabled: z.boolean(), weeks: z.number().int().min(1), upfront: z.number().min(0).max(1), neutral: z.number(), word: z.number(), wordRange: z.tuple([z.number(), z.number()]), star: z.number(), spectacle: z.number(),
+    small: z.object({ open: z.number(), run: z.number() }), stop: z.object({ open: z.number(), run: z.number() }), limited: z.object({ open: z.number(), run: z.number(), marketing: z.number() }), auto: z.object({ wide: z.number(), small: z.number() }),
+  }),
   contracts: z.object({
     enabled: z.boolean(), films: z.tuple([z.number().int(), z.number().int()]), years: z.tuple([z.number().int(), z.number().int()]),
     /** Most films a star will promise; most years per film anyone accepts. */ starFilms: z.number().int(), yearsPerFilm: z.number().positive(), stepMax: z.number().min(0),

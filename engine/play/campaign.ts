@@ -19,6 +19,7 @@ import { absWeek, fromAbsWeek } from '../ai/bots';
 import type { PlaySave, Production } from './state';
 import { trackingFor } from './paper';
 import { bookingClash } from './desk';
+import { patternProblem, type PlatformChoice, type ReleasePattern } from './pattern';
 
 export type HypeKind = 'casting' | 'leak' | 'trailer' | 'tour';
 
@@ -185,6 +186,9 @@ export interface CampaignChange {
   release?: GameDate;
   trailer?: TrailerTiming;
   tour?: string[];
+  pattern?: ReleasePattern | 'wide';
+  /** What a film playing its first cities does next. */
+  choice?: PlatformChoice;
 }
 
 /** What a change would cost or waste right now, for the screen that offers it. */
@@ -221,6 +225,10 @@ export function campaignQuote(ctx: SimContext, play: PlaySave, p: Production, x:
     if (to - now > 78) problems.push('That is too far away.');
     if (started) wasted = Math.round(ctx.cfg.production.post.late.campaignLostShare * (spend - (p.marketingWaste ?? 0)));
   }
+  if (x.release && absWeek(x.release) !== r && p.platform) problems.push('It is already playing in its first cities.');
+  const pattern = x.pattern ?? p.pattern ?? 'wide';
+  if (x.pattern && x.pattern !== (p.pattern ?? 'wide') || (x.release && p.pattern === 'platform' && !p.platform)) { const w = patternProblem(ctx, p, pattern, now, x.release ? absWeek(x.release) : r, started); if (w && pattern !== 'wide') problems.push(w); else if (w && x.pattern) problems.push(w); }
+  if (x.choice && !p.platform) problems.push('It isn\'t playing anywhere yet.');
   if (x.trailer && x.trailer !== c.trailer) {
     if (c.trailerRan !== undefined) problems.push('The trailer has already run.');
     else if (now >= (x.release ? absWeek(x.release) : r) - trailerWeeksBefore(ctx, x.trailer)) problems.push(`It's too late for ${x.trailer === 'early' ? 'an early' : `a ${x.trailer}`} trailer.`);
@@ -249,6 +257,8 @@ export function applyCampaignChange(ctx: SimContext, play: PlaySave, p: Producti
     play.flows = play.flows.map((f) => (f.kind === 'marketing' && f.filmId === p.id ? { ...f, week: Math.max(now + 1, r - ctx.cfg.studioSim.marketingWeeksBefore) } : f));
     if (q.wasted) p.marketingWaste = (p.marketingWaste ?? 0) + q.wasted;
   }
+  if (x.pattern) { if (x.pattern === 'wide') delete p.pattern; else p.pattern = x.pattern; }
+  if (x.choice && p.platform) p.platform = { ...p.platform, choice: x.choice };
   if (x.trailer || x.tour) p.campaign = { ...campaignOf(p), ...(x.trailer ? { trailer: x.trailer } : {}), ...(x.tour ? { tour: [...x.tour] } : {}) };
   return q;
 }

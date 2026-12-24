@@ -2,7 +2,7 @@ import { StoryLines } from '../play/StoryStep';
 import { useMemo, useState } from 'react';
 import {
   absWeek, officialOffer, campaignOf, expectedCost, outlookFor, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
-  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production } from '../../../engine';
+  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production, patternsOn, patternProblem, choiceOf, type PlatformChoice, type ReleasePattern } from '../../../engine';
 import { crowdLevel, dateLabel, money, personName, seasonLabel } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { OutlookCard } from './OutlookCard';
@@ -11,6 +11,17 @@ export const TRAILER_NOTE: Record<TrailerTiming, string> = {
   early: 'Shows the film months ahead. A strong film builds; a weak one is found out.',
   standard: 'With the campaign. The normal choice: no gamble either way.',
   late: 'Hides the film until the last moment. Helps a weak one, wastes a strong one.',
+};
+
+const PATTERN_NOTE: Record<ReleasePattern | 'wide', [string, string]> = {
+  wide: ['Wide', 'Everywhere on the booked date, as always.'],
+  platform: ['A few cities first', 'The reviews come out three weeks early, for about a third of the campaign. Then go wide, stay small or stop. Good reviews lift it; stars and spectacle count for less.'],
+  limited: ['Limited', 'A few screens throughout. It needs a quarter of the campaign, and it can’t grow into a hit.'],
+};
+const CHOICE_NOTE: Record<PlatformChoice, [string, string]> = {
+  wide: ['Go wide', 'Spend the rest of the campaign and open everywhere.'],
+  small: ['Stay small', 'Grow slowly on word of mouth and keep the rest of the campaign money.'],
+  stop: ['Stop here', 'Close it and keep the rest of the campaign money.'],
 };
 
 /** The hype meter as a bar with its weekly history behind it. */
@@ -36,7 +47,8 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
   const [draft, setDraft] = useState<CampaignChange>({});
   const [ending, setEnding] = useState(false);
   const weeks = useMemo(() => (p ? rivalWeeks(ctx, save, Math.max(p.schedule.ready, absWeek(save.date)), 30) : []), [ctx.db, save, p]);
-  const outlook = useMemo(() => (p && !p.result ? outlookFor(ctx, save, { ...p, marketing: draft.marketing ?? p.marketing, release: draft.release ?? p.release }, expectedCost(p) - p.marketing + (draft.marketing ?? p.marketing)) : undefined), [ctx.db, save, p, draft]);
+  const outlook = useMemo(() => (p && !p.result ? outlookFor(ctx, save, { ...p, pattern: (draft.pattern ?? p.pattern) === 'wide' ? undefined : (draft.pattern ?? p.pattern) as ReleasePattern | undefined, ...(p.platform ? { platform: { ...p.platform, ...(draft.choice ? { choice: draft.choice } : {}) } } : {}), marketing: draft.marketing ?? p.marketing, release: draft.release ?? p.release }, expectedCost(p) - p.marketing + (draft.marketing ?? p.marketing)) : undefined), [ctx.db, save, p, draft]);
+  const pattern = draft.pattern ?? p?.pattern ?? 'wide';
   const back = <button className="h-btn ghost" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>;
   if (!p || p.result) return <div className="h-greenlight"><div className="h-sheet-head"><h1>The campaign</h1>{back}</div><p>This film has opened.</p></div>;
   const c = campaignOf(p), official = officialOffer(ctx, save, g.world, p);
@@ -77,6 +89,20 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
             {p.official ? <p>Sold as the official one, for {money(p.official)}.</p> : official && <><p>Anyone can film ‘{official.property.name}’ now, but only ours can call itself the official one. People’s view of our recent films makes that worth about <b>+{Math.round(official.worth * 100)}%</b> on the opening.</p>
               <button type="button" className="h-btn ghost" disabled={official.cost > save.cash} onClick={() => g.official(p.id)}>Pay {money(official.cost)}</button></>}
           </section>}
+          {patternsOn(ctx) && <section className="panel">
+            <h2>How it opens</h2>
+            {p.platform ? <>
+              <p>It is playing in a few cities. Critics gave it <b>{p.platform.criticScore}</b>, audiences <b>{p.platform.audienceScore}</b>. What happens on {dateLabel(p.release)}?</p>
+              {(Object.keys(CHOICE_NOTE) as PlatformChoice[]).map((x) => (
+                <label key={x} className="opt-row"><input type="radio" name="choice" checked={(draft.choice ?? choiceOf(ctx, p.platform!)) === x} onChange={() => setDraft({ ...draft, choice: x })} />
+                  {' '}<b>{CHOICE_NOTE[x][0]}</b> <span className="sub">{CHOICE_NOTE[x][1]}</span></label>
+              ))}
+            </> : (Object.keys(PATTERN_NOTE) as (ReleasePattern | 'wide')[]).map((x) => {
+              const no = x === (p.pattern ?? 'wide') ? undefined : patternProblem(ctx, p, x, now, absWeek(release), started);
+              return <label key={x} className="opt-row"><input type="radio" name="pattern" checked={pattern === x} disabled={!!no} onChange={() => setDraft({ ...draft, pattern: x })} />
+                {' '}<b>{PATTERN_NOTE[x][0]}</b> <span className="sub">{no ?? PATTERN_NOTE[x][1]}</span></label>;
+            })}
+          </section>}
           <section className="panel">
             <h2>Trailer</h2>
             {TRAILER_TIMINGS.map((t) => (
@@ -112,7 +138,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
         </div>
         <aside className="sheet panel">
           <h2>Spend</h2>
-          <div className="row"><b>{money(spend)}</b><span className="sub">normal for this film: {money(normal)}</span></div>
+          <div className="row"><b>{money(spend)}</b><span className="sub">normal for this film: {money(pattern === 'limited' ? normal * ctx.cfg.patterns.limited.marketing : normal)}</span></div>
           <input className="wide" type="range" aria-label="Campaign spend" min={started ? p.marketing : 0} max={Math.max(normal * 3, p.marketing)} step={Math.max(1, Math.round(normal / 20))} value={spend}
             onChange={(e) => setDraft({ ...draft, marketing: Number(e.target.value) })} />
           <p className="sub">{started ? 'The campaign is running: you can add to it, not take it back.' : `Paid when the campaign starts, ${ctx.cfg.studioSim.marketingWeeksBefore} weeks before opening.`}</p>
