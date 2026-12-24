@@ -140,8 +140,11 @@ The first two stages are built and on (information only). Open:
 - **Winning too often: voters now tire of a studio that keeps winning (owner), rivals included.** 1.5 points off its films per award won there
   last year, less for the two years before, 12 at most. It helps, but not enough: on four Silver Harbor games it went from 9.4 to 7.2 awards a year out of
   20, and Best Picture from nearly every year to about every second. Twice the strength only reaches 6.5. The cause is the films: the bot's
-  average 71 with critics, rivals' 51. Open: leave it, or give rivals a few prestige films a year that critics like (this would change their films, so
-  it needs measuring).
+  average 71 with critics, rivals' 51. **Prestige films for rivals: built, off, being measured** (owner: test it,
+  show the numbers before switching on). About five rival films a year, mostly dramas, get reviews around 84. First finding: better reviews alone
+  move no money but hardly help, because most wins are for people, and only 12% of rivals' films have a named director. So these films also get first call on good
+  directors and on leads who suit the genre. That can take people you want, so it runs over 300 paired games (`boxOffice.rivalPrestige`).
+  Another lever, information only: voters who weigh the film more than the person's skill (`awards.performance` 0.65, trying 0.5 and 0.35).
 - **The board's awards goal** (`awards.goals`, off): at three wins a year Silver Harbor would never miss it, so I stopped its test. New targets
   and 300 paired games are next.
 - **The first night in 2008:** I went with my suggestion, so the game decides it, and it can differ from real life.

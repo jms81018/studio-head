@@ -52,7 +52,7 @@ import { behindTheScenes, explainResult } from '../sim/explain';
 import { drawChanges } from '../sim/results';
 import { scriptPrice } from '../sim/pitch';
 import { castShape, feeScaleOf, impliedScope, isLeadRole } from '../sim/parts';
-import { budgetNeeded, type SimContext } from '../sim/quality';
+import { budgetNeeded, castFit, type SimContext } from '../sim/quality';
 import { fameReview } from '../sim/fameLife';
 import { actorFee, directorFee } from '../sim/salary';
 import { clamp } from '../sim/util';
@@ -184,11 +184,11 @@ export function castRivals(ctx: SimContext, play: PlaySave, now: number): Bookin
   const directors = Object.values(ctx.db.directors).filter((d) => isWorking(ctx.cfg, d, rel.year, 0));
   const draw = new Map(actors.map((a) => [a.id, personStatsAt(ctx.cfg, a, date, ctx.statChanges).stats.draw ?? 40]));
 
-  const hire = <P extends Actor | Director>(pool: P[], share: number, weight: (p: P) => number, film: (typeof films)[number], role: Booking['role']) => {
+  const hire = <P extends Actor | Director>(pool: P[], share: number, weight: (p: P) => number, film: (typeof films)[number], role: Booking['role'], always = false) => {
     if (!pool.length) return;
     const want = share * pool.length;
     const busy = pool.filter((p) => busyNow(p.id)).length;
-    if (!rng.chance(clamp((2 * (want - busy)) / Math.max(1, want), 0, 1))) return;
+    if (!always && !rng.chance(clamp((2 * (want - busy)) / Math.max(1, want), 0, 1))) return;
     const free = pool.filter((p) => !taken(p.id, role));
     if (!free.length) return;
     const pick = rng.weighted(free, weight);
@@ -228,7 +228,10 @@ export function castRivals(ctx: SimContext, play: PlaySave, now: number): Bookin
     };
     // Their own studio has first call on people it has signed.
     const own = play.rivalDeals?.length ? (id: string) => (rivalDeal(play, id)?.studioId === film.record.studioId ? ctx.cfg.contracts.rivals.ownPull : 1) : () => 1;
-    hire(actors, rc.actorBusyShare, (a) => suits(a, target) * own(a.id), film, 'lead');
+    // A film made to be admired looks for the right people first. Rivals' share of people at work stays what it was: others hire fewer.
+    const admired = !!film.prestige && ctx.cfg.boxOffice.rivalPrestige.people;
+    const actsWell = (a: Actor) => Math.exp((castFit(ctx, a, ctx.db.genres[film.record.genre]!, { shootDate: date }) - 60) / 8);
+    hire(actors, rc.actorBusyShare, (a) => (admired ? actsWell(a) : suits(a, target)) * own(a.id), film, 'lead', admired);
     if (rng.chance(rc.supportingChance)) hire(actors, rc.actorBusyShare, (a) => suits(a, target - 10), film, 'supporting');
     if (c.rivalCasts) {
       // The rest of a full cast, from people who aren't stars, in its own stream so the leads above are hired as before.
@@ -247,7 +250,10 @@ export function castRivals(ctx: SimContext, play: PlaySave, now: number): Bookin
         book({ personId: pick.id, from, to: until, filmId: film.record.id, title: film.record.title, studioId: film.record.studioId, role, extra: true });
       }
     }
-    hire(directors, rc.directorBusyShare, (d) => 0.5 + (personStatsAt(ctx.cfg, d, date, ctx.statChanges).stats.craft ?? 50) / 100, film, 'director');
+    hire(directors, rc.directorBusyShare, (d) => {
+      const s = personStatsAt(ctx.cfg, d, date, ctx.statChanges).stats;
+      return admired ? Math.exp((((s.vision ?? 50) + (s.craft ?? 50)) / 2 + (d.genres[film.record.genre] ?? 0) / 2 - 60) / 8) : 0.5 + (s.craft ?? 50) / 100;
+    }, film, 'director', admired);
   }
   return out;
 }

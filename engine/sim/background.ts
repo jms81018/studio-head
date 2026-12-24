@@ -19,6 +19,8 @@ export interface BackgroundFilm {
   record: FilmRecord;
   /** Normalized competitive strength (opening relative to a baseline opening). */
   strength: number;
+  /** Made to be admired (boxOffice.rivalPrestige). */
+  prestige?: true;
 }
 
 function poisson(rng: Rng, lambda: number): number {
@@ -85,6 +87,21 @@ export function generateBackgroundSlate(
     }
   }
   return out;
+}
+
+/**
+ * A few of rivals' films a year are made to be admired: critics love them, mostly dramas. Only the reviews change; what the film
+ * cost and took and when it opened stay as they were. With `people`, they also get first call on good directors and on leads who suit
+ * the genre (castRivals), out of the number rivals hire anyway. Each film has its own dice.
+ */
+export function withPrestige(ctx: SimContext, saveSeed: string, slate: BackgroundFilm[]): BackgroundFilm[] {
+  const c = ctx.cfg.boxOffice.rivalPrestige;
+  if (!c.enabled) return slate;
+  return slate.map((f) => {
+    const r = f.record, rng = new Rng(`${saveSeed}:prestige:${r.id}`), roll = rng.next(), critic = Math.round(rng.normal(c.critic, c.sd));
+    const chance = c.chance * clamp(1 + (ctx.db.genres[r.genre]?.criticBias ?? 0) / 10, 0, 2);
+    return roll < chance ? { ...f, prestige: true as const, record: { ...r, criticScore: Math.max(r.criticScore, Math.min(critic, ctx.cfg.boxOffice.backgroundCriticMax)) } } : f;
+  });
 }
 
 /** Whose planned film is it, in a game where you run this studio? A financing partner you play gets the films it shares. */

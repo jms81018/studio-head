@@ -19,7 +19,7 @@ import { absWeek, fromAbsWeek } from '../ai/bots';
 import { ageAt, canHire, indexStatChanges, personStatsAt } from '../sim/aging';
 import { scoredBeats, beatAllowed } from '../sim/beats';
 import { crowding, normalCrowding, seasonFactor, typicalMarketing } from '../sim/boxoffice';
-import { generateBackgroundSlate, plannedSlate, plansYear, type BackgroundFilm } from '../sim/background';
+import { generateBackgroundSlate, withPrestige, plannedSlate, plansYear, type BackgroundFilm } from '../sim/background';
 import { knownRange } from '../sim/discovery';
 import { startWeek, withRolledHidden } from '../world/universe';
 import { convertMoney } from '../sim/economy';
@@ -256,7 +256,7 @@ export function rivalSlate(ctx: SimContext, save: PlaySave, year: number): Backg
   // Pure for a given content database, seed, studio and year, so it is cached per database.
   let byKey = slateCache.get(ctx.db);
   if (!byKey) slateCache.set(ctx.db, (byKey = new Map()));
-  const key = `${save.saveSeed}|${save.studioId}|${year}|${ctx.cfg.boxOffice.releasesPerWeek}${save.planned ? `|planned|${JSON.stringify([save.moved, save.taken])}` : ''}`;
+  const key = `${save.saveSeed}|${save.studioId}|${year}|${ctx.cfg.boxOffice.releasesPerWeek}|${JSON.stringify(ctx.cfg.boxOffice.rivalPrestige)}${save.planned ? `|planned|${JSON.stringify([save.moved, save.taken])}` : ''}`;
   let slate = byKey.get(key);
   if (!slate) {
     // The pack's plans fill the years it covers. Elsewhere a film moved or made there joins the usual releases.
@@ -266,7 +266,7 @@ export function rivalSlate(ctx: SimContext, save: PlaySave, year: number): Backg
       slate = generateBackgroundSlate(ctx, new Rng(`${save.saveSeed}:slate:${year}`), { year, fromWeek: 1, toWeek: 52, excludeStudioId: save.studioId });
       if (planned.length) slate = [...slate, ...planned].sort((a, b) => a.record.week - b.record.week);
     }
-    byKey.set(key, slate);
+    byKey.set(key, (slate = withPrestige(ctx, save.saveSeed, slate)));
   }
   return slate;
 }

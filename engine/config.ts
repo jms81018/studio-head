@@ -198,6 +198,8 @@ export const BalanceConfig = z.object({
         offers: z.object({ low: z.object({ price: z.number().positive(), chance: z.number().min(0).max(1) }), ask: z.object({ price: z.number().positive(), chance: z.number().min(0).max(1) }), high: z.object({ price: z.number().positive(), chance: z.number().min(0).max(1) }) }),
       }),
     }).optional(),
+    /** A few rival films a year that critics love (reviews only). */
+    rivalPrestige: z.object({ enabled: z.boolean(), chance: z.number().min(0).max(1), critic: z.number().min(0).max(100), people: z.boolean(), sd: z.number().min(0) }),
     rivalStudios: z.object({
       enabled: z.boolean(),
       tierWeight: z.object({ major: z.number().min(0), mini_major: z.number().min(0), indie: z.number().min(0) }),

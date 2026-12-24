@@ -243,6 +243,8 @@
     "backgroundDrawMean": 50,
     "backgroundDrawSd": 15,
     "_backgroundCriticMax": "Highest critic score a rival background release can get, so the history book never holds a perfect 100 and the critics' record can always fall. Your own films can still reach 100.",
+    "_rivalPrestige": "A few rival films a year that critics love, mostly dramas: the reviews go up, not the takings; with people they also get first call on good directors and fitting leads. chance: per film in an ordinary genre, doubled for dramas and nil for horror. OFF until the owner has seen it measured.",
+    "rivalPrestige": { "enabled": false, "people": true, "chance": 0.04, "critic": 84, "sd": 5 },
     "backgroundCriticMax": 97,
     "_rivalStudios": "Approved after 300 paired games per start year: rival films go to studios by size (tierWeight) and specialty (genre points plus offGenre, the chance of stepping outside their own genres) instead of at random.",
     "_plannedFilms": "A universe's own upcoming films (planned_films.json). Off until measured over 300 paired games and approved. `own`: your studio's films. Ones opening within inheritWeeks are made when you start, and madeShare of their cost comes from the starting cash; later ones arrive as projects arriveWeeks ahead. The limit on films at once grows to capShare of the studio's planned films a year.",
