@@ -556,6 +556,32 @@ export const PlannedFilm = z.object({
 });
 export type PlannedFilm = z.infer<typeof PlannedFilm>;
 
+/**
+ * A television show (shows.json): on the air when the game opens, or due to start later. Like a planned film it never says
+ * how it turns out: quality, viewers and renewals are rolled in every save.
+ */
+export const TvShow = z.object({
+  id: Id,
+  title: z.string().min(1),
+  networkId: Id,
+  /** Who makes it. Left out: a company outside the studios list. */
+  studioId: Id.optional(),
+  genre: Id,
+  minutes: z.union([z.literal(30), z.literal(60)]).default(60),
+  premise: z.string().default(''),
+  /** Its first episode. */
+  year: Year,
+  week: Week.default(38),
+  /** Seasons finished or running before the game opens. Left out: one a year since it began. */
+  seasons: z.number().int().min(0).optional(),
+  /** Millions watching just before the game opens. Left out: rolled. */
+  viewers: z.number().positive().optional(),
+  /** The leads, first one first. */
+  cast: z.array(z.object({ personId: Id.optional(), name: z.string().min(1) })).default([]),
+  ext: Ext,
+});
+export type TvShow = z.infer<typeof TvShow>;
+
 // ─── What If (docs/proposals/what-if.md) ─────────────────────────────────────
 
 /** One decision that goes differently. Used by scenarios, rivals and the log alike. */

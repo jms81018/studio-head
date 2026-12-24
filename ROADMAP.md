@@ -310,7 +310,7 @@ Next actions:
       **Real co-financing** (pay half, keep half): after contracts.
       **Television and crossovers between shows and films**, moved up from version three (owner): `docs/proposals/television.md`,
       **approved**, in its section 8 order: after contracts, before release patterns. You sell to networks first.
-      **T1 to T3 built** (T3: rivals' shows, ratings chart, May; information only), off until the television test is approved. Next: T4, real shows in the mod.
+      **T1 to T4 built** (T3: rivals' shows, ratings chart, May; T4: `shows.json` and the importer's television step; both information only), off until the television test is approved.
       Owning a network or a streaming service is for later, on this list.
       **Colours:** "premiere night" (near-black, gold, theater red), **on**.
       **Opening luck** for action, sci-fi and fantasy: `docs/proposals/opening-luck.md`: **on**.

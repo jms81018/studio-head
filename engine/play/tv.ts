@@ -15,14 +15,14 @@ import { clamp, keyframes } from '../sim/util';
 import { marketFee } from './contracts';
 import { roleClash } from './desk';
 import { airMoments, keepPromises, premiereLift, showCharacters, type Moment } from './links';
-import { rivalTitles } from './tvRivals';
+import { ownShowIdeas, rivalTitles } from './tvRivals';
 import type { SaveWorld } from '../save/save';
 import type { CommissionScope, PlaySave } from './state';
 import { orderCommission } from './scripts';
 import { moneyText } from './text';
 import { poolCharacter } from './characters';
 
-export interface ShowConcept { id: string; title: string; genre: string; minutes: 30 | 60; premise: string; /** One of our film scripts, to be made as a show. */ scriptId?: string; /** What the readers think: 1–100, near the truth. */ read: number }
+export interface ShowConcept { id: string; title: string; genre: string; minutes: 30 | 60; premise: string; /** One of our film scripts, to be made as a show. */ scriptId?: string; /** One of the studio's own planned shows (shows.json). */ planId?: string; /** What the readers think: 1–100, near the truth. */ read: number }
 export interface Season {
   n: number;
   /** Episodes ordered, and the week the first one airs. */
@@ -42,6 +42,8 @@ export interface Season {
 }
 export interface Show {
   id: string; title: string; genre: string; minutes: 30 | 60; premise: string;
+  /** The pack's show this is (shows.json). */
+  planId?: string;
   networkId: string; runnerId?: string; regulars: string[];
   /** personId → the pool character they play. */
   characters?: Record<string, string>;
@@ -94,14 +96,15 @@ export function showConcepts(ctx: SimContext, play: PlaySave): ShowConcept[] {
   const used = new Set([...(play.tv?.shows ?? []).map((s) => s.title), ...rivalTitles(ctx, play)]);
   const genres = Object.keys(ctx.db.genres);
   const told = new Set<string>();
-  return Array.from({ length: ctx.cfg.tv.concepts }, (_, i) => {
+  const own = ownShowIdeas(ctx, play).map((s): ShowConcept => ({ id: `plan:${s.id}`, planId: s.id, title: s.title, genre: s.genre, minutes: s.minutes, premise: s.premise, read: Math.round(clamp(new Rng(`${play.saveSeed}:tvplan:${s.id}`).normal(55, 13), 20, 95)) }));
+  return [...own, ...Array.from({ length: ctx.cfg.tv.concepts }, (_, i) => {
     const genre = dice.pick(genres), minutes: 30 | 60 = ctx.db.genres[genre]!.name === 'Comedy' || dice.chance(0.15) ? 30 : 60;
     const title = showTitle(ctx, dice);
     const premises = list(ctx.db, minutes === 30 ? 'loglines.tv_half' : 'loglines.tv_hour').filter((p) => !told.has(p));
     const premise = premises.length ? dice.pick(premises) : '';
     told.add(premise);
     return { id: `${key}.${i}`, title, genre, minutes, premise, read: Math.round(clamp(dice.normal(55, 13), 20, 95)) };
-  }).filter((c) => !used.has(c.title));
+  }).filter((c) => !used.has(c.title))];
 }
 /** Film scripts we hold, which could be shows instead. */
 export function scriptConcepts(play: PlaySave): ShowConcept[] {
@@ -185,7 +188,7 @@ export function makePilot(ctx: SimContext, src: PlaySave, n: NewShow): PlaySave 
   if (problems.length) throw new Error(problems.join(' '));
   const play = copy(src), now = absWeek(play.date), tv = play.tv!;
   play.bookings = [...play.bookings];
-  const show: Show = { id: `tv${tv.next++}`, title: n.concept.title, genre: n.concept.genre, minutes: n.concept.minutes, premise: n.concept.premise, networkId: n.networkId, ...(n.runnerId ? { runnerId: n.runnerId } : {}),
+  const show: Show = { id: `tv${tv.next++}`, ...(n.concept.planId ? { planId: n.concept.planId } : {}), title: n.concept.title, genre: n.concept.genre, minutes: n.concept.minutes, premise: n.concept.premise, networkId: n.networkId, ...(n.runnerId ? { runnerId: n.runnerId } : {}),
     regulars: n.regulars, ...(n.characters && Object.keys(n.characters).length ? { characters: Object.fromEntries(Object.entries(n.characters).filter(([p]) => n.regulars.includes(p))) } : {}), scale: n.scale, state: 'pilot', answer: answerWeek(ctx, ctx.db.networks[n.networkId]!, now + ctx.cfg.tv.pilot.weeks), seasons: [], price: 1, sold: 0, made: 0 };
   money(play, -pilotCost(ctx, { ...n, minutes: n.concept.minutes }, play.date));
   // The first season's quality is settled when the pilot is shot; the concept's worth goes with it.

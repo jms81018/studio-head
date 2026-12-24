@@ -4,17 +4,17 @@
  * money and never touches a film or one of your shows.
  */
 import { absWeek } from '../ai/bots';
-import type { Actor, Network, Studio } from '../model/entities';
+import type { Actor, Network, Studio, TvShow } from '../model/entities';
 import { list } from '../model/pack';
 import { Rng } from '../rng/rng';
 import { isWorking, personStatsAt } from '../sim/aging';
 import type { SimContext } from '../sim/quality';
 import { clamp } from '../sim/util';
 import type { PlaySave } from './state';
-import { networksOn, seasonOf, showTitle, tvOn, viewersOf, type Show } from './tv';
+import { networksOn, seasonOf, showCap, showTitle, tvOn, viewersOf, type Show, type TvState } from './tv';
 
-export interface RivalSeason { n: number; start: number; /** Weeks in which an episode airs. */ weeks: number[]; levels: number[]; average: number; /** When its future is settled, and how. */ verdict: number; renewed: boolean; pulled?: true }
-export interface RivalShow { id: string; title: string; genre: string; minutes: 30 | 60; networkId: string; studioId: string; leadId?: string; seasons: RivalSeason[] }
+export interface RivalSeason { n: number; /** Hidden. */ quality: number; start: number; /** Weeks in which an episode airs. */ weeks: number[]; levels: number[]; average: number; /** When its future is settled, and how. */ verdict: number; renewed: boolean; pulled?: true }
+export interface RivalShow { id: string; title: string; genre: string; minutes: 30 | 60; networkId: string; /** '' for a company outside the studios list. */ studioId: string; leadId?: string; /** A lead who isn't in the people files. */ leadName?: string; /** The pack's show this is (shows.json), and its seasons before this book starts. */ planId?: string; past?: number; seasons: RivalSeason[] }
 /** A rival's show as the town knows it this week. */
 export interface RivalShowView { show: RivalShow; season: RivalSeason; onAir: boolean; episodes: number; /** Its fate, once settled. */ state: 'running' | 'renewed' | 'cancelled'; average: number }
 export interface RatingRow { id: string; title: string; networkId: string; studioId: string; mine: boolean; viewers: number; /** Against last week, as a share; undefined for a premiere. */ change?: number; episode: number; season: number }
@@ -22,42 +22,82 @@ export interface RatingRow { id: string; title: string; networkId: string; studi
 export const rivalTvOn = (ctx: SimContext) => tvOn(ctx) && ctx.cfg.tv.rivals.enabled;
 
 const cache = new WeakMap<SimContext['db']['networks'], Map<string, RivalShow[]>>();
-type Who = Pick<PlaySave, 'saveSeed' | 'studioId' | 'startYear' | 'player'>;
+type Who = Pick<PlaySave, 'saveSeed' | 'studioId' | 'startYear' | 'player' | 'tv'>;
 
-/** Every rival show from some years before the game began through season year `to`. What came before never changes as `to` grows. */
+/** The season year a show starts in: networks that decide in May count from the autumn. */
+const seasonYear = (ctx: SimContext, n: Network, s: TvShow) => (ctx.cfg.tv.kinds[n.kind]!.may && s.week < 26 ? s.year - 1 : s.year);
+/** In a replacement universe nothing is invented before the game opens, nor while its own shows are still to come. */
+const inventsFrom = (ctx: SimContext, play: Who): number => {
+  const years = Object.values(ctx.db.shows).map((s) => s.year);
+  return !ctx.universe || !years.length ? -Infinity : Math.max(play.startYear, ...years.map((y) => y + 1));
+};
+
+/** Every show that isn't run by you, from some years before the game began through season year `to`. What came before never changes as `to` grows. */
 function allShows(ctx: SimContext, play: Who, to: number): RivalShow[] {
-  const key = `${play.saveSeed}|${play.studioId}|${play.startYear}|${to}`;
+  const yours = (play.tv?.shows ?? []).flatMap((s) => (s.planId ? [s.planId] : []));
+  const key = `${play.saveSeed}|${play.studioId}|${play.startYear}|${to}|${yours.join()}`;
   const by = cache.get(ctx.db.networks) ?? cache.set(ctx.db.networks, new Map()).get(ctx.db.networks)!;
   const hit = by.get(key);
   if (hit) return hit;
   if (by.size > 12) by.clear();
-  const c = ctx.cfg.tv, r = c.rivals, out: RivalShow[] = [], live = new Map<string, { show: RivalShow; quality: number }>(), used = new Map<string, number>(), ended: { show: RivalShow; year: number }[] = [];
+  const c = ctx.cfg.tv, r = c.rivals, invents = inventsFrom(ctx, play);
+  const out: RivalShow[] = [], live = new Map<string, { show: RivalShow; quality: number; week: number }>(), used = new Map<string, number>(), ended: { show: RivalShow; year: number }[] = [];
+  const plans = Object.values(ctx.db.shows).filter((s) => !yours.includes(s.id)).sort((a, b) => a.year - b.year || a.week - b.week || a.id.localeCompare(b.id));
+  for (const s of plans) used.set(s.title, 9999);
+  const air = (slot: string, n: Network, y: number, dice: Rng, week: number, first?: number) => {
+    const x = live.get(slot)!, season = playSeason(ctx, n, x.show, x.quality, y, week, dice, first);
+    x.show.seasons.push(season);
+    if (!season.renewed) { live.delete(slot); ended.push({ show: x.show, year: y }); }
+  };
   for (let y = play.startYear - r.historyYears; y <= to; y++) for (const n of Object.values(ctx.db.networks).sort((a, b) => a.id.localeCompare(b.id))) {
+    const mine = () => [...live].filter(([, x]) => x.show.networkId === n.id);
+    if (n.from > y || (n.to ?? 9999) < y) { for (const [slot] of mine()) live.delete(slot); continue; }
+    const again = (x: { show: RivalShow; quality: number }, dice: Rng) => { x.quality = clamp(x.quality + dice.normal(0, c.quality.seasonSd) - (x.show.seasons.length >= c.quality.tiresAfter ? c.quality.tires : 0), 5, 98); };
+    // The pack's own shows: those already running join the year before the game opens, the others when they are due.
+    for (const [slot, x] of mine()) if (x.show.planId) { const dice = new Rng(`${play.saveSeed}:rivaltv:${slot}:${y}`); again(x, dice); air(slot, n, y, dice, x.week); }
+    for (const s of plans) {
+      const began = seasonYear(ctx, n, s), running = began < play.startYear;
+      if (s.networkId !== n.id || y !== (running ? play.startYear - 1 : began)) continue;
+      // Mine stays with me until it is due; if I don't make it by then, somebody else does.
+      if (!running && mine().length >= Math.ceil((r.slots[n.kind] ?? 0) * r.room)) continue;
+      const dice = new Rng(`${play.saveSeed}:rivaltv:${s.id}:${y}`), slot = s.id;
+      const studio = !s.studioId ? '' : running || s.studioId !== play.studioId ? s.studioId : maker(ctx, play, s.genre, y, dice)?.id;
+      if (studio === undefined) continue;
+      const lead = s.cast[0], past = running ? Math.max(0, s.seasons === undefined ? play.startYear - 1 - began : s.seasons - 1) : 0;
+      const quality = s.viewers && running ? clamp(c.viewers.par + Math.log(s.viewers / Math.max(0.01, viewersOf(ctx, { networkId: n.id }, 1, play.startYear) ?? s.viewers)) / c.viewers.perPoint, 20, 97)
+        : clamp(dice.normal(r.quality.mean + (running ? r.survivor : 0), r.quality.sd), 20, 97);
+      const show: RivalShow = { id: `rtv:${s.id}`, planId: s.id, title: s.title, genre: s.genre, minutes: s.minutes, networkId: n.id, studioId: studio, ...(lead?.personId ? { leadId: lead.personId } : lead ? { leadName: lead.name } : {}), past, seasons: [] };
+      live.set(slot, { show, quality, week: s.week });
+      out.push(show);
+      air(slot, n, y, dice, s.week, running ? undefined : absWeek({ year: s.year, week: s.week }));
+    }
     for (let i = 0; i < (r.slots[n.kind] ?? 0); i++) {
-      const slot = `${n.id}:${i}`;
-      if (n.from > y || (n.to ?? 9999) < y) { live.delete(slot); continue; }
-      const dice = new Rng(`${play.saveSeed}:rivaltv:${slot}:${y}`);
-      let x = live.get(slot);
+      const slot = `${n.id}:${i}`, dice = new Rng(`${play.saveSeed}:rivaltv:${slot}:${y}`);
+      const x = live.get(slot);
       if (!x) {
+        if (y < invents || mine().length >= (r.slots[n.kind] ?? 0)) continue;
         const show = newShow(ctx, play, n, y, `rtv:${slot}:${y}`, dice, used, [...[...live.values()].map((l) => l.show), ...ended.filter((e) => e.year >= y - 1).map((e) => e.show)]);
         if (!show) continue;
-        live.set(slot, x = { show, quality: clamp(dice.normal(r.quality.mean, r.quality.sd), 20, 97) });
+        live.set(slot, { show, quality: clamp(dice.normal(r.quality.mean, r.quality.sd), 20, 97), week: 0 });
         out.push(show);
-      } else x.quality = clamp(x.quality + dice.normal(0, c.quality.seasonSd) - (x.show.seasons.length >= c.quality.tiresAfter ? c.quality.tires : 0), 5, 98);
-      const season = playSeason(ctx, n, x.show, x.quality, y, new Rng(`${play.saveSeed}:rivaltv:${slot}`).int(2, 50), dice);
-      x.show.seasons.push(season);
-      if (!season.renewed) { live.delete(slot); ended.push({ show: x.show, year: y }); }
+      } else again(x, dice);
+      air(slot, n, y, dice, new Rng(`${play.saveSeed}:rivaltv:${slot}`).int(2, 50));
     }
   }
   by.set(key, out);
   return out;
 }
 
-function newShow(ctx: SimContext, play: Who, n: Network, y: number, id: string, dice: Rng, used: Map<string, number>, running: RivalShow[]): RivalShow | undefined {
+/** Whoever makes a new show: bigger studios more often, and in the genres they know. */
+function maker(ctx: SimContext, play: Who, genre: string, y: number, dice: Rng): Studio | undefined {
   const studios = Object.values(ctx.db.studios).filter((s) => s.id !== play.studioId && s.founded <= y).sort((a, b) => a.id.localeCompare(b.id));
-  if (!studios.length) return undefined;
+  return studios.length ? dice.weighted(studios, (s) => (ctx.cfg.tv.maxShows[s.tier] ?? 1) * Math.exp((s.genreSpecialties[genre] ?? 0) / 12)) : undefined;
+}
+
+function newShow(ctx: SimContext, play: Who, n: Network, y: number, id: string, dice: Rng, used: Map<string, number>, running: RivalShow[]): RivalShow | undefined {
   const genre = dice.weighted(Object.keys(ctx.db.genres).sort(), (g) => Math.exp((n.tastes[g] ?? 0) / 8));
-  const studio = dice.weighted(studios, (s: Studio) => (ctx.cfg.tv.maxShows[s.tier] ?? 1) * Math.exp((s.genreSpecialties[genre] ?? 0) / 12));
+  const studio = maker(ctx, play, genre, y, dice);
+  if (!studio) return undefined;
   let title = showTitle(ctx, dice);
   // A title rests for some years before anyone uses it again.
   const words = ['tv_place', 'tv_thing', 'tv_name'].flatMap((k) => list(ctx.db, `titles.${k}`)).filter((w) => running.some((s) => s.networkId === n.id && s.title.includes(w)));
@@ -74,12 +114,14 @@ function leadFor(ctx: SimContext, play: Who, y: number, dice: Rng, taken: Set<st
   return undefined;
 }
 
-function playSeason(ctx: SimContext, n: Network, show: RivalShow, quality: number, y: number, week: number, dice: Rng): RivalSeason {
-  const c = ctx.cfg.tv, k = c.kinds[n.kind]!, first = absWeek({ year: y, week: k.may ? c.fall : week }), last = show.seasons.at(-1);
+function playSeason(ctx: SimContext, n: Network, show: RivalShow, quality: number, y: number, week: number, dice: Rng, from?: number): RivalSeason {
+  const c = ctx.cfg.tv, k = c.kinds[n.kind]!, first = from ?? absWeek({ year: y, week: k.may ? c.fall : week }), last = show.seasons.at(-1);
   const want = Math.exp((quality - c.viewers.par) * c.viewers.perPoint) * (1 + (n.tastes[show.genre] ?? 0) * c.viewers.taste) * Math.exp(dice.normal(0, c.viewers.slotSd));
+  // A show that starts in midseason has until May.
+  const order = k.may ? clamp(absWeek({ year: y + 1, week: c.may }) - 1 - first, 4, k.order) : k.order;
   const weeks: number[] = [], levels: number[] = [];
-  let level = last?.levels.at(-1) ?? 1, pulled = false;
-  for (let w = first; levels.length < k.order; w++) {
+  let level = last?.levels.at(-1) ?? (show.past ? want : 1), pulled = false;
+  for (let w = first; levels.length < order; w++) {
     // Broadcast rests over the holidays, as yours does.
     if (k.may && w >= absWeek({ year: y, week: 51 }) && w < absWeek({ year: y + 1, week: 1 })) continue;
     level = clamp((level + (want - level) * c.viewers.settle) * Math.exp(dice.normal(0, c.viewers.weekSd)), 0.05, 5);
@@ -89,7 +131,7 @@ function playSeason(ctx: SimContext, n: Network, show: RivalShow, quality: numbe
   const average = levels.reduce((a, b) => a + b, 0) / levels.length, end = weeks.at(-1)!;
   const p = 1 / (1 + Math.exp(-(average - (c.renew.need - n.patience * c.renew.patience) + (n.tastes[show.genre] ?? 0) * 0.005) * c.renew.steep));
   const renewed = !pulled && dice.chance(p) && show.seasons.length + 1 < c.rivals.mostSeasons;
-  return { n: show.seasons.length + 1, start: first, weeks, levels, average, verdict: pulled ? end : k.may ? absWeek({ year: y + 1, week: c.may }) : end + 8, renewed, ...(pulled ? { pulled: true as const } : {}) };
+  return { n: (show.past ?? 0) + show.seasons.length + 1, quality, start: first, weeks, levels, average, verdict: pulled ? end : k.may ? absWeek({ year: y + 1, week: c.may }) : end + 8, renewed, ...(pulled ? { pulled: true as const } : {}) };
 }
 
 /** Rivals' shows people know about: whatever has premiered, and how it stands. Shows gone for some months are left out. */
@@ -171,9 +213,42 @@ export function rivalTvNews(ctx: SimContext, play: PlaySave): { key: string; var
   if (!rivalTvOn(ctx) || play.date.week !== ctx.cfg.tv.may) return [];
   const years = allShows(ctx, play, play.date.year), may = absWeek(play.date), name = (id: string) => ctx.db.networks[id]?.shortName ?? ctx.db.networks[id]?.name ?? '';
   const season = years.flatMap((s) => { const x = s.seasons.find((q) => q.verdict === may); const v = x && viewersOf(ctx, s, x.average, play.date.year); return x && v !== undefined ? [{ s, x, v }] : []; });
-  const line = (key: string, q: (typeof season)[number] | undefined) => (q ? [{ key, vars: { show: q.s.title, network: name(q.s.networkId), studio: ctx.db.studios[q.s.studioId]?.name ?? '', seasons: String(q.x.n) } }] : []);
+  const line = (key: string, q: (typeof season)[number] | undefined) => (q ? [{ key, vars: { show: q.s.title, network: name(q.s.networkId), studio: ctx.db.studios[q.s.studioId]?.name ?? name(q.s.networkId), seasons: String(q.x.n) } }] : []);
   const top = [...season].sort((a, b) => b.v - a.v)[0], gone = season.filter((q) => !q.x.renewed && !q.x.pulled && q.x.n > 1).sort((a, b) => b.x.n - a.x.n)[0];
   return [...line('tv_top', top), ...line('tv_gone', gone === top ? undefined : gone)];
 }
 /** Titles in use, so your own ideas don't share one. */
 export const rivalTitles = (ctx: SimContext, play: PlaySave): Set<string> => new Set(rivalTvOn(ctx) ? allShows(ctx, play, play.date.year).filter((s) => s.seasons.at(-1)!.start > absWeek(play.date) - 520).map((s) => s.title) : []);
+
+// ─── The pack's own shows (shows.json) ───────────────────────────────────────
+
+/** Shows your studio is due to start: yours to make from ten months to four months before, then somebody else picks them up. */
+export function ownShowIdeas(ctx: SimContext, play: PlaySave): TvShow[] {
+  if (!tvOn(ctx)) return [];
+  const now = absWeek(play.date), made = new Set((play.tv?.shows ?? []).map((s) => s.planId));
+  return Object.values(ctx.db.shows).filter((s) => { const due = absWeek({ year: s.year, week: s.week }) - now; return s.studioId === play.studioId && !made.has(s.id) && due > 17 && due <= 44; })
+    .sort((a, b) => a.year - b.year || a.week - b.week || a.id.localeCompare(b.id));
+}
+
+/** The shows your studio has on the air when the game opens, the most watched first. Whatever is over your limit runs without you. */
+export function inheritShows(ctx: SimContext, play: PlaySave): TvState | undefined {
+  if (!rivalTvOn(ctx) || !Object.values(ctx.db.shows).some((s) => s.studioId === play.studioId)) return undefined;
+  const now = absWeek(play.date), kind = (id: string) => ctx.cfg.tv.kinds[ctx.db.networks[id]!.kind]!;
+  const worth = (s: RivalShow) => (viewersOf(ctx, s, 1, play.startYear) ?? 1) * s.seasons[0]!.average;
+  const running = allShows(ctx, { ...play, tv: undefined } as Who, play.startYear).filter((s) => s.planId && s.studioId === play.studioId && s.seasons[0]!.start <= now && (s.seasons[0]!.verdict > now || s.seasons[0]!.renewed))
+    .sort((a, b) => worth(b) - worth(a) || a.id.localeCompare(b.id)).slice(0, showCap(ctx, play));
+  const taken = new Set(play.bookings.filter((b) => b.to > now).map((b) => b.personId));
+  const shows = running.map((s, i): Show => {
+    const x = s.seasons[0]!, level = x.levels.slice(0, x.weeks.filter((w) => w < now).length), order = kind(s.networkId).order, over = level.length >= x.levels.length, made = (s.past ?? 0) * order + level.length;
+    const regulars = ctx.db.shows[s.planId!]!.cast.flatMap((c) => (c.personId && ctx.db.actors[c.personId] && !taken.has(c.personId) && isWorking(ctx.cfg, ctx.db.actors[c.personId]!, play.date.year) ? [c.personId] : [])).slice(0, ctx.cfg.tv.regulars);
+    for (const id of regulars) taken.add(id);
+    const runs = over ? ('waiting' as const) : level.length ? ('air' as const) : ('ordered' as const);
+    return {
+      id: `tv${i + 1}`, planId: s.planId!, title: s.title, genre: s.genre, minutes: s.minutes, premise: ctx.db.shows[s.planId!]!.premise, networkId: s.networkId, regulars, scale: 1, state: runs,
+      ...(over ? { answer: Math.max(now + 4, x.verdict) } : {}),
+      // What came before the game was paid for, sold and banked before the game.
+      seasons: [{ n: x.n, order: x.pulled ? order : x.levels.length, start: x.start, quality: x.quality, level, cost: 0, income: 0 }], price: 1, sold: made, made,
+    };
+  });
+  return shows.length ? { shows, next: shows.length + 1, flows: [], known: [] } : undefined;
+}

@@ -12,6 +12,7 @@ my-pack/
 ├─ executives.json       producers and studio bosses
 ├─ studios.json
 ├─ networks.json         who buys television shows
+├─ shows.json            television shows running at the start or due later
 ├─ genres.json
 ├─ franchises.json
 ├─ characters.json
@@ -163,6 +164,20 @@ Like an actor, with
 - A replacement universe brings its own. Without any, its games have no television.
 - Rival studios fill each network's schedule: `tv.rivals.slots` in `config/balance.json` says how many shows each kind runs. A show's studio follows the studio's size and `genreSpecialties`, its genre the network's `tastes`. Longer word lists mean fewer titles that sound alike.
 - Show titles and premises are word lists: `tv_pattern`, `tv_place`, `tv_thing`, `tv_name` in `titles.json`, `tv_hour` and `tv_half` in `loglines.json`.
+
+### Show (`shows.json`)
+
+```json
+{ "id": "mypack:show.harbor", "title": "Harbor Lights", "networkId": "mypack:network.channel_x", "studioId": "mypack:studio.x",
+  "genre": "base:genre.drama", "minutes": 60, "premise": "…", "year": 1983, "week": 38, "viewers": 14.5,
+  "cast": [{ "personId": "mypack:actor.someone", "name": "Some One" }, { "name": "A Guest" }] }
+```
+
+- `year` and `week` are its first episode. Shows from before the start are on the air when the game opens; later ones arrive when due. How each
+  one does is rolled in every save.
+- `studioId` left out: an independent company makes it. If you play its studio, a running show is yours and a later one is offered to you first.
+- `viewers` (millions, optional) sets how strong a running show is at the start. `cast` is in billing order; `personId` only for people in your pack.
+- Generated shows fill the slots left over. A replacement universe gets none until its own shows run out.
 
 ### Producer or executive (`executives.json`)
 One record type for both, because people move between the jobs. Information only: they have no skills or fees.

@@ -14,7 +14,7 @@ import { deadProblems, noteCanon, openingPoints, promisePeople, promisesWeek } f
 import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx, marketCtx, ownView, useDeals } from './contracts';
 import { replaceQuote, swapPerson } from './replace';
 import { tvOn, tvWeek } from './tv';
-import { rivalTvNews } from './tvRivals';
+import { inheritShows, rivalTvNews } from './tvRivals';
 import { linkedSlate } from './links';
 import { holdersYear, knownMultiplier, knownSlate, loanProblems, marketWeek, noteHolders, useGrants } from './rightsDeals';
 import { rivalUse } from './rightsMarket';
@@ -324,6 +324,13 @@ export function startGame(
     if (sold.length) play.moved = sold;
     for (const x of kept) inherit(ctx, play, x);
     play.projects = firstProjects(ctx, play);
+  }
+  // Your studio's shows already on the air. The cast of a season still running is busy with it.
+  const tv = inheritShows(ctx, play);
+  if (tv) {
+    play.tv = tv;
+    const now = absWeek(play.date);
+    for (const s of tv.shows) if (s.state !== 'waiting') s.regulars.forEach((personId, i) => play.bookings.push({ personId, from: now, to: now + s.seasons[0]!.order - s.seasons[0]!.level.length + 2, filmId: s.id, title: s.title, studioId, role: i ? 'supporting' : 'lead' }));
   }
   rivalSignings(ctx, play, world);
   // Rival shoots that started before day one are already under way.

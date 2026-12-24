@@ -172,7 +172,7 @@ const PlaySaveSchema = z.object({
   tv: z.object({
     next: z.number().int(), known: z.array(z.string()), flows: z.array(z.object({ week: z.number().int(), amount: z.number(), showId: z.string() })),
     shows: z.array(z.object({
-      id: z.string(), title: z.string(), genre: z.string(), minutes: z.union([z.literal(30), z.literal(60)]), premise: z.string(), networkId: z.string(), runnerId: z.string().optional(), regulars: z.array(z.string()), characters: z.record(z.string(), z.string()).optional(), scale: z.number(),
+      id: z.string(), planId: z.string().optional(), title: z.string(), genre: z.string(), minutes: z.union([z.literal(30), z.literal(60)]), premise: z.string(), networkId: z.string(), runnerId: z.string().optional(), regulars: z.array(z.string()), characters: z.record(z.string(), z.string()).optional(), scale: z.number(),
       state: z.enum(['pilot', 'passed', 'ordered', 'air', 'waiting', 'over']), answer: z.number().int().optional(), price: z.number(), ending: z.literal(true).optional(), revived: z.literal(true).optional(), shift: z.number().optional(), film: z.literal(true).optional(), moved: z.literal(true).optional(),
       why: z.enum(['passed', 'cancelled', 'pulled', 'ended']).optional(), sold: z.number().int(), made: z.number().int(),
       seasons: z.array(z.object({ n: z.number().int(), order: z.number().int(), start: z.number().int(), quality: z.number(), level: z.array(z.number()), viewers: z.number().optional(), cost: z.number(), income: z.number(), pulled: z.literal(true).optional(), who: z.array(z.string()).optional(),

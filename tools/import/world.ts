@@ -25,6 +25,8 @@ import { fetchFilms, fetchStreamingServices, fetchPeople, findPeople, type Sourc
 import { baseSpread, debutOf, rateActors, rateDirectors, summarize, type PersonSummary, type Rated } from './stats';
 import { plannedFilms, slatePeople } from './slate';
 import { pickStudios, studioKey, rateStudios, type StudioChoice } from './studios';
+import { fetchShows, seasonRatings, showPeople, television, type TvSettings } from './shows';
+import { keyframes } from '../../engine/sim/util';
 
 const START = Number(arg('start') ?? 2008);
 const ACTORS = Number(arg('actors') ?? 500);
@@ -293,13 +295,27 @@ async function main() {
   for (const [id, p] of await fetchPeople(net, slatePeople(possible).filter((id) => !castPeople.has(id)))) castPeople.set(id, p);
   const ideas = plannedFilms(possible, slateOptions);
 
+  // 6d. Television: the networks, what is on them as the game opens, and what started later.
+  const tvFile = join(work, 'networks.json');
+  const tvSettings: TvSettings = existsSync(tvFile) ? JSON.parse(readFileSync(tvFile, 'utf8').replace(/^\uFEFF/, '')) as TvSettings : {};
+  const tvSource = await fetchShows(net, START, END, 12);
+  const schedule = `${START - 1}–${String(START).slice(2)} United States network television schedule`;
+  const tvPeople = new Map([...allPeople, ...castPeople]);
+  for (const [id, p] of await fetchPeople(net, showPeople(tvSource.shows).filter((id) => !tvPeople.has(id)))) tvPeople.set(id, p);
+  const tv = television(tvSource, {
+    startYear: START, settings: tvSettings, picks, ratings: seasonRatings((await net.articles([schedule])).get(schedule) ?? ''), homes: keyframes(cfg.tv.homes, START), people: tvPeople, genreId,
+    personId: (id) => (everyA.has(id) ? pid('actor', id) : undefined), studioId: (p) => `${PACK}:studio.${slug(p.key)}`, networkId: (id) => `${PACK}:network.${id.toLowerCase()}`, showId: (id) => `${PACK}:show.${id.toLowerCase()}`,
+  });
+
   // 7. Write the mod. Only the importer's own files are replaced; edits live in their own mod and load on top.
   mkdirSync(mod, { recursive: true });
-  for (const f of ['actors.json', 'directors.json', 'executives.json', 'studios.json', 'films.json', 'planned_films.json', 'film_ideas.json', 'reality.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
+  for (const f of ['actors.json', 'directors.json', 'executives.json', 'studios.json', 'networks.json', 'shows.json', 'films.json', 'planned_films.json', 'film_ideas.json', 'reality.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
   write(join(mod, 'actors.json'), actorRecs);
   write(join(mod, 'directors.json'), directorRecs);
   write(join(mod, 'executives.json'), execs);
   write(join(mod, 'studios.json'), studios);
+  write(join(mod, 'networks.json'), tv.networks);
+  write(join(mod, 'shows.json'), tv.shows);
   write(join(mod, 'films.json'), history);
   write(join(mod, 'planned_films.json'), planned);
   write(join(mod, 'film_ideas.json'), ideas);
@@ -328,6 +344,8 @@ async function main() {
 
   console.log(`\n${actors.chosen.length} actors and ${directors.chosen.length} directors at the start, ${newActors.length} actors and ${newDirectors.length} directors arriving by ${END}, ${visiting.length} more directors with their own upcoming films, ${studios.length} studios, ${history.length} past films, ${planned.length} planned for ${START} to ${START + PLANNED_YEARS - 1}, ${ideas.length} later films as ideas (${net.downloads} downloads, ${net.cached} from the cache).`);
   console.log(`${execs.length} producers and studio bosses.${unled.length ? ` No boss found for: ${unled.join(', ')}. Name one with "heads" in studios.json (docs/importer.md).` : ''}`);
+  console.log(`${tv.networks.length} television networks, ${tv.shows.filter((s) => s.year < START).length} shows on the air at the start and ${tv.shows.filter((s) => s.year >= START).length} that start later. ${tv.shows.filter((s) => !s.studioId).length} come from companies outside your studios list; the commonest are in ${join(work, 'television.txt')}.`);
+  write(join(work, 'television.txt'), `Networks\n${tv.networks.map((n) => `  ${n.name} (${n.kind}), reach ${n.reach}`).join('\n')}\n\nCompanies that make shows here but belong to no studio in studios.json. Give them one under "makers" in networks.json.\n${[...tv.unplaced].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([c, n]) => `  ${c}: ${n}`).join('\n')}\n`);
   if (notFound.length) console.log(`Not found on the always-include list: ${notFound.join(', ')}`);
   const arriving = new Map([...newActors, ...newDirectors].map((c) => [c.person.name, c.arrives]));
   for (const r of [...actors.refused, ...directors.refused]) console.log(arriving.has(r.name) ? `${r.name} arrives in ${arriving.get(r.name)}: ${r.why}` : `Can't include ${r.name}: ${r.why}`);

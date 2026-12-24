@@ -326,6 +326,14 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **The effect is off** (`tv.links.enabled`), as is television itself, until the owner has seen it measured. It replaces the character pool's
   separate popularity and crossover step. The estimates, the hype meter and opening night read the same stored figure.
 
+## Television step T4: shows from data (built, comes on with television)
+
+- **A pack can list shows** (`shows.json`): running at the start, or due later. Only the facts are fixed; how a show does is rolled per save.
+- **The importer writes networks and shows into the private mod.** Running shows are read as their articles stood when the game opens, so nobody
+  is billed who joined later or had already left. Children's, reality, talk and other unscripted shows are left out.
+- **Companies outside the studios list stay independent**, never credited to a studio by guess. `networks.json` in the importer folder places them.
+- **Your studio's own shows are yours**: running ones up to your limit, later ones offered first.
+
 ## Television step T3: rivals' shows (built, comes on with television)
 
 - **Rivals' shows are worked out from the save's seed, never stored.** They cost no space, work in old saves, and their past can't change.

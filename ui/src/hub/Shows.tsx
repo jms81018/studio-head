@@ -4,7 +4,7 @@ import { dateLabel, money } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { PersonLink } from './Talent';
 import { StudioLink } from './Industry';
-import { mayDecisions, ratingsChart, seasonChart, rivalShows, rivalTvOn, type MayShow } from '../../../engine';
+import { mayDecisions, ratingsChart, seasonChart, rivalShows, rivalTvOn, type MayShow, type PlaySave, type SimContext } from '../../../engine';
 import { commissionQuote, reviveQuote, runnerPrice, scriptConcepts, MOMENTS, momentOptions, momentText, poolCharacter, showCharacters } from '../../../engine';
 
 const grade = (n: number) => (n >= 78 ? 'A' : n >= 66 ? 'B' : n >= 54 ? 'C' : n >= 42 ? 'D' : 'F');
@@ -85,7 +85,7 @@ export function RatingsTable({ rows }: { rows?: number }) {
   const ctx = playContext(ctxOf(g)!, g.save!), week = ratingsChart(ctx, g.save!, rows ?? 10), quiet = week.length < 8, chart = quiet ? seasonChart(ctx, g.save!, rows ?? 10) : week;
   if (!chart.length) return <p className="h-empty story">Nothing new on television this week.</p>;
   return <table className="h-chart num tvchart"><thead><tr><th>#</th><th>Show</th><th className="r">{quiet ? 'Average' : 'Viewers'}</th>{!quiet && <th className="r">Chg</th>}</tr></thead><tbody>
-    {chart.map((r, i) => <tr key={r.id} className={r.mine ? 'you' : ''}><td>{i + 1}</td><td className="t"><b>{r.title}</b><small>{ctx.db.networks[r.networkId]?.shortName ?? ctx.db.networks[r.networkId]?.name}, {ctx.db.studios[r.studioId]?.shortName}</small></td>
+    {chart.map((r, i) => <tr key={r.id} className={r.mine ? 'you' : ''}><td>{i + 1}</td><td className="t"><b>{r.title}</b><small>{ctx.db.networks[r.networkId]?.shortName ?? ctx.db.networks[r.networkId]?.name}, {ctx.db.studios[r.studioId]?.shortName ?? 'independent'}</small></td>
       <td className="r">{r.viewers.toFixed(1)}M</td>{!quiet && <td className="r">{r.change === undefined ? <span className="neu">New</span> : `${r.change > 0 ? '+' : ''}${Math.round(r.change * 100)}%`}</td>}</tr>)}
   </tbody></table>;
 }
@@ -100,7 +100,7 @@ function Ratings() {
     <section className="panel"><h2>{ratingsChart(ctx, save, 8).length < 8 ? 'Most watched this season' : 'Most watched this week'}</h2><RatingsTable rows={20} /></section>
     <section className="panel"><h2>On the schedules <select aria-label="Network" value={networkId} onChange={(e) => setNetwork(e.target.value)}><option value="">Every network</option>{networksOn(ctx, year).map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}</select></h2>
       <table className="h-table num"><thead><tr><th>Show</th><th>Network</th><th>From</th><th className="r">Season</th><th className="r">Average</th><th>Standing</th></tr></thead><tbody>
-        {all.map(({ show, season, state, average, onAir }) => { const v = viewersOf(ctx, show, average, year); return <tr key={show.id}><td><b>{show.title}</b><div className="sub">{ctx.db.genres[show.genre]?.name}{show.leadId && !(save.tv?.shows ?? []).some((s) => s.state !== 'over' && s.regulars.includes(show.leadId!)) && <>, with <PersonLink id={show.leadId} /></>}</div></td>
+        {all.map(({ show, season, state, average, onAir }) => { const v = viewersOf(ctx, show, average, year); return <tr key={show.id}><td><b>{show.title}</b><div className="sub">{ctx.db.genres[show.genre]?.name}{show.leadName && <>, with {show.leadName}</>}{show.leadId && !(save.tv?.shows ?? []).some((s) => s.state !== 'over' && s.regulars.includes(show.leadId!)) && <>, with <PersonLink id={show.leadId} /></>}</div></td>
           <td>{ctx.db.networks[show.networkId]?.shortName ?? ctx.db.networks[show.networkId]?.name}</td><td><StudioLink id={show.studioId} short /></td><td className="r">{season.n}</td><td className="r">{v === undefined ? 'kept quiet' : `${v.toFixed(1)}M`}</td>
           <td className={state === 'renewed' ? 'good' : state === 'cancelled' ? 'bad' : ''}>{state === 'running' ? (onAir ? 'on the air' : 'waiting to hear') : state}</td></tr>; })}
       </tbody></table></section>
@@ -113,7 +113,7 @@ function May() {
   const ctx = playContext(ctxOf(g)!, g.save!), save = g.save!;
   const [year, setYear] = useState(mayDecisions(ctx, save).length ? save.date.year : save.date.year - 1);
   const nets = mayDecisions(ctx, save, year), later = mayDecisions(ctx, save, year + 1).length > 0;
-  const lines = (l: MayShow[], none: string) => l.length ? l.map((s) => <div key={s.title} className={s.mine ? 'mine' : ''}><b>{s.title}</b> <span className="sub">{ctx.db.studios[s.studioId]?.shortName}{s.seasons ? `, ${s.seasons} season${s.seasons === 1 ? '' : 's'}` : ''}</span></div>) : <span className="sub">{none}</span>;
+  const lines = (l: MayShow[], none: string) => l.length ? l.map((s) => <div key={s.title} className={s.mine ? 'mine' : ''}><b>{s.title}</b> <span className="sub">{ctx.db.studios[s.studioId]?.shortName ?? 'independent'}{s.seasons ? `, ${s.seasons} season${s.seasons === 1 ? '' : 's'}` : ''}</span></div>) : <span className="sub">{none}</span>;
   return <section className="maypage">
     <div className="maybar"><h2>May {year}: the networks decide</h2><span className="calyear"><button className="h-btn ghost" aria-label="Year before" disabled={year <= save.startYear - 5} onClick={() => setYear(year - 1)}>←</button><button className="h-btn ghost" aria-label="Year after" disabled={!later} onClick={() => setYear(year + 1)}>→</button></span></div>
     <table className="h-table maytable"><thead><tr><th>Network</th><th>Coming back</th><th>Cancelled</th><th>New this autumn</th></tr></thead><tbody>
@@ -152,15 +152,24 @@ function Moments({ show, run }: { show: Show; run: (f: () => void) => void }) {
   </div>;
 }
 
+/** The people a planned show was meant for, as far as they are free. */
+function planCast(ctx: SimContext, save: PlaySave, id?: string): string[] {
+  const cast = id ? ctx.db.shows[id]?.cast ?? [] : [];
+  if (!cast.length) return [];
+  const free = new Set(regularOptions(ctx, save, ctx.db.shows[id!]!.genre).map((o) => o.actor.id));
+  return cast.flatMap((c) => (c.personId && free.has(c.personId) ? [c.personId] : [])).slice(0, ctx.cfg.tv.regulars);
+}
+
 /** Idea, network, showrunner and three regulars. */
 function PilotForm({ close }: { close: () => void }) {
   const g = useGame();
   const ctx = playContext(ctxOf(g)!, g.save!), save = g.save!;
   const ideas = [...showConcepts(ctx, save), ...scriptConcepts(save)], nets = networksOn(ctx, save.date.year);
   const [pick, setPick] = useState(ideas[0]?.id ?? '');
-  const [networkId, setNetwork] = useState(nets[0]?.id ?? '');
+  const planNet = ctx.db.shows[ideas[0]?.planId ?? '']?.networkId;
+  const [networkId, setNetwork] = useState((nets.find((x) => x.id === planNet) ?? nets[0])?.id ?? '');
   const [runnerId, setRunner] = useState('');
-  const [cast, setCast] = useState<string[]>([]);
+  const [cast, setCast] = useState<string[]>(() => planCast(ctx, save, ideas[0]?.planId));
   const [scale, setScale] = useState(1);
   const [as, setAs] = useState<Record<string, string>>({});
   const [by, setBy] = useState<'fit' | 'draw' | 'fee'>('fit');
@@ -179,7 +188,7 @@ function PilotForm({ close }: { close: () => void }) {
       <div className="pilotcols">
         <div>
           <h3>The idea</h3>
-          {ideas.map((c) => <label key={c.id} className="pilotidea"><input type="radio" name="idea" checked={c.id === pick} onChange={() => { setPick(c.id); setCast([]); }} /><span><b>{c.title}</b> <span className="sub">{ctx.db.genres[c.genre]?.name}, {c.minutes === 30 ? 'half hour' : 'hour'}, readers say {grade(c.read)}{c.scriptId && ', our film script'}</span><br />{c.premise}</span></label>)}
+          {ideas.map((c) => <label key={c.id} className="pilotidea"><input type="radio" name="idea" checked={c.id === pick} onChange={() => { setPick(c.id); setCast(planCast(ctx, save, c.planId)); const x = c.planId && ctx.db.shows[c.planId]?.networkId; if (x && nets.some((q) => q.id === x)) setNetwork(x); }} /><span><b>{c.title}</b> <span className="sub">{ctx.db.genres[c.genre]?.name}, {c.minutes === 30 ? 'half hour' : 'hour'}, readers say {grade(c.read)}{c.scriptId && ', our film script'}{c.planId && ', due from us this year'}</span><br />{c.premise}</span></label>)}
         </div>
         <div>
           <h3>Regulars <span className="sub">{cast.length} of {max}, the first one leads</span></h3>

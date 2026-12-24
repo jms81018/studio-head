@@ -161,6 +161,26 @@ For films that came back to theaters, the worldwide total is the first run state
 
 Streaming services are never counted as distributors of films from before the start: the source lists today's services on old films they only carry.
 
+## Television
+
+Written to `networks.json` and `shows.json` in the mod. Television itself is switched on in the game, not here.
+
+- **Which shows:** American scripted series known in at least 12 languages, on the air when the game opens or starting later. Children's,
+  reality, talk, sketch, sports, documentary and limited series are left out. The best known fit first: about 11 at the start on a broadcast
+  network, 6 on cable, 5 on premium, then half as many new ones a year.
+- **Which networks:** American ones with eight such shows. Cable and premium can't be told apart for certain.
+- **As they stood at the start:** cast and companies come from the article's version of that month. A show that came back years later counts as
+  two runs. Audiences for the season's top 30 are real (share of homes × homes with television); the rest are rolled.
+- **Estimated and flagged:** reach (from how many shows a network has), patience, tastes (its mix of genres against everyone's).
+- **People:** those in the mod can be hired; others are names only, and only if they were adults.
+
+`Importer/networks.json` is optional. `television.txt` in the same folder lists the networks found and companies without a studio.
+
+```json
+{ "networks": [{ "name": "Channel One", "shortName": "One", "kind": "premium", "reach": 75, "skip": false }],
+  "makers": { "Pine Pictures": ["Tall Pine Television"] } }
+```
+
 ## Planned films and producing companies
 
 - The three years from the start are written to `planned_films.json`: title, studio, date, genre, budget, rating, director and the first

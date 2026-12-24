@@ -30,7 +30,16 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 
 3. **Should promises to audiences change the opening?** A tease that is kept would add up to 8 hype points and a broken one take 5. Built and off (`story.promises.enabled`); not measured yet.
 
-4. **Should the hidden match and fans' first reaction count?** Built and off. The 300-game test is running.
+4. **Should the hidden match and fans' first reaction count?** Built and off. 300 paired ten-year games from 1985:
+
+   | | Profit margin | Profitable years | Change in profit over ten years |
+   |---|---|---|---|
+   | Today | 29.2% | 70.6% | – |
+   | Hidden match on, bot ignores it | 30.0% | 70.1% | +$12M (±47) |
+   | Hidden match on, bot pays for screen tests | 31.9% | 70.7% | +$55M (±52) |
+   | Fans' first reaction on | 29.0% | 70.7% | −$3M (±36) |
+
+   Neither moves money for a studio that ignores it. Screen tests pay for themselves, by a little. **Suggestion: switch both on.**
 
 5. **Should story choices count toward quality?** Built and off. 300 paired ten-year games from 1985 are done; 2005 and 2008 are running.
 
