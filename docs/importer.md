@@ -139,6 +139,9 @@ Streaming services are never counted as distributors of films from before the st
 
 - The three years from the start are written to `planned_films.json`: title, studio, date, genre, budget, rating, director and the first
   six billed. Real grosses, reviews and awards are not. Films from studios that aren't in the mod are left out.
+- **Their directors.** A director who isn't among the 60 but made a film before the start is rated on that record with the measures above, against the 60, whose
+  own numbers don't change. A short record is pulled toward an ordinary director (half at two films), and with one film it is flagged as
+  estimated. They come with their own planned films (`attachedTo`) and can't be hired for others. A first-time director is left as a name, and the game gives them ordinary numbers in each save.
 - Cast members who weren't adults the year before release, or whose age is unknown, are left out.
 - When the structured source gives only a year, the date comes from the article: the American one if marked, else one without a
   place (a place alone is usually a festival), else the last.

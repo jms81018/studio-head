@@ -19,9 +19,9 @@ import { GENRES, type G } from './genres';
 import { Net } from './net';
 import { applyTopGrosses, fetchOpenings, fetchReissued, fetchTopGrosses } from './openings';
 import { rateNewActors, rateNewDirectors, selectArrivals, type Arrival } from './arrivals';
-import { select, type Candidate, type Selection } from './select';
+import { barred, select, type Candidate, type Selection } from './select';
 import { fetchFilms, fetchStreamingServices, fetchPeople, findPeople, type SourceFilm } from './sources';
-import { baseSpread, debutOf, rateActors, rateDirectors, summarize, type Rated } from './stats';
+import { baseSpread, debutOf, rateActors, rateDirectors, summarize, type PersonSummary, type Rated } from './stats';
 import { plannedFilms, slatePeople } from './slate';
 import { pickStudios, studioKey, rateStudios, type StudioChoice } from './studios';
 
@@ -166,8 +166,10 @@ async function main() {
   const naRated = rateNewActors(newActors, naSum, { endYear: END, feeYear: START, universe: ctx, base: spread });
   const ndRated = rateNewDirectors(newDirectors, ndSum, { endYear: END, base: spread });
 
+  /** Directors who come with one of the studios' upcoming films (6b). */
+  let xdSum = new Map<string, PersonSummary>();
   const person = (c: Candidate, r: Rated, kind: 'actor' | 'director', hidden: string[], arrives?: number) => {
-    const s = (kind === 'actor' ? [aSum, naSum] : [dSum, ndSum]).map((m) => m.get(c.id)).find((x) => x)!;
+    const s = (kind === 'actor' ? [aSum, naSum] : [dSum, ndSum, xdSum]).map((m) => m.get(c.id)).find((x) => x)!;
     const [first, ...rest] = c.person.name.replace(/\s*\(.*\)$/, '').split(' ');
     const estimated = [!c.person.gender && 'gender', !c.person.countries.length && 'nationality', !c.person.firstFilm && 'debutYear', c.person.born!.length <= 4 && 'birthYear'].filter(Boolean);
     return {
@@ -186,7 +188,7 @@ async function main() {
     ...actors.chosen.map((c) => person(c, aRated.get(c.id)!, 'actor', ACTOR_TRAITS)),
     ...newActors.map((c) => person(c, naRated.get(c.id)!, 'actor', ACTOR_TRAITS, c.arrives)),
   ] as unknown as Actor[];
-  const directorRecs = [...directors.chosen.map((c) => ({ c, r: dRated.get(c.id)!, at: undefined as number | undefined })), ...newDirectors.map((c) => ({ c: c as Candidate, r: ndRated.get(c.id)!, at: c.arrives as number | undefined }))].map(({ c, r, at }) => {
+  const directorRec = (c: Candidate, r: Rated, at?: number): Director => {
     const d = person(c, r, 'director', DIRECTOR_TRAITS, at) as unknown as Director;
     // The going rate for what they deliver: ask the game itself, with an open price.
     const probe = { ...ctx, currencyYears: { ...ctx.currencyYears, [PACK]: START } };
@@ -195,7 +197,8 @@ async function main() {
     d.salary = { base: Math.round(Math.min(hi!, market) / 1000) * 1000 };
     r.fee = d.salary.base;
     return d;
-  });
+  };
+  const directorRecs = [...directors.chosen.map((c) => ({ c, r: dRated.get(c.id)!, at: undefined as number | undefined })), ...newDirectors.map((c) => ({ c: c as Candidate, r: ndRated.get(c.id)!, at: c.arrives as number | undefined }))].map(({ c, r, at }) => directorRec(c, r, at));
 
   // 6. Film history: the best known and biggest films of each year from the chosen studios, crediting the people who are in.
   const inA = new Set(actors.chosen.map((c) => c.id));
@@ -220,7 +223,21 @@ async function main() {
   const theirs = coming.filter((f) => studioOf(f));
   const castPeople = new Map([...allPeople, ...(await fetchPeople(net, slatePeople(theirs).filter((id) => !allPeople.has(id))))]);
   const everyA = new Set([...inA, ...newActors.map((c) => c.id)]);
+  const visitorFame = fameAt(directorCredits, castPeople, START - 1, DIRECTOR_MIX);
   const everyD = new Set([...inD, ...newDirectors.map((c) => c.id)]);
+  // Their directors who didn't make the list but have a record: rated on it, against the ones who did, and tied to their own films.
+  const visiting: Candidate[] = [...new Set(theirs.flatMap((f) => f.directors.slice(0, 2)))].flatMap((id) => {
+    const p = castPeople.get(id);
+    const before = directorCredits.get(id)?.some((c) => c.film.year < START);
+    return p && before && !everyD.has(id) && !never.has(id) && !barred(p, START) ? [{ id, person: p, fame: visitorFame.get(id)!, later: 0, why: 'known name' as const }] : [];
+  });
+  xdSum = sumUp(visiting, directorCredits);
+  const xdRated = rateDirectors(visiting, new Map([...dSum, ...xdSum]), input, directors.chosen);
+  for (const c of visiting) {
+    const d = directorRec(c, xdRated.get(c.id)!);
+    directorRecs.push({ ...d, attachedTo: theirs.filter((f) => f.directors.slice(0, 2).includes(c.id)).map((f) => `${PACK}:film.${f.id.toLowerCase()}`), ext: { ...d.ext, ...(xdSum.get(c.id)!.credits.length < 2 ? { estimated: [...((d.ext?.estimated as string[]) ?? []), 'stats'] } : {}) } });
+    everyD.add(c.id);
+  }
   const planned = plannedFilms(theirs, {
     studioOf, partnersOf, people: castPeople, genreId, studioId: (k) => `${PACK}:studio.${slug(k)}`, filmId: (f) => `${PACK}:film.${f.id.toLowerCase()}`,
     known: (kind, id) => ((kind === 'actor' ? everyA : everyD).has(id) ? pid(kind, id) : undefined),
@@ -251,7 +268,7 @@ async function main() {
   write(join(work, 'ratings.txt'), ratingsReport(report));
   if (!existsSync(studioFile)) write(join(work, 'studios-suggested.json'), { _readme: 'Rename to studios.json to choose studios yourself: list them, merge labels with "aliases", set "tier" (major, mini_major, indie).', studios: picks.map((p) => ({ name: p.choice.name, tier: p.tier, aliases: [] })) });
 
-  console.log(`\n${actors.chosen.length} actors and ${directors.chosen.length} directors at the start, ${newActors.length} actors and ${newDirectors.length} directors arriving by ${END}, ${studios.length} studios, ${history.length} past films, ${planned.length} planned for ${START} to ${START + PLANNED_YEARS - 1} (${net.downloads} downloads, ${net.cached} from the cache).`);
+  console.log(`\n${actors.chosen.length} actors and ${directors.chosen.length} directors at the start, ${newActors.length} actors and ${newDirectors.length} directors arriving by ${END}, ${visiting.length} more directors with their own upcoming films, ${studios.length} studios, ${history.length} past films, ${planned.length} planned for ${START} to ${START + PLANNED_YEARS - 1} (${net.downloads} downloads, ${net.cached} from the cache).`);
   if (notFound.length) console.log(`Not found on the always-include list: ${notFound.join(', ')}`);
   const arriving = new Map([...newActors, ...newDirectors].map((c) => [c.person.name, c.arrives]));
   for (const r of [...actors.refused, ...directors.refused]) console.log(arriving.has(r.name) ? `${r.name} arrives in ${arriving.get(r.name)}: ${r.why}` : `Can't include ${r.name}: ${r.why}`);

@@ -189,6 +189,17 @@ describe('importer: choosing people and working out numbers', () => {
     const d = rateDirectors(directors, new Map(directors.map((c) => [c.id, summarize(c, crew.get(c.id)!, 2008, mid)])), input);
     const gaps = [...d.values()].map((r) => Math.max(...Object.values(r.genres)) - Math.min(...Object.values(r.genres))).sort((a, b) => a - b);
     expect(gaps[5]!).toBeGreaterThan(28);
+    // More directors can be rated against these without moving any of them, and a short record stays near ordinary.
+    const more = pick(crew, 40, 1).chosen.filter((c) => !directors.includes(c));
+    expect(more.length).toBeGreaterThan(3);
+    const sums = new Map([...directors, ...more].map((c) => [c.id, summarize(c, crew.get(c.id)!, 2008, mid)]));
+    expect(rateDirectors(directors, sums, input)).toEqual(d);
+    const one = { ...sums.get(more[0]!.id)!, credits: sums.get(more[0]!.id)!.credits.slice(0, 1) };
+    const x = rateDirectors(more, new Map([...sums, [more[0]!.id, one]]), input, directors);
+    expect(x.size).toBe(more.length);
+    const craft = [...spread.director.craft!].sort((p, q) => p - q);
+    const usual = quantile(craft, 0.5);
+    expect(Math.abs(x.get(more[0]!.id)!.now.craft! - usual)).toBeLessThanOrEqual(Math.max(usual - craft[0]!, craft.at(-1)! - usual) / 3 + 0.01);
   });
 });
 

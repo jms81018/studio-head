@@ -266,10 +266,10 @@ export function actorTags(s: PersonSummary, r: { action: number; comedy: number;
   return tags.slice(0, 4);
 }
 
-/** How directors compare on each stat, and their ranks (0–1) on the record behind them. */
-export function directorMeasures(list: readonly Candidate[], sums: ReadonlyMap<string, PersonSummary>) {
-  const ids = list.map((c) => c.id);
-  const by = new Map(list.map((c) => [c.id, c]));
+/** How directors compare on each stat, and their ranks (0–1) on the record behind them. `among`: who they are ranked against. */
+export function directorMeasures(list: readonly Candidate[], sums: ReadonlyMap<string, PersonSummary>, among: readonly Candidate[] = list) {
+  const ids = among.map((c) => c.id);
+  const by = new Map([...among, ...list].map((c) => [c.id, c]));
   const S = (id: string) => sums.get(id)!;
   const pct = (f: (id: string) => number) => { const p = percentiles(ids.map(f)); return (id: string) => p(f(id)); };
   const critic = pct((id) => S(id).critic);
@@ -292,14 +292,29 @@ export function directorMeasures(list: readonly Candidate[], sums: ReadonlyMap<s
 export const directorTag = (r: ReturnType<typeof directorMeasures>['rank'], id: string) =>
   r.critic(id) + r.awards(id) > 1.4 && r.box(id) < 0.75 ? 'auteur' : r.box(id) > 0.75 ? 'commercial' : r.films(id) > 0.6 ? 'craftsman' : 'journeyman';
 
-export function rateDirectors(list: readonly Candidate[], sums: ReadonlyMap<string, PersonSummary>, o: RateInput): Map<string, Rated> {
+/** One or two films don't prove much either way: a short record is mostly an ordinary director, a long one speaks for itself. */
+const outsider = (rated: number, ordinary: number, films: number) => ordinary + (rated - ordinary) * (films / (films + SHORT_RECORD));
+/** Films at which the record counts for half. */
+const SHORT_RECORD = 2;
+
+/**
+ * Directors' numbers. With `among`, the list is rated against that group instead of each other: the group's own ratings don't change,
+ * however many others are added (`sums` must hold both).
+ */
+export function rateDirectors(list: readonly Candidate[], sums: ReadonlyMap<string, PersonSummary>, o: RateInput, among: readonly Candidate[] = list): Map<string, Rated> {
   const cfg = o.universe.cfg;
-  const ids = list.map((c) => c.id);
-  const by = new Map(list.map((c) => [c.id, c]));
+  const ids = among.map((c) => c.id);
+  const by = new Map([...among, ...list].map((c) => [c.id, c]));
   const S = (id: string) => sums.get(id)!;
-  const pool = poolShare(sums.values());
-  const { measures, rank } = directorMeasures(list, sums);
-  const now = Object.fromEntries(Object.entries(measures).map(([k, m]) => [k, rankMap(ids, m, o.base.director[k]!)]));
+  const pool = poolShare(among.map((c) => S(c.id)));
+  const { measures, rank } = directorMeasures(list, sums, among);
+  // Someone outside the group gets the value of the place in it their record would earn. Nobody in the group moves.
+  const now = Object.fromEntries(Object.entries(measures).map(([k, m]) => {
+    const inside = rankMap(ids, m, o.base.director[k]!);
+    const place = percentiles(ids.map(m));
+    const spread = [...o.base.director[k]!].sort((a, b) => a - b);
+    return [k, new Map([...by.keys()].map((id) => [id, inside.get(id) ?? outsider(quantile(spread, place(m(id))), quantile(spread, 0.5), S(id).credits.length)]))];
+  }));
   const byFame = percentiles(ids.map((id) => by.get(id)!.fame.score));
   const fame = (id: string) => byFame(by.get(id)!.fame.score);
   return new Map(list.map((c) => {
