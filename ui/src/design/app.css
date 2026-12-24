@@ -346,3 +346,4 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 
 .universepage .panel { margin-top: 10px; } .unisplit { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; align-items: start; } .uniscroll { max-height: calc(100vh - 260px); overflow: auto; }
 .unifilm { padding: 8px 10px; border-top: 1px solid var(--line, #333); } .unifilm p { margin: 4px 0; } .moments .row { display: flex; gap: 6px; } .moments select { min-width: 0; flex: 1; }
+.pastdo { padding: 8px 0; } .pastdo .row { display: flex; justify-content: flex-start; gap: 6px; flex-wrap: wrap; }

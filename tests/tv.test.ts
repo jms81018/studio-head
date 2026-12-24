@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  absWeek, advanceWeek, contextFor, cutPrice, defaultBalance, endShow, gameContext, ledgerProfit, liveShows, makePilot, networksOn, pilotCost, playContext, readSaveFile, regularOptions, seasonOf, shopShow, showCap, showConcepts, showMood, showProblems, showrunners, startGame, toSaveFile, tvOn, viewersOf,
+  buyScript, changeRunner, decisionLine, filmOfShow, reviveQuote, reviveShow, scriptConcepts, absWeek, advanceWeek, contextFor, cutPrice, defaultBalance, endShow, gameContext, ledgerProfit, liveShows, makePilot, networksOn, pilotCost, playContext, readSaveFile, regularOptions, seasonOf, shopShow, showCap, showConcepts, showMood, showProblems, showrunners, startGame, toSaveFile, tvOn, viewersOf,
   type Game, type NewShow, type Show,
 } from '../engine';
 import { loadBase } from './helpers';
@@ -20,6 +20,9 @@ const start = (g: Game, n = idea(g)): Game => ({ ...g, play: makePilot(ctxOf(g),
 const force = (g: Game, over: Partial<Show>): Game => ({ ...g, play: { ...g.play, tv: { ...g.play.tv!, shows: [{ ...g.play.tv!.shows[0]!, ...over }] } } });
 const show = (g: Game) => g.play.tv!.shows[0]!;
 const season = (quality: number, order = 10, g = g0) => ({ n: 1, order, start: absWeek(g.play.date), quality, level: [], cost: 0, income: 0 });
+
+/** A game that has bought one script off the desk. */
+const held = (): Game => buyScript(gameContext(on, g0.world), g0, g0.play.desk.offers[0]!.pitch.script.id);
 
 describe('television', () => {
   it('is off, and a studio that makes no shows plays the same with it on', () => {
@@ -89,5 +92,46 @@ describe('television', () => {
     expect(viewersOf(ctxOf(g), { networkId: 'base:network.candlewick' }, 1, 2015)).toBeUndefined();
     expect(showMood(ctxOf(g), show(g))).toBeTruthy();
     expect(liveShows(g.play).length).toBe(1);
+  });
+
+  it('a film script we hold can become a show, and stops being a film', () => {
+    const g = held(), c = ctxOf(g), concept = scriptConcepts(g.play)[0]!, script = g.play.development[0]!.pitch.script;
+    const regulars = regularOptions(c, g.play, concept.genre).slice(0, 3).map((o) => o.actor.id);
+    const play = makePilot(c, g.play, { concept, networkId: 'base:network.goldcrown', regulars, scale: 1 });
+    expect(play.tv!.shows[0]).toMatchObject({ title: script.title, state: 'pilot' });
+    expect(play.development).toEqual([]);
+    expect(g.play.development).toHaveLength(1);
+    expect(showProblems(c, play, { concept, networkId: 'base:network.goldcrown', regulars, scale: 1 }).join()).toMatch(/script/);
+    // A planned film turned into a show is one of the big differences.
+    const planned = { ...g.play, development: [{ ...g.play.development[0]!, pitch: { ...g.play.development[0]!.pitch, script: { ...script, planId: 'x:film.plan' } } }] };
+    expect(decisionLine(makePilot(c, planned, { concept, networkId: 'base:network.goldcrown', regulars, scale: 1 }).decisions!.at(-1)!)).toMatch(/becomes a show, for Goldcrown/);
+  });
+  it('a new showrunner changes the next season, not this one', () => {
+    const g = force(start(g0), { state: 'air', made: 3, seasons: [season(60)] }), c = ctxOf(g);
+    const next = showrunners(c, g.play).find((r) => !r.busy)!.person.id, play = changeRunner(c, g.play, show(g).id, next);
+    expect(play.tv!.shows[0]).toMatchObject({ runnerId: next, seasons: [{ quality: 60 }] });
+    expect(play.tv!.shows[0]!.shift).not.toBe(0);
+    expect(play.cash).toBeLessThan(g.play.cash);
+    // There and back again: nothing gained.
+    expect(changeRunner(c, play, show(g).id, show(g).runnerId).tv!.shows[0]!.shift).toBeCloseTo(0);
+  });
+  it('a dead show can come back once, with whoever is free', () => {
+    const g = force(start(g0), { state: 'over', why: 'cancelled', moved: true, made: 10, seasons: [{ ...season(80), level: [2] }] }), c = ctxOf({ ...g, play: { ...g.play, bookings: [] } });
+    const src = { ...g.play, bookings: [] }, q = reviveQuote(c, src, show(g));
+    expect(q).toMatchObject({ missing: [] });
+    const back = reviveShow(c, src, show(g).id, 'base:network.nightlight');
+    expect(back.tv!.shows[0]).toMatchObject({ state: 'waiting', networkId: 'base:network.nightlight', revived: true });
+    expect(src.cash - back.cash).toBe(q.cost);
+    const later = weeks({ ...g, play: back }, 6);
+    expect(show(later)).toMatchObject({ state: 'ordered' });
+    expect(show(later).seasons).toHaveLength(2);
+    expect(reviveQuote(c, { ...src, tv: { ...src.tv!, shows: [{ ...show(g), revived: true }] } }, { ...show(g), revived: true }).problem).toMatch(/once/);
+    expect(reviveQuote(c, src, { ...show(g), seasons: [{ ...season(80), start: absWeek(g.play.date) - 700 }] }).problem).toMatch(/too long/);
+  });
+  it('a show can have its film, written to order under its name', () => {
+    const g = force(start(g0), { state: 'air', made: 10, seasons: [season(70)] }), play = filmOfShow(ctxOf(g), g.play, show(g).id, 'small');
+    expect(() => filmOfShow(ctxOf(g), play, show(g).id, 'small')).toThrow(/already/);
+    const got = weeks({ ...g, play }, 25).play;
+    expect(got.development.map((h) => h.pitch.script)).toMatchObject([{ title: `${show(g).title}: The Movie`, genre: show(g).genre }]);
   });
 });

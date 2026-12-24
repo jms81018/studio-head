@@ -16,11 +16,12 @@ import { marketFee } from './contracts';
 import { roleClash } from './desk';
 import { airMoments, keepPromises, premiereLift, showCharacters, type Moment } from './links';
 import type { SaveWorld } from '../save/save';
-import type { PlaySave } from './state';
+import type { CommissionScope, PlaySave } from './state';
+import { orderCommission } from './scripts';
 import { moneyText } from './text';
 import { poolCharacter } from './characters';
 
-export interface ShowConcept { id: string; title: string; genre: string; minutes: 30 | 60; premise: string; /** What the readers think: 1–100, near the truth. */ read: number }
+export interface ShowConcept { id: string; title: string; genre: string; minutes: 30 | 60; premise: string; /** One of our film scripts, to be made as a show. */ scriptId?: string; /** What the readers think: 1–100, near the truth. */ read: number }
 export interface Season {
   n: number;
   /** Episodes ordered, and the week the first one airs. */
@@ -55,6 +56,12 @@ export interface Show {
   ending?: true;
   /** Turned down or cancelled and offered to someone else once. */
   moved?: true;
+  /** Brought back from the dead once. */
+  revived?: true;
+  /** What a change of showrunner or a lost regular does to the next season (hidden). */
+  shift?: number;
+  /** The film ordered from it. */
+  film?: true;
   why?: 'passed' | 'cancelled' | 'pulled' | 'ended';
   /** Episodes already sold for reruns. */
   sold: number;
@@ -91,7 +98,12 @@ export function showConcepts(ctx: SimContext, play: PlaySave): ShowConcept[] {
     return { id: `${key}.${i}`, title, genre, minutes, premise, read: Math.round(clamp(dice.normal(55, 13), 20, 95)) };
   }).filter((c) => !used.has(c.title));
 }
-const conceptWorth = (play: PlaySave, c: Pick<ShowConcept, 'id' | 'read'>) => clamp(c.read + new Rng(`${play.saveSeed}:tvconcept:${c.id}`).normal(0, 7), 10, 98);
+/** Film scripts we hold, which could be shows instead. */
+export function scriptConcepts(play: PlaySave): ShowConcept[] {
+  return play.development.map(({ pitch: { script } }) => ({ id: `script:${script.id}`, scriptId: script.id, title: script.title, genre: script.genre, minutes: 60 as const, premise: script.logline,
+    read: Math.round(clamp(script.quality + new Rng(`${play.saveSeed}:tvread:${script.id}`).normal(0, 7), 20, 95)) }));
+}
+const conceptWorth = (play: PlaySave, c: Pick<ShowConcept, 'id' | 'read' | 'scriptId'>) => play.development.find((h) => c.scriptId && h.pitch.script.id === c.scriptId)?.pitch.script.quality ?? clamp(c.read + new Rng(`${play.saveSeed}:tvconcept:${c.id}`).normal(0, 7), 10, 98);
 
 export function showrunners(ctx: SimContext, play: PlaySave): { person: Executive; busy: boolean; known?: number }[] {
   const y = play.date.year, busy = new Set(liveShows(play).map((s) => s.runnerId));
@@ -137,6 +149,7 @@ export function showProblems(ctx: SimContext, play: PlaySave, n: NewShow): strin
   if (!net || !networksOn(ctx, play.date.year).includes(net)) out.push('Pick a network.');
   if (new Set(n.regulars).size !== ctx.cfg.tv.regulars) out.push(`Cast ${ctx.cfg.tv.regulars} different regulars.`);
   const free = new Set(regularOptions(ctx, play, n.concept.genre).map((o) => o.actor.id));
+  if (n.concept.scriptId && !play.development.some((h) => h.pitch.script.id === n.concept.scriptId)) out.push('We no longer have that script.');
   if (n.regulars.some((id) => !free.has(id))) out.push('Someone in the cast isn’t free for the pilot.');
   const chosen = Object.values(n.characters ?? {}), may = chosen.length ? new Set(showCharacters(ctx, play).map((c) => c.id)) : undefined;
   if (may && (chosen.some((id) => !may.has(id)) || new Set(chosen).size < chosen.length)) out.push('One of those characters can’t be in this show.');
@@ -173,6 +186,12 @@ export function makePilot(ctx: SimContext, src: PlaySave, n: NewShow): PlaySave 
   // The first season's quality is settled when the pilot is shot; the concept's worth goes with it.
   show.seasons = [{ n: 1, order: 0, start: 0, quality: quality(ctx, play, show, conceptWorth(play, n.concept), 1), level: [], cost: 0, income: 0 }];
   tv.shows.push(show);
+  // A film script made as a show is no longer a film.
+  const script = play.development.find((h) => n.concept.scriptId && h.pitch.script.id === n.concept.scriptId)?.pitch.script;
+  if (script) {
+    play.development = play.development.filter((h) => h.pitch.script !== script);
+    if (script.planId) play.decisions = [...(play.decisions ?? []), { week: now, by: 'you', do: 'show', filmId: script.planId, title: script.title, now: ctx.db.networks[n.networkId]!.name }];
+  }
   book(play, show, now, now + ctx.cfg.tv.pilot.weeks);
   return play;
 }
@@ -184,7 +203,7 @@ function quality(ctx: SimContext, play: PlaySave, s: Show, concept: number, n: n
 /** The next season: near the last one, tiring with age. */
 function nextQuality(ctx: SimContext, play: PlaySave, s: Show): number {
   const c = ctx.cfg.tv.quality, last = seasonOf(s)!, n = last.n + 1;
-  return clamp(last.quality + new Rng(`${play.saveSeed}:tvq:${s.id}:${n}`).normal(n === 2 ? 1 : 0, c.seasonSd) - (n > c.tiresAfter ? c.tires : 0), 5, 98);
+  return clamp(last.quality + new Rng(`${play.saveSeed}:tvq:${s.id}:${n}`).normal(n === 2 ? 1 : 0, c.seasonSd) - (n > c.tiresAfter ? c.tires : 0) + (s.shift ?? 0), 5, 98);
 }
 
 function startSeason(ctx: SimContext, play: PlaySave, s: Show, q: number) {
@@ -192,7 +211,7 @@ function startSeason(ctx: SimContext, play: PlaySave, s: Show, q: number) {
   const start = k.may ? absWeek({ year: play.date.year, week: ctx.cfg.tv.fall }) : now + k.wait;
   const season: Season = { n, order: k.order, start, quality: q, level: [], cost: 0, income: 0 };
   s.seasons = n === 1 ? [season] : [...s.seasons, season];
-  s.state = 'ordered'; delete s.answer;
+  s.state = 'ordered'; delete s.answer; delete s.shift;
   book(play, s, start - ctx.cfg.tv.shootAhead, start + k.order + 2);
 }
 
@@ -233,6 +252,57 @@ export function shopShow(ctx: SimContext, src: PlaySave, id: string, networkId: 
   if (!s || s.state !== 'passed' || s.moved) throw new Error('That show has nowhere left to go.');
   if (networkId === s.networkId || !networksOn(ctx, play.date.year).some((n) => n.id === networkId)) throw new Error('Pick another network.');
   s.networkId = networkId; s.moved = true; s.state = s.made ? 'waiting' : 'pilot'; s.answer = absWeek(play.date) + 4;
+  return play;
+}
+
+// ─── Changing our minds (docs/proposals/what-if.md, W6) ─────────────────────
+
+const showIn = (play: PlaySave, id: string) => { const s = play.tv!.shows.find((x) => x.id === id); if (!s) throw new Error('No such show.'); return s; };
+export const runnerPrice = (ctx: SimContext, s: Show, year: number) => Math.round(episodeCost(ctx, s, year) * ctx.cfg.tv.change.runner);
+/** Put someone else in charge (or nobody). They start with the next season. */
+export function changeRunner(ctx: SimContext, src: PlaySave, id: string, runnerId: string | undefined): PlaySave {
+  const play = copy(src), s = showIn(play, id), price = runnerPrice(ctx, s, play.date.year);
+  if (s.state === 'over' || s.state === 'pilot' || !s.made) throw new Error('Showrunners change between seasons, once a show is on the air.');
+  if (s.runnerId === runnerId) throw new Error('They already run it.');
+  if (runnerId && !showrunners(ctx, play).some((r) => r.person.id === runnerId && !r.busy)) throw new Error('That showrunner is busy.');
+  if (price > play.cash) throw new Error('Not enough cash to settle with the old one.');
+  s.shift = (s.shift ?? 0) + ctx.cfg.tv.quality.runner * (runnerSkill(ctx, play, runnerId) - runnerSkill(ctx, play, s.runnerId));
+  if (runnerId) s.runnerId = runnerId; else delete s.runnerId;
+  money(play, -price);
+  return play;
+}
+
+/** What bringing a dead show back would take. */
+export function reviveQuote(ctx: SimContext, play: PlaySave, s: Show): { cost: number; missing: string[]; problem?: string } {
+  const now = absWeek(play.date), last = seasonOf(s), c = ctx.cfg.tv.change;
+  const missing = s.regulars.filter((id) => { const a = ctx.db.actors[id]; return !a || !isWorking(ctx.cfg, a, play.date.year) || !!roleClash(ctx, play, id, now, now + ctx.cfg.tv.pilot.weeks, 'lead'); });
+  const cost = Math.round(episodeCost(ctx, s, play.date.year) * c.revive);
+  const others = new Set(liveShows(play).flatMap((x) => Object.values(x.characters ?? {})));
+  const problem = s.state !== 'over' || !s.made ? 'Only a show that has been on the air can come back.' : s.revived ? 'It has been brought back once already.'
+    : last && now - (last.start + last.level.length) > c.years * 52 ? 'It has been gone too long.' : liveShows(play).length >= showCap(ctx, play) ? 'The studio already runs all the shows it can.'
+      : missing.length === s.regulars.length ? 'Nobody from the cast is free.' : Object.values(s.characters ?? {}).some((x) => others.has(x)) ? 'One of its characters is in another show now.' : cost > play.cash ? 'Not enough cash.' : undefined;
+  return { cost, missing, ...(problem ? { problem } : {}) };
+}
+/** Offer a dead show to a network. They decide on how it did, and on whether it suits them. */
+export function reviveShow(ctx: SimContext, src: PlaySave, id: string, networkId: string): PlaySave {
+  const play = copy(src), s = showIn(play, id), q = reviveQuote(ctx, play, s);
+  if (q.problem) throw new Error(q.problem);
+  if (!networksOn(ctx, play.date.year).some((n) => n.id === networkId)) throw new Error('Pick a network.');
+  s.shift = (s.shift ?? 0) - q.missing.length * ctx.cfg.tv.change.perMissing;
+  s.regulars = s.regulars.filter((x) => !q.missing.includes(x));
+  if (s.characters) s.characters = Object.fromEntries(Object.entries(s.characters).filter(([p]) => s.regulars.includes(p)));
+  Object.assign(s, { networkId, state: 'waiting', answer: absWeek(play.date) + 4, revived: true, moved: true });
+  delete s.why; delete s.ending;
+  money(play, -q.cost);
+  return play;
+}
+
+/** The film of a show: a script written to order, under its name. */
+export function filmOfShow(ctx: SimContext, src: PlaySave, id: string, scope: CommissionScope): PlaySave {
+  const s = src.tv?.shows.find((x) => x.id === id);
+  if (!s?.made || s.film) throw new Error(s?.film ? 'That film has been ordered already.' : 'It has to have been on the air first.');
+  const play = copy(orderCommission(ctx, src, { genre: s.genre, scope }, `${s.title}: The Movie`));
+  showIn(play, id).film = true;
   return play;
 }
 

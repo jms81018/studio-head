@@ -82,7 +82,7 @@ export function worldTimeline(packBase: SimContext, ctx: SimContext, play: PlayS
   }
   // Planned films, and ideas somebody made.
   const released = new Map(world.films.map((f) => [f.planId ?? f.id, f]));
-  const gone = new Set((play.decisions ?? []).filter((d) => d.week <= now && d.by === 'you' && (d.do === 'cancel' || (d.do === 'pass' && !d.now))).map((d) => d.filmId));
+  const gone = new Set((play.decisions ?? []).filter((d) => d.week <= now && d.by === 'you' && (d.do === 'cancel' || d.do === 'show' || (d.do === 'pass' && !d.now))).map((d) => d.filmId));
   // A rival's change of mind stays quiet until the week it falls.
   const coming = new Set((play.decisions ?? []).filter((d) => d.week > now).map((d) => d.filmId));
   if (play.planned) for (const id of new Set([...Object.keys(packBase.db.planned_films), ...Object.keys(ctx.db.planned_films)])) {

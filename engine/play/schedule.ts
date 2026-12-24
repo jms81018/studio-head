@@ -60,7 +60,8 @@ export function filmCap(ctx: SimContext, studio: Pick<Studio, 'tier'> & { id?: s
   if (!p?.enabled || !studio?.id) return usual;
   // A studio with a real slate has room for most of it. Fixed for the whole game, also after the slate runs out.
   const films = Object.values(ctx.db.planned_films);
-  const years = new Set(films.map((f) => f.year)).size;
+  // The pack's own years: a later idea that somebody makes must not stretch the slate.
+  const years = ctx.planYears?.size ?? new Set(films.map((f) => f.year)).size;
   const own = films.filter((f) => ownsPlanned(ctx.db, studio.id!, f)).length;
   return years ? Math.max(usual, Math.min(p.own.capMax, Math.round((own / years) * p.own.capShare))) : usual;
 }

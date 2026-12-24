@@ -325,3 +325,17 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
   most 10 hype points either way, for a premiere at most 15% of its viewers. The player chooses how much a film leans on it (homework).
 - **The effect is off** (`tv.links.enabled`), as is television itself, until the owner has seen it measured. It replaces the character pool's
   separate popularity and crossover step. The estimates, the hype meter and opening night read the same stored figure.
+
+## What If step W6: shows (built, off with television)
+
+- **Film to show:** any film script we hold can be shot as a pilot instead. Its hidden quality goes with it, and it stops being a film. For a
+  planned film this is logged as one of the big differences.
+- **Show to film:** once a show has aired we can order its film, once. It is an ordinary commissioned script at the ordinary price.
+- **New showrunner:** settling costs half an episode. The change counts from the next season, by the difference in what they are worth.
+- **Revival:** a dead show can be offered to one network, once, within ten years, for three quarters of an episode. Regulars who aren't free are gone, and
+  each one missed costs quality. The network decides as for any renewal.
+
+## Film limit under changed history (fault fixed)
+
+- A studio's film limit comes from the years its pack's slate covers. When a rival made a later "possible" film, those years were counted too
+  and the limit fell. It now uses the pack's own years only. Nothing that is switched on was affected.

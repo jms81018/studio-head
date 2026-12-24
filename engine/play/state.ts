@@ -230,6 +230,8 @@ export interface Commission {
   ordered: GameDate;
   /** Absolute week the script arrives. */
   due: number;
+  /** The film of one of our shows: its title is settled. */
+  title?: string;
 }
 
 /** Money by calendar year, as it actually moved. */
@@ -255,7 +257,7 @@ export interface Decision {
   /** Absolute week it was decided. */
   week: number;
   by: 'you' | 'rival' | 'scenario';
-  do: 'cast' | 'crew' | 'cancel' | 'pass' | 'move' | 'studio' | 'make';
+  do: 'cast' | 'crew' | 'cancel' | 'pass' | 'move' | 'studio' | 'make' | 'show';
   filmId: string;
   title: string;
   /** People, studios or dates, as words. */

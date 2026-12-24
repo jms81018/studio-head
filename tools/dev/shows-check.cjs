@@ -39,6 +39,19 @@ require('fs').mkdirSync(out, { recursive: true });
   await btn('Make it the last season').click();
   must(await btn('Carry on after all').count() === 1, 'the end can be planned');
   await page.screenshot({ path: out + 'shows-2-air.png' });
+  // End it, bring it back, and order its film.
+  await page.evaluate(async () => {
+    const src = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\/game\/store\.ts/.test(n));
+    const { useGame } = await import(src), s = useGame.getState().save, x = s.tv.shows[0];
+    useGame.setState({ save: { ...s, bookings: s.bookings.filter((b) => b.filmId !== x.id), tv: { ...s.tv, shows: [{ ...x, state: 'over', why: 'cancelled' }] } } });
+  });
+  await page.locator('.showsplit .namelink').first().click();
+  await page.screenshot({ path: out + 'shows-4-past.png' });
+  await btn(/^Order the film/).click();
+  must(await btn(/^Order the film/).count() === 0, 'the film is ordered once');
+  await page.getByLabel(/^Bring .* back on$/).selectOption({ index: 1 });
+  await btn('Bring it back').click();
+  must(await page.locator('.showcard').count() === 1, 'a dead show can come back');
   await btn('Finances').click();
   must(/Making shows/.test(await page.locator('body').innerText()), 'the books have lines for television');
   await page.screenshot({ path: out + 'shows-3-books.png' });

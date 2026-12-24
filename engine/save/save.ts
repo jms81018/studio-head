@@ -137,7 +137,7 @@ const PlaySaveSchema = z.object({
   moved: z.array(z.object({ planId: z.string(), studioId: z.string(), year: z.number().int(), week: z.number().int() })).optional(),
   taken: z.array(z.string()).optional(),
   decisions: z.array(z.object({
-    week: z.number().int(), by: z.enum(['you', 'rival', 'scenario']), do: z.enum(['cast', 'crew', 'cancel', 'pass', 'move', 'studio', 'make']), filmId: z.string(), title: z.string(),
+    week: z.number().int(), by: z.enum(['you', 'rival', 'scenario']), do: z.enum(['cast', 'crew', 'cancel', 'pass', 'move', 'studio', 'make', 'show']), filmId: z.string(), title: z.string(),
     was: z.string().optional(), now: z.string().optional(), scenario: z.string().optional(),
   })).optional(),
   bids: z.array(z.object({ planId: z.string(), level: z.enum(['low', 'ask', 'high']), price: z.number(), week: z.number().int() })).optional(),
@@ -158,7 +158,7 @@ const PlaySaveSchema = z.object({
   focusLearned: z.record(z.string(), z.number()).optional(),
   commissions: z.array(z.object({
     id: z.string(), genre: z.string(), scope: z.enum(['small', 'standard', 'big']), director: z.object({ id: z.string(), fee: z.number() }).optional(),
-    fee: z.number(), ordered: GameDate, due: z.number().int(),
+    fee: z.number(), ordered: GameDate, title: z.string().optional(), due: z.number().int(),
   })).optional(),
   verdicts: z.array(z.object({ characterId: z.string(), personId: z.string(), value: z.number(), week: z.number().int(), title: z.string() })).optional(),
   screenTests: z.array(z.string()).optional(),
@@ -173,7 +173,7 @@ const PlaySaveSchema = z.object({
     next: z.number().int(), known: z.array(z.string()), flows: z.array(z.object({ week: z.number().int(), amount: z.number(), showId: z.string() })),
     shows: z.array(z.object({
       id: z.string(), title: z.string(), genre: z.string(), minutes: z.union([z.literal(30), z.literal(60)]), premise: z.string(), networkId: z.string(), runnerId: z.string().optional(), regulars: z.array(z.string()), characters: z.record(z.string(), z.string()).optional(), scale: z.number(),
-      state: z.enum(['pilot', 'passed', 'ordered', 'air', 'waiting', 'over']), answer: z.number().int().optional(), price: z.number(), ending: z.literal(true).optional(), moved: z.literal(true).optional(),
+      state: z.enum(['pilot', 'passed', 'ordered', 'air', 'waiting', 'over']), answer: z.number().int().optional(), price: z.number(), ending: z.literal(true).optional(), revived: z.literal(true).optional(), shift: z.number().optional(), film: z.literal(true).optional(), moved: z.literal(true).optional(),
       why: z.enum(['passed', 'cancelled', 'pulled', 'ended']).optional(), sold: z.number().int(), made: z.number().int(),
       seasons: z.array(z.object({ n: z.number().int(), order: z.number().int(), start: z.number().int(), quality: z.number(), level: z.array(z.number()), viewers: z.number().optional(), cost: z.number(), income: z.number(), pulled: z.literal(true).optional(), who: z.array(z.string()).optional(),
         moments: z.array(z.object({ kind: z.enum(['guest', 'crossover', 'death', 'cliffhanger', 'leads_into']), ep: z.number().int(), who: z.string().optional(), with: z.string().optional(), personId: z.string().optional(), fee: z.number().optional(), done: z.literal(true).optional() })).optional() })),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  absWeek, advanceWeek, combinePackSources, contextFor, defaultBalance, driftRivals, gameContext, loadPacks, memoryPackSource, passProject, playContext, rivalSlate, readSaveFile, startGame, toSaveFile, worldTimeline,
+  absWeek, advanceWeek, combinePackSources, contextFor, defaultBalance, driftRivals, filmCap, gameContext, loadPacks, memoryPackSource, passProject, playContext, rivalSlate, readSaveFile, startGame, toSaveFile, worldTimeline,
   type Game, type SimContext, type WorldHistory,
 } from '../engine';
 import { fsPackSource } from '../platform/node/fsPackSource';
@@ -42,6 +42,21 @@ const changed = (level: WorldHistory, seed: string) => new Set(driftRivals(on, l
 
 describe('rivals changing their minds', () => {
   it('loads without complaints', () => expect(res.issues.filter((i) => i.severity !== 'info')).toEqual([]));
+
+  it('leaves our film limit alone, whatever they make and move', async () => {
+    // Ideas from far later years, all made.
+    const many = await load(files({ 'planned_films.json': Array.from({ length: 60 }, (_, i) => film(`r${i}`, i, i % 2 ? { studioId: ME } : {})), 'film_ideas.json': Array.from({ length: 12 }, (_, i) => film(`far${i}`, i, { year: 2014 + i })) }));
+    const cfg = structuredClone(defaultBalance);
+    cfg.boxOffice.plannedFilms!.enabled = true;
+    const before = contextFor(many, cfg), all = structuredClone(cfg);
+    all.boxOffice.plannedFilms!.drift.enabled = true;
+    all.boxOffice.plannedFilms!.drift.levels.chaos.ideas = 1;
+    const ctx = contextFor(many, all), g = startGame(ctx, ME, 2008, 'cap', undefined, { history: 'chaos' });
+    const now = playContext(gameContext(ctx, g.world), g.play);
+    expect(Object.values(now.db.planned_films).some((f) => f.year > 2020)).toBe(true);
+    expect(filmCap(now, now.db.studios[ME])).toBe(filmCap(before, before.db.studios[ME]));
+    expect(filmCap(before, before.db.studios[ME])).toBeGreaterThan(cfg.production.maxInProgress[before.db.studios[ME]!.tier]);
+  });
 
   it('at zero is the same game as without it, apart from the setting', () => {
     const a = run(off, startGame(off, ME, 2008, 'z'), 30);

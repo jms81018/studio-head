@@ -372,6 +372,8 @@ export const BalanceConfig = z.object({
     viewers: z.object({ par: z.number(), perPoint: z.number(), taste: z.number(), slotSd: z.number(), draw: z.number(), settle: z.number(), weekSd: z.number() }),
     pull: z.object({ after: z.number().int(), below: z.number(), chance: z.number() }), renew: z.object({ need: z.number(), patience: z.number(), perCut: z.number(), steep: z.number() }),
     abroad: z.number(), reruns: z.object({ from: z.number().int(), perEpisode: z.number(), quarters: z.number().int(), finale: z.number() }), fame: z.object({ perLevel: z.number(), max: z.number() }),
+    /** W6. A new showrunner costs this share of an episode; a revival this many episodes, within so many years, and each regular who doesn't come back costs quality. */
+    change: z.object({ runner: z.number(), revive: z.number(), years: z.number(), perMissing: z.number() }),
     /** Big moments: how many a season, a guest's fee against a regular's, and what each adds to that week's viewers. */
     moments: z.object({ max: z.number().int(), guestFee: z.number(), lift: z.record(z.string(), z.number()) }),
     /** T2, between titles: most hype points either way, most of a premiere, weeks until it's forgotten, a setup paid off or broken, and how much a story leans on the last one. */

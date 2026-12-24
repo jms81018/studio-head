@@ -140,7 +140,7 @@ export function commissionProblems(ctx: SimContext, play: PlaySave, req: Commiss
 }
 
 /** Order a script. The fee is paid now; the script arrives some weeks later. Returns a new save. */
-export function orderCommission(ctx: SimContext, play: PlaySave, req: CommissionRequest): PlaySave {
+export function orderCommission(ctx: SimContext, play: PlaySave, req: CommissionRequest, title?: string): PlaySave {
   const problems = commissionProblems(ctx, play, req);
   if (problems.length) throw new Error(problems.join(' '));
   const q = commissionQuote(ctx, play, req);
@@ -150,7 +150,7 @@ export function orderCommission(ctx: SimContext, play: PlaySave, req: Commission
   const commission: Commission = {
     id, genre: req.genre, scope: req.scope, fee: q.fee, ordered: play.date,
     due: absWeek(play.date) + rng.int(q.weeks[0], q.weeks[1]),
-    ...(req.directorId && q.directorFee !== undefined ? { director: { id: req.directorId, fee: q.directorFee } } : {}),
+    ...(req.directorId && q.directorFee !== undefined ? { director: { id: req.directorId, fee: q.directorFee } } : {}), ...(title ? { title } : {}),
   };
   const ledger = play.ledger.map((l) => ({ ...l }));
   let year = ledger.find((l) => l.year === play.date.year);
@@ -173,7 +173,7 @@ export function deliverCommissions(ctx: SimContext, play: PlaySave, date: GameDa
     const rng = new Rng(`${play.saveSeed}:commission:${c.id}:script`);
     const pitch = generatePitch(ctx, rng, c.genre, { qualityShift: deskQualityShift(ctx, play), avoidWords });
     const scope = ctx.cfg.scriptSupply.commission.scopes[c.scope];
-    const script = { ...pitch.script, scope };
+    const script = { ...pitch.script, scope, ...(c.title ? { title: c.title } : {}) };
     const genre = ctx.db.genres[c.genre]!;
     delivered.push({
       pitch: { ...pitch, script }, price: c.fee, budgetNeeded: Math.round(budgetNeeded(ctx, genre, scope, date.year)),

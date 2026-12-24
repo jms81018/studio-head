@@ -31,6 +31,7 @@ export function decisionLine(d: Decision): string {
     case 'pass': return `We passed on ${t}${d.now ? `, and ${d.now} is making it` : '. Nobody made it'}.`;
     case 'move': return `${t} opens in ${d.now}${d.was ? ` instead of ${d.was}` : ''}.`;
     case 'studio': return `${d.now} makes ${t}${d.was ? ` instead of ${d.was}` : ''}.`;
+    case 'show': return `${t} becomes a show${d.now ? `, for ${d.now}` : ''}.`;
     case 'make': return `${t} gets made${d.now ? `, for ${d.now}` : ''}.`;
   }
 }
