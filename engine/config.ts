@@ -357,6 +357,12 @@ export const BalanceConfig = z.object({
   characters: z.object({
     popularity: z.object({ likedAt: z.number(), perPoint: z.number().min(0), cameoShare: z.number().min(0).max(1), fadePerYear: z.number().min(0), fadeFloor: z.number().min(0).max(100) }),
   }),
+  rights: z.object({
+    /** Memos this many weeks before our own rights end, then every week for the last few. */ warnWeeks: z.array(z.number().int().min(1)), lastWeeks: z.number().int().min(0),
+    /** Memos this many years before something of ours becomes public domain. */ publicWarnYears: z.array(z.number().int().min(1)),
+    /** US rule by calendar year: protected for `years` after publication, free the January after. */
+    publicDomain: z.object({ terms: z.array(z.object({ from: z.number().int(), years: z.number().int().min(0) })).min(1) }),
+  }),
   story: z.object({
     /** Chance a set leak also gives away a moment you booked (words only). */ spoilerShare: z.number().min(0).max(1),
     kindShare: z.number().min(0).max(1),

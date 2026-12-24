@@ -257,6 +257,8 @@ export const Character = z.object({
   /** The character's apparent age; actors far outside it fit worse (version 1.1). */
   playingAge: z.object({ min: z.number().int().min(0).max(120), max: z.number().int().min(0).max(120) }).optional(),
   firstAppearance: Year.optional(),
+  /** What came into the character when: name, look, powers, companions. Each becomes free on its own date. */
+  versions: z.array(z.object({ name: z.string().min(1), year: Year, /** The exact year it is free, when the usual rule is wrong. */ publicFrom: Year.optional() })).default([]),
   /** State at the start of the database; play changes it in the save (version 1.1). */
   startState: z.object({
     status: z.enum(CHARACTER_STATUS).default('alive'),
@@ -319,6 +321,8 @@ export const Property = z.object({
   /** A rights holder, or a studio for its own originals. */
   holderId: Id,
   firstYear: Year,
+  /** The exact year it becomes public domain, when the usual rule (balance.json, rights.publicDomain) is wrong. */
+  publicFrom: Year.optional(),
   /** Popularity over time: year → 0–100, interpolated between years. */
   popularity: z.record(z.string().regex(/^\d{4}$/, 'a four-digit year'), Score).default({}),
   /** Fans: how many (size) and how much they care (intensity). */
@@ -342,6 +346,27 @@ export const Property = z.object({
   ext: Ext,
 });
 export type Property = z.infer<typeof Property>;
+
+/** Who may use a property, beyond its starting film rights: by medium, for some characters only, or as a distributor (rights.json). */
+export const RightsGrant = z.object({
+  id: Id,
+  propertyId: Id,
+  /** Only these characters. Empty: everything in the property. */
+  characters: z.array(Id).default([]),
+  studioId: Id,
+  media: z.array(z.enum(['film', 'television', 'animation', 'games', 'merchandise'])).min(1).default(['film']),
+  kind: z.enum(['owned', 'license', 'option', 'shared', 'distribution']).default('license'),
+  from: Year,
+  /** The last year it holds. Left out: until something ends it. */
+  until: Year.optional(),
+  /** Goes back to the owner if no film starts shooting for this many years. */
+  useItOrLoseItYears: z.number().int().min(1).max(50).optional(),
+  /** Where the entry comes from. */
+  source: z.string().optional(),
+  confidence: z.enum(['sourced', 'unclear']).default('sourced'),
+  ext: Ext,
+});
+export type RightsGrant = z.infer<typeof RightsGrant>;
 
 export const Arc = z.object({
   id: Id,

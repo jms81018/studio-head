@@ -584,6 +584,11 @@
   },
   "_characters": "The character pool. Popularity is SHOWN ONLY: it touches no result. After a film it moves perPoint for each audience point above or below likedAt, times the film's reach (square root of its share of the year's biggest film; a cameo counts cameoShare). Gains shrink near 100. An unused year costs fadePerYear, down to fadeFloor.",
   "characters": { "popularity": { "likedAt": 60, "perPoint": 1.2, "cameoShare": 0.2, "fadePerYear": 1, "fadeFloor": 20 } },
+  "rights": {
+    "_readme": "Character rights (docs/proposals/rights.md). warnWeeks: memos before our own rights end, then weekly for lastWeeks. publicWarnYears: memos before something of ours becomes free. publicDomain.terms: from that calendar year, a work is protected for so many years after publication and is free the January after. The 95-year term (in force from 1999) is why nothing new became free between 1999 and 2018.",
+    "warnWeeks": [104, 52, 26, 13], "lastWeeks": 4, "publicWarnYears": [5, 3, 1],
+    "publicDomain": { "terms": [{ "from": 0, "years": 56 }, { "from": 1963, "years": 75 }, { "from": 1999, "years": 95 }] }
+  },
   "story": {
     "_readme": "Booking the story (docs/proposals/story.md, S1): what a script's own draft looks like. None of it changes a film. kindShare: how often a script whose words don't say so still is some kind of story (heist, slasher). sizes: slots per segment, first row whose `below` is above the scope. empty: chance the draft leaves an extra middle slot or the credits open. weights: how a draft picks (made for this kind of story, at home in the genre, fits any film; style = how strongly a quick fill leans). hint: skill from which an actor is right for a moment, or fine.",
     "kindShare": 0.6, "spoilerShare": 0.5,

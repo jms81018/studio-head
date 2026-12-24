@@ -300,7 +300,7 @@ Next actions:
       **Main menu**: **built** (marquee logo A, Continue card, star photo). **Player character**: **built**; plan in
       `docs/proposals/player-character.md` (approved, including producers and executives; background bonuses and casting yourself
       stay proposals; rivals can't hire you).
-      **Character pool** (any character in any part, crossovers, profiles, rights): `docs/proposals/character-pool.md`, **approved; choosing, creating, profiles, the lock and the editor tab are built**: the half
+      **Character pool** (any character in any part, crossovers, profiles, rights): `docs/proposals/character-pool.md`, **approved; choosing, creating, profiles, the lock, the editor tab and rights R1 and R2 are built**: the half
       without money effects after the player character, then contracts, then buying rights with popularity and crossover effects.
       Rights and public domain in full: `docs/proposals/rights.md`, **approved** (stages R1 to R8; money stages measured and shown first).
       **Seven producing companies** join the 2008 mod in the slate step (`docs/proposals/real-slate.md`).

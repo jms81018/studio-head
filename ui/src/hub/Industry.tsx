@@ -9,6 +9,7 @@ import { SortHead, Stat } from '../components/bits';
 import { dateLabel, money } from '../game/format';
 import { ctxOf, gameOf, useGame } from '../game/store';
 import { PersonLink } from './Talent';
+import { RightsMap } from './RightsMap';
 
 export const TIER: Record<string, string> = { major: 'Major', mini_major: 'Mini-major', indie: 'Independent' };
 const FILMS_SHOWN = 20;
@@ -38,6 +39,7 @@ export function Industry() {
   const save = g.save!;
   const game = gameOf(g)!;
   const [year, setYear] = useState(save.date.year);
+  const [tab, setTab] = useState<'studios' | 'rights'>('studios');
   const [sort, setSort] = useState('gross');
   const { rows, feuds, signed } = useMemo(() => {
     const signedBy = new Map<string, Set<string>>();
@@ -54,13 +56,16 @@ export function Industry() {
     <div className="h-sheet h-page industry">
       <div className="h-sheet-head">
         <h1>Industry</h1>
+        <div className="tabs" role="tablist">{([['studios', 'Studios'], ['rights', 'Rights']] as const).map(([t, l]) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{l}</button>)}</div>
+        {tab === 'studios' && <>
         <span className="calyear">
           <button className="h-btn ghost" onClick={() => setYear(year - 1)} disabled={year <= 1970} aria-label="Year before">←</button>
           <b>{year}</b>
           <button className="h-btn ghost" onClick={() => setYear(year + 1)} disabled={now} aria-label="Year after">→</button>
         </span>
-        <span className="sub">{now ? 'So far this year. Films still playing count what they have taken to date.' : 'The full year.'}</span>
+        <span className="sub">{now ? 'So far this year. Films still playing count what they have taken to date.' : 'The full year.'}</span></>}
       </div>
+      {tab === 'rights' ? <RightsMap /> : <>
       <table className="h-table num">
         <thead><tr>
           <th title="By domestic box office">#</th><th>Studio</th><th>Known for</th>
@@ -88,7 +93,7 @@ export function Industry() {
           );
         })}</tbody>
       </table>
-      <p className="fin-note">What the trades can see. Rivals keep their costs and cash to themselves. Click a studio for its films, dates and your history with it.</p>
+      <p className="fin-note">What the trades can see. Rivals keep their costs and cash to themselves. Click a studio for its films, dates and your history with it.</p></>}
     </div>
   );
 }

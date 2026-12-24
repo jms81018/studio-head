@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Ext, Id, Year } from './common';
-import { Actor, Agent, Arc, BoardGoalTemplate, PeopleRecord, PlannedFilm, Scenario, Character, CharacterType, Critic, Director, Executive, Film, Franchise, Genre, GossipSource, Property, RatingRule, RightsHolder, StoryBeat, StoryKind, StoryCombo, Studio, Universe } from './entities';
+import { Actor, Agent, Arc, BoardGoalTemplate, PeopleRecord, PlannedFilm, Scenario, Character, CharacterType, Critic, Director, Executive, Film, Franchise, Genre, GossipSource, Property, RatingRule, RightsHolder, RightsGrant, StoryBeat, StoryKind, StoryCombo, Studio, Universe } from './entities';
 import { EraSkin } from './skin';
 
 export const PACK_FORMAT_VERSION = 1;
@@ -88,6 +88,7 @@ export const COLLECTIONS = {
   character_types: { idType: 'chartype', schema: CharacterType },
   rights_holders: { idType: 'holder', schema: RightsHolder },
   properties: { idType: 'property', schema: Property },
+  rights: { idType: 'right', schema: RightsGrant },
   arcs: { idType: 'arc', schema: Arc },
   universes: { idType: 'universe', schema: Universe },
   films: { idType: 'film', schema: Film },
@@ -111,7 +112,7 @@ export type CollectionName = keyof typeof COLLECTIONS;
 
 /** What belongs to a universe. A replacement universe drops these from the base pack and keeps the rest. */
 export const UNIVERSE_COLLECTIONS: readonly CollectionName[] = [
-  'actors', 'directors', 'executives', 'studios', 'films', 'planned_films', 'film_ideas', 'scenarios', 'franchises', 'characters', 'rights_holders', 'properties', 'arcs', 'universes',
+  'actors', 'directors', 'executives', 'studios', 'films', 'planned_films', 'film_ideas', 'scenarios', 'franchises', 'characters', 'rights_holders', 'properties', 'rights', 'arcs', 'universes',
 ];
 export const COLLECTION_NAMES = Object.keys(COLLECTIONS) as CollectionName[];
 
@@ -145,6 +146,7 @@ export interface Database {
   character_types: Record<string, CharacterType>;
   rights_holders: Record<string, RightsHolder>;
   properties: Record<string, Property>;
+  rights: Record<string, RightsGrant>;
   arcs: Record<string, Arc>;
   universes: Record<string, Universe>;
   films: Record<string, Film>;
@@ -174,5 +176,5 @@ export function list(db: Database, key: string): string[] {
 }
 
 export function emptyDatabase(): Database {
-  return { actors: {}, directors: {}, executives: {}, studios: {}, genres: {}, franchises: {}, characters: {}, character_types: {}, rights_holders: {}, properties: {}, arcs: {}, universes: {}, films: {}, planned_films: {}, film_ideas: {}, scenarios: {}, critics: {}, gossip_sources: {}, agents: {}, board_goals: {}, people_records: {}, story_beats: {}, story_kinds: {}, story_combos: {}, rating_rules: {}, eras: {}, lists: {} };
+  return { actors: {}, directors: {}, executives: {}, studios: {}, genres: {}, franchises: {}, characters: {}, character_types: {}, rights_holders: {}, properties: {}, rights: {}, arcs: {}, universes: {}, films: {}, planned_films: {}, film_ideas: {}, scenarios: {}, critics: {}, gossip_sources: {}, agents: {}, board_goals: {}, people_records: {}, story_beats: {}, story_kinds: {}, story_combos: {}, rating_rules: {}, eras: {}, lists: {} };
 }

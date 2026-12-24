@@ -111,7 +111,7 @@ const PlaySaveSchema = z.object({
   })),
   flows: z.array(z.object({ week: z.number().int(), amount: z.number(), kind: z.enum(['marketing', 'theatrical', 'ancillary']), filmId: z.string() })),
   inbox: z.array(z.object({
-    id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board', 'agent']),
+    id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board', 'agent', 'rights']),
     title: z.string(), body: z.string(), filmId: z.string().optional(), incidentId: z.string().optional(), attention: z.boolean(), boardStrike: z.boolean().optional(),
     agentId: z.string().optional(), offerId: z.string().optional(),
   })),
@@ -144,6 +144,7 @@ const PlaySaveSchema = z.object({
     agents: z.enum(['often', 'normal', 'off']).optional(),
     history: z.enum(['historical', 'realistic', 'chaos']).optional(),
     characterRights: z.enum(['on', 'off']).optional(),
+    publicDomain: z.enum(['follow', 'freeze']).optional(),
     difficulty: z.object({
       preset: z.enum(['easy', 'normal', 'hard', 'custom']), cash: z.number().positive(), rivals: z.enum(['low', 'normal', 'high']), events: z.number().min(0),
       scandals: z.enum(['off', 'normal', 'high']), patience: z.enum(['patient', 'normal', 'impatient']), hiddenStats: z.enum(['wide', 'normal', 'narrow', 'shown']),
@@ -157,6 +158,7 @@ const PlaySaveSchema = z.object({
     id: z.string(), genre: z.string(), scope: z.enum(['small', 'standard', 'big']), director: z.object({ id: z.string(), fee: z.number() }).optional(),
     fee: z.number(), ordered: GameDate, due: z.number().int(),
   })).optional(),
+  rightsUsed: z.record(z.string(), z.number().int()).optional(),
   commissionCounter: z.number().int().min(0).optional(),
   ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number(), interest: z.number().optional() })),
   cashLog: z.array(z.object({ week: z.number().int(), cash: z.number(), totals: z.array(z.number()) })).optional(),

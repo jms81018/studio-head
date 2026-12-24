@@ -116,7 +116,7 @@ export interface CashFlow {
   filmId: string;
 }
 
-export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board' | 'agent';
+export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board' | 'agent' | 'rights';
 
 export interface InboxItem {
   id: number;
@@ -283,7 +283,7 @@ export interface PlaySave {
   /** Board goals and confidence. Absent in older saves until their first week. */
   board?: BoardState;
   /** Game settings that belong to this save. Absent = defaults. */
-  settings?: { submissions?: Submissions; difficulty?: Difficulty; agents?: AgentLetters; history?: WorldHistory; characterRights?: 'on' | 'off' };
+  settings?: { submissions?: Submissions; difficulty?: Difficulty; agents?: AgentLetters; history?: WorldHistory; characterRights?: 'on' | 'off'; publicDomain?: 'follow' | 'freeze' };
   /** Agents' offers and how each agent's word has held up. Absent in older saves until their next week. */
   agents?: AgentsState;
   /** The safety net: debt, the one bailout, weeks below zero. Absent until money first runs short. */
@@ -294,6 +294,8 @@ export interface PlaySave {
   bigWeekends?: BigWeekend[];
   /** Characters made in this game, and what films did to anyone in the pool (play/characters.ts). */
   characters?: CharactersState;
+  /** The last year the studio used each of its grants that can lapse (play/rights.ts). */
+  rightsUsed?: Record<string, number>;
   /** Story combinations this studio has found (story_combos.json ids). */
   playbook?: string[];
   /** People the player is keeping an eye on (the Talent page). */

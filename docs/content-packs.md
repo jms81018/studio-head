@@ -720,3 +720,27 @@ Everyone in `characters.json` can be put into any part from the casting step.
 - `popularity` is where they stand when a game opens. Films move it from there. It is shown only and changes no result
   (`balance.json` → `characters`).
 - They can be edited in the Database editor. Characters made during a game live in that save.
+
+## Rights and the public domain
+
+Who may film a character comes from three places: the property's `holderId`, its `startingRights` (film), and `rights.json`.
+
+```json
+{ "id": "my_pack:right.fox_tv", "propertyId": "my_pack:property.fox", "studioId": "my_pack:studio.north",
+  "media": ["television", "animation"], "kind": "license", "from": 1983, "until": 1992, "useItOrLoseItYears": 5,
+  "characters": [], "source": "where you read it", "confidence": "sourced" }
+```
+
+- `media`: `film`, `television`, `animation`, `games`, `merchandise`. Only `film` is used in play so far; the map shows the rest.
+- `kind`: `owned`, `license`, `option`, `shared`, `distribution` (releases films but can't make them).
+- `characters`: only these. Empty means the whole property.
+- `useItOrLoseItYears`: the rights go back unless a film starts shooting within that many years of the last one.
+- `confidence`: `unclear` shows a "?" on the map.
+
+**Public domain.** A work is free the January after its term ends, by `firstYear` and the terms in `balance.json` (`rights.publicDomain`:
+95 years now, 75 before 1999). `publicFrom` on a property sets the exact year and wins. A character first seen later than their
+property has their own date. `versions` on a character lists what was added when, each with its own date:
+
+```json
+"versions": [{ "name": "Name, lantern and night watchman", "year": 1931 }, { "name": "Silver mask", "year": 1938, "publicFrom": 2034 }]
+```

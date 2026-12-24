@@ -20,6 +20,7 @@ export function NewGameScreen() {
   const [subs, setSubs] = useState<Submissions | null>(null);
   const [diff, setDiff] = useState<Difficulty>(() => presetDifficulty(defaultBalance, 'normal'));
   const [rights, setRights] = useState<'on' | 'off'>('on');
+  const [pd, setPd] = useState<'follow' | 'freeze'>('follow');
   const [history, setHistory] = useState<WorldHistory>('realistic');
   const [who, setWho] = useState<Who | undefined>();
   const [picked, setPicked] = useState<string[]>([]);
@@ -130,6 +131,11 @@ export function NewGameScreen() {
         {([['on', 'On', 'a character needs their owner\u2019s permission; other studios\u2019 characters are locked'], ['off', 'Off', 'any studio can use any character, for the whole game']] as ['on' | 'off', string, string][]).map(([v, l, n]) => (
           <label key={v} className="opt-row"><input type="radio" name="rights" checked={rights === v} onChange={() => setRights(v)} /> <b>{l}</b> <span className="sub">{n}</span></label>
         ))}
+        <h3>Public domain</h3>
+        {([['follow', 'Follow the law', 'old works become free for everyone on their real dates; what was added later stays owned'], ['freeze', 'Freeze', 'nothing new becomes free after your start']] as ['follow' | 'freeze', string, string][]).map(([v, l, n]) => (
+          <label key={v} className="opt-row"><input type="radio" name="public" disabled={rights === 'off'} checked={pd === v} onChange={() => setPd(v)} /> <b>{l}</b> <span className="sub">{n}</span></label>
+        ))}
+        {rights === 'off' && <p className="sub">With character rights off, this makes no difference.</p>}
       </section>
 
       <section className="ng-step">
@@ -139,7 +145,7 @@ export function NewGameScreen() {
       </section>
 
       <div className="next">
-        <button className="primary big" disabled={!chosen || clashes.length > 0} onClick={() => chosen && void startStudio(chosen.id, year, { ...(subs ? { submissions: subs } : {}), difficulty: diff, scenarios: chosenScenarios, history, characterRights: rights, ...(who ? { player: who } : {}) })}>
+        <button className="primary big" disabled={!chosen || clashes.length > 0} onClick={() => chosen && void startStudio(chosen.id, year, { ...(subs ? { submissions: subs } : {}), difficulty: diff, scenarios: chosenScenarios, history, characterRights: rights, publicDomain: pd, ...(who ? { player: who } : {}) })}>
           {chosen ? `Run ${chosen.shortName ?? chosen.name} from ${year}` : 'Pick a studio'}
         </button>
       </div>

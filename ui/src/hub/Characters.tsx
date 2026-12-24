@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ARCHETYPE_NAMES, characterPool, characterProfile, fromAbsWeek, rightsNote, worldwide } from '../../../engine';
+import { ARCHETYPE_NAMES, characterPool, characterProfile, fromAbsWeek, rightsNote, traitRights, worldwide } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { Portrait } from '../components/Portrait';
@@ -16,6 +16,8 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
   const p = all.find((x) => x.character.id === characterId) ?? rows[0] ?? all[0];
   const go = (id: string) => g.setView({ kind: 'characters', characterId: id });
   const person = (id: string) => { const a = ctx.db.actors[id]; return a ? <button type="button" className="namelink" onClick={() => g.setView({ kind: 'person', personId: id })}>{personName(a)}</button> : <>Unknown</>; };
+  const rec = ctx.db.characters[p?.character.id ?? ''];
+  const traits = rec ? traitRights(ctx, save, rec) : [];
   const best = p?.players[0];
   const died = p?.status.event;
   return (
@@ -38,6 +40,7 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
               <tr><td>Rights</td><td>{rightsNote(ctx, save, p.character.id)}</td></tr>
               <tr><td>Playing age</td><td>{p.character.playingAge.min}–{p.character.playingAge.max}</td></tr>
               {p.character.traits.length > 0 && <tr><td>Traits</td><td>{p.character.traits.join(', ').replaceAll('_', ' ')}</td></tr>}
+              {(traits.length > 0) && <tr><td>First seen</td><td>{traits.map((t) => <div key={t.name}>{t.name}, {t.year} <span className={t.free ? 'good' : 'sub'}>{t.free ? 'free to all' : t.freeFrom ? `owned until ${t.freeFrom}` : 'owned'}</span></div>)}</td></tr>}
               {best && <tr><td>Best received</td><td>{person(best.personId)}, audiences {best.audience}</td></tr>}
             </tbody></table>
           </div>

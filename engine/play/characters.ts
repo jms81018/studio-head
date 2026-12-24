@@ -15,6 +15,7 @@ import { scriptParts, type Part, type PartCharacter } from '../sim/parts';
 import { clamp } from '../sim/util';
 import { absWeek } from '../ai/bots';
 import type { PlaySave, Production } from './state';
+import { characterFreeYear, filmGrants, grantEnd, onlyFreeVersion, publicYear, rightsOn, traitRights, type TraitRights } from './rights';
 
 export type CharacterStatus = Character['startState']['status'];
 
@@ -76,8 +77,6 @@ export const characterPool = (ctx: SimContext, play: PlaySave): PoolCharacter[] 
 
 // ─── Rights ─────────────────────────────────────────────────────────────────
 
-export const rightsOn = (play: PlaySave) => play.settings?.characterRights !== 'off';
-
 export interface CharacterRights {
   /** A studio, a rights holder, or null when nobody owns them. */
   ownerId: string | null;
@@ -96,15 +95,23 @@ export function characterRights(ctx: SimContext, play: PlaySave, id: string): Ch
   const property = db.properties[c?.propertyId ?? ''];
   const ownerId = property?.holderId ?? db.franchises[c?.franchiseId ?? '']?.ownerStudioId ?? null;
   const holder = db.rights_holders[ownerId ?? ''];
-  const free = !ownerId || holder?.kind === 'public_domain';
-  const year = play.date.year;
-  const grants = (property?.startingRights ?? []).filter((r) => r.from <= year && (r.until === undefined || r.until >= year));
-  const mine = grants.filter((r) => r.studioId === play.studioId);
-  const ends = mine.length && ownerId !== play.studioId && mine.every((r) => r.until !== undefined) ? Math.max(...mine.map((r) => r.until!)) : undefined;
+  const publicFrom = c ? characterFreeYear(ctx, c) : undefined;
+  const free = !ownerId || holder?.kind === 'public_domain' || (publicFrom ?? Infinity) <= publicYear(play);
+  const grants = property ? filmGrants(ctx, play, property.id).filter((g) => !g.characters || g.characters.includes(id)) : [];
+  const mine = grants.filter((g) => g.studioId === play.studioId).map((g) => grantEnd(ctx, play, g)?.year);
+  const ends = mine.length && ownerId !== play.studioId && mine.every((y) => y !== undefined) ? Math.max(...mine) : undefined;
   return {
     ownerId, ownerName: db.studios[ownerId ?? '']?.name ?? holder?.name ?? 'Nobody', free,
-    studios: [...new Set([...(ownerId && db.studios[ownerId] ? [ownerId] : []), ...grants.map((r) => r.studioId)])], ...(ends ? { until: ends } : {}),
+    studios: [...new Set([...(ownerId && db.studios[ownerId] ? [ownerId] : []), ...grants.map((g) => g.studioId)])], ...(ends ? { until: ends } : {}),
   };
+}
+
+/** For a character we may use only because they are public domain: what is free and what is still somebody's. */
+export function freeVersion(ctx: SimContext, play: PlaySave, id: string): { can: TraitRights[]; not: TraitRights[] } | undefined {
+  const c = ctx.db.characters[id], p = ctx.db.properties[c?.propertyId ?? ''];
+  if (!c || !p || !c.versions.length || !onlyFreeVersion(ctx, play, p)) return undefined;
+  const all = traitRights(ctx, play, c);
+  return { can: all.filter((t) => t.free), not: all.filter((t) => !t.free) };
 }
 
 /** Why the player's studio can't use this character (undefined = it can). */
@@ -122,7 +129,7 @@ export function rightsNote(ctx: SimContext, play: PlaySave, id: string): string 
   const lock = characterLock(ctx, play, id);
   if (lock) return lock;
   const r = characterRights(ctx, play, id);
-  return r.free ? 'Public domain' : r.ownerId === play.studioId ? 'Ours' : r.until ? `Licensed until the end of ${r.until}` : 'Licensed to us';
+  return r.ownerId === play.studioId ? 'Ours' : r.free ? 'Public domain' : r.until ? `Licensed until the end of ${r.until}` : 'Licensed to us';
 }
 
 // ─── Parts ──────────────────────────────────────────────────────────────────

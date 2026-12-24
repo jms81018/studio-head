@@ -526,5 +526,268 @@
       }
     ],
     "description": "The arcade cabinet in every pizza parlor. There is no story; that hasn’t stopped anyone pitching one."
+  },
+  {
+    "id": "base:property.iron_marsh_ghost",
+    "name": "The Ghost of Iron Marsh",
+    "kind": "novel",
+    "holderId": "base:holder.brightwater_press",
+    "firstYear": 1908,
+    "fanbase": {
+      "size": 20,
+      "intensity": 45
+    },
+    "awareness": 30,
+    "prestige": 50,
+    "sourceQuality": 55,
+    "genres": {
+      "base:genre.horror": 6
+    },
+    "characters": [
+      "base:character.toll_keeper"
+    ],
+    "description": "A drowned toll keeper still collects. Every village claims to be the real one."
+  },
+  {
+    "id": "base:property.marguerite_fell",
+    "name": "The Adventures of Marguerite Fell",
+    "kind": "novel_series",
+    "holderId": "base:holder.brightwater_press",
+    "firstYear": 1909,
+    "fanbase": {
+      "size": 26,
+      "intensity": 45
+    },
+    "awareness": 36,
+    "prestige": 50,
+    "sourceQuality": 55,
+    "genres": {
+      "base:genre.action": 5,
+      "base:genre.romance": 3
+    },
+    "characters": [
+      "base:character.marguerite_fell"
+    ],
+    "description": "A balloonist who solves other people’s emergencies."
+  },
+  {
+    "id": "base:property.clockwork_beggar",
+    "name": "The Clockwork Beggar",
+    "kind": "novel",
+    "holderId": "base:holder.tansley_estate",
+    "firstYear": 1911,
+    "fanbase": {
+      "size": 23,
+      "intensity": 45
+    },
+    "awareness": 33,
+    "prestige": 50,
+    "sourceQuality": 55,
+    "genres": {
+      "base:genre.fantasy": 6,
+      "base:genre.drama": 3
+    },
+    "characters": [
+      "base:character.clockwork_beggar"
+    ],
+    "description": "A tin man winds himself up each morning and wonders who built him."
+  },
+  {
+    "id": "base:property.sheriff_dunmore",
+    "name": "Sheriff Dunmore Rides",
+    "kind": "novel_series",
+    "holderId": "base:holder.brightwater_press",
+    "firstYear": 1913,
+    "fanbase": {
+      "size": 21,
+      "intensity": 45
+    },
+    "awareness": 31,
+    "prestige": 50,
+    "sourceQuality": 55,
+    "genres": {
+      "base:genre.action": 5,
+      "base:genre.drama": 3
+    },
+    "characters": [
+      "base:character.sheriff_dunmore"
+    ],
+    "description": "Forty dime novels and one horse."
+  },
+  {
+    "id": "base:property.mother_thistle",
+    "name": "Mother Thistle’s Garden",
+    "kind": "novel",
+    "holderId": "base:holder.tansley_estate",
+    "firstYear": 1916,
+    "fanbase": {
+      "size": 38,
+      "intensity": 45
+    },
+    "awareness": 48,
+    "prestige": 50,
+    "sourceQuality": 55,
+    "genres": {
+      "base:genre.animation": 7,
+      "base:genre.fantasy": 4
+    },
+    "characters": [
+      "base:character.mother_thistle"
+    ],
+    "description": "A cottage garden where the vegetables have opinions."
+  },
+  {
+    "id": "base:property.crimson_understudy",
+    "name": "The Crimson Understudy",
+    "kind": "novel",
+    "holderId": "base:holder.brightwater_press",
+    "firstYear": 1919,
+    "fanbase": {
+      "size": 24,
+      "intensity": 45
+    },
+    "awareness": 34,
+    "prestige": 50,
+    "sourceQuality": 55,
+    "genres": {
+      "base:genre.thriller": 6,
+      "base:genre.horror": 4
+    },
+    "characters": [
+      "base:character.crimson_understudy"
+    ],
+    "description": "Each lead actress at the Orpheline Theatre retires early. Very early."
+  },
+  {
+    "id": "base:property.professor_quillon",
+    "name": "Professor Quillon’s Voyages",
+    "kind": "novel_series",
+    "holderId": "base:holder.brightwater_press",
+    "firstYear": 1922,
+    "fanbase": {
+      "size": 30,
+      "intensity": 45
+    },
+    "awareness": 40,
+    "prestige": 50,
+    "sourceQuality": 55,
+    "genres": {
+      "base:genre.scifi": 6,
+      "base:genre.action": 3
+    },
+    "characters": [
+      "base:character.professor_quillon"
+    ],
+    "description": "To the seabed, the Moon and once, by mistake, to Tuesday."
+  },
+  {
+    "id": "base:property.sergeant_moth",
+    "name": "Sergeant Moth",
+    "kind": "novel_series",
+    "holderId": "base:holder.tansley_estate",
+    "firstYear": 1923,
+    "fanbase": {
+      "size": 36,
+      "intensity": 45
+    },
+    "awareness": 46,
+    "prestige": 50,
+    "sourceQuality": 55,
+    "genres": {
+      "base:genre.thriller": 6,
+      "base:genre.drama": 3
+    },
+    "characters": [
+      "base:character.sergeant_moth"
+    ],
+    "description": "A blind detective who solves cases by what people leave out."
+  },
+  {
+    "id": "base:property.humphrey_bean",
+    "name": "Humphrey Bean",
+    "kind": "comic_series",
+    "holderId": "base:holder.daybreak_syndicate",
+    "firstYear": 1925,
+    "fanbase": {
+      "size": 48,
+      "intensity": 45
+    },
+    "awareness": 58,
+    "prestige": 50,
+    "sourceQuality": 55,
+    "genres": {
+      "base:genre.comedy": 5,
+      "base:genre.animation": 6
+    },
+    "characters": [
+      "base:character.humphrey_bean"
+    ],
+    "description": "A very small man in a very large hat, daily since 1925."
+  },
+  {
+    "id": "base:property.pip_the_bear",
+    "name": "Pip the Lighthouse Bear",
+    "kind": "novel",
+    "holderId": "base:holder.tansley_estate",
+    "firstYear": 1928,
+    "fanbase": {
+      "size": 52,
+      "intensity": 45
+    },
+    "awareness": 62,
+    "prestige": 50,
+    "sourceQuality": 55,
+    "genres": {
+      "base:genre.animation": 8,
+      "base:genre.comedy": 3
+    },
+    "characters": [
+      "base:character.pip_bear"
+    ],
+    "description": "A bear keeps a lighthouse and tells the ships goodnight."
+  },
+  {
+    "id": "base:property.wick_street",
+    "name": "The Wick Street Lamplighter",
+    "kind": "comic_series",
+    "holderId": "base:holder.daybreak_syndicate",
+    "firstYear": 1931,
+    "fanbase": {
+      "size": 42,
+      "intensity": 45
+    },
+    "awareness": 52,
+    "prestige": 50,
+    "sourceQuality": 55,
+    "genres": {
+      "base:genre.action": 6,
+      "base:genre.thriller": 5
+    },
+    "characters": [
+      "base:character.wick_lamplighter"
+    ],
+    "description": "By day he lights the lamps. By night he puts out something worse."
+  },
+  {
+    "id": "base:property.comet_girl",
+    "name": "Comet Girl",
+    "kind": "comic_series",
+    "holderId": "base:holder.daybreak_syndicate",
+    "firstYear": 1940,
+    "fanbase": {
+      "size": 50,
+      "intensity": 45
+    },
+    "awareness": 60,
+    "prestige": 50,
+    "sourceQuality": 55,
+    "genres": {
+      "base:genre.action": 7,
+      "base:genre.scifi": 6
+    },
+    "characters": [
+      "base:character.comet_girl"
+    ],
+    "description": "Fell to Earth in a hailstorm and decided to stay."
   }
 ]

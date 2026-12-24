@@ -120,6 +120,16 @@
     "{star} reports for duty on ‘{title}’",
     "Lights, camera: {studio} starts ‘{title}’"
   ],
+  "rights_lapsed": [
+    "{studio} loses the film rights to ‘{property}’",
+    "‘{property}’ goes back to {holder} as {studio}’s rights run out",
+    "{holder} has ‘{property}’ back; {studio} let the clock run out"
+  ],
+  "rights_public": [
+    "‘{property}’ now belongs to everyone: the {year} original is public domain",
+    "Any studio can film ‘{property}’ from today, as the {year} original goes public",
+    "The {year} ‘{property}’ enters the public domain; {holder} keeps what came later"
+  ],
   "crossover": [
     "{worlds} share a screen in ‘{title}’",
     "‘{title}’ brings {worlds} together",

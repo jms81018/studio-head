@@ -1,6 +1,6 @@
 # Proposal: character rights and the public domain
 
-> Status: **approved in these stages.** Built so far: the lock and the Character rights option, from the starting rights in `properties.json`. It replaces section 4 of [character-pool.md](character-pool.md) and extends the rights part of
+> Status: **approved in these stages.** **R1 and R2 are built:** the rights map, the lock, both New Game options, deadlines, warnings, reversion and the public domain with its two lists. No money changes hands yet. A greenlit film that isn't shooting when rights lapse goes ahead with the script's own character instead of stopping. It replaces section 4 of [character-pool.md](character-pool.md) and extends the rights part of
 > [universes.md](universes.md). Every number is a starting guess. Nothing that touches money is switched on without the owner's approval.
 > Examples are invented. Real rights and dates belong in private mods only.
 

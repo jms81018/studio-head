@@ -85,6 +85,12 @@ export function validateReferences(db: Database): LoadIssue[] {
       if (r.until !== undefined && r.until < r.from) err(p.id, `startingRights: until ${r.until} is before from ${r.from}`);
     }
   }
+  for (const r of Object.values(db.rights)) {
+    if (!db.properties[r.propertyId]) err(r.id, `unknown property "${r.propertyId}"`);
+    if (!db.studios[r.studioId]) err(r.id, `unknown studio "${r.studioId}"`);
+    for (const c of r.characters) if (!db.characters[c]) err(r.id, `unknown character "${c}"`);
+    if (r.until !== undefined && r.until < r.from) err(r.id, `until ${r.until} is before from ${r.from}`);
+  }
   for (const a of Object.values(db.arcs)) {
     if (!db.properties[a.propertyId]) err(a.id, `unknown property "${a.propertyId}"`);
     for (const c of a.characters) if (!db.characters[c]) err(a.id, `unknown character "${c}"`);

@@ -253,5 +253,375 @@
     ],
     "firstAppearance": 1961,
     "description": "Judge of the Wildwood, fond of long sentences in both senses."
+  },
+  {
+    "id": "base:character.toll_keeper",
+    "name": "The Toll Keeper",
+    "propertyId": "base:property.iron_marsh_ghost",
+    "archetype": "villain",
+    "popularity": 38,
+    "gender": "male",
+    "traits": [
+      "menacing",
+      "ghostly"
+    ],
+    "playingAge": {
+      "min": 45,
+      "max": 75
+    },
+    "firstAppearance": 1908,
+    "versions": [
+      {
+        "name": "Name, wet coat and brass toll bell",
+        "year": 1908
+      },
+      {
+        "name": "The rowing boat",
+        "year": 1921
+      }
+    ],
+    "description": "Asks every traveller for a coin. Nobody likes what happens without one."
+  },
+  {
+    "id": "base:character.marguerite_fell",
+    "name": "Marguerite Fell",
+    "propertyId": "base:property.marguerite_fell",
+    "archetype": "hero",
+    "popularity": 44,
+    "gender": "female",
+    "traits": [
+      "daring",
+      "witty",
+      "action"
+    ],
+    "playingAge": {
+      "min": 24,
+      "max": 42
+    },
+    "firstAppearance": 1909,
+    "versions": [
+      {
+        "name": "Name, balloon and forged passports",
+        "year": 1909
+      },
+      {
+        "name": "Her rival, Count Orsolo",
+        "year": 1914
+      },
+      {
+        "name": "The red flying coat",
+        "year": 1931
+      }
+    ],
+    "description": "Balloonist, forger of passports, terrible cook."
+  },
+  {
+    "id": "base:character.clockwork_beggar",
+    "name": "The Clockwork Beggar",
+    "propertyId": "base:property.clockwork_beggar",
+    "archetype": "antihero",
+    "popularity": 41,
+    "traits": [
+      "gentle",
+      "lonely"
+    ],
+    "playingAge": {
+      "min": 20,
+      "max": 70
+    },
+    "firstAppearance": 1911,
+    "versions": [
+      {
+        "name": "Name, key and midnight rule",
+        "year": 1911
+      },
+      {
+        "name": "The missing maker, Dr. Pell",
+        "year": 1926
+      }
+    ],
+    "description": "Runs down at midnight unless somebody is kind to him."
+  },
+  {
+    "id": "base:character.sheriff_dunmore",
+    "name": "Sheriff Dunmore",
+    "propertyId": "base:property.sheriff_dunmore",
+    "archetype": "hero",
+    "popularity": 36,
+    "gender": "male",
+    "traits": [
+      "stoic",
+      "stubborn",
+      "action"
+    ],
+    "playingAge": {
+      "min": 35,
+      "max": 60
+    },
+    "firstAppearance": 1913,
+    "versions": [
+      {
+        "name": "Name, badge and the horse Parson",
+        "year": 1913
+      },
+      {
+        "name": "The scar",
+        "year": 1919
+      }
+    ],
+    "description": "Has never drawn first. Has never needed to draw twice."
+  },
+  {
+    "id": "base:character.mother_thistle",
+    "name": "Mother Thistle",
+    "propertyId": "base:property.mother_thistle",
+    "archetype": "mentor",
+    "popularity": 50,
+    "gender": "female",
+    "traits": [
+      "kind",
+      "sharp_tongued"
+    ],
+    "playingAge": {
+      "min": 55,
+      "max": 85
+    },
+    "firstAppearance": 1916,
+    "versions": [
+      {
+        "name": "Name, cottage and talking garden",
+        "year": 1916
+      },
+      {
+        "name": "Barrow the Hedgehog",
+        "year": 1924
+      },
+      {
+        "name": "The song",
+        "year": 1938
+      }
+    ],
+    "description": "Grows everything except old."
+  },
+  {
+    "id": "base:character.crimson_understudy",
+    "name": "The Crimson Understudy",
+    "propertyId": "base:property.crimson_understudy",
+    "archetype": "villain",
+    "popularity": 42,
+    "gender": "female",
+    "traits": [
+      "theatrical",
+      "menacing"
+    ],
+    "playingAge": {
+      "min": 24,
+      "max": 45
+    },
+    "firstAppearance": 1919,
+    "versions": [
+      {
+        "name": "Name, theatre and red gloves",
+        "year": 1919
+      },
+      {
+        "name": "Her real name",
+        "year": 1933
+      }
+    ],
+    "description": "Knows every line in the play, including yours."
+  },
+  {
+    "id": "base:character.professor_quillon",
+    "name": "Professor Quillon",
+    "propertyId": "base:property.professor_quillon",
+    "archetype": "hero",
+    "popularity": 45,
+    "gender": "male",
+    "traits": [
+      "eccentric",
+      "brilliant"
+    ],
+    "playingAge": {
+      "min": 45,
+      "max": 70
+    },
+    "firstAppearance": 1922,
+    "versions": [
+      {
+        "name": "Name and the diving engine Petrel",
+        "year": 1922
+      },
+      {
+        "name": "The time dial",
+        "year": 1929
+      },
+      {
+        "name": "His niece Ottoline",
+        "year": 1935
+      }
+    ],
+    "description": "Leaves on time and arrives whenever."
+  },
+  {
+    "id": "base:character.sergeant_moth",
+    "name": "Sergeant Moth",
+    "propertyId": "base:property.sergeant_moth",
+    "archetype": "hero",
+    "popularity": 49,
+    "gender": "male",
+    "traits": [
+      "patient",
+      "dry"
+    ],
+    "playingAge": {
+      "min": 40,
+      "max": 65
+    },
+    "firstAppearance": 1923,
+    "versions": [
+      {
+        "name": "Name, white cane and the silence trick",
+        "year": 1923
+      },
+      {
+        "name": "Constable Birdie Lunt",
+        "year": 1930
+      }
+    ],
+    "description": "Lets suspects talk until they stop lying."
+  },
+  {
+    "id": "base:character.humphrey_bean",
+    "name": "Humphrey Bean",
+    "propertyId": "base:property.humphrey_bean",
+    "archetype": "comic_relief",
+    "popularity": 57,
+    "gender": "male",
+    "traits": [
+      "hapless",
+      "sweet",
+      "comedy"
+    ],
+    "playingAge": {
+      "min": 25,
+      "max": 60
+    },
+    "firstAppearance": 1925,
+    "versions": [
+      {
+        "name": "Name, hat and the missed train",
+        "year": 1925
+      },
+      {
+        "name": "Mrs. Bean",
+        "year": 1932
+      },
+      {
+        "name": "The catchphrase “Not again, Tuesday”",
+        "year": 1947
+      }
+    ],
+    "description": "Has been late for the same train for sixty years."
+  },
+  {
+    "id": "base:character.pip_bear",
+    "name": "Pip the Lighthouse Bear",
+    "propertyId": "base:property.pip_the_bear",
+    "archetype": "hero",
+    "popularity": 63,
+    "traits": [
+      "gentle",
+      "curious"
+    ],
+    "playingAge": {
+      "min": 18,
+      "max": 80
+    },
+    "firstAppearance": 1928,
+    "versions": [
+      {
+        "name": "Name, lighthouse and goodnight bell",
+        "year": 1928
+      },
+      {
+        "name": "Yellow raincoat",
+        "year": 1936
+      },
+      {
+        "name": "Gull, his best friend",
+        "year": 1941
+      }
+    ],
+    "description": "Afraid of the dark, which is why he took the job."
+  },
+  {
+    "id": "base:character.wick_lamplighter",
+    "name": "The Wick Street Lamplighter",
+    "propertyId": "base:property.wick_street",
+    "archetype": "hero",
+    "popularity": 58,
+    "gender": "male",
+    "traits": [
+      "brooding",
+      "action"
+    ],
+    "playingAge": {
+      "min": 26,
+      "max": 48
+    },
+    "firstAppearance": 1931,
+    "versions": [
+      {
+        "name": "Name, lantern and night watchman",
+        "year": 1931
+      },
+      {
+        "name": "Silver mask",
+        "year": 1938
+      },
+      {
+        "name": "Partner Tinder",
+        "year": 1944
+      },
+      {
+        "name": "Flight",
+        "year": 1961
+      }
+    ],
+    "description": "Masked night watchman of Wick Street."
+  },
+  {
+    "id": "base:character.comet_girl",
+    "name": "Comet Girl",
+    "propertyId": "base:property.comet_girl",
+    "archetype": "hero",
+    "popularity": 64,
+    "gender": "female",
+    "traits": [
+      "cheerful",
+      "fearless",
+      "action"
+    ],
+    "playingAge": {
+      "min": 20,
+      "max": 38
+    },
+    "firstAppearance": 1940,
+    "versions": [
+      {
+        "name": "Name, strength and hailstorm origin",
+        "year": 1940
+      },
+      {
+        "name": "Blue cape",
+        "year": 1946
+      },
+      {
+        "name": "Heat breath",
+        "year": 1958
+      }
+    ],
+    "description": "The strongest person in Port Meridian and the worst at secrets."
   }
 ]

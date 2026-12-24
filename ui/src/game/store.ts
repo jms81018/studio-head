@@ -172,7 +172,7 @@ interface GameState {
   /** A save file from disk joins the list as its own save, then loads. */
   importSave: (text: string) => Promise<void>;
   /** Starts a new game. A start after 1985 first plays the years in between (see `building`). */
-  startStudio: (studioId: string, startYear: number, opts?: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory; characterRights?: 'on' | 'off'; player?: Omit<PlayerCharacter, 'since' | 'succeeded'> }) => Promise<void>;
+  startStudio: (studioId: string, startYear: number, opts?: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory; characterRights?: 'on' | 'off'; publicDomain?: 'follow' | 'freeze'; player?: Omit<PlayerCharacter, 'since' | 'succeeded'> }) => Promise<void>;
   /** Name yourself, or change your picture, in a running game. */
   editPlayer: (patch: Partial<Pick<PlayerCharacter, 'name' | 'photo' | 'background' | 'birthYear'>>) => void;
   /** Set while the world builder plays the years before a later start. */

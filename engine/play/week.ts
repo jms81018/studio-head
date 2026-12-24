@@ -9,6 +9,7 @@
  * Everything here is a pure function of (pack content, game state): the UI calls advanceWeek or
  * simUntil and renders what comes back.
  */
+import { dropLapsed, noteRightsUse, rightsHeadline, rightsMemo, rightsNews } from './rights';
 import { characterProblems, crossoverSources, noteCharacterFates } from './characters';
 import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
 import { bookedStory, storyLeak, storyReport } from './storyplay';
@@ -248,6 +249,8 @@ const BOARD_IDS = 1_000_000_000;
 /** Agents' letters likewise; the newest AGENT_MEMOS are kept beside the rest of the tray. */
 const AGENT_IDS = 2_000_000_000;
 const AGENT_MEMOS = 12;
+/** Rights memos too. */
+const RIGHTS_IDS = 1_500_000_000;
 function boardInbox(play: PlaySave, date: GameDate, title: string, body: string, attention: boolean, strike?: boolean): InboxItem {
   const base = BOARD_IDS + absWeek(date) * 10;
   let id = base;
@@ -270,7 +273,7 @@ function inbox(play: PlaySave, date: GameDate, kind: InboxKind, title: string, b
 export function startGame(
   packBase: SimContext, studioId: string, startYear: number, saveSeed: string,
   past: { world: SaveWorld; statChanges: StatChange[] } = { world: emptyGameWorld(), statChanges: [] },
-  opts: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory; characterRights?: 'on' | 'off'; player?: Omit<PlayerCharacter, 'since' | 'succeeded'> } = {},
+  opts: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory; characterRights?: 'on' | 'off'; publicDomain?: 'follow' | 'freeze'; player?: Omit<PlayerCharacter, 'since' | 'succeeded'> } = {},
 ): Game {
   let world = past.world;
   const decided = applyScenarios(packBase, opts.scenarios ?? [], startYear, saveSeed);
@@ -289,6 +292,7 @@ export function startGame(
   if (decided) play.decisions = decided.log;
   if (drift) logDecisions(play, drift.log.map((d) => ({ ...d, by: 'rival' as const })));
   if (opts.submissions || opts.difficulty) play.settings = { ...(opts.submissions ? { submissions: opts.submissions } : {}), ...(opts.difficulty ? { difficulty: opts.difficulty } : {}) };
+  if (opts.publicDomain === 'freeze') play.settings = { ...play.settings, publicDomain: 'freeze' };
   if (opts.characterRights === 'off') play.settings = { ...play.settings, characterRights: 'off' };
   if (canDrift) play.settings = { ...play.settings, history: opts.history ?? 'realistic' };
   if (opts.difficulty && opts.difficulty.cash !== 1) play.cash = Math.round(play.cash * opts.difficulty.cash);
@@ -872,7 +876,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const rng = new Rng(`${play.saveSeed}:week:${now}`);
   const firstItem = play.nextId;
   // Never the same text twice: memos against the whole in-tray, headlines against the last two months.
-  const usedMemo = new Set(play.inbox.filter((i) => i.kind !== 'agent').map((i) => i.body));
+  const usedMemo = new Set(play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights').map((i) => i.body));
   const usedNews = new Set(world.chronicle.weekly.filter((e) => now - absWeek(e.date) < 8).map((e) => e.text));
   const memo = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedMemo, '', monthOf(date));
   const news = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedNews, '', monthOf(date));
@@ -1021,6 +1025,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       budget: moneyText(p.budget), wrap: monthOf(fromAbsWeek(p.schedule.wrap)), weeks: p.schedule.wrap - p.schedule.shootStart,
     };
     if (now === p.schedule.shootStart) {
+      noteRightsUse(ctx, play, p);
       inbox(play, date, 'production', `Cameras roll on ‘${title}’`, memo('memo_cameras', vars), false, p.id);
       say(news('cameras_roll', vars), [p.id]);
     }
@@ -1417,8 +1422,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   }
 
   // 9. Agents write in. Last, with their own dice and memo ids, so an unanswered letter changes nothing.
-  const letters = play.inbox.filter((i) => i.kind === 'agent').slice(-AGENT_MEMOS);
-  play.inbox = play.inbox.filter((i) => i.kind !== 'agent');
+  const letters = [...play.inbox.filter((i) => i.kind === 'agent').slice(-AGENT_MEMOS), ...play.inbox.filter((i) => i.kind === 'rights').slice(-AGENT_MEMOS)];
+  play.inbox = play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights');
   if (play.inbox.length > cfg.pipeline.inboxKeep) play.inbox = play.inbox.slice(-cfg.pipeline.inboxKeep);
   play.inbox = [...play.inbox, ...letters].sort((a, b) => absWeek(a.date) - absWeek(b.date));
   if (agentsEnabled(ctx) && !play.over) {
@@ -1431,6 +1436,17 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         agentId: letter.offer.agentId, offerId: letter.offer.id,
       });
     }
+  }
+  // 10. Rights: deadlines, lapses and the public domain. Their own dice and memo ids too.
+  if (!play.over) {
+    const dice = new Rng(`${play.saveSeed}:rights:${now}`);
+    rightsNews(ctx, play).forEach((n, i) => {
+      const memo = rightsMemo(ctx, play, n);
+      if (memo) play.inbox.push({ id: RIGHTS_IDS + now * 100 + i, date, kind: 'rights', ...memo });
+      const story = rightsHeadline(ctx, play, n);
+      if (story) say(freshHeadline(ctx.db, dice, story.key, story.vars, usedNews, '', monthOf(date)));
+      if (n.kind === 'lapsed' && n.studioId === play.studioId) dropLapsed(ctx, play, now);
+    });
   }
   const events = play.inbox.filter((i) => (i.id >= BOARD_IDS ? absWeek(i.date) === now : i.id >= firstItem));
   void headlines;

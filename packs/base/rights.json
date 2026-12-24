@@ -1,0 +1,59 @@
+[
+  {
+    "id": "base:right.lantern_fox_tv",
+    "propertyId": "base:property.lantern_fox",
+    "studioId": "base:studio.copperline",
+    "media": [
+      "television",
+      "animation"
+    ],
+    "kind": "license",
+    "from": 1983,
+    "until": 1992
+  },
+  {
+    "id": "base:right.comet_girl_film",
+    "propertyId": "base:property.comet_girl",
+    "studioId": "base:studio.silver_harbor",
+    "media": [
+      "film"
+    ],
+    "kind": "license",
+    "from": 1982,
+    "until": 1996,
+    "useItOrLoseItYears": 6
+  },
+  {
+    "id": "base:right.wick_street_film",
+    "propertyId": "base:property.wick_street",
+    "studioId": "base:studio.gilded_mile",
+    "media": [
+      "film"
+    ],
+    "kind": "license",
+    "from": 1984,
+    "until": 1999,
+    "useItOrLoseItYears": 7
+  },
+  {
+    "id": "base:right.sergeant_moth_dist",
+    "propertyId": "base:property.sergeant_moth",
+    "studioId": "base:studio.juniper_hill",
+    "media": [
+      "film"
+    ],
+    "kind": "distribution",
+    "from": 1980,
+    "until": 1990
+  },
+  {
+    "id": "base:right.humphrey_bean_merch",
+    "propertyId": "base:property.humphrey_bean",
+    "studioId": "base:studio.lanternlight",
+    "media": [
+      "merchandise"
+    ],
+    "kind": "license",
+    "from": 1979
+  }
+]

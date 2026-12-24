@@ -43,5 +43,32 @@
     "temperament": "mercenary",
     "fidelityDemand": 20,
     "description": "Coin-op makers riding a hit cabinet. Will license anything that keeps quarters coming."
+  },
+  {
+    "id": "base:holder.brightwater_press",
+    "name": "Brightwater Press",
+    "kind": "publisher",
+    "founded": 1896,
+    "temperament": "mercenary",
+    "fidelityDemand": 35,
+    "description": "Penny papers, then paperbacks, then whatever sells. Owns more old heroes than it can remember."
+  },
+  {
+    "id": "base:holder.tansley_estate",
+    "name": "The Orla Tansley Estate",
+    "kind": "estate",
+    "founded": 1939,
+    "temperament": "protective",
+    "fidelityDemand": 80,
+    "description": "Three grandchildren, one lawyer, and a list of things her characters would never say."
+  },
+  {
+    "id": "base:holder.daybreak_syndicate",
+    "name": "Daybreak Features Syndicate",
+    "kind": "publisher",
+    "founded": 1911,
+    "temperament": "collaborative",
+    "fidelityDemand": 50,
+    "description": "Newspaper strips since before the talkies. Friendly on the phone, careful on paper."
   }
 ]
