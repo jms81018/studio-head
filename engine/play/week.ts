@@ -9,6 +9,8 @@
  * Everything here is a pure function of (pack content, game state): the UI calls advanceWeek or
  * simUntil and renders what comes back.
  */
+import { bookedStory, storyLeak, storyReport } from './storyplay';
+import { storyDraft } from '../sim/story';
 import { distributorCut } from '../sim/boxoffice';
 import { noteCash } from './books';
 import type { Actor, Director } from '../model/entities';
@@ -1032,7 +1034,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         if (inc.kind === 'screening' && inc.reading === undefined) {
           // The test audience sees the film as it stands now (exact, from the film's own stream), read with noise.
           const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit };
-          const truth = previewQuality(ctx, { plan, beatIds: p.beatIds, production: { ...productionEffect(p.incidents.filter((i) => i.choice)), costAdjust: 0 } }, new Rng(`${play.saveSeed}:film:${p.id}`));
+          const told = bookedStory(ctx, play, p, plan);
+          const truth = previewQuality(ctx, { plan, beatIds: p.beatIds, ...(told ? { story: told } : {}), production: { ...productionEffect(p.incidents.filter((i) => i.choice)), costAdjust: 0 } }, new Rng(`${play.saveSeed}:film:${p.id}`));
           const reading = Math.round(clamp(truth + new Rng(`${play.saveSeed}:screening:${inc.id}`).normal(0, ctx.cfg.production.post.screening.readingSd), 1, 100));
           inc = { ...inc, reading, gap: screeningGap(ctx, p.incidents) };
           p.incidents[k] = inc;
@@ -1047,7 +1050,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         const line = logLine(ctx, play, p, inc, story.log, true);
         if (line.known === 'press') {
           // Leaks go to the gossip column when it runs, credited to a source who covers sets.
-          const leaked = gossip ? leakRumor(rumorCtx(), gossip, p, inc, news(`leak_${inc.kind}`, v)) : undefined;
+          const leaked = gossip ? leakRumor(rumorCtx(), gossip, p, inc, `${news(`leak_${inc.kind}`, v)}${storyLeak(ctx, play, p)}`) : undefined;
           if (!leaked) say(news(`leak_${inc.kind}`, v), [p.id]);
         }
         if (inc.kind === 'dailies') {
@@ -1073,7 +1076,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit };
       const before = p.campaign?.tourSpent ?? 0;
       const events = campaignWeek(ctx, play, p, now, () => previewQuality(ctx, {
-        plan, beatIds: p.beatIds, ...(p.incidents ? { production: { ...productionEffect(p.incidents.filter((i) => i.choice)), costAdjust: 0 } } : {}),
+        plan, beatIds: p.beatIds, ...((told) => (told ? { story: told } : {}))(bookedStory(ctx, play, p, plan)), ...(p.incidents ? { production: { ...productionEffect(p.incidents.filter((i) => i.choice)), costAdjust: 0 } } : {}),
       }, new Rng(`${play.saveSeed}:film:${p.id}`)));
       for (const e of events) say(hypeNews(e.key, { ...vars, star: e.personId ? personName(ctx, e.personId) : lead }), [p.id]);
       const spent = p.campaign!.tourSpent - before;
@@ -1105,13 +1108,16 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const plan: FilmPlan = { script: p.pitch.script, studioId: play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: p.greenlit };
       const waste = p.marketingWaste ?? 0;
       const live = p.incidents ? { ...productionEffect(p.incidents), costAdjust: (p.contingency ? p.contingency.used - p.contingency.held : 0) + waste } : undefined;
+      const told = bookedStory(ctx, play, p, plan);
       const result = simulateFilm(ctx, {
-        plan, beatIds: p.beatIds, release: { date: p.release, marketing: p.marketing - waste }, ...(live ? { production: live } : {}), ...(p.content ? { content: p.content } : {}),
+        plan, beatIds: p.beatIds, ...(told ? { story: told } : {}), release: { date: p.release, marketing: p.marketing - waste }, ...(live ? { production: live } : {}), ...(p.content ? { content: p.content } : {}),
         ...(p.campaign && (p.campaign.swing || p.campaign.tourSpent) ? { campaign: { points: p.campaign.swing, tourCost: p.campaign.tourSpent } } : {}),
         saveSeed: play.saveSeed, discovered: play.discovered, scriptCost: p.costs.script,
         competitors: competitorsAround(ctx, play, p.release), filmId: `${studioPack(play.studioId)}:film.${play.saveSeed}-${p.id}`,
       }, new Rng(`${play.saveSeed}:film:${p.id}`));
       p.result = stripResult(result);
+      p.told = storyReport(ctx, play, p, plan, told);
+      for (const x of p.told.combos) if (x.found) play.playbook = [...(play.playbook ?? []), x.id];
       play.statChanges = [...play.statChanges, ...result.statChanges];
       const discovered: DiscoveredStats = play.discovered;
       for (const d of result.discoveries) discovered[d.personId] = { ...discovered[d.personId], [d.stat]: d.range };
@@ -1124,7 +1130,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (p.result && now >= r + runWeeks(ctx, p.result)) {
       const res = p.result;
       const made: MadeFilm = {
-        id: p.id, title, genre: p.pitch.script.genre, ...(res.rating ? { rating: res.rating.rating } : {}), release: p.release,
+        id: p.id, title, genre: p.pitch.script.genre, ...(ctx.cfg.story.score.enabled ? { moments: (p.story ?? storyDraft(ctx, p.pitch.script)).flatMap((s) => (s.beatId ? [s.beatId] : [])) } : {}), ...(res.rating ? { rating: res.rating.rating } : {}), release: p.release,
         leadIds: p.cast.filter((x) => x.role === 'lead' || x.role === 'voice').map((x) => x.personId), directorId: p.directorId,
         criticScore: res.criticScore, audienceScore: res.audienceScore, openingWeekend: res.boxOffice.openingWeekend, worldwide: res.worldwide,
         cost: res.costs.total, profit: res.profit, roi: res.roi, verdict: res.verdict, legacy: res.legacy,
@@ -1136,6 +1142,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         ...(distributorCut(ctx, ctx.db.studios[play.studioId]) ? { cut: distributorCut(ctx, ctx.db.studios[play.studioId]) } : {}),
         reviews: res.reviews.map((v) => ({ criticId: v.criticId, score: v.score, quote: v.quote })),
         notes: behindTheScenes(ctx, res),
+        ...(p.told ? { told: p.told } : {}),
         ...(p.log?.length ? { shoot: p.log.map((l) => l.text) } : {}),
       };
       play.films.push(made);

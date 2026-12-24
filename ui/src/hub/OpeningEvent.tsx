@@ -122,7 +122,7 @@ function Friday({ story, n, lit }: { story: OpeningStory; n: number; lit: number
           {Array.from({ length: 20 }, (_, i) => <i key={i} className={i < Math.min(meter, lit) ? 'on' : ''} style={{ color: skin.heatZones[Math.min(4, Math.floor(i / 4))]!.color }} />)}
         </div>
         <div className="ev-vu-l">{skin.heatZones.map((z) => <span key={z.name}>{z.name}</span>)}</div>
-        <p className={`ev-exit ${all ? '' : 'wait'}`}><b>{story.exitGrade}</b><span>from the exit polls. {story.exitLine}</span></p>
+        <p className={`ev-exit ${all ? '' : 'wait'}`}><b>{story.exitGrade}</b><span>from the exit polls. {story.told?.talk ?? story.exitLine}</span></p>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  advanceWeek, defaultBalance, directorPitch, fillStory, gameContext, generatePitch, greenlight, playContext, readSaveFile, Rng, scoredBeats, scoredOn, simplePlan, startGame, storyDraft, storyLine,
+  advanceWeek, carefulStory, combosOn, defaultBalance, directorPitch, fillStory, simulateFilm, storyEffect, storyWear, gameContext, generatePitch, greenlight, playContext, readSaveFile, Rng, scoredBeats, scoredOn, simplePlan, startGame, storyDraft, storyLine,
   storyParts, storyProblems, storyShape, storySlotFor, toSaveFile, type Game, type SimContext, type StoryCard, type StoryStyle,
 } from '../engine';
 import { loadBase } from './helpers';
@@ -90,7 +90,74 @@ describe('a booked story in the game', () => {
     const a = play(false), b = play(true);
     const back = readSaveFile(JSON.parse(JSON.stringify(toSaveFile(b.g.play, packs, 'now', 'test', b.g.world))), packs).save.play;
     expect(back.slate.find((p) => p.id === b.id)!.story).toEqual(b.story);
-    const strip = (g: Game) => JSON.stringify({ ...g.play, slate: g.play.slate.map(({ story: _, ...p }) => p) });
+    // The report tells the booked story; everything that counts must match.
+    const strip = (g: Game) => JSON.stringify({ ...g.play, slate: g.play.slate.map(({ story: _, told: __, ...p }) => p), films: g.play.films.map(({ told: _, ...f }) => f) });
     expect(strip(b.g)).toBe(strip(a.g));
+  });
+});
+
+describe('what a booked story is worth', () => {
+  const on: SimContext = { ...ctx, cfg: { ...defaultBalance, story: { ...defaultBalance.story, score: { ...defaultBalance.story.score, enabled: true } } } };
+  const max = on.cfg.story.score.max;
+  const set = (seed: string) => {
+    const g = startGame(on, Object.keys(db.studios)[seed.length % 12]!, 1985, seed), pc = playContext(gameContext(on, g.world), g.play), p = simplePlan(pc, g.play, 0.5);
+    if (!p) return [];
+    const plan = { script: p.pitch.script, studioId: g.play.studioId, directorId: p.directorId, cast: p.cast, budget: p.budget, shootDate: g.play.date };
+    return [{ g, pc, p, plan, draft: storyDraft(pc, plan.script), parts: storyParts(pc, plan.script, plan.cast), wear: storyWear(pc, g.play, p.release) }];
+  };
+  const all = Array.from({ length: 120 }, (_, i) => set(`w${'x'.repeat(i % 12)}${i}`)).flat();
+
+  it('the script\'s own story is worth exactly nothing', () => {
+    for (const x of all) {
+      expect(storyEffect(x.pc, x.plan, x.draft, x.wear, 's')).toMatchObject({ quality: 0, audience: 0, content: [] });
+      expect(storyEffect(x.pc, x.plan, undefined, x.wear, 's')).toBeUndefined();
+    }
+  });
+
+  it('a careless reroll averages nothing; care pays, within the limit', () => {
+    const mean = (f: (x: (typeof all)[number], i: number) => StoryCard) => all.reduce((t, x, i) => t + storyEffect(x.pc, x.plan, f(x, i), x.wear, `s${i}`)!.quality, 0) / all.length;
+    expect(Math.abs(mean((x, i) => fillStory(x.pc, x.plan.script, x.draft, x.parts, new Rng(`r${i}`))))).toBeLessThan(0.9);
+    const care = mean((x) => carefulStory(x.pc, x.plan, x.draft, x.wear));
+    expect(care).toBeGreaterThan(2); expect(care).toBeLessThan(5);
+    for (const x of all.slice(0, 10)) {
+      const r = (q: number) => simulateFilm(x.pc, { plan: x.plan, beatIds: [], release: { date: x.p.release, marketing: x.p.marketing }, competitors: [], ...(q ? { story: { quality: q, audience: 0, critics: {}, content: [] } } : {}) }, new Rng('q')).finalQuality;
+      expect(Math.abs(r(50) - r(0))).toBeLessThanOrEqual(max + 1);
+    }
+  });
+
+  it('every reference in the combinations works, and a pair proves itself', () => {
+    const s = scripts.find((x) => x.genre === 'base:genre.horror' && storyShape(ctx, x.scope).length >= 5)!;
+    const at = (segment: StoryCard[number]['segment'], b: string) => ({ segment, beatId: `base:beat.${b}`, who: {}, way: 0 });
+    expect(combosOn(ctx, [at('climax', 'final_girl'), at('climax', 'unmasked')]).map((c) => c.name)).toEqual(['Classic slasher']);
+    expect(combosOn(ctx, storyDraft(ctx, s)).every((c) => c.beats.length > 1)).toBe(true);
+  });
+
+  it('tires of what everyone is doing, your own films included', () => {
+    const { g, pc, p } = all[0]!, id = 'base:beat.duel', before = storyWear(pc, g.play, p.release);
+    expect(Math.max(...Object.values(before))).toBeGreaterThan(0.3); expect(Math.min(...Object.values(before))).toBeLessThan(-0.2);
+    const film = { release: { year: p.release.year, week: 1 }, moments: [id] } as (typeof g.play.films)[number];
+    expect(storyWear(pc, { ...g.play, films: [film] }, p.release)[id]!).toBeGreaterThan(before[id]! + 0.3);
+  });
+
+  it('in a game: untouched films are identical with scoring on, and a booked one gets a report', () => {
+    const run = (c: SimContext, rebook: boolean) => {
+      let g = startGame(c, 'base:studio.ninth_circle', 1985, 'rep'), n = 0;
+      while (g.play.films.length < 3) {
+        const b = gameContext(c, g.world), pc = playContext(b, g.play), p = n < 3 ? simplePlan(pc, g.play) : null;
+        if (p) { n++; const story = rebook ? fillStory(pc, p.pitch.script, storyDraft(pc, p.pitch.script), storyParts(pc, p.pitch.script, p.cast), new Rng(`b${n}`), { style: 'shock' }) : undefined; g = greenlight(b, g, story ? { ...p, story } : p).game; }
+        g = advanceWeek(b, g).game;
+      }
+      return g;
+    };
+    const strip = (g: Game) => JSON.stringify([g.play.cash, g.play.statChanges, g.play.films.map(({ moments: _, told: __, ...f }) => f)]);
+    const off = run(ctx, false), untouched = run(on, false), booked = run(on, true);
+    expect(strip(untouched)).toBe(strip(off));
+    for (const f of untouched.play.films) expect(f.told!.total).toBeUndefined();
+    for (const f of booked.play.films) {
+      expect(f.told!.total).toBeDefined(); expect(Math.abs(f.told!.total!)).toBeLessThanOrEqual(max);
+      expect(f.told!.moments.some((m) => m.points !== undefined && m.why)).toBe(true);
+      expect(JSON.stringify(f.told)).not.toMatch(/[{]\w+[}]/);
+    }
+    expect(readSaveFile(JSON.parse(JSON.stringify(toSaveFile(booked.play, packs, 'now', 'test', booked.world))), packs).save.play.films[0]!.told).toEqual(booked.play.films[0]!.told);
   });
 });

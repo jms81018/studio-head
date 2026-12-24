@@ -3,6 +3,8 @@
  * nothing here changes the game. It knows what the studio knows: the readers' grade, the cast, the campaign and the calendar,
  * never the script's hidden quality. After opening it knows the opening and the scores, and guesses the run.
  */
+import { contentBeats } from './storyplay';
+import { storyDraft } from '../sim/story';
 import { computeBoxOffice, crowding, distributorCut, studioRevenue, type BoxOfficeInputs, type BoxOfficeResult } from '../sim/boxoffice';
 import { hypeMultiplier } from '../sim/hype';
 import { scriptNeeds, type SimContext } from '../sim/quality';
@@ -27,7 +29,7 @@ export interface Outlook {
   chance: number;
 }
 
-export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign'>;
+export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story'>;
 
 const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
 
@@ -36,7 +38,7 @@ function inputsFor(ctx: SimContext, play: PlaySave, p: OutlookPlan): BoxOfficeIn
   const genre = ctx.db.genres[script.genre]!;
   const studio = ctx.db.studios[play.studioId]!;
   const crowd = crowding(ctx, competitorsAround(ctx, play, p.release).map((c) => ({ week: c.record.week, strength: c.strength })), p.release.week);
-  const rating = ratingEffects(ctx, genre, studio, p.content, p.beatIds, p.release.year);
+  const rating = ratingEffects(ctx, genre, studio, p.content, contentBeats(ctx, p.beatIds, p.story, () => storyDraft(ctx, script)), p.release.year);
   return {
     year: p.release.year, week: p.release.week, genre, criticScore: 60, audienceScore: 65, leadDraw: starPower(ctx, p.cast, p.release).draw,
     franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false, marketingSpend: p.marketing, scope: script.scope,

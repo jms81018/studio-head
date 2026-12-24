@@ -40,7 +40,14 @@ const ResultSchema = z.looseObject({
   reviews: z.array(z.looseObject({ score: z.number() })),
   record: z.lazy(() => FilmRecordSchema),
 });
+const ToldSchema = z.object({
+  moments: z.array(z.object({ segment: z.enum(['opening', 'middle', 'setpiece', 'climax', 'ending', 'credits']), text: z.string(), points: z.number().optional(), why: z.string().optional() })),
+  total: z.number().optional(), advice: z.string().optional(), talk: z.string().optional(),
+  combos: z.array(z.object({ id: z.string(), name: z.string(), line: z.string(), good: z.boolean(), found: z.boolean() })),
+  voices: z.array(z.object({ criticId: z.string(), good: z.boolean(), text: z.string() })),
+});
 const ProductionSchema = z.object({
+  told: ToldSchema.optional(),
   id: z.string(), pitch: PitchSchema, directorId: z.string(),
   cast: z.array(z.object({ personId: z.string(), role: z.enum(['lead', 'co_lead', 'supporting', 'ensemble', 'cameo', 'voice']), characterId: z.string().optional(), partId: z.string().optional(), as: z.string().optional() })),
   budget: z.number(), beatIds: z.array(z.string()), marketing: z.number(), greenlit: GameDate, release: GameDate,
@@ -66,6 +73,7 @@ const ProductionSchema = z.object({
 });
 
 const PlaySaveSchema = z.object({
+  playbook: z.array(z.string()).optional(),
   shortlist: z.array(z.string()).optional(),
   bigWeekends: z.array(z.object({ record: z.string(), id: z.string(), week: z.number().int(), value: z.number(), films: z.array(z.string()) })).optional(),
   saveSeed: z.string().min(1),
@@ -79,6 +87,7 @@ const PlaySaveSchema = z.object({
   discovered: z.record(z.string(), z.record(z.string(), Range)),
   films: z.array(z.object({
     id: z.string().optional(),
+    moments: z.array(z.string()).optional(), told: ToldSchema.optional(),
     title: z.string(), genre: z.string(), rating: z.string().optional(), release: GameDate, leadIds: z.array(z.string()), directorId: z.string(),
     criticScore: z.number(), audienceScore: z.number(), openingWeekend: z.number(), worldwide: z.number(),
     cost: z.number(), profit: z.number(), roi: z.number(), verdict: z.string(), legacy: z.number(),

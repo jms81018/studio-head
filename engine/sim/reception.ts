@@ -24,6 +24,8 @@ export interface ReceptionInputs {
   beatAudience: number;
   /** Step 8b: rating effects (critic tastes and disappointed fans), relative to the genre's usual rating. */
   ratingFx?: RatingEffects;
+  /** Points per critic for the booked story, by critic id. */
+  storyCritics?: Record<string, number>;
 }
 
 export type ReviewTier = 'rave' | 'positive' | 'mixed' | 'pan';
@@ -61,6 +63,7 @@ export function review(ctx: SimContext, critic: Critic, x: ReceptionInputs, rng:
     + t.family * (x.genre.familyAppeal - 50) / 50
     + (x.inspired ? c.inspiredBonus : 0)
     + criticRatingShift(critic, x.ratingFx)
+    + (x.storyCritics?.[critic.id] ?? 0)
     + rng.normal(0, critic.volatility);
   score = Math.round(clamp(score, 1, 100));
   const tier = tierFor(ctx, score);

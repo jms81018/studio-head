@@ -355,6 +355,7 @@ export const BalanceConfig = z.object({
     outlook: z.object({ samples: z.number().int().min(50).max(5000), critic: z.number(), perGrade: z.number(), criticSd: z.number().min(0), audience: z.number(), link: z.number(), audienceSd: z.number().min(0) }),
   }),
   story: z.object({
+    /** Chance a set leak also gives away a moment you booked (words only). */ spoilerShare: z.number().min(0).max(1),
     kindShare: z.number().min(0).max(1),
     sizes: z.array(z.object({
       below: z.number().positive(), opening: z.number().int().min(0), middle: z.number().int().min(0), setpiece: z.number().int().min(0),
@@ -363,6 +364,14 @@ export const BalanceConfig = z.object({
     empty: z.object({ middle: z.number().min(0).max(1), credits: z.number().min(0).max(1) }),
     weights: z.object({ kind: z.number().min(0), home: z.number().min(0), any: z.number().min(0), gamble: z.number().min(0), style: z.number().min(0) }),
     hint: z.object({ right: z.number(), fine: z.number() }),
+    score: z.object({
+      enabled: z.boolean(), max: z.number().positive(), scale: z.number().positive(),
+      fit: z.object({ kind: z.number(), home: z.number(), any: z.number(), gamble: z.number() }), gambleRisk: z.number().min(0),
+      director: z.number(), directorMid: z.number(), actor: z.number(), actorMid: z.number(), riskSkill: z.number().min(0), luck: z.number().min(0),
+      setup: z.object({ ready: z.number(), missing: z.number() }), death: z.object({ known: z.number(), stranger: z.number(), leadRisk: z.number() }), fight: z.number(),
+      fresh: z.object({ years: z.array(z.number().min(0)).min(1), fashionSd: z.number().min(0), perExtra: z.number(), own: z.number(), best: z.number(), worst: z.number() }),
+      lean: z.object({ audience: z.number(), critics: z.number() }), taste: z.object({ count: z.number().int().min(0), points: z.number(), max: z.number() }),
+    }),
   }),
   casting: z.object({
     ensembles: z.boolean(), overlap: z.boolean(), rivalCasts: z.boolean(), scaleFees: z.boolean(), belowLeadPay: z.number().positive(),

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { absWeek, earliestRelease, fromAbsWeek, greenlightCosts, ratingEffects, outlookFor, scheduleFor, suggestedMarketing, type CastSlot } from '../../../engine';
+import { contentBeats, storyDraft, absWeek, earliestRelease, fromAbsWeek, greenlightCosts, ratingEffects, outlookFor, scheduleFor, suggestedMarketing, type CastSlot } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame, type Phase } from '../game/store';
 import { FilmPoster, posterOfScript } from '../design/art';
@@ -32,7 +32,7 @@ export function GreenlightFlow() {
     const release = d.release ?? earliestRelease(ctx, g.save, script);
     const marketing = d.marketing ?? suggestedMarketing(ctx, ctx.db.genres[script.genre]!, script.scope, release.year);
     return outlookFor(ctx, g.save, {
-      pitch: d.offer.pitch, cast: d.cast.filter((c): c is CastSlot => c !== null), budget: d.offer.budgetNeeded * d.budgetRatio, marketing, release, greenlit: g.save.date, beatIds: d.beatIds,
+      pitch: d.offer.pitch, cast: d.cast.filter((c): c is CastSlot => c !== null), budget: d.offer.budgetNeeded * d.budgetRatio, marketing, release, greenlit: g.save.date, beatIds: d.beatIds, ...(d.story ? { story: d.story } : {}),
       ...(d.content ? { content: d.content } : {}),
     }, costs.total - costs.marketing + marketing);
   }, [ctx?.db, g.save, g.draft, costs]);
@@ -73,7 +73,7 @@ export function GreenlightFlow() {
               const names = d.cast.filter((c) => c && (roles as readonly string[]).includes(c.role)).map((c) => personName(ctx.db.actors[c!.personId]!));
               return names.length > 0 && <tr key={label}><td>{label}</td><td>{names.join(', ')}</td></tr>;
             })}
-            <tr><td>Rating</td><td>{ratingEffects(ctx, ctx.db.genres[d.offer.pitch.script.genre]!, ctx.db.studios[g.save.studioId]!, d.content, d.beatIds, (d.release ?? g.save.date).year).rating}</td></tr>
+            <tr><td>Rating</td><td>{ratingEffects(ctx, ctx.db.genres[d.offer.pitch.script.genre]!, ctx.db.studios[g.save.studioId]!, d.content, contentBeats(ctx, d.beatIds, d.story, () => storyDraft(ctx, d.offer!.pitch.script)), (d.release ?? g.save.date).year).rating}</td></tr>
             <tr><td>Story</td><td>{d.story ? 'Your version' : 'As written'}{d.beatIds.length > 0 && <span className="sub"> {d.beatIds.map((b) => ctx.db.story_beats[b]?.name).join(', ')}</span>}</td></tr>
             <tr><td>Schedule</td><td>{(() => {
               const sc = scheduleFor(ctx, d.offer.pitch.script, absWeek(g.save.date));

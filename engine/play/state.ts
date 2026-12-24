@@ -1,4 +1,5 @@
 import type { StoryCard } from '../sim/story';
+import type { StoryReport } from './storyplay';
 import type { BigWeekend } from '../world/peopleRecords';
 import type { CashNote } from './books';
 import type { Campaign } from './campaign';
@@ -26,6 +27,10 @@ export interface MadeFilm {
   id?: string;
   title: string;
   genre: string;
+  /** The moments in it, once a booked story counts (sim/storyscore.ts): audiences tire of them. */
+  moments?: string[];
+  /** How its story went down. */
+  told?: StoryReport;
   /** Its rating (step 8b; absent on films made before ratings). */
   rating?: string;
   release: GameDate;
@@ -168,6 +173,8 @@ export interface Production {
   campaign?: Campaign;
   /** What happened on set, for the results screen and (later) the gossip column. */
   log?: LogLine[];
+  /** How its story went down, from release week. */
+  told?: StoryReport;
   /** Set on release week. */
   result?: StoredResult;
 }
@@ -281,6 +288,8 @@ export interface PlaySave {
   finance?: FinanceState;
   /** Combined weekends that beat a people's record (world/peopleRecords.ts). */
   bigWeekends?: BigWeekend[];
+  /** Story combinations this studio has found (story_combos.json ids). */
+  playbook?: string[];
   /** People the player is keeping an eye on (the Talent page). */
   shortlist?: string[];
   /** The game is over: the board fired you or the studio went bankrupt. */

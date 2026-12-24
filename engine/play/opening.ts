@@ -11,6 +11,7 @@ import type { SimContext } from '../sim/quality';
 import { clamp } from '../sim/util';
 import { Rng } from '../rng/rng';
 import { actorFee } from '../sim/salary';
+import type { StoryReport } from './storyplay';
 import { openingOutlook, type Outlook } from './outlook';
 import { historyFilms, recordValue, type RecordKind } from '../world/records';
 import { playContext } from './desk';
@@ -58,6 +59,8 @@ export interface OpeningStory {
   /** The money as it looks on opening night, and what the chairman makes of it. */
   outlook?: Outlook;
   chairman: string;
+  /** How the story went down. */
+  told?: StoryReport;
   director?: DirectorNote;
   records: RecordNote[];
   /** Records this film gave its people and the studio that week, and the ones they are now close to. */
@@ -167,7 +170,7 @@ export function openingStory(base: SimContext, game: Game, productionId: string)
     exitLine: freshHeadline(ctx.db, new Rng(`${play.saveSeed}:exit:${p.id}`), `exit_poll_${mood}`, {
       title: r.title, star: lead ? lead.name.billing ?? `${lead.name.first} ${lead.name.last}` : 'the lead',
     }, new Set()),
-    ...(outlook ? { outlook } : {}),
+    ...(outlook ? { outlook } : {}), ...(p.told ? { told: p.told } : {}),
     chairman: freshHeadline(ctx.db, new Rng(`${play.saveSeed}:chairman:${p.id}`), `chairman_${moodOf(1 + (outlook?.profit.mid ?? 0) / Math.max(1, outlook?.cost ?? 1))}`, {
       title: r.title, amount: moneyText(Math.abs(outlook?.profit.mid ?? 0)), cost: moneyText(outlook?.cost ?? 0), director: helm ? helm.name.billing ?? `${helm.name.first} ${helm.name.last}` : 'the director',
       star: lead ? lead.name.billing ?? `${lead.name.first} ${lead.name.last}` : 'the lead',

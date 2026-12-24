@@ -637,6 +637,9 @@ export const Critic = z.object({
     boldCasting: Bonus.default(0),
     family: Bonus.default(0),
   }).prefault({}),
+  /** Story moments this critic has a weakness for, or is sick of. Left out: a handful of each, by temperament. */
+  loves: z.array(Id).optional(),
+  hates: z.array(Id).optional(),
   /** Personal random swing per review. */
   volatility: z.number().min(0).max(30).default(7),
   /** Signature lines, used before the shared pool in quotes.json. */
@@ -700,6 +703,10 @@ export const StoryBeat = z.object({
   returns: z.array(z.string()).default([]),
   /** Moments that don't belong in the same film. Allowed, but no draft or quick fill mixes them. */
   fights: z.array(Id).default([]),
+  /** Moments that set it up: it lands better with one of them earlier, worse with none. */
+  needs: z.array(Id).default([]),
+  /** 1 = safe hands can do it; 2 or 3 = swings harder both ways, and asks more of the director. */
+  risk: z.number().min(0.5).max(3).default(1),
   /** What it asks of its first person. */
   skill: z.enum(['range', 'charisma', 'action', 'comedy', 'drama']).optional(),
   /** Quick-fill styles that favour it. */
@@ -709,6 +716,20 @@ export const StoryBeat = z.object({
   ext: Ext,
 });
 export type StoryBeat = z.infer<typeof StoryBeat>;
+
+/** Moments that make (or spoil) each other. Learned by trying them, unless `known`. */
+export const StoryCombo = z.object({
+  id: Id,
+  name: z.string().min(1),
+  beats: z.array(Id).min(2).max(4),
+  /** Quality points when all of them are in the film; negative for a clash. */
+  points: z.number().min(-6).max(6),
+  known: z.boolean().default(false),
+  /** What people said, for the results and the reviews. */
+  line: z.string().default(''),
+  ext: Ext,
+});
+export type StoryCombo = z.infer<typeof StoryCombo>;
 
 /** A kind of story a script can be, across genres: "Heist". A script whose title or logline has one of its words is that kind. */
 export const StoryKind = z.object({

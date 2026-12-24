@@ -13,6 +13,7 @@ import { actorFee, directorFee } from './salary';
 import { hypeMultiplier } from './hype';
 import { ratingEffects, type ContentChoice, type RatingEffects } from './ratings';
 import { clamp, mean } from './util';
+import type { StoryEffect } from './storyscore';
 
 export interface ReleasePlan {
   date: GameDate;
@@ -44,6 +45,8 @@ export interface SimulateFilmInput {
   production?: ProductionOutcome & { costAdjust: number };
   /** Content levels chosen at greenlight (step 8b); omitted = the genre's usual content. */
   content?: ContentChoice;
+  /** What the booked story is worth against the script's own (play/storyscore.ts). Omitted = the script's own story. */
+  story?: StoryEffect;
   /** Step 8c: hype points from the trailer's timing and press tours, and what the tours cost. Omitted = a normal campaign. */
   campaign?: { points: number; tourCost: number };
 }
@@ -92,13 +95,17 @@ export interface FilmResult {
  * The quality a film will come out with, before it opens: the same first draws simulateFilm makes, so with
  * the film's own stream it is exact (a test screening reads it with noise on top).
  */
-export function previewQuality(ctx: SimContext, input: Pick<SimulateFilmInput, 'plan' | 'beatIds' | 'production' | 'franchiseId'>, rng: Rng): number {
+export function previewQuality(ctx: SimContext, input: Pick<SimulateFilmInput, 'plan' | 'beatIds' | 'production' | 'franchiseId' | 'story'>, rng: Rng): number {
   const genre = ctx.db.genres[input.plan.script.genre];
   if (!genre) throw new Error(`unknown genre ${input.plan.script.genre}`);
   const quality = computeQuality(ctx, input.plan, rng, input.production);
   const beats = applyBeats(ctx, input.beatIds, genre.id, !!(input.franchiseId && ctx.db.franchises[input.franchiseId]), quality.directorExecution, rng);
-  return Math.round(clamp(quality.quality + beats.qualityTotal, 1, 100));
+  return Math.round(clamp(quality.quality + bookedQuality(ctx, beats.qualityTotal, input.story), 1, 100));
 }
+
+/** The older beats and the booked story together, never more than the limit either way. Without a booked story: as always. */
+const bookedQuality = (ctx: SimContext, beats: number, story: StoryEffect | undefined) =>
+  story ? clamp(beats + story.quality, -ctx.cfg.story.score.max, ctx.cfg.story.score.max) : beats;
 
 export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng): FilmResult {
   const { plan, release } = input;
@@ -114,9 +121,9 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   // 1. Production
   const quality = computeQuality(ctx, plan, rng, input.production);
   const beats = applyBeats(ctx, input.beatIds, genre.id, !!franchise, quality.directorExecution, rng);
-  const finalQuality = Math.round(clamp(quality.quality + beats.qualityTotal, 1, 100));
+  const finalQuality = Math.round(clamp(quality.quality + bookedQuality(ctx, beats.qualityTotal, input.story), 1, 100));
 
-  const ratingFx = ratingEffects(ctx, genre, studio, input.content, input.beatIds, release.date.year);
+  const ratingFx = ratingEffects(ctx, genre, studio, input.content, [...input.beatIds, ...(input.story?.content ?? [])], release.date.year);
 
   // 2. Who's on the poster (leads, else voice leads, else anyone)
   const { leads, draw: leadDraw, charisma: leadCharisma } = starPower(ctx, plan.cast, release.date);
@@ -129,7 +136,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const reception = receive(ctx, {
     title: plan.script.title, genre, year: release.date.year, quality: finalQuality,
     directorVision: dNow.vision!, directorCommercial: dNow.commercial!, directorName: `${director.name.first} ${director.name.last}`,
-    leadName, leadDraw, leadCharisma, budgetRatio: quality.budgetRatio, inspired, failedGamble, beatAudience: beats.audience, ratingFx,
+    leadName, leadDraw, leadCharisma, budgetRatio: quality.budgetRatio, inspired, failedGamble, beatAudience: beats.audience + (input.story?.audience ?? 0), ratingFx, ...(input.story ? { storyCritics: input.story.critics } : {}),
   }, rng);
 
   // 4. The release window

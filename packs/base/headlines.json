@@ -1217,5 +1217,29 @@
     "“I've read the figures for ‘{title}’. I'd rather not read them again. {amount}.”",
     "“We spent {cost} on this. For that I could have bought every one of those people dinner.”",
     "“The board will ask me about ‘{title}’. I'm going to tell them to ask you.”"
+  ],
+  "story_why_fit_good": ["It's what this kind of film is for.", "Exactly the scene the poster promised.", "It belonged there from the first draft."],
+  "story_why_fit_bad": ["It seemed to have wandered in from another film.", "Nobody could say what it was doing in this one.", "The wrong scene for this kind of story."],
+  "story_why_skill_good": ["{director} knew exactly how to shoot it.", "{star} carried it.", "The best-made scene in the film."],
+  "story_why_skill_bad": ["It asked for more than {director} and {star} had that day.", "You could see everyone working.", "A hard scene, and it looked hard."],
+  "story_why_setup_good": ["Everything before it had been leading there.", "The film had earned it.", "You'd been waiting for it without knowing."],
+  "story_why_setup_bad": ["It came out of nowhere.", "Nothing had set it up.", "It arrived a reel too early."],
+  "story_why_fresh_good": ["Nobody else had tried it lately.", "The crowd hadn't seen that in a while.", "It felt new, which is rare."],
+  "story_why_fresh_bad": ["Audiences have seen a lot of those lately.", "It was the third one that season.", "The crowd saw it coming from the lobby."],
+  "story_why_luck_good": ["It just worked. Nobody can explain it.", "One of those days on set.", "It played better than it read."],
+  "story_why_luck_bad": ["It just didn't play.", "It read better than it played.", "On paper it was fine. On screen it wasn't."],
+  "story_advice_fit": ["Next time, keep the {moment} for a film that wants one."],
+  "story_advice_skill": ["Next time, give the {moment} a stronger director or a better-suited star, or pick something easier."],
+  "story_advice_setup": ["Next time, build up to the {moment} with something earlier in the film."],
+  "story_advice_fresh": ["Next time, let the {moment} rest for a year or two."],
+  "story_advice_luck": ["Nothing wrong with the {moment}. Some days it doesn't come off."],
+  "story_love": ["The {moment} alone is worth the ticket.", "I'd sit through it again for the {moment}.", "Give me a {moment} done like that and I'll forgive the rest.", "The {moment} is the best thing in it."],
+  "story_hate": ["If I never see another {moment}, it will be too soon.", "And then, of course, the {moment}.", "The {moment} is where it lost me.", "Somebody should retire the {moment}."],
+  "story_talk_good": ["It's the {moment} they keep coming back to.", "Everybody has an opinion on the {moment}, and it's the same one: wow.", "They're acting out the {moment} on the pavement."],
+  "story_talk_bad": ["Nobody can agree on much, except that the {moment} didn't work.", "Ask about the {moment} and they roll their eyes.", "The {moment} got a laugh. It wasn't meant to."],
+  "story_spoiler": [
+    "A scene has got out too: {scene}.",
+    "And whoever talked gave away a scene: {scene}.",
+    "Spoiler from the same source: {scene}."
   ]
 }

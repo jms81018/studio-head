@@ -42,5 +42,39 @@ const url = process.argv[2] ?? 'http://localhost:5173/', out = process.argv[3] ?
     must(errors.length === 0, `no page errors ${errors.join('; ')}`);
     await page.close();
   }
+  // With stories counting (off by default): the forecast, the report after release, and the playbook.
+  {
+    const page = await b.newPage({ viewport: { width: 1280, height: 720 } });
+    page.setDefaultTimeout(15000);
+    const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('dialog', (d) => d.accept());
+    const btn = (n) => page.getByRole('button', { name: n });
+    await page.goto(`${url}?set=story.score.enabled=true`); await btn('New Game').click(); await page.locator('.studio.pickable').first().click(); await btn(/^Run /).click(); await page.waitForSelector('.hub');
+    await btn('Greenlight a film').first().click(); await page.click('.pitch >> nth=0'); await btn(/Buy the script/).click();
+    await page.click('table.pick tbody tr:not(.dim) >> nth=0'); await btn(/Cast the film/).click();
+    await btn('Cast the rest').click(); await btn(/Keep all/).click(); await btn(/Into production/).click(); await btn(/Book the story/).click();
+    must((await page.locator('.st-count').innerText()).includes('The story as written'), 'the forecast starts at the story as written');
+    must(await page.locator('.st-slot', { hasText: /strong|solid|weak/ }).count() >= 5, 'every moment has a forecast');
+    await btn('Shocking').click();
+    must(/than the script|as good as/.test(await page.locator('.st-count').innerText()), 'the forecast answers a change');
+    must(await page.evaluate(() => document.querySelector('.h-greenlight .next').getBoundingClientRect().bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth), 'the buttons stay in view with the forecast');
+    await page.screenshot({ path: `${out}story-scored-forecast.png` });
+    await btn(/Plan the release/).click();
+    const go = btn(/^Greenlight$/); for (let i = 0; i < await page.locator('.cal').count(); i++) { await page.locator('.cal').nth(i).click(); if (await go.isEnabled()) break; }
+    await go.click(); await page.waitForSelector('.hub');
+    for (let i = 0; i < 24 && !(await btn('Open the books').count()); i++) {
+      await btn(/Sim until/).click(); await page.waitForTimeout(150);
+      if (await page.locator('.ev').count()) await btn('Back to the office').click();
+      if (await page.locator('.item.results').count()) await page.locator('.item.results').first().click();
+    }
+    await btn('Open the books').first().click(); await page.waitForSelector('.st-report');
+    const told = await page.locator('.st-report').innerText();
+    must(/Your version of the story: [+\u2212]?\d/.test(told) && /Landed|Missed|Did its job/.test(told) && !/[{}]|undefined/.test(told), 'the results say what each choice was worth');
+    await page.locator('.st-report').scrollIntoViewIfNeeded(); await page.waitForTimeout(900);
+    await page.screenshot({ path: `${out}story-scored-report.png` });
+    await btn('Back to the office').click(); await page.locator('.cmd nav button', { hasText: 'History' }).click(); await btn('Playbook').click();
+    must(/\d+ of \d+ found/.test(await page.locator('.two-up').innerText()), 'the playbook opens');
+    await page.screenshot({ path: `${out}story-scored-playbook.png` });
+    must(errors.length === 0, `no page errors ${errors.join('; ')}`); await page.close();
+  }
   await b.close(); console.log('STORY CHECK PASSED');
 })().catch((e) => { console.error(e.message); process.exit(1); });

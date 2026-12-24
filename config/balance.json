@@ -584,7 +584,7 @@
   },
   "story": {
     "_readme": "Booking the story (docs/proposals/story.md, S1): what a script's own draft looks like. None of it changes a film. kindShare: how often a script whose words don't say so still is some kind of story (heist, slasher). sizes: slots per segment, first row whose `below` is above the scope. empty: chance the draft leaves an extra middle slot or the credits open. weights: how a draft picks (made for this kind of story, at home in the genre, fits any film; style = how strongly a quick fill leans). hint: skill from which an actor is right for a moment, or fine.",
-    "kindShare": 0.6,
+    "kindShare": 0.6, "spoilerShare": 0.5,
     "sizes": [
       { "below": 0.8, "opening": 1, "middle": 1, "setpiece": 1, "climax": 1, "ending": 1, "credits": 0 },
       { "below": 1.3, "opening": 1, "middle": 2, "setpiece": 1, "climax": 1, "ending": 1, "credits": 1 },
@@ -593,7 +593,16 @@
     ],
     "empty": { "middle": 0.2, "credits": 0.7 },
     "weights": { "kind": 6, "home": 4, "any": 1.5, "gamble": 0, "style": 5 },
-    "hint": { "right": 68, "fine": 50 }
+    "hint": { "right": 68, "fine": 50 },
+    "_score": "S2, OFF until the owner has seen the measurements. A booked story is worth the difference between its moments and the ones the script arrived with, so an untouched film is worth exactly 0. Each moment: fit (where it belongs) + director (points per 40 of execution above directorMid) + actor (points per 25 of the skill it asks for above actorMid), both x (1 + riskSkill per risk above 1) + setup + death + luck (sd, x risk) + freshness; then combinations. The sum x scale x sqrt(6 / slots), and with the eight older beats never more than max either way. fresh: how much more a moment has been seen than usual over the last years (weights, this year first), rivals following fashions, own = your own films. lean: audience and critics points per moment that plays to one or the other. taste: moments each critic loves or is sick of.",
+    "score": {
+      "enabled": false, "max": 8, "scale": 0.5,
+      "fit": { "kind": 0.8, "home": 0.5, "any": 0.2, "gamble": -1.2 }, "gambleRisk": 1,
+      "director": 0.9, "directorMid": 60, "actor": 0.6, "actorMid": 58, "riskSkill": 0.8, "luck": 0.8,
+      "setup": { "ready": 0.9, "missing": -0.5 }, "death": { "known": 0.6, "stranger": -0.4, "leadRisk": 1 }, "fight": -2,
+      "fresh": { "years": [1, 0.6, 0.3], "fashionSd": 0.8, "perExtra": -1, "own": 0.5, "best": 0.6, "worst": -2 },
+      "lean": { "audience": 0.5, "critics": 0.4 }, "taste": { "count": 6, "points": 1.5, "max": 4 }
+    }
   },
   "casting": {
     "_readme": "Bigger casts (docs/proposals/casting.md, workload.md). ensembles: scripts need casts that grow with scope (sizes: the first row whose `below` is above the script's scope; [fewest, most] per tier) instead of three people. overlap: the narrow availability rule: anyone below starDraw can hold up to maxJobs at once, leads and co-leads still clash with each other, and ensemble and cameo parts are booked only shortBookingWeeks; stars take one job at a time. rivalCasts: rival films fill the same tiers. ON (owner approved after 300 paired games from 1985 and from 2005, with the director change; casting.md round 4).",

@@ -1,6 +1,6 @@
 # Proposal: booking the story
 
-> Status: **S1 built** (the card, 128 moments, quick fill, the director's suggestion). S2 and S3 next. S1 to S3 come before the player character. Owner's decisions: up to about 8 quality points
+> Status: **S1 built** (the card, 128 moments, quick fill, the director's suggestion). **S2 and S3 built, switched off** until the owner has seen the measurements. Owner's decisions: up to about 8 quality points
 > either way, measurements shown before it is switched on; good combinations stay hidden until found, except a few obvious ones; stars
 > refusing story choices waits for morale and contracts. Every number is a starting guess. Nothing that touches quality, money or audiences is switched on
 > without the owner's approval and measurements. Examples are invented.

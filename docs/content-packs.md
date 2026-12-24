@@ -22,6 +22,7 @@ my-pack/
 ├─ board_goals.json     goals the board can set each year
 ├─ people_records.json  records people and studios can hold
 ├─ story_beats.json     bookable story moments (twists, deaths, cameos…)
+├─ story_combos.json    story moments that lift or spoil each other
 ├─ story_kinds.json     kinds of story across genres (heist, superhero, slasher…)
 ├─ rating_rules.json    ratings and the content each allows, by era
 ├─ titles.json          word lists (merged across packs): film title patterns and words
@@ -634,7 +635,7 @@ A bad record is skipped; the rest of the pack still loads.
 `{star}` (for tours, the person touring), `{director}`, `{studio}`, `{genre}` and `{date}`. The numbers are
 in `config/balance.json` under `hype`.
 
-## Story moments (`story_beats.json`, `story_kinds.json`)
+## Story moments (`story_beats.json`, `story_kinds.json`, `story_combos.json`)
 
 What can go in a film's story card. One moment:
 
@@ -650,7 +651,10 @@ What can go in a film's story card. One moment:
 - **roles / ways:** each way is a sentence; `{a}` is replaced by the character's name. A way needs only the people it names. `want` (`hero`, `villain`, `other`, `support`, `cameo`) guides who is suggested. `"adult": true` keeps young characters out; every role of a `romance` must have it.
 - **dies / returns:** roles who are dead afterwards, or who may come back from the dead.
 - **fights:** moments no draft or quick fill puts in the same film.
-- **storyOnly:** told, not scored. Leave it out, and give `quality`, `hype`, `audience`, for a moment that changes the film.
+- **storyOnly:** told, and scored only when story scoring is on (`story.score.enabled` in `balance.json`, off for now). Leave it out, and give `quality`, `hype`, `audience`, for a moment that always changes the film.
+- **needs:** moments that set this one up earlier in the film; without any of them it comes from nowhere. **risk:** how far it can go either way.
+
+A combination has `beats` (two or more that must all be in the film), `points` (below zero for a clash), a `line` for the results screen, and `"known": true` if players should know it from the start. Critics can carry `loves` and `hates` (moment ids); without them the game picks some.
 
 A story kind has a `key` (what `kinds` uses), a `name`, its `genres`, and `words` that mark a script as that kind when its title or logline has them.
 Character types can carry `"side": "villain"`.

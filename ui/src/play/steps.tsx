@@ -1,4 +1,4 @@
-import { hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
+import { contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
 import { TRAILER_NOTE } from '../hub/CampaignDesk';
 import { useMemo, useRef, useState } from 'react';
 import {
@@ -375,7 +375,7 @@ function ContentPanel() {
   const studio = ctx.db.studios[g.save.studioId]!;
   const year = (g.draft.release ?? g.save.date).year;
   const usual = genreContent(genre);
-  const fx = ratingEffects(ctx, genre, studio, g.draft.content, g.draft.beatIds, year);
+  const fx = ratingEffects(ctx, genre, studio, g.draft.content, contentBeats(ctx, g.draft.beatIds, g.draft.story, () => storyDraft(ctx, offer.pitch.script)), year);
   const names = ctx.cfg.ratings.levels;
   const set = (t: ContentTag, v: number) => {
     const next = { ...(g.draft.content ?? {}), [t]: v };

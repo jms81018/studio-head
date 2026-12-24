@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  beatChoices, directorPitch, fillStory, Rng, rolesOf, scoredOn, storyDraft, storyHint, storyKind, storyLine, storyParts, storyProblems, storySlotFor,
+  beatChoices, directorPitch, earliestRelease, storyForecast, fillStory, Rng, rolesOf, scoredOn, storyDraft, storyHint, storyKind, storyLine, storyParts, storyProblems, storySlotFor,
   type Production, type SimContext, type StoryBeat, type StoryCard, type StorySegment, type StorySlot, type StoryStyle,
 } from '../../../engine';
 import { personName } from '../game/format';
@@ -69,6 +69,9 @@ export function StoryStep() {
   const beat = slot.beatId ? ctx.db.story_beats[slot.beatId] : undefined;
   const choices = beatChoices(ctx, script, card, at, parts);
   const shown = choices.filter((c) => c.home !== 'gamble' || gambles);
+  const scored = ctx.cfg.story.score.enabled;
+  const plan = { script, studioId: g.save.studioId, directorId: directorId ?? '', cast: cast.flatMap((c) => (c ? [c] : [])), budget: offer.budgetNeeded, shootDate: g.save.date };
+  const forecast = scored ? storyForecast(ctx, g.save, plan, card, g.draft.release ?? earliestRelease(ctx, g.save, script)) : null;
   const full = card.filter((s) => s.beatId).length;
   const counted = scoredOn(ctx, card).length;
   const free = ctx.cfg.beats.free;
@@ -79,19 +82,20 @@ export function StoryStep() {
         <span className="sub">Fill what isn't locked:</span>
         {STYLES.map(([k, name, note]) => <button key={k} title={note} onClick={() => quick(k)}>{name}</button>)}
         <button disabled={!g.draft.story} onClick={() => { set(draft); setKeep(new Set()); }}>Back to the script</button>
-        <span className="st-count"><b>{full} of {card.length}</b> filled</span>
+        <span className="st-count">{forecast && <b className={forecast.tone}>{forecast.overall}. </b>}<b>{full} of {card.length}</b> filled</span>
       </div>
       <div className="st-cols">
         <div className="st-card" role="list" aria-label="The story">
           {card.map((s, i) => {
             const b = s.beatId ? ctx.db.story_beats[s.beatId] : undefined;
             const hint = storyHint(ctx, s, cast, g.save!.date);
+            const f = forecast?.moments.find((m) => m.at === i);
             const wrong = problems.filter((p) => p.at === i);
             return (
               <div key={i} role="listitem" className={`st-slot ${i === at ? 'on' : ''}`} onClick={() => setAt(i)}>
                 <span className="st-seg">{card[i - 1]?.segment === s.segment ? '' : SEGMENT_NAMES[s.segment]}</span>
                 <div><b>{b ? `${storyLine(ctx, parts, s)}.` : 'Left to the script'}</b>
-                  <div className="sub">{b?.name}{hint && <>{b && ' · '}{personName(hint.actor)}: <span className={hint.verdict === 'stretch' ? 'bad' : hint.verdict === 'right' ? 'good' : ''}>{HINT[hint.verdict]}</span></>}{b && !b.storyOnly && <> · <em>{effect(b) || 'counts'}</em></>}</div>
+                  <div className="sub">{b?.name}{f && <> · <span className={f.word === 'strong' ? 'good' : f.word === 'weak' ? 'bad' : ''}>{f.word}</span>{f.notes.length > 0 && `, ${f.notes.join(', ')}`}</>}{!f && hint && <>{b && ' · '}{personName(hint.actor)}: <span className={hint.verdict === 'stretch' ? 'bad' : hint.verdict === 'right' ? 'good' : ''}>{HINT[hint.verdict]}</span></>}{b && !b.storyOnly && <> · <em>{effect(b) || 'counts'}</em></>}</div>
                   {wrong.map((p) => <div key={p.text} className="bad">{p.text}</div>)}
                 </div>
                 <button className="st-lock" aria-pressed={keep.has(i)} title="Locked moments stay when you fill the rest" onClick={(e) => { e.stopPropagation(); toggle(i); }}>{keep.has(i) ? 'Locked' : 'Lock'}</button>
@@ -102,7 +106,7 @@ export function StoryStep() {
             <div className="st-idea"><div><b>{personName(director)}</b> <span className="sub">has {STRENGTH[idea.strength]} and suggests, for the {SEGMENT_NAMES[idea.slot.segment].toLowerCase()}:</span><div>{storyLine(ctx, parts, idea.slot)}.</div></div>
               <button onClick={() => { put(idea.at, idea.slot); setAt(idea.at); }}>Take it</button></div>
           )}
-          <p className="sub st-note">A story straight from the script changes nothing. Moments with a figure beside them count: the first {free} are free, more crowd the film{counted > free ? <span className="bad"> ({counted} now)</span> : ''}. The others tell the story, and don't move scores yet.</p>
+          <p className="sub st-note">A story straight from the script changes nothing. Moments with a figure beside them count: the first {free} are free, more crowd the film{counted > free ? <span className="bad"> ({counted} now)</span> : ''}{scored ? '. Every change is weighed against the script\u2019s own story, by who has to pull it off, what set it up and how often audiences have seen it.' : '. The others tell the story, and don\u2019t move scores yet.'}{forecast?.combos.map((x) => <span key={x.id} className={x.points > 0 ? 'good' : 'bad'}> {x.name}.</span>)}</p>
         </div>
         <div className="st-pick">
           <h2>{SEGMENT_NAMES[slot.segment]}</h2>

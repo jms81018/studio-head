@@ -86,6 +86,7 @@ export function validateReferences(db: Database): LoadIssue[] {
   }
   for (const c of Object.values(db.critics)) {
     for (const g of Object.keys(c.genreBias)) genre(c.id, g, 'genreBias');
+    for (const b of [...(c.loves ?? []), ...(c.hates ?? [])]) if (!db.story_beats[b]) err(c.id, `loves/hates: unknown story beat "${b}"`);
   }
   for (const b of Object.values(db.story_beats)) {
     for (const g of b.genres ?? []) genre(b.id, g, 'genres');
@@ -95,9 +96,10 @@ export function validateReferences(db: Database): LoadIssue[] {
     const roles = new Set(b.roles.map((r) => r.key));
     for (const w of b.ways) for (const m of w.matchAll(/\{(\w+)\}/g)) if (!roles.has(m[1]!)) err(b.id, `ways: "{${m[1]}}" is not one of its roles`);
     for (const k of [...b.dies, ...b.returns]) if (!roles.has(k)) err(b.id, `dies/returns: "${k}" is not one of its roles`);
-    for (const k of b.fights) if (!db.story_beats[k]) err(b.id, `fights: unknown story beat "${k}"`);
+    for (const k of [...b.fights, ...b.needs]) if (!db.story_beats[k]) err(b.id, `fights/needs: unknown story beat "${k}"`);
     if (b.category === 'romance' && b.roles.some((r) => !r.adult)) err(b.id, 'romance: every role must be "adult": true');
   }
+  for (const c of Object.values(db.story_combos)) for (const b of c.beats) if (!db.story_beats[b]) err(c.id, `unknown story beat "${b}"`);
   for (const k of Object.values(db.story_kinds)) for (const g of k.genres) genre(k.id, g, 'genres');
   for (const s of Object.values(db.studios)) if (s.producer?.releasedBy && !db.studios[s.producer.releasedBy]) err(s.id, `unknown releasing studio "${s.producer.releasedBy}"`);
   for (const film of [...Object.values(db.planned_films), ...Object.values(db.film_ideas)]) {
