@@ -177,6 +177,7 @@ node tools/dev/start-year-check.cjs                            # with npm run de
 node tools/dev/records-check.cjs                               # with npm run dev running: this week in history, every record lineage
 npx tsx tools/data/roster.ts actors 1985 1 40                  # the base pack's people ranked by draw in a year
 npx tsx tools/data/rebuild-history.ts                          # regenerate the 1970-84 background films
+npx tsx tools/data/film-producers.ts                          # then name producers on that history
 npx tsx tools/dev/quality-scenarios.ts                         # quality spread for named setups
 npx tsx tools/dev/miscast.ts                                   # the against-type gamble and worst cases
 ```

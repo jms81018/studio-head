@@ -24,6 +24,20 @@ export function validateReferences(db: Database): LoadIssue[] {
     if (d.debutYear < d.birthYear + 14) err(d.id, `debutYear ${d.debutYear} is before age 14`);
     for (const g of Object.keys(d.genres)) genre(d.id, g, 'genres');
   }
+  for (const x of Object.values(db.executives)) {
+    if (x.debutYear < x.birthYear + 16) err(x.id, `debutYear ${x.debutYear} is before age 16`);
+    if (x.retireYear && x.retireYear < x.debutYear) err(x.id, 'retireYear is before debutYear');
+    for (const g of Object.keys(x.genres)) genre(x.id, g, 'genres');
+    for (const j of x.jobs) {
+      if (!db.studios[j.studioId]) err(x.id, `job: unknown studio "${j.studioId}"`);
+      if (j.to && j.to < j.from) err(x.id, `job at ${j.studioId}: ends before it starts`);
+    }
+  }
+  for (const f of Object.values(db.films)) for (const id of f.producers ?? []) {
+    const x = db.executives[id];
+    if (!x) err(f.id, `unknown producer "${id}"`);
+    else if (f.year < x.debutYear) err(f.id, `producer: ${id} works in ${f.year}, before their debut (${x.debutYear})`, 'warning');
+  }
   for (const s of Object.values(db.studios)) {
     for (const g of Object.keys(s.genreSpecialties)) genre(s.id, g, 'genreSpecialties');
   }

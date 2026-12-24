@@ -58,6 +58,7 @@ export function TopBar({ alerts }: { alerts: number }) {
         <nav aria-label="Commands">
           {tool('Greenlight a film', () => { g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); }, g.view.kind === 'greenlight')}
           {tool('Commission a script', () => g.setView({ kind: 'commission' }), g.view.kind === 'commission')}
+          {tool('You', () => g.setView({ kind: 'player' }), g.view.kind === 'player', save.player?.name ?? 'Your profile')}
           {tool('Agents', () => g.setView({ kind: 'agents' }), g.view.kind === 'agents')}
           {tool(`Shortlist${save.shortlist?.length ? ` (${save.shortlist.length})` : ''}`, () => { useTalentFilter.setState({ starred: true, q: '', free: false }); g.setView({ kind: 'talent' }); })}
           {tool(`Mods${alerts ? ` (${alerts})` : ''}`, () => g.setView({ kind: 'mods' }), g.view.kind === 'mods')}

@@ -1,3 +1,4 @@
+import { PlayerPage } from './PlayerPage';
 import { posterFor } from '../../../engine';
 import { useEffect, useMemo, useState } from 'react';
 import { historyFilms,
@@ -56,6 +57,7 @@ export function Hub() {
       {g.view.kind === 'board' && <BoardPage />}
       {g.view.kind === 'agents' && <AgentsPage agentId={g.view.agentId} />}
       {g.view.kind === 'person' && <PersonPage personId={g.view.personId} />}
+      {g.view.kind === 'player' && <PlayerPage />}
       {g.view.kind === 'event' && <OpeningEvent productionId={g.view.productionId} />}
     </SkinScope>
   );

@@ -76,6 +76,29 @@ export const Director = z.object({
 });
 export type Director = z.infer<typeof Director>;
 
+// ─── Producers and executives ────────────────────────────────────────────────
+
+/** Somebody who makes films happen or runs a studio (often both, in turn). No stats: they are who you can be, and who the news is about. */
+export const Executive = z.object({
+  id: Id,
+  name: PersonName,
+  gender: Gender,
+  birthYear: Year,
+  /** First year in the business. */
+  debutYear: Year,
+  /** Last year in it. Leave it out for someone who never stops. */
+  retireYear: Year.optional(),
+  nationality: z.string().min(2).max(3).default('US'),
+  portrait: z.string().optional(),
+  bio: z.string().default(''),
+  roles: z.array(z.enum(['producer', 'executive'])).min(1),
+  jobs: z.array(z.object({ studioId: Id, title: z.string().min(1), from: Year, to: Year.optional() })).default([]),
+  /** What they are known for: genre id → how much. Words only; nothing is calculated from it. */
+  genres: GenreBonusMap.default({}),
+  ext: Ext,
+});
+export type Executive = z.infer<typeof Executive>;
+
 // ─── Studios ─────────────────────────────────────────────────────────────────
 
 export const BRAND_AXES = ['familyFriendly', 'prestige', 'edgy', 'blockbuster'] as const;
@@ -417,6 +440,8 @@ export const Film = z.object({
   audienceScore: Score,
   franchiseId: Id.optional(),
   credits: z.array(Credit).default([]),
+  /** Who produced it (executives.json ids). */
+  producers: z.array(Id).optional(),
   tagline: z.string().optional(),
   // Universe node data (step 7 groundwork; read from version 1.1).
   /** film now; series seasons and specials arrive with TV (version 3). */
@@ -551,7 +576,7 @@ export const PeopleRecord = z.object({
   /** How the papers put it: "weekend record", "one-film pay record". */
   short: z.string().min(1),
   /** Who can hold it. */
-  holder: z.enum(['actor', 'director', 'studio']),
+  holder: z.enum(['actor', 'director', 'producer', 'studio']),
   /**
    * weekend: all their films' grosses in one weekend, at home. career / year: worldwide gross of finished runs, for good
    * or by release year. fee / fee_year: what they were paid for one film, or for a year's films. films_year: films

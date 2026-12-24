@@ -1,5 +1,6 @@
 import type { StoryCard } from '../sim/story';
 import type { StoryReport } from './storyplay';
+import type { PlayerCharacter } from './player';
 import type { BigWeekend } from '../world/peopleRecords';
 import type { CashNote } from './books';
 import type { Campaign } from './campaign';
@@ -287,6 +288,8 @@ export interface PlaySave {
   /** The safety net: debt, the one bailout, weeks below zero. Absent until money first runs short. */
   finance?: FinanceState;
   /** Combined weekends that beat a people's record (world/peopleRecords.ts). */
+  /** Who the player is. Absent: a studio head without a name. */
+  player?: PlayerCharacter;
   bigWeekends?: BigWeekend[];
   /** Story combinations this studio has found (story_combos.json ids). */
   playbook?: string[];

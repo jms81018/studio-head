@@ -52,6 +52,7 @@ stop that from being free star power, the film is charged your usual fee as a co
 flops, and you are booked like anyone else. Under this rule money works out as if you had hired a stranger with the same stats.
 
 ## Build order
+*Steps 1 to 3 are built. Bonuses and casting yourself are not.*
 1. `executives.json`, the base pack's people, the editor and Pictures screens.
 2. The New Game step, the save block and the profile page.
 3. News and records.

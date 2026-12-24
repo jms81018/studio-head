@@ -38,6 +38,9 @@ export interface HolderReign {
 /** Something that happened to a record in a given week. */
 export interface RecordEvent { week: number; record: string; group: RecordGroup; kind: 'taken' | 'raised' | 'near'; id: string; value: number; old?: { id: string; value: number; from: number }; filmId?: string }
 
+/** Who produced a film: the pack says so, and the player's own count for the player. */
+export const producersOf = (db: Database, f: Pick<FilmRecord, 'id' | 'source'>, you: string): string[] => (f.source === 'player' ? [you] : db.films[f.id]?.producers ?? []);
+
 const week = (d: { year: number; week: number }) => d.year * 52 + d.week - 1;
 export const recordDate = (w: number): GameDate => ({ year: Math.floor(w / 52), week: (w % 52) + 1 });
 
@@ -61,8 +64,9 @@ export class PeopleLedger {
   private settling: FilmRecord[] = [];
   private settleAt = 0;
 
-  constructor(private db: Database, past: FilmRecord[], private readonly runWeeks: number) {
-    this.defs = Object.values(db.people_records).sort((a, b) => a.order - b.order);
+  constructor(private db: Database, past: FilmRecord[], private readonly runWeeks: number, readonly you = 'player') {
+    // Without producers in the universe there is nobody to hold their records.
+    this.defs = Object.values(db.people_records).filter((d) => d.holder !== 'producer' || Object.keys(db.executives).length > 0).sort((a, b) => a.order - b.order);
     for (const d of this.defs) this.tallies.set(d.id, { best: new Map(), near: new Set(), reigns: {} });
     this.opened = past.sort((a, b) => week(a) - week(b) || a.id.localeCompare(b.id));
     this.firstYear = this.opened[0]?.year ?? 0;
@@ -93,6 +97,7 @@ export class PeopleLedger {
   /** Who a film counts for, under one record. */
   private holders(def: PeopleRecord, f: FilmRecord): string[] {
     if (def.holder === 'studio') return [f.studioId];
+    if (def.holder === 'producer') return producersOf(this.db, f, this.you);
     const ids = f.credits.filter((c) => (def.holder === 'director' ? c.role === 'director' : c.role !== 'director' && def.roles.includes(c.role))).map((c) => c.personId);
     return [...new Set(ids)];
   }
@@ -145,7 +150,7 @@ export class PeopleLedger {
     t.since ??= w;
     const quiet = w < t.since + 52;
     if (value > (t.best.get(id) ?? 0)) t.best.set(id, value);
-    for (const group of def.holder === 'studio' ? (['all'] as const) : (['all', 'female', 'male'] as const)) {
+    for (const group of def.holder === 'studio' || def.holder === 'producer' ? (['all'] as const) : (['all', 'female', 'male'] as const)) {
       if (!this.inGroup(id, group)) continue;
       const reigns = (t.reigns[group] ??= []);
       const cur = reigns.at(-1);
@@ -221,13 +226,14 @@ function add(m: Map<number, Map<string, number>>, year: number, id: string, v: n
 
 /** One ledger per universe and start year, carried forward week by week and rebuilt when the save isn't the one it knows. */
 const cache = new WeakMap<object, Map<number, PeopleLedger>>();
-export function peopleLedger(ctx: { db: Database; cfg: { pipeline: { maxRunWeeks: number } } }, world: Pick<SaveWorld, 'films'>, play: { startYear: number; date: GameDate; bigWeekends?: BigWeekend[] }, date: GameDate = play.date): PeopleLedger {
+export function peopleLedger(ctx: { db: Database; cfg: { pipeline: { maxRunWeeks: number } } }, world: Pick<SaveWorld, 'films'>, play: { startYear: number; date: GameDate; bigWeekends?: BigWeekend[]; player?: { personId?: string } }, date: GameDate = play.date): PeopleLedger {
   const to = week(date);
   const byYear = cache.get(ctx.db.films) ?? cache.set(ctx.db.films, new Map()).get(ctx.db.films)!;
   let led = byYear.get(play.startYear);
   const films = world.films as FilmRecord[];
-  if (!led || led.week > to || led.seen > films.length || (led.seen > 0 && films[led.seen - 1] !== led.lastSeen)) {
-    led = new PeopleLedger(ctx.db, Object.values(ctx.db.films).filter((f) => f.year < play.startYear).map(filmRecordFromPack), ctx.cfg.pipeline.maxRunWeeks);
+  const you = play.player?.personId ?? 'player';
+  if (!led || led.you !== you || led.week > to || led.seen > films.length || (led.seen > 0 && films[led.seen - 1] !== led.lastSeen)) {
+    led = new PeopleLedger(ctx.db, Object.values(ctx.db.films).filter((f) => f.year < play.startYear).map(filmRecordFromPack), ctx.cfg.pipeline.maxRunWeeks, you);
     byYear.set(play.startYear, led);
   }
   if (led.week < to || led.seen < films.length) {

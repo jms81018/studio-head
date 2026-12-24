@@ -22,9 +22,9 @@ import { assetUrl } from '../platform/globPackSource';
 type Rec = Record<string, unknown>;
 type Kind = 'text' | 'area' | 'int' | 'money' | 'enum' | 'color' | 'bool' | 'tags';
 interface Field { path: string; label: string; kind: Kind; options?: readonly (string | [string, string])[]; optional?: boolean; hint?: string; min?: number; max?: number }
-interface Section { title: string; fields?: Field[]; hidden?: boolean; genres?: string; iconic?: boolean; portrait?: boolean; note?: (r: Rec) => string }
+interface Section { title: string; fields?: Field[]; hidden?: boolean; genres?: string; iconic?: boolean; jobs?: boolean; portrait?: boolean; note?: (r: Rec) => string }
 
-const TABS: [Editable, string][] = [['actors', 'Actors'], ['directors', 'Directors'], ['studios', 'Studios'], ['properties', 'Source material']];
+const TABS: [Editable, string][] = [['actors', 'Actors'], ['directors', 'Directors'], ['executives', 'Producers and executives'], ['studios', 'Studios'], ['properties', 'Source material']];
 const stat = (group: string, keys: readonly string[], min = 1): Field[] => keys.map((k) => ({ path: `${group}.${k}`, label: k.replace(/([A-Z])/g, ' $1').toLowerCase(), kind: 'int', min, max: 100 }));
 const profile = (withSignature: boolean): Field[] => [
   { path: 'ext.profile.specialty', label: 'specialty', kind: 'text', optional: true },
@@ -57,6 +57,20 @@ function personSections(stats: readonly string[], hidden: readonly string[]): Se
 function sectionsFor(c: Editable, db: Database): Section[] {
   if (c === 'actors') return personSections(ACTOR_STATS, ACTOR_HIDDEN);
   if (c === 'directors') return personSections(DIRECTOR_STATS, DIRECTOR_HIDDEN);
+  if (c === 'executives') {
+    return [
+      { title: 'Who', portrait: true, fields: [
+        { path: 'name.first', label: 'first name', kind: 'text' }, { path: 'name.last', label: 'last name', kind: 'text' },
+        { path: 'gender', label: 'gender', kind: 'enum', options: Gender.options }, { path: 'nationality', label: 'nationality', kind: 'text', hint: 'two or three letters' },
+        { path: 'birthYear', label: 'born', kind: 'int' }, { path: 'debutYear', label: 'first year in the business', kind: 'int' },
+        { path: 'retireYear', label: 'last year in it', kind: 'int', optional: true, hint: 'records can’t be deleted: set this to retire someone' },
+        { path: 'roles', label: 'roles', kind: 'tags', hint: 'producer, executive or both' },
+      ] },
+      { title: 'Studio jobs', jobs: true },
+      { title: 'Known for', genres: 'genres', note: () => 'Words only: nothing is calculated from these.' },
+      { title: 'Profile', fields: [{ path: 'bio', label: 'bio', kind: 'area' }] },
+    ];
+  }
   if (c === 'studios') {
     return [
       { title: 'Studio', fields: [
@@ -98,13 +112,13 @@ function sectionsFor(c: Editable, db: Database): Section[] {
 }
 
 const nameOfRec = (c: Editable, r: Rec): string => {
-  if (c === 'actors' || c === 'directors') {
+  if (c === 'actors' || c === 'directors' || c === 'executives') {
     const n = r.name as { first?: string; last?: string; billing?: string } | undefined;
     return n?.billing || `${n?.first ?? ''} ${n?.last ?? ''}`.trim() || String(r.id);
   }
   return String(r.name ?? r.id);
 };
-const SORT_KEY: Record<Editable, [string, string]> = { actors: ['stats.draw', 'draw now'], directors: ['stats.vision', 'vision now'], studios: ['prestige', 'prestige'], properties: ['fanbase.size', 'fans'] };
+const SORT_KEY: Record<Editable, [string, string]> = { actors: ['stats.draw', 'draw now'], directors: ['stats.vision', 'vision now'], executives: ['debutYear', 'debut'], studios: ['prestige', 'prestige'], properties: ['fanbase.size', 'fans'] };
 
 const fmt = (f: Field | undefined, v: unknown): string => {
   if (v === undefined || v === null || v === '') return 'blank';
@@ -126,6 +140,9 @@ function template(c: Editable, id: string, name: string, db: Database): Rec {
       career: { curve: 'steady' }, salary: { base: c === 'actors' ? 250000 : 400000 }, genres: {}, tags: [],
       stats: block(c === 'actors' ? ACTOR_STATS : DIRECTOR_STATS, 45), hidden: block(c === 'actors' ? ACTOR_HIDDEN : DIRECTOR_HIDDEN, 50),
     };
+  }
+  if (c === 'executives') {
+    return { id, name: { first: first || 'New', last: rest.join(' ') || 'Person' }, gender: 'female', birthYear: 1945, debutYear: 1970, nationality: 'US', bio: '', roles: ['producer'], jobs: [], genres: {} };
   }
   if (c === 'studios') {
     return {
@@ -235,13 +252,13 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
   const reset = (path: string) => sel && change(resetField(mod, base, tab, sel, path));
 
   const addRecord = async (from?: Rec) => {
-    const what = TABS.find(([c]) => c === tab)![1].toLowerCase().replace(/s$/, '');
+    const what = TABS.find(([c]) => c === tab)![1].toLowerCase().replace(/s$/, '').replace('producers and executive', 'producer or executive');
     const name = await askText(from ? `Name of the copy` : `Name of the new ${what}`, from ? `${nameOfRec(tab, from)} copy` : '', from ? 'Duplicate' : 'Create');
     if (!name) return;
     const id = newRecordId(mod, base, tab, name);
     let rec = from ? { ...JSON.parse(JSON.stringify(from)) as Rec, id } : template(tab, id, name, base);
     if (from) {
-      if (tab === 'actors' || tab === 'directors') {
+      if (tab === 'actors' || tab === 'directors' || tab === 'executives') {
         const [first, ...rest] = name.trim().split(/\s+/);
         rec = { ...rec, name: { first: first ?? 'New', last: rest.join(' ') || 'Person' } };
         delete rec.portrait;
@@ -365,6 +382,33 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
     );
   };
 
+  const jobRows = () => {
+    const list = (current?.jobs ?? []) as { studioId: string; title: string; from: number; to?: number }[];
+    const put = (next: typeof list) => setField('jobs', next);
+    const edit = (i: number, patch: Partial<(typeof list)[number]>) => put(list.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+    return (
+      <div className="ed-iconic">
+        <Mark path="jobs" />
+        <table className="ig-films">
+          <thead><tr><th>Studio</th><th>Title</th><th>From</th><th>To</th><th /></tr></thead>
+          <tbody>
+            {list.map((j, i) => (
+              <tr key={i}>
+                <td><select value={j.studioId} onChange={(e) => edit(i, { studioId: e.target.value })}>{Object.values(base.studios).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></td>
+                <td><input type="text" value={j.title} onChange={(e) => edit(i, { title: e.target.value })} /></td>
+                <td><input type="number" value={j.from} onChange={(e) => edit(i, { from: Number(e.target.value) })} /></td>
+                <td><input type="number" placeholder="still" value={j.to ?? ''} onChange={(e) => { const { to: _, ...rest } = j; put(list.map((x, k) => (k === i ? (e.target.value ? { ...rest, to: Number(e.target.value) } : rest) : x))); }} /></td>
+                <td><button type="button" className="ed-reset" onClick={() => put(list.filter((_, k) => k !== i))}>remove</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <button type="button" className="ed-reset" onClick={() => put([...list, { studioId: Object.keys(base.studios)[0]!, title: 'President', from: startYear }])}>+ add a job</button>
+        {issueAt('jobs') && <em className="ed-err">{issueAt('jobs')}</em>}
+      </div>
+    );
+  };
+
   const iconicRows = () => {
     const list = (current?.iconic ?? []) as { id: string; label: string; sacredness: number; kind: string }[];
     const put = (next: typeof list) => setField('iconic', next);
@@ -461,7 +505,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
         </aside>
 
         <section className="ed-form">
-          {!current && <p className="sub">Pick a record on the left, or press New. {EDITABLE.length} kinds of records can be edited: actors, directors, studios and source material.</p>}
+          {!current && <p className="sub">Pick a record on the left, or press New. {EDITABLE.length} kinds of records can be edited: actors, directors, producers and executives, studios, and source material.</p>}
           {current && (
             <>
               <div className="ed-form-head">
@@ -489,7 +533,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
                       <button className="link" onClick={() => setShowHidden(true)}>Show hidden values</button></p>
                   ) : (
                     <>
-                      {s.portrait && (tab === 'actors' || tab === 'directors') && (
+                      {s.portrait && (
                         <div className="ed-portrait">
                           {portraitUrl ? <img src={portraitUrl} alt="" /> : <span className="ed-noportrait">no portrait: a placeholder is drawn</span>}
                           <button type="button" className="ed-reset" onClick={() => void pickPortrait()}>Choose a portrait…</button>
@@ -509,6 +553,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
                       )}
                       {s.genres && genreRows(s.genres)}
                       {s.iconic && iconicRows()}
+                      {s.jobs && jobRows()}
                       {s.note && <p className="sub">{s.note(current)}</p>}
                     </>
                   )}

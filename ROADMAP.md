@@ -297,7 +297,8 @@ Next actions:
       **Planned slates** (a universe's own upcoming films, logos and posters): approved, plan in `docs/proposals/real-slate.md`. **All 4 steps built; the slate stays switched off** until its 300-game test is shown to the owner. Logos and posters show now, and logos change by date. The limit on films at once grows with studio size.
       **Break-even and a real payoff**: **built**. A break-even figure and expected range on the greenlight sheet, campaign screen and opening night; the fallout shows projected profit or loss, the chairman's reaction, stars' new asking prices and the film's place among its director's.
       **Booking the story** (six segments, beats with people, payoffs, facts that carry over): `docs/proposals/story.md`, **approved**. **S1 built**: the Story step, 128 moments, quick fill. **S2 and S3 built, switched off** (`story.score.enabled`): what each choice is worth, the forecast, the report after release, critics' tastes, scene spoilers and the Playbook. They go on after the owner has seen 300 paired games. S4 with the character pool; S5 with television.
-      **Main menu**: **built** (marquee logo A, Continue card, star photo). **Player character**, next:
+      **Main menu**: **built** (marquee logo A, Continue card, star photo). **Player character**: **built** except the
+      2008 mod's real producers and executives (importer, next); plan in
       `docs/proposals/player-character.md` (approved, including producers and executives; background bonuses and casting yourself
       stay proposals; rivals can't hire you).
       **Character pool** (any character in any part, crossovers, profiles, rights): `docs/proposals/character-pool.md`, **approved**: the half

@@ -309,3 +309,10 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .st-read td { text-align: left !important; }
 .two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; } .st-report p { margin: 6px 0; line-height: 1.3; } .st-report .st-read td { vertical-align: top; } .st-count .good, .st-note .good { color: var(--good, #8fe0a0); }
 .well.pad { padding: 10px; } .well.pad h3 { margin: 0 0 8px; }
+
+/* Who are you? and the player's own page */
+.who-mine { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 14px; margin-top: 10px; } .who-photo { aspect-ratio: 200 / 262; overflow: hidden; } .who-photo .photo { width: 100%; height: 100%; object-fit: cover; }
+.who-fields { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; } .who-fields label { display: grid; grid-template-columns: 90px minmax(0, 300px); align-items: center; gap: 8px; } .who-fields p, .who-fields h3 { margin: 0; }
+.who-find { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 1.4fr); gap: 14px; margin-top: 10px; } .who-tools { display: flex; gap: 6px; } .who-tools input { flex: 1; min-width: 0; }
+.who-list { list-style: none; margin: 6px 0; padding: 0; height: 230px; overflow: auto; border: 1px solid var(--line); } .who-list button { width: 100%; display: flex; justify-content: space-between; gap: 8px; text-align: left; padding: 4px 8px; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; } .who-list button:hover, .who-list button.on { background: var(--pick); }
+.personpage.youpage { grid-template-columns: minmax(0, 1fr) clamp(250px, 26%, 360px); } .youpage .mid { grid-template-rows: auto; grid-auto-rows: minmax(0, 1fr); } .pcard.you-card { grid-template-columns: 170px minmax(0, 1fr); }

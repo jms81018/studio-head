@@ -139,5 +139,37 @@
     "holder": "studio",
     "measure": "streak",
     "order": 70
+  },
+  {
+    "id": "base:record.producer_weekend",
+    "label": "Biggest weekend",
+    "short": "weekend record",
+    "holder": "producer",
+    "measure": "weekend",
+    "order": 10
+  },
+  {
+    "id": "base:record.producer_career",
+    "label": "Career box office",
+    "short": "career box office record",
+    "holder": "producer",
+    "measure": "career",
+    "order": 20
+  },
+  {
+    "id": "base:record.producer_year",
+    "label": "Biggest year at the box office",
+    "short": "one-year box office record",
+    "holder": "producer",
+    "measure": "year",
+    "order": 30
+  },
+  {
+    "id": "base:record.producer_streak",
+    "label": "Longest run of hits",
+    "short": "hit streak record",
+    "holder": "producer",
+    "measure": "streak",
+    "order": 70
   }
 ]

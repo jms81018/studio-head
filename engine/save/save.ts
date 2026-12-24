@@ -74,6 +74,10 @@ const ProductionSchema = z.object({
 
 const PlaySaveSchema = z.object({
   playbook: z.array(z.string()).optional(),
+  player: z.object({
+    personId: z.string().optional(), name: z.string().min(1).max(60), birthYear: z.number().int().optional(), gender: z.string().optional(), background: z.string().max(80).optional(),
+    photo: z.string().max(400_000).regex(/^data:image\/(jpeg|png|webp);base64,/).optional(), since: GameDate, succeeded: z.string().optional(),
+  }).optional(),
   shortlist: z.array(z.string()).optional(),
   bigWeekends: z.array(z.object({ record: z.string(), id: z.string(), week: z.number().int(), value: z.number(), films: z.array(z.string()) })).optional(),
   saveSeed: z.string().min(1),

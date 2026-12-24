@@ -50,6 +50,7 @@ export * from './play/whatif';
 export * from './play/drift';
 export * from './play/outlook';
 export * from './play/storyplay';
+export * from './play/player';
 export * from './play/timeline';
 export * from './world/whatif';
 export * from './content/scenarios';

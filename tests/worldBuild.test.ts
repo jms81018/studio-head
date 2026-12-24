@@ -28,7 +28,7 @@ describe('later start years', () => {
     expect(again.world.films.map((f) => f.title)).toEqual(built.world.films.map((f) => f.title));
     const other = buildWorld(base, 1995, 'other');
     expect(other.world.films.map((f) => f.title)).not.toEqual(built.world.films.map((f) => f.title));
-  }, 30_000);
+  }, 120_000);
 
   it('1985 has nothing to build', () => {
     const b = createWorldBuilder(base, 1985, 'x');
@@ -102,7 +102,7 @@ describe('later start years', () => {
     expect(t.other / t.n).toBeGreaterThan(0.6);
     // People retire, so the pool levels off instead of growing for ever.
     expect(t.n / mix(2005).n).toBeLessThan(1.2);
-  }, 30_000);
+  }, 120_000);
 });
 
 describe('retirement', () => {

@@ -4,6 +4,7 @@ import { applyScenarios, decisionLine, scenarioIssues, distributorCut, convertMo
 import { Stat } from '../components/bits';
 import { money } from '../game/format';
 import { useGame } from '../game/store';
+import { WhoAreYou, type Who } from './WhoAreYou';
 
 /**
  * New Game: start year, studio, difficulty (Normal until step 8), the mods this game will use,
@@ -19,6 +20,7 @@ export function NewGameScreen() {
   const [subs, setSubs] = useState<Submissions | null>(null);
   const [diff, setDiff] = useState<Difficulty>(() => presetDifficulty(defaultBalance, 'normal'));
   const [history, setHistory] = useState<WorldHistory>('realistic');
+  const [who, setWho] = useState<Who | undefined>();
   const [picked, setPicked] = useState<string[]>([]);
   const scenarios = useMemo(() => (base ? scenarioCards(base, year) : []), [base, year]);
   if (!base) return null;
@@ -69,7 +71,12 @@ export function NewGameScreen() {
       </section>
 
       <section className="ng-step">
-        <h2><span>3</span> Your studio</h2>
+        <h2><span>3</span> Who are you?</h2>
+        <WhoAreYou key={`${universe?.id}${year}`} year={year} onChange={(p, studio) => { setWho(p); if (studio && !studioId) setStudioId(studio); }} />
+      </section>
+
+      <section className="ng-step">
+        <h2><span>4</span> Your studio</h2>
         <div className="studios">
           {studios.map((s: Studio) => (
             <button key={s.id} className={`studio pickable ${studioId === s.id ? 'sel' : ''}`} onClick={() => setStudioId(s.id)}
@@ -90,7 +97,7 @@ export function NewGameScreen() {
       </section>
 
       <section className="ng-step">
-        <h2><span>4</span> What if…</h2>
+        <h2><span>5</span> What if…</h2>
         {scenarios.length === 0 && <p className="sub">{year > first ? `Scenarios start in ${first}.` : 'No scenarios in this universe yet. A mod can add some.'}</p>}
         {scenarios.map((s) => (
           <label key={s.id} className="opt-row"><input type="checkbox" checked={picked.includes(s.id)}
@@ -105,7 +112,7 @@ export function NewGameScreen() {
       </section>
 
       <section className="ng-step">
-        <h2><span>5</span> Scripts</h2>
+        <h2><span>6</span> Scripts</h2>
         {([['on', 'Scripts arrive on the desk', 'about 7 in 10 in the kinds of picture your studio is known for'], ['focus', 'Only our kind of picture', 'every script that arrives fits the studio'], ['off', 'Off', 'nothing arrives unasked; you commission every script']] as [Submissions, string, string][]).map(([v, l, n]) => (
           <label key={v} className="opt-row"><input type="radio" name="subs" checked={(subs ?? chosen?.submissions ?? 'on') === v} onChange={() => setSubs(v)} /> <b>{l}</b> <span className="sub">{n}</span></label>
         ))}
@@ -113,18 +120,18 @@ export function NewGameScreen() {
       </section>
 
       <section className="ng-step">
-        <h2><span>6</span> Difficulty</h2>
+        <h2><span>7</span> Difficulty</h2>
         <DifficultyPicker value={diff} onChange={setDiff} />
       </section>
 
       <section className="ng-step">
-        <h2><span>7</span> Content</h2>
+        <h2><span>8</span> Content</h2>
         <p className="sub">This game uses {loaded.length === 1 ? 'the base pack only' : `${loaded.length} packs, in this order`}: {loaded.map((p) => `${p.manifest.name} ${p.manifest.version}`).join(' · ')}.
           {' '}<button className="link" onClick={() => setScreen('mods')}>Mods…</button></p>
       </section>
 
       <div className="next">
-        <button className="primary big" disabled={!chosen || clashes.length > 0} onClick={() => chosen && void startStudio(chosen.id, year, { ...(subs ? { submissions: subs } : {}), difficulty: diff, scenarios: chosenScenarios, history })}>
+        <button className="primary big" disabled={!chosen || clashes.length > 0} onClick={() => chosen && void startStudio(chosen.id, year, { ...(subs ? { submissions: subs } : {}), difficulty: diff, scenarios: chosenScenarios, history, ...(who ? { player: who } : {}) })}>
           {chosen ? `Run ${chosen.shortName ?? chosen.name} from ${year}` : 'Pick a studio'}
         </button>
       </div>

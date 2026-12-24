@@ -1,7 +1,7 @@
 import { logoUrl, StudioPlate } from '../design/art';
 import { useMemo, useState } from 'react';
 import {
-  genreSkills,
+  genreSkills, execWorking, jobIn,
   ACTOR_HIDDEN, ACTOR_STATS, actorFee, contextFor, directorFee, buildHistoryIndex, defaultBalance, filmography, initialRange, personStatsAt, seedHistoryFromPacks,
   type Actor, type Director, type LoadResult, type Property,
 } from '../../../engine';
@@ -21,9 +21,9 @@ const personaOf = (tags: readonly string[]) => tags.map((t) => PERSONA[t] ?? wor
 type Profile = { specialty?: string; signature?: string; reputation?: string };
 const profileOf = (x: { ext?: unknown }): Profile | undefined => (x.ext as { profile?: Profile } | undefined)?.profile;
 
-type View = 'actors' | 'directors' | 'studios' | 'source' | 'universes' | 'characters';
+type View = 'actors' | 'directors' | 'executives' | 'studios' | 'source' | 'universes' | 'characters';
 const VIEWS: [View, string][] = [
-  ['actors', 'Actors'], ['directors', 'Directors'], ['studios', 'Studios'],
+  ['actors', 'Actors'], ['directors', 'Directors'], ['executives', 'Producers and executives'], ['studios', 'Studios'],
   ['source', 'Source material'], ['universes', 'Universes'], ['characters', 'Characters'],
 ];
 
@@ -70,6 +70,7 @@ export function DatabaseScreen({ res }: { res: LoadResult }) {
       </div>
       {view === 'actors' && <ActorsView res={res} year={year} history={history} />}
       {view === 'directors' && <DirectorsView res={res} year={year} history={history} />}
+      {view === 'executives' && <ExecutivesView res={res} year={year} />}
       {view === 'studios' && <StudiosView res={res} year={year} />}
       {view === 'source' && <SourceView res={res} year={year} nameOf={nameOf} portrayals={portrayals} />}
       {view === 'universes' && <UniversesView res={res} nameOf={nameOf} />}
@@ -164,6 +165,37 @@ function DirectorsView({ res, year, history }: { res: LoadResult; year: number; 
         </div>
       </section>
       {sel && <PersonCard person={sel} kind="director" res={res} credits={filmography(history, sel.id)} year={year} />}
+    </div>
+  );
+}
+
+function ExecutivesView({ res, year }: { res: LoadResult; year: number }) {
+  const { db } = res;
+  const [selected, setSelected] = useState<string | null>(null);
+  const rows = Object.values(db.executives).filter((x) => !res.universe?.rules || x.debutYear <= year).sort((a, b) => a.name.last.localeCompare(b.name.last));
+  const sel = (selected && db.executives[selected]) || rows[0];
+  const films = useMemo(() => Object.values(db.films).filter((f) => sel && f.producers?.includes(sel.id)).sort((a, b) => b.year - a.year), [db, sel]);
+  if (!sel) return <section className="panel"><p>This universe has no producers or executives yet. Add some in the Database editor.</p></section>;
+  return (
+    <div className="db">
+      <section className="panel">
+        <h2>Producers and executives <span className="sub">({rows.length})</span></h2>
+        <div className="scroll"><table className="dense">
+          <thead><tr><th>Name</th><th>Age</th><th>Does</th><th>In {year}</th><th>Known for</th></tr></thead>
+          <tbody>{rows.map((x) => { const j = jobIn(x, year); return (
+            <tr key={x.id} onClick={() => setSelected(x.id)} className={`${sel.id === x.id ? 'sel' : ''} ${execWorking(x, year) ? '' : 'future'}`}>
+              <td>{x.name.first} {x.name.last}</td><td>{year - x.birthYear}</td><td className="sub">{x.roles.join(', ')}</td>
+              <td className="sub">{!execWorking(x, year) ? (x.debutYear > year ? `from ${x.debutYear}` : 'retired') : j ? `${j.title}, ${db.studios[j.studioId]?.shortName}` : 'independent'}</td>
+              <td className="sub">{Object.keys(x.genres).map((g) => db.genres[g]?.name).join(', ')}</td></tr>); })}</tbody>
+        </table></div>
+      </section>
+      <section className="panel card">
+        <div className="card-head"><Portrait person={sel} size={96} /><div>
+          <div className="kicker">{sel.roles.join(' and ')}</div><h1>{sel.name.first} {sel.name.last}</h1>
+          <div className="sub">Born {sel.birthYear} · in the business {sel.debutYear}–{sel.retireYear ?? ''} · {sel.nationality}</div><p className="bio">{sel.bio}</p></div></div>
+        {sel.jobs.length > 0 && <><h3>Jobs</h3><table className="dense"><tbody>{sel.jobs.map((j, i) => <tr key={i}><td>{j.from}–{j.to ?? ''}</td><td>{j.title}</td><td>{db.studios[j.studioId]?.name}</td></tr>)}</tbody></table></>}
+        {films.length > 0 && <><h3>Produced <span className="sub">({films.length})</span></h3><div className="scroll"><table className="dense"><tbody>{films.slice(0, 40).map((f) => <tr key={f.id}><td>{f.year}</td><td>{f.title}</td><td className="sub">{db.studios[f.studioId]?.shortName}</td><td>{money(f.gross.domestic + f.gross.international)}</td></tr>)}</tbody></table></div></>}
+      </section>
     </div>
   );
 }

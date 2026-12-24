@@ -7,7 +7,7 @@ import { slateCovers, submissionsSetting, bidFor, withdrawBid, type BidLevel, ac
   type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
 } from '../../../engine';
 import { saveStore } from '../platform/desktop';
-import type { BalanceConfig, ContentChoice, StoryCard } from '../../../engine';
+import type { BalanceConfig, ContentChoice, PlayerCharacter, StoryCard } from '../../../engine';
 
 /**
  * Development builds only: `?set=production.incidents.enabled=true` (repeatable) changes a balance
@@ -60,6 +60,7 @@ export type HubView =
   | { kind: 'news' }
   | { kind: 'board' }
   | { kind: 'person'; personId: string }
+  | { kind: 'player' }
   | { kind: 'agents'; agentId?: string }
   | { kind: 'database' }
   | { kind: 'mods' };
@@ -167,7 +168,9 @@ interface GameState {
   /** A save file from disk joins the list as its own save, then loads. */
   importSave: (text: string) => Promise<void>;
   /** Starts a new game. A start after 1985 first plays the years in between (see `building`). */
-  startStudio: (studioId: string, startYear: number, opts?: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory }) => Promise<void>;
+  startStudio: (studioId: string, startYear: number, opts?: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory; player?: Omit<PlayerCharacter, 'since' | 'succeeded'> }) => Promise<void>;
+  /** Name yourself, or change your picture, in a running game. */
+  editPlayer: (patch: Partial<Pick<PlayerCharacter, 'name' | 'photo' | 'background' | 'birthYear'>>) => void;
   /** Set while the world builder plays the years before a later start. */
   building: { year: number; target: number; progress: number } | null;
   setPhase: (p: Phase) => void;
@@ -441,6 +444,14 @@ export const useGame = create<GameState>((set, get) => {
       }
       const game = startGame(packBase, studioId, startYear, seed, past, opts);
       set({ ...gameState(packBase, game), building: null, phase: 'pitch', view: { kind: 'hub' }, past: [], future: [], last: null, draft: emptyDraft(), saveNotes: [], screen: 'game' });
+      autosave(get, set);
+    },
+
+    editPlayer: (patch) => {
+      const { save, packBase, world } = get();
+      if (!save || !packBase) return;
+      const player = { name: 'The studio head', since: { year: save.startYear, week: 1 }, ...save.player, ...patch };
+      set({ ...gameState(packBase, { play: { ...save, player }, world }), dirty: true });
       autosave(get, set);
     },
 

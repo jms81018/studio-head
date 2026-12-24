@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { RecordBadges } from './PeopleRecords';
 import { create } from 'zustand';
 import {
-  absWeek, agentOf, agentsEnabled, actorFee, directorFee, genreSkills, hiddenRanges, historyFilms, isWorking, personStatsAt,
+  YOU, absWeek, agentOf, agentsEnabled, actorFee, directorFee, genreSkills, hiddenRanges, historyFilms, isWorking, personStatsAt,
   type Actor, type Booking, type Director, type PlaySave,
 } from '../../../engine';
 import { GENRE_NOTE, SKILL_NOTE, SkillKey, GenreCells, GenreHeads, RangeBar, SortHead, Stat } from '../components/bits';
@@ -11,6 +11,7 @@ import { Portrait } from '../components/Portrait';
 import { Photo } from '../design/art';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
+import { ExecutivePage } from './PlayerPage';
 
 type Kind = 'actor' | 'director';
 /** One set of search and filters, shared by the Talent page and the list beside a person, so moving between them keeps your place. */
@@ -24,7 +25,9 @@ export const bookingOf = (save: PlaySave, id: string, now = absWeek(save.date)):
 /** A name that opens the person's page. */
 export function PersonLink({ id }: { id: string }) {
   const g = useGame();
-  const p = g.base?.db.actors[id] ?? g.base?.db.directors[id];
+  const p = g.base?.db.actors[id] ?? g.base?.db.directors[id] ?? g.base?.db.executives[id];
+  const you = id === YOU || (!!g.save?.player?.personId && id === g.save.player.personId);
+  if (you) return <button type="button" className="namelink" onClick={(e) => { e.stopPropagation(); g.setView({ kind: 'player' }); }}>{g.save?.player?.name ?? 'You'}</button>;
   if (!p) return <>Unknown</>;
   return <button type="button" className="namelink" onClick={(e) => { e.stopPropagation(); g.setView({ kind: 'person', personId: id }); }}>{personName(p)}</button>;
 }
@@ -153,6 +156,7 @@ export function PersonPage({ personId }: { personId: string }) {
   const p = actor ?? director;
   const films = useMemo(() => historyFilms(ctx.db, g.world, save.startYear)
     .filter((f) => f.credits.some((c) => c.personId === personId)).sort((a, b) => b.year - a.year || b.week - a.week), [ctx.db, g.world, save.startYear, personId]);
+  if (!p && ctx.db.executives[personId]) return <ExecutivePage id={personId} />;
   if (!p) return <div className="h-sheet"><p>No such person in this game.</p></div>;
   const kind = actor ? 'actor' : 'director';
   const stats = personStatsAt(ctx.cfg, p, save.date, ctx.statChanges).stats as Record<string, number>;

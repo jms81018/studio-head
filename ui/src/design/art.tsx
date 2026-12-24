@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { logoAt, posterFor, type Actor, type Database, type Director, type FilmRecord, type Studio } from '../../../engine';
+import { logoAt, posterFor, type Actor, type Database, type Director, type Executive, type FilmRecord, type Studio } from '../../../engine';
 import * as PortraitGen from '../art/portrait.js';
 import * as PosterGen from '../art/poster.js';
 import { assetUrl } from '../platform/globPackSource';
@@ -11,7 +11,7 @@ import { textOn } from '../game/format';
  *   "ext": { "look": { "style": "mullet", "beard": "stubble", "hair": "#4a2f1d" } }
  */
 
-type Person = Actor | Director;
+type Person = Pick<Actor | Director | Executive, 'id' | 'name' | 'gender' | 'birthYear' | 'portrait' | 'ext'>;
 
 const nameOf = (p: Person) => p.name.billing ?? `${p.name.first} ${p.name.last}`;
 const lookOf = (p: Person) => (p.ext?.look && typeof p.ext.look === 'object' ? (p.ext.look as Record<string, unknown>) : undefined);

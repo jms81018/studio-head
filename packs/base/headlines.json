@@ -1241,5 +1241,11 @@
     "A scene has got out too: {scene}.",
     "And whoever talked gave away a scene: {scene}.",
     "Spoiler from the same source: {scene}."
-  ]
+  ],
+  "you_appointed": ["{who} is the new head of {studio}.", "{studio} hands the keys to {who}.", "New name on the door at {studio}: {who}."],
+  "you_succeed": ["{who} takes over from {old} at {studio}.", "{studio} names {who} to follow {old}.", "{old} makes way for {who} at {studio}."],
+  "you_smash": ["Another good morning for {who}: ‘{title}’ closes at {gross} worldwide.", "‘{title}’ ends its run at {gross}. {who} has a smash.", "Who said yes to ‘{title}’? {who} did, and it made {gross}."],
+  "you_flop": ["‘{title}’ leaves theaters with {gross}. {who} will want a word with somebody.", "A long week for {who} as ‘{title}’ closes on {gross}.", "{who} gambled on ‘{title}’. It took {gross}, and not back what it cost."],
+  "you_good_year": ["{who} ends {year} with {studio} {amount} ahead.", "{studio} made {amount} in {year}. {who} gets to keep the parking space.", "{amount} in profit: {who} closes the {year} books with a smile."],
+  "you_bad_year": ["{studio} lost {amount} in {year}. {who} calls it an investment.", "{who} closes the {year} books {amount} short.", "{year} cost {studio} {amount}, and {who} starts the new year with explaining to do."]
 }

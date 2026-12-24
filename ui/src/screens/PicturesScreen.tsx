@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { artKey, fullName, matchArt, personStatsAt, type Actor, type ArtMatch, type BalanceConfig, type Director, type LoadResult } from '../../../engine';
+import { artKey, fullName, matchArt, personStatsAt, type Actor, type ArtMatch, type BalanceConfig, type Director, type Executive, type LoadResult } from '../../../engine';
 import { DEFAULT_CROP, draw, toPortrait, type Crop } from '../platform/pictures';
 import { isDesktop, writeMyPictures } from '../platform/desktop';
 import { downloadText } from '../platform/download';
 import { Portrait } from '../components/Portrait';
 import { useGame } from '../game/store';
 
-interface Row { key: string; name: string; person: Actor | Director; job: string; fame: number }
+interface Row { key: string; name: string; person: Actor | Director | Executive; job: string; fame: number }
 type Show = 'missing' | 'have' | 'all';
 
 /** Everyone in the database once, the most famous first. */
 function everyone(res: LoadResult, cfg: BalanceConfig, year: number): Row[] {
   const now = (p: Actor | Director, stat: string) => personStatsAt(cfg, p, { year, week: 1 }).stats[stat] ?? 0;
   const rows = new Map<string, Row>();
-  const add = (person: Actor | Director, job: string, fame: number) => {
+  const add = (person: Actor | Director | Executive, job: string, fame: number) => {
     const key = artKey(person);
     const old = rows.get(key);
     if (old) rows.set(key, { ...old, job: `${old.job}, ${job}`, fame: Math.max(old.fame, fame), person: old.person.portrait ? old.person : person });
@@ -21,6 +21,7 @@ function everyone(res: LoadResult, cfg: BalanceConfig, year: number): Row[] {
   };
   for (const a of Object.values(res.db.actors)) add(a, 'actor', now(a, 'draw'));
   for (const d of Object.values(res.db.directors)) add(d, 'director', now(d, 'commercial'));
+  for (const x of Object.values(res.db.executives)) add(x, x.roles.join(' and '), 30);
   return [...rows.values()].sort((a, b) => b.fame - a.fame || a.name.localeCompare(b.name));
 }
 

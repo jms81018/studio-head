@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  isMoneyRecord, peopleLedger, recordDate, recordPhrase, recordValueText, recordWatch, RECORD_GROUPS, type PeopleLedger, type PeopleRecord, type RecordGroup,
+  YOU, isMoneyRecord, peopleLedger, recordDate, recordPhrase, recordValueText, recordWatch, RECORD_GROUPS, type PeopleLedger, type PeopleRecord, type RecordGroup,
 } from '../../../engine';
 import { Portrait } from '../components/Portrait';
 import { money } from '../game/format';
@@ -19,12 +19,13 @@ export function useLedger(): PeopleLedger {
 const years = (a: number, b: number) => (recordDate(a).year === recordDate(b).year ? `${recordDate(a).year}` : `${recordDate(a).year}–${recordDate(b).year}`);
 
 type Holder = PeopleRecord['holder'];
-const HOLDERS: [Holder, string][] = [['actor', 'Actors'], ['director', 'Directors'], ['studio', 'Studios']];
+const HOLDERS: [Holder, string][] = [['actor', 'Actors'], ['director', 'Directors'], ['producer', 'Producers'], ['studio', 'Studios']];
 
 function Who({ id, size = 26 }: { id: string; size?: number }) {
   const g = useGame();
   const db = ctxOf(g)!.db;
-  const p = db.actors[id] ?? db.directors[id];
+  const p = db.actors[id] ?? db.directors[id] ?? db.executives[id];
+  if (id === YOU) return <span className="who"><PersonLink id={id} /></span>;
   if (p) return <span className="who"><Portrait person={p} size={size} /><PersonLink id={id} /></span>;
   return <span className="who"><button className="namelink" onClick={(e) => { e.stopPropagation(); g.setView({ kind: 'studio', studioId: id }); }}>{db.studios[id]?.name ?? 'An independent'}</button></span>;
 }
@@ -38,7 +39,7 @@ export function PeopleRecordsTab() {
   const [holder, setHolder] = useState<Holder>('actor');
   const [group, setGroup] = useState<RecordGroup>('all');
   const [picked, setPicked] = useState<string | null>(null);
-  const grp = holder === 'studio' ? 'all' : group;
+  const grp = holder === 'studio' || holder === 'producer' ? 'all' : group;
   const defs = led.defs.filter((d) => d.holder === holder);
   const def = defs.find((d) => d.id === picked) ?? defs[0];
   const film = (id?: string) => (id ? g.world.films.find((f) => f.id === id)?.title ?? ctx.db.films[id]?.title : undefined);
@@ -47,12 +48,12 @@ export function PeopleRecordsTab() {
   if (!def) return <p className="sub">This universe keeps no records for them.</p>;
   const line = [...led.lineage(def.id, grp)].reverse();
   const paid = def.measure === 'fee' || def.measure === 'fee_year';
-  const shown = (id: string) => id === save.studioId;
+  const shown = (id: string) => id === save.studioId || id === (save.player?.personId ?? YOU);
   return (
     <div className="precs">
       <div className="lineage-pick">
-        {HOLDERS.map(([k, l]) => <button key={k} className={`h-btn ${holder === k ? 'primary' : 'ghost'}`} onClick={() => { setHolder(k); setPicked(null); }}>{l}</button>)}
-        {holder !== 'studio' && <span className="prec-groups">{RECORD_GROUPS.map((x) => <button key={x.id} className={`h-btn ${group === x.id ? 'primary' : 'ghost'}`} onClick={() => setGroup(x.id)}>{x.label}</button>)}</span>}
+        {HOLDERS.filter(([k]) => led.defs.some((d) => d.holder === k)).map(([k, l]) => <button key={k} className={`h-btn ${holder === k ? 'primary' : 'ghost'}`} onClick={() => { setHolder(k); setPicked(null); }}>{l}</button>)}
+        {holder !== 'studio' && holder !== 'producer' && <span className="prec-groups">{RECORD_GROUPS.map((x) => <button key={x.id} className={`h-btn ${group === x.id ? 'primary' : 'ghost'}`} onClick={() => setGroup(x.id)}>{x.label}</button>)}</span>}
       </div>
       <div className="prec-cols">
         <div className="well"><table className="h-table num prec-table">
@@ -130,7 +131,7 @@ export function RecordWatch() {
   const ctx = ctxOf(g)!;
   const rows = useMemo(() => recordWatch(ctx, g.world, g.save!), [ctx, g.world, g.save]);
   if (!rows.length) return null;
-  const name = (id: string) => (ctx.db.actors[id] ?? ctx.db.directors[id] ? <PersonLink id={id} /> : <b>{ctx.db.studios[id]?.name}</b>);
+  const name = (id: string) => (id === YOU || (ctx.db.actors[id] ?? ctx.db.directors[id] ?? ctx.db.executives[id]) ? <PersonLink id={id} /> : <b>{ctx.db.studios[id]?.name}</b>);
   return <div className="rec-watch"><h4>Record watch</h4>{rows.map((r) => <p key={r.id + r.holderId}>{name(r.id)} {r.text} {name(r.holderId)}.</p>)}</div>;
 }
 

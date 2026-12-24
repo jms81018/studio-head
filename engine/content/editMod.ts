@@ -12,12 +12,12 @@ import { parseId } from '../model/common';
 import { COLLECTIONS, PACK_FORMAT_VERSION, Patch, PackManifest, type CollectionName, type Database } from '../model/pack';
 import type { PackSource } from './source';
 
-export const EDITABLE = ['actors', 'directors', 'studios', 'properties'] as const;
+export const EDITABLE = ['actors', 'directors', 'executives', 'studios', 'properties'] as const;
 export type Editable = (typeof EDITABLE)[number];
 
 /** Files the editor writes and owns inside its mod folder (plus images/). */
 export const EDIT_MOD_FILES = ['pack.json', 'patches.json', ...EDITABLE.map((c) => `${c}.json`)] as const;
-export const EDIT_IMAGE_RE = /^images\/(actors|directors|studios|properties)\/[a-z0-9_.-]+\.(png|jpe?g|webp)$/;
+export const EDIT_IMAGE_RE = /^images\/(actors|directors|executives|studios|properties)\/[a-z0-9_.-]+\.(png|jpe?g|webp)$/;
 
 type Rec = Record<string, unknown>;
 
@@ -63,7 +63,7 @@ export function renameEditMod(mod: EditMod, name: string, author: string, taken:
   return { ...fresh, patches: swap(mod.patches), added: swap(mod.added), otherPatches: mod.otherPatches };
 }
 
-const emptyAdded = (): EditMod['added'] => ({ actors: {}, directors: {}, studios: {}, properties: {} });
+const emptyAdded = (): EditMod['added'] => ({ actors: {}, directors: {}, executives: {}, studios: {}, properties: {} });
 
 const clone = <T>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)) as T);
 const isObj = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);

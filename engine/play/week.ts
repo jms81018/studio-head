@@ -9,6 +9,7 @@
  * Everything here is a pure function of (pack content, game state): the UI calls advanceWeek or
  * simUntil and renders what comes back.
  */
+import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
 import { bookedStory, storyLeak, storyReport } from './storyplay';
 import { storyDraft } from '../sim/story';
 import { distributorCut } from '../sim/boxoffice';
@@ -268,7 +269,7 @@ function inbox(play: PlaySave, date: GameDate, kind: InboxKind, title: string, b
 export function startGame(
   packBase: SimContext, studioId: string, startYear: number, saveSeed: string,
   past: { world: SaveWorld; statChanges: StatChange[] } = { world: emptyGameWorld(), statChanges: [] },
-  opts: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory } = {},
+  opts: { submissions?: Submissions; difficulty?: Difficulty; scenarios?: readonly string[]; history?: WorldHistory; player?: Omit<PlayerCharacter, 'since' | 'succeeded'> } = {},
 ): Game {
   let world = past.world;
   const decided = applyScenarios(packBase, opts.scenarios ?? [], startYear, saveSeed);
@@ -280,6 +281,10 @@ export function startGame(
   const base = gameContext(packBase, world);
   let play = newPlaySave(base, studioId, startYear, saveSeed);
   play.statChanges = [...past.statChanges, ...(decided?.fame ?? [])];
+  if (opts.player) {
+    const head = headOf(base.db, studioId, startYear)?.person;
+    play.player = { ...opts.player, since: play.date, ...(head && head.id !== opts.player.personId ? { succeeded: anyName(base.db, undefined, head.id) } : {}) };
+  }
   if (decided) play.decisions = decided.log;
   if (drift) logDecisions(play, drift.log.map((d) => ({ ...d, by: 'rival' as const })));
   if (opts.submissions || opts.difficulty) play.settings = { ...(opts.submissions ? { submissions: opts.submissions } : {}), ...(opts.difficulty ? { difficulty: opts.difficulty } : {}) };
@@ -333,6 +338,7 @@ export function startGame(
       for (const m of step.memos) boardInbox(play, play.date, m.title, m.body, m.attention, m.strike);
     } else play.board.year = startYear;
   }
+  if (play.player) world = { ...world, chronicle: { ...world.chronicle, weekly: [...world.chronicle.weekly, { date: play.date, kind: 'headline', text: appointed(ctx, play) }] } };
   return { play, world };
 }
 
@@ -395,6 +401,7 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   const people = [c.directorId, ...c.cast.map((x) => x.personId)];
   if (new Set(people).size !== people.length) out.push('Someone is booked twice.');
   for (const id of people) {
+    if (id === play.player?.personId) { out.push('You run the studio now: you can’t hire yourself.'); continue; }
     const tied = (ctx.db.actors[id] ?? ctx.db.directors[id])?.attachedTo;
     if (tied && !(plan && tied.includes(plan))) { out.push(`${personName(ctx, id)} only comes with another film.`); continue; }
     const [from, to] = id === c.directorId ? spans.director : spans.actors;
@@ -1282,6 +1289,12 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     settleRumors(ctx, play, gossip, now, src.discovered);
     makeRumors(rumorCtx(), gossip);
     compactGossip(ctx, gossip, now);
+  }
+
+  // The studio head's own name in the paper, on its own dice.
+  if (play.player) {
+    for (const f of play.films) if (!src.films.some((x) => x.id === f.id)) { const t = runNews(ctx, play, f); if (t) say(t, f.id ? [f.id] : undefined); }
+    if (date.week === 1) { const l = play.ledger.find((x) => x.year === date.year - 1), t = l && yearNews(ctx, play, ledgerProfit(l), l.year); if (t) say(t); }
   }
 
   // 6¾. The board: goals, the midyear check, the January verdict (information only until step 8).

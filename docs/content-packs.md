@@ -9,6 +9,7 @@ my-pack/
 ├─ actors.json          a JSON array of records…
 ├─ actors/              …or a folder of files, each an array or a single record (merged)
 ├─ directors.json
+├─ executives.json       producers and studio bosses
 ├─ studios.json
 ├─ genres.json
 ├─ franchises.json
@@ -30,6 +31,7 @@ my-pack/
 ├─ quotes.json          word lists: review quotes by tier (rave, positive, mixed, pan)
 ├─ headlines.json       word lists: trade paper headlines and in-tray memos (see below)
 ├─ eras.json            era skins: how the game looks in a span of years (see below)
+├─ backgrounds.json     word list: what a studio head did before (`studio_head`)
 ├─ names.json           word lists: first and last names for generated people, and names to avoid
 ├─ rights_holders.json  publishers, authors, estates, game companies, life rights (source material)
 ├─ properties.json      source material: comics, novels, games, true stories, remakes
@@ -146,6 +148,20 @@ doesn't use yet (future features, other mods); unknown keys are ignored.
 Like an actor, with
 `"stats": { "vision", "craft", "actorDirection", "commercial" }` and
 `"hidden": { "consistency", "ego", "budgetDiscipline", "professionalism" }`.
+
+### Producer or executive (`executives.json`)
+One record type for both, because people move between the jobs. Information only: they have no skills or fees.
+
+```json
+{ "id": "mypack:executive.someone", "name": { "first": "Some", "last": "One" }, "gender": "female", "birthYear": 1941,
+  "debutYear": 1966, "nationality": "US", "bio": "…", "roles": ["producer", "executive"],
+  "jobs": [{ "studioId": "mypack:studio.x", "title": "President", "from": 1979, "to": 1988 }], "genres": { "base:genre.horror": 8 } }
+```
+
+- `jobs`: the latest one running makes them the studio's head. Leave out `to` while they still hold it.
+- `genres`: what they are known for, in words only. Pictures go in `images/executives/`.
+- A film names its producers with `producers` (a list of these ids). They count for producers' records.
+- Players can be anyone here, or any actor or director, who is an adult and working in the start year.
 
 ### Studio
 
@@ -674,7 +690,7 @@ Original scripts draw their characters from this file. Add your own to change wh
 
 ## People's records (`people_records.json`)
 
-Which records actors, directors and studios can hold. A pack can add, patch or remove them; a replacement universe
+Which records actors, directors, producers and studios can hold. A pack can add, patch or remove them; a replacement universe
 keeps the base list unless it changes it. Records only inform: nothing in the simulation reads them.
 
 ```json
@@ -682,7 +698,9 @@ keeps the base list unless it changes it. Records only inform: nothing in the si
   "holder": "actor", "measure": "streak", "roles": ["lead", "co_lead", "supporting"], "hitAt": 3, "order": 80 }
 ```
 
-- `holder`: `actor`, `director` or `studio`. People's records are also kept for women and for men.
+- `holder`: `actor`, `director`, `producer` or `studio`. Actors' and directors' records are also kept for women and for men.
+  A `producer` record counts a film for its `producers`, and the player's films for the player. A universe with no
+  `executives.json` people has no producers' records.
 - `measure`: `weekend` (all their films in one weekend, at home), `career` and `year` (worldwide, finished runs), `fee`
   and `fee_year` (what they were paid), `films_year`, `streak` (hits in a row).
 - `roles`: which credits count for actors. `hitAt`: a hit takes this many times its budget worldwide (default 2.5).

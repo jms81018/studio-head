@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { list } from '../engine';
+import { headOf, list } from '../engine';
 import { loadBase } from './helpers';
 
 describe('base pack people', async () => {
   const { db } = await loadBase();
-  const people = [...Object.values(db.actors), ...Object.values(db.directors)];
+  const people = [...Object.values(db.actors), ...Object.values(db.directors), ...Object.values(db.executives)];
   const full = (p: (typeof people)[number]) => `${p.name.first} ${p.name.last}`;
 
   it('never uses a famous real name from names.avoid', () => {
@@ -20,6 +20,13 @@ describe('base pack people', async () => {
       seen.set(p.name.last, full(p));
     }
     expect(dupes).toEqual([]);
+  });
+
+  it('gives every studio a head from 1985, and films their producers', () => {
+    for (const s of Object.values(db.studios)) expect(headOf(db, s.id, 1985), s.id).toBeDefined();
+    const made = Object.values(db.films).filter((f) => f.producers?.length);
+    expect(made.length).toBeGreaterThan(500);
+    for (const f of made) for (const id of f.producers!) expect(db.executives[id]!.debutYear, f.id).toBeLessThanOrEqual(f.year);
   });
 
   it('has a hand-written profile for every director and studio', () => {

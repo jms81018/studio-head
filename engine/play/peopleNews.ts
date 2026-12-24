@@ -1,16 +1,17 @@
 /** Announcing people's records: headlines when one falls or is close, and the notes on opening weekend. Information only. */
-import type { Actor, Director, PeopleRecord } from '../model/entities';
+import type { PeopleRecord } from '../model/entities';
 import type { FilmCredit, FilmRecord, GameDate } from '../model/world';
 import { Rng } from '../rng/rng';
 import type { SaveWorld } from '../save/save';
 import { feeScaleOf, type PartRole } from '../sim/parts';
 import type { SimContext } from '../sim/quality';
 import { actorFee, directorFee } from '../sim/salary';
-import { peopleLedger, type PeopleLedger, type RecordGroup } from '../world/peopleRecords';
+import { producersOf, peopleLedger, type PeopleLedger, type RecordGroup } from '../world/peopleRecords';
 import { weekendGrosses } from './paper';
 import { absWeek, fromAbsWeek } from '../ai/bots';
 import type { Game } from './week';
 import type { PlaySave } from './state';
+import { anyName, YOU } from './player';
 import { freshHeadline, moneyText } from './text';
 
 /** What a rival paid its people: the going rate when they were booked, the same rates the player is quoted. */
@@ -24,23 +25,21 @@ export function withFees(ctx: SimContext, credits: FilmCredit[], booked: number)
   });
 }
 
-const nameOf = (ctx: SimContext, id: string): string => {
-  const p: Actor | Director | undefined = ctx.db.actors[id] ?? ctx.db.directors[id];
-  return p ? p.name.billing ?? `${p.name.first} ${p.name.last}` : ctx.db.studios[id]?.name ?? 'an independent';
-};
+const nameOf = (ctx: SimContext, id: string, play?: PlaySave): string => anyName(ctx.db, play?.player, id);
 
 export const isMoneyRecord = (d: PeopleRecord) => d.measure !== 'films_year' && d.measure !== 'streak';
 export const recordValueText = (d: PeopleRecord, v: number) => (isMoneyRecord(d) ? moneyText(v) : d.measure === 'streak' ? `${v} in a row` : `${v} film${v === 1 ? '' : 's'}`);
 
 /** "women's career box office record", "directors' weekend record", "studio hit streak record". */
 export function recordPhrase(d: PeopleRecord, group: RecordGroup): string {
-  const who = d.holder === 'studio' ? 'studio' : group === 'all' ? `${d.holder}s'`
+  const who = d.holder === 'studio' ? 'studio' : d.holder === 'producer' ? "producers'" : group === 'all' ? `${d.holder}s'`
     : `${group === 'female' ? "women's" : "men's"}${d.holder === 'director' ? ' directing' : ''}`;
   return `${who} ${d.short}`;
 }
 
 /** Who a film counts for under one record. */
-const countsFor = (d: PeopleRecord, f: Pick<FilmRecord, 'studioId' | 'credits'>): string[] => d.holder === 'studio' ? [f.studioId]
+const countsFor = (ctx: SimContext, play: PlaySave, d: PeopleRecord, f: Pick<FilmRecord, 'id' | 'source' | 'studioId' | 'credits'>): string[] => d.holder === 'studio' ? [f.studioId]
+  : d.holder === 'producer' ? producersOf(ctx.db, f, play.player?.personId ?? YOU)
   : [...new Set(f.credits.filter((c) => (d.holder === 'director' ? c.role === 'director' : c.role !== 'director' && d.roles.includes(c.role))).map((c) => c.personId))];
 
 /** Everyone's combined weekend under each weekend record, from every film in theaters. */
@@ -49,7 +48,7 @@ function weekendSums(ctx: SimContext, game: Game, date: GameDate, defs: PeopleRe
   const rows = weekendGrosses(ctx, game, date).flatMap((r) => { const film = byId.get(r.filmId); return film ? [{ ...r, film }] : []; });
   return defs.filter((d) => d.measure === 'weekend').map((def) => {
     const sums = new Map<string, { value: number; films: string[] }>();
-    for (const r of rows) for (const id of countsFor(def, r.film)) {
+    for (const r of rows) for (const id of countsFor(ctx, game.play, def, r.film)) {
       const s = sums.get(id) ?? sums.set(id, { value: 0, films: [] }).get(id)!;
       s.value += r.weekend; s.films.push(r.filmId);
     }
@@ -92,7 +91,7 @@ export function peopleRecordNews(ctx: SimContext, game: Game, before: SaveWorld,
     const years = e.old ? Math.floor((now - e.old.from) / 52) : 0;
     out.push({
       text: freshHeadline(ctx.db, rng, key, {
-        who: nameOf(ctx, e.id), record: recordPhrase(d, e.group), value: recordValueText(d, e.value), old: e.old ? nameOf(ctx, e.old.id) : '',
+        who: nameOf(ctx, e.id, play), record: recordPhrase(d, e.group), value: recordValueText(d, e.value), old: e.old ? nameOf(ctx, e.old.id, play) : '',
         oldValue: e.old ? recordValueText(d, e.old.value) : '', years: years >= 2 ? years : '', gap: e.old ? moneyText(e.old.value - e.value) : '',
         film: (e.filmId && films.get(e.filmId)) || '',
       }, used),
@@ -110,7 +109,7 @@ export function peopleNotes(ctx: SimContext, game: Game, film: FilmRecord): Peop
   const at = absWeek({ year: film.year, week: film.week });
   const led = peopleLedger(ctx, world, play);
   const out: PeopleNote[] = [];
-  const mine = new Set([film.studioId, ...film.credits.map((c) => c.personId)]);
+  const mine = new Set([film.studioId, ...producersOf(ctx.db, film, play.player?.personId ?? YOU), ...film.credits.map((c) => c.personId)]);
   const defOf = new Map(led.defs.map((d) => [d.id, d]));
   const done = new Set<string>();
   for (const e of led.events) {
@@ -118,7 +117,7 @@ export function peopleNotes(ctx: SimContext, game: Game, film: FilmRecord): Peop
     const d = defOf.get(e.record)!;
     if (d.measure === 'career' || d.measure === 'year' || d.measure === 'streak') continue; // Those come from films whose runs just ended.
     done.add(`${e.record}|${e.id}`);
-    out.push({ tone: 'good', id: e.id, who: nameOf(ctx, e.id), text: `${e.kind === 'taken' ? 'takes' : 'raises their own'} ${e.kind === 'taken' ? 'the ' : ''}${recordPhrase(d, e.group)}: ${recordValueText(d, e.value)}${e.kind === 'taken' && e.old ? `, past ${nameOf(ctx, e.old.id)} (${recordValueText(d, e.old.value)})` : ''}` });
+    out.push({ tone: 'good', id: e.id, who: nameOf(ctx, e.id, play), text: `${e.kind === 'taken' ? 'takes' : 'raises their own'} ${e.kind === 'taken' ? 'the ' : ''}${recordPhrase(d, e.group)}: ${recordValueText(d, e.value)}${e.kind === 'taken' && e.old ? `, past ${nameOf(ctx, e.old.id, play)} (${recordValueText(d, e.old.value)})` : ''}` });
   }
   if (absWeek(play.date) === at) out.push(...nearMisses(ctx, game, led, film));
   return out;
@@ -131,8 +130,8 @@ function nearMisses(ctx: SimContext, game: Game, led: PeopleLedger, film: FilmRe
   const out: (PeopleNote & { share: number })[] = [];
   for (const d of led.defs) {
     if (d.measure === 'fee' || d.measure === 'fee_year') continue;
-    for (const id of countsFor(d, film)) {
-      const soFar = () => showing.filter((f) => countsFor(d, f).includes(id)).reduce((s, f) => s + totals.get(f.id)!.total, 0);
+    for (const id of countsFor(ctx, game.play, d, film)) {
+      const soFar = () => showing.filter((f) => countsFor(ctx, game.play, d, f).includes(id)).reduce((s, f) => s + totals.get(f.id)!.total, 0);
       const value = d.measure === 'weekend' ? sums.get(d.id)?.get(id)?.value ?? 0 : d.measure === 'career' ? led.mark(d.id, id) + soFar()
         : d.measure === 'year' ? led.current(d.id, id, film.year) + soFar() : d.measure === 'streak' ? led.current(d.id, id) : led.current(d.id, id, film.year);
       const sex = (ctx.db.actors[id] ?? ctx.db.directors[id])?.gender;
@@ -141,7 +140,7 @@ function nearMisses(ctx: SimContext, game: Game, led: PeopleLedger, film: FilmRe
         if (!top || top.id === id || value >= top.value) continue;
         if (isMoneyRecord(d) ? value < top.value * d.nearShare : top.value < 4 || value < top.value - 1) continue;
         const gap = isMoneyRecord(d) ? moneyText(top.value - value) : d.measure === 'streak' ? 'one hit' : 'one film';
-        out.push({ tone: 'plain', id, who: nameOf(ctx, id), text: `${gap} short of the ${recordPhrase(d, group)} (${nameOf(ctx, top.id)}, ${recordValueText(d, top.value)})`, share: value / top.value });
+        out.push({ tone: 'plain', id, who: nameOf(ctx, id, game.play), text: `${gap} short of the ${recordPhrase(d, group)} (${nameOf(ctx, top.id, game.play)}, ${recordValueText(d, top.value)})`, share: value / top.value });
         break;
       }
     }

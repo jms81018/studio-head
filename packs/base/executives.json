@@ -1,0 +1,744 @@
+[
+  {
+    "id": "base:executive.gus_thorncastle",
+    "name": {
+      "first": "Gus",
+      "last": "Thorncastle"
+    },
+    "gender": "male",
+    "birthYear": 1924,
+    "debutYear": 1949,
+    "retireYear": 1996,
+    "bio": "Started in the Silver Harbor mail room and still opens his own post. Has never watched a rough cut to the end.",
+    "roles": [
+      "executive"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.silver_harbor",
+        "title": "Head of production",
+        "from": 1963,
+        "to": 1971
+      },
+      {
+        "studioId": "base:studio.silver_harbor",
+        "title": "Chairman",
+        "from": 1971
+      }
+    ],
+    "genres": {
+      "base:genre.drama": 6,
+      "base:genre.action": 4
+    }
+  },
+  {
+    "id": "base:executive.renata_volkhardt",
+    "name": {
+      "first": "Renata",
+      "last": "Volkhardt"
+    },
+    "gender": "female",
+    "birthYear": 1941,
+    "debutYear": 1966,
+    "retireYear": 2009,
+    "bio": "Founded Ninth Circle on a second mortgage and one very cheap ghost story. Reads every script herself, usually at night.",
+    "roles": [
+      "executive",
+      "producer"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.midnight_reel",
+        "title": "Head of production",
+        "from": 1968,
+        "to": 1972
+      },
+      {
+        "studioId": "base:studio.ninth_circle",
+        "title": "Founder and president",
+        "from": 1972
+      }
+    ],
+    "genres": {
+      "base:genre.horror": 12,
+      "base:genre.thriller": 6
+    }
+  },
+  {
+    "id": "base:executive.philippa_dunmarrow",
+    "name": {
+      "first": "Philippa",
+      "last": "Dunmarrow"
+    },
+    "gender": "female",
+    "birthYear": 1930,
+    "debutYear": 1955,
+    "retireYear": 1999,
+    "nationality": "GB",
+    "bio": "Came to Lanternlight as a story editor and never stopped editing. Known for sending notes on the notes.",
+    "roles": [
+      "executive"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.lanternlight",
+        "title": "Story editor",
+        "from": 1958,
+        "to": 1969
+      },
+      {
+        "studioId": "base:studio.lanternlight",
+        "title": "President",
+        "from": 1976
+      }
+    ],
+    "genres": {
+      "base:genre.fantasy": 8,
+      "base:genre.romance": 4
+    }
+  },
+  {
+    "id": "base:executive.royce_haverstock",
+    "name": {
+      "first": "Royce",
+      "last": "Haverstock"
+    },
+    "gender": "male",
+    "birthYear": 1919,
+    "debutYear": 1944,
+    "retireYear": 1990,
+    "bio": "The last of the old lot bosses. Keeps a barber on the payroll and a map of every theater he ever filled.",
+    "roles": [
+      "executive"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.gilded_mile",
+        "title": "President",
+        "from": 1962
+      }
+    ],
+    "genres": {
+      "base:genre.drama": 6,
+      "base:genre.romance": 6
+    }
+  },
+  {
+    "id": "base:executive.leland_osterhaus",
+    "name": {
+      "first": "Leland",
+      "last": "Osterhaus"
+    },
+    "gender": "male",
+    "birthYear": 1927,
+    "debutYear": 1952,
+    "retireYear": 1997,
+    "bio": "An accountant who learned to love movies one quarterly report at a time.",
+    "roles": [
+      "executive"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.juniper_hill",
+        "title": "Treasurer",
+        "from": 1960,
+        "to": 1974
+      },
+      {
+        "studioId": "base:studio.redwood_crown",
+        "title": "Chairman",
+        "from": 1974
+      }
+    ],
+    "genres": {
+      "base:genre.action": 6,
+      "base:genre.scifi": 4
+    }
+  },
+  {
+    "id": "base:executive.winifred_applegarth",
+    "name": {
+      "first": "Winifred",
+      "last": "Applegarth"
+    },
+    "gender": "female",
+    "birthYear": 1922,
+    "debutYear": 1941,
+    "retireYear": 1994,
+    "bio": "Inked cels at sixteen hours a day, then ran the building. Can still draw every Copperline character with either hand.",
+    "roles": [
+      "executive",
+      "producer"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.copperline",
+        "title": "President",
+        "from": 1959
+      }
+    ],
+    "genres": {
+      "base:genre.animation": 14
+    }
+  },
+  {
+    "id": "base:executive.desmond_oosterveld",
+    "name": {
+      "first": "Desmond",
+      "last": "Oosterveld"
+    },
+    "gender": "male",
+    "birthYear": 1933,
+    "debutYear": 1958,
+    "retireYear": 2001,
+    "bio": "A former theater owner who trusts popcorn sales over any preview card.",
+    "roles": [
+      "executive"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.juniper_hill",
+        "title": "President",
+        "from": 1978
+      }
+    ],
+    "genres": {
+      "base:genre.comedy": 8,
+      "base:genre.romance": 4
+    }
+  },
+  {
+    "id": "base:executive.sylvie_marchetault",
+    "name": {
+      "first": "Sylvie",
+      "last": "Marchetault"
+    },
+    "gender": "female",
+    "birthYear": 1938,
+    "debutYear": 1962,
+    "retireYear": 2006,
+    "nationality": "CA",
+    "bio": "Built Orbit Ninety out of a planetarium lease and two borrowed cameras. Thinks every story is better in space.",
+    "roles": [
+      "executive",
+      "producer"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.orbit_ninety",
+        "title": "Founder and president",
+        "from": 1968
+      }
+    ],
+    "genres": {
+      "base:genre.scifi": 12
+    }
+  },
+  {
+    "id": "base:executive.buck_tillinghast",
+    "name": {
+      "first": "Buck",
+      "last": "Tillinghast"
+    },
+    "gender": "male",
+    "birthYear": 1935,
+    "debutYear": 1957,
+    "retireYear": 2002,
+    "bio": "A one-time stunt driver who bought the company that kept forgetting to pay him.",
+    "roles": [
+      "executive",
+      "producer"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.kestrel_rock",
+        "title": "Founder and president",
+        "from": 1972
+      }
+    ],
+    "genres": {
+      "base:genre.action": 12
+    }
+  },
+  {
+    "id": "base:executive.ines_carvalhosa",
+    "name": {
+      "first": "Ines",
+      "last": "Carvalhosa"
+    },
+    "gender": "female",
+    "birthYear": 1944,
+    "debutYear": 1969,
+    "retireYear": 2012,
+    "nationality": "PT",
+    "bio": "Left the festival circuit to make the films she kept wishing would arrive. Answers her own phone.",
+    "roles": [
+      "executive",
+      "producer"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.sable_finch",
+        "title": "Co-founder and president",
+        "from": 1974
+      }
+    ],
+    "genres": {
+      "base:genre.drama": 12,
+      "base:genre.romance": 4
+    }
+  },
+  {
+    "id": "base:executive.morrie_zabludow",
+    "name": {
+      "first": "Morrie",
+      "last": "Zabludow"
+    },
+    "gender": "male",
+    "birthYear": 1926,
+    "debutYear": 1950,
+    "retireYear": 1998,
+    "bio": "Has made a hundred pictures and can tell you what each one cost, to the dollar, in the elevator.",
+    "roles": [
+      "executive",
+      "producer"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.midnight_reel",
+        "title": "Founder and president",
+        "from": 1966
+      }
+    ],
+    "genres": {
+      "base:genre.horror": 8,
+      "base:genre.comedy": 4
+    }
+  },
+  {
+    "id": "base:executive.nuala_fitzmorris",
+    "name": {
+      "first": "Nuala",
+      "last": "Fitzmorris"
+    },
+    "gender": "female",
+    "birthYear": 1946,
+    "debutYear": 1970,
+    "retireYear": 2011,
+    "nationality": "IE",
+    "bio": "Finds first films by people nobody has heard of, then acts surprised when everybody has.",
+    "roles": [
+      "executive",
+      "producer"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.cobblestone",
+        "title": "Founder and president",
+        "from": 1977
+      }
+    ],
+    "genres": {
+      "base:genre.drama": 8,
+      "base:genre.comedy": 4
+    }
+  },
+  {
+    "id": "base:executive.theo_brackenridge",
+    "name": {
+      "first": "Theo",
+      "last": "Brackenridge"
+    },
+    "gender": "male",
+    "birthYear": 1936,
+    "debutYear": 1961,
+    "retireYear": 2004,
+    "bio": "Never met a schedule he couldn't beat or a car he couldn't roll.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.action": 10,
+      "base:genre.thriller": 6
+    }
+  },
+  {
+    "id": "base:executive.lucille_vantongeren",
+    "name": {
+      "first": "Lucille",
+      "last": "Vantongeren"
+    },
+    "gender": "female",
+    "birthYear": 1929,
+    "debutYear": 1956,
+    "retireYear": 1995,
+    "bio": "Three handkerchief pictures a year for two decades. Cries at none of them.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.romance": 10,
+      "base:genre.drama": 6
+    }
+  },
+  {
+    "id": "base:executive.hal_pomfrett",
+    "name": {
+      "first": "Hal",
+      "last": "Pomfrett"
+    },
+    "gender": "male",
+    "birthYear": 1921,
+    "debutYear": 1947,
+    "retireYear": 1989,
+    "bio": "Came up through radio and still times a joke with a stopwatch.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.comedy": 10
+    }
+  },
+  {
+    "id": "base:executive.yusuf_demirkan",
+    "name": {
+      "first": "Yusuf",
+      "last": "Demirkan"
+    },
+    "gender": "male",
+    "birthYear": 1942,
+    "debutYear": 1968,
+    "retireYear": 2008,
+    "nationality": "TR",
+    "bio": "Makes frightening films for less than most studios spend on lunch.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.midnight_reel",
+        "title": "Vice president, production",
+        "from": 1974,
+        "to": 1981
+      }
+    ],
+    "genres": {
+      "base:genre.horror": 12
+    }
+  },
+  {
+    "id": "base:executive.adelaide_crosswhite",
+    "name": {
+      "first": "Adelaide",
+      "last": "Crosswhite"
+    },
+    "gender": "female",
+    "birthYear": 1931,
+    "debutYear": 1959,
+    "retireYear": 2000,
+    "bio": "A novelist's daughter who has spent a career rescuing books from other producers.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.drama": 12
+    }
+  },
+  {
+    "id": "base:executive.clifton_mayhugh",
+    "name": {
+      "first": "Clifton",
+      "last": "Mayhugh"
+    },
+    "gender": "male",
+    "birthYear": 1939,
+    "debutYear": 1965,
+    "retireYear": 2005,
+    "bio": "Collects model rockets and people who can build a castle by Thursday.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.scifi": 8,
+      "base:genre.fantasy": 8
+    }
+  },
+  {
+    "id": "base:executive.bettina_sorgenfrei",
+    "name": {
+      "first": "Bettina",
+      "last": "Sorgenfrei"
+    },
+    "gender": "female",
+    "birthYear": 1947,
+    "debutYear": 1973,
+    "retireYear": 2013,
+    "bio": "Runs the happiest sets in town, which she says is simply cheaper.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.comedy": 8,
+      "base:genre.romance": 6
+    }
+  },
+  {
+    "id": "base:executive.raymond_ikehara",
+    "name": {
+      "first": "Raymond",
+      "last": "Ikehara"
+    },
+    "gender": "male",
+    "birthYear": 1937,
+    "debutYear": 1964,
+    "retireYear": 2003,
+    "bio": "Plans a chase like a chess game and keeps a spare helicopter.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.action": 8,
+      "base:genre.scifi": 6
+    }
+  },
+  {
+    "id": "base:executive.opal_wintersgill",
+    "name": {
+      "first": "Opal",
+      "last": "Wintersgill"
+    },
+    "gender": "female",
+    "birthYear": 1950,
+    "debutYear": 1979,
+    "retireYear": 2016,
+    "bio": "Began as a script reader who only recommended the ones she couldn't finish alone at night.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.horror": 8,
+      "base:genre.thriller": 10
+    }
+  },
+  {
+    "id": "base:executive.fergus_auchterlonie",
+    "name": {
+      "first": "Fergus",
+      "last": "Auchterlonie"
+    },
+    "gender": "male",
+    "birthYear": 1928,
+    "debutYear": 1954,
+    "retireYear": 1993,
+    "nationality": "GB",
+    "bio": "A puppeteer first. Every dragon on his films is somebody's cousin.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.fantasy": 12,
+      "base:genre.animation": 6
+    }
+  },
+  {
+    "id": "base:executive.carmen_etxeberri",
+    "name": {
+      "first": "Carmen",
+      "last": "Etxeberri"
+    },
+    "gender": "female",
+    "birthYear": 1945,
+    "debutYear": 1971,
+    "retireYear": 2010,
+    "nationality": "ES",
+    "bio": "Left a newspaper to make thrillers, and still checks every fact in them.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.thriller": 10,
+      "base:genre.drama": 4
+    }
+  },
+  {
+    "id": "base:executive.nathaniel_quarshie",
+    "name": {
+      "first": "Nathaniel",
+      "last": "Quarshie"
+    },
+    "gender": "male",
+    "birthYear": 1951,
+    "debutYear": 1980,
+    "retireYear": 2018,
+    "bio": "The youngest producer on the lot, with the oldest address book.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.comedy": 6,
+      "base:genre.action": 6
+    }
+  },
+  {
+    "id": "base:executive.dorothea_klinghoffer",
+    "name": {
+      "first": "Dorothea",
+      "last": "Klinghoffer"
+    },
+    "gender": "female",
+    "birthYear": 1933,
+    "debutYear": 1960,
+    "retireYear": 1998,
+    "bio": "Keeps a wall of drawings children have sent her, and rejects scripts by standing in front of it.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [
+      {
+        "studioId": "base:studio.copperline",
+        "title": "Head of story",
+        "from": 1964,
+        "to": 1976
+      }
+    ],
+    "genres": {
+      "base:genre.animation": 12,
+      "base:genre.comedy": 4
+    }
+  },
+  {
+    "id": "base:executive.priya_venkatachary",
+    "name": {
+      "first": "Priya",
+      "last": "Venkatachary"
+    },
+    "gender": "female",
+    "birthYear": 1962,
+    "debutYear": 1990,
+    "retireYear": 2030,
+    "bio": "Moved from marketing to making, and still writes the poster line first.",
+    "roles": [
+      "executive",
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.comedy": 6,
+      "base:genre.romance": 6
+    }
+  },
+  {
+    "id": "base:executive.marcus_ellingboe",
+    "name": {
+      "first": "Marcus",
+      "last": "Ellingboe"
+    },
+    "gender": "male",
+    "birthYear": 1965,
+    "debutYear": 1993,
+    "retireYear": 2032,
+    "bio": "Turned a chain of video stores into a finance company, then into a habit.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.action": 8,
+      "base:genre.thriller": 4
+    }
+  },
+  {
+    "id": "base:executive.joanna_skrzypek",
+    "name": {
+      "first": "Joanna",
+      "last": "Skrzypek"
+    },
+    "gender": "female",
+    "birthYear": 1970,
+    "debutYear": 1998,
+    "retireYear": 2036,
+    "nationality": "PL",
+    "bio": "A visual effects coordinator who got tired of being told what was impossible.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.scifi": 10,
+      "base:genre.fantasy": 6
+    }
+  },
+  {
+    "id": "base:executive.dev_ambasankar",
+    "name": {
+      "first": "Dev",
+      "last": "Ambasankar"
+    },
+    "gender": "male",
+    "birthYear": 1975,
+    "debutYear": 2002,
+    "retireYear": 2040,
+    "bio": "Sold a software company at twenty-six and has been losing arguments with directors since.",
+    "roles": [
+      "executive"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.scifi": 4,
+      "base:genre.drama": 4
+    }
+  },
+  {
+    "id": "base:executive.tamsin_oyelaran",
+    "name": {
+      "first": "Tamsin",
+      "last": "Oyelaran"
+    },
+    "gender": "female",
+    "birthYear": 1979,
+    "debutYear": 2006,
+    "retireYear": 2044,
+    "nationality": "GB",
+    "bio": "Made one tiny film that everybody saw. Has turned down four sequels to it.",
+    "roles": [
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.horror": 8,
+      "base:genre.drama": 6
+    }
+  },
+  {
+    "id": "base:executive.caleb_whittingstall",
+    "name": {
+      "first": "Caleb",
+      "last": "Whittingstall"
+    },
+    "gender": "male",
+    "birthYear": 1983,
+    "debutYear": 2010,
+    "retireYear": 2048,
+    "bio": "Reads the data, then ignores it, then writes a memo about both.",
+    "roles": [
+      "executive",
+      "producer"
+    ],
+    "jobs": [],
+    "genres": {
+      "base:genre.action": 4,
+      "base:genre.comedy": 4
+    }
+  }
+]

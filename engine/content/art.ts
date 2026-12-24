@@ -8,10 +8,10 @@
  * Pure: no file system.
  */
 import { z } from 'zod';
-import type { Actor, Director, PlannedFilm, Studio } from '../model/entities';
+import type { Actor, Executive, Director, PlannedFilm, Studio } from '../model/entities';
 import { PACK_FORMAT_VERSION, PackManifest, type Database } from '../model/pack';
 
-type Person = Actor | Director;
+type Person = Actor | Director | Executive;
 
 export const ART_IMAGE_RE = /^images\/(?:people|posters|logos)\/[a-z0-9_.-]+\.(png|jpe?g|webp)$/;
 export const MY_PICTURES = 'my-pictures';
@@ -74,7 +74,7 @@ export function applyArt(db: Database, packs: readonly { dir: string; files: rea
   }
   if (!art.size) return 0;
   let n = 0;
-  for (const p of [...Object.values(db.actors), ...Object.values(db.directors)] as Person[]) {
+  for (const p of [...Object.values(db.actors), ...Object.values(db.directors), ...Object.values(db.executives)] as Person[]) {
     const a = keysOf(p).map((k) => art.get(k)).find((x) => x);
     if (!a || (p.portrait && !a.mine)) continue;
     if (!a.path) { delete p.portrait; continue; }

@@ -1,3 +1,4 @@
+import { offMarket } from './player';
 import type { StoryCard } from '../sim/story';
 import type { TrailerTiming } from '../sim/hype';
 import type { ContentChoice } from '../sim/ratings';
@@ -58,7 +59,7 @@ function withoutPlanned(cfg: SimContext['cfg']): SimContext['cfg'] {
 /** The engine context with this save's permanent stat changes applied. */
 export function playContext(base: SimContext, save: PlaySave): SimContext {
   const cfg = difficultyConfig(base.cfg, difficultyOf(base.cfg, save.settings));
-  return { ...withRolledHidden(base, save.saveSeed), cfg: save.planned ? cfg : withoutPlanned(cfg), statChanges: indexStatChanges(save.statChanges) };
+  return { ...offMarket(withRolledHidden(base, save.saveSeed), save.player?.personId), cfg: save.planned ? cfg : withoutPlanned(cfg), statChanges: indexStatChanges(save.statChanges) };
 }
 
 export const releaseLeadWeeks = (ctx: SimContext) => ctx.cfg.studioSim.leadTimeWeeks;

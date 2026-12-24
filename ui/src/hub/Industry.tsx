@@ -2,7 +2,7 @@ import { posterFor } from '../../../engine';
 import { logoUrl, posterOfRecord, PosterThumb, StudioPlate } from '../design/art';
 import { useMemo, useState } from 'react';
 import {
-  comingFrom, feudRecord, fromAbsWeek, industryYear, isWorking, studioFilms, type FilmToDate, type IndustryRow,
+  YOU, comingFrom, headOf, feudRecord, fromAbsWeek, industryYear, isWorking, studioFilms, type FilmToDate, type IndustryRow,
   leadOnFilm,
 } from '../../../engine';
 import { SortHead, Stat } from '../components/bits';
@@ -122,6 +122,7 @@ export function StudioPage({ studioId }: { studioId: string }) {
     };
   }, [ctx.db, save, g.world, studioId]);
   if (!studio) return <div className="h-sheet"><p>No such studio in this game.</p></div>;
+  const head = ours ? undefined : headOf(ctx.db, studioId, save.date.year);
   const profile = (studio.ext as { profile?: { signature?: string; reputation?: string } } | undefined)?.profile;
   const by: Record<string, (f: FilmToDate) => number> = { date: (f) => f.film.year * 100 + f.film.week, gross: (f) => f.worldwide, critics: (f) => f.film.criticScore, audiences: (f) => f.film.audienceScore };
   const rows = [...films].sort((a, b) => by[sort]!(b) - by[sort]!(a));
@@ -134,7 +135,7 @@ export function StudioPage({ studioId }: { studioId: string }) {
         <div>
           <div className="h-kicker">{TIER[studio.tier]}{ours && ' · yours'}</div>
           <h1>{studio.name}</h1>
-          <div className="sub">Founded {studio.founded} · prestige {studio.prestige} · {films.length} film{films.length === 1 ? '' : 's'} in the book</div>
+          <div className="sub">Founded {studio.founded} · prestige {studio.prestige} · {films.length} film{films.length === 1 ? '' : 's'} in the book{(ours || head) && <> · run by <PersonLink id={ours ? save.player?.personId ?? YOU : head!.person.id} /></>}</div>
         </div>
         <span className="h-actions"><button className="h-btn ghost" onClick={() => g.setView({ kind: 'industry' })}>All studios</button></span>
       </div>
