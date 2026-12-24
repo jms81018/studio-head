@@ -8,6 +8,7 @@ import { dollars, field, names, parseInfobox, releaseDate } from '../tools/impor
 import { contextFor, defaultBalance, loadPacks, Rng, universeConfig } from '../engine';
 import { fsPackSource } from '../platform/node/fsPackSource';
 import { ACTOR_MIX, creditsByPerson, fameAt } from '../tools/import/fame';
+import { executives, keyPeople, producerScores } from '../tools/import/executives';
 import { barred, select } from '../tools/import/select';
 import { baseSpread, quantile, rateActors, rateDirectors, summarize } from '../tools/import/stats';
 import { arrivalYear, newcomerDraw, selectArrivals } from '../tools/import/arrivals';
@@ -76,7 +77,7 @@ describe('importer: keeping its output out of the repo', () => {
     for (const f of files) expect(/"real_\d{4}:|"source":\s*"Q\d+"/.test(readFileSync(f, 'utf8')), f).toBe(false);
   });
   it('git ignores the output folders', () => {
-    for (const f of ['Mods/real-2008/actors.json', 'packs/real-2008/pack.json', 'Importer/cache/x.json.gz', 'examples/real-1999/films.json']) {
+    for (const f of ['Mods/real-2008/actors.json', 'Mods/real-2008/executives.json', 'packs/real-2008/pack.json', 'Importer/cache/x.json.gz', 'examples/real-1999/films.json']) {
       expect(() => execFileSync('git', ['check-ignore', '-q', f])).not.toThrow();
     }
   });
@@ -263,5 +264,30 @@ describe('settings files', () => {
     writeFileSync(join(a, 'studios.json'), '\uFEFF{"studios": [{"name": "Bluebell Pictures"}]}');
     writeFileSync(join(a, 'always-include.txt'), 'Ada Quill\r\n');
     expect(readSettings(a)).toEqual({ studios: [{ name: 'Bluebell Pictures' }], lines: ['Ada Quill'], warnings: [] });
+  });
+});
+
+describe('importer: producers and studio bosses', () => {
+  const page = `{{Infobox company
+| name = Bluebell Pictures
+| key_people = {{unbulleted list|[[Ada Quill (executive)|Ada Quill]] ([[President (corporate title)|President]])|[[Tom Brask]], <small>Chairman & CEO</small>|[[Bea Marsh]] (vice president)}}
+}}`;
+  it('reads who ran a company, the top job first, however the list is written', () => {
+    expect(keyPeople(page)).toEqual([{ article: 'Tom Brask', title: 'Chairman & CEO' }, { article: 'Ada Quill (executive)', title: 'President' }]);
+    expect(keyPeople('{{Infobox Company\n| key_people = [[Ivo Lund]]<br>Chairman<br/>[[Ada Quill]]<br/>\'\'President\'\'\n}}')).toEqual([{ article: 'Ivo Lund', title: 'Chairman' }, { article: 'Ada Quill', title: 'President' }]);
+    expect(keyPeople('{{Infobox_Company |\n company_name = Bluebell |\n key_people = [[Ivo Lund]], Chairman and CEO of [[Big Parent|Parent Corp]]; Tom Brask, Chairman and CEO; [[Ada Quill]], Co-Chairman; Bea Marsh, Vice Chairman|\n industry = film\n}}')).toEqual([{ article: 'Tom Brask', title: 'Chairman and CEO' }, { article: 'Ada Quill', title: 'Co-Chairman' }]);
+    expect(keyPeople('no infobox')).toEqual([]);
+  });
+  it('keeps bosses and people asked for, then the busiest producers, adults only', () => {
+    const film = (id: string, year: number): SourceFilm => ({ id, title: id, links: 30, year, month: 5, day: 9, directors: [], cast: [], billed: 0, genres: ['horror film'], distributors: [], producers: [], budget: 20e6, worldwide: 90e6, domestic: 50e6 });
+    const films = [2003, 2004, 2005, 2006].map((y) => film(`F${y}`, y));
+    const by = new Map(films.map((f) => [f.id, ['Q1', 'Q2', 'Q3', ...(f.year === 2003 ? ['Q4'] : [])]]));
+    const person = (id: string, born?: string, died?: string): SourcePerson => ({ id, name: `Person ${id}`, links: 5, countries: ['US'], awards: [], occupations: [], ...(born ? { born } : {}), ...(died ? { died } : {}) });
+    const people = new Map([person('Q1', '1950'), person('Q2', '1950', '2004-01-01'), person('Q3'), person('Q4', '1960'), person('Q5'), person('Q6', '1995')].map((p) => [p.id, p]));
+    const got = executives({ startYear: 2008, count: 10, people, scores: producerScores(universeConfig(defaultBalance, undefined), films, by, 2008), always: new Set(['Q4', 'Q6']), skip: new Set(),
+      bosses: [{ studioId: 'x:studio.a', boss: { person: 'Q5', title: 'chairman' } }], id: (q) => `x:executive.${q.toLowerCase()}`, genreId: (g) => `base:genre.${g}` });
+    expect(got.map((x) => x.ext!.source)).toEqual(['Q1', 'Q4', 'Q5']);
+    expect(got[0]).toMatchObject({ roles: ['producer'], debutYear: 2003, genres: { 'base:genre.horror': 20 } });
+    expect(got[2]).toMatchObject({ roles: ['executive'], jobs: [{ studioId: 'x:studio.a', title: 'Chairman', from: 2007 }], birthYear: 1960, ext: { estimated: ['birthYear', 'gender', 'debutYear', 'jobs'] } });
   });
 });

@@ -14,6 +14,7 @@ import { fsPackSource } from '../../platform/node/fsPackSource';
 import { arg, dataRoot } from './paths';
 import { readSettings, warningBox } from './settings';
 import { ACTOR_MIX, DIRECTOR_MIX, billing, creditsByPerson, fameAt, type FameMix } from './fame';
+import { executives, fetchProducers, keyPeople, personIds, producerScores, type Boss } from './executives';
 import { filmMaker } from './films';
 import { GENRES, type G } from './genres';
 import { Net } from './net';
@@ -39,6 +40,8 @@ const PLANNED_YEARS = 3;
 /** Films kept per later year as ideas (film_ideas.json). */
 const IDEAS_PER_YEAR = 40;
 const FILMS_PER_YEAR = 150;
+/** Producers and studio bosses kept. */
+const EXECUTIVES = Number(arg('executives') ?? 80);
 const MIN_LINKS = 10;
 
 const write = (file: string, data: unknown) => writeFileSync(file, typeof data === 'string' ? data : `${JSON.stringify(data, null, 1)}\n`, 'utf8');
@@ -50,12 +53,14 @@ const ALWAYS = `# Always include
 # again. Everyone here is added whatever their fame, taking a place from the least famous.
 # To be sure of the right person, use the page's exact title (for example "Pat Smith (actor)") or their Wikidata number (Q123).
 # Someone who acts and directs: add ", director" to make sure the directing half is in too (Pat Smith, director).
+# For a producer or studio boss, add ", producer" (Pat Smith, producer).
 # Put a minus in front of a name to leave that person out.
 #
 `;
 
 /** "Pat Smith, director": the directing record of someone who also acts. */
 const DIRECTOR = /\s*,\s*director$/i;
+const PRODUCER = /\s*,\s*producer$/i;
 
 async function main() {
   const { root } = dataRoot();
@@ -64,9 +69,11 @@ async function main() {
   mkdirSync(work, { recursive: true });
   const alwaysFile = join(work, 'always-include.txt');
   const studioFile = join(work, 'studios.json');
-  const { studios: settings, lines, warnings } = readSettings(work);
+  const { studios: settings, lines: typed, warnings } = readSettings(work);
+  const lines = typed.filter((l) => !PRODUCER.test(l));
+  const askedProducers = typed.filter((l) => PRODUCER.test(l) && !l.startsWith('-')).map((l) => l.replace(PRODUCER, ''));
   if (!existsSync(alwaysFile)) write(alwaysFile, ALWAYS);
-  console.log(`Settings folder: ${work}\n  studios.json: ${settings.length} studios\n  always-include.txt: ${lines.length} names`);
+  console.log(`Settings folder: ${work}\n  studios.json: ${settings.length} studios\n  always-include.txt: ${typed.length} names`);
   if (warnings.length) console.log(`${warningBox(warnings)}To fix this first, press Ctrl+C, put the files in that folder, and run the command again.\n`);
 
   console.log(`Building the ${START} universe. The first run downloads for a while; reruns reuse it.\n`);
@@ -221,6 +228,39 @@ async function main() {
   }
   history.sort((a, b) => a.year - b.year || (a.week ?? 0) - (b.week ?? 0) || a.id.localeCompare(b.id));
 
+  // 6a. Producers, and who runs each studio as the game opens.
+  const made = await fetchProducers(net, history.map((f) => f.id.slice(f.id.lastIndexOf('.') + 1).toUpperCase()));
+  const ofFilm = new Map(past.map((f) => [f.id, f]));
+  const scores = producerScores(cfg, [...made.keys()].map((id) => ofFilm.get(id)!), made, START);
+  const found: { studioId: string; article: string; title: string; from?: number; read?: boolean }[] = [];
+  for (const p of picks) {
+    const studioId = `${PACK}:studio.${slug(p.key)}`;
+    if (p.choice.heads) found.push(...p.choice.heads.map((h) => ({ studioId, article: h.person, title: h.title, ...(h.from ? { from: h.from } : {}) })));
+    else found.push(...keyPeople(await net.introAsOf(p.choice.name, `${START}-01-15`)).slice(0, 3).map((k) => ({ studioId, ...k, read: true })));
+  }
+  const exIds = await personIds(net, [...found.map((x) => x.article), ...askedProducers].filter((x) => !/^Q\d+$/.test(x)));
+  // Someone named in studios.json whom the source doesn't know is taken at the file's word, under an id made from their name.
+  const typedHeads = new Set(found.filter((x) => !x.read).map((x) => x.article));
+  const exId = (x: string) => (/^Q\d+$/.test(x) ? x : exIds.get(x) ?? (typedHeads.has(x) ? `name_${slug(x)}` : undefined));
+  const bosses = found.flatMap((x) => { const person = exId(x.article); return person && !never.has(person) ? [{ studioId: x.studioId, read: x.read, boss: { person, title: x.title, ...(x.from ? { from: x.from } : {}) } satisfies Boss }] : []; });
+  const askedIds = new Set(askedProducers.map(exId).filter((x): x is string => !!x));
+  notFound.push(...askedProducers.filter((x) => !exId(x)).map((x) => `${x}, producer`));
+  const top = [...scores].filter(([, s]) => s.films.length >= 3).sort((a, b) => b[1].score - a[1].score || a[0].localeCompare(b[0])).slice(0, EXECUTIVES * 3).map(([id]) => id);
+  const exPeople = await fetchPeople(net, [...new Set([...top, ...askedIds, ...bosses.map((b) => b.boss.person)])].filter((q) => /^Q\d+$/.test(q)));
+  for (const x of typedHeads) { const id = exId(x)!; if (id.startsWith('name_')) exPeople.set(id, { id, name: x, links: 0, countries: [], awards: [], occupations: [] }); }
+  const execs = executives({
+    startYear: START, count: EXECUTIVES, people: exPeople, scores, always: askedIds,
+    // A name read off a page must belong to somebody in business or film, not a namesake.
+    bosses: bosses.filter((b) => !b.read || exPeople.get(b.boss.person)?.occupations.some((x) => /produc|business|execut|entrepren|manager|agent|banker|lawyer|director/i.test(x))), genreId, id: (q) => `${PACK}:executive.${q.toLowerCase()}`,
+    skip: new Set([...never, ...actors.chosen.map((c) => c.id), ...directors.chosen.map((c) => c.id)]),
+  });
+  const execIds = new Map(execs.map((x) => [String(x.ext!.source ?? x.id), x]));
+  for (const f of history) {
+    const l = (made.get(f.id.slice(f.id.lastIndexOf('.') + 1).toUpperCase()) ?? []).flatMap((q) => { const x = execIds.get(q); return x && x.debutYear <= f.year ? [x.id] : []; });
+    if (l.length) f.producers = l;
+  }
+  const unled = studios.filter((s) => !execs.some((x) => x.jobs.some((j) => j.studioId === s.id))).map((s) => s.name);
+
   // 6b. The studios' own upcoming films.
   const theirs = coming.filter((f) => studioOf(f));
   const castPeople = new Map([...allPeople, ...(await fetchPeople(net, slatePeople(theirs).filter((id) => !allPeople.has(id))))]);
@@ -255,9 +295,10 @@ async function main() {
 
   // 7. Write the mod. Only the importer's own files are replaced; edits live in their own mod and load on top.
   mkdirSync(mod, { recursive: true });
-  for (const f of ['actors.json', 'directors.json', 'studios.json', 'films.json', 'planned_films.json', 'film_ideas.json', 'reality.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
+  for (const f of ['actors.json', 'directors.json', 'executives.json', 'studios.json', 'films.json', 'planned_films.json', 'film_ideas.json', 'reality.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
   write(join(mod, 'actors.json'), actorRecs);
   write(join(mod, 'directors.json'), directorRecs);
+  write(join(mod, 'executives.json'), execs);
   write(join(mod, 'studios.json'), studios);
   write(join(mod, 'films.json'), history);
   write(join(mod, 'planned_films.json'), planned);
@@ -286,6 +327,7 @@ async function main() {
   if (!existsSync(studioFile)) write(join(work, 'studios-suggested.json'), { _readme: 'Rename to studios.json to choose studios yourself: list them, merge labels with "aliases", set "tier" (major, mini_major, indie).', studios: picks.map((p) => ({ name: p.choice.name, tier: p.tier, aliases: [] })) });
 
   console.log(`\n${actors.chosen.length} actors and ${directors.chosen.length} directors at the start, ${newActors.length} actors and ${newDirectors.length} directors arriving by ${END}, ${visiting.length} more directors with their own upcoming films, ${studios.length} studios, ${history.length} past films, ${planned.length} planned for ${START} to ${START + PLANNED_YEARS - 1}, ${ideas.length} later films as ideas (${net.downloads} downloads, ${net.cached} from the cache).`);
+  console.log(`${execs.length} producers and studio bosses.${unled.length ? ` No boss found for: ${unled.join(', ')}. Name one with "heads" in studios.json (docs/importer.md).` : ''}`);
   if (notFound.length) console.log(`Not found on the always-include list: ${notFound.join(', ')}`);
   const arriving = new Map([...newActors, ...newDirectors].map((c) => [c.person.name, c.arrives]));
   for (const r of [...actors.refused, ...directors.refused]) console.log(arriving.has(r.name) ? `${r.name} arrives in ${arriving.get(r.name)}: ${r.why}` : `Can't include ${r.name}: ${r.why}`);

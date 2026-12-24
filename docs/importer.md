@@ -12,20 +12,20 @@ tracked file holds imported records.
 1. `npm run import:world`. The first run downloads for 30 to 60 minutes. Stop it whenever you like: what it
    has is kept, and running it again carries on. A rerun with everything cached takes seconds.
 2. Read `Documents/Studio Head/Importer/who-made-the-cut.txt` (who is in, who just missed) and `ratings.txt`.
-3. To add people, type their names in `Importer/always-include.txt` and run the command again. A minus in front leaves someone out; `, director` after a name asks for the directing half of someone who also acts.
+3. To add people, type their names in `Importer/always-include.txt` and run the command again. A minus in front leaves someone out; `, director` after a name asks for the directing half of someone who also acts; `, producer` asks for a producer or studio boss.
 4. To choose studios yourself, or merge several labels under one, rename `studios-suggested.json` to `studios.json` and edit it.
 5. The importer starts by printing the settings folder it reads and how many studios and names it found. If `studios.json` or `always-include.txt` is missing, empty or misnamed (Windows can hide a second ending, as in `studios.json.txt`), it prints a boxed warning at the start and again at the end. A `studios.json` it can't parse stops the run before anything is replaced.
 5. Change numbers in the game's Database editor, not in the mod's files: a rerun rewrites the files, while the editor's
    changes live in their own mod and load on top.
 
-Options: `--start 2008`, `--actors 500`, `--directors 61`, `--out <folder>`.
+Options: `--start 2008`, `--actors 500`, `--directors 61`, `--executives 80`, `--out <folder>`.
 
 ## Sources
 
 | Source | Terms | Used for |
 |---|---|---|
 | Wikidata | CC0 (public domain), no key | films, credits, dates, genres, scores, awards, people |
-| English Wikipedia infoboxes | CC BY-SA 4.0, no key; for private use | budget, takings, billing order, American distributor |
+| English Wikipedia infoboxes | CC BY-SA 4.0, no key; for private use | budget, takings, billing order, American distributor, who ran each studio (from the page as it stood that January) |
 
 Ids are Wikidata's (`real_2008:actor.q123`), so a person keeps one id in every pack made this way.
 
@@ -63,6 +63,18 @@ People whose careers begin after the start arrive during the game, up to the las
 - **Promise:** how far they really went, compared with people who arrived within two years of them, gives each a rank. The rank gets the peak draw it has among the newcomers the base
   game invents (most around 45, about one in twelve a star in the making). They start small and have to earn it, so nobody is sure to become who they did in real life.
 - Skills, genre fit and tags follow the tables below, from their whole career, ranked among the second batch.
+
+### Producers and studio bosses
+
+About 80 people in `executives.json`, for information and the player character only: they have no skills or fees.
+
+- **Bosses:** `heads` on a studio in `studios.json` (`[{ "person": "Pat Smith (executive)", "title": "President", "from": 2005 }]`: an
+  exact article title or Q number; `from` is optional). Without it, up to three "key people" from the studio's Wikipedia page as it stood in the
+  first January, if they work in business or film. The importer lists the studios it found nobody for.
+- **Producers:** those asked for by name, then the ones whose films took the most over the last ten years, with at least three producer credits on
+  films in the mod. People already in as actors or directors aren't added twice unless they run a studio or you ask.
+- The same age rules as everyone else, except that a boss with no birth date in the source is taken to be 48. An age, job or first year the source doesn't date is estimated and flagged.
+- Producers who began after the start don't arrive yet.
 
 ## Numbers
 

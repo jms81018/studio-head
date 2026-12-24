@@ -8,7 +8,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ArtCredits, artManifest, defaultBalance, fullName, personStatsAt, type Actor, type ArtCredit, type Director } from '../../engine';
+import { ArtCredits, artManifest, defaultBalance, fullName, personStatsAt, type Actor, type ArtCredit, type Director, type Executive } from '../../engine';
 import { writeArt } from '../../platform/desktop/artWriter';
 import { buckets, chunks, Net, type CommonsFile } from './net';
 import { dataRoot } from './paths';
@@ -38,13 +38,14 @@ async function main() {
   if (!existsSync(join(mod, 'actors.json'))) throw new Error(`There is no ${start} universe in ${join(root, 'Mods')} yet. Run "npm run import:world" first.`);
   const load = <T>(f: string) => JSON.parse(readFileSync(join(mod, f), 'utf8')) as T[];
   const people = new Map<string, { id: string; name: string; fame: number }>();
-  const add = (p: Actor | Director, fame: number) => {
+  const add = (p: Actor | Director | Executive, fame: number) => {
     const id = String(p.ext?.source ?? '');
     if (/^Q\d+$/.test(id)) people.set(id, { id, name: fullName(p), fame: Math.max(fame, people.get(id)?.fame ?? 0) });
   };
   const now = (p: Actor | Director, stat: string) => personStatsAt(defaultBalance, p, { year: start, week: 1 }).stats[stat] ?? 0;
   for (const a of load<Actor>('actors.json')) add(a, now(a, 'draw'));
   for (const d of load<Director>('directors.json')) add(d, now(d, 'commercial'));
+  if (existsSync(join(mod, 'executives.json'))) for (const x of load<Executive>('executives.json')) add(x, 25);
 
   const dir = `real-${start}-portraits`;
   const pack = join(root, 'Mods', dir);

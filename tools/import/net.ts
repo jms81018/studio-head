@@ -59,6 +59,23 @@ export class Net {
     return out;
   }
 
+  /** The opening of one article as it stood on a day ("2008-01-15"), '' if it didn't exist yet. */
+  async introAsOf(title: string, day: string, hops = 2): Promise<string> {
+    const text = await this.oldIntro(title, day);
+    // Pages that have since moved were often redirects at the time.
+    const to = /^\s*#REDIRECT:?\s*\[\[([^\]|#]+)/i.exec(text)?.[1]?.trim();
+    return to && hops ? this.introAsOf(to, day, hops - 1) : text;
+  }
+  private async oldIntro(title: string, day: string): Promise<string> {
+    const file = this.file(`asof:${day}:${title}`);
+    if (existsSync(file)) { this.cached++; return gunzipSync(readFileSync(file)).toString('utf8'); }
+    const params = new URLSearchParams({ action: 'query', titles: title, prop: 'revisions', rvprop: 'content', rvslots: 'main', rvsection: '0', rvlimit: '1', rvstart: `${day}T00:00:00Z`, redirects: '1', format: 'json', formatversion: '2', maxlag: '5' });
+    const raw = await this.fetch('wikipedia', `https://en.wikipedia.org/w/api.php?${params}`, {}) as { query: { pages: { revisions?: { slots: { main: { content?: string } } }[] }[] } };
+    const text = raw.query.pages[0]?.revisions?.[0]?.slots.main.content ?? '';
+    this.save(file, text);
+    return text;
+  }
+
   /** Whole Wikipedia articles (lists and tables): title asked for → wikitext, '' when there is no such page. */
   async articles(titles: readonly string[]): Promise<Map<string, string>> {
     const out = new Map<string, string>();

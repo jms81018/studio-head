@@ -38,14 +38,16 @@ export interface Someone { id: string; kind: PersonKind; name: string; gender: s
 const fullName = (n: { first: string; last: string; billing?: string | undefined }) => n.billing ?? `${n.first} ${n.last}`;
 
 /** Whether someone in executives.json is in the business that year. */
-export const execWorking = (x: Executive, year: number) => x.debutYear <= year && (x.retireYear ?? 9999) >= year;
+export const execWorking = (x: Executive, year: number) => x.debutYear <= year && (x.retireYear ?? x.birthYear + 85) >= year;
 /** Their job at a studio that year, the top one if they had two. */
 export const jobIn = (x: Executive, year: number) => [...x.jobs].reverse().find((j) => j.from <= year && (j.to ?? 9999) >= year);
+/** When several took over the same year, the biggest title counts. */
+const rankOf = (title: string) => (/vice/i.test(title) ? 4 : /chair|chief exec|\bCEO\b/i.test(title) ? 0 : /president|\bhead\b/i.test(title) ? 1 : 2);
 /** Who runs a studio that year: the one who took the job last. */
 export function headOf(db: Database, studioId: string, year: number): { person: Executive; title: string; from: number } | undefined {
   return Object.values(db.executives).filter((x) => execWorking(x, year) && x.roles.includes('executive'))
     .flatMap((person) => { const j = jobIn(person, year); return j?.studioId === studioId ? [{ person, title: j.title, from: j.from }] : []; })
-    .sort((a, b) => b.from - a.from || (a.person.id < b.person.id ? -1 : 1))[0];
+    .sort((a, b) => b.from - a.from || rankOf(a.title) - rankOf(b.title) || (a.person.id < b.person.id ? -1 : 1))[0];
 }
 
 /** Everyone you could be in a year: adults who are alive and working. */
