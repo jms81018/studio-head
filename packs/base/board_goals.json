@@ -136,5 +136,18 @@
       "major": 0
     },
     "text": "Open a picture bigger than {rival}'s typical opening this year."
+  },
+  {
+    "id": "base:goal.awards",
+    "kind": "award",
+    "group": "brand",
+    "weight": 7,
+    "brand": "prestige",
+    "target": {
+      "indie": 1,
+      "mini_major": 2,
+      "major": 3
+    },
+    "text": "Win at least {target} at this year's awards ceremonies."
   }
 ]

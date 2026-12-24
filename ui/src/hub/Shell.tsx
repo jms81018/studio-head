@@ -15,7 +15,7 @@ interface Page {
   covers?: HubView['kind'][];
 }
 
-/** The game's pages, in order: number keys 1 to 9 and 0 open them. */
+/** The game's pages, in order: number keys 1 to 9 and 0 open them, and - opens Awards. */
 const PAGES: Page[] = [
   { key: '1', label: 'Studio', view: { kind: 'hub' }, covers: ['event'] },
   { key: '2', label: 'Talent', view: { kind: 'talent' }, covers: ['person', 'agents', 'characters', 'deals'] },
@@ -26,6 +26,7 @@ const PAGES: Page[] = [
   { key: '7', label: 'Calendar', view: { kind: 'calendar' } },
   { key: '8', label: 'News and gossip', view: { kind: 'news' } },
   { key: '9', label: 'History', view: { kind: 'records' } },
+  { key: '-', label: 'Awards', view: { kind: 'awards' }, covers: ['ceremony'] },
   { key: '0', label: 'Database', view: { kind: 'database' } },
 ];
 

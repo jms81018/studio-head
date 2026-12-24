@@ -13,6 +13,7 @@ my-pack/
 ├─ studios.json
 ├─ networks.json         who buys television shows
 ├─ festivals.json        film festivals
+├─ awards.json           who gives awards, when, and for what
 ├─ shows.json            television shows running at the start or due later
 ├─ genres.json
 ├─ franchises.json
@@ -44,7 +45,7 @@ my-pack/
 └─ images/              portraits, logos (png, jpg, webp, gif, svg), fonts (woff2, woff, ttf, otf)
 ```
 
-Reserved for later steps (accepted now, not read yet): `content_tags`, `rating_rules`, `events`, `awards`.
+Reserved for later steps (accepted now, not read yet): `content_tags`, `rating_rules`, `events`.
 Other `.json` files produce a warning.
 
 **Word lists** (`titles`, `loglines`, `quotes`, `names`, `headlines`) are JSON objects of string arrays.
@@ -164,6 +165,31 @@ Like an actor, with
 - `standard` is about the critics' score a film needs to be picked. `tastes` move that a few points by genre.
 - Films are sold in headlines as "the {prize} at the {festival}", so choose names that read well after "the".
 - A replacement universe brings its own. Without any, its games have none. Headlines: `festival_prize`, `festival_good`, `festival_bad`, `festival_rival`.
+
+### Award body (`awards.json`)
+
+```json
+{ "id": "mypack:award.harbor", "name": "Harbor Awards", "shortName": "the Harbors", "trophy": "Harbor", "from": 1930,
+  "closes": 52, "nominations": 4, "week": 11, "nominees": 5, "past": true, "tastes": { "base:genre.drama": 3 },
+  "weights": { "audience": 0.25, "scale": 2, "late": 2.5, "owed": 1.5, "owedMax": 5, "recentWin": 5, "luck": 4.5, "swing": 5.5 },
+  "categories": [
+    { "id": "picture", "name": "Best Picture", "for": "picture" },
+    { "id": "lead_actress", "name": "Best Actress", "for": "lead", "gender": "female" },
+    { "id": "animated", "name": "Best Animated Picture", "for": "picture", "genre": "base:genre.animation", "least": 3 }
+  ], "bio": "…" }
+```
+
+- **Calendar:** films that opened in the 52 weeks up to week `closes` count. `nominations` and `week` are the weeks nominees and winners are
+  named; a week after `closes` is in the same year, an earlier one in the next. Leave `nominations` out for a body that only names winners.
+- **What a vote weighs:** the critics' score, moved toward the audience's by `audience` (0 to 1), plus points for `scale` (big films), `late`
+  (opened in the last quarter) and `tastes`. For people, also `owed` points per earlier nomination without a win, up to `owedMax`, less
+  `recentWin` for someone who won lately. `luck` is spread in who gets named, `swing` how far a race can still turn. All are points out of 100.
+- **Categories:** `for` is `picture`, `director`, `lead`, `supporting`, `newcomer`, `script` or `popular`. `gender`, `genre`, `from` and `to`
+  are optional; `least` skips a year with fewer films or people than that.
+- `past: true` works out winners for the years before the game from the pack's own films, by the same rule. Use `false` for a real body, so no
+  winner is ever made up for it.
+- Write `shortName` so that "at {shortName}" reads well. A replacement universe brings its own bodies; without any, it has no awards season.
+  Headlines: `awards_nominations`, `awards_snub`, `awards_race`, `awards_picture`, `awards_upset`, `awards_person`; gossip: `gossip_award`.
 
 ### Network (`networks.json`)
 
@@ -437,7 +463,7 @@ title is `trade.gossipTitle` in the era skin.
 - `kind`: `profit` and `cash` (money, in 1985 dollars, scaled to the year), `slate` (releases),
   `hit` (best domestic gross), `prestige` (best critic score), `genre_profit` (profitable films in
   `genres`), `genre_hit` (best domestic gross in `genres`), `rival` (open bigger than the rival's typical
-  opening; `{rival}` names it).
+  opening; `{rival}` names it), `award` (awards won at the ceremonies held that year; only proposed when `awards.goals` is on).
 - `group`: each year the board proposes one `money`, one `output` and one `brand` goal plus one more,
   never two of the same kind. `brand` limits a goal to studios scoring 60+ on that brand axis.
 - `weight` is how much confidence the goal is worth, met or missed.

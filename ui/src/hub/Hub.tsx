@@ -1,5 +1,5 @@
 import { RatingsTable, ShowsPage } from './Shows';
-import { playContext as tvCtx, rivalTvOn } from '../../../engine';
+import { ceremonyNow, playContext as tvCtx, rivalTvOn } from '../../../engine';
 import { DealsPage } from './Deals';
 import { CharactersPage } from './Characters';
 import { UniversePage } from './Universe';
@@ -13,6 +13,7 @@ import { historyFilms,
   leadOnFilm,
 } from '../../../engine';
 import { RecordWatch } from './PeopleRecords';
+import { AwardsPage, AwardWatch, Ceremony } from './Awards';
 import { Portrait } from '../components/Portrait';
 import { leadIds, Photo, posterOfRecord, posterOfScript, PosterThumb, RecordPoster } from '../design/art';
 import { FightBanner, Tape, type Corner, type TapeRow } from '../design/Banner';
@@ -53,6 +54,8 @@ export function Hub() {
       {g.view.kind === 'results' && <FilmResults filmId={g.view.filmId} />}
       {g.view.kind === 'records' && <Records initialTab={g.view.tab} />}
       {g.view.kind === 'projects' && <Projects />}
+      {g.view.kind === 'awards' && <AwardsPage key={g.view.tab} initialTab={g.view.tab} />}
+      {g.view.kind === 'ceremony' && <Ceremony key={g.view.awardId} awardId={g.view.awardId} />}
       {g.view.kind === 'talent' && <Talent />}
       {g.view.kind === 'calendar' && <Calendar />}
       {g.view.kind === 'finances' && <Finances />}
@@ -282,6 +285,7 @@ function NewsPanel({ ctx, save, page }: { ctx: SimContext; save: PlaySave; page:
         </>}
         {on === 'gossip' && <div className="h-gossip">
           <RecordWatch />
+          <AwardWatch />
           {page.gossip.map((x, i) => (
             <p key={i} className={`story ${x.settled ? `settled ${x.settled}` : ''}`}>{x.settled && <b className={x.settled === 'called' ? 'good' : 'bad'}>{x.settled === 'called' ? 'Called it. ' : 'Got it wrong. '}</b>}{x.text}
               <span className="sub">{x.source}{x.record.settled > 0 ? `, right ${x.record.called} times of ${x.record.settled} this past year` : ', no track record yet'}</span></p>
@@ -481,6 +485,7 @@ const MEMO_FROM: Record<string, string> = {
 /** Who signs a memo: a named member of staff from the pack (headlines.staff.<kind>), steady per memo. */
 const senderOf = (ctx: SimContext, i: InboxItem) => {
   if (i.kind === 'deal') return 'Business affairs';
+  if (i.kind === 'awards') return 'Publicity';
   if (i.kind === 'agent') return agentMemoSender(ctx, i) ?? 'An agent';
   const staff = ctx.db.lists[`headlines.staff.${i.kind}`] ?? [];
   return staff.length ? staff[(i.id * 7 + i.kind.length) % staff.length]! : MEMO_FROM[i.kind];
@@ -531,6 +536,10 @@ function InTray({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
     }
     if (i.offerId) return <OfferActions ctx={ctx} save={save} id={i.offerId} />;
     if (i.kind === 'deal' && i.personId) return <button type="button" className="h-btn" onClick={() => g.setView({ kind: 'person', personId: i.personId! })}>Open their page</button>;
+    if (i.kind === 'awards') {
+      const night = ceremonyNow(ctx, { ...save, date: i.date }, g.world);
+      return <>{night && <button type="button" className="h-btn primary" onClick={() => g.setView({ kind: 'ceremony', awardId: night })}>Watch the night</button>} <button type="button" className="h-btn" onClick={() => g.setView({ kind: 'awards' })}>Open Awards</button></>;
+    }
     if (i.kind === 'tv') return <button type="button" className="h-btn" onClick={() => g.setView({ kind: 'shows' })}>Open Shows</button>;
     if (i.boardStrike) {
       const b = save.board;

@@ -93,7 +93,7 @@ export function directorExecution(ctx: SimContext, director: Director, genre: Ge
 }
 
 /** How well an actor fits a genre right now, 0–100 (before direction and consistency). */
-export function castFit(ctx: SimContext, actor: Actor, genre: Genre, plan: FilmPlan): number {
+export function castFit(ctx: SimContext, actor: Actor, genre: Genre, plan: Partial<FilmPlan> & Pick<FilmPlan, 'shootDate'>): number {
   const s = personStatsAt(ctx.cfg, actor, plan.shootDate, ctx.statChanges).stats;
   const w = genre.castWeights;
   const total = w.action + w.comedy + w.drama + w.charisma + w.range || 1;

@@ -486,3 +486,20 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Generated posters print only what the game knows.** They used to credit a fixed invented composer and producer, and some carried an
   invented rave, in every universe. A film with no known names shows a silhouette, not an invented face.
 - **The app icon** is the marquee with a star and no letters, so a change of title doesn't touch it (`ui/public/icon.svg`, `build/icon.png`).
+
+## Awards season (A1 and A2)
+
+- **Owner: "Yes, build the first two awards stages. Yes, real award names in the 2008 mod only, never in the public repo."** The base pack has two
+  invented bodies. Real ones come from a private `Importer/awards.json`; the importer's code names none.
+- **Information only.** Awards read films and people and change neither money, quality nor fame. They use their own dice and memo ids, and a
+  test plays the same game with and without them: same cash, same films, same hidden stats learned. Seasons and winners go in the save.
+- **The past is worked out, not written.** Years before the game get winners from the pack's own films by the same rule. Never for a real body.
+- **The industry's night is in spring, the critics' in December.** A film opening after the critics vote waits for next year's list.
+- **One film takes at most two places in a category,** or a big ensemble fills the supporting lists by itself.
+- **40% of the race is settled on the night.** With an even spread the favourite stood at 100% that morning, which spoiled the envelope.
+- **The first night doesn't take the screen.** It is for films made before you arrived, in your second week; its memo offers it. Later ones open
+  by themselves when a film of yours is up.
+- **Gossip about a race is a rumor like any other:** right as often as its source usually is, and settled on the night.
+- **Agnes Thorley’s bio** called them a "zero-time winner"; the worked-out past gives them seven wins, so the bio changed, as before with stats.
+- **The awards goal is off.** It changes which goals the board proposes, and so confidence and firing.
+- **A strong studio wins a lot.** Measured numbers and the open choice are in docs/questions.md, question 16.

@@ -291,3 +291,13 @@ describe('importer: producers and studio bosses', () => {
     expect(got[2]).toMatchObject({ roles: ['executive'], jobs: [{ studioId: 'x:studio.a', title: 'Chairman', from: 2007 }], birthYear: 1960, ext: { estimated: ['birthYear', 'gender', 'debutYear', 'jobs'] } });
   });
 });
+
+describe('awards settings', () => {
+  it('are copied as written, with no invented past, and a mistake is named', async () => {
+    const { readAwards } = await import('../tools/import/awards');
+    const { readFileSync } = await import('node:fs');
+    const text = readFileSync('packs/base/awards.json', 'utf8');
+    expect(readAwards(text).every((a) => a.past === false)).toBe(true);
+    expect(() => readAwards('[{"id":"x:award.y"}]')).toThrow(/awards\.json has a mistake/);
+  });
+});

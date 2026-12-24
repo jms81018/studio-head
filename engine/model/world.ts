@@ -85,7 +85,7 @@ export interface FilmRecord {
   planId?: string;
 }
 
-/** Data-only for now: awards shows arrive after version one. */
+/** A nomination or a win (play/awards.ts). `year` is the year of the films, not of the ceremony. */
 export interface AwardRecord {
   awardId: string;
   category: string;

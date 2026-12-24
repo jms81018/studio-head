@@ -1447,5 +1447,51 @@
   "you_smash": ["Another good morning for {who}: ‘{title}’ closes at {gross} worldwide.", "‘{title}’ ends its run at {gross}. {who} has a smash.", "Who said yes to ‘{title}’? {who} did, and it made {gross}."],
   "you_flop": ["‘{title}’ leaves theaters with {gross}. {who} will want a word with somebody.", "A long week for {who} as ‘{title}’ closes on {gross}.", "{who} gambled on ‘{title}’. It took {gross}, and not back what it cost."],
   "you_good_year": ["{who} ends {year} with {studio} {amount} ahead.", "{studio} made {amount} in {year}. {who} gets to keep the parking space.", "{amount} in profit: {who} closes the {year} books with a smile."],
-  "you_bad_year": ["{studio} lost {amount} in {year}. {who} calls it an investment.", "{who} closes the {year} books {amount} short.", "{year} cost {studio} {amount}, and {who} starts the new year with explaining to do."]
+  "you_bad_year": ["{studio} lost {amount} in {year}. {who} calls it an investment.", "{who} closes the {year} books {amount} short.", "{year} cost {studio} {amount}, and {who} starts the new year with explaining to do."],
+  "awards_nominations": [
+    "‘{title}’ leads the field for {award} with nominations in {count} categories",
+    "{Award}: {count} categories, one name. ‘{title}’ is the picture to beat",
+    "{studio} wakes up to {count} categories for ‘{title}’",
+    "The nominees are in for {award}, and ‘{title}’ is everywhere: {count} categories",
+    "A long list for {award}, and ‘{title}’ is in {count} categories of it"
+  ],
+  "awards_snub": [
+    "Critics gave ‘{title}’ {critics}. The voters for {award} left it off the top list",
+    "Where is ‘{title}’? The year’s loudest omission at {award}",
+    "{studio} is polite about ‘{title}’ missing out on the big one. Just about",
+    "‘{title}’, {critics} with the critics, is left off the top list at {award}"
+  ],
+  "awards_race": [
+    "The race turns: ‘{title}’ moves ahead of ‘{old}’ for {award}",
+    "Trade talk now favours ‘{title}’ for the {trophy}. Last week it was ‘{old}’",
+    "‘{old}’ is no longer the safe bet. ‘{title}’ has the momentum at {award}",
+    "{studio} has a favourite on its hands: ‘{title}’ edges past ‘{old}’",
+    "New leader in the race for the {trophy}: ‘{title}’"
+  ],
+  "awards_picture": [
+    "‘{title}’ takes the top prize at {award}",
+    "{studio} goes home with the {trophy} for ‘{title}’",
+    "The best picture of {year}, according to {award}: ‘{title}’",
+    "Top prize at {award}: ‘{title}’",
+    "A {trophy} for ‘{title}’, and a late night at {studio}"
+  ],
+  "awards_upset": [
+    "Upset at {award}: ‘{title}’ beats ‘{favourite}’",
+    "Nobody had ‘{title}’ winning at {award}. The voters did",
+    "‘{favourite}’ was the favourite. ‘{title}’ has the {trophy}",
+    "{studio} steals the night: ‘{title}’ over ‘{favourite}’"
+  ],
+  "awards_person": [
+    "{person} wins {category} at {award} for ‘{title}’",
+    "{category}: {person}, for ‘{title}’",
+    "A {trophy} for {person}, whose work on ‘{title}’ the voters remembered",
+    "{person} is the name of the night at {award}"
+  ],
+  "gossip_award": [
+    "{winner} has it sewn up for {category} at {award}. The ballots are as good as counted.",
+    "people who vote say {category} is going to {winner}. The rest are there for the dinner.",
+    "the engraver has been asked how to spell {winner}. That's {category} settled, then.",
+    "three voters, one answer for {category}: {winner}.",
+    "nobody will say it aloud, but {category} belongs to {winner} this year."
+  ]
 }

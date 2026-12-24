@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Ext, Id, Year } from './common';
-import { TvShow, Actor, Agent, Arc, BoardGoalTemplate, PeopleRecord, PlannedFilm, Scenario, Character, CharacterType, Critic, Director, Executive, Film, Franchise, Genre, GossipSource, Network, Festival, Property, RatingRule, RightsHolder, RightsGrant, StoryBeat, StoryKind, StoryCombo, Studio, Universe } from './entities';
+import { TvShow, Actor, Agent, Arc, BoardGoalTemplate, PeopleRecord, PlannedFilm, Scenario, Character, CharacterType, Critic, Director, Executive, Film, Franchise, Genre, GossipSource, Network, AwardBody, Festival, Property, RatingRule, RightsHolder, RightsGrant, StoryBeat, StoryKind, StoryCombo, Studio, Universe } from './entities';
 import { EraSkin } from './skin';
 
 export const PACK_FORMAT_VERSION = 1;
@@ -84,6 +84,7 @@ export const COLLECTIONS = {
   studios: { idType: 'studio', schema: Studio },
   networks: { idType: 'network', schema: Network },
   festivals: { idType: 'festival', schema: Festival },
+  awards: { idType: 'award', schema: AwardBody },
   shows: { idType: 'show', schema: TvShow },
   genres: { idType: 'genre', schema: Genre },
   franchises: { idType: 'franchise', schema: Franchise },
@@ -115,7 +116,7 @@ export type CollectionName = keyof typeof COLLECTIONS;
 
 /** What belongs to a universe. A replacement universe drops these from the base pack and keeps the rest. */
 export const UNIVERSE_COLLECTIONS: readonly CollectionName[] = [
-  'actors', 'directors', 'executives', 'studios', 'networks', 'festivals', 'shows', 'films', 'planned_films', 'film_ideas', 'scenarios', 'franchises', 'characters', 'rights_holders', 'properties', 'rights', 'arcs', 'universes',
+  'actors', 'directors', 'executives', 'studios', 'networks', 'festivals', 'awards', 'shows', 'films', 'planned_films', 'film_ideas', 'scenarios', 'franchises', 'characters', 'rights_holders', 'properties', 'rights', 'arcs', 'universes',
 ];
 export const COLLECTION_NAMES = Object.keys(COLLECTIONS) as CollectionName[];
 
@@ -129,7 +130,7 @@ export const LIST_FILES = ['titles', 'loglines', 'quotes', 'names', 'headlines',
 export const ListFile = z.record(z.string(), z.array(z.string()));
 
 /** Files the loader understands but that are not read yet (later steps). */
-export const RESERVED_FILES = ['content_tags', 'events', 'awards'] as const;
+export const RESERVED_FILES = ['content_tags', 'events'] as const;
 
 /**
  * reality.json: how a universe's planned films turned out in real life, by film id. Never part of the Database, so no rule of
@@ -145,6 +146,7 @@ export interface Database {
   studios: Record<string, Studio>;
   networks: Record<string, Network>;
   festivals: Record<string, Festival>;
+  awards: Record<string, AwardBody>;
   shows: Record<string, TvShow>;
   genres: Record<string, Genre>;
   franchises: Record<string, Franchise>;
@@ -182,5 +184,5 @@ export function list(db: Database, key: string): string[] {
 }
 
 export function emptyDatabase(): Database {
-  return { actors: {}, directors: {}, executives: {}, studios: {}, networks: {}, festivals: {}, shows: {}, genres: {}, franchises: {}, characters: {}, character_types: {}, rights_holders: {}, properties: {}, rights: {}, arcs: {}, universes: {}, films: {}, planned_films: {}, film_ideas: {}, scenarios: {}, critics: {}, gossip_sources: {}, agents: {}, board_goals: {}, people_records: {}, story_beats: {}, story_kinds: {}, story_combos: {}, rating_rules: {}, eras: {}, lists: {} };
+  return { actors: {}, directors: {}, executives: {}, studios: {}, networks: {}, festivals: {}, awards: {}, shows: {}, genres: {}, franchises: {}, characters: {}, character_types: {}, rights_holders: {}, properties: {}, rights: {}, arcs: {}, universes: {}, films: {}, planned_films: {}, film_ideas: {}, scenarios: {}, critics: {}, gossip_sources: {}, agents: {}, board_goals: {}, people_records: {}, story_beats: {}, story_kinds: {}, story_combos: {}, rating_rules: {}, eras: {}, lists: {} };
 }

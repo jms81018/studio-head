@@ -140,6 +140,61 @@ export const Festival = z.object({
 });
 export type Festival = z.infer<typeof Festival>;
 
+/** One prize a body gives (docs/proposals/awards.md). `genre` limits it to one genre; `least`: not given with fewer to choose from. */
+export const AwardCategory = z.object({
+  id: z.string().regex(/^[a-z0-9_]+$/),
+  name: z.string().min(1),
+  for: z.enum(['picture', 'director', 'lead', 'supporting', 'newcomer', 'script', 'popular']),
+  gender: Gender.optional(),
+  genre: Id.optional(),
+  least: z.number().int().min(1).default(1),
+  from: Year.optional(),
+  to: Year.optional(),
+});
+export type AwardCategory = z.infer<typeof AwardCategory>;
+
+/** A body that gives awards once a year for the films of the 52 weeks up to `closes`. */
+export const AwardBody = z.object({
+  id: Id,
+  name: z.string().min(1),
+  shortName: z.string().optional(),
+  /** What a winner takes home: "the Lantern". */
+  trophy: z.string().min(1),
+  from: Year.optional(),
+  to: Year.optional(),
+  /** The last week of the year it votes on. */
+  closes: Week.default(52),
+  /** The week winners are named: in the same year when it is after `closes`, else the next. */
+  week: Week,
+  /** The week nominees are named. Left out: no nominees and no ceremony, only winners. */
+  nominations: Week.optional(),
+  nominees: z.number().int().min(2).max(10).default(5),
+  /** Years before a game began are worked out by the voting rule. False leaves them empty. */
+  past: z.boolean().default(true),
+  tastes: GenreBonusMap.default({}),
+  /** How this body votes, in points on the critics' 0 to 100 scale. */
+  weights: z.object({
+    /** 0 = critics only, 1 = audiences only. */
+    audience: z.number().min(0).max(1).default(0.1),
+    /** For a film ten times as big as the year's typical one. */
+    scale: z.number().min(0).max(20).default(0),
+    /** For films from October on. */
+    late: z.number().min(0).max(20).default(0),
+    /** Per earlier nomination that didn't win, up to owedMax. */
+    owed: z.number().min(0).max(10).default(0),
+    owedMax: z.number().min(0).max(20).default(0),
+    /** Taken from somebody who won lately. */
+    recentWin: z.number().min(0).max(20).default(0),
+    /** Luck in who is noticed at all, and how far the race can swing after that. */
+    luck: z.number().min(0).max(20).default(3),
+    swing: z.number().min(0).max(20).default(3),
+  }).prefault({}),
+  categories: z.array(AwardCategory).min(1),
+  bio: z.string().default(''),
+  ext: Ext,
+});
+export type AwardBody = z.infer<typeof AwardBody>;
+
 // ─── Studios ─────────────────────────────────────────────────────────────────
 
 export const BRAND_AXES = ['familyFriendly', 'prestige', 'edgy', 'blockbuster'] as const;
@@ -646,7 +701,7 @@ const QuoteTiers = z.object({
 /** A goal the board can set for a year (board goals). Targets by studio tier; money in 1985 dollars. */
 export const BoardGoalTemplate = z.object({
   id: Id,
-  kind: z.enum(['profit', 'cash', 'slate', 'hit', 'prestige', 'genre_profit', 'genre_hit', 'rival']),
+  kind: z.enum(['profit', 'cash', 'slate', 'hit', 'prestige', 'genre_profit', 'genre_hit', 'rival', 'award']),
   /** money (profit, cash), output (slate, hit, prestige) or brand (genre goals, rival). One of each is proposed first. */
   group: z.enum(['money', 'output', 'brand']),
   weight: z.number().min(0).max(30),

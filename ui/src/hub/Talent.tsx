@@ -2,6 +2,7 @@ import { DealBox } from './Deals';
 import { posterOfRecord, PosterThumb } from '../design/art';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RecordBadges } from './PeopleRecords';
+import { AwardBadges } from './Awards';
 import { create } from 'zustand';
 import {
   YOU, absWeek, agentOf, agentsEnabled, actorFee, directorFee, genreSkills, hiddenRanges, historyFilms, isWorking, personStatsAt,
@@ -225,6 +226,7 @@ export function PersonPage({ personId }: { personId: string }) {
         </section>
       </div>
       <div className="side">
+        <AwardBadges id={p.id} />
         <RecordBadges id={p.id} />
         <section className="pn">
           <h3 className="bar">Asks for</h3>

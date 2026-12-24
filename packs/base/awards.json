@@ -1,0 +1,169 @@
+[
+  {
+    "id": "base:award.critics",
+    "name": "National Reviewers’ Circle",
+    "shortName": "the Circle",
+    "trophy": "Lantern",
+    "from": 1948,
+    "closes": 49,
+    "week": 50,
+    "tastes": {
+      "base:genre.drama": 3,
+      "base:genre.thriller": 1,
+      "base:genre.horror": -2,
+      "base:genre.action": -3,
+      "base:genre.romance": -1
+    },
+    "weights": {
+      "audience": 0,
+      "luck": 4,
+      "swing": 0
+    },
+    "categories": [
+      {
+        "id": "picture",
+        "name": "Best Picture",
+        "for": "picture"
+      },
+      {
+        "id": "director",
+        "name": "Best Director",
+        "for": "director"
+      },
+      {
+        "id": "lead_actress",
+        "name": "Best Actress",
+        "for": "lead",
+        "gender": "female"
+      },
+      {
+        "id": "lead_actor",
+        "name": "Best Actor",
+        "for": "lead",
+        "gender": "male"
+      },
+      {
+        "id": "support_actress",
+        "name": "Best Supporting Actress",
+        "for": "supporting",
+        "gender": "female"
+      },
+      {
+        "id": "support_actor",
+        "name": "Best Supporting Actor",
+        "for": "supporting",
+        "gender": "male"
+      },
+      {
+        "id": "newcomer",
+        "name": "Best Newcomer",
+        "for": "newcomer"
+      },
+      {
+        "id": "script",
+        "name": "Best Script",
+        "for": "script"
+      },
+      {
+        "id": "animated",
+        "name": "Best Animated Picture",
+        "for": "picture",
+        "genre": "base:genre.animation",
+        "least": 3
+      },
+      {
+        "id": "popular",
+        "name": "Most Popular Picture",
+        "for": "popular"
+      }
+    ],
+    "bio": "Forty critics, one long lunch in December and no ceremony. They argue until the soup is cold, then telephone the winners."
+  },
+  {
+    "id": "base:award.industry",
+    "name": "Meridian Awards",
+    "shortName": "the Meridians",
+    "trophy": "Meridian",
+    "from": 1946,
+    "closes": 52,
+    "nominations": 4,
+    "week": 11,
+    "tastes": {
+      "base:genre.drama": 4,
+      "base:genre.horror": -7,
+      "base:genre.comedy": -4,
+      "base:genre.action": -3,
+      "base:genre.romance": 1,
+      "base:genre.scifi": -2
+    },
+    "weights": {
+      "audience": 0.25,
+      "scale": 2,
+      "late": 2.5,
+      "owed": 1.5,
+      "owedMax": 5,
+      "recentWin": 5,
+      "luck": 4.5,
+      "swing": 5.5
+    },
+    "categories": [
+      {
+        "id": "picture",
+        "name": "Best Picture",
+        "for": "picture"
+      },
+      {
+        "id": "director",
+        "name": "Best Director",
+        "for": "director"
+      },
+      {
+        "id": "lead_actress",
+        "name": "Best Actress",
+        "for": "lead",
+        "gender": "female"
+      },
+      {
+        "id": "lead_actor",
+        "name": "Best Actor",
+        "for": "lead",
+        "gender": "male"
+      },
+      {
+        "id": "support_actress",
+        "name": "Best Supporting Actress",
+        "for": "supporting",
+        "gender": "female"
+      },
+      {
+        "id": "support_actor",
+        "name": "Best Supporting Actor",
+        "for": "supporting",
+        "gender": "male"
+      },
+      {
+        "id": "newcomer",
+        "name": "Best Newcomer",
+        "for": "newcomer"
+      },
+      {
+        "id": "script",
+        "name": "Best Script",
+        "for": "script"
+      },
+      {
+        "id": "animated",
+        "name": "Best Animated Picture",
+        "for": "picture",
+        "genre": "base:genre.animation",
+        "least": 3
+      },
+      {
+        "id": "popular",
+        "name": "Most Popular Picture",
+        "for": "popular"
+      }
+    ],
+    "bio": "The industry votes on itself, in evening dress. It likes a big canvas, a late release and somebody who is owed one."
+  }
+]

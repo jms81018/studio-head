@@ -9,6 +9,7 @@ import { ctxOf, useGame } from '../game/store';
 import { starOf } from './Hub';
 import { FilmPoster, posterOfRecord, PosterThumb } from '../design/art';
 import { RecordBanner } from '../design/Banner';
+import { FilmAwards } from './Awards';
 import { EarnersTab, PeopleRecordsTab } from './PeopleRecords';
 import { PersonLink } from './Talent';
 import { Playbook, StoryReportCard } from './StoryReport';
@@ -109,6 +110,7 @@ export function FilmResults({ filmId }: { filmId: string }) {
         <section>
           <h3>Reception</h3>
           <Bars rows={scores} max={100} />
+          {f.id && <FilmAwards filmId={f.id} />}
           {f.why && f.why.length > 0 && (
             <>
               <h3 style={{ marginTop: 14 }}>Why it went this way</h3>

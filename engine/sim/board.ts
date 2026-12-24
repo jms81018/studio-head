@@ -29,6 +29,8 @@ export interface YearOutcome {
   releases: number;
   cashLow: number;
   films: { genre: string; profit: number; domestic: number; opening: number; critic: number }[];
+  /** Awards won at the ceremonies held that year. */
+  awards?: number;
   /** Typical (median) opening weekend of each other studio that year. */
   rivalBest: Record<string, number>;
 }
@@ -65,7 +67,7 @@ export interface BoardState {
 }
 
 const MONEY = new Set<BoardGoal['kind']>(['profit', 'cash', 'hit', 'genre_hit']);
-const COUNT = new Set<BoardGoal['kind']>(['slate']);
+const COUNT = new Set<BoardGoal['kind']>(['slate', 'award']);
 
 const genreNames = (ctx: SimContext, ids: string[]) => {
   const names = ids.map((id) => (ctx.db.genres[id]?.name ?? id).toLowerCase());
@@ -119,7 +121,7 @@ function makeGoal(ctx: SimContext, t: BoardGoalTemplate, studio: Studio, year: n
 
 /** Four goals for the year: one money, one output, one brand (or rival) goal, then one more of any group. */
 export function proposeGoals(ctx: SimContext, studio: Studio, year: number, ratchet: number, rng: Rng): BoardGoal[] {
-  const fits = Object.values(ctx.db.board_goals).filter((t) => !t.brand || studio.brand[t.brand] >= 60);
+  const fits = Object.values(ctx.db.board_goals).filter((t) => (!t.brand || studio.brand[t.brand] >= 60) && (t.kind !== 'award' || (ctx.cfg.awards.enabled && ctx.cfg.awards.goals && Object.keys(ctx.db.awards).length > 0)));
   const out: BoardGoalTemplate[] = [];
   for (const group of ['money', 'output', 'brand'] as const) {
     const pool = fits.filter((t) => t.group === group && !out.some((o) => o.kind === t.kind));
@@ -141,6 +143,7 @@ export function goalActual(g: BoardGoal, o: YearOutcome): number {
     case 'prestige': return Math.max(0, ...o.films.map((f) => f.critic));
     case 'genre_profit': return inGenres.filter((f) => f.profit > 0).length;
     case 'genre_hit': return Math.max(0, ...inGenres.map((f) => f.domestic));
+    case 'award': return o.awards ?? 0;
     case 'rival': return Math.max(0, ...o.films.map((f) => f.opening));
   }
 }

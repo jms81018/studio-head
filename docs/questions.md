@@ -66,7 +66,17 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 
    **The stars' gain is better casting, not the contract.** A bot that casts the same kind of stars without signing them makes just as much
    (298 games: signing them is worth −$42M, ±43, against it). So contracts are a choice about who is available and at what price, not free
-   money. Suggestion: switch on signing once rivals' deals are measured.
+   money.
+
+   **Rivals signing people too, measured** (300 paired games from 1985): no real change for you.
+
+   | Rivals | Margin | Profitable years | Your profit over ten years |
+   |---|---|---|---|
+   | Don't sign (as today) | 29.2% | 70.6% | |
+   | Sign, you don't | 30.5% | 70.8% | +$24M (±51) |
+   | Sign, and you sign regulars | 30.8% | 70.9% | +$26M (±53) |
+
+   Suggestion: switch on signing for you and for rivals.
 
 7. **Should television be switched on?** The first step is built and off. A trial bot running four shows at a major makes about $11M a year
    when it chooses well and $3M when it doesn't. The 300-game test is nearly done.
@@ -113,6 +123,10 @@ Expected: sharing steadies a small studio and costs a little profit. **Question 
 
 ## 16. Awards season
 
-A design is ready: `docs/proposals/awards.md`. Nothing is built. Four questions at its end: real or invented award names in the 2008 mod,
-who decides the first night there, whether a campaign can backfire, and when to build it. **Suggestion:** real names (private mod only), let the
-game decide, yes but rarely, and the two stages without money effects next.
+The first two stages are built and on (information only). Open:
+
+- **The board's awards goal** (`awards.goals`, off): being measured over 300 paired games before I ask to switch it on.
+- **Winning too often?** A trial bot at a prestige major wins several awards a year, because its films average 71 with critics against rivals' 51.
+  I left the voting honest instead of holding you back. Tell me after playing if it feels too easy.
+- **The first night in 2008:** I went with my suggestion, so the game decides it, and it can differ from real life.
+- **Campaigns (stage 3):** should one be able to backfire? Suggestion: yes, but rarely. Nothing that moves money is built.

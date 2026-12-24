@@ -5,6 +5,7 @@
  * Nothing it writes may be put in this repo (which is public); it refuses to write inside a git checkout.
  * How every number is worked out: docs/importer.md.
  */
+import { readAwards } from './awards';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -307,15 +308,21 @@ async function main() {
     personId: (id) => (everyA.has(id) ? pid('actor', id) : undefined), studioId: (p) => `${PACK}:studio.${slug(p.key)}`, networkId: (id) => `${PACK}:network.${id.toLowerCase()}`, showId: (id) => `${PACK}:show.${id.toLowerCase()}`,
   });
 
+  // 6e. Awards: yours, copied as they are. The importer names none, and no winners are made up for the years before the start.
+  const awardsFile = join(work, 'awards.json');
+  const awards = existsSync(awardsFile) ? readAwards(readFileSync(awardsFile, 'utf8')) : undefined;
+  console.log(awards ? `Awards: ${awards.map((a) => a.name).join(', ')}.` : `No awards.json in ${work}: this mod will have no awards season.`);
+
   // 7. Write the mod. Only the importer's own files are replaced; edits live in their own mod and load on top.
   mkdirSync(mod, { recursive: true });
-  for (const f of ['actors.json', 'directors.json', 'executives.json', 'studios.json', 'networks.json', 'shows.json', 'films.json', 'planned_films.json', 'film_ideas.json', 'reality.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
+  for (const f of ['actors.json', 'directors.json', 'executives.json', 'studios.json', 'networks.json', 'shows.json', 'awards.json', 'films.json', 'planned_films.json', 'film_ideas.json', 'reality.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
   write(join(mod, 'actors.json'), actorRecs);
   write(join(mod, 'directors.json'), directorRecs);
   write(join(mod, 'executives.json'), execs);
   write(join(mod, 'studios.json'), studios);
   write(join(mod, 'networks.json'), tv.networks);
   write(join(mod, 'shows.json'), tv.shows);
+  if (awards) write(join(mod, 'awards.json'), awards);
   write(join(mod, 'films.json'), history);
   write(join(mod, 'planned_films.json'), planned);
   write(join(mod, 'film_ideas.json'), ideas);

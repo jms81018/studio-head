@@ -422,6 +422,11 @@ export const BalanceConfig = z.object({
     enabled: z.boolean(), fee: z.number().min(0), enterWeeks: z.number().int().min(1), prestige: z.number(), sd: z.number().min(0), field: z.number(),
     par: z.number(), hype: z.number(), prizeHype: z.number(), maxHype: z.number(), prizeLegacy: z.number(),
   }),
+  /** Awards season (play/awards.ts): information only. How each body votes is in the packs (awards.json). */
+  awards: z.object({
+    enabled: z.boolean(), performance: z.number().min(0).max(1), popularScale: z.number(), newcomerYears: z.number().int().min(0),
+    personLuck: z.number().min(0), perFilm: z.number().int().min(1), goals: z.boolean(), rumorChance: z.number().min(0).max(1), recentYears: z.number().int().min(0), owedYears: z.number().int().min(0),
+  }),
   /** How films open (play/pattern.ts, docs/proposals/release.md). */
   patterns: z.object({
     enabled: z.boolean(), weeks: z.number().int().min(1), upfront: z.number().min(0).max(1), neutral: z.number(), word: z.number(), wordRange: z.tuple([z.number(), z.number()]), star: z.number(), spectacle: z.number(),

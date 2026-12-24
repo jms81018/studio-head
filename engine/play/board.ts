@@ -25,6 +25,7 @@ export function yearOutcome(play: PlaySave, world: SaveWorld, year: number, cash
     profit: ledger ? ledgerProfit(ledger) : 0, releases: films.length, cashLow,
     films: films.map((f) => ({ genre: f.genre, profit: f.profit, domestic: f.domestic ?? 0, opening: f.openingWeekend, critic: f.criticScore })),
     rivalBest,
+    ...(play.awardWins ? { awards: play.awardWins[year] ?? 0 } : {}),
   };
 }
 

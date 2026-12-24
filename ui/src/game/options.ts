@@ -41,6 +41,7 @@ export const STOP_KINDS: { kind: InboxKind; label: string; note: string }[] = [
   { kind: 'rights', label: 'Rights', note: 'film rights of yours are about to end, or have' },
   { kind: 'story', label: 'Promises', note: 'audiences are about to stop waiting for a story you left open' },
   { kind: 'tv', label: 'Television', note: 'a network answers, or a show of ours is in trouble' },
+  { kind: 'awards', label: 'Awards', note: 'a film or person of ours is nominated, and the big night' },
   { kind: 'money', label: 'Money warnings', note: 'the studio is overdrawn' },
 ];
 

@@ -23,7 +23,7 @@ import type { Incident } from './incidents';
 import type { Booking, PlaySave, Production } from './state';
 import { freshHeadline, phrase } from './text';
 
-export type RumorKind = 'set' | 'rival' | 'casting' | 'behaviour' | 'date';
+export type RumorKind = 'set' | 'rival' | 'casting' | 'behaviour' | 'date' | 'award';
 
 export interface Rumor {
   id: string;
@@ -419,6 +419,34 @@ export function settleRumors(ctx: SimContext, play: PlaySave, g: GossipState, no
   }
   if (void_.size) g.rumors = g.rumors.filter((r) => !void_.has(r.id));
   return done;
+}
+
+/** Awards talk while a race is open: who has it sewn up, right as often as the source usually is. Its own dice and ids, so no other rumor moves. */
+export function awardRumor(rc: RumorContext, g: GossipState, race: { key: string; settleBy: number; winner: string; others: string[]; vars: (choice: string) => Record<string, string | number>; what: (choice: string) => string }): Rumor | undefined {
+  const sources = activeSources(rc.ctx, fromAbsWeek(rc.now).year).filter((s) => s.beats.includes('rivals'));
+  if (!sources.length || !race.others.length || openAbout(g, 'award', race.key)) return undefined;
+  const source = rc.rng.pick(sources), truth = rc.rng.chance(reliabilityOf(rc.ctx, g, source.id) / 100);
+  const claim = truth ? race.winner : rc.rng.pick(race.others);
+  const r: Rumor = {
+    id: `aw${rc.now}`, week: rc.now, sourceId: source.id, kind: 'award', claim, subject: race.key, settleBy: race.settleBy,
+    what: race.what(claim), text: voice(rc, source, body(rc, 'gossip_award', race.vars(claim))), truth,
+  };
+  g.rumors.push(r);
+  return r;
+}
+
+/** The envelope is open: every rumor about that race was called or missed. */
+export function settleAwardRumors(g: GossipState, key: string, winner: string, now: number) {
+  const year = fromAbsWeek(now).year;
+  for (const r of g.rumors) {
+    if (r.settled || r.kind !== 'award' || r.subject !== key) continue;
+    r.settled = r.claim === winner ? 'called' : 'missed';
+    r.settledWeek = now;
+    const rec = (g.record[r.sourceId] ??= []);
+    let y = rec.find((x) => x.year === year);
+    if (!y) { y = { year, called: 0, missed: 0 }; rec.push(y); }
+    y[r.settled]++;
+  }
 }
 
 /** Keep the column small for long saves: settled rumors for keepSettledWeeks, unsettled ones until well past due. */

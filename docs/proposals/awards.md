@@ -1,6 +1,7 @@
 # Awards season
 
-> **Status: proposal.** Nothing here is built. It becomes the eleventh page (step 9). It grows out of section 5 of
+> **Status:** A1 and A2 are built and on; the board's awards goal is built and **off** (`awards.goals`) until the owner has seen it measured.
+> A3 (campaigns and anything that moves money) and A4 (real past winners, editing awards in the game) are not built. It grows out of section 5 of
 > [talent-life.md](talent-life.md).
 
 **The feel:** one serious film you believed in, a campaign you couldn't quite afford, and an envelope. Most years you lose.

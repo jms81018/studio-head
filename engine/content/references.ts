@@ -122,6 +122,11 @@ export function validateReferences(db: Database): LoadIssue[] {
   for (const c of Object.values(db.story_combos)) for (const b of c.beats) if (!db.story_beats[b]) err(c.id, `unknown story beat "${b}"`);
   for (const k of Object.values(db.story_kinds)) for (const g of k.genres) genre(k.id, g, 'genres');
   for (const s of Object.values(db.studios)) if (s.producer?.releasedBy && !db.studios[s.producer.releasedBy]) err(s.id, `unknown releasing studio "${s.producer.releasedBy}"`);
+  for (const b of Object.values(db.awards)) {
+    for (const g of Object.keys(b.tastes)) genre(b.id, g, 'tastes');
+    for (const c of b.categories) if (c.genre) genre(b.id, c.genre, `categories.${c.id}`);
+    if (new Set(b.categories.map((c) => c.id)).size !== b.categories.length) err(b.id, 'categories: two share an id');
+  }
   for (const f of Object.values(db.festivals)) for (const g of Object.keys(f.tastes)) genre(f.id, g, 'tastes');
   for (const s of Object.values(db.shows)) {
     if (!db.networks[s.networkId]) err(s.id, `unknown network "${s.networkId}"`);

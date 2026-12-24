@@ -182,6 +182,12 @@ Written to `networks.json` and `shows.json` in the mod. Television itself is swi
   "skipShows": ["A Show To Leave Out"] }
 ```
 
+## Awards
+
+`Importer/awards.json` is optional: who gives awards in this world, in the pack format (see "Award body" in content-packs.md). The importer
+copies it into the mod and names none itself. It always sets `past: false`, so no winner is made up for the years before the start. Without
+the file the mod has no awards season.
+
 ## Planned films and producing companies
 
 - The three years from the start are written to `planned_films.json`: title, studio, date, genre, budget, rating, director and the first

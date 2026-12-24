@@ -18,6 +18,7 @@ import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx,
 import { replaceQuote, swapPerson } from './replace';
 import { tvOn, tvWeek } from './tv';
 import { citiesWeek, choiceOf, patternEffect, patternsOn } from './pattern';
+import { awardGossip, awardMemo, awardsOn, awardStories, awardsWeek, raceStories } from './awards';
 import { festivalsIn, festivalsOn, festivalWeek, rivalWinner } from './festivals';
 import type { Prep } from '../model/production';
 import { prepCost, prepOn } from '../sim/prep';
@@ -1008,7 +1009,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   const rng = new Rng(`${play.saveSeed}:week:${now}`);
   const firstItem = play.nextId;
   // Never the same text twice: memos against the whole in-tray, headlines against the last two months.
-  const usedMemo = new Set(play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights' && i.kind !== 'story' && i.kind !== 'deal' && i.kind !== 'tv').map((i) => i.body));
+  const usedMemo = new Set(play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights' && i.kind !== 'story' && i.kind !== 'deal' && i.kind !== 'tv' && i.kind !== 'awards').map((i) => i.body));
   const usedNews = new Set(world.chronicle.weekly.filter((e) => now - absWeek(e.date) < 8).map((e) => e.text));
   const memo = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedMemo, '', monthOf(date));
   const news = (key: string, vars: Record<string, string | number>) => freshHeadline(ctx.db, rng, key, vars, usedNews, '', monthOf(date));
@@ -1657,8 +1658,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   }
 
   // 9. Agents write in. Last, with their own dice and memo ids, so an unanswered letter changes nothing.
-  const letters = [...play.inbox.filter((i) => i.kind === 'agent').slice(-AGENT_MEMOS), ...play.inbox.filter((i) => i.kind === 'rights' || i.kind === 'story' || i.kind === 'deal').slice(-AGENT_MEMOS)];
-  play.inbox = play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights' && i.kind !== 'story' && i.kind !== 'deal');
+  const letters = [...play.inbox.filter((i) => i.kind === 'agent').slice(-AGENT_MEMOS), ...play.inbox.filter((i) => i.kind === 'rights' || i.kind === 'story' || i.kind === 'deal' || i.kind === 'awards').slice(-AGENT_MEMOS)];
+  play.inbox = play.inbox.filter((i) => i.kind !== 'agent' && i.kind !== 'rights' && i.kind !== 'story' && i.kind !== 'deal' && i.kind !== 'awards');
   if (play.inbox.length > cfg.pipeline.inboxKeep) play.inbox = play.inbox.slice(-cfg.pipeline.inboxKeep);
   play.inbox = [...play.inbox, ...letters].sort((a, b) => absWeek(a.date) - absWeek(b.date));
   if (agentsEnabled(ctx) && !play.over) {
@@ -1717,6 +1718,14 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       note(`Nobody is waiting for ‘${x.title}’ any more`, `The story we left open there (“${x.text}”) never went anywhere, and audiences have moved on.`, false, 20 + i);
       say(freshHeadline(ctx.db, dice, 'promise_broken', { title: x.title, studio: studio.name }, usedNews, '', monthOf(date)));
     });
+  }
+  // 12. Awards season: information only, on its own dice.
+  if (!play.over && awardsOn(ctx)) {
+    const happened = awardsWeek(ctx, play, world), byId = new Map((happened.length || play.awards?.some((s) => !s.done) ? historyFilms(ctx.db, world, play.startYear) : []).map((f) => [f.id, f]));
+    happened.forEach((e, i) => play.inbox.push({ id: RIGHTS_IDS + now * 100 + 90 + (i % 5), date, kind: 'awards', ...awardMemo(ctx, play, byId, e) }));
+    if (gossip && byId.size) awardGossip(ctx, play, byId, happened, gossip, { ...rumorCtx(), rng: new Rng(`${play.saveSeed}:awardtalk:${now}`), used: new Set() });
+    const dice = new Rng(`${play.saveSeed}:awardnews:${now}`);
+    for (const n of [...happened.flatMap((e) => awardStories(ctx, byId, play.saveSeed, e)), ...(byId.size ? raceStories(ctx, play, byId) : [])]) say(freshHeadline(ctx.db, dice, n.key, n.vars, usedNews, '', monthOf(date)), [n.filmId]);
   }
   const events = play.inbox.filter((i) => (i.id >= BOARD_IDS ? absWeek(i.date) === now : i.id >= firstItem));
   void headlines;

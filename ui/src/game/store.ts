@@ -1,4 +1,4 @@
-import { createCharacter, promoteCharacter, holdScreenTest, negotiate, buyOut, answerOfferFor, answerRaise, holdDate, type DealTerms, type DealAnswer, type NewCharacter, type PartPicks } from '../../../engine';
+import { ceremonyNow, createCharacter, promoteCharacter, holdScreenTest, negotiate, buyOut, answerOfferFor, answerRaise, holdDate, type DealTerms, type DealAnswer, type NewCharacter, type PartPicks } from '../../../engine';
 import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
 import { slateCovers, holdScreens, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, replacePerson, bookMoment, answerRightsOffer, sellAsOfficial, offerForRights, type RightsAnswer, type RightsTerms, linkedSlate, changeRunner, dropMoment, filmOfShow, reviveShow, setHomework, type CommissionScope, type Homework, type MomentKind, type MomentOption, makePilot, shopShow, cutPrice, endShow, type NewShow, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
@@ -57,6 +57,8 @@ export type HubView =
   | { kind: 'results'; filmId: string }
   | { kind: 'records'; tab?: 'ours' | 'people' }
   | { kind: 'projects' }
+  | { kind: 'awards'; tab?: 'season' | 'past' | 'most' }
+  | { kind: 'ceremony'; awardId: string }
   | { kind: 'talent' }
   | { kind: 'calendar' }
   | { kind: 'finances' }
@@ -347,10 +349,13 @@ export const useGame = create<GameState>((set, get) => {
     if (!packBase || !base || !save) return;
     const r = step(base, { play: save, world });
     const opened = r.opened.at(-1);
+    // A ceremony with a film of ours in it opens by itself, unless a film does. The first, for films from before our time, waits in the in-tray.
+    const night = opened || r.game.play.date.year <= r.game.play.startYear ? undefined : ceremonyNow(gameContext(base, r.game.world), r.game.play, r.game.world);
     set({
       ...gameState(packBase, r.game),
       last: { weeks: r.weeks ?? 1, reason: r.reason, events: r.events },
       ...(opened ? { view: { kind: 'event', productionId: opened } as HubView, past: [...get().past, get().view].slice(-HISTORY), future: [] } : {}),
+      ...(night ? { view: { kind: 'ceremony', awardId: night } as HubView, past: [...get().past, get().view].slice(-HISTORY), future: [] } : {}),
       dirty: true,
     });
     // Key moments (an opening, final results, a new year) always save; otherwise as the Options say.

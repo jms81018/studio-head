@@ -8,7 +8,7 @@ import { PersonLink } from './Talent';
 
 const WEEKS_SHOWN = 8;
 const RUMORS_SHOWN = 30;
-const KIND: Record<Rumor['kind'], string> = { set: 'Trouble on set', rival: 'Rival pictures', casting: 'Casting', behaviour: 'Who behaves', date: 'Release dates' };
+const KIND: Record<Rumor['kind'], string> = { set: 'Trouble on set', rival: 'Rival pictures', casting: 'Casting', behaviour: 'Who behaves', date: 'Release dates', award: 'Awards talk' };
 const BEAT: Record<string, string> = { sets: 'sets', rivals: 'rival pictures', casting: 'casting', behaviour: 'who behaves', dates: 'schedules' };
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

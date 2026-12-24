@@ -118,9 +118,14 @@ const PlaySaveSchema = z.object({
   bookings: z.array(z.object({
     personId: z.string(), from: z.number().int(), to: z.number().int(), filmId: z.string(), title: z.string(), studioId: z.string(), role: CreditRole, extra: z.boolean().optional(), hold: z.literal(true).optional(),
   })),
+  awardWins: z.record(z.string(), z.number()).optional(),
+  awards: z.array(z.object({
+    awardId: z.string(), year: z.number().int(), done: z.literal(true).optional(),
+    categories: z.array(z.object({ id: z.string(), nominees: z.array(z.object({ filmId: z.string(), personId: z.string().optional(), score: z.number() })) })),
+  })).optional(),
   flows: z.array(z.object({ week: z.number().int(), amount: z.number(), kind: z.enum(['marketing', 'theatrical', 'ancillary']), filmId: z.string(), title: z.string().optional() })),
   inbox: z.array(z.object({
-    id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board', 'agent', 'rights', 'story', 'deal', 'tv']),
+    id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board', 'agent', 'rights', 'story', 'deal', 'tv', 'awards']),
     title: z.string(), body: z.string(), filmId: z.string().optional(), incidentId: z.string().optional(), attention: z.boolean(), boardStrike: z.boolean().optional(),
     agentId: z.string().optional(), offerId: z.string().optional(), personId: z.string().optional(),
   })),
@@ -223,7 +228,7 @@ const PlaySaveSchema = z.object({
     reliability: z.record(z.string(), z.number()),
     record: z.record(z.string(), z.array(z.object({ year: z.number().int(), called: z.number().int(), missed: z.number().int() }))),
     rumors: z.array(z.object({
-      id: z.string(), week: z.number().int(), sourceId: z.string(), kind: z.enum(['set', 'rival', 'casting', 'behaviour', 'date']),
+      id: z.string(), week: z.number().int(), sourceId: z.string(), kind: z.enum(['set', 'rival', 'casting', 'behaviour', 'date', 'award']),
       claim: z.string(), subject: z.string(), about: z.string().optional(), what: z.string(), text: z.string(), settleBy: z.number().int(),
       settled: z.enum(['called', 'missed']).optional(), settledWeek: z.number().int().optional(), leak: z.boolean().optional(), truth: z.boolean().optional(),
     })),
@@ -231,7 +236,7 @@ const PlaySaveSchema = z.object({
   }).optional(),
   board: z.object({
     confidence: z.number(), ratchet: z.number(), year: z.number().int(),
-    opened: z.number().int().optional(), proposed: z.array(z.object({ id: z.string(), kind: z.enum(['profit', 'cash', 'slate', 'hit', 'prestige', 'genre_profit', 'genre_hit', 'rival']), group: z.enum(['money', 'output', 'brand']), weight: z.number(), target: z.number(), genres: z.array(z.string()), rival: z.string().optional(), text: z.string() })), goals: z.array(z.object({ id: z.string(), kind: z.enum(['profit', 'cash', 'slate', 'hit', 'prestige', 'genre_profit', 'genre_hit', 'rival']), group: z.enum(['money', 'output', 'brand']), weight: z.number(), target: z.number(), genres: z.array(z.string()), rival: z.string().optional(), text: z.string() })), struck: z.string().optional(), cashLow: z.number(),
+    opened: z.number().int().optional(), proposed: z.array(z.object({ id: z.string(), kind: z.enum(['profit', 'cash', 'slate', 'hit', 'prestige', 'genre_profit', 'genre_hit', 'rival', 'award']), group: z.enum(['money', 'output', 'brand']), weight: z.number(), target: z.number(), genres: z.array(z.string()), rival: z.string().optional(), text: z.string() })), goals: z.array(z.object({ id: z.string(), kind: z.enum(['profit', 'cash', 'slate', 'hit', 'prestige', 'genre_profit', 'genre_hit', 'rival', 'award']), group: z.enum(['money', 'output', 'brand']), weight: z.number(), target: z.number(), genres: z.array(z.string()), rival: z.string().optional(), text: z.string() })), struck: z.string().optional(), cashLow: z.number(),
     history: z.array(z.object({
       year: z.number().int(), confidence: z.number(), struck: z.string().optional(), profit: z.number().optional(),
       goals: z.array(z.object({ id: z.string(), kind: z.string(), target: z.number(), met: z.boolean(), actual: z.number() })),

@@ -17,6 +17,7 @@ import type { CashNote } from './books';
 import type { Campaign } from './campaign';
 import type { PlatformRun, ReleasePattern } from './pattern';
 import type { FestivalEntry, Notices } from './festivals';
+import type { AwardSeason } from './awards';
 import type { ContentChoice } from '../sim/ratings';
 import type { Difficulty } from './difficulty';
 import type { FinanceState } from '../sim/finance';
@@ -138,7 +139,7 @@ export interface CashFlow {
   title?: string;
 }
 
-export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board' | 'agent' | 'rights' | 'story' | 'deal' | 'tv';
+export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board' | 'agent' | 'rights' | 'story' | 'deal' | 'tv' | 'awards';
 
 export interface InboxItem {
   id: number;
@@ -344,6 +345,10 @@ export interface PlaySave {
   sour?: Record<string, number>;
   flows: CashFlow[];
   inbox: InboxItem[];
+  /** Awards our films won at the ceremonies held in each year. */
+  awardWins?: Record<string, number> | undefined;
+  /** Each award body's newest season: nominees while the race is on, and the last one held (play/awards.ts). */
+  awards?: AwardSeason[];
   desk: { offers: PitchOffer[]; arrived: GameDate };
   /** Scripts bought and held (save format 4). */
   /** Universes the player has joined or split (play/shared.ts). */
