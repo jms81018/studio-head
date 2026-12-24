@@ -9,6 +9,8 @@
  * Everything here is a pure function of (pack content, game state): the UI calls advanceWeek or
  * simUntil and renders what comes back.
  */
+import { rightsCut } from './rightsDeals';
+import { cofinanceOn, othersShare, partnerOffers, settleStakes, stakeOffers } from './cofinance';
 import { dropLapsed, noteRightsUse, rightsHeadline, rightsMemo, rightsNews } from './rights';
 import { deadProblems, noteCanon, openingPoints, promisePeople, promisesWeek } from './canon';
 import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx, marketCtx, ownView, useDeals } from './contracts';
@@ -387,6 +389,8 @@ export interface GreenlightCosts {
   production: number;
   fees: number;
   marketing: number;
+  /** What a partner pays in. */
+  partner: number;
   /** What the choices before the shoot add. */
   prep: number;
   /** Paid now: script, production budget and fees. */
@@ -394,7 +398,7 @@ export interface GreenlightCosts {
   total: number;
 }
 
-export function greenlightCosts(ctx: SimContext, play: PlaySave, c: Pick<FilmChoices, 'pitch' | 'directorId' | 'cast' | 'budget' | 'marketing' | 'prep'>): GreenlightCosts {
+export function greenlightCosts(ctx: SimContext, play: PlaySave, c: Pick<FilmChoices, 'pitch' | 'directorId' | 'cast' | 'budget' | 'marketing' | 'prep' | 'partner'>): GreenlightCosts {
   const held: { price: number; director?: { id: string; fee: number } } | undefined = heldScript(play, c.pitch.script.id) ?? play.projects?.find((p) => p.paid && p.pitch.script.id === c.pitch.script.id);
   const script = held ? held.price : scriptPrice(ctx, c.pitch.script, c.pitch.coverage, play.date.year);
   const d = ctx.db.directors[c.directorId];
@@ -404,9 +408,10 @@ export function greenlightCosts(ctx: SimContext, play: PlaySave, c: Pick<FilmCho
   const fees = Math.round(c.cast.reduce((s, x) => s + actorFee(ctx, ctx.db.actors[x.personId]!, x.role, play.date, feeScaleOf(ctx, ctx.db.actors[x.personId], x.role, roles, play.date)), 0) + dFee);
   const production = Math.round(c.budget);
   const prep = prepCost(ctx, c.prep, production, fees);
+  const partner = cofinanceOn(ctx) ? c.partner?.paid ?? 0 : 0;
   const dueScript = held ? 0 : script;
   const advance = ctx.deals ? advanceFor(play, [c.directorId, ...c.cast.map((x) => x.personId)]) : 0;
-  return { script, scriptPaid: !!held, production, fees, marketing: c.marketing, prep, upfront: dueScript + production + prep + fees - advance, total: script + production + prep + fees + c.marketing };
+  return { script, scriptPaid: !!held, production, fees, marketing: c.marketing, prep, partner, upfront: dueScript + production + prep + fees - advance - partner, total: script + production + prep + fees + c.marketing - partner };
 }
 
 /** The earliest week this film could open if greenlit today: the week its post-production ends. */
@@ -432,6 +437,10 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
   if (sourOn(play, c.directorId)) out.push(`${personName(ctx, c.directorId)} won’t work with us yet: we took their last film away.`);
   if (plan && !play.projects?.some((x) => x.planId === plan)) out.push('That project is no longer yours to make.');
   if (heldScript(play, c.pitch.script.id)?.work) out.push('The script is still being worked on.');
+  if (c.partner && cofinanceOn(ctx)) {
+    const p = c.partner;
+    if (!partnerOffers(ctx, play, c, costs.total + costs.partner, rightsCut(ctx, play, c.cast)).some((o) => o.studioId === p.studioId && o.share === p.share && o.paid === p.paid)) out.push(`${ctx.db.studios[p.studioId]?.name ?? 'The partner'}’s terms have changed.`);
+  }
   if (costs.upfront > play.cash) out.push(`Not enough cash: ${moneyText(costs.upfront)} is due now and you have ${moneyText(play.cash)}.`);
   if (absWeek(c.release) < absWeek(earliestRelease(ctx, play, c.pitch.script, c.prep))) out.push('That release date is too soon to finish the film.');
   const studio = ctx.db.studios[play.studioId];
@@ -510,6 +519,7 @@ function setUp(ctx: SimContext, play: PlaySave, c: FilmChoices, costs: Greenligh
     id, pitch: c.pitch, directorId: c.directorId, cast: c.cast, budget: costs.production, beatIds: c.beatIds, ...(c.story ? { story: c.story } : {}), ...(c.content ? { content: c.content } : {}), marketing: c.marketing,
     greenlit, release: c.release, schedule: scheduleFor(ctx, c.pitch.script, absWeek(greenlit), c.prep),
     costs: { script: costs.script, production: costs.production + costs.prep, fees: costs.fees, marketing: costs.marketing },
+    ...(c.partner && cofinanceOn(ctx) ? { partner: c.partner } : {}),
     ...(c.prep && prepOn(ctx) ? { prep: c.prep, prepCost: costs.prep } : {}),
   };
   if (incidentsEnabled(ctx)) {
@@ -609,16 +619,16 @@ export function shelveFilm(base: SimContext, game: Game, filmId: string): Game {
   const now = absWeek(src.date);
   const back = p.contingency && p.contingency.refunded === undefined ? Math.max(0, p.contingency.held - p.contingency.used) : 0;
   const play: PlaySave = {
-    ...src, cash: src.cash + back, ledger: src.ledger.map((l) => ({ ...l })),
+    ...src, cash: src.cash + back - (p.partner?.paid ?? 0), ledger: src.ledger.map((l) => ({ ...l })),
     slate: src.slate.filter((x) => x !== p),
     bookings: src.bookings.filter((b) => b.filmId !== filmId || b.to <= now),
     flows: src.flows.filter((f) => f.filmId !== filmId),
     inbox: src.inbox.map((m) => (m.filmId === filmId && m.attention ? { ...m, attention: false } : m)),
   };
-  if (back) ledgerYear(play, play.date.year).spent -= back;
+  if (back || p.partner) ledgerYear(play, play.date.year).spent -= back - (p.partner?.paid ?? 0);
   if (p.pitch.script.planId) logDecisions(play, [{ week: now, by: 'you', do: 'cancel', filmId: p.pitch.script.planId, title: p.pitch.script.title }]);
   const lost = p.costs.script + p.costs.production + p.costs.fees - back;
-  inbox(play, play.date, 'production', `‘${p.pitch.script.title}’ is shelved`, `We won't finish or release it. ${moneyText(lost)} already spent is gone${back ? `; ${moneyText(back)} of contingency comes back` : ''}. Everyone on it is free again.${p.pitch.script.planId && now < p.schedule.shootStart ? ` ${letGo(playContext(base, play), play, p.pitch.script.planId)}` : ''}`, false);
+  inbox(play, play.date, 'production', `‘${p.pitch.script.title}’ is shelved`, `We won't finish or release it. ${moneyText(lost)} already spent is gone${back ? `; ${moneyText(back)} of contingency comes back` : ''}${p.partner ? `, and ${playContext(base, play).db.studios[p.partner.studioId]?.name ?? 'our partner'} wants its ${moneyText(p.partner.paid)} back` : ''}. Everyone on it is free again.${p.pitch.script.planId && now < p.schedule.shootStart ? ` ${letGo(playContext(base, play), play, p.pitch.script.planId)}` : ''}`, false);
   return { ...game, play };
 }
 
@@ -734,6 +744,16 @@ export function changeCampaign(base: SimContext, game: Game, filmId: string, x: 
     play.cash -= q.dueNow;
     ledgerYear(play, play.date.year).marketing += q.dueNow;
   }
+  return { ...game, play };
+}
+
+/** Buy a share of a rival's film. Paid now; its income comes as theirs does. */
+export function buyStake(base: SimContext, game: Game, filmId: string): Game {
+  const ctx = playContext(base, game.play), o = stakeOffers(ctx, game.play).find((x) => x.filmId === filmId);
+  if (!o) throw new Error('They are no longer looking for a partner.');
+  if (o.price > game.play.cash) throw new Error('Not enough cash.');
+  const play: PlaySave = { ...game.play, cash: game.play.cash - o.price, ledger: game.play.ledger.map((l) => ({ ...l })), stakes: [...(game.play.stakes ?? []), { filmId, title: o.title, studioId: o.studioId, share: o.share, paid: o.price, week: o.week }] };
+  ledgerYear(play, play.date.year).spent += o.price;
   return { ...game, play };
 }
 
@@ -1245,7 +1265,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         plan, beatIds: p.beatIds, ...(told ? { story: told } : {}), release: { date: p.release, marketing: p.marketing - waste }, ...(live ? { production: live } : {}), ...(p.content ? { content: p.content } : {}),
         ...(knownMultiplier(ctx, p) !== 1 ? { known: knownMultiplier(ctx, p) } : {}),
         ...(p.version ? { version: p.version } : {}),
-        ...(p.rightsCut ? { rightsCut: p.rightsCut } : {}),
+        ...(othersShare(p) ? { rightsCut: othersShare(p) } : {}), ...(p.partner ? { partnerPaid: p.partner.paid } : {}),
         ...(points || p.campaign?.tourSpent ? { campaign: { points, tourCost: p.campaign?.tourSpent ?? 0 } } : {}),
         saveSeed: play.saveSeed, discovered: play.discovered, scriptCost: p.costs.script,
         competitors: competitorsAround(ctx, play, p.release), filmId: `${studioPack(play.studioId)}:film.${play.saveSeed}-${p.id}`, ...((e) => (e ? { edit: e } : {}))(editEffect(ctx, p)), ...ready,
@@ -1312,7 +1332,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       const discovered: DiscoveredStats = play.discovered;
       for (const d of result.discoveries) discovered[d.personId] = { ...discovered[d.personId], [d.stat]: d.range };
       // Overseas later: its share of the ticket money comes that much later too.
-      const abroad = later ? result.revenueSplit.theatrical - studioRevenue(ctx, result.boxOffice.domestic, 0, p.release.year, bothCuts(distributorCut(ctx, studio), p.rightsCut)).theatrical : 0;
+      const abroad = later ? result.revenueSplit.theatrical - studioRevenue(ctx, result.boxOffice.domestic, 0, p.release.year, bothCuts(distributorCut(ctx, studio), othersShare(p))).theatrical : 0;
       play.flows.push({ week: r + s.theatricalPayoutWeeks, amount: result.revenueSplit.theatrical - abroad, kind: 'theatrical', filmId: p.id });
       if (abroad > 0) play.flows.push({ week: r + s.theatricalPayoutWeeks + cfg.run.overseas.weeks, amount: abroad, kind: 'theatrical', filmId: p.id });
       play.flows.push({ week: r + s.ancillaryPayoutWeeks, amount: result.revenueSplit.ancillary, kind: 'ancillary', filmId: p.id });
@@ -1341,7 +1361,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         costs: { script: res.costs.script, production: res.costs.production, fees: res.costs.feesTotal, marketing: res.costs.marketing },
         legs: Math.round(res.boxOffice.legs * 100) / 100, ...((res.boxOffice.factors.front ?? 1) > 1 ? { front: Math.round(res.boxOffice.factors.front! * 100) / 100 } : {}),
         ...(distributorCut(ctx, ctx.db.studios[play.studioId]) ? { cut: distributorCut(ctx, ctx.db.studios[play.studioId]) } : {}),
-        ...(p.rightsCut ? { rightsCut: p.rightsCut } : {}),
+        ...(p.rightsCut ? { rightsCut: p.rightsCut } : {}), ...(p.partner ? { partner: p.partner } : {}),
         ...(p.festival?.prize ? { prize: `${ctx.db.festivals[p.festival.id]?.prize ?? 'Top prize'}, ${ctx.db.festivals[p.festival.id]?.name ?? 'a festival'}` } : {}),
         reviews: res.reviews.map((v) => ({ criticId: v.criticId, score: v.score, quote: v.quote })),
         notes: behindTheScenes(ctx, res),
@@ -1399,6 +1419,12 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     }
   }
   if (rivalCareerChanged) ctx = playContext(ctx, play);
+  for (const s of settleStakes(ctx, play, newRecords, now)) {
+    if (s.back) { play.cash += s.paid; ledgerYear(play, date.year).spent -= s.paid; }
+    const up = s.income! - s.paid;
+    play.inbox.push({ id: RIGHTS_IDS + now * 100 + 85 + play.stakes!.indexOf(s) % 5, date, kind: 'deal', title: s.back ? `‘${s.title}’ never opened` : `Our share of ‘${s.title}’`, attention: false,
+      body: s.back ? `${studioOf(s.studioId)} has sent our ${moneyText(s.paid)} back.` : `${studioOf(s.studioId)}’s film has opened. Our ${Math.round(s.share * 100)}% cost ${moneyText(s.paid)} and should bring in about ${moneyText(s.income!)}: ${up >= 0 ? `${moneyText(up)} ahead` : `${moneyText(-up)} down`}.` });
+  }
   if (newRecords.length) world.films = [...world.films, ...(newRecords as SaveWorld['films'])];
   // Records that fall on opening weekend: the opening itself, and the reviews.
   const recordNews = (kind: 'opening' | 'critic', key: string, show: (v: number) => string | number) => {

@@ -1,3 +1,4 @@
+import type { FilmPartner } from './cofinance';
 import { sourOn } from './edit';
 import { agreedFees, loanRates, ownView } from './contracts';
 import { offMarket } from './player';
@@ -328,6 +329,8 @@ export interface FilmChoices {
   release: GameDate;
   /** Content levels (step 8b); omitted = the genre's usual content. */
   content?: ContentChoice;
+  /** Another studio takes a share (play/cofinance.ts). */
+  partner?: FilmPartner;
   /** Choices before the shoot (sim/prep.ts); omitted = the usual way. */
   prep?: Prep;
   /** When the trailer runs (step 8c); omitted = standard. */

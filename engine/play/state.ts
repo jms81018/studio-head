@@ -1,3 +1,4 @@
+import type { FilmPartner, Stake } from './cofinance';
 import type { Prep } from '../model/production';
 import type { StoryCard } from '../sim/story';
 import type { StoryReport } from './storyplay';
@@ -73,6 +74,8 @@ export interface MadeFilm {
   front?: number;
   /** The releasing studio's cut, already taken from the income. */
   cut?: number;
+  /** The studio that shared the film with us, its share and what it paid in. */
+  partner?: FilmPartner;
   /** What partners in the rights took of the rest. */
   rightsCut?: number;
   /** The festival whose top prize it won. */
@@ -131,6 +134,8 @@ export interface CashFlow {
   amount: number;
   kind: 'marketing' | 'theatrical' | 'ancillary';
   filmId: string;
+  /** For a film that isn't ours: one we hold a share of. */
+  title?: string;
 }
 
 export type InboxKind = 'welcome' | 'scripts' | 'production' | 'campaign' | 'opening' | 'results' | 'money' | 'board' | 'agent' | 'rights' | 'story' | 'deal' | 'tv';
@@ -209,6 +214,8 @@ export interface Production {
   /** Choices before the shoot and what they added to the cost (sim/prep.ts). */
   prep?: Prep;
   prepCost?: number;
+  /** Another studio's share of it (play/cofinance.ts). */
+  partner?: FilmPartner;
   /** The edit (play/edit.ts): whose cut opens, and whether scenes were cut for a milder rating. */
   cut?: 'director' | 'studio';
   trimmed?: true;
@@ -331,6 +338,8 @@ export interface PlaySave {
   // ─── Weekly game (save format 3) ───
   slate: Production[];
   bookings: Booking[];
+  /** Our shares of rivals' films (play/cofinance.ts). */
+  stakes?: Stake[];
   /** Directors who won't work with us until an absolute week (play/edit.ts). */
   sour?: Record<string, number>;
   flows: CashFlow[];

@@ -307,7 +307,7 @@ Next actions:
       **What If** (any casting, crew, project, ownership or universe decision can go differently; rivals drift from history; a
       timeline against real life; scenario files): `docs/proposals/what-if.md`, **approved**. Its steps ride along with
       the slates (W1 to W3, **built**; rivals' drift is off until its 300-game test is approved), character pool (W4, **built**, its two effects off until approved), contracts (W5, **built**, off until measured), television (W6, **built**, off until measured) who owns a work (W8, first half **built**) and universes (W7, **built**; its effect is off until measured) and buying rights (W8).
-      **Real co-financing** (pay half, keep half): after contracts.
+      **Real co-financing** (pay half, keep half): **built, off** (docs/proposals/cofinance.md), being measured.
       **Television and crossovers between shows and films**, moved up from version three (owner): `docs/proposals/television.md`,
       **approved**, in its section 8 order: after contracts, before release patterns. You sell to networks first.
       **T1 to T4 built** (T3: rivals' shows, ratings chart, May; T4: `shows.json` and the importer's television step; both information only), off until the television test is approved.

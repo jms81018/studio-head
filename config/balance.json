@@ -631,6 +631,12 @@
     "links": { "_readme": "T2: what one title does for the next. OFF until measured and approved.", "enabled": false, "universe": 0.4, "points": 10, "premiere": 0.15, "fadeWeeks": 156, "setup": 2, "broken": 4,
       "homework": { "alone": { "gain": 0.5, "newcomers": 0 }, "better": { "gain": 1, "newcomers": 1 }, "essential": { "gain": 1.6, "newcomers": 5 } } }
   },
+  "cofinance": {
+    "_readme": "Sharing films (docs/proposals/cofinance.md). OFF until the owner has seen it measured. sell: rival studios offer for one of `shares` of our film, paying base + perReturn x (the profit they expect / cost, read with an error of readingSd, plus taste for their own genres) of that share's cost, between min and max; none below refuseBelow; reach: the most each size puts in, in normal budgets of the genre. buy: this chance that a rival's film opening from..to weeks ahead wants a partner, priced the same way from what the trade expects (error readingSd).",
+    "enabled": false,
+    "sell": { "shares": [0.25, 0.5], "offers": 4, "interest": 0.5, "base": 0.95, "perReturn": 0.35, "min": 0.8, "max": 1.15, "readingSd": 0.15, "taste": 0.05, "refuseBelow": -0.35, "reach": { "indie": 0.6, "mini_major": 1.5, "major": 4 } },
+    "buy": { "shares": [0.25, 0.5], "chance": 0.08, "from": 4, "to": 26, "base": 1.05, "perReturn": 0.6, "min": 0.5, "max": 2.5, "readingSd": 0.45 }
+  },
   "run": {
     "_readme": "After the opening (docs/proposals/release.md, F3). OFF until the owner has seen it measured. overseas: opening abroad `weeks` later changes the overseas gross by opening x ln(opening / tracking) + audience x (audience score - par), kept between worst and best; its money comes that much later. hold: from week `from` a studio can pay `cost` of the week's gross to sell base + slope x (audience - par) more tickets that week, kept between min and max, times fade for every week already held.",
     "enabled": false,

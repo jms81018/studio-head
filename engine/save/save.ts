@@ -47,7 +47,7 @@ const ToldSchema = z.object({
   voices: z.array(z.object({ criticId: z.string(), good: z.boolean(), text: z.string() })),
 });
 const ProductionSchema = z.object({
-  dealFees: z.record(z.string(), z.number()).optional(), replaceCost: z.number().optional(), prepCost: z.number().optional(), cut: z.enum(['director', 'studio']).optional(), trimmed: z.literal(true).optional(), prep: z.object({ where: z.literal('location').optional(), effects: z.enum(['real', 'digital']).optional(), rehearse: z.literal(true).optional() }).optional(), homework: z.enum(['alone', 'better', 'essential']).optional(), linked: z.number().optional(), known: z.number().optional(), version: z.object({ open: z.number(), audience: z.number() }).optional(), official: z.number().optional(), rightsCut: z.number().optional(),
+  dealFees: z.record(z.string(), z.number()).optional(), replaceCost: z.number().optional(), prepCost: z.number().optional(), partner: z.object({ studioId: z.string(), share: z.number(), paid: z.number() }).optional(), cut: z.enum(['director', 'studio']).optional(), trimmed: z.literal(true).optional(), prep: z.object({ where: z.literal('location').optional(), effects: z.enum(['real', 'digital']).optional(), rehearse: z.literal(true).optional() }).optional(), homework: z.enum(['alone', 'better', 'essential']).optional(), linked: z.number().optional(), known: z.number().optional(), version: z.object({ open: z.number(), audience: z.number() }).optional(), official: z.number().optional(), rightsCut: z.number().optional(),
   fans: z.object({ characterId: z.string(), personId: z.string(), score: z.number(), mood: z.enum(['love', 'warm', 'split', 'backlash']), instead: z.string().optional(), why: z.string(), points: z.number() }).optional(),
   told: ToldSchema.optional(),
   id: z.string(), pitch: PitchSchema, directorId: z.string(),
@@ -106,18 +106,19 @@ const PlaySaveSchema = z.object({
     theatrical: z.number().optional(), ancillary: z.number().optional(),
     why: z.array(z.object({ text: z.string(), tone: z.enum(['good', 'bad']) })).optional(),
     costs: z.object({ script: z.number(), production: z.number(), fees: z.number(), marketing: z.number() }).optional(),
-    legs: z.number().optional(), front: z.number().optional(), cut: z.number().optional(), rightsCut: z.number().optional(), prize: z.string().optional(),
+    legs: z.number().optional(), front: z.number().optional(), cut: z.number().optional(), rightsCut: z.number().optional(), partner: z.object({ studioId: z.string(), share: z.number(), paid: z.number() }).optional(), prize: z.string().optional(),
     reviews: z.array(z.object({ criticId: z.string(), score: z.number(), quote: z.string() })).optional(),
     notes: z.array(z.object({ text: z.string(), tone: z.enum(['good', 'bad', 'learn', 'plain']) })).optional(),
     shoot: z.array(z.string()).optional(),
   })),
   pitchCounter: z.number().int().min(0),
   slate: z.array(z.lazy(() => ProductionSchema)),
+  stakes: z.array(z.object({ filmId: z.string(), title: z.string(), studioId: z.string(), share: z.number(), paid: z.number(), week: z.number().int(), income: z.number().optional(), back: z.literal(true).optional() })).optional(),
   sour: z.record(z.string(), z.number().int()).optional(),
   bookings: z.array(z.object({
     personId: z.string(), from: z.number().int(), to: z.number().int(), filmId: z.string(), title: z.string(), studioId: z.string(), role: CreditRole, extra: z.boolean().optional(), hold: z.literal(true).optional(),
   })),
-  flows: z.array(z.object({ week: z.number().int(), amount: z.number(), kind: z.enum(['marketing', 'theatrical', 'ancillary']), filmId: z.string() })),
+  flows: z.array(z.object({ week: z.number().int(), amount: z.number(), kind: z.enum(['marketing', 'theatrical', 'ancillary']), filmId: z.string(), title: z.string().optional() })),
   inbox: z.array(z.object({
     id: z.number().int(), date: GameDate, kind: z.enum(['welcome', 'scripts', 'production', 'campaign', 'opening', 'results', 'money', 'board', 'agent', 'rights', 'story', 'deal', 'tv']),
     title: z.string(), body: z.string(), filmId: z.string().optional(), incidentId: z.string().optional(), attention: z.boolean(), boardStrike: z.boolean().optional(),

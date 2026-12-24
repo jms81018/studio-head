@@ -73,7 +73,7 @@ export interface OwedFilm {
 /** Money still to come (or, with `kind` 'out', still to go out), film by film, biggest first. */
 export function dueByFilm(play: PlaySave, kind: 'in' | 'out'): OwedFilm[] {
   const now = absWeek(play.date);
-  const title = (id: string) => play.slate.find((p) => p.id === id)?.pitch.script.title ?? play.films.find((f) => f.id === id)?.title ?? 'An older film';
+  const title = (id: string) => play.slate.find((p) => p.id === id)?.pitch.script.title ?? play.films.find((f) => f.id === id)?.title ?? play.stakes?.find((s) => s.filmId === id)?.title ?? 'An older film';
   const by = new Map<string, OwedFilm>();
   const wanted = (f: CashFlow) => (kind === 'in' ? f.amount > 0 : f.amount < 0);
   for (const f of play.flows.filter(wanted)) {

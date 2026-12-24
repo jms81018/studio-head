@@ -406,6 +406,12 @@ export const BalanceConfig = z.object({
     links: z.object({ enabled: z.boolean(), universe: z.number(), points: z.number(), premiere: z.number(), fadeWeeks: z.number(), setup: z.number(), broken: z.number(), homework: z.record(z.string(), z.object({ gain: z.number(), newcomers: z.number() })) }),
   }),
   /** After the opening (play/run.ts): overseas later than home, and paying to hold screens. */
+  /** Sharing films (play/cofinance.ts). */
+  cofinance: z.object({
+    enabled: z.boolean(),
+    sell: z.object({ shares: z.array(z.number()), offers: z.number().int(), interest: z.number(), base: z.number(), perReturn: z.number(), min: z.number(), max: z.number(), readingSd: z.number(), taste: z.number(), refuseBelow: z.number(), reach: z.object({ indie: z.number(), mini_major: z.number(), major: z.number() }) }),
+    buy: z.object({ shares: z.array(z.number()), chance: z.number(), from: z.number().int(), to: z.number().int(), base: z.number(), perReturn: z.number(), min: z.number(), max: z.number(), readingSd: z.number() }),
+  }),
   run: z.object({
     enabled: z.boolean(),
     overseas: z.object({ weeks: z.number().int().min(1), opening: z.number(), audience: z.number(), par: z.number(), best: z.number(), worst: z.number() }),

@@ -163,6 +163,7 @@ node tools/dev/browser-check.cjs                               # with npm run de
                                                                # real browser, screenshots to reports/screens/
 node tools/dev/festivals-check.cjs                             # enter a festival and see how it goes
 node tools/dev/run-check.cjs                                   # overseas later, and paying to hold screens
+node tools/dev/cofinance-check.cjs                             # share a film with another studio, buy into a rival's
 node tools/dev/depth-check.cjs                                 # script notes and rewrites, choices before the shoot, the report from the set, the edit
 node tools/dev/pattern-check.cjs                               # release patterns: a few cities first, then the decision
 node tools/dev/campaign-check.cjs                              # with npm run dev running: trailer, press tour, spend and date changes

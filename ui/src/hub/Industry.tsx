@@ -10,7 +10,7 @@ import { dateLabel, money } from '../game/format';
 import { ctxOf, gameOf, useGame } from '../game/store';
 import { PersonLink } from './Talent';
 import { RightsMap } from './RightsMap';
-import { playContext, rivalShows } from '../../../engine';
+import { cofinanceOn, playContext, rivalShows, stakeOffers } from '../../../engine';
 
 export const TIER: Record<string, string> = { major: 'Major', mini_major: 'Mini-major', indie: 'Independent' };
 const FILMS_SHOWN = 20;
@@ -40,7 +40,7 @@ export function Industry() {
   const save = g.save!;
   const game = gameOf(g)!;
   const [year, setYear] = useState(save.date.year);
-  const [tab, setTab] = useState<'studios' | 'rights'>('studios');
+  const [tab, setTab] = useState<'studios' | 'rights' | 'stakes'>('studios');
   const [sort, setSort] = useState('gross');
   const { rows, feuds, signed } = useMemo(() => {
     const signedBy = new Map<string, Set<string>>();
@@ -57,7 +57,7 @@ export function Industry() {
     <div className="h-sheet h-page industry">
       <div className="h-sheet-head">
         <h1>Industry</h1>
-        <div className="tabs" role="tablist">{([['studios', 'Studios'], ['rights', 'Rights']] as const).map(([t, l]) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{l}</button>)}</div>
+        <div className="tabs" role="tablist">{([['studios', 'Studios'], ['rights', 'Rights'], ...(cofinanceOn(ctx) ? [['stakes', 'Shares in films']] : [])] as [typeof tab, string][]).map(([t, l]) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{l}</button>)}</div>
         {tab === 'studios' && <>
         <span className="calyear">
           <button className="h-btn ghost" onClick={() => setYear(year - 1)} disabled={year <= 1970} aria-label="Year before">←</button>
@@ -66,7 +66,7 @@ export function Industry() {
         </span>
         <span className="sub">{now ? 'So far this year. Films still playing count what they have taken to date.' : 'The full year.'}</span></>}
       </div>
-      {tab === 'rights' ? <RightsMap /> : <>
+      {tab === 'rights' ? <RightsMap /> : tab === 'stakes' ? <Stakes /> : <>
       <table className="h-table num">
         <thead><tr>
           <th title="By domestic box office">#</th><th>Studio</th><th>Known for</th>
@@ -97,6 +97,24 @@ export function Industry() {
       <p className="fin-note">What the trades can see. Rivals keep their costs and cash to themselves. Click a studio for its films, dates and your history with it.</p></>}
     </div>
   );
+}
+
+/** Rivals' films looking for a partner, and the shares we hold. */
+function Stakes() {
+  const g = useGame(), ctx = ctxOf(g)!, save = g.save!;
+  const offers = useMemo(() => stakeOffers(ctx, save), [ctx.db, save]), ours = [...(save.stakes ?? [])].reverse();
+  const studio = (id: string) => ctx.db.studios[id]?.shortName ?? ctx.db.studios[id]?.name;
+  return (<>
+    <h3 className="h-kicker">Looking for a partner</h3>
+    {offers.length ? <table className="h-table num"><thead><tr><th>Opens</th><th>Film</th><th>Studio</th><th>Genre</th><th className="r">The trade expects, worldwide</th><th className="r">Share</th><th className="r">Price</th><th /></tr></thead>
+      <tbody>{offers.map((o) => <tr key={o.filmId}><td>{dateLabel(fromAbsWeek(o.week))}</td><td><b>{o.title}</b></td><td><StudioLink id={o.studioId} /></td><td>{ctx.db.genres[o.genre]?.name}</td><td className="r">{money(o.expects)}</td><td className="r">{Math.round(o.share * 100)}%</td><td className="r">{money(o.price)}</td>
+        <td className="r"><button className="h-btn small" disabled={o.price > save.cash} onClick={() => g.stake(o.filmId)}>Buy in</button></td></tr>)}</tbody></table> : <p className="h-empty">Nobody is looking this week.</p>}
+    <p className="fin-note">A share pays its part of the cost now and earns the same part of what the studio takes home. The trade is often wrong.</p>
+    <h3 className="h-kicker">Our shares</h3>
+    {ours.length ? <table className="h-table num"><thead><tr><th>Opens</th><th>Film</th><th>Studio</th><th className="r">Share</th><th className="r">Paid</th><th className="r">Brings in</th><th className="r">Result</th></tr></thead>
+      <tbody>{ours.map((s) => <tr key={s.filmId}><td>{dateLabel(fromAbsWeek(s.week))}</td><td><b>{s.title}</b></td><td>{studio(s.studioId)}</td><td className="r">{Math.round(s.share * 100)}%</td><td className="r">{money(s.paid)}</td>
+        <td className="r">{s.income === undefined ? 'Not open yet' : s.back ? 'Money back' : money(s.income)}</td><td className="r">{s.income === undefined || s.back ? '—' : <span className={s.income >= s.paid ? 'good' : 'bad'}>{money(s.income - s.paid)}</span>}</td></tr>)}</tbody></table> : <p className="h-empty">None yet.</p>}
+  </>);
 }
 
 const topGenres = (r: IndustryRow, genres: Record<string, { name: string }>) =>

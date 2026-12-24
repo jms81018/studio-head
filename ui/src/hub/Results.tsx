@@ -29,7 +29,7 @@ export function FilmResults({ filmId }: { filmId: string }) {
   const theatrical = f.theatrical ?? f.worldwide * 0.5;
   const ancillary = f.ancillary ?? 0;
   // Older results have no cut; one that has it shows the income before it, then what the releasing studio kept.
-  const cut = f.cut ?? 0, partners = f.rightsCut ?? 0, gross = (1 - cut) * (1 - partners), before = (theatrical + ancillary) / gross;
+  const cut = f.cut ?? 0, partners = f.rightsCut ?? 0, shared = f.partner?.share ?? 0, gross = (1 - cut) * (1 - partners) * (1 - shared), before = (theatrical + ancillary) / gross;
   const releaser = studio.producer?.releasedBy ? ctx.db.studios[studio.producer.releasedBy] : undefined;
   const money_in: BarRow[] = [
     { label: 'Domestic gross', sub: 'tickets sold at home', value: f.domestic ?? f.worldwide, display: money(f.domestic ?? f.worldwide), tone: 'soft' },
@@ -38,13 +38,15 @@ export function FilmResults({ filmId }: { filmId: string }) {
     { label: 'Home video & TV', sub: 'arrives after the run', value: ancillary / gross, display: money(ancillary / gross), tone: 'hi' },
     ...(f.cut ? [{ label: 'Distributor\'s cut', sub: `${releaser?.shortName ?? releaser?.name ?? 'the distributor'} keeps ${Math.round(f.cut * 100)}%`, value: before * cut, display: `−${money(before * cut)}`, tone: 'neg' } as BarRow] : []),
     ...(partners ? [{ label: 'Rights partners', sub: `their ${Math.round(partners * 100)}% of what we earn`, value: before * (1 - cut) * partners, display: `−${money(before * (1 - cut) * partners)}`, tone: 'neg' } as BarRow] : []),
+    ...(f.partner ? [{ label: 'Our partner’s share', sub: `${ctx.db.studios[f.partner.studioId]?.shortName ?? ctx.db.studios[f.partner.studioId]?.name ?? 'the partner'} takes ${Math.round(shared * 100)}%`, value: before * (1 - cut) * (1 - partners) * shared, display: `−${money(before * (1 - cut) * (1 - partners) * shared)}`, tone: 'neg' } as BarRow] : []),
     ...(f.costs ? ([
       { label: 'Script', value: f.costs.script, display: `−${money(f.costs.script)}`, tone: 'neg' },
       { label: 'Production', sub: 'the shoot', value: f.costs.production, display: `−${money(f.costs.production)}`, tone: 'neg' },
       { label: 'Talent fees', sub: 'director and cast', value: f.costs.fees, display: `−${money(f.costs.fees)}`, tone: 'neg' },
       { label: 'Marketing', value: f.costs.marketing, display: `−${money(f.costs.marketing)}`, tone: 'neg' },
     ] as BarRow[]) : []),
-    { label: 'Total cost', sub: 'script, shoot, fees, marketing', value: f.cost, display: money(f.cost), tone: 'neg' },
+    ...(f.partner ? [{ label: 'Paid in by our partner', value: f.partner.paid, display: money(f.partner.paid) } as BarRow] : []),
+    { label: f.partner ? 'Our cost' : 'Total cost', sub: 'script, shoot, fees, marketing', value: f.cost, display: money(f.cost), tone: 'neg' },
     { label: f.profit >= 0 ? 'Profit' : 'Loss', value: f.profit, display: money(f.profit), tone: f.profit >= 0 ? 'hi' : 'neg', big: true },
   ];
   const scores: BarRow[] = [

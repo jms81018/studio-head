@@ -3,6 +3,7 @@
  * nothing here changes the game. It knows what the studio knows: the readers' grade, the cast, the campaign and the calendar,
  * never the script's hidden quality. After opening it knows the opening and the scores, and guesses the run.
  */
+import { othersShare } from './cofinance';
 import { editEffect } from './edit';
 import { overseasEffect, opensLater } from './run';
 import { trackingFor } from './paper';
@@ -36,7 +37,7 @@ export interface Outlook {
   chance: number;
 }
 
-export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known' | 'version' | 'rightsCut'> & Partial<Pick<Production, 'prep' | 'directorId' | 'cut' | 'trimmed' | 'pattern' | 'platform' | 'notices' | 'overseas'>>;
+export type OutlookPlan = Pick<Production, 'pitch' | 'cast' | 'budget' | 'marketing' | 'release' | 'greenlit' | 'beatIds' | 'content' | 'campaign' | 'story' | 'linked' | 'known' | 'version' | 'rightsCut'> & Partial<Pick<Production, 'partner' | 'prep' | 'directorId' | 'cut' | 'trimmed' | 'pattern' | 'platform' | 'notices' | 'overseas'>>;
 
 const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
 
@@ -93,7 +94,7 @@ export function outlookFor(ctx: SimContext, play: PlaySave, p: OutlookPlan, cost
     const audienceScore = out?.audienceScore ?? clamp(o.audience + (prep.quality + edit.quality) * o.link + prep.audience + edit.audience + (p.version?.audience ?? 0) + steps * o.perGrade * o.link + z * o.criticSd * o.link + rng.normal(0, o.audienceSd), 1, 100);
     const pattern = patternOf(criticScore, audienceScore), unspent = p.pattern === 'platform' && pattern ? p.marketing * (1 - pattern.marketing) : 0;
     return { ...runOf(computeBoxOffice(ctx, { ...x, criticScore, audienceScore, marketingSpend: x.marketingSpend - unspent, ...(pattern ? { pattern } : {}), ...(later ? { overseas: (opening: number) => overseasEffect(ctx, opening / Math.max(1, expected), audienceScore) } : {}) }, rng)), ...(unspent ? { saved: unspent } : {}) };
-  }), p.rightsCut);
+  }), othersShare(p));
 }
 
 /** On opening night: the opening and the scores are in, the rest of the run is still a guess. `ctx`: as things stood going in. */
@@ -108,9 +109,9 @@ export function openingOutlook(ctx: SimContext, play: PlaySave, p: Production): 
     const run = runOf(computeBoxOffice(ctx, x, rng));
     const k = r.boxOffice.openingWeekend / Math.max(1, run.opening);
     return { opening: r.boxOffice.openingWeekend, domestic: run.domestic * k, international: run.international * k * abroad };
-  }), p.rightsCut);
+  }), othersShare(p));
 }
 
 /** What a film in production has cost and will cost, as far as anyone knows. */
-export const expectedCost = (p: Production) => p.costs.script + p.costs.production + p.costs.fees + p.marketing + (p.campaign?.tourSpent ?? 0)
+export const expectedCost = (p: Production) => p.costs.script + p.costs.production + p.costs.fees - (p.partner?.paid ?? 0) + p.marketing + (p.campaign?.tourSpent ?? 0)
   + (p.contingency ? Math.max(0, p.contingency.used - p.contingency.held) - (p.contingency.refunded ?? 0) : 0);

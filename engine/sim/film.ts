@@ -60,6 +60,8 @@ export interface SimulateFilmInput {
   pattern?: { open: number; run: number; marketing: number };
   /** Overseas opens later (play/run.ts): the effect on it, from the opening at home and the audience score. */
   overseas?: (opening: number, audience: number) => number;
+  /** What a partner in the film paid in (play/cofinance.ts): off our cost. Its share of the income is in rightsCut. */
+  partnerPaid?: number;
   /** What was decided in the edit (play/edit.ts), in points. */
   edit?: { quality: number; critics: number; audience: number };
   /** The reviews are already out: a platform release's, from its first cities. */
@@ -186,7 +188,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const scriptCost = input.scriptCost ?? 0;
   const productionCost = plan.budget + (input.production?.costAdjust ?? 0);
   const marketingCost = release.marketing + (input.campaign?.tourCost ?? 0);
-  const totalCost = scriptCost + productionCost + feesTotal + marketingCost;
+  const totalCost = scriptCost + productionCost + feesTotal + marketingCost - (input.partnerPaid ?? 0);
   const rev = studioRevenue(ctx, boxOffice.domestic, boxOffice.international, release.date.year, bothCuts(distributorCut(ctx, studio), input.rightsCut));
   const revenue = rev.total;
   const profit = revenue - totalCost;

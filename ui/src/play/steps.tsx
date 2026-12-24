@@ -1,8 +1,8 @@
 import { crossoverSources, dressCast, partsWith } from '../../../engine';
 import { CharacterPicker } from './CharacterPicker';
-import { hasEffects, prepCost, prepEffect, prepOn, type Genre, type Prep, contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
+import { cofinanceOn, partnerOffers, rightsCut, hasEffects, prepCost, prepEffect, prepOn, type Genre, type Prep, contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
 import { TRAILER_NOTE } from '../hub/CampaignDesk';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   rivalDeal, fanTake, screenTest, testsLeft, actorOptions, buyProblems, CASTING_STYLES, castInStyle, castingBudgets, characterSuit, partFee, partProblem, scriptParts, slotFor, developmentCap, directorOptions, filmCap, openFilms, slateCovers, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
   genreSkills, type GenreSkill, type ActorOption, type Booking, type CastingStyle, type CastSlot, CONTENT_TAGS, genreContent, ratingEffects, type ContentTag,
@@ -512,8 +512,12 @@ export function ReleaseStep() {
   const marketing = g.draft.marketing ?? typical;
   const choices = sel ? {
     pitch: offer.pitch, directorId: g.draft.directorId ?? '', cast: g.draft.cast.filter((c): c is CastSlot => c !== null),
-    budget: Math.round(offer.budgetNeeded * g.draft.budgetRatio), beatIds: g.draft.beatIds, ...(g.draft.content ? { content: g.draft.content } : {}), ...(g.draft.prep ? { prep: g.draft.prep } : {}), marketing, release: sel.date,
+    budget: Math.round(offer.budgetNeeded * g.draft.budgetRatio), beatIds: g.draft.beatIds, ...(g.draft.content ? { content: g.draft.content } : {}), ...(g.draft.prep ? { prep: g.draft.prep } : {}), ...(g.draft.partner ? { partner: g.draft.partner } : {}), marketing, release: sel.date,
   } : null;
+  // Partners read the plan as it stands, so their terms follow every change.
+  const offers = choices && cofinanceOn(ctx) ? partnerOffers(ctx, g.save, choices, ((c) => c.total + c.partner)(greenlightCosts(ctx, g.save, choices)), rightsCut(ctx, g.save, choices.cast)) : [];
+  const chosen = g.draft.partner, terms = chosen && offers.find((o) => o.studioId === chosen.studioId && o.share === chosen.share);
+  useEffect(() => { if (chosen && choices && terms?.paid !== chosen.paid) g.setDraft({ partner: terms }); });
   const problems = choices && g.base ? greenlightProblems(g.base, g.save, choices) : [];
   const costs = choices ? greenlightCosts(ctx, g.save, choices) : null;
   return (
@@ -556,6 +560,19 @@ export function ReleaseStep() {
               </label>
             ))}
             <p className="sub">You can change this, the spend, the date and book press tours later: click the film on the slate board.</p>
+          </div>
+        </>
+      )}
+      {cofinanceOn(ctx) && choices && (
+        <>
+          <h2>Share the risk</h2>
+          <div className="panel">
+            <label className="opt-row"><input type="radio" name="partner" checked={!chosen} onChange={() => g.setDraft({ partner: undefined })} /> <b>Make it alone</b> <span className="sub">All of the cost and all of the income are ours.</span></label>
+            {offers.map((o) => (
+              <label key={o.studioId + o.share} className="opt-row"><input type="radio" name="partner" checked={terms === o} onChange={() => g.setDraft({ partner: o })} />
+                {' '}<b>{ctx.db.studios[o.studioId]!.name}, {Math.round(o.share * 100)}%</b> <span className="sub">pays {money(o.paid)} now for {Math.round(o.share * 100)}% of what we earn. Overruns stay ours.</span></label>
+            ))}
+            {!offers.length && <p className="sub">Nobody wants a share of this one.</p>}
           </div>
         </>
       )}

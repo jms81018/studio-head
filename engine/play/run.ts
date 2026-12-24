@@ -1,6 +1,7 @@
 /**
  * After the opening (docs/proposals/release.md, F3): overseas later than home, and paying to hold screens. Off until approved.
  */
+import { othersShare } from './cofinance';
 import { absWeek } from '../ai/bots';
 import { bothCuts, distributorCut, studioRevenue } from '../sim/boxoffice';
 import type { SimContext } from '../sim/quality';
@@ -26,7 +27,7 @@ export function holdQuote(ctx: SimContext, play: PlaySave, p: Production, now = 
   const gross = Math.round(week * lift), rev = studioRevenue(ctx, gross, 0, p.release.year, cutOf(ctx, play, p));
   return { cost: Math.round(week * h.cost), gross, income: Math.round(rev.total) };
 }
-const cutOf = (ctx: SimContext, play: PlaySave, p: Production) => bothCuts(distributorCut(ctx, ctx.db.studios[play.studioId]), p.rightsCut);
+const cutOf = (ctx: SimContext, play: PlaySave, p: Production) => bothCuts(distributorCut(ctx, ctx.db.studios[play.studioId]), othersShare(p));
 
 /** Pay to hold screens this week. Changes the film (its result is replaced, never edited) and returns the money still to come. */
 export function holdWeek(ctx: SimContext, play: PlaySave, p: Production, now: number): (HoldQuote & { theatrical: number; ancillary: number }) | undefined {

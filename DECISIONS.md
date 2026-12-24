@@ -456,3 +456,11 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **The edit** opens after the test screening and locks a week before the opening, or once anyone has seen the film (a festival, first cities).
 - **The director's cut** moves critics by the director's vision and cools audiences a little. **The studio's cut** does the reverse of a good one, and that director refuses us for a year and a half: a real cost that needs no new fee formula.
 - **Trimming** only offers a milder rating that cuts alone can reach. If a story moment sets the rating, it isn't offered.
+
+## Co-financing (built, off)
+
+- **A share pays its part of the planned cost and takes its part of the income.** Overruns stay with the studio making the film.
+- **Partners read the player's own outlook with an error,** so they never know the hidden quality.
+- **Rivals' offers are mostly bad bets.** Tried on about 1,750 offers from 1985 and 2005: all of them together return 71 to 81 cents on the dollar. Only the few where
+  the trade expects far more than the price come out ahead. A first pricing returned 1.41 on hopeful films and was too generous.
+- **Nothing else in the game moves:** a shared film has the same reviews, gross and people as one made alone (a test holds this).

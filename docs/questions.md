@@ -105,3 +105,8 @@ Built and switched off: reader's notes and rewrites (`production.depth.scripts`)
 director's cut, the studio's cut and trimming for a rating (`.edit`). Being measured over 300 paired games at a major. The target is that
 choosing sensibly is worth no more than about 3 points of margin for all three together, and choosing at random loses.
 **Question when it is done:** switch them on?
+
+## 15. Co-financing
+
+Built and switched off (`cofinance.enabled`): share your film with another studio, or buy into a rival's. Being measured over 300 paired games at an indie and a major.
+Expected: sharing steadies a small studio and costs a little profit. **Question when it is done:** switch it on?
