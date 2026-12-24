@@ -8,7 +8,7 @@ const start = (ctx: ReturnType<typeof ctxWith>) => startGame(ctx, 'base:studio.s
 const slate = (ctx: ReturnType<typeof ctxWith>) => { const g = start(ctx); return rivalSlate(playContext(gameContext(ctx, g.world), g.play), g.play, 1987); };
 
 describe('rivals’ prestige films', () => {
-  it('are off until approved', () => expect(defaultBalance.boxOffice.rivalPrestige.enabled).toBe(false));
+  it('are on, at the strength that was measured', () => expect(defaultBalance.boxOffice.rivalPrestige).toMatchObject({ enabled: true, people: true, chance: 0.05 }));
 
   it('are a few a year, and only their reviews differ', () => {
     const [a, b] = [slate(ctxWith({ enabled: false })), slate(ctxWith({ enabled: true, chance: 0.05 }))];

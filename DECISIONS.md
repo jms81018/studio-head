@@ -518,3 +518,9 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Voters are 15 points cooler on animation** in the general categories, which makes a nomination there very rare. The animated film prize is untouched.
 - **The Shows screen shows expected rerun money** beside the loss on each episode, from the same rule that pays it.
 - **Waiting for the owner:** star fees counting toward a film's size, and big names refusing or charging more for small parts (docs/questions.md, 17). Both built, off.
+
+## Rivals' prestige films, and voters who weigh the film more: on (owner)
+
+- About five rival films a year get reviews around 84 and first call on good directors and fitting leads (`boxOffice.rivalPrestige`, chance 0.05 a film).
+- Awards for people go 35% by how good they are at the part and 65% by how the film was received (`awards.performance`, was 0.65).
+- **Why:** a strong studio won 7.8 awards a year out of 20. With both it wins 5.5. Cost, accepted: about 4 points of margin at a major (300 paired games).
