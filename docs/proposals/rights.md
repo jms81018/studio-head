@@ -1,6 +1,6 @@
 # Proposal: character rights and the public domain
 
-> Status: **proposal, nothing built.** It replaces section 4 of [character-pool.md](character-pool.md) and extends the rights part of
+> Status: **approved in these stages, nothing built.** It replaces section 4 of [character-pool.md](character-pool.md) and extends the rights part of
 > [universes.md](universes.md). Every number is a starting guess. Nothing that touches money is switched on without the owner's approval.
 > Examples are invented. Real rights and dates belong in private mods only.
 
@@ -39,13 +39,15 @@ Distribution rights matter in ensemble films: a character whose solo films anoth
 
 ## 3. Reversion
 
-- A license can carry **use it or lose it**: start shooting by a date, or the rights go back. Pack data sets the test (shooting or release).
+- A license can carry **use it or lose it**: start shooting by a date, or the rights go back. Starting the shoot is what saves
+  them, unless a pack sets release as the test.
 - **Warnings** arrive 24, 12, 6 and 3 months ahead, then weekly in the last month. Each says what would save the rights and whether
   there's still time to do it.
 - **Rush a film to keep them:** a small, quick film is allowed. It counts for the deadline, but quality suffers under today's rules for
   thin budgets and rushed work. The holder and the fans remember a rights-keeper.
 - **Or pay for more time,** if the holder is willing. A film already shooting is always safe.
-- When rights revert, planned films stop unless the deal lets work in progress finish.
+- When rights revert, planned films stop. **A film already shooting can always be finished and released.**
+- Creators' heirs reclaiming rights early is left to What If scenarios.
 
 ## 4. Deals
 
