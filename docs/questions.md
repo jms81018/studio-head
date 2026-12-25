@@ -210,8 +210,7 @@ five stars costs like an event film and opens like a small one.
 
 ## 18. Lengths of films and seasons
 
-`docs/proposals/lengths.md`, approved. All of it is built and off, and being measured over 300 paired games: film length from 1985, 2005 and 2008;
-asking for episodes and the three renewal rules at a major in 1985 and 2008 and at an indie.
+`docs/proposals/lengths.md`, approved. Film length is built and off. **Asking for episodes and the three renewal rules are ON in the base game and the 2008 mod (owner).**
 
 First results for single shows (about 200 to 390 shows each, one network, paired dice; not a decision yet):
 
@@ -233,8 +232,11 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 | Games that end early, today to both on | 1 to 0 | 26 to 22 | 0 to 0 |
 
 - No version moves the studio's total profit beyond the noise.
-- **For the owner:** switch on asking for episodes (`tv.asks`) and the three renewal rules (`tv.backNine`, `tv.farewell`, `tv.twoSeasons`)? Suggestion: yes to all four.
-- Not tested: a 2005 start. Rivals' shows don't follow the renewal rules yet.
+- **ON (owner):** `tv.asks`, `tv.backNine`, `tv.farewell`, `tv.twoSeasons`. A 2005 start is being measured.
+- **Rivals' shows follow the same renewal rules** (`tv.rivals.renewals`). Over 30 years from 1985 (four games): a show lasts 3.9 seasons
+  instead of 3.6, about the same number are on the air, and two in three new broadcast shows get their back nine (the rest stop at 13 or are pulled sooner).
+  They are still information only. The one way they touch you is titles: about one show idea in ten is dropped because a rival's show has its
+  name (127 of 1,200 before, 114 after), which reshuffles luck. 300 paired games at a major in 1985 and in the 2008 mod are being run to confirm.
 
 ### Film length: finished as first built
 

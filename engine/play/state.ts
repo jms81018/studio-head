@@ -332,6 +332,8 @@ export interface PlaySave {
   pitchCounter: number;
   /** Rivals release the universe's planned films. Set when the game begins, so games already in play keep their calendar. */
   planned?: boolean;
+  /** Rivals' shows follow the renewal rules from this season year on. Set when the game begins, or a year ahead in a game already in play. */
+  rivalRenewals?: number;
   /** The studio's own planned films waiting for a decision. */
   projects?: StudioProject[];
   /** Planned films rivals now make, planned films we won from rivals, and our offers waiting for an answer. */

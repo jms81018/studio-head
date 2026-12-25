@@ -538,3 +538,9 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **A network's "no" never costs the show:** its number, or another network.
 - **New broadcast shows start with 13 episodes and a possible back nine,** if the test is good.
 - **Real running times in the 2008 mod,** read by the importer from articles it already saves. Never in this repo, never estimated.
+
+## Asking for episodes and the renewal rules: on (owner)
+
+- `tv.asks`, `tv.backNine`, `tv.farewell` and `tv.twoSeasons` are on in the base game and the 2008 mod. 300 paired games per studio: no change in total profit beyond the noise.
+- **Rivals' shows live by the same renewal rules** (`tv.rivals.renewals`): 13 first, two seasons at once, a short goodbye, which the makers always accept.
+  They have their own dice. A save begun before this keeps the past it had; its rivals follow the rules from the next year (`rivalRenewals` in the save).

@@ -27,7 +27,7 @@ import { finishScriptWork, scriptWorkCost, scriptWorkProblem, sendScript, type S
 import { holdWeek, opensLater, overseasEffect } from './run';
 import { bigName } from '../sim/boxoffice';
 import { starPower } from '../sim/parts';
-import { inheritShows, rivalTvNews } from './tvRivals';
+import { inheritShows, rivalTvNews, rivalTvOn } from './tvRivals';
 import { linkedSlate } from './links';
 import { holdersYear, knownMultiplier, knownSlate, loanProblems, marketWeek, noteHolders, useGrants } from './rightsDeals';
 import { rivalUse } from './rightsMarket';
@@ -345,6 +345,7 @@ export function startGame(
     play.projects = firstProjects(ctx, play);
   }
   // Your studio's shows already on the air. The cast of a season still running is busy with it.
+  if (rivalTvOn(ctx) && ctx.cfg.tv.rivals.renewals) play.rivalRenewals = 0;
   const tv = inheritShows(ctx, play);
   if (tv) {
     play.tv = tv;
@@ -1012,6 +1013,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   play.slate = linkedSlate(ctx, play, world);
   play.slate = knownSlate(ctx, play, world);
   play.slate = versionSlate(ctx, play, world);
+  // A game begun before rivals had these rules: the past stays as it was, next season follows them.
+  if (play.rivalRenewals === undefined && rivalTvOn(ctx) && cfg.tv.rivals.renewals) play.rivalRenewals = date.year + 1;
   const rng = new Rng(`${play.saveSeed}:week:${now}`);
   const firstItem = play.nextId;
   // Never the same text twice: memos against the whole in-tray, headlines against the last two months.

@@ -6,7 +6,8 @@ import {
 import { loadBase } from './helpers';
 
 const res = await loadBase(), T = defaultBalance.tv;
-const using = (tv: Partial<BalanceConfig['tv']>) => contextFor(res, { ...defaultBalance, tv: { ...T, ...tv } });
+const no = { asks: { ...T.asks, enabled: false }, backNine: { ...T.backNine, enabled: false }, farewell: { ...T.farewell, enabled: false }, twoSeasons: { ...T.twoSeasons, enabled: false } };
+const using = (tv: Partial<BalanceConfig['tv']>) => contextFor(res, { ...defaultBalance, tv: { ...T, ...no, ...tv } });
 const off = using({}), nine = using({ backNine: { ...T.backNine, enabled: true } }), bye = using({ farewell: { ...T.farewell, enabled: true, chance: 1 } }), two = using({ twoSeasons: { ...T.twoSeasons, enabled: true, chance: 1 } });
 const g0 = startGame(off, 'base:studio.silver_harbor', 1985, 'renew');
 const pc = (b: typeof off, play: PlaySave) => playContext(gameContext(b, g0.world), play);
@@ -21,7 +22,7 @@ const season = (n: number, quality: number, level: number[] = []) => ({ n, order
 const waiting = (b: typeof off, n: number, level: number) => { const p = pilot(b), at = absWeek({ year: 1986, week: 20 }); return put({ ...p, date: fromAbsWeek(at - 1), bookings: [] }, { state: 'waiting', answer: at, made: 22 * n, seasons: Array.from({ length: n }, (_, i) => season(i + 1, 70, [level])) }); };
 
 describe('renewals', () => {
-  it('are switched off until their test is approved', () => { expect([T.asks.enabled, T.backNine.enabled, T.farewell.enabled, T.twoSeasons.enabled]).toEqual([false, false, false, false]); });
+  it('are on, with asking for episodes (approved)', () => { expect([T.asks.enabled, T.backNine.enabled, T.farewell.enabled, T.twoSeasons.enabled]).toEqual([true, true, true, true]); });
 
   it('start a new broadcast show with 13, and order the back nine only when it catches on', () => {
     const p = pilot(nine), ready = (q: number) => put(p, { seasons: [{ ...show(p).seasons[0]!, quality: q }] });

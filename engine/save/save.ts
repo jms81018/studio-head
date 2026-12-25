@@ -91,6 +91,7 @@ const PlaySaveSchema = z.object({
   saveSeed: z.string().min(1),
   studioId: z.string().min(1),
   startYear: z.number().int(),
+  rivalRenewals: z.number().int().optional(),
   date: GameDate,
   cash: z.number(),
   statChanges: z.array(z.object({

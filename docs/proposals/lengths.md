@@ -1,7 +1,7 @@
 # Proposal: how long films and seasons are
 
-> Status: **approved (owner), in the order L1, L2, L3. All three built and switched off: `length.enabled`, `tv.asks.enabled`,
-> `tv.backNine.enabled`, `tv.farewell.enabled`, `tv.twoSeasons.enabled`. Being measured.** Nothing that
+> Status: **approved (owner), in the order L1, L2, L3. L2 and L3 are ON after 300 paired games per studio (`tv.asks`,
+> `tv.backNine`, `tv.farewell`, `tv.twoSeasons`, and `tv.rivals.renewals` for rivals' shows). L1 (`length.enabled`) is built, off, being measured.** Nothing that
 > moves money is switched on without 300 or more paired games and the owner's yes.
 
 **The rule for all of it:** the usual length plays exactly as today, to the dollar. Any other length is a trade, not a bonus.

@@ -6,7 +6,7 @@ import {
 import { loadBase } from './helpers';
 
 const res = await loadBase();
-const cfg = (enabled: boolean) => ({ ...defaultBalance, tv: { ...defaultBalance.tv, asks: { ...defaultBalance.tv.asks, enabled } } });
+const cfg = (enabled: boolean) => ({ ...defaultBalance, tv: { ...defaultBalance.tv, backNine: { ...defaultBalance.tv.backNine, enabled: false }, asks: { ...defaultBalance.tv.asks, enabled } } });
 const on = contextFor(res, cfg(true)), off = contextFor(res, cfg(false));
 const g0 = startGame(on, 'base:studio.silver_harbor', 1985, 'asks');
 const pc = (g: Game, b = on) => playContext(gameContext(b, g.world), g.play);
@@ -23,8 +23,8 @@ const answered = (g: Game, quality: number, b = on): PlaySave => {
 const show = (p: PlaySave): Show => p.tv!.shows[0]!;
 
 describe('asking for episodes', () => {
-  it('is off, and then asking changes nothing', () => {
-    expect(defaultBalance.tv.asks.enabled).toBe(false);
+  it('is on, and with it off asking changes nothing', () => {
+    expect(defaultBalance.tv.asks.enabled).toBe(true);
     expect(orderFor(off, 22, 10, 2)).toBe(22);
     expect(answered(start(10, off), 90, off)).toEqual(answered(start(undefined, off), 90, off));
     expect(() => askEpisodes(pc(g0, off), start().play, 'tv1', 10)).toThrow();

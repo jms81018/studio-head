@@ -64,6 +64,25 @@ describe('other studios’ television', () => {
     for (const n of may) for (const s of [...n.renewed, ...n.fresh]) expect(fall.has(s.title), s.title).toBe(true);
     for (const n of may) for (const s of n.cancelled) expect(fall.has(s.title), s.title).toBe(false);
   });
+  it('live by your renewal rules: thirteen first, two seasons at once, short goodbyes', () => {
+    const T = defaultBalance.tv, seen = new Map<string, ReturnType<typeof rivalShows>[number]['show']>();
+    for (let y = 1985; y < 2006; y++) for (const v of rivalShows(c, at(y, 39))) seen.set(v.show.id, v.show);
+    let short = 0, more = 0, two = 0, bye = 0;
+    for (const s of seen.values()) s.seasons.forEach((x, i) => {
+      const next = s.seasons[i + 1], n = c.db.networks[s.networkId]!, k = T.kinds[n.kind]!;
+      if (x.full) { expect(k.may && x.n === 1).toBe(true); if (!x.pulled) { expect([T.backNine.first, x.full]).toContain(x.levels.length); if (x.levels.length === x.full) more++; else short++; } }
+      if (x.two) { two++; expect(x.renewed).toBe(true); if (next) { expect(next.pulled).toBeUndefined(); expect(next.renewed).toBe(true); } }
+      if (x.goodbye) { bye++; expect(x.n).toBeGreaterThanOrEqual(T.farewell.seasons); if (next) { expect(next).toMatchObject({ last: true, renewed: false }); expect(next.levels.length).toBeLessThanOrEqual(T.farewell.max); expect(s.seasons).toHaveLength(i + 2); } }
+    });
+    for (const n of [short, more, two, bye]) expect(n).toBeGreaterThan(3);
+  });
+  it('a game begun before those rules keeps its past, and follows them from the next season', () => {
+    const old = { ...g0.play }; delete old.rivalRenewals;
+    const g = advanceWeek(gameContext(on, g0.world), { ...g0, play: old }).game;
+    expect(g.play.rivalRenewals).toBe(1986);
+    const then = (over: Partial<PlaySave>) => rivalShows(c, { ...old, ...over, date: { year: 1985, week: 30 } }).map((v) => [v.show.title, v.season]);
+    expect(then({ rivalRenewals: 1986 })).toEqual(then({}));
+  });
   it('your ideas don’t borrow a title that is on the air', () => {
     for (let y = 1985; y < 2005; y++) { const p = at(y, 10), taken = new Set(rivalShows(c, p).map((v) => v.show.title)); for (const x of showConcepts(c, p)) expect(taken.has(x.title)).toBe(false); }
   });

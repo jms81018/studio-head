@@ -141,7 +141,7 @@ function Ratings() {
       <table className="h-table num"><thead><tr><th>Show</th><th>Network</th><th>From</th><th className="r">Season</th><th className="r">Average</th><th>Standing</th></tr></thead><tbody>
         {all.map(({ show, season, state, average, onAir }) => { const v = viewersOf(ctx, show, average, year); return <tr key={show.id}><td><b>{show.title}</b><div className="sub">{ctx.db.genres[show.genre]?.name}{show.leadName && <>, with {show.leadName}</>}{show.leadId && !(save.tv?.shows ?? []).some((s) => s.state !== 'over' && s.regulars.includes(show.leadId!)) && <>, with <PersonLink id={show.leadId} /></>}</div></td>
           <td>{ctx.db.networks[show.networkId]?.shortName ?? ctx.db.networks[show.networkId]?.name}</td><td><StudioLink id={show.studioId} short /></td><td className="r">{season.n}</td><td className="r">{v === undefined ? 'kept quiet' : `${v.toFixed(1)}M`}</td>
-          <td className={state === 'renewed' ? 'good' : state === 'cancelled' ? 'bad' : ''}>{state === 'running' ? (onAir ? 'on the air' : 'waiting to hear') : state}</td></tr>; })}
+          <td className={state === 'renewed' ? 'good' : state === 'cancelled' && !season.last ? 'bad' : ''}>{state === 'running' ? (onAir ? 'on the air' : 'waiting to hear') : season.goodbye ? 'back for a last season' : season.last ? 'ended' : season.two ? 'renewed for two' : state}</td></tr>; })}
       </tbody></table></section>
   </div>;
 }
@@ -152,7 +152,7 @@ function May() {
   const ctx = playContext(ctxOf(g)!, g.save!), save = g.save!;
   const [year, setYear] = useState(mayDecisions(ctx, save).length ? save.date.year : save.date.year - 1);
   const nets = mayDecisions(ctx, save, year), later = mayDecisions(ctx, save, year + 1).length > 0;
-  const lines = (l: MayShow[], none: string) => l.length ? l.map((s) => <div key={s.title} className={s.mine ? 'mine' : ''}><b>{s.title}</b> <span className="sub">{ctx.db.studios[s.studioId]?.shortName ?? 'independent'}{s.seasons ? `, ${s.seasons} season${s.seasons === 1 ? '' : 's'}` : ''}</span></div>) : <span className="sub">{none}</span>;
+  const lines = (l: MayShow[], none: string) => l.length ? l.map((s) => <div key={s.title} className={s.mine ? 'mine' : ''}><b>{s.title}</b> <span className="sub">{ctx.db.studios[s.studioId]?.shortName ?? 'independent'}{s.seasons ? `, ${s.seasons} season${s.seasons === 1 ? '' : 's'}` : ''}{s.note && <>, {s.note === 'last' ? 'one last short season' : s.note === 'two' ? 'two more ordered' : 'ended as planned'}</>}</span></div>) : <span className="sub">{none}</span>;
   return <section className="maypage">
     <div className="maybar"><h2>May {year}: the networks decide</h2><span className="calyear"><button className="h-btn ghost" aria-label="Year before" disabled={year <= save.startYear - 5} onClick={() => setYear(year - 1)}>←</button><button className="h-btn ghost" aria-label="Year after" disabled={!later} onClick={() => setYear(year + 1)}>→</button></span></div>
     <table className="h-table maytable"><thead><tr><th>Network</th><th>Coming back</th><th>Cancelled</th><th>New this autumn</th></tr></thead><tbody>

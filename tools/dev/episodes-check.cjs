@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 // Asking for a number of episodes, the answer, another network, and a goodbye season, in a browser.
 //   node tools/dev/episodes-check.cjs [url] [screenshot folder]
-const url = (process.argv[2] ?? 'http://localhost:5173/') + '?set=tv.asks.enabled=true&set=tv.farewell.enabled=true&set=tv.backNine.enabled=true';
+const url = (process.argv[2] ?? 'http://localhost:5173/');
 const out = (process.argv[3] ?? 'reports/screens') + '/';
 require('fs').mkdirSync(out, { recursive: true });
 (async () => {
