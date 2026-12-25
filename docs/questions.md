@@ -252,7 +252,10 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 - **Gentler numbers tested, not applied:** `thin` 1.5 to 1.2, `patience.low.per10` 1 to 0.6, `patience.middle.per10` 0.5 to 0.3.
   300 paired games: casual choices still cost $96M (±49M) from 1985 and $416M (±177M) in the 2008 mod.
   Always short: -$104M (±48M), was -$177M. On single films a little over half the cost is reviews and about 40% the
-  budget, but full games lose about three times as much. Being measured: the shoot, the budget and the reviews taken out one at a time.
+  budget, but full games lose about three times as much.
+- **Where the career cost comes from** (300 more paired games from 1985, gentler numbers, one cost removed at a time, against casual choices with
+  all of them): reviews +$74M (±43M), budget -$17M (±39M), shoot -$22M (±44M). The weaker reviews are nearly all of it.
+- **Being tested:** the first 10 minutes either way play exactly as the usual length (no cost, no saving), and only minutes beyond that count, at the gentler numbers.
   Making the first 15 minutes nearly free was tried on single films and dropped: always going a little short then paid.
 
 ## 19. Television at small studios: finished
