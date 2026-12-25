@@ -207,3 +207,8 @@ five stars costs like an event film and opens like a small one.
   shrinks every film with a cheap cast by about 13%. Only films whose fees come near the whole script budget gain (about a quarter).
   **Now being measured:** the same rule without the shrinking, so dear casts add size and nothing else changes, from 45% and from 35%.
   **Small parts rule:** no effect on money here; not measured in the base game yet.
+
+## 18. Lengths of films and seasons
+
+`docs/proposals/lengths.md`, nothing built. Build it? And its three questions: may a network's "no" cost you the show (suggestion: no),
+back nine for every new broadcast show (suggestion: yes, if the test is good), real running times in the 2008 mod (suggestion: yes).
