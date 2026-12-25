@@ -210,4 +210,11 @@ five stars costs like an event film and opens like a small one.
 
 ## 18. Lengths of films and seasons
 
-`docs/proposals/lengths.md`, approved. Film length is built and off; 300 paired games are running from 1985, 2005 and 2008.
+`docs/proposals/lengths.md`, approved. All of it is built and off, and being measured over 300 paired games: film length from 1985, 2005 and 2008;
+asking for episodes and the three renewal rules at a major in 1985 and 2008 and at an indie.
+
+First results for single shows (about 200 to 390 shows each, one network, paired dice; not a decision yet):
+
+- **Back nine, judged like a renewal:** about 1 show in 4 stops at 13; −$1.5M a show (give or take 1.3) from 1985.
+- **Goodbye season:** costs $0.7M to $1.3M a show from 1985. It buys a proper ending, not profit.
+- **Two seasons at once:** no difference beyond the noise.

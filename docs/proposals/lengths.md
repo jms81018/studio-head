@@ -1,6 +1,7 @@
 # Proposal: how long films and seasons are
 
-> Status: **approved (owner), in the order L1, L2, L3. L1 built, switched off (`length.enabled`), being measured.** Nothing that
+> Status: **approved (owner), in the order L1, L2, L3. All three built and switched off: `length.enabled`, `tv.asks.enabled`,
+> `tv.backNine.enabled`, `tv.farewell.enabled`, `tv.twoSeasons.enabled`. Being measured.** Nothing that
 > moves money is switched on without 300 or more paired games and the owner's yes.
 
 **The rule for all of it:** the usual length plays exactly as today, to the dollar. Any other length is a trade, not a bonus.
@@ -50,20 +51,23 @@ keen it is (the pilot, or last season's viewers):
 | Your number | The network's answer |
 |---|---|
 | Within 2 of theirs (4 if they are delighted) | Yes |
-| Further off, and they like the show | A number in between. Take it or leave it |
-| Further off, and they are unsure | No: their number or nothing |
+| Further off, and they like the show | Halfway between |
+| Further off, and they are unsure | Their own number |
 
-Asking never kills a show. If you refuse their number, you can offer the show to one other network, as now.
+**Asking never costs you the show.** Their order stands. Before the season shoots you can ask one other network at a time for your number: it answers
+in 2 weeks, and the show only moves if it does better.
 
 | | Fewer episodes | More episodes |
 |---|---|---|
-| **Cost** | Smaller total bill, but each episode costs more (13 instead of 22: about +8%), because sets and cast deals are spread thinner | Bigger bill, each episode slightly cheaper |
+| **Cost** | Each episode costs more (13 instead of 22: +8%) | The same per episode |
 | **Network money** | Same fee per episode, so less in total | More in total |
-| **Quality** | Better (13 instead of 22: about +2 points) | A little worse |
+| **Quality** | Better: +4 points for half as many (13 instead of 22: +3) | Worse: −12 points for twice as many (17 instead of 13: −5) |
 | **Cast** | Booked for fewer weeks, so free for films | Tied up longer |
-| **Reruns** | Further away: 13 a year needs 7 seasons, and shows tire after season 3 | Slightly closer: 24 a year still needs 4 seasons |
+| **Reruns** | Further away | Closer |
 
-The higher cost per episode matters. Most episodes lose money when they air, so without it a short season would simply be the better choice.
+**Changed after the approval.** In a first test of single shows, the plan's numbers made 24 episodes the best answer everywhere on cable and premium.
+Stretched seasons now lose more quality and save nothing. The best number is then the usual 22 on broadcast and about 16 to 19 on cable and premium. Short
+seasons earn less, and buy quality and a cast that is free sooner.
 
 ## 3. Renewals: the network keeps deciding
 
@@ -86,13 +90,13 @@ The higher cost per episode matters. Most episodes lose money when they air, so 
 
 **What I would add**
 
-| Idea | How it works | Worth it? |
-|---|---|---|
-| **Back nine** | A new broadcast show is ordered for 13. Around episode 8 the network adds 9 more, stays at 13, or pulls it | Yes. A weak first season costs less, and autumn gets a second big moment |
-| **Short final season** | When a show with 3 or more seasons is cancelled, you can ask for 6 to 13 episodes to end it. The better it did, the likelier the yes. It counts as a planned ending: better rerun money, and perhaps the last episodes to reach 88 | Yes |
-| **Multi season pickup** | From season 2, a network delighted with a show may order two seasons at once. You are safe from cancellation, but the fee is fixed and you can't take the show elsewhere or end it early | Yes, but rare: about 1 renewal in 10 |
+| Idea | As built |
+|---|---|
+| **Back nine** | A new broadcast show starts with 13. After episode 8 the network orders the other 9 or leaves it at 13, judged as it judges a renewal. About one new show in four stops at 13 |
+| **Short final season** | A show cancelled by its network after 3 or more seasons has an even chance of an offer of half its usual season (6 to 13 episodes). You have 4 weeks to say yes. It counts as a planned ending |
+| **Two seasons at once** | From season 2, a hit well over what its network needs has about a one in three chance of two seasons in one go. The second is safe whatever the ratings do |
 
-Rivals' shows would follow the same rules. That is information only and moves no money.
+Rivals' shows don't follow these rules yet. That is information only and moves no money.
 
 ## 4. What changes in the economy
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { episodeCost, episodeFee, fromAbsWeek, liveShows, networksOn, pilotCost, playContext, regularOptions, regularsCost, rerunOutlook, seasonOf, showCap, showConcepts, showMood, showProblems, showrunners, tvOn, viewersOf, type Show } from '../../../engine';
+import { absWeek, askNote, asksOn, episodeCost, episodeFee, fullOrder, tryProblem, usualOrder, fromAbsWeek, liveShows, networksOn, pilotCost, playContext, regularOptions, regularsCost, rerunOutlook, seasonOf, showCap, showConcepts, showMood, showProblems, showrunners, tvOn, viewersOf, type Show } from '../../../engine';
 import { dateLabel, money } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { PersonLink } from './Talent';
@@ -19,6 +19,26 @@ function Levels({ show }: { show: Show }) {
     <line x1="0" x2={n * 10} y1={40 - 40 / top} y2={40 - 40 / top} vectorEffect="non-scaling-stroke" />
     {l.map((v, i) => <rect key={i} x={i * 10 + 1} width="8" y={40 - (v / top) * 40} height={(v / top) * 40} className={v >= 1 ? 'up' : 'down'} />)}
   </svg>;
+}
+
+/** How many episodes to ask for: the network's usual, or a number of ours. */
+function AskFor({ networkId, value, change, label }: { networkId: string; value: number | undefined; change: (n: number | undefined) => void; label: string }) {
+  const g = useGame(), ctx = playContext(ctxOf(g)!, g.save!), c = ctx.cfg.tv.asks, usual = usualOrder(ctx, networkId);
+  if (!asksOn(ctx)) return null;
+  return <label title={value === undefined ? undefined : askNote(ctx, networkId, value)}>{label} <select value={value ?? ''} onChange={(e) => change(e.target.value ? Number(e.target.value) : undefined)}>
+    <option value="">Their usual, {usual}</option>{Array.from({ length: c.max - c.min + 1 }, (_, i) => c.min + i).map((n) => <option key={n} value={n}>{n} episodes</option>)}</select></label>;
+}
+
+/** The network ordered another number than we asked for: take it, or ask elsewhere. */
+function Haggle({ show, run }: { show: Show; run: (f: () => void) => void }) {
+  const g = useGame(), ctx = playContext(ctxOf(g)!, g.save!), save = g.save!, x = seasonOf(show);
+  const [to, setTo] = useState('');
+  if (x?.asked === undefined || show.state !== 'ordered') return null;
+  if (show.trying) return <p>{ctx.db.networks[show.trying.networkId]?.name} answers by {dateLabel(fromAbsWeek(show.trying.week))}. The order for {x.order} stands meanwhile.</p>;
+  if (tryProblem(ctx, save, show)) return null;
+  return <><p>We asked for {x.asked}, they ordered {x.order}. Their order stands unless another network does better.</p>
+    <select aria-label={`Ask another network about ${show.title}`} value={to} onChange={(e) => setTo(e.target.value)}><option value="">Ask another network…</option>{networksOn(ctx, save.date.year).filter((o) => !tryProblem(ctx, save, show, o.id)).map((o) => <option key={o.id} value={o.id}>{o.name}, usually {usualOrder(ctx, o.id)}</option>)}</select>
+    <button type="button" disabled={!to} onClick={() => run(() => { g.tv({ do: 'try', id: show.id, networkId: to }); setTo(''); })}>Ask for {x.asked}</button></>;
 }
 
 /** What an episode loses today beside what reruns should pay for it later. */
@@ -61,16 +81,20 @@ export function ShowsPage() {
           <div className="showbody">
             <table className="kv"><tbody>
               <tr><td>{n.shortName ?? n.name}</td><td className={/delighted|happy/.test(mood) ? 'good' : /cancel|down/.test(mood) ? 'bad' : ''}>{mood}</td></tr>
-              {s.state === 'pilot' || s.state === 'waiting' ? <tr><td>Answer by</td><td>{dateLabel(fromAbsWeek(s.answer!))}</td></tr> : x.order > 0 && <tr><td>Season {x.n}</td><td>{x.level.length ? `episode ${x.level.length} of ${x.order}` : `starts ${dateLabel(fromAbsWeek(x.start))}`}</td></tr>}
+              {s.state === 'pilot' || s.state === 'waiting' ? <tr><td>Answer by</td><td>{dateLabel(fromAbsWeek(s.answer!))}</td></tr> : x.order > 0 && <tr><td>Season {x.n}</td><td>{x.level.length ? `episode ${x.level.length} of ${x.order}${x.full && !x.settled ? `, ${x.full - x.order} more if it catches on` : ''}` : `starts ${dateLabel(fromAbsWeek(x.start))}`}</td></tr>}
               {last !== undefined && <tr><td>Last episode</td><td>{watching === undefined ? 'they won’t say' : `${watching.toFixed(1)}M watching`}</td></tr>}
               <tr><td>Episodes made</td><td>{s.made}{s.made < ctx.cfg.tv.reruns.from ? `, reruns from ${ctx.cfg.tv.reruns.from}` : ', in reruns'}</td></tr>
-              <tr><td>An episode costs</td><td>{money(episodeCost(ctx, s, year) + regularsCost(ctx, s, save.date))}, they pay {money(episodeFee(ctx, s, year))}</td></tr>
-              <RerunRows show={s} each={episodeFee(ctx, s, year) - episodeCost(ctx, s, year) - regularsCost(ctx, s, save.date)} />
+              <tr><td>An episode costs</td><td>{money(episodeCost(ctx, s, year, fullOrder(x)) + regularsCost(ctx, s, save.date))}, they pay {money(episodeFee(ctx, s, year))}</td></tr>
+              <RerunRows show={s} each={episodeFee(ctx, s, year) - episodeCost(ctx, s, year, fullOrder(x)) - regularsCost(ctx, s, save.date)} />
             </tbody></table>
             <div>{ctx.cfg.tv.kinds[n.kind]!.secret ? <p className="sub">The network keeps the figures to itself.</p> : <Levels show={s} />}
               <p>{s.regulars.map((id, i) => <span key={id}>{i ? ', ' : ''}<PersonLink id={id} />{s.characters?.[id] && <span className="sub"> as {poolCharacter(ctx, save, s.characters[id]!)?.name}</span>}</span>)}{(() => { const rest = (s.planId ? ctx.db.shows[s.planId]?.cast ?? [] : []).filter((c) => !c.personId || !s.regulars.includes(c.personId)).map((c) => c.name); return rest.length ? <span className="sub">{s.regulars.length ? ', ' : ''}{rest.join(', ')}</span> : null; })()}{s.runnerId && <span className="sub">. Run by {(() => { const p = ctx.db.executives[s.runnerId]; return p ? `${p.name.first} ${p.name.last}` : 'nobody'; })()}</span>}</p>
               <p className="sub">{s.premise}</p><Moments show={s} run={run} /></div>
             <div className="showdo">
+              <Haggle show={s} run={run} />
+              {s.state === 'passed' && s.farewell && <button type="button" className="primary" disabled={absWeek(save.date) > s.farewell.week} onClick={() => run(() => g.tv({ do: 'farewell', id: s.id }))}>{absWeek(save.date) > s.farewell.week ? 'The goodbye offer has lapsed' : `Take ${s.farewell.order} last episodes, by ${dateLabel(fromAbsWeek(s.farewell.week))}`}</button>}
+              {s.sure && <p className="sub">The season after this one is already ordered.</p>}
+              {s.state !== 'passed' && !s.ending && <AskFor networkId={s.networkId} value={s.ask} label={s.state === 'pilot' ? 'Ask for' : 'Next season, ask for'} change={(n) => run(() => g.tv({ do: 'ask', id: s.id, ...(n === undefined ? {} : { n }) }))} />}
               {s.state === 'passed' && !s.moved && <><select aria-label={`Offer ${s.title} to`} value={to} onChange={(e) => setTo(e.target.value)}><option value="">Another network…</option>{networksOn(ctx, year).filter((o) => o.id !== s.networkId).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
                 <button type="button" disabled={!to} onClick={() => run(() => { g.tv({ do: 'shop', id: s.id, networkId: to }); setTo(''); })}>Offer it</button></>}
               {(s.state === 'passed' || s.state === 'pilot') ? <button type="button" onClick={() => run(() => g.tv({ do: 'end', id: s.id, on: true }))}>Let it go</button>
@@ -186,6 +210,7 @@ function PilotForm({ close }: { close: () => void }) {
   const [runnerId, setRunner] = useState('');
   const [cast, setCast] = useState<string[]>(() => planCast(ctx, save, ideas[0]?.planId));
   const [scale, setScale] = useState(1);
+  const [ask, setAsk] = useState<number>();
   const [as, setAs] = useState<Record<string, string>>({});
   const [by, setBy] = useState<'fit' | 'draw' | 'fee'>('fit');
   const [error, setError] = useState('');
@@ -194,10 +219,10 @@ function PilotForm({ close }: { close: () => void }) {
   const shown = [...options].sort((a, b) => (by === 'fee' ? a.fee - b.fee : b[by] - a[by])).slice(0, 60);
   if (!concept) return <p className="h-empty">No ideas on the desk. New ones come each quarter. <button type="button" onClick={close}>Close</button></p>;
   const people = showCharacters(ctx, save), parts = Object.fromEntries(cast.flatMap((id) => (as[id] ? [[id, as[id]!]] : [])));
-  const n = { concept, networkId, ...(runnerId ? { runnerId } : {}), regulars: cast, characters: parts, scale };
+  const n = { concept, networkId, ...(runnerId ? { runnerId } : {}), regulars: cast, characters: parts, scale, ...(ask === undefined ? {} : { ask }) };
   const problems = showProblems(ctx, save, n), max = ctx.cfg.tv.regulars;
   const draft = { networkId, minutes: concept.minutes, scale, price: 1, regulars: cast, seasons: [] };
-  const cost = episodeCost(ctx, draft, save.date.year) + regularsCost(ctx, draft, save.date);
+  const cost = episodeCost(ctx, draft, save.date.year, ask) + regularsCost(ctx, draft, save.date);
   return (
     <section className="panel pilotform"><h2>A new pilot</h2>
       <div className="pilotcols">
@@ -222,7 +247,8 @@ function PilotForm({ close }: { close: () => void }) {
           <h3>The deal</h3>
           <label>Network <select value={networkId} onChange={(e) => setNetwork(e.target.value)}>{nets.map((x) => <option key={x.id} value={x.id}>{x.name}, {ctx.cfg.tv.kinds[x.kind]!.order} episodes</option>)}</select></label>
           <label>Showrunner <select value={runnerId} onChange={(e) => setRunner(e.target.value)}><option value="">The writers’ room</option>{showrunners(ctx, save).map((r) => <option key={r.person.id} value={r.person.id} disabled={r.busy}>{r.person.name.first} {r.person.name.last}{r.busy ? ' (busy)' : r.known ? `, ran a show for us: ${grade(r.known)}` : ''}</option>)}</select></label>
-          <label>Budget <select value={scale} onChange={(e) => setScale(Number(e.target.value))}><option value={0.8}>Tight</option><option value={1}>Usual</option><option value={1.3}>Generous</option></select></label>
+          <div className={asksOn(ctx) ? 'pilotpair' : undefined}><AskFor networkId={networkId} value={ask} change={setAsk} label="Ask for" /><label>Budget <select value={scale} onChange={(e) => setScale(Number(e.target.value))}><option value={0.8}>Tight</option><option value={1}>Usual</option><option value={1.3}>Generous</option></select></label></div>
+          {asksOn(ctx) && ask !== undefined && <p className="sub">{askNote(ctx, networkId, ask)}</p>}
           {cast.map((id) => { const a = ctx.db.actors[id]!; return <label key={id}>{a.name.first} {a.name.last} plays <select value={as[id] ?? ''} onChange={(e) => setAs({ ...as, [id]: e.target.value })}><option value="">Someone new</option>{people.filter((c) => c.id === as[id] || !Object.values(parts).includes(c.id)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>; })}
           {problems.map((x) => <p key={x} className="bad">{x}</p>)}{error && <p role="alert" className="bad">{error}</p>}
           <div className="row"><button type="button" className="primary" disabled={problems.length > 0} onClick={() => { try { g.tv({ do: 'pilot', show: n }); close(); } catch (e) { setError((e as Error).message); } }}>Shoot the pilot</button><button type="button" onClick={close}>Not now</button></div>

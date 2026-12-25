@@ -28,6 +28,14 @@ export interface Season {
   n: number;
   /** Episodes ordered, and the week the first one airs. */
   order: number; start: number;
+  /** What we asked for, when the network ordered something else. */
+  asked?: number;
+  /** A new broadcast show gets 13 first: what the season comes to with the back nine. */
+  full?: number;
+  /** The network has said yes or no to the rest. */
+  settled?: true;
+  /** Quality this season has from its number of episodes. */
+  extra?: number;
   /** How good it is (hidden while it runs). */
   quality: number;
   /** Viewers of each episode so far, as a share of what the network expects (1 = as hoped). */
@@ -70,10 +78,18 @@ export interface Show {
   /** Episodes already sold for reruns. */
   sold: number;
   made: number;
+  /** Episodes a season we ask for. Left out: whatever the network usually orders. */
+  ask?: number;
+  /** Another network is thinking about our number, and answers in this week. The order we have stands meanwhile. */
+  trying?: { networkId: string; week: number };
+  /** Cancelled, but its network would pay for a short last season, if we say so by this week. */
+  farewell?: { order: number; week: number };
+  /** The season after this one is ordered already. */
+  sure?: true;
 }
 export interface TvState { shows: Show[]; next: number; flows: { week: number; amount: number; showId: string }[]; /** Showrunners whose worth you have seen. */ known: string[] }
 export interface TvNote { showId: string; title: string; body: string; attention: boolean; headline?: { key: string; vars: Record<string, string> } }
-export interface NewShow { concept: ShowConcept; networkId: string; runnerId?: string; regulars: string[]; characters?: Record<string, string>; scale: number }
+export interface NewShow { concept: ShowConcept; networkId: string; runnerId?: string; regulars: string[]; characters?: Record<string, string>; scale: number; ask?: number }
 
 export const tvOn = (ctx: SimContext) => ctx.cfg.tv.enabled && Object.keys(ctx.db.networks).length > 0;
 export const networksOn = (ctx: SimContext, year: number): Network[] => Object.values(ctx.db.networks).filter((n) => n.from <= year && (n.to ?? 9999) >= year);
@@ -82,6 +98,20 @@ export const showCap = (ctx: SimContext, play: PlaySave): number => ctx.cfg.tv.m
 const kindOf = (ctx: SimContext, n: Network) => ctx.cfg.tv.kinds[n.kind]!;
 const network = (ctx: SimContext, s: Pick<Show, 'networkId'>) => ctx.db.networks[s.networkId]!;
 export const seasonOf = (s: Show): Season | undefined => s.seasons.at(-1);
+export const asksOn = (ctx: SimContext): boolean => ctx.cfg.tv.asks.enabled;
+/** What a network says to our number: yes when it is near its own or it loves the show, halfway when it is keen, else its own. */
+export function orderFor(ctx: SimContext, usual: number, ask: number | undefined, keen: number): number {
+  const c = ctx.cfg.tv.asks;
+  if (ask === undefined || !asksOn(ctx) || Math.abs(ask - usual) <= (keen >= 2 ? c.yesLoved : c.yes)) return asksOn(ctx) ? ask ?? usual : usual;
+  return keen >= 1 ? Math.round((ask + usual) / 2) : usual;
+}
+/** A short season spreads its sets and crew over fewer episodes. A long one saves nothing: they are built and paid by the week. */
+const orderCost = (ctx: SimContext, usual: number, order: number) => Math.max(1, Math.pow(usual / order, ctx.cfg.tv.asks.cost));
+/** Quality points from the number of episodes: writers with fewer to fill do better, and stretching a story hurts more. */
+export const orderPoints = (ctx: SimContext, usual: number, order: number): number => (asksOn(ctx) ? (order > usual ? ctx.cfg.tv.asks.stretch : ctx.cfg.tv.asks.quality) * Math.log2(usual / order) : 0);
+export const usualOrder = (ctx: SimContext, networkId: string): number => kindOf(ctx, ctx.db.networks[networkId]!).order;
+/** Episodes the season was planned for, the back nine included. */
+export const fullOrder = (x: Season): number => x.full ?? x.order;
 export const episodesMade = (s: Show): number => s.made;
 
 // ─── What you can make ──────────────────────────────────────────────────────
@@ -129,9 +159,9 @@ const starExtra = (ctx: SimContext, id: string, date: GameDate) => 1 + Math.max(
 /** What a regular earns an episode, in season `n`. */
 export const regularFee = (ctx: SimContext, personId: string, date: GameDate, n = 1): number =>
   Math.round(marketFee(ctx, personId, date) * ctx.cfg.tv.regularShare * starExtra(ctx, personId, date) * Math.pow(1 + ctx.cfg.tv.raise, n - 1));
-/** Making one episode, the regulars apart. */
-export const episodeCost = (ctx: SimContext, s: Pick<Show, 'networkId' | 'minutes' | 'scale'>, year: number): number =>
-  Math.round(convertMoney(ctx.cfg, ctx.cfg.tv.episode[s.minutes === 30 ? 'half' : 'hour'] * kindOf(ctx, network(ctx, s)).cost * s.scale, 1985, year, 'productionCost'));
+/** Making one episode, the regulars apart. A season shorter than the network's usual spreads its sets and crew over fewer episodes. */
+export const episodeCost = (ctx: SimContext, s: Pick<Show, 'networkId' | 'minutes' | 'scale'>, year: number, order?: number): number =>
+  Math.round(convertMoney(ctx.cfg, ctx.cfg.tv.episode[s.minutes === 30 ? 'half' : 'hour'] * kindOf(ctx, network(ctx, s)).cost * s.scale, 1985, year, 'productionCost') * (order && asksOn(ctx) ? orderCost(ctx, kindOf(ctx, network(ctx, s)).order, order) : 1));
 export const episodeFee = (ctx: SimContext, s: Pick<Show, 'networkId' | 'minutes' | 'price'>, year: number): number =>
   Math.round(episodeCost(ctx, { ...s, scale: 1 }, year) * kindOf(ctx, network(ctx, s)).pays * s.price);
 export const regularsCost = (ctx: SimContext, s: Pick<Show, 'regulars' | 'seasons'>, date: GameDate): number =>
@@ -190,7 +220,7 @@ export function makePilot(ctx: SimContext, src: PlaySave, n: NewShow): PlaySave 
   const play = copy(src), now = absWeek(play.date), tv = play.tv!;
   play.bookings = [...play.bookings];
   const show: Show = { id: `tv${tv.next++}`, ...(n.concept.planId ? { planId: n.concept.planId } : {}), title: n.concept.title, genre: n.concept.genre, minutes: n.concept.minutes, premise: n.concept.premise, networkId: n.networkId, ...(n.runnerId ? { runnerId: n.runnerId } : {}),
-    regulars: n.regulars, ...(n.characters && Object.keys(n.characters).length ? { characters: Object.fromEntries(Object.entries(n.characters).filter(([p]) => n.regulars.includes(p))) } : {}), scale: n.scale, state: 'pilot', answer: answerWeek(ctx, ctx.db.networks[n.networkId]!, now + ctx.cfg.tv.pilot.weeks), seasons: [], price: 1, sold: 0, made: 0 };
+    regulars: n.regulars, ...(n.characters && Object.keys(n.characters).length ? { characters: Object.fromEntries(Object.entries(n.characters).filter(([p]) => n.regulars.includes(p))) } : {}), scale: n.scale, ...(n.ask && asksOn(ctx) ? { ask: n.ask } : {}), state: 'pilot', answer: answerWeek(ctx, ctx.db.networks[n.networkId]!, now + ctx.cfg.tv.pilot.weeks), seasons: [], price: 1, sold: 0, made: 0 };
   money(play, -pilotCost(ctx, { ...n, minutes: n.concept.minutes }, play.date));
   // The first season's quality is settled when the pilot is shot; the concept's worth goes with it.
   show.seasons = [{ n: 1, order: 0, start: 0, quality: quality(ctx, play, show, conceptWorth(play, n.concept), 1), level: [], cost: 0, income: 0 }];
@@ -213,16 +243,18 @@ function quality(ctx: SimContext, play: PlaySave, s: Show, concept: number, n: n
 /** The next season: near the last one, tiring with age. */
 function nextQuality(ctx: SimContext, play: PlaySave, s: Show): number {
   const c = ctx.cfg.tv.quality, last = seasonOf(s)!, n = last.n + 1;
-  return clamp(last.quality + new Rng(`${play.saveSeed}:tvq:${s.id}:${n}`).normal(n === 2 ? 1 : 0, c.seasonSd) - (n > c.tiresAfter ? c.tires : 0) + (s.shift ?? 0), 5, 98);
+  return clamp(last.quality - (last.extra ?? 0) + new Rng(`${play.saveSeed}:tvq:${s.id}:${n}`).normal(n === 2 ? 1 : 0, c.seasonSd) - (n > c.tiresAfter ? c.tires : 0) + (s.shift ?? 0), 5, 98);
 }
 
-function startSeason(ctx: SimContext, play: PlaySave, s: Show, q: number) {
+function startSeason(ctx: SimContext, play: PlaySave, s: Show, q: number, keen = 0, set?: number) {
   const now = absWeek(play.date), k = kindOf(ctx, network(ctx, s)), n = s.state === 'pilot' || s.state === 'passed' ? 1 : seasonOf(s)!.n + 1;
   const start = k.may ? absWeek({ year: play.date.year, week: ctx.cfg.tv.fall }) : now + k.wait;
-  const season: Season = { n, order: k.order, start, quality: q, level: [], cost: 0, income: 0 };
+  const agreed = set ?? orderFor(ctx, k.order, s.ask, keen), nine = ctx.cfg.tv.backNine, half = nine.enabled && n === 1 && k.may && agreed > nine.first;
+  const order = half ? nine.first : agreed, extra = set ? 0 : orderPoints(ctx, k.order, agreed);
+  const season: Season = { n, order, start, quality: extra ? clamp(q + extra, 5, 98) : q, level: [], cost: 0, income: 0, ...(extra ? { extra } : {}), ...(asksOn(ctx) && s.ask !== undefined && s.ask !== agreed && !set ? { asked: s.ask } : {}), ...(half ? { full: agreed } : {}) };
   s.seasons = n === 1 ? [season] : [...s.seasons, season];
   s.state = 'ordered'; delete s.answer; delete s.shift;
-  book(play, s, start - ctx.cfg.tv.shootAhead, start + k.order + 2);
+  book(play, s, start - ctx.cfg.tv.shootAhead, start + agreed + 2);
 }
 
 /** Viewers of an episode in millions, from its level. Undefined where the network keeps the figures. */
@@ -287,7 +319,57 @@ export function shopShow(ctx: SimContext, src: PlaySave, id: string, networkId: 
   const play = copy(src), s = play.tv!.shows.find((x) => x.id === id);
   if (!s || s.state !== 'passed' || s.moved) throw new Error('That show has nowhere left to go.');
   if (networkId === s.networkId || !networksOn(ctx, play.date.year).some((n) => n.id === networkId)) throw new Error('Pick another network.');
+  delete s.farewell;
   s.networkId = networkId; s.moved = true; s.state = s.made ? 'waiting' : 'pilot'; s.answer = absWeek(play.date) + 4;
+  return play;
+}
+
+// ─── How many episodes (docs/proposals/lengths.md, L2) ──────────────────────
+
+/** Ask for this many episodes from the next order on. Nothing: whatever the network usually orders. */
+export function askEpisodes(ctx: SimContext, src: PlaySave, id: string, n: number | undefined): PlaySave {
+  const play = copy(src), s = play.tv!.shows.find((x) => x.id === id), c = ctx.cfg.tv.asks;
+  if (!s || s.state === 'over' || !asksOn(ctx)) throw new Error('There is nothing to ask for.');
+  if (n !== undefined && (!Number.isInteger(n) || n < c.min || n > c.max)) throw new Error(`Ask for ${c.min} to ${c.max} episodes.`);
+  if (n === undefined) delete s.ask; else s.ask = n;
+  return play;
+}
+/** What a number of ours would do, in words. */
+export function askNote(ctx: SimContext, networkId: string, n: number): string {
+  const usual = usualOrder(ctx, networkId), c = ctx.cfg.tv.asks;
+  if (n === usual) return 'What they usually order.';
+  const cost = Math.round((orderCost(ctx, usual, n) - 1) * 100), q = orderPoints(ctx, usual, n), far = Math.abs(n - usual);
+  return [far <= c.yes ? 'They will say yes' : far <= c.yesLoved ? 'They say yes if they love it' : 'They have to be keen to meet us halfway', cost ? `an episode costs ${cost > 0 ? '+' : '−'}${Math.abs(cost)}%` : '',
+    Math.abs(q) >= 0.5 ? `quality about ${q > 0 ? '+' : '−'}${Math.abs(q).toFixed(0)}` : '', n < usual ? 'the cast is free sooner, and reruns are further off' : 'reruns come sooner'].filter(Boolean).join(' · ') + '.';
+}
+/** Take the short last season its network offered with the cancellation. It ends on our terms. */
+export function takeFarewell(ctx: SimContext, src: PlaySave, id: string): PlaySave {
+  const play = copy(src), s = play.tv!.shows.find((x) => x.id === id);
+  if (!s?.farewell || s.state !== 'passed' || absWeek(play.date) > s.farewell.week) throw new Error('That offer is gone.');
+  const { order } = s.farewell;
+  delete s.farewell;
+  s.state = 'waiting'; s.ending = true; play.bookings = [...play.bookings];
+  startSeason(ctx, play, s, nextQuality(ctx, play, s), 0, order);
+  return play;
+}
+/** Why another network can't be asked for our number now, or nothing if it can. */
+export function tryProblem(ctx: SimContext, play: PlaySave, s: Show, networkId?: string): string | undefined {
+  const x = seasonOf(s), now = absWeek(play.date), c = ctx.cfg.tv;
+  if (!asksOn(ctx) || s.state !== 'ordered' || x?.asked === undefined) return 'Its network said yes to our number.';
+  if (s.trying) return 'Another network is thinking it over.';
+  if (now + c.asks.weeks > x.start - c.shootAhead) return 'It is too late: the season is about to shoot.';
+  if (networkId === undefined) return undefined;
+  const n = networksOn(ctx, play.date.year).find((o) => o.id === networkId);
+  if (!n || n.id === s.networkId) return 'Pick another network.';
+  if (kindOf(ctx, n).may && now + c.asks.weeks > absWeek({ year: play.date.year, week: c.fall }) - c.shootAhead) return 'Its autumn is already set.';
+  return undefined;
+}
+/** Take our number to another network. The order we have stands until it answers, and after it if it says no. */
+export function tryNetwork(ctx: SimContext, src: PlaySave, id: string, networkId: string): PlaySave {
+  const play = copy(src), s = play.tv!.shows.find((x) => x.id === id);
+  const problem = s ? tryProblem(ctx, play, s, networkId) : 'No such show.';
+  if (problem) throw new Error(problem);
+  s!.trying = { networkId, week: absWeek(play.date) + ctx.cfg.tv.asks.weeks };
   return play;
 }
 
@@ -328,7 +410,7 @@ export function reviveShow(ctx: SimContext, src: PlaySave, id: string, networkId
   s.regulars = s.regulars.filter((x) => !q.missing.includes(x));
   if (s.characters) s.characters = Object.fromEntries(Object.entries(s.characters).filter(([p]) => s.regulars.includes(p)));
   Object.assign(s, { networkId, state: 'waiting', answer: absWeek(play.date) + 4, revived: true, moved: true });
-  delete s.why; delete s.ending;
+  delete s.farewell; delete s.sure; delete s.why; delete s.ending;
   money(play, -q.cost);
   return play;
 }
@@ -341,6 +423,16 @@ export function filmOfShow(ctx: SimContext, src: PlaySave, id: string, scope: Co
   showIn(play, id).film = true;
   return play;
 }
+
+/** What a network makes of a pilot: over `pick.need` it orders the show. */
+function pilotRead(ctx: SimContext, play: PlaySave, s: Show, q: number, n: Network, dice: Rng): number {
+  const c = ctx.cfg.tv, lead = ctx.db.actors[s.regulars[0]!];
+  return q + dice.normal(0, c.pick.sd) + (n.tastes[s.genre] ?? 0) * c.pick.taste + ((lead ? drawOf(ctx, lead, play.date) : 40) - 50) * c.pick.draw;
+}
+/** 0: it will do. 1: keen. 2: loves it. */
+const keenOn = (over: number, [keen, loved]: [number, number]) => (over >= loved ? 2 : over >= keen ? 1 : 0);
+const orderText = (s: Show) => { const x = seasonOf(s)!; return x.full ? `${x.order} episodes, and ${x.full - x.order} more if it catches on` : `${x.order} episodes`; };
+const haggle = (s: Show) => (seasonOf(s)!.asked === undefined ? '' : ` We asked for ${seasonOf(s)!.asked}. Do nothing to take their number, or try another network on the Shows page: this order stands meanwhile.`);
 
 // ─── The week ────────────────────────────────────────────────────────────────
 
@@ -359,20 +451,44 @@ export function tvWeek(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, '
     const over = (why: NonNullable<Show['why']>) => { s.state = 'over'; s.why = why; delete s.answer; play.bookings = play.bookings.flatMap((b) => (b.filmId !== s.id || b.to <= now ? [b] : b.from < now ? [{ ...b, to: now }] : [])); };
     if (n.to && n.to < y) { over('cancelled'); say(`${n.name} has closed`, `‘${s.title}’ goes with it.`); continue; }
     if ((s.state === 'pilot' || s.state === 'waiting') && now >= (s.answer ?? now)) {
-      const taste = (n.tastes[s.genre] ?? 0) * c.pick.taste;
       if (s.state === 'pilot') {
-        const lead = ctx.db.actors[s.regulars[0]!];
-        const read = season.quality + dice.normal(0, c.pick.sd) + taste + ((lead ? drawOf(ctx, lead, play.date) : 40) - 50) * c.pick.draw;
-        if (read >= c.pick.need) { startSeason(ctx, play, s, season.quality); say(`${n.name} orders ‘${s.title}’`, `${seasonOf(s)!.order} episodes, first one in ${fromAbsWeek(seasonOf(s)!.start).year === y ? 'the autumn' : 'the new year'}. They pay ${moneyText(episodeFee(ctx, s, y))} an episode; it costs us ${moneyText(episodeCost(ctx, s, y) + regularsCost(ctx, s, play.date))}.`, true, 'tv_ordered'); }
+        const read = pilotRead(ctx, play, s, season.quality, n, dice);
+        if (read >= c.pick.need) { startSeason(ctx, play, s, season.quality, keenOn(read - c.pick.need, c.asks.pilot)); say(`${n.name} orders ‘${s.title}’`, `${orderText(s)}, first one in ${fromAbsWeek(seasonOf(s)!.start).year === y ? 'the autumn' : 'the new year'}. They pay ${moneyText(episodeFee(ctx, s, y))} an episode; it costs us ${moneyText(episodeCost(ctx, s, y, fullOrder(seasonOf(s)!)) + regularsCost(ctx, s, play.date))}.${haggle(s)}`, true, 'tv_ordered'); }
         else if (s.moved) { over('passed'); say(`‘${s.title}’ is dead`, `${n.name} passed too. The pilot money is gone.`); }
         else { s.state = 'passed'; delete s.answer; say(`${n.name} passes on ‘${s.title}’`, 'You can offer the pilot to one other network, or let it go.'); }
         continue;
       }
       const avg = season.level.reduce((a, b) => a + b, 0) / Math.max(1, season.level.length);
       const p = 1 / (1 + Math.exp(-(avg - needOf(ctx, s) + (n.tastes[s.genre] ?? 0) * 0.005) * c.renew.steep));
-      if (dice.chance(p)) { startSeason(ctx, play, s, nextQuality(ctx, play, s)); say(`‘${s.title}’ is renewed`, `${n.name} wants season ${seasonOf(s)!.n}. The regulars get their raises.`, true, 'tv_renewed'); }
+      const yes = dice.chance(p) || s.sure === true, rare = new Rng(`${play.saveSeed}:tvorder:${s.id}:${season.n}`), two = c.twoSeasons;
+      delete s.sure;
+      if (yes) { const both = two.enabled && !s.ending && season.n >= two.from && avg - needOf(ctx, s) >= two.over && rare.chance(two.chance); startSeason(ctx, play, s, nextQuality(ctx, play, s), keenOn(avg - needOf(ctx, s), c.asks.renewal)); if (both) s.sure = true; say(both ? `‘${s.title}’ gets two more seasons` : `‘${s.title}’ is renewed`, `${n.name} wants season ${seasonOf(s)!.n}${both ? ` and season ${seasonOf(s)!.n + 1}, whatever the ratings do` : ''}${s.ask === undefined ? '' : `, ${orderText(s)}`}. The regulars get their raises.${haggle(s)}`, true, 'tv_renewed'); }
       else if (s.moved) { over('cancelled'); say(`‘${s.title}’ is finished`, `${n.name} says no. That was the last door.`, true, 'tv_cancelled'); }
+      else if (c.farewell.enabled && season.n >= c.farewell.seasons && rare.chance(c.farewell.chance)) {
+        s.state = 'passed'; delete s.answer;
+        s.farewell = { order: clamp(Math.round(k.order * c.farewell.share), c.farewell.min, c.farewell.max), week: now + c.farewell.weeks };
+        say(`${n.name} cancels ‘${s.title}’, but offers a goodbye`, `After ${season.n} seasons and ${s.made} episodes, they would pay for ${s.farewell.order} more to finish the story. Say yes on the Shows page within ${c.farewell.weeks} weeks, offer it to one other network, or let it go.`, true, 'tv_cancelled');
+      }
       else { s.state = 'passed'; delete s.answer; say(`${n.name} cancels ‘${s.title}’`, `After ${season.n} season${season.n === 1 ? '' : 's'} and ${s.made} episodes. You can offer it to one other network, or let it go.`, true, 'tv_cancelled'); }
+      continue;
+    }
+    if (s.trying && now >= s.trying.week) {
+      const o = ctx.db.networks[s.trying.networkId]!, ask = season.asked ?? season.order, q = season.quality - (season.extra ?? 0), before = s.seasons.at(-2);
+      delete s.trying;
+      // Judged as its own network would: a pilot on what they see, a running show on how it did.
+      const avg = before ? before.level.reduce((a, b) => a + b, 0) / Math.max(1, before.level.length) : 0;
+      const over = before ? avg - needOf(ctx, { ...s, networkId: o.id }) + (o.tastes[s.genre] ?? 0) * 0.005 : pilotRead(ctx, play, s, q, o, dice) - c.pick.need;
+      const theirs = orderFor(ctx, kindOf(ctx, o).order, ask, keenOn(over, before ? c.asks.renewal : c.asks.pilot));
+      if (o.to && o.to < y) say(`${o.name} is gone`, `‘${s.title}’ stays at ${n.name}, ${season.order} episodes.`);
+      else if (over < 0) say(`${o.name} says no to ‘${s.title}’`, `It stays at ${n.name}, which wants ${season.order} episodes.`);
+      else if (Math.abs(theirs - ask) >= Math.abs(fullOrder(season) - ask)) say(`${o.name} can’t do better for ‘${s.title}’`, `They would order ${theirs}. It stays at ${n.name}, which wants ${season.order}.`);
+      else {
+        play.bookings = play.bookings.filter((b) => b.filmId !== s.id || b.from <= now);
+        s.networkId = o.id;
+        if (before) { s.seasons = s.seasons.slice(0, -1); s.state = 'waiting'; } else s.state = 'pilot';
+        startSeason(ctx, play, s, q, keenOn(over, before ? c.asks.renewal : c.asks.pilot));
+        say(`‘${s.title}’ moves to ${o.name}`, `They ordered ${orderText(s)}, and pay ${moneyText(episodeFee(ctx, s, y))} an episode.`, true, 'tv_ordered');
+      }
       continue;
     }
     if (s.state === 'ordered' && now >= season.start) { s.state = 'air'; for (const x of keepPromises(play, s)) say(`‘${s.title}’ picks up where ‘${x.title}’ left off`, `Audiences were promised more: “${x.text}.” Now they have it.`, false, 'tv_kept'); }
@@ -386,10 +502,23 @@ export function tvWeek(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, '
     const big = airMoments(ctx, play, s);
     season.level.push(Math.round(level * big.lift * 1000) / 1000);
     for (const m of big.aired) if (m.kind === 'death' || m.kind === 'crossover') notes.push({ showId: s.id, title: '', body: '', attention: false, headline: { key: `tv_${m.kind}`, vars: { show: s.title, network: n.shortName ?? n.name, character: (m.who && poolCharacter(ctx, play, m.who)?.name) || '', other: play.tv.shows.find((x) => x.id === m.with)?.title ?? '' } } });
-    const cost = episodeCost(ctx, s, y) + regularsCost(ctx, s, play.date) + big.cost, fee = episodeFee(ctx, s, y);
+    const cost = episodeCost(ctx, s, y, fullOrder(season)) + regularsCost(ctx, s, play.date) + big.cost, fee = episodeFee(ctx, s, y);
     money(play, -cost); money(play, fee);
     season.cost += cost; season.income += fee; s.made++;
-    const pulled = k.may && season.level.length === c.pull.after && !s.ending && level < c.pull.below - n.patience * c.renew.patience && dice.chance(c.pull.chance);
+    const pulled = k.may && season.level.length === c.pull.after && !s.ending && !s.sure && level < c.pull.below - n.patience * c.renew.patience && dice.chance(c.pull.chance);
+    if (!pulled && season.full && !season.settled && season.level.length >= c.backNine.after) {
+      const so = season.level.reduce((a, b) => a + b, 0) / season.level.length, more = season.full - season.order;
+      season.settled = true;
+      if (new Rng(`${play.saveSeed}:tvnine:${s.id}`).chance(1 / (1 + Math.exp(-(so - needOf(ctx, s) + c.backNine.easier + (n.tastes[s.genre] ?? 0) * 0.005) * c.renew.steep)))) {
+        // A last episode planned as the finale moves with the finale.
+        for (const m of season.moments ?? []) if (!m.done && m.ep === season.order) m.ep = season.full;
+        season.order = season.full;
+        say(`${n.name} orders the rest of ‘${s.title}’`, `${more} more episodes, ${season.order} in all.`, true, 'tv_ordered');
+      } else {
+        play.bookings = play.bookings.map((b) => (b.filmId === s.id && b.to > now ? { ...b, to: Math.min(b.to, now + season.order - season.level.length + 2) } : b));
+        say(`${n.name} leaves ‘${s.title}’ at ${season.order}`, 'No back nine. It finishes what it has, and the network decides on another season in May.');
+      }
+    }
     if (!pulled && season.level.length < season.order) continue;
     // The season is over.
     const avg = season.level.reduce((a, b) => a + b, 0) / season.level.length;

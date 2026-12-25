@@ -402,6 +402,14 @@ export const BalanceConfig = z.object({
     abroad: z.number(), reruns: z.object({ from: z.number().int(), perEpisode: z.number(), quarters: z.number().int(), finale: z.number() }), fame: z.object({ perLevel: z.number(), max: z.number() }),
     /** W6. A new showrunner costs this share of an episode; a revival this many episodes, within so many years, and each regular who doesn't come back costs quality. */
     change: z.object({ runner: z.number(), revive: z.number(), years: z.number(), perMissing: z.number() }),
+    /** L2 (docs/proposals/lengths.md): asking for a number of episodes. yes, yesLoved: how far from its usual a network goes at once; pilot, renewal: points or level above what it needs to be keen, and to love it; cost: exponent; quality: points for half as many. */
+    asks: z.object({ enabled: z.boolean(), min: z.number().int().min(1), max: z.number().int(), yes: z.number().int(), yesLoved: z.number().int(), pilot: z.tuple([z.number(), z.number()]), renewal: z.tuple([z.number(), z.number()]), cost: z.number(), quality: z.number(), /** Points lost for twice as many. */ stretch: z.number(), weeks: z.number().int().min(1) }),
+    /** L3. A new show on a network that decides in May starts with `first` episodes; after so many it gets the rest or not, judged like a renewal but this much easier. */
+    backNine: z.object({ enabled: z.boolean(), first: z.number().int().min(1), after: z.number().int().min(1), easier: z.number() }),
+    /** A cancelled show with so many seasons behind it may be offered a short last one: chance, share of the usual order, and weeks to answer. */
+    farewell: z.object({ enabled: z.boolean(), seasons: z.number().int(), chance: z.number(), share: z.number(), min: z.number().int(), max: z.number().int(), weeks: z.number().int() }),
+    /** Two seasons at once, for hits: from which season, how far over what the network needs, chance. */
+    twoSeasons: z.object({ enabled: z.boolean(), from: z.number().int(), over: z.number(), chance: z.number() }),
     /** Big moments: how many a season, a guest's fee against a regular's, and what each adds to that week's viewers. */
     moments: z.object({ max: z.number().int(), guestFee: z.number(), lift: z.record(z.string(), z.number()) }),
     /** T3, other studios' shows (information only): how many each kind of network runs, how good they are, years of history at the start, the most seasons one lasts, and the biggest name who leads one. */
