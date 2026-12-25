@@ -191,4 +191,7 @@ five stars costs like an event film and opens like a small one.
   | Only fees above 45% of the budget | 45.9% | 76% | -$340M (±179) |
   | Big names refuse or charge more for small parts | 49.5% | 76% | +$25M (±201) |
 
-  **Asked the owner:** switch on fees above 45% (2008 mod only), and the small parts rule. Suggestion: yes to both.
+  None of the three size settings is right. "Above 45%" barely moves a Stars cast (openings $22.8M → $22.0M over 44 scripts) because it also
+  shrinks every film with a cheap cast by about 13%. Only films whose fees come near the whole script budget gain (about a quarter).
+  **Now being measured:** the same rule without the shrinking, so dear casts add size and nothing else changes, from 45% and from 35%.
+  **Small parts rule:** no effect on money here; not measured in the base game yet.
