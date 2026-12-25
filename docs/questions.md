@@ -180,3 +180,15 @@ five stars costs like an event film and opens like a small one.
   they ask three times the usual for one, and never give the bulk discount of a big cast. Being measured in the same games.
 - **Done already, moves no money:** "Cast the rest" judges how big a name is by price as well as fame, so it no longer offers them small parts;
   Balanced picks one name and fits around them; voters hardly ever put animation up for the main prizes; the Shows screen has expected rerun money.
+
+  **Result, 300 paired ten-year games at the largest studio in the 2008 mod** (margin, profitable years, profit over ten years):
+
+  | | Margin | Profitable years | Profit |
+  |---|---|---|---|
+  | Today | 49.3% | 77% | |
+  | Every fee adds to the size | 85.9% | 82% | +$3,907M (±248) |
+  | Only fees above 25% of the budget | 62.3% | 79% | +$1,405M (±219) |
+  | Only fees above 45% of the budget | 45.9% | 76% | -$340M (±179) |
+  | Big names refuse or charge more for small parts | 49.5% | 76% | +$25M (±201) |
+
+  **Asked the owner:** switch on fees above 45% (2008 mod only), and the small parts rule. Suggestion: yes to both.
