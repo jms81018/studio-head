@@ -279,7 +279,7 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 - Nobody went bankrupt: every game that ended early was a firing.
 - Contracts alone cost these studios nothing beyond the noise.
 - **Board and reruns:** the owner asked for a rule that counts rerun money when it is sold (`board.rerunsWhenSold`). Built, OFF. Measured over 300 paired
-  careers per studio from 1985; it hardly changes anything, so the suggestion is to **leave it off**. Every game that ended early was a firing.
+  careers per studio from 1985; it hardly changes anything, so it **stays off (owner)**. Every game that ended early was a firing.
 
   | Careers ending in a firing, of 300 | Cobblestone | Sable & Finch |
   |---|---|---|
@@ -291,7 +291,6 @@ First results for single shows (about 200 to 390 shows each, one network, paired
   player's losses in practice: of 600 careless careers one was saved, two were newly fired and five were fired later. It does move the books: 57 losing years
   read as profitable and 64 profitable years read as losses.
 
-## 20. Fan casting
+## 20. Fan casting: answered
 
-Proposal in `docs/proposals/fan-casting.md`. To decide: build it (information only first)? Should being the fans' favorite raise someone's price
-(suggestion: no)? Films only at first (suggestion: yes)?
+Approved: information only first, after film length is settled; no effect on fees for now; films only. The money effect stays off until its test is shown.

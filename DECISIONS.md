@@ -544,3 +544,11 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - `tv.asks`, `tv.backNine`, `tv.farewell` and `tv.twoSeasons` are on in the base game and the 2008 mod. 300 paired games per studio: no change in total profit beyond the noise.
 - **Rivals' shows live by the same renewal rules** (`tv.rivals.renewals`): 13 first, two seasons at once, a short goodbye, which the makers always accept.
   They have their own dice. A save begun before this keeps the past it had; its rivals follow the rules from the next year (`rivalRenewals` in the save).
+
+## Fan casting and the board's rerun rule
+
+- **Fan casting approved** (`docs/proposals/fan-casting.md`): the information-only part is built once film length is settled. Films only at first.
+- **Being the fans' favorite does not raise anyone's fee for now:** a second money effect would hide the first in the test.
+- **No money effect from fan casting until the owner has seen the test.**
+- **The board does not count rerun money when it is sold** (`board.rerunsWhenSold` stays off). Over 300 careers at each of two small studios it saved nobody
+  on balance, and it made losing years look profitable.

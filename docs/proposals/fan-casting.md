@@ -1,6 +1,7 @@
 # Fan casting
 
-**Status: proposal, for the owner's approval. Nothing is built.** No money effect may be switched on before its test has been shown.
+**Status: approved (owner): build FC1, information only, once film length is settled.** Films only at first; being the fans' favorite does not raise
+anyone's price for now. No money effect may be switched on before the owner has seen its test. Nothing is built yet.
 
 Before you cast a character people already know, fans push a few names. You can give them what they want, or not. Then the film
 opens, and either of you can turn out to be wrong.
@@ -108,7 +109,7 @@ The hidden match matters here. While it is off, fans judge on the same facts tha
 **Suggested place:** next to be built once film length is settled. It is small, touches no formula until FC3, and gives the open question about
 fans' first reaction and the hidden match (`docs/questions.md`, 4) something to do.
 
-## 9. Questions
+## 9. Questions, answered by the owner
 
-1. **Should being the fans' favorite raise someone's price?** Suggestion: no for now. It is realistic, but it is a second money effect and would hide the first.
-2. **Films only at first, or shows too?** Suggestion: films first.
+1. **Should being the fans' favorite raise someone's price?** **No, for now.** It is realistic, but it is a second money effect and would hide the first.
+2. **Films only at first, or shows too?** **Films only at first.**
