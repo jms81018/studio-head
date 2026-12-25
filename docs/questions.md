@@ -147,7 +147,9 @@ The first two stages are built and on (information only). Open:
   **Result, 300 paired ten-year games at Silver Harbor from 1985:** awards a year (of 20) 7.8 → 6.6, Best Director 1.8 → 1.1, Best Picture hardly
   moves (0.41 → 0.38). It costs money: margin 37.9% → 34.2%, -$118M (±60) over ten years; profitable years 72% → 71%, nobody goes broke.
   Voters who weigh the film more (0.35) move no money: 7.8 → 6.6 alone, 5.5 with the prestige films, but Best Picture wins rise (0.41 → 0.51 alone, 0.48 with both).
-  Both switched on. Two small studios are being checked with both on.
+  Both switched on. Two small studios checked with both on (300 paired ten-year games each, from 1985, before → after):
+  Sable & Finch margin 28.0% → 22.3% (-$103M ±44), fired 1.3% → 1.0%, awards a year 6.4 → 4.3; Cobblestone margin 24.0% → 21.7% (-$55M ±43),
+  fired 2.0% → 3.3% (±2.0), awards a year 5.4 → 3.1. Nobody went bankrupt; 99% of careers win something; years without a win 3-4% → 14-24%.
 - **The board's awards goal** (`awards.goals`, off): at three wins a year Silver Harbor would never miss it, so I stopped its test. New targets
   and 300 paired games are next.
 - **The first night in 2008:** I went with my suggestion, so the game decides it, and it can differ from real life.
