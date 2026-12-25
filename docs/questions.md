@@ -290,3 +290,8 @@ First results for single shows (about 200 to 390 shows each, one network, paired
   Most television firings (39 of 61 careful, 29 of 35 careless) come before any reruns are sold, so the rule has nothing to count. It does not hide a careless
   player's losses in practice: of 600 careless careers one was saved, two were newly fired and five were fired later. It does move the books: 57 losing years
   read as profitable and 64 profitable years read as losses.
+
+## 20. Fan casting
+
+Proposal in `docs/proposals/fan-casting.md`. To decide: build it (information only first)? Should being the fans' favorite raise someone's price
+(suggestion: no)? Films only at first (suggestion: yes)?
