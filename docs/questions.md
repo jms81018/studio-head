@@ -62,7 +62,16 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    | 2008 mod | 33.8% | 43.5% | 72.9% → 76.2% | +$694M (±178) |
 
    Careful booking is worth too much everywhere; booking at random changes nothing. Suggestion: about half strength (`story.score.scale` 0.25).
-   That is being measured now, before I ask to switch it on.
+
+   At half strength (same 300 paired games):
+
+   | Start | Margin | Profitable years | Profit over ten years |
+   |---|---|---|---|
+   | 1985 | 29.2% → 36.8% | 70.6% → 73.9% | +$166M (±51) |
+   | 2005 | 3.4% → 8.9% | 50.4% → 55.4% | +$245M (±78) |
+   | 2008 mod | 33.8% → 38.3% | 72.9% → 74.5% | +$301M (±163) |
+
+   **Asked the owner: switch story scoring on at half strength?** Suggestion: yes.
 
 6. **Contracts: ON for you and for rivals (owner).** Being checked at two small studios now, together with television. 300 paired ten-year games from 1985:
 
