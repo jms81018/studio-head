@@ -219,6 +219,22 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 - **Goodbye season:** costs $0.7M to $1.3M a show from 1985. It buys a proper ending, not profit.
 - **Two seasons at once:** no difference beyond the noise.
 
+### Film length: finished as first built
+
+300 paired ten-year games per start. "Casual" picks a length between 20 minutes under and 30 over the usual without looking; "careful" follows the greenlight forecast.
+
+| Margin | Usual (as today) | Careful | Casual | Always 25 short | Always 45 long |
+|---|---|---|---|---|---|
+| 1985 | 26.5% | 27.0% | 20.2% | 18.8% | 6.1% |
+| 2008 mod | 33.7% | 34.7% | 27.4% | | |
+| 2005 | 2.9% | 2.1% | | | |
+
+- Careful choices: no difference beyond the noise (+$10M ±37M, +$62M ±131M, -$27M ±52M over ten years).
+- Casual choices: -$134M (±48M) from 1985, -$415M (±168M) in the 2008 mod. Harsher than intended for being slightly off.
+- Always 45 minutes long: 39 of 300 games end early, against 2.
+- **Gentler numbers being tested, not applied:** `thin` 1.5 to 1.2, `patience.low.per10` 1 to 0.6, `patience.middle.per10` 0.5 to 0.3.
+  Making the first 15 minutes nearly free was tried on single films and dropped: always going a little short then paid.
+
 ## 19. Television at small studios: finished
 
 300 paired twelve-year games each, from 1985, with contracts on. "Careful" makes the best idea on the desk for the network that likes it most.
