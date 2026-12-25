@@ -19,6 +19,7 @@ import { scriptNeeds, type SimContext } from '../sim/quality';
 import { ratingEffects } from '../sim/ratings';
 import { starPower } from '../sim/parts';
 import { prepEffect } from '../sim/prep';
+import { lengthPoints, lengthShowings } from '../sim/length';
 import { clamp } from '../sim/util';
 import { Rng } from '../rng/rng';
 import { competitorsAround } from './desk';
@@ -53,7 +54,7 @@ function inputsFor(ctx: SimContext, play: PlaySave, p: OutlookPlan): BoxOfficeIn
     franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false, marketingSpend: p.marketing, scope: filmSize(ctx, genre, script.scope, p.cast, p.directorId, p.greenlit),
     budgetRatio: p.budget / Math.max(1, scriptNeeds(ctx, genre, script, p.greenlit.year)), distribution: studio.distribution,
     crowdingBefore: crowd.before, crowdingAfter: crowd.after, ratingMultiplier: rating.reach * (1 + rating.brandPct / 100),
-    campaignMultiplier: hypeMultiplier(ctx, openingPoints(ctx, play, p)), knownMultiplier: knownMultiplier(ctx, p), ...(p.version ? { versionMultiplier: 1 + p.version.open } : {}),
+    campaignMultiplier: hypeMultiplier(ctx, openingPoints(ctx, play, p)), knownMultiplier: knownMultiplier(ctx, p), ...(p.version ? { versionMultiplier: 1 + p.version.open } : {}), showings: lengthShowings(ctx, script),
   };
 }
 
@@ -90,9 +91,9 @@ export function outlookFor(ctx: SimContext, play: PlaySave, p: OutlookPlan, cost
   const later = opensLater(ctx, p), expected = later ? trackingFor(ctx, play, p as Production).opening : 1;
   const patternOf = (critic: number, audience: number): PatternEffect | undefined => (!patternsOn(ctx) || !p.pattern ? undefined : p.pattern === 'limited' ? limitedEffect(ctx) : platformEffect(ctx, x.genre, star, critic, audience, cities?.choice ?? deskChoice(ctx, critic, audience)));
   return summary(ctx, play, p.release.year, cost, Array.from({ length: o.samples }, () => {
-    const z = rng.normal(0, 1);
-    const criticScore = out?.criticScore ?? clamp(o.critic + prep.quality + prep.critics + edit.quality + edit.critics + steps * o.perGrade + z * o.criticSd, 1, 100);
-    const audienceScore = out?.audienceScore ?? clamp(o.audience + (prep.quality + edit.quality) * o.link + prep.audience + edit.audience + (p.version?.audience ?? 0) + steps * o.perGrade * o.link + z * o.criticSd * o.link + rng.normal(0, o.audienceSd), 1, 100);
+    const z = rng.normal(0, 1), long = lengthPoints(ctx, p.pitch.script, o.critic + steps * o.perGrade + z * o.criticSd);
+    const criticScore = out?.criticScore ?? clamp(o.critic + prep.quality + prep.critics + edit.quality + edit.critics + steps * o.perGrade + z * o.criticSd + long.critics, 1, 100);
+    const audienceScore = out?.audienceScore ?? clamp(o.audience + (prep.quality + edit.quality) * o.link + prep.audience + edit.audience + (p.version?.audience ?? 0) + steps * o.perGrade * o.link + z * o.criticSd * o.link + rng.normal(0, o.audienceSd) + long.audience, 1, 100);
     const pattern = patternOf(criticScore, audienceScore), unspent = p.pattern === 'platform' && pattern ? p.marketing * (1 - pattern.marketing) : 0;
     return { ...runOf(computeBoxOffice(ctx, { ...x, criticScore, audienceScore, marketingSpend: x.marketingSpend - unspent, ...(pattern ? { pattern } : {}), ...(later ? { overseas: (opening: number) => overseasEffect(ctx, opening / Math.max(1, expected), audienceScore) } : {}) }, rng)), ...(unspent ? { saved: unspent } : {}) };
   }), othersShare(p));

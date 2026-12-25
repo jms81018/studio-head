@@ -90,6 +90,8 @@ export interface Draft {
   suggested?: string[];
   /** Production budget as a multiple of what the script needs. */
   budgetRatio: number;
+  /** What the script needs at its usual length, once another has been tried. */
+  usualNeeded?: number;
   beatIds: string[];
   /** The story as booked; undefined = the script's own draft. */
   story?: StoryCard;
@@ -108,7 +110,7 @@ export interface Draft {
 /** A fresh draft for a script. One of the studio's own projects brings its director, cast and date with it. */
 export function draftFor(ctx: SimContext, save: PlaySave, o: PitchOffer & Partial<HeldScript> & Partial<StudioProject>): Partial<Draft> {
   const project = o.planId ? (o as StudioProject) : undefined;
-  if (!project) return { offer: o, directorId: o.director?.id, cast: [], characters: undefined, suggested: undefined, beatIds: [], story: undefined, prep: undefined, partner: undefined, budgetRatio: 1, marketing: undefined, release: undefined };
+  if (!project) return { offer: o, directorId: o.director?.id, cast: [], characters: undefined, suggested: undefined, usualNeeded: undefined, beatIds: [], story: undefined, prep: undefined, partner: undefined, budgetRatio: 1, marketing: undefined, release: undefined };
   const script = o.pitch.script;
   const plan = draftPlan(save, o.pitch, o.budgetNeeded);
   const director = directorOptions(ctx, save, plan).find((d) => d.director.id === project.directorId && !d.busy)?.director.id;
@@ -118,7 +120,7 @@ export function draftFor(ctx: SimContext, save: PlaySave, o: PitchOffer & Partia
   const cast = scriptParts(ctx, script).map((p) => project.cast.find((c) => c.partId === p.id && free(c)) ?? null);
   const release = projectRelease(ctx, save, project);
   const marketing = suggestedMarketing(ctx, ctx.db.genres[script.genre]!, script.scope, release.year);
-  return { offer: o, directorId: director, cast, characters: undefined, suggested: undefined, beatIds: [], story: undefined, budgetRatio: 1, marketing, release };
+  return { offer: o, directorId: director, cast, characters: undefined, suggested: undefined, usualNeeded: undefined, beatIds: [], story: undefined, budgetRatio: 1, marketing, release };
 }
 
 const emptyDraft = (): Draft => ({ cast: [], budgetRatio: 1, beatIds: [] });

@@ -35,6 +35,8 @@ export interface BoxOfficeInputs {
   versionMultiplier?: number;
   /** Not a wide release (play/pattern.ts): times the opening and the run, and the share of the usual campaign it needs. */
   pattern?: { open: number; run: number; marketing: number };
+  /** How long it runs (sim/length.ts): times the opening and the run. */
+  showings?: { open: number; run: number } | undefined;
   /** Overseas opens later: what the overseas gross is multiplied by, once the opening at home is known. */
   overseas?: (opening: number) => number;
 }
@@ -142,10 +144,10 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
   // Word of mouth, scaled by genre: loved spectacle becomes a phenomenon, small films stay small.
   const breakout = Math.exp(qualityPull * x.genre.breakout * b.breakoutWeight * (x.audienceScore - b.breakoutCenter) / 20);
   const run = evenLegs * breakout;
-  const domestic = evenOpening * evenLegs * breakout * (x.pattern?.run ?? 1);
+  const domestic = evenOpening * evenLegs * breakout * (x.pattern?.run ?? 1) * (x.showings?.run ?? 1);
   // Front-loading moves money from the later weeks to the first weekend.
   const front = led ? Math.max(1, Math.min(frontLoad(ctx, x.year, x.genre.id), run / Math.min(run, led.minLegs))) : 1;
-  const openingWeekend = evenOpening * front * (x.pattern?.open ?? 1);
+  const openingWeekend = evenOpening * front * (x.pattern?.open ?? 1) * (x.showings?.open ?? 1);
   const legs = evenLegs / front;
 
   const weekly = weeklyRun(ctx, openingWeekend, domestic);
@@ -162,7 +164,7 @@ export function computeBoxOffice(ctx: SimContext, x: BoxOfficeInputs, rng: Rng):
     domestic: Math.round(domestic),
     international: Math.round(international),
     legs,
-    factors: { market, season, genre: x.genre.audienceSize, breakout, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, rating, campaign, ...(known !== 1 ? { known } : {}), ...(version !== 1 ? { version } : {}), ...(x.pattern ? { pattern: x.pattern.run } : {}), legs, internationalRatio: intlRatio, ticketPrice: tix, ...(led ? { scale, taste, front } : {}) },
+    factors: { market, season, genre: x.genre.audienceSize, breakout, star, franchise, reviews, marketing: awareness, spectacle, distribution, hype, competition, luck, rating, campaign, ...(known !== 1 ? { known } : {}), ...(version !== 1 ? { version } : {}), ...(x.showings ? { showings: x.showings.open } : {}), ...(x.pattern ? { pattern: x.pattern.run } : {}), legs, internationalRatio: intlRatio, ticketPrice: tix, ...(led ? { scale, taste, front } : {}) },
   };
 }
 

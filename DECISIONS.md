@@ -531,3 +531,10 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Why half:** at full strength careful booking lifted the margin by 10 to 15 points; at half, 29 to 37% from 1985, 3 to 9% from 2005, 34 to 38% in the 2008 mod (300 paired games each).
 - The script's own story is worth exactly 0, so skipping the Story screen plays as before.
 - Fans' reaction to kept and broken promises (`story.promises.enabled`) stays off.
+
+## Lengths of films and seasons: approved, in three steps (owner)
+
+- Film length, then episodes per season, then renewals (`docs/proposals/lengths.md`). Everything that moves money stays off until the owner has seen its test.
+- **A network's "no" never costs the show:** its number, or another network.
+- **New broadcast shows start with 13 episodes and a possible back nine,** if the test is good.
+- **Real running times in the 2008 mod,** read by the importer from articles it already saves. Never in this repo, never estimated.

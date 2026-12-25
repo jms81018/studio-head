@@ -1,4 +1,4 @@
-import type { FilmPlan } from '../model/production';
+import type { FilmLength, FilmPlan } from '../model/production';
 import type { DiscoveredStats, FilmRecord, GameDate, StatChange } from '../model/world';
 import type { Rng } from '../rng/rng';
 import { feeScaleOf, starPower } from './parts';
@@ -8,6 +8,7 @@ import { generateBackgroundSlate, type BackgroundFilm } from './background';
 import { applyBeats, type BeatsOutcome } from './beats';
 import { bothCuts, computeBoxOffice, crowding, distributorCut, studioRevenue, type BoxOfficeResult } from './boxoffice';
 import { prepEffect } from './prep';
+import { lengthOn, lengthPoints, lengthShowings, usualMinutes } from './length';
 import { computeQuality, type ProductionOutcome, type QualityBreakdown, type SimContext } from './quality';
 import { receive, type Review } from './reception';
 import { discoveriesFromFilm, drawChanges, legacyPoints, verdictFor, type Discovery } from './results';
@@ -78,6 +79,8 @@ export interface Fee {
 export interface FilmResult {
   title: string;
   quality: QualityBreakdown;
+  /** Its running time and what it did, in points, when it wasn't the usual one. */
+  length?: FilmLength & { audience: number; critics: number };
   beats: BeatsOutcome;
   /** Final hidden quality after story beats. */
   finalQuality: number;
@@ -152,12 +155,13 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
 
   // 3. Reviews and audiences
   const prep = prepEffect(ctx, plan.prep);
-  const shift = prep.critics + (input.edit?.critics ?? 0);
+  const long = lengthPoints(ctx, plan.script, finalQuality);
+  const shift = prep.critics + (input.edit?.critics ?? 0) + long.critics;
   const critics = shift ? Object.fromEntries(Object.keys(db.critics).map((id) => [id, shift + (input.story?.critics[id] ?? 0)])) : input.story?.critics;
   const fresh = receive(ctx, {
     title: plan.script.title, genre, year: release.date.year, quality: finalQuality,
     directorVision: dNow.vision!, directorCommercial: dNow.commercial!, directorName: `${director.name.first} ${director.name.last}`,
-    leadName, leadDraw, leadCharisma, budgetRatio: quality.budgetRatio, inspired, failedGamble, beatAudience: beats.audience + (input.story?.audience ?? 0) + (input.version?.audience ?? 0) + prep.audience + (input.edit?.audience ?? 0), ratingFx, ...(critics ? { storyCritics: critics } : {}),
+    leadName, leadDraw, leadCharisma, budgetRatio: quality.budgetRatio, inspired, failedGamble, beatAudience: beats.audience + (input.story?.audience ?? 0) + (input.version?.audience ?? 0) + prep.audience + (input.edit?.audience ?? 0) + long.audience, ratingFx, ...(critics ? { storyCritics: critics } : {}),
   }, rng);
   const reception = input.notices ? { ...fresh, ...input.notices } : fresh;
 
@@ -174,7 +178,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     leadDraw, franchiseFanbase: franchise?.fanbase ?? 0, fanReactionPct: beats.fanReactionPct, hypePct: beats.hypePct, inspired,
     marketingSpend: release.marketing, budgetRatio: quality.budgetRatio, scope: filmSize(ctx, genre, plan.script.scope, plan.cast, plan.directorId, plan.shootDate), distribution: studio.distribution,
     crowdingBefore: crowd.before, crowdingAfter: crowd.after, ratingMultiplier: ratingFx.reach * (1 + ratingFx.brandPct / 100),
-    campaignMultiplier: hypeMultiplier(ctx, input.campaign?.points ?? 0), ...(input.known ? { knownMultiplier: input.known } : {}), ...(input.version ? { versionMultiplier: 1 + input.version.open } : {}), ...(input.pattern ? { pattern: input.pattern } : {}), ...((o) => (o ? { overseas: (opening: number) => o(opening, reception.audienceScore) } : {}))(input.overseas),
+    campaignMultiplier: hypeMultiplier(ctx, input.campaign?.points ?? 0), ...(input.known ? { knownMultiplier: input.known } : {}), ...(input.version ? { versionMultiplier: 1 + input.version.open } : {}), ...(input.pattern ? { pattern: input.pattern } : {}), showings: lengthShowings(ctx, plan.script), ...((o) => (o ? { overseas: (opening: number) => o(opening, reception.audienceScore) } : {}))(input.overseas),
   }, rng);
   const worldwide = boxOffice.domestic + boxOffice.international;
 
@@ -228,6 +232,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
     criticScore: reception.criticScore,
     audienceScore: reception.audienceScore,
     legacy,
+    ...(lengthOn(ctx) || plan.script.written ? { minutes: plan.script.length?.minutes ?? usualMinutes(ctx, plan.script, release.date.year) } : {}),
     franchiseId: franchise?.id,
     credits: [
       { personId: director.id, role: 'director' },
@@ -237,7 +242,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   };
 
   return {
-    title: plan.script.title, quality, beats, finalQuality, rating: ratingFx,
+    title: plan.script.title, quality, ...(plan.script.length && lengthOn(ctx) ? { length: { ...plan.script.length, ...long } } : {}), beats, finalQuality, rating: ratingFx,
     reviews: reception.reviews, criticScore: reception.criticScore, audienceScore: reception.audienceScore, leadDraw,
     boxOffice, worldwide,
     costs: { script: scriptCost, production: productionCost, fees, feesTotal, marketing: marketingCost, total: totalCost },

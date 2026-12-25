@@ -1,4 +1,4 @@
-import { promotable, studioPack } from '../../../engine';
+import { minutesText, promotable, studioPack } from '../../../engine';
 import { posterFor } from '../../../engine';
 import { useMemo, useState } from 'react';
 import {
@@ -66,7 +66,7 @@ export function FilmResults({ filmId }: { filmId: string }) {
         <div>
           <div className="h-kicker">The books · {studio.name}</div>
           <h1 style={{ margin: 0 }}>{f.title}</h1>
-          <div className="sub">{ctx.db.genres[f.genre]?.name}{f.rating ? ` · rated ${f.rating}` : ''} · opened {dateLabel(f.release)} · {leads.map((a, i) => <span key={a.id}>{i > 0 && ', '}<PersonLink id={a.id} /></span>)}</div>
+          <div className="sub">{ctx.db.genres[f.genre]?.name}{f.rating ? ` · rated ${f.rating}` : ''}{f.minutes ? ` · ${minutesText(f.minutes)}` : ''} · opened {dateLabel(f.release)} · {leads.map((a, i) => <span key={a.id}>{i > 0 && ', '}<PersonLink id={a.id} /></span>)}</div>
         </div>
         <button className="h-btn ghost" onClick={() => g.setView({ kind: 'hub' })}>Back to the office</button>
       </div>

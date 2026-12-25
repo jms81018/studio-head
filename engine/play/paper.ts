@@ -1,3 +1,4 @@
+import { lengthShowings } from '../sim/length';
 import { gossipColumn, type ColumnItem } from './gossip';
 /**
  * What the trade paper prints each week: the weekend chart, the main event (your next opening
@@ -185,7 +186,7 @@ export function trackingFor(ctx: SimContext, play: PlaySave, p: Production): Tra
     year: p.release.year, week: p.release.week, genre, criticScore: 60, audienceScore: 65,
     leadDraw, franchiseFanbase: 0, fanReactionPct: 0, hypePct: 0, inspired: false,
     marketingSpend: p.platform && pattern ? p.marketing * pattern.marketing : p.marketing, scope: filmSize(ctx, genre, p.pitch.script.scope, p.cast, p.directorId, p.greenlit), budgetRatio: p.budget / Math.max(1, scriptNeeds(ctx, genre, p.pitch.script, p.greenlit.year)),
-    distribution: studio.distribution, crowdingBefore: crowd.before, crowdingAfter: crowd.after, campaignMultiplier: hypeMultiplier(ctx, openingPoints(ctx, play, p)), knownMultiplier: knownMultiplier(ctx, p), ...(p.version ? { versionMultiplier: 1 + p.version.open } : {}), ...(pattern ? { pattern } : {}),
+    distribution: studio.distribution, crowdingBefore: crowd.before, crowdingAfter: crowd.after, campaignMultiplier: hypeMultiplier(ctx, openingPoints(ctx, play, p)), knownMultiplier: knownMultiplier(ctx, p), ...(p.version ? { versionMultiplier: 1 + p.version.open } : {}), ...(pattern ? { pattern } : {}), showings: lengthShowings(ctx, p.pitch.script),
   }, MEAN_RNG);
   return heatOf(ctx, bo.openingWeekend, bo.factors, frontLoad(ctx, p.release.year, genre.id));
 }
@@ -202,6 +203,7 @@ function heatOf(ctx: SimContext, opening: number, f: Record<string, number>, fro
     { label: 'Spectacle', value: pts(f.spectacle) },
     { label: 'Big production', value: pts(f.scale) },
     { label: 'Distribution', value: pts(f.distribution) },
+    { label: 'Showings a day', value: pts(f.showings) },
     { label: 'Trailer and tours', value: pts(f.campaign) },
   ].filter((x) => x.value !== 0);
   const reference = ctx.cfg.boxOffice.baseOpening * front * (f.market ?? 1) * (f.ticketPrice ?? 1);

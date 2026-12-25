@@ -1,5 +1,6 @@
 import { logoUrl, StudioPlate } from '../design/art';
 import { useMemo, useState } from 'react';
+import { filmMinutes, minutesText } from '../../../engine';
 import {
   genreSkills, execWorking, jobIn,
   ACTOR_HIDDEN, ACTOR_STATS, actorFee, contextFor, directorFee, buildHistoryIndex, defaultBalance, filmography, initialRange, personStatsAt, seedHistoryFromPacks,
@@ -247,7 +248,7 @@ function PersonCard({ person, kind, res, credits, year }: {
       <ul className="films scroll">
         {past.map(({ film, roles }) => (
           <li key={film.id}>
-            <b>{film.year}</b> {film.title} <span className="sub">({roles.map((r) => words(r.role)).join(', ')}) · {film.rating} · {money(film.domestic + film.international)} · critics {film.criticScore}</span>
+            <b>{film.year}</b> {film.title} <span className="sub">({roles.map((r) => words(r.role)).join(', ')}) · {film.rating}{((m) => (m ? ` · ${minutesText(m)}` : ''))(filmMinutes(ctx, film))} · {money(film.domestic + film.international)} · critics {film.criticScore}</span>
           </li>
         ))}
       </ul>

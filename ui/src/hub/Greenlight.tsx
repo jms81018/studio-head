@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { crossoverSources, freeVersion, poolCharacter, promisesKeptBy, contentBeats, storyDraft, absWeek, earliestRelease, fromAbsWeek, greenlightCosts, ratingEffects, knownPull, rightsCut, versionEffect, outlookFor, scheduleFor, suggestedMarketing, type CastSlot } from '../../../engine';
+import { lengthOn, minutesText, crossoverSources, freeVersion, poolCharacter, promisesKeptBy, contentBeats, storyDraft, absWeek, earliestRelease, fromAbsWeek, greenlightCosts, ratingEffects, knownPull, rightsCut, versionEffect, outlookFor, scheduleFor, suggestedMarketing, type CastSlot } from '../../../engine';
 import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame, type Phase } from '../game/store';
 import { FilmPoster, posterOfScript } from '../design/art';
@@ -79,6 +79,7 @@ export function GreenlightFlow() {
             {versionEffect(ctx, g.save!, g.world, { cast: d.cast, genre: d.offer.pitch.script.genre }).lines.map((l) => <tr key={l.text}><td>Version</td><td>{l.text} <span className={l.good ? 'good' : 'bad'}>{l.by}</span></td></tr>)}
             <tr><td>Rating</td><td>{ratingEffects(ctx, ctx.db.genres[d.offer.pitch.script.genre]!, ctx.db.studios[g.save.studioId]!, d.content, contentBeats(ctx, d.beatIds, d.story, () => storyDraft(ctx, d.offer!.pitch.script)), (d.release ?? g.save.date).year).rating}</td></tr>
             <tr><td>Story</td><td>{d.story ? 'Your version' : 'As written'}{d.beatIds.length > 0 && <span className="sub"> {d.beatIds.map((b) => ctx.db.story_beats[b]?.name).join(', ')}</span>}</td></tr>
+            {d.offer.pitch.script.length && lengthOn(ctx) && <tr><td>Length</td><td>{minutesText(d.offer.pitch.script.length.minutes)} <span className="sub">usual {minutesText(d.offer.pitch.script.length.usual)}</span></td></tr>}
             <tr><td>Schedule</td><td>{(() => {
               const sc = scheduleFor(ctx, d.offer.pitch.script, absWeek(g.save.date), d.prep);
               return <>shoot {sc.wrap - sc.shootStart} wk, post {sc.ready - sc.wrap} wk; ready {dateLabel(fromAbsWeek(sc.ready))}{d.release ? `, ${absWeek(d.release) - sc.ready} wk to spare` : ''}</>;

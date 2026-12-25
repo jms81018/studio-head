@@ -315,6 +315,8 @@ export const Genre = z.object({
   castWeights: CastWeights,
   /** The genre's usual content (step 8b). Its rating is the genre's usual rating, the neutral point. */
   content: ContentLevels.prefault({}),
+  /** What its films usually run, in minutes, by year. Left out: length.usual in the balance file. */
+  minutes: z.record(z.string(), z.number().min(40).max(300)).optional(),
   /** What genre fans expect at least; each level short costs audience score (ratings.fanPenalty). */
   fanContent: z.object({ violence: Level, language: Level, sex: Level, drugs: Level }).partial().default({}),
   ext: Ext,
@@ -563,6 +565,8 @@ export const Film = z.object({
   gross: z.object({ domestic: Money, international: Money }),
   criticScore: Score,
   audienceScore: Score,
+  /** Running time in minutes. Left out: the genre's usual, for show; nothing in a replacement universe. */
+  minutes: z.number().int().min(20).max(600).optional(),
   franchiseId: Id.optional(),
   credits: z.array(Credit).default([]),
   /** Who produced it (executives.json ids). */
@@ -623,6 +627,8 @@ export const PlannedFilm = z.object({
   rating: Rating.optional(),
   /** In the film's own release-year dollars. Left out: rolled as for an invented film. */
   budget: Money.optional(),
+  /** Running time in minutes. Left out: the genre's usual. */
+  minutes: z.number().int().min(20).max(600).optional(),
   series: z.string().optional(),
   /** Companies that made it with the releasing studio: studio ids, or names of companies that aren't in the game. */
   partners: z.array(z.string()).default([]),

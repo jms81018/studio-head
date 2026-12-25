@@ -25,7 +25,7 @@ Options: `--start 2008`, `--actors 500`, `--directors 61`, `--executives 80`, `-
 | Source | Terms | Used for |
 |---|---|---|
 | Wikidata | CC0 (public domain), no key | films, credits, dates, genres, scores, awards, people |
-| English Wikipedia infoboxes | CC BY-SA 4.0, no key; for private use | budget, takings, billing order, American distributor, who ran each studio (from the page as it stood that January) |
+| English Wikipedia infoboxes | CC BY-SA 4.0, no key; for private use | budget, takings, running time, billing order, American distributor, who ran each studio (from the page as it stood that January) |
 
 Ids are Wikidata's (`real_2008:actor.q123`), so a person keeps one id in every pack made this way.
 
@@ -119,6 +119,7 @@ A value the source lacks is worked out by a fixed rule and listed in the record'
 |---|---|
 | Budget | takings divided by the genre's usual return; without takings, 70% of the genre's usual cost that year |
 | Takings | budget times the genre's usual return |
+| Running time | never estimated: a film without one shows none |
 | American share | real for films on Wikipedia's list of the biggest American grosses (first run only); otherwise the year's usual split between America and abroad |
 | Opening weekend | real for films that opened at number one from 1982 (Wikipedia's yearly lists); otherwise the genre's usual share of American takings, at the level known openings around that year show, and never above that weekend's number one |
 | Critic or audience score | the other score, else the genre's middle score |

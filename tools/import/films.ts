@@ -64,7 +64,7 @@ export function filmMaker(ctx: SimContext, cfg: BalanceConfig, all: readonly Sou
       id, title: f.title, year: f.year, week: weekOf(f), studioId, genre: genreId(genre),
       rating: est('rating', RATINGS.includes(f.mpa as Rating) ? (f.mpa as Rating) : undefined, () => { const r = rating.get(genre)!; return r === 'PG-13' && f.year < 1985 ? 'PG' : r; }),
       budget: round(budget), opening: round(opening), gross: { domestic: round(domestic), international: round(international) },
-      criticScore: score(criticScore, cap), audienceScore: score(audienceScore), credits, ext: { estimated },
+      criticScore: score(criticScore, cap), audienceScore: score(audienceScore), ...(f.minutes ? { minutes: f.minutes } : {}), credits, ext: { estimated },
       kind: 'film', arcIds: [], links: [], setups: [], paysOff: [], facts: [],
     };
   };

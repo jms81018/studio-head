@@ -4,6 +4,7 @@
  * nothing is saved until someone changes it. Stage S1: the card is told and saved; only the scored beats
  * (story_beats.json without `storyOnly`) change a film, exactly as they always have.
  */
+import { lengthRoom } from './length';
 import type { Actor, Director, StoryBeat, StorySegment } from '../model/entities';
 import type { CastSlot, Script } from '../model/production';
 import type { GameDate } from '../model/world';
@@ -24,7 +25,7 @@ export interface StorySlot {
 }
 export type StoryCard = StorySlot[];
 export type StoryStyle = 'crowd' | 'critics' | 'shock' | 'series';
-type ScriptKey = Pick<Script, 'id' | 'genre' | 'scope' | 'title' | 'logline'>;
+type ScriptKey = Pick<Script, 'id' | 'genre' | 'scope' | 'title' | 'logline' | 'length'>;
 
 export const SEGMENTS: readonly StorySegment[] = ['opening', 'middle', 'setpiece', 'climax', 'ending', 'credits'];
 
@@ -208,7 +209,21 @@ export function fillStory(ctx: SimContext, script: ScriptKey, card: StoryCard, p
 /** The story the script arrives with. The same every time; worth nothing either way. */
 export function storyDraft(ctx: SimContext, script: ScriptKey): StoryCard {
   const empty = storyShape(ctx, script.scope).map((segment): StorySlot => ({ segment, beatId: null, who: {}, way: 0 }));
-  return fillStory(ctx, script, empty, storyParts(ctx, script), new Rng(`${script.id}:story`));
+  const card = fillStory(ctx, script, empty, storyParts(ctx, script), new Rng(`${script.id}:story`));
+  // A long film has room for one more: left open, so the script's own story is worth what it was.
+  return lengthRoom(ctx, script) ? withMiddle(card) : card;
+}
+
+const middlesOf = (card: StoryCard) => card.flatMap((s, i) => (s.segment === 'middle' ? [i] : []));
+const withMiddle = (card: StoryCard): StoryCard => { const at = middlesOf(card).at(-1)! + 1; return [...card.slice(0, at), { segment: 'middle', beatId: null, who: {}, way: 0 }, ...card.slice(at)]; };
+
+/** A booked story after the film's length changed: a slot more in the middle, or one fewer (an empty one if there is one). */
+export function refitStory(card: StoryCard, draft: StoryCard): StoryCard {
+  const now = middlesOf(card), want = middlesOf(draft).length;
+  if (now.length < want) return withMiddle(card);
+  if (now.length === want) return card;
+  const gone = [...now].reverse().find((i) => !card[i]!.beatId) ?? now.at(-1)!;
+  return card.filter((_, i) => i !== gone);
 }
 
 /** The beats on a card that count toward the film. */

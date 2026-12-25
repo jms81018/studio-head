@@ -1,5 +1,14 @@
 /** Reads the facts we need from a film article's infobox. */
-export interface Infobox { budget?: number; worldwide?: number; domestic?: number; starring: { title: string; plain: boolean }[]; distributors: string[]; released?: { year: number; month: number; day: number } }
+/** A running time in minutes: the first one given ("152 minutes", "2 hours 32 minutes"), the cut that opened. */
+export function runningTime(raw: string): number | undefined {
+  const t = clean(raw).replace(/<ref[\s\S]*?(<\/ref>|\/>)/g, ' '), long = /(\d)\s*(?:hours?|hrs?|h)\b\D{0,12}(\d{1,2})?/i.exec(t), short = /(\d{2,3})\s*(?:-|&nbsp;|\s)*(?:min|\||$|\n|<)/i.exec(t);
+  const parts = /\bh\w*\s*=\s*(\d)\s*\|\s*m\w*\s*=\s*(\d{1,2})/i.exec(raw);
+  if (parts) return Number(parts[1]) * 60 + Number(parts[2]);
+  const m = long ? Number(long[1]) * 60 + Number(long[2] ?? 0) : short ? Number(short[1]) : undefined;
+  return m && m >= 40 && m <= 400 ? m : undefined;
+}
+
+export interface Infobox { budget?: number; worldwide?: number; domestic?: number; starring: { title: string; plain: boolean }[]; distributors: string[]; minutes?: number; released?: { year: number; month: number; day: number } }
 
 /** The value of an infobox field: everything up to the next "| name =" at the same depth. */
 export function field(text: string, name: string): string {
@@ -104,11 +113,13 @@ export function parseInfobox(article: string): Infobox {
   const worldwide = stated && domestic && stated <= domestic * 1.02 ? undefined : stated;
   const budget = dollars(field(text, 'budget'))[0];
   const released = releaseDate(field(text, 'released'));
+  const minutes = runningTime(field(text, 'runtime'));
   return {
     ...(budget ? { budget } : {}),
     // Only an American figure: the rest of the world is unknown, so no worldwide total.
     ...(worldwide ? { worldwide } : {}), ...(domestic ? { domestic } : {}),
     ...(released ? { released } : {}),
+    ...(minutes ? { minutes } : {}),
     starring: credited(field(text, 'starring')), distributors: names(field(text, 'distributor')),
   };
 }

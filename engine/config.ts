@@ -507,6 +507,15 @@ export const BalanceConfig = z.object({
       lean: z.object({ audience: z.number(), critics: z.number() }), taste: z.object({ count: z.number().int().min(0), points: z.number(), max: z.number() }),
     }),
   }),
+  /** How long films run (sim/length.ts). */
+  length: z.object({
+    enabled: z.boolean(), min: z.number().int(), max: z.number().int(), step: z.number().int().min(1), spread: z.number().min(0),
+    usual: z.record(z.string(), z.number()), perDouble: z.number(), budget: z.number().min(0), shoot: z.number().min(0),
+    turnaround: z.number().min(0), showings: z.number().min(0), catchUp: z.number().min(0).max(1), shortGain: z.number().min(0),
+    genres: z.record(z.string(), z.enum(['low', 'middle', 'high'])), patience: z.record(z.enum(['low', 'middle', 'high']), z.object({ per10: z.number().min(0), free: z.number().min(0), reward: z.number().min(0) })),
+    forgiven: z.record(z.string(), z.number()), event: z.object({ from: z.number(), over: z.number().positive(), minutes: z.number().positive(), critics: z.number(), audience: z.number() }),
+    thin: z.number().min(0), most: z.number().min(0), roomFrom: z.number(),
+  }),
   casting: z.object({
     /** Hidden match between actor and part, in quality points; it replaces part of the luck. tests: screen tests a film, testSd: how far off they read. */
     match: z.object({ enabled: z.boolean(), sd: z.number().min(0), testSd: z.number().min(0), tests: z.number().int().min(0) }),

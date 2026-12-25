@@ -426,11 +426,11 @@ export function greenlightCosts(ctx: SimContext, play: PlaySave, c: Pick<FilmCho
 }
 
 /** The earliest week this film could open if greenlit today: the week its post-production ends. */
-export const earliestRelease = (ctx: SimContext, play: PlaySave, script: Pick<Script, 'genre' | 'scope'>, prep?: Prep) =>
+export const earliestRelease = (ctx: SimContext, play: PlaySave, script: Pick<Script, 'genre' | 'scope' | 'length'>, prep?: Prep) =>
   fromAbsWeek(scheduleFor(ctx, script, absWeek(play.date), prep).ready);
 
 /** How long each person on a film greenlit today is booked: actors to wrap (at least personBusyWeeks), the director to the end of post. */
-export function bookingSpans(ctx: SimContext, play: PlaySave, script: Pick<Script, 'genre' | 'scope'>, prep?: Prep): { actors: [number, number]; director: [number, number] } {
+export function bookingSpans(ctx: SimContext, play: PlaySave, script: Pick<Script, 'genre' | 'scope' | 'length'>, prep?: Prep): { actors: [number, number]; director: [number, number] } {
   const now = absWeek(play.date);
   const sc = scheduleFor(ctx, script, now, prep);
   return { actors: [now, actorsFreeAt(ctx, sc, now)], director: [now, sc.ready] };
@@ -1362,7 +1362,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (p.result && now >= r + runWeeks(ctx, p.result)) {
       const res = p.result;
       const made: MadeFilm = {
-        id: p.id, title, genre: p.pitch.script.genre, ...(ctx.cfg.story.score.enabled ? { moments: (p.story ?? storyDraft(ctx, p.pitch.script)).flatMap((s) => (s.beatId ? [s.beatId] : [])) } : {}), ...(res.rating ? { rating: res.rating.rating } : {}), release: p.release,
+        id: p.id, title, genre: p.pitch.script.genre, ...(ctx.cfg.story.score.enabled ? { moments: (p.story ?? storyDraft(ctx, p.pitch.script)).flatMap((s) => (s.beatId ? [s.beatId] : [])) } : {}), ...(res.rating ? { rating: res.rating.rating } : {}), ...(res.record.minutes ? { minutes: res.record.minutes } : {}), release: p.release,
         leadIds: p.cast.filter((x) => x.role === 'lead' || x.role === 'voice').map((x) => x.personId), directorId: p.directorId,
         criticScore: res.criticScore, audienceScore: res.audienceScore, openingWeekend: res.boxOffice.openingWeekend, worldwide: res.worldwide,
         cost: res.costs.total, profit: res.profit, roi: res.roi, verdict: res.verdict, legacy: res.legacy,

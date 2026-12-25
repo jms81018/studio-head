@@ -13,6 +13,7 @@ import type { Script } from '../model/production';
 import type { Studio } from '../model/entities';
 import type { Prep } from '../model/production';
 import { prepEffect } from '../sim/prep';
+import { lengthShoot } from '../sim/length';
 import type { SimContext } from '../sim/quality';
 import { clamp } from '../sim/util';
 import { ownsPlanned } from '../sim/background';
@@ -27,17 +28,17 @@ export interface Schedule {
 }
 
 /** The shoot and post lengths a script needs, in weeks. */
-export function plannedWeeks(ctx: SimContext, script: Pick<Script, 'genre' | 'scope'>): { pre: number; shoot: number; post: number } {
+export function plannedWeeks(ctx: SimContext, script: Pick<Script, 'genre' | 'scope' | 'length'>): { pre: number; shoot: number; post: number } {
   const c = ctx.cfg.production;
   const key = parseId(script.genre)?.slug ?? 'default';
   const scale = Math.pow(Math.max(0.1, script.scope), c.scopeExponent);
-  const shoot = clamp(Math.round((c.shootWeeks[key] ?? c.shootWeeks.default ?? 9) * scale), c.shootMin, c.shootMax);
+  const shoot = clamp(Math.round((c.shootWeeks[key] ?? c.shootWeeks.default ?? 9) * scale * lengthShoot(ctx, script)), c.shootMin, c.shootMax);
   const post = clamp(Math.round((c.postWeeks[key] ?? c.postWeeks.default ?? 10) * scale), c.postMin, c.postMax);
   return { pre: ctx.cfg.pipeline.preProductionWeeks, shoot, post };
 }
 
 /** The schedule for a film greenlit on absolute week `greenlit`, with its choices before the shoot. */
-export function scheduleFor(ctx: SimContext, script: Pick<Script, 'genre' | 'scope'>, greenlit: number, prep?: Prep): Schedule {
+export function scheduleFor(ctx: SimContext, script: Pick<Script, 'genre' | 'scope' | 'length'>, greenlit: number, prep?: Prep): Schedule {
   const w = plannedWeeks(ctx, script), extra = prepEffect(ctx, prep);
   const shootStart = greenlit + w.pre + extra.pre;
   const wrap = shootStart + Math.max(1, w.shoot + extra.shoot);

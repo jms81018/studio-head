@@ -99,7 +99,7 @@ export function projectFor(ctx: SimContext, play: PlaySave, f: PlannedFilm, at: 
   const names = f.credits.filter((c) => c.role !== 'director').slice(0, 3).map((c) => c.name);
   const helm = f.credits.find((c) => c.role === 'director')?.name;
   const script = (scope: number): Script => ({
-    id: `plan.${f.id.split(':')[1]}`, planId: f.id, title: f.title, genre: f.genre, quality, scope: Math.round(scope * 100) / 100,
+    id: `plan.${f.id.split(':')[1]}`, planId: f.id, title: f.title, genre: f.genre, quality, scope: Math.round(scope * 100) / 100, ...(f.minutes ? { written: f.minutes } : {}),
     logline: `${genre.name}${helm ? ` from ${helm}` : ''}${names.length ? `, with ${listed(names)}` : ''}.${f.series ? ` Part of the series ‘${f.series}’.` : ''}`,
   });
   const castFor = (s: Script): CastSlot[] => {

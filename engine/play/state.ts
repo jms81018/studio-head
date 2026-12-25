@@ -48,6 +48,8 @@ export interface MadeFilm {
   told?: StoryReport;
   /** Its rating (step 8b; absent on films made before ratings). */
   rating?: string;
+  /** Its running time in minutes, when it is known. */
+  minutes?: number;
   release: GameDate;
   leadIds: string[];
   directorId: string;

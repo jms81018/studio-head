@@ -26,7 +26,8 @@ const GameDate = z.object({ year: z.number().int(), week: z.number().int().min(1
 const Range = z.object({ lo: z.number(), hi: z.number() });
 
 const PitchSchema = z.object({
-  script: z.object({ id: z.string(), title: z.string(), genre: z.string(), logline: z.string(), quality: z.number(), scope: z.number(), planId: z.string().optional(), needShare: z.number().positive().optional() }),
+  script: z.object({ id: z.string(), title: z.string(), genre: z.string(), logline: z.string(), quality: z.number(), scope: z.number(), planId: z.string().optional(), needShare: z.number().positive().optional(), written: z.number().positive().optional(),
+    length: z.object({ minutes: z.number(), usual: z.number() }).optional() }),
   coverage: z.string(),
 });
 const OfferSchema = z.object({ pitch: PitchSchema, price: z.number(), budgetNeeded: z.number() });
@@ -99,7 +100,7 @@ const PlaySaveSchema = z.object({
   films: z.array(z.object({
     id: z.string().optional(),
     moments: z.array(z.string()).optional(), told: ToldSchema.optional(),
-    title: z.string(), genre: z.string(), rating: z.string().optional(), release: GameDate, leadIds: z.array(z.string()), directorId: z.string(),
+    title: z.string(), genre: z.string(), rating: z.string().optional(), minutes: z.number().optional(), release: GameDate, leadIds: z.array(z.string()), directorId: z.string(),
     criticScore: z.number(), audienceScore: z.number(), openingWeekend: z.number(), worldwide: z.number(),
     cost: z.number(), profit: z.number(), roi: z.number(), verdict: z.string(), legacy: z.number(),
     weekly: z.array(z.number()).optional(), domestic: z.number().optional(), international: z.number().optional(),
@@ -249,7 +250,7 @@ const PlaySaveSchema = z.object({
 const FilmRecordSchema = z.object({
   id: z.string(), title: z.string(), year: z.number().int(), week: z.number().int(), studioId: z.string(), genre: z.string(),
   rating: Rating, budget: z.number(), opening: z.number(), domestic: z.number(), international: z.number(),
-  criticScore: z.number(), audienceScore: z.number(), legacy: z.number(), franchiseId: z.string().optional(),
+  criticScore: z.number(), audienceScore: z.number(), legacy: z.number(), minutes: z.number().optional(), franchiseId: z.string().optional(),
   credits: z.array(z.object({ personId: z.string(), role: CreditRole, characterId: z.string().optional(), as: z.string().optional(), fee: z.number().optional() })),
   source: z.enum(['player', 'background']), planId: z.string().optional(),
 });

@@ -1,7 +1,7 @@
 # Proposal: how long films and seasons are
 
-> Status: **proposal, nothing built.** Every number is a starting guess. Nothing that moves money is switched on without
-> 300 or more paired games and the owner's yes.
+> Status: **approved (owner), in the order L1, L2, L3. L1 built, switched off (`length.enabled`), being measured.** Nothing that
+> moves money is switched on without 300 or more paired games and the owner's yes.
 
 **The rule for all of it:** the usual length plays exactly as today, to the dollar. Any other length is a trade, not a bonus.
 
@@ -14,27 +14,27 @@ sci-fi and drama 115, fantasy 125. Packs can change them by genre and year.
 | | Longer | Shorter |
 |---|---|---|
 | **Cost** | Each 10% of extra length adds about 5% to the budget the script needs, and 5% to the shoot | The same, downwards |
-| **Showings a day** | Fewer, so a smaller opening. Cinemas add screens, so only part of the loss is felt | A few more, worth at most +3% on the opening |
-| **Audience and critics** | Can drag, or feel like an event | Can feel thin |
-| **The story** | Room for one more moment | Room for one less, or it feels rushed |
+| **Showings a day** | Slightly fewer: three hours costs a two hour film about 4% of its opening | A few more, worth at most +2% |
+| **Audience and critics** | Can drag, or feel like an event | Feels thin: −1.5 points each for every 10 minutes |
+| **The story** | From 25 minutes over, room for one more moment | No change |
 
-**Genre decides how risky long is.**
-
-| Patience for length | Genres | Past the usual length |
-|---|---|---|
-| Low | Comedy, horror, animation | About −1 audience point for each 10 minutes |
-| Middle | Romance, thriller, action, sci-fi | About −0.5 |
-| High | Drama, fantasy | Nothing for the first 40 minutes, then −0.5 |
-
-- **Good films earn their length.** At quality 75 or more the audience loss is halved and critics add up to 2 points. Below 50 the loss doubles.
-- **Too short** costs about 1 point for each 10 minutes under the usual, in any genre.
-- The total stays within 8 points either way.
-
-| Example | Budget | Opening, from showings alone | Audience |
+| Patience for length | Genres | Audience points past the usual length | When the film is good |
 |---|---|---|---|
-| 3 hour comedy (usual 100) | +40% | −16% | −8, or −4 if it is very good |
-| 3 hour fantasy epic (usual 125) | +22% | −11% | −1, and critics +2 if it is very good |
-| 85 minute thriller (usual 110) | −11% | +3% | −2 or −3 |
+| Low | Comedy, horror, animation | −1 for each 10 minutes | Half the loss |
+| Middle | Romance, thriller, action, sci-fi | −0.5 for each 10 minutes | Half the loss, and up to +2 with critics and audiences |
+| High | Drama, fantasy | Nothing for 40 minutes, then −0.5 | Up to +4 with critics and audiences |
+
+- "Good" starts at quality 62 and is full at 77. Below 50 the loss doubles. No loss is above 8 points.
+
+**Changed after the approval, because of real films.** I checked 2,639 films from 1998 to 2007 with known cost, takings and running time (private mod
+data, only this summary is kept here):
+
+- At the same budget and reviews, 10% longer took in 4% more (give or take 4) and opened 4% higher (give or take 3). So the plan's loss of
+  11 to 16% on the opening was wrong; it is now 3 to 6%.
+- 10% shorter came with 9 points less from critics and 4 less from audiences. Part of that is that weak films get cut, so the game uses about
+  a third of it.
+- With the plan's first numbers, long never paid and short was almost free, so there was no choice to make. Now an average good fantasy gains
+  from 30 extra minutes, action and thrillers about break even, and comedies, horror and animation lose.
 
 **On screen:** the greenlight sheet says what the length does before you commit, and the results screen says whether it helped or hurt.
 Rivals' films get the usual length, as a label. Trimming a film after its test screening would join the edit step, which is built but off.

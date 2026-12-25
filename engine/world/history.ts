@@ -28,6 +28,7 @@ export function filmRecordFromPack(film: Film): FilmRecord {
     criticScore: film.criticScore,
     audienceScore: film.audienceScore,
     legacy: 0,
+    ...(film.minutes ? { minutes: film.minutes } : {}),
     franchiseId: film.franchiseId,
     credits: film.credits.map((c) => ({ ...c })),
     source: 'pack',

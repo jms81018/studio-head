@@ -78,6 +78,8 @@ export interface FilmRecord {
   criticScore: number;
   audienceScore: number;
   legacy: number;
+  /** Running time, when it is known. */
+  minutes?: number;
   franchiseId?: string;
   credits: FilmCredit[];
   source: 'pack' | 'player' | 'background';

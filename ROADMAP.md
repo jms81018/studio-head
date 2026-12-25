@@ -313,7 +313,7 @@ Next actions:
       **T1 to T4 built** (T3: rivals' shows, ratings chart, May; T4: `shows.json` and the importer's television step; both information only), **on** (the links between shows and films, T2, are off until measured).
       Owning a network or a streaming service is for later, on this list.
       **Lengths of films and seasons** (running time, episodes per season, back nine, final seasons, multi season pickups):
-      `docs/proposals/lengths.md`, **proposal, waiting for the owner**. Nothing built.
+      `docs/proposals/lengths.md`, **approved**. L1 (film length) built, off, being measured. Next: L2 (episodes), L3 (renewals).
       **Colours:** "premiere night" (near-black, gold, theater red), **on**.
       **Opening luck** for action, sci-fi and fantasy: `docs/proposals/opening-luck.md`: **on**.
    7. **Contracts: built and on, for the player and rivals** (owner: ahead of release and production). A short design first, then measurements over 300

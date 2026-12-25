@@ -26,6 +26,7 @@ export interface SourceFilm {
   budget?: number;
   worldwide?: number;
   domestic?: number;
+  minutes?: number;
 }
 
 export interface SourcePerson {
@@ -139,6 +140,7 @@ export async function fetchFilms(net: Net, from: number, to: number, minLinks: n
     for (const f of part) {
       const box = parseInfobox(text.get(f.article!) ?? '');
       if (box.budget) f.budget = box.budget;
+      if (box.minutes) f.minutes = box.minutes;
       if (box.worldwide) f.worldwide = box.worldwide;
       if (box.domestic) f.domestic = box.domestic;
       // Wikidata often gives the American gross as the only one: then nobody has reported the rest of the world.

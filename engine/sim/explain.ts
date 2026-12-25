@@ -5,6 +5,7 @@
  */
 import type { FilmResult } from './film';
 import type { SimContext } from './quality';
+import { minutesText } from './length';
 
 export interface Reason {
   text: string;
@@ -61,6 +62,14 @@ export function explainResult(ctx: SimContext, r: Omit<FilmResult, 'competitors'
 
   // Production and money
   add(r.quality.event === 'troubled', 'A troubled shoot hurt the film.', 'bad', 0.3);
+  const l = r.length;
+  if (l) {
+    const by = `${minutesText(l.minutes)}, against the usual ${minutesText(l.usual)}`;
+    add(l.minutes < l.usual && l.audience <= -1, `It felt thin (${by}).`, 'bad', -l.audience / 25);
+    add(l.minutes > l.usual && l.audience <= -1, `It dragged (${by}).`, 'bad', -l.audience / 25);
+    add(g('showings') < 0.95, `So long that cinemas fitted in fewer showings (${by}).`, 'bad', ln(g('showings')));
+    add(l.critics >= 1, `Critics thought it earned its length (${by}).`, 'good', l.critics / 20);
+  }
   const prep = r.quality.prep;
   add(prep?.where === 'location', 'Shooting on location showed on the screen.', 'good', 0.12);
   add(prep?.effects === 'real', 'Critics loved that the effects were built for real.', 'good', 0.2);

@@ -18,7 +18,13 @@ export interface Script {
   scope: number;
   /** Share of the money its size would usually need for production. Only a planned film has it: its reported budget pays the people too. */
   needShare?: number;
+  /** Its length in minutes, when it is known: a planned film's own. */
+  written?: number;
+  /** The running time chosen, when it isn't the usual one (sim/length.ts). */
+  length?: FilmLength;
 }
+
+export interface FilmLength { minutes: number; usual: number }
 
 export interface CastSlot {
   personId: string;

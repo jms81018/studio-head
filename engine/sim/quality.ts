@@ -4,11 +4,12 @@ import type { BalanceConfig } from '../config';
 import { parseId } from '../model/common';
 import type { Actor, Director, Genre } from '../model/entities';
 import type { Database, UniverseRules } from '../model/pack';
-import type { CastSlot, FilmPlan } from '../model/production';
+import type { CastSlot, FilmLength, FilmPlan } from '../model/production';
 import type { Rng } from '../rng/rng';
 import { personStatsAt, type StatChangeIndex } from './aging';
 import { convertMoney } from './economy';
 import { characterSuit, slotCharacter } from './parts';
+import { lengthCost } from './length';
 
 /** What the simulation needs to read besides the plan itself. */
 export interface SimContext {
@@ -80,8 +81,8 @@ export function budgetNeeded(ctx: SimContext, genre: Genre, scope: number, year:
 }
 
 /** What this script needs for production: the usual money for its size, unless its reported budget says otherwise. */
-export const scriptNeeds = (ctx: SimContext, genre: Genre, script: { scope: number; needShare?: number | undefined }, year: number): number =>
-  budgetNeeded(ctx, genre, script.scope, year) * (script.needShare ?? 1);
+export const scriptNeeds = (ctx: SimContext, genre: Genre, script: { scope: number; needShare?: number | undefined; length?: FilmLength | undefined }, year: number): number =>
+  budgetNeeded(ctx, genre, script.scope, year) * (script.needShare ?? 1) * lengthCost(ctx, script);
 
 /** Director execution, 0–100, before the per-film consistency roll. */
 export function directorExecution(ctx: SimContext, director: Director, genre: Genre, plan: FilmPlan): number {

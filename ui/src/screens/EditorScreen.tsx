@@ -120,6 +120,7 @@ function sectionsFor(c: Editable, db: Database): Section[] {
         { path: 'title', label: 'title', kind: 'text' }, { path: 'studioId', label: 'released by', kind: 'enum', options: by(db.studios) },
         { path: 'year', label: 'year', kind: 'int' }, { path: 'week', label: 'week of the year', kind: 'int', optional: true, min: 1, max: 52 },
         { path: 'genre', label: 'genre', kind: 'enum', options: by(db.genres) }, { path: 'rating', label: 'rating', kind: 'enum', options: Film.shape.rating.options },
+        { path: 'minutes', label: 'running time', kind: 'int', optional: true, min: 20, max: 600, hint: 'minutes; blank: the genre’s usual' },
         { path: 'franchiseId', label: 'franchise', kind: 'enum', optional: true, options: by(db.franchises) }, { path: 'propertyId', label: 'based on', kind: 'enum', optional: true, options: by(db.properties) },
         { path: 'tagline', label: 'tagline', kind: 'text', optional: true },
       ] },

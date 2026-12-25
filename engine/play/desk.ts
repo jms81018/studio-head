@@ -296,7 +296,7 @@ export function competitorsAround(ctx: SimContext, save: PlaySave, date: GameDat
 }
 
 /** The weeks this film could open in: from the week its post-production would end, for four months (or past `include`, if later). */
-export function releaseWeeks(ctx: SimContext, save: PlaySave, script?: Pick<Script, 'genre' | 'scope'>, include?: GameDate, prep?: Prep): ReleaseWeek[] {
+export function releaseWeeks(ctx: SimContext, save: PlaySave, script?: Pick<Script, 'genre' | 'scope' | 'length'>, include?: GameDate, prep?: Prep): ReleaseWeek[] {
   const first = script ? scheduleFor(ctx, script, absWeek(save.date), prep).ready : absWeek(save.date) + releaseLeadWeeks(ctx) - 4;
   return rivalWeeks(ctx, save, first, Math.max(18, include ? absWeek(include) - first + 6 : 0));
 }

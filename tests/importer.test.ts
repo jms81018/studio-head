@@ -34,6 +34,11 @@ describe('importer: reading an infobox', () => {
   it('reads money, billing order and the American distributor', () => {
     expect(parseInfobox(article)).toEqual({ budget: 95e6, worldwide: 301250000, domestic: 120.5e6, starring: [{ title: 'Ada Quill', plain: false }, { title: 'Tom Brask (actor)', plain: false }, { title: 'Bea Marsh', plain: true }, { title: 'Ivo Lund', plain: false }], distributors: ['Bluebell Pictures'] });
   });
+  it('reads the running time, the first cut given', () => {
+    const at = (v: string) => parseInfobox(`{{Infobox film\n| name = X\n| runtime = ${v}\n| country = United States\n}}`).minutes;
+    expect([at('97 minutes'), at('142&nbsp;minutes<ref>{{cite web|title=A 200 minute film}}</ref>'), at('{{plainlist|\n* 131 minutes (theatrical)\n* 170 minutes (extended)\n}}'), at('2 hours 5 minutes'), at('{{duration|h=1|m=44}}'), at(''), at('8 minutes')])
+      .toEqual([97, 142, 131, 125, 104, undefined, undefined]);
+  });
   it('ignores other currencies and references, and copes with a missing field', () => {
     expect(dollars('£20 million (C$30 million)')).toEqual([]);
     expect(dollars('US$2.5 million')).toEqual([2.5e6]);

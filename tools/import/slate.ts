@@ -56,6 +56,7 @@ export function plannedFilms(films: readonly SourceFilm[], o: {
       id: o.filmId(f), title: f.title, studioId: o.studioId(studio.key), year: f.year, week: weekOf(f), genre: o.genreId(genre),
       ...(RATINGS.includes(f.mpa ?? '') ? { rating: f.mpa as Rating } : {}),
       ...(budget ? { budget: Math.round(budget / 1000) * 1000 } : {}),
+      ...(f.minutes ? { minutes: f.minutes } : {}),
       ...(f.series ? { series: f.series } : {}),
       partners: o.partnersOf(f).filter((p) => p !== studio).map((p) => o.studioId(p.key)),
       credits: [...cast, ...f.directors.slice(0, 2).flatMap((id) => credit(id, 'director'))], ext: budget && !f.budget ? { estimated: ['budget'] } : {},

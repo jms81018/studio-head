@@ -1,6 +1,6 @@
 import { crossoverSources, dressCast, partsWith } from '../../../engine';
 import { CharacterPicker } from './CharacterPicker';
-import { cofinanceOn, partnerOffers, rightsCut, hasEffects, prepCost, prepEffect, prepOn, type Genre, type Prep, contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
+import { lengthOn, lengthCost, lengthNote, lengthRoom, lengthShowings, minutesText, refitStory, usualMinutes, withLength, cofinanceOn, partnerOffers, rightsCut, hasEffects, prepCost, prepEffect, prepOn, type Genre, type Prep, contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
 import { TRAILER_NOTE } from '../hub/CampaignDesk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -377,6 +377,7 @@ export function ProductionStep() {
         </div>
         <input className="wide" type="range" min={0.5} max={2} step={0.05} value={r} onChange={(e) => g.setDraft({ budgetRatio: Number(e.target.value) })} />
       </div>
+      {lengthOn(ctx) && <LengthPanel genre={genre} />}
       {prepOn(ctx) && <PrepPanel genre={genre} />}
       <ContentPanel />
       <div className="next"><CastSoFar />
@@ -385,6 +386,37 @@ export function ProductionStep() {
         <button className="primary" onClick={() => g.setPhase('story')}>Book the story →</button>
       </div>
     </div>
+  );
+}
+
+/** How long it runs: the usual length to start with, and what any other does. */
+function LengthPanel({ genre }: { genre: Genre }) {
+  const g = useGame();
+  const ctx = ctxOf(g), offer = g.draft.offer;
+  if (!ctx || !offer || !g.save) return null;
+  const { script } = offer.pitch, year = g.save.date.year, r = ctx.cfg.length;
+  const usual = usualMinutes(ctx, script, year), now = script.length?.minutes ?? usual;
+  const set = (v: number) => {
+    const minutes = Math.abs(v - usual) < r.step ? usual : v, next = withLength(ctx, script, minutes, year), asWritten = g.draft.usualNeeded ?? offer.budgetNeeded;
+    g.setDraft({ usualNeeded: asWritten, offer: { ...offer, budgetNeeded: Math.round(asWritten * lengthCost(ctx, next)), pitch: { ...offer.pitch, script: next } },
+      ...(g.draft.story ? { story: refitStory(g.draft.story, storyDraft(ctx, next)) } : {}) });
+  };
+  const cost = lengthCost(ctx, script), weeks = plannedWeeks(ctx, script).shoot - plannedWeeks(ctx, withLength(ctx, script, usual, year)).shoot, open = lengthShowings(ctx, script)?.open ?? 1;
+  const signed = (x: number, unit: string) => `${x > 0 ? '+' : '−'}${Math.abs(x)}${unit}`;
+  return (
+    <>
+      <h2>Length</h2>
+      <div className="panel length-panel">
+        <div className="row">
+          <div><b>{minutesText(now)}</b> <span className="sub">{now === usual ? `the usual for ${script.written ? 'this film' : 'one like this'}` : `usual ${minutesText(usual)}`}</span></div>
+          <div className="sub">{lengthNote(ctx, genre, script)}</div>
+        </div>
+        <input className="wide" type="range" aria-label="Length" min={Math.min(r.min, usual)} max={Math.max(r.max, usual)} step={r.step} value={now} onChange={(e) => set(Number(e.target.value))} />
+        {now !== usual && <div className="sub">Budget needed {signed(Math.round((cost - 1) * 100), '%')}
+          {weeks !== 0 && <> · shoot {signed(weeks, ' wk')}</>}{Math.round((open - 1) * 100) !== 0 && <> · opening {signed(Math.round((open - 1) * 100), '%')} from showings a day</>}
+          {lengthRoom(ctx, script) && <> · room for one more story moment</>} <button onClick={() => set(usual)}>Back to the usual</button></div>}
+      </div>
+    </>
   );
 }
 

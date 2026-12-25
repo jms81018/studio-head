@@ -546,6 +546,12 @@ listed falls back to the next font in its stack, and a listed file that is missi
 checker and dropped. The base pack's fonts are all under the SIL Open Font License (`images/fonts/OFL.txt`).
 Only the 1980s skin exists so far; the `trend`, `email` and `tracker` panel styles are for later decades.
 
+### Running times
+
+- **A film** (`films.json`) or planned film can say how long it runs: `"minutes": 131`. It is shown with the film. For a planned film it is
+  also the usual length when the player makes it. Left out: the genre's usual, or nothing at all for a finished film in a replacement universe.
+- **A genre** can say what its films usually run, by year: `"minutes": { "1985": 100, "2015": 112 }`. Left out: `length.usual` in `config/balance.json`.
+
 ### Planned films (`planned_films.json`)
 
 A universe's own upcoming releases. In every year the file covers, rival studios release these instead of invented films; other
