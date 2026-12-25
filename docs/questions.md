@@ -71,7 +71,19 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    | 2005 | 3.4% → 8.9% | 50.4% → 55.4% | +$245M (±78) |
    | 2008 mod | 33.8% → 38.3% | 72.9% → 74.5% | +$301M (±163) |
 
-   **ON at half strength in the base game and the 2008 mod (owner).** Being checked: a player who books carelessly, against today.
+   **ON at half strength in the base game and the 2008 mod (owner).**
+
+   A player who books carelessly (any allowed moment, ignoring the notes) against one who leaves the script's own story alone, which plays exactly as with scoring off. 300 paired ten-year games each:
+
+   | Start | Booking | Margin | Profitable years | Profit over ten years | Ended early |
+   |---|---|---|---|---|---|
+   | 1985 | quick fill at random | 26.5% → 25.2% | 68.7% → 67.3% | −$31M (±48) | 2 → 2 |
+   | 1985 | careless | 26.5% → 21.0% | 68.7% → 64.9% | −$118M (±48) | 2 → 3 |
+   | 1985 | always the worst moments | 26.5% → 11.6% | 68.7% → 59.0% | −$309M (±43) | 2 → 4 |
+   | 2005 | careless | 2.9% → −0.4% | 50.3% → 47.9% | −$114M (±60) | 23 → 37 |
+   | 2008 mod | careless | 33.7% → 28.4% | 71.6% → 69.4% | −$353M (±153) | 3 → 1 |
+
+   No change suggested. The 2005 start is the thin one: look at it again if more is ever added that costs money there.
 
 6. **Contracts: ON for you and for rivals (owner).** Being checked at two small studios now, together with television. 300 paired ten-year games from 1985:
 
