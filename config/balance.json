@@ -495,6 +495,8 @@
     "lossScale": 0.7,
     "_cashShield": "Normal only (Easy never fires, Hard has no shields): a thin-ice studio still worth at least its starting cash in real terms (cash minus bank debt) is warned again, not fired.",
     "cashShield": true,
+    "_rerunsWhenSold": "The board counts a show's rerun money in the year it is sold, not as it is paid. No cash moves. OFF until the owner has seen it measured.",
+    "rerunsWhenSold": false,
     "_firing": "Set per game by difficulty: never | warned | zero (see difficulty).",
     "firing": "warned",
     "_eraScale": "Money goals (profit, cash, hit, genre profit, genre hit) are multiplied by this factor by calendar year, interpolated between points, so later eras' thinner margins aren't judged against 1985 targets.",

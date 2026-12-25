@@ -297,6 +297,8 @@ export interface LedgerYear {
   /** Television: what networks and reruns paid, and what the shows cost. */
   tvIn?: number;
   tvOut?: number;
+  /** For the board only (board.rerunsWhenSold): reruns sold this year and still to be paid, less money that came in for reruns it counted before. */
+  rerunsAhead?: number;
 }
 
 /** How closely rivals keep to the universe's planned films. */

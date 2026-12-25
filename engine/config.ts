@@ -318,6 +318,7 @@ export const BalanceConfig = z.object({
     ratchetStep: z.number().min(0), ratchetMin: z.number().positive(), ratchetMax: z.number().positive(),
     lossScale: z.number().min(0).default(1), firing: z.enum(['never', 'warned', 'zero']).default('warned'),
     cashShield: z.boolean().default(false),
+    rerunsWhenSold: z.boolean().default(false),
     eraScale: z.array(z.tuple([z.number().int(), z.number().positive()])).default([]),
   }),
   difficulty: z.object({

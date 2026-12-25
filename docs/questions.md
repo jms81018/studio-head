@@ -232,7 +232,9 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 - Careful choices: no difference beyond the noise (+$10M ±37M, +$62M ±131M, -$27M ±52M over ten years).
 - Casual choices: -$134M (±48M) from 1985, -$415M (±168M) in the 2008 mod. Harsher than intended for being slightly off.
 - Always 45 minutes long: 39 of 300 games end early, against 2.
-- **Gentler numbers being tested, not applied:** `thin` 1.5 to 1.2, `patience.low.per10` 1 to 0.6, `patience.middle.per10` 0.5 to 0.3.
+- **Gentler numbers nearly finished testing, not applied:** `thin` 1.5 to 1.2, `patience.low.per10` 1 to 0.6, `patience.middle.per10` 0.5 to 0.3.
+  About 290 paired games: casual choices still cost $96M (±49M) from 1985 and $429M (±180M) in the 2008 mod, so reviews are not the main cost.
+  Always short: -$104M (±48M), was -$177M. Next: measure the budget, the shoot and the showings one at a time.
   Making the first 15 minutes nearly free was tried on single films and dropped: always going a little short then paid.
 
 ## 19. Television at small studios: finished
@@ -250,4 +252,5 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 
 - Nobody went bankrupt: every game that ended early was a firing.
 - Contracts alone cost these studios nothing beyond the noise.
-- **For the owner:** should the board count rerun money when it is sold, not only as it arrives? Suggestion: test it. Not built.
+- **Board and reruns:** the owner asked for a rule that counts rerun money when it is sold (`board.rerunsWhenSold`). Built, OFF, being measured over 300 paired
+  games per studio: firings, games that end early, and whether a careless studio can hide real losses behind a sale.

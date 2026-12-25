@@ -184,7 +184,7 @@ const PlaySaveSchema = z.object({
   rivalDeals: z.array(z.object({ personId: z.string(), studioId: z.string(), until: z.number().int() })).optional(),
   grudges: z.array(z.string()).optional(),
   tv: z.object({
-    next: z.number().int(), known: z.array(z.string()), flows: z.array(z.object({ week: z.number().int(), amount: z.number(), showId: z.string() })),
+    next: z.number().int(), known: z.array(z.string()), flows: z.array(z.object({ week: z.number().int(), amount: z.number(), showId: z.string(), ahead: z.literal(true).optional() })),
     shows: z.array(z.object({
       id: z.string(), planId: z.string().optional(), title: z.string(), genre: z.string(), minutes: z.union([z.literal(30), z.literal(60)]), premise: z.string(), networkId: z.string(), runnerId: z.string().optional(), regulars: z.array(z.string()), characters: z.record(z.string(), z.string()).optional(), scale: z.number(),
       state: z.enum(['pilot', 'passed', 'ordered', 'air', 'waiting', 'over']), answer: z.number().int().optional(), price: z.number(), ending: z.literal(true).optional(), revived: z.literal(true).optional(), shift: z.number().optional(), film: z.literal(true).optional(), moved: z.literal(true).optional(),
@@ -212,7 +212,7 @@ const PlaySaveSchema = z.object({
   rightsOffers: z.array(z.object({ id: z.string(), propertyId: z.string(), studioId: z.string(), fee: z.number(), by: z.number().int(), buy: z.boolean().optional() })).optional(),
   rightsTalks: z.array(z.object({ propertyId: z.string(), rounds: z.number().int(), week: z.number().int(), coolUntil: z.number().int().optional() })).optional(),
   commissionCounter: z.number().int().min(0).optional(),
-  ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number(), interest: z.number().optional(), tvIn: z.number().optional(), tvOut: z.number().optional() })),
+  ledger: z.array(z.object({ year: z.number().int(), spent: z.number(), marketing: z.number(), overhead: z.number(), theatrical: z.number(), ancillary: z.number(), interest: z.number().optional(), tvIn: z.number().optional(), tvOut: z.number().optional(), rerunsAhead: z.number().optional() })),
   cashLog: z.array(z.object({ week: z.number().int(), cash: z.number(), totals: z.array(z.number()) })).optional(),
   nextId: z.number().int().min(1),
   agents: z.object({

@@ -83,6 +83,7 @@ export function BoardPage() {
             <p className="fin-note">Last {twoYears.length === 1 ? 'year' : 'two years'}: <b className={twoYears.reduce((t, y) => t + y.profit!, 0) < 0 ? 'bad' : 'good'}>{money(twoYears.reduce((t, y) => t + y.profit!, 0))}</b>.</p>
           )}
           <p className="fin-note">{b.ratchet > 1.001 ? 'You have been meeting every goal, so targets are higher than usual.' : b.ratchet < 0.999 ? 'After a year with every goal missed, targets are lower than usual.' : 'Targets rise after a year with every goal met and ease after one with every goal missed.'}</p>
+          {ctx.cfg.board.rerunsWhenSold && !!save.tv?.shows.length && <p className="fin-note">The board counts a show’s reruns in the year they are sold, not again as the money comes in.</p>}
         </section>
       </div>
 
@@ -98,7 +99,7 @@ export function BoardPage() {
                 <td><b>{h.year}</b></td>
                 <td>{h.goals.map((x) => <div key={x.id} className="past-goal"><b className={x.met ? 'good' : 'bad'}>{x.met ? '✓' : '✗'}</b> {pastGoalText(ctx, studio, x) ?? x.kind} <span className="sub">got {amount(x.kind, x.actual)}</span></div>)}</td>
                 <td className="r">{h.goals.filter((x) => x.met).length} of {h.goals.length}</td>
-                <td className={`r${(profit ?? 0) < 0 ? ' bad' : ''}`}>{profit === undefined ? '—' : money(profit)}</td>
+                <td className={`r${(profit ?? 0) < 0 ? ' bad' : ''}`}>{profit === undefined ? '—' : money(profit)}{!!books?.rerunsAhead && <div className="sub">{books.rerunsAhead > 0 ? `${money(books.rerunsAhead)} of it is reruns sold, not yet paid` : `without ${money(-books.rerunsAhead)} of reruns counted before`}</div>}</td>
                 <td className="r">{h.confidence}</td>
               </tr>
             );

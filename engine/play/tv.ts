@@ -87,7 +87,7 @@ export interface Show {
   /** The season after this one is ordered already. */
   sure?: true;
 }
-export interface TvState { shows: Show[]; next: number; flows: { week: number; amount: number; showId: string }[]; /** Showrunners whose worth you have seen. */ known: string[] }
+export interface TvState { shows: Show[]; next: number; flows: { week: number; amount: number; showId: string; /** The board counted it when it was sold. */ ahead?: true }[]; /** Showrunners whose worth you have seen. */ known: string[] }
 export interface TvNote { showId: string; title: string; body: string; attention: boolean; headline?: { key: string; vars: Record<string, string> } }
 export interface NewShow { concept: ShowConcept; networkId: string; runnerId?: string; regulars: string[]; characters?: Record<string, string>; scale: number; ask?: number }
 
@@ -197,10 +197,16 @@ export function showProblems(ctx: SimContext, play: PlaySave, n: NewShow): strin
   return out;
 }
 
-const copy = (play: PlaySave): PlaySave => ({ ...play, ledger: play.ledger.map((l) => ({ ...l })), tv: { ...(play.tv ?? { next: 1, flows: [], known: [] }), shows: (play.tv?.shows ?? []).map((s) => ({ ...s, seasons: s.seasons.map((x) => ({ ...x, level: [...x.level], ...(x.moments ? { moments: x.moments.map((m) => ({ ...m })) } : {}) })) })) } });
-function money(play: PlaySave, amount: number) {
+const copy = (play: PlaySave): PlaySave => ({ ...play, ledger: play.ledger.map((l) => ({ ...l })), tv: { next: play.tv?.next ?? 1, flows: [...(play.tv?.flows ?? [])], known: [...(play.tv?.known ?? [])], shows: (play.tv?.shows ?? []).map((s) => ({ ...s, seasons: s.seasons.map((x) => ({ ...x, level: [...x.level], ...(x.moments ? { moments: x.moments.map((m) => ({ ...m })) } : {}) })) })) } });
+function booksOf(play: PlaySave) {
   let l = play.ledger.find((x) => x.year === play.date.year);
   if (!l) { l = { year: play.date.year, spent: 0, marketing: 0, overhead: 0, theatrical: 0, ancillary: 0 }; play.ledger = [...play.ledger, l]; }
+  return l;
+}
+/** Rerun money the board counts apart from when it is paid (board.rerunsWhenSold). Moves no cash. */
+const countAhead = (play: PlaySave, amount: number) => { const l = booksOf(play); l.rerunsAhead = (l.rerunsAhead ?? 0) + amount; };
+function money(play: PlaySave, amount: number) {
+  const l = booksOf(play);
   if (amount >= 0) l.tvIn = (l.tvIn ?? 0) + amount; else l.tvOut = (l.tvOut ?? 0) - amount;
   play.cash += amount;
 }
@@ -443,6 +449,8 @@ export function tvWeek(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, '
   play.ledger = next.ledger; play.tv = next.tv!; play.bookings = [...play.bookings];
   const c = ctx.cfg.tv, now = absWeek(play.date), y = play.date.year, notes: TvNote[] = [];
   const due = play.tv.flows.filter((f) => f.week <= now);
+  const seen = due.reduce((t, f) => t + (f.ahead ? f.amount : 0), 0);
+  if (seen) countAhead(play, -seen);
   if (due.length) { money(play, due.reduce((t, f) => t + f.amount, 0)); play.tv.flows = play.tv.flows.filter((f) => f.week > now); }
   for (const s of play.tv.shows) {
     if (s.state === 'over') continue;
@@ -543,8 +551,9 @@ export function tvWeek(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, '
     for (const old of s.seasons.slice(0, -1)) if (old.level.length > 1) old.level = [Math.round((old.level.reduce((a, b) => a + b, 0) / old.level.length) * 1000) / 1000];
     if (!k.secret && s.made >= c.reruns.from && s.made > s.sold) {
       const all = s.seasons.reduce((t, x) => t + x.level.reduce((a, b) => a + b, 0) / Math.max(1, x.level.length), 0) / s.seasons.length;
-      const worth = (s.made - s.sold) * rerunPerEpisode(ctx, s, y, all);
-      for (let q = 1; q <= c.reruns.quarters; q++) play.tv.flows.push({ week: now + q * 13, amount: Math.round(worth / c.reruns.quarters), showId: s.id });
+      const worth = (s.made - s.sold) * rerunPerEpisode(ctx, s, y, all), each = Math.round(worth / c.reruns.quarters), ahead = ctx.cfg.board.rerunsWhenSold;
+      for (let q = 1; q <= c.reruns.quarters; q++) play.tv.flows.push({ week: now + q * 13, amount: each, showId: s.id, ...(ahead ? { ahead } : {}) });
+      if (ahead) countAhead(play, each * c.reruns.quarters);
       say(s.sold ? `More reruns of ‘${s.title}’ sold` : `‘${s.title}’ goes into reruns`, `${s.made} episodes are enough to run every day somewhere. ${moneyText(worth)} comes in over the next ${Math.round(c.reruns.quarters / 4)} years.`, !s.sold, s.sold ? undefined : 'tv_reruns');
       s.sold = s.made;
     }

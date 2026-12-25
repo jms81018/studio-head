@@ -14,6 +14,9 @@ import type { Game } from './week';
 
 const ledgerProfit = (l: PlaySave['ledger'][number]) => l.theatrical + l.ancillary - l.spent - l.marketing - l.overhead + (l.tvIn ?? 0) - (l.tvOut ?? 0);
 
+/** A year's profit as the board reads it. With board.rerunsWhenSold, reruns count in the year they are sold and never again as they are paid. */
+export const boardProfit = (l: PlaySave['ledger'][number]) => ledgerProfit(l) + (l.rerunsAhead ?? 0);
+
 export const boardEnabled = (ctx: SimContext) => ctx.cfg.board.enabled && Object.keys(ctx.db.board_goals).length > 0;
 
 /** The year as the board reads it, from the ledger, your releases and the history book. */
@@ -22,7 +25,7 @@ export function yearOutcome(play: PlaySave, world: SaveWorld, year: number, cash
   const films = play.films.filter((f) => f.release.year === year);
   const rivalBest = typicalOpenings(world.films.filter((f) => f.year === year), play.studioId);
   return {
-    profit: ledger ? ledgerProfit(ledger) : 0, releases: films.length, cashLow,
+    profit: ledger ? boardProfit(ledger) : 0, releases: films.length, cashLow,
     films: films.map((f) => ({ genre: f.genre, profit: f.profit, domestic: f.domestic ?? 0, opening: f.openingWeekend, critic: f.criticScore })),
     rivalBest,
     ...(play.awardWins ? { awards: play.awardWins[year] ?? 0 } : {}),
