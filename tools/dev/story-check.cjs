@@ -42,13 +42,13 @@ const url = process.argv[2] ?? 'http://localhost:5173/', out = process.argv[3] ?
     must(errors.length === 0, `no page errors ${errors.join('; ')}`);
     await page.close();
   }
-  // With stories counting (off by default): the forecast, the report after release, and the playbook.
+  // Stories count: the forecast, the report after release, and the playbook.
   {
     const page = await b.newPage({ viewport: { width: 1280, height: 720 } });
     page.setDefaultTimeout(15000);
     const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('dialog', (d) => d.accept());
     const btn = (n) => page.getByRole('button', { name: n });
-    await page.goto(`${url}?set=story.score.enabled=true`); await btn('New Game').click(); await page.locator('.studio.pickable').first().click(); await btn(/^Run /).click(); await page.waitForSelector('.hub');
+    await page.goto(url); await btn('New Game').click(); await page.locator('.studio.pickable').first().click(); await btn(/^Run /).click(); await page.waitForSelector('.hub');
     await btn('Greenlight a film').first().click(); await page.click('.pitch >> nth=0'); await btn(/Buy the script/).click();
     await page.click('table.pick tbody tr:not(.dim) >> nth=0'); await btn(/Cast the film/).click();
     await btn('Cast the rest').click(); await btn(/Keep all/).click(); await btn(/Into production/).click(); await btn(/Book the story/).click();

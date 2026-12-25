@@ -7,6 +7,8 @@ import { loadBase } from './helpers';
 
 const { db, currencyYears, packs } = await loadBase();
 const ctx: SimContext = { cfg: defaultBalance, db, currencyYears };
+/** The game with story scoring off, to show what it leaves alone. */
+const unscored: SimContext = { ...ctx, cfg: { ...defaultBalance, story: { ...defaultBalance.story, score: { ...defaultBalance.story.score, enabled: false } } } };
 const rng = new Rng('story');
 const scripts = Array.from({ length: 400 }, () => generatePitch(ctx, rng).script);
 const styles: StoryStyle[] = ['crowd', 'critics', 'shock', 'series'];
@@ -77,16 +79,16 @@ describe('people in the story', () => {
 
 describe('a booked story in the game', () => {
   const play = (rebook: boolean) => {
-    let g: Game = startGame(ctx, 'base:studio.ninth_circle', 1985, 'booked');
-    const base = gameContext(ctx, g.world), plan = simplePlan(playContext(base, g.play), g.play)!;
+    let g: Game = startGame(unscored, 'base:studio.ninth_circle', 1985, 'booked');
+    const base = gameContext(unscored, g.world), plan = simplePlan(playContext(base, g.play), g.play)!;
     const s = plan.pitch.script, parts = storyParts(base, s, plan.cast);
     const story = fillStory(base, s, storyDraft(base, s), parts, new Rng('x'), { style: 'shock' });
     const r = greenlight(base, g, rebook ? { ...plan, story, beatIds: scoredOn(base, story) } : plan);
     g = r.game;
-    for (let i = 0; i < 40; i++) g = advanceWeek(gameContext(ctx, g.world), g).game;
+    for (let i = 0; i < 40; i++) g = advanceWeek(gameContext(unscored, g.world), g).game;
     return { g, story, id: r.production.id };
   };
-  it('is saved, and moments that only tell the story change nothing else', () => {
+  it('is saved, and moments that only tell the story change nothing else while scoring is off', () => {
     const a = play(false), b = play(true);
     const back = readSaveFile(JSON.parse(JSON.stringify(toSaveFile(b.g.play, packs, 'now', 'test', b.g.world))), packs).save.play;
     expect(back.slate.find((p) => p.id === b.id)!.story).toEqual(b.story);
@@ -97,7 +99,8 @@ describe('a booked story in the game', () => {
 });
 
 describe('what a booked story is worth', () => {
-  const on: SimContext = { ...ctx, cfg: { ...defaultBalance, story: { ...defaultBalance.story, score: { ...defaultBalance.story.score, enabled: true } } } };
+  const on = ctx;
+  it('is on, at the half strength that was approved', () => expect(on.cfg.story.score).toMatchObject({ enabled: true, scale: 0.25, max: 8 }));
   const max = on.cfg.story.score.max;
   const set = (seed: string) => {
     const g = startGame(on, Object.keys(db.studios)[seed.length % 12]!, 1985, seed), pc = playContext(gameContext(on, g.world), g.play), p = simplePlan(pc, g.play, 0.5);
@@ -150,7 +153,7 @@ describe('what a booked story is worth', () => {
       return g;
     };
     const strip = (g: Game) => JSON.stringify([g.play.cash, g.play.statChanges, g.play.films.map(({ moments: _, told: __, ...f }) => f)]);
-    const off = run(ctx, false), untouched = run(on, false), booked = run(on, true);
+    const off = run(unscored, false), untouched = run(on, false), booked = run(on, true);
     expect(strip(untouched)).toBe(strip(off));
     for (const f of untouched.play.films) expect(f.told!.total).toBeUndefined();
     for (const f of booked.play.films) {

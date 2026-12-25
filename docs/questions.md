@@ -71,7 +71,7 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    | 2005 | 3.4% → 8.9% | 50.4% → 55.4% | +$245M (±78) |
    | 2008 mod | 33.8% → 38.3% | 72.9% → 74.5% | +$301M (±163) |
 
-   **Asked the owner: switch story scoring on at half strength?** Suggestion: yes.
+   **ON at half strength in the base game and the 2008 mod (owner).** Being checked: a player who books carelessly, against today.
 
 6. **Contracts: ON for you and for rivals (owner).** Being checked at two small studios now, together with television. 300 paired ten-year games from 1985:
 

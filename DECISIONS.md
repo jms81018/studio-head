@@ -524,3 +524,10 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - About five rival films a year get reviews around 84 and first call on good directors and fitting leads (`boxOffice.rivalPrestige`, chance 0.05 a film).
 - Awards for people go 35% by how good they are at the part and 65% by how the film was received (`awards.performance`, was 0.65).
 - **Why:** a strong studio won 7.8 awards a year out of 20. With both it wins 5.5. Cost, accepted: about 4 points of margin at a major (300 paired games).
+
+## Story choices count toward quality, at half strength (owner)
+
+- `story.score.enabled` true, `scale` 0.25 (0.5 was full strength), in the base game and the 2008 mod.
+- **Why half:** at full strength careful booking lifted the margin by 10 to 15 points; at half, 29 to 37% from 1985, 3 to 9% from 2005, 34 to 38% in the 2008 mod (300 paired games each).
+- The script's own story is worth exactly 0, so skipping the Story screen plays as before.
+- Fans' reaction to kept and broken promises (`story.promises.enabled`) stays off.

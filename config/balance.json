@@ -690,7 +690,7 @@
     }
   },
   "story": {
-    "_readme": "Booking the story (docs/proposals/story.md, S1): what a script's own draft looks like. None of it changes a film. kindShare: how often a script whose words don't say so still is some kind of story (heist, slasher). sizes: slots per segment, first row whose `below` is above the scope. empty: chance the draft leaves an extra middle slot or the credits open. weights: how a draft picks (made for this kind of story, at home in the genre, fits any film; style = how strongly a quick fill leans). hint: skill from which an actor is right for a moment, or fine.",
+    "_readme": "Booking the story (docs/proposals/story.md, S1): what a script's own draft looks like. What booking it differently is worth is under `score`. kindShare: how often a script whose words don't say so still is some kind of story (heist, slasher). sizes: slots per segment, first row whose `below` is above the scope. empty: chance the draft leaves an extra middle slot or the credits open. weights: how a draft picks (made for this kind of story, at home in the genre, fits any film; style = how strongly a quick fill leans). hint: skill from which an actor is right for a moment, or fine.",
     "kindShare": 0.6, "spoilerShare": 0.5,
     "sizes": [
       { "below": 0.8, "opening": 1, "middle": 1, "setpiece": 1, "climax": 1, "ending": 1, "credits": 0 },
@@ -703,9 +703,9 @@
     "hint": { "right": 68, "fine": 50 },
     "_promises": "S4: a booked tease or open ending is a promise the audience expects kept within `weeks`. The reaction is OFF until the owner has seen it measured: kept and broken are hype points on the next film with those people, trust shrinks the reward after each broken one.",
     "promises": { "weeks": 208, "remindWeeks": 52, "enabled": false, "kept": 8, "broken": -5, "trust": 0.6 },
-    "_score": "S2, OFF until the owner has seen the measurements. A booked story is worth the difference between its moments and the ones the script arrived with, so an untouched film is worth exactly 0. Each moment: fit (where it belongs) + director (points per 40 of execution above directorMid) + actor (points per 25 of the skill it asks for above actorMid), both x (1 + riskSkill per risk above 1) + setup + death + luck (sd, x risk) + freshness; then combinations. The sum x scale x sqrt(6 / slots), and with the eight older beats never more than max either way. fresh: how much more a moment has been seen than usual over the last years (weights, this year first), rivals following fashions, own = your own films. lean: audience and critics points per moment that plays to one or the other. taste: moments each critic loves or is sick of.",
+    "_score": "S2, on at half strength (owner, after 300 paired games per start; scale 0.5 was full). A booked story is worth the difference between its moments and the ones the script arrived with, so an untouched film is worth exactly 0. Each moment: fit (where it belongs) + director (points per 40 of execution above directorMid) + actor (points per 25 of the skill it asks for above actorMid), both x (1 + riskSkill per risk above 1) + setup + death + luck (sd, x risk) + freshness; then combinations. The sum x scale x sqrt(6 / slots), and with the eight older beats never more than max either way. fresh: how much more a moment has been seen than usual over the last years (weights, this year first), rivals following fashions, own = your own films. lean: audience and critics points per moment that plays to one or the other. taste: moments each critic loves or is sick of.",
     "score": {
-      "enabled": false, "max": 8, "scale": 0.5,
+      "enabled": true, "max": 8, "scale": 0.25,
       "fit": { "kind": 0.8, "home": 0.5, "any": 0.2, "gamble": -1.2 }, "gambleRisk": 1,
       "director": 0.9, "directorMid": 60, "actor": 0.6, "actorMid": 58, "riskSkill": 0.8, "luck": 0.8,
       "setup": { "ready": 0.9, "missing": -0.5 }, "death": { "known": 0.6, "stranger": -0.4, "leadRisk": 1 }, "fight": -2,
