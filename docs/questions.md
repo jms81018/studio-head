@@ -219,6 +219,23 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 - **Goodbye season:** costs $0.7M to $1.3M a show from 1985. It buys a proper ending, not profit.
 - **Two seasons at once:** no difference beyond the noise.
 
+### Episodes and renewals: finished
+
+300 paired games per studio. Money is television alone, reruns still owed included, against today's rules.
+
+| | Major, 1985 | Indie, 1985 | Major, 2008 mod |
+|---|---|---|---|
+| Random number of episodes | -$47M (±11M) | -$10M (±5M) | -$45M (±19M) |
+| Well chosen number | +$9M (±10M) | +$2M (±4M) | +$27M (±16M) |
+| Renewal rules (back nine, goodbye season, two seasons) | -$13M (±7M) | -$3M (±3M) | +$6M (±28M) |
+| Well chosen number and renewal rules | -$1M (±10M) | +$1M (±4M) | +$32M (±28M) |
+| Studio margin, today to both on | 23.8% to 24.0% | 20.6% to 20.6% | 36.1% to 35.2% |
+| Games that end early, today to both on | 1 to 0 | 26 to 22 | 0 to 0 |
+
+- No version moves the studio's total profit beyond the noise.
+- **For the owner:** switch on asking for episodes (`tv.asks`) and the three renewal rules (`tv.backNine`, `tv.farewell`, `tv.twoSeasons`)? Suggestion: yes to all four.
+- Not tested: a 2005 start. Rivals' shows don't follow the renewal rules yet.
+
 ### Film length: finished as first built
 
 300 paired ten-year games per start. "Casual" picks a length between 20 minutes under and 30 over the usual without looking; "careful" follows the greenlight forecast.
@@ -232,9 +249,10 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 - Careful choices: no difference beyond the noise (+$10M ±37M, +$62M ±131M, -$27M ±52M over ten years).
 - Casual choices: -$134M (±48M) from 1985, -$415M (±168M) in the 2008 mod. Harsher than intended for being slightly off.
 - Always 45 minutes long: 39 of 300 games end early, against 2.
-- **Gentler numbers nearly finished testing, not applied:** `thin` 1.5 to 1.2, `patience.low.per10` 1 to 0.6, `patience.middle.per10` 0.5 to 0.3.
-  About 290 paired games: casual choices still cost $96M (±49M) from 1985 and $429M (±180M) in the 2008 mod, so reviews are not the main cost.
-  Always short: -$104M (±48M), was -$177M. Next: measure the budget, the shoot and the showings one at a time.
+- **Gentler numbers tested, not applied:** `thin` 1.5 to 1.2, `patience.low.per10` 1 to 0.6, `patience.middle.per10` 0.5 to 0.3.
+  300 paired games: casual choices still cost $96M (±49M) from 1985 and $416M (±177M) in the 2008 mod.
+  Always short: -$104M (±48M), was -$177M. On single films a little over half the cost is reviews and about 40% the
+  budget, but full games lose about three times as much. Being measured: the shoot, the budget and the reviews taken out one at a time.
   Making the first 15 minutes nearly free was tried on single films and dropped: always going a little short then paid.
 
 ## 19. Television at small studios: finished
