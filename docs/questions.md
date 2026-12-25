@@ -232,7 +232,10 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 | Games that end early, today to both on | 1 to 0 | 26 to 22 | 0 to 0 |
 
 - No version moves the studio's total profit beyond the noise.
-- **ON (owner):** `tv.asks`, `tv.backNine`, `tv.farewell`, `tv.twoSeasons`. A 2005 start is being measured.
+- **ON (owner):** `tv.asks`, `tv.backNine`, `tv.farewell`, `tv.twoSeasons`.
+- **2005 start (300 paired games each): nothing changes beyond the noise.** Well chosen number and all rules on, against off: major margin 9.7% to 10.5%,
+  television alone +$14M (±29M), games that end early 14 to 13; indie 1.3% to 1.4%, +$7M (±12M), 60 to 58. Asking for random numbers costs a major $110M (±31M)
+  and an indie $21M (±13M) of television money over ten years, as in the other starts.
 - **Rivals' shows follow the same renewal rules** (`tv.rivals.renewals`). Over 30 years from 1985 (four games): a show lasts 3.9 seasons
   instead of 3.6, about the same number are on the air, and two in three new broadcast shows get their back nine (the rest stop at 13 or are pulled sooner).
   They are still information only. The one way they touch you is titles: about one show idea in ten is dropped because a rival's show has its
