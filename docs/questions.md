@@ -275,5 +275,15 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 
 - Nobody went bankrupt: every game that ended early was a firing.
 - Contracts alone cost these studios nothing beyond the noise.
-- **Board and reruns:** the owner asked for a rule that counts rerun money when it is sold (`board.rerunsWhenSold`). Built, OFF, being measured over 300 paired
-  games per studio: firings, games that end early, and whether a careless studio can hide real losses behind a sale.
+- **Board and reruns:** the owner asked for a rule that counts rerun money when it is sold (`board.rerunsWhenSold`). Built, OFF. Measured over 300 paired
+  careers per studio from 1985; it hardly changes anything, so the suggestion is to **leave it off**. Every game that ended early was a firing.
+
+  | Careers ending in a firing, of 300 | Cobblestone | Sable & Finch |
+  |---|---|---|
+  | No television | 12 | 8 |
+  | Careful television, today / with the rule | 34 / 34 | 27 / 27 |
+  | Careless television, today / with the rule | 22 / 22 | 13 / 14 |
+
+  Most television firings (39 of 61 careful, 29 of 35 careless) come before any reruns are sold, so the rule has nothing to count. It does not hide a careless
+  player's losses in practice: of 600 careless careers one was saved, two were newly fired and five were fired later. It does move the books: 57 losing years
+  read as profitable and 64 profitable years read as losses.
