@@ -218,3 +218,20 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 - **Back nine, judged like a renewal:** about 1 show in 4 stops at 13; −$1.5M a show (give or take 1.3) from 1985.
 - **Goodbye season:** costs $0.7M to $1.3M a show from 1985. It buys a proper ending, not profit.
 - **Two seasons at once:** no difference beyond the noise.
+
+## 19. Television at small studios: finished
+
+300 paired twelve-year games each, from 1985, with contracts on. "Careful" makes the best idea on the desk for the network that likes it most.
+
+| | Cobblestone, no shows | Cobblestone, careful | Sable & Finch, no shows | Sable & Finch, careful |
+|---|---|---|---|---|
+| Margin | 25.3% | 20.8% | 26.7% | 22.7% |
+| Profitable years | 65% | 64% | 68% | 66% |
+| Fired by the board | 9 of 300 | 28 of 300 | 7 of 300 | 14 of 300 |
+| Films made | 53.0 | 48.0 | 54.5 | 51.6 |
+| Profit, against no shows | | −$92M (±$50M) | | −$69M (±$58M) |
+| The same with rerun money still owed | | −$50M (±$51M) | | −$27M (±$58M) |
+
+- Nobody went bankrupt: every game that ended early was a firing.
+- Contracts alone cost these studios nothing beyond the noise.
+- **For the owner:** should the board count rerun money when it is sold, not only as it arrives? Suggestion: test it. Not built.
