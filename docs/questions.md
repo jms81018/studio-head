@@ -150,6 +150,9 @@ The first two stages are built and on (information only). Open:
   Both switched on. Two small studios checked with both on (300 paired ten-year games each, from 1985, before → after):
   Sable & Finch margin 28.0% → 22.3% (-$103M ±44), fired 1.3% → 1.0%, awards a year 6.4 → 4.3; Cobblestone margin 24.0% → 21.7% (-$55M ±43),
   fired 2.0% → 3.3% (±2.0), awards a year 5.4 → 3.1. Nobody went bankrupt; 99% of careers win something; years without a win 3-4% → 14-24%.
+  Same check in the 2008 mod, two small studios (300 paired games each): weakest one margin 11.5% → 10.7% (-$35M ±91), fired 5.0% → 4.3%,
+  awards a year (of 16) 4.0 → 2.2; most respected one 16.4% → 15.3% (-$67M ±110), fired 4.0% → 3.3%, awards 4.6 → 2.7. Nobody went
+  bankrupt; 95-96% of careers win something; years without a win 10-13% → 33-40%.
 - **The board's awards goal** (`awards.goals`, off): at three wins a year Silver Harbor would never miss it, so I stopped its test. New targets
   and 300 paired games are next.
 - **The first night in 2008:** I went with my suggestion, so the game decides it, and it can differ from real life.
