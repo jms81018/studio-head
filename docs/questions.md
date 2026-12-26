@@ -368,4 +368,6 @@ a good player at the largest studio fails 43% of the time instead of 12%, an exp
 
 From a three-year playtest. Two switches are built and **off**: `boxOffice.rivalStudios.producersAsBefore` (companies that release through a bigger studio
 make about as many films as they did in the ten years before the game, in their own genres; today one of them made 12 films in 2008) and `rivalCasting.directorGenre`
-(rivals prefer a director who suits the genre). Both change who is free for the player, so they need 300 paired games first. **Not measured yet.**
+(rivals prefer a director who suits the genre). Both change who is free for the player, so they need 300 paired games first. **Each alone, 300 paired ten-year games** (margin before → after; change in
+ten-year profit, 95% range): film counts, a major in the mod 50.0% → 49.8% (−$15M ±$230M); directors, the same major 50.0% → 49.6% (−$47M ±$220M); directors, the base game
+from 1985 35.8% → 35.1% (−$20M ±$60M). Nobody was fired in any of them. Both together, and at a small studio, are still being measured.
