@@ -315,7 +315,7 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 
 Approved: information only first, after film length is settled; no effect on fees for now; films only. The money effect stays off until its test is shown.
 
-## 21. The 2008 mod is too easy for its largest studio: cause found, fix proposed, nothing applied
+## 21. The 2008 mod is too easy for its largest studio: cause found, the fix is too hard on beginners, nothing applied
 
 The largest studio earns 49% on everything it spends (300 games, simple bot, no television). Owner: too easy, find the cause and suggest a fix, change nothing yet.
 
@@ -350,5 +350,14 @@ The largest studio earns 49% on everything it spends (300 games, simple bot, no 
 Without lower fees the cuts are too harsh on the small studio. Fame alone does too little for the largest (48 games: 52% against 55%), and a lighter cut without
 lower fees still hurts the small one.
 
-**Proposal (awaiting the owner, nothing applied):** the last row. Mod data only: draw above 50 and director skills above 50 are halved toward 50, everyone keeps
-their order, and actor fees are 40% lower. Not measured: the beginner bot. If approved, measure it on the rebuilt mod before pushing.
+**Approved by the owner on condition that a beginner doesn't fail a lot more. It does, so it is not applied.** Beginner bot, Normal, 300 paired ten-year games
+(the lighter cut: 100 games). Every failure is a firing. On Easy nobody is fired in any version.
+
+| Fired within ten years | Largest | Mini-major | Small |
+|---|---|---|---|
+| Today | 11% | 38% | 57% |
+| Approved cut (half, fees 40% lower) | 61% | 62% | 78% |
+| Lighter cut (stars 20%, directors 15%, fees 20% lower) | 28% | 51% | 67% |
+
+With the lighter cut the ordinary bot's margin at the largest studio goes from 55% to 47%, and at the small one from 13% to 8% (48 games). The approved cut: 35% and 4%.
+**Waiting for the owner:** lighter cut, approved cut anyway, or leave it. The approved cut is built on a local branch with an undo command, not pushed.
