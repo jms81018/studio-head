@@ -206,6 +206,7 @@ export const BalanceConfig = z.object({
       enabled: z.boolean(),
       tierWeight: z.object({ major: z.number().min(0), mini_major: z.number().min(0), indie: z.number().min(0) }),
       offGenre: z.number().min(0),
+      producersAsBefore: z.boolean().optional(),
     }).optional(),
   }),
   results: z.object({
@@ -556,7 +557,7 @@ export const BalanceConfig = z.object({
   }),
   rivalCasting: z.object({
     actorBusyShare: z.number().min(0).max(0.9), directorBusyShare: z.number().min(0).max(0.9),
-    supportingChance: z.number().min(0).max(1), drawSpread: z.number().min(1).max(60),
+    supportingChance: z.number().min(0).max(1), drawSpread: z.number().min(1).max(60), directorGenre: z.boolean().optional(),
   }),
   talentMarket: z.object({ enabled: z.boolean(), reputationFrom: z.number().min(0).max(99), maxBooked: z.number().min(0).max(1) }),
   bots: z.object({

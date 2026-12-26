@@ -1,7 +1,7 @@
 import { useOptions } from '../game/options';
 import { logoUrl, StudioPlate } from '../design/art';
 import { useEffect, useMemo, useState } from 'react';
-import { absWeek, boardMood, committedSpend, filmsInProgress, filmCap, ledgerProfit, moneyOwed, openIncidents, tvOn } from '../../../engine';
+import { absWeek, boardMood, committedSpend, filmsInProgress, filmCap, ledgerProfit, moneyOwed, nextPayment, fromAbsWeek, openIncidents, tvOn } from '../../../engine';
 import { useSkin } from '../design/theme';
 import { dateLabel, money } from '../game/format';
 import { useTalentFilter } from './Talent';
@@ -45,18 +45,18 @@ export function TopBar({ alerts }: { alerts: number }) {
   const year = save.ledger.find((l) => l.year === save.date.year);
   const profit = year ? ledgerProfit(year) : 0;
   const debt = save.finance?.debt ?? 0;
-  const b = save.board;
+  const b = save.board, next = nextPayment(save), below = save.over ? 0 : save.finance?.weeksBelow ?? 0;
   const tool = (label: string, go: () => void, on = false, title?: string) => <button className={on ? 'on' : ''} onClick={go} title={title}>{label}</button>;
   return (
     <header className="topbar">
       <div className="tb-line">
         <span className="tb-studio" style={{ borderLeftColor: studio.colors.primary === '#111111' ? studio.colors.secondary : studio.colors.primary }}>{logoUrl(studio, save.date) && <StudioPlate studio={studio} date={save.date} short className="logochip" />}{studio.name}</span>
         <b>{dateLabel(save.date)} · week {save.date.week}</b>
-        <span><span>Cash</span><b className={save.cash < 0 ? 'bad' : ''}>{money(save.cash)}</b></span>
-        <span><span>Owed to us</span><b>{money(moneyOwed(save))}</b></span>
-        <span><span>Committed</span><b>{money(committedSpend(save))}</b></span>
-        {debt > 0 && <span><span>Owed the bank</span><b className="bad">{money(debt)}</b></span>}
-        <span><span>{save.date.year} so far</span><b className={profit < 0 ? 'bad' : ''}>{money(profit)}</b></span>
+        <span title="Money in the bank today"><span>Cash</span><b className={save.cash < 0 ? 'bad' : ''}>{money(save.cash)}</b>{below > 0 && <small className="tb-next bad" title="The studio goes under if cash stays below zero that long">{ctx.cfg.difficulty.bankruptWeeks - below} wk to get above zero</small>}</span>
+        <span title={`Ticket, home video and TV money still to come from our films.${next ? ` Next: ${money(next.amount)} on ${dateLabel(fromAbsWeek(next.week))}.` : ''}`}><span>Owed to us</span><b>{money(moneyOwed(save))}</b>{next && <small className="tb-next">next {dateLabel(fromAbsWeek(next.week)).replace(/,.*/, '')}</small>}</span>
+        <span title="Advertising we have promised but not paid yet"><span>Still to pay</span><b>{money(committedSpend(save))}</b></span>
+        {debt > 0 && <span title="The credit line pays out by itself when cash runs short, and is paid back as money comes in"><span>Owed the bank</span><b className="bad">{money(debt)}</b></span>}
+        <span title="Money in less money out this year. A film's costs land when you greenlight it; its income comes months later, so most years start in the red."><span>{save.date.year} profit</span><b className={profit < 0 ? 'bad' : ''}>{money(profit)}</b></span>
         {b && b.proposed.length > 0 && <button className="tb-board" onClick={() => g.setView({ kind: 'board' })}>Board: {boardMood(b.confidence)}, {b.confidence}</button>}
       </div>
       <div className="tb-tools">

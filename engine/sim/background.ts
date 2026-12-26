@@ -6,7 +6,7 @@ import { budgetNeeded, type SimContext } from './quality';
 import { clamp } from './util';
 import { personStatsAt } from './aging';
 import { impliedScope } from './parts';
-import type { PlannedFilm } from '../model/entities';
+import type { Genre, PlannedFilm, Studio } from '../model/entities';
 import type { Database } from '../model/pack';
 import { Rng } from '../rng/rng';
 
@@ -43,13 +43,18 @@ export function generateBackgroundSlate(
   if (!genres.length) return [];
   // By size and specialty (one roll either way, so the rest of the year is dealt the same).
   const own = b.rivalStudios;
+  const size = own?.producersAsBefore ? producerSizes(ctx, studios, genres, opts.year) : undefined;
+  const weight = (s: (typeof studios)[number], g: string) => {
+    const spec = Math.max(0, s.genreSpecialties[g] ?? 0), w = size?.get(s.id);
+    return w === undefined ? own!.tierWeight[s.tier] * (own!.offGenre + spec) : w * spec;
+  };
   const out: BackgroundFilm[] = [];
   const usedWords = new Set<string>();
   for (let week = Math.max(1, opts.fromWeek); week <= Math.min(52, opts.toWeek); week++) {
     const n = poisson(rng, b.releasesPerWeek * seasonFactor(ctx, week));
     for (let i = 0; i < n; i++) {
       const genre = rng.weighted(genres, (g) => g.audienceSize);
-      const studio = studios.length ? (own?.enabled ? rng.weighted(studios, (s) => own.tierWeight[s.tier] * (own.offGenre + Math.max(0, s.genreSpecialties[genre.id] ?? 0))) : rng.pick(studios)) : undefined;
+      const studio = studios.length ? (own?.enabled ? rng.weighted(studios, (s) => weight(s, genre.id)) : rng.pick(studios)) : undefined;
       const quality = clamp(rng.normal(b.backgroundQualityMean, b.backgroundQualitySd), 5, 98);
       const criticScore = Math.round(clamp(quality + genre.criticBias + rng.normal(0, 7), 1, b.backgroundCriticMax));
       const a = ctx.cfg.audience;
@@ -87,6 +92,17 @@ export function generateBackgroundSlate(
     }
   }
   return out;
+}
+
+/** For companies that release through a bigger studio: the weight that gives each about the films a year its own record shows. */
+function producerSizes(ctx: SimContext, studios: Studio[], genres: Genre[], year: number): Map<string, number> {
+  const own = ctx.cfg.boxOffice.rivalStudios!, films = Object.values(ctx.db.films), first = Math.min(year, 1 + Math.max(0, ...films.map((f) => f.year)));
+  const audience = genres.reduce((t, g) => t + g.audienceSize, 0);
+  const mean = (s: Studio, off: number) => genres.reduce((t, g) => t + g.audienceSize * (off + Math.max(0, s.genreSpecialties[g.id] ?? 0)), 0) / audience;
+  const made = studios.filter((s) => s.producer).map((s) => ({ s, perYear: Math.max(1, films.filter((f) => f.studioId === s.id && f.year >= first - 10 && f.year < first).length / 10) }));
+  const others = studios.filter((s) => !s.producer).reduce((t, s) => t + own.tierWeight[s.tier] * mean(s, own.offGenre), 0);
+  const rest = Math.max(1, ctx.cfg.boxOffice.releasesPerWeek * 52 - made.reduce((t, m) => t + m.perYear, 0));
+  return new Map(made.map(({ s, perYear }) => [s.id, mean(s, 0) > 0 ? ((perYear / rest) * others) / mean(s, 0) : 0]));
 }
 
 /**

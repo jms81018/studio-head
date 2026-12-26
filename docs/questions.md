@@ -360,4 +360,12 @@ lower fees still hurts the small one.
 | Lighter cut (stars 20%, directors 15%, fees 20% lower) | 28% | 51% | 67% |
 
 With the lighter cut the ordinary bot's margin at the largest studio goes from 55% to 47%, and at the small one from 13% to 8% (48 games). The approved cut: 35% and 4%.
-**Waiting for the owner:** lighter cut, approved cut anyway, or leave it. The approved cut is built on a local branch with an undo command, not pushed.
+**Answered by the owner: neither version on Easy or Normal. Measure the approved cut on Hard only.** Done (300 paired games):
+a good player at the largest studio fails 43% of the time instead of 12%, an expert 3% instead of 1%, a beginner 98% instead of 73%. Full table and design:
+`docs/proposals/scarce-stars.md`. **Waiting for the owner:** build it and let Hard use it? (Suggested: yes.)
+
+## 22. Rivals in the 2008 mod: how many films, and who directs them
+
+From a three-year playtest. Two switches are built and **off**: `boxOffice.rivalStudios.producersAsBefore` (companies that release through a bigger studio
+make about as many films as they did in the ten years before the game, in their own genres; today one of them made 12 films in 2008) and `rivalCasting.directorGenre`
+(rivals prefer a director who suits the genre). Both change who is free for the player, so they need 300 paired games first. **Not measured yet.**

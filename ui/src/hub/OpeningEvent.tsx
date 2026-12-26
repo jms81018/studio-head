@@ -209,7 +209,7 @@ function Fallout({ story, n }: { story: OpeningStory; n: number }) {
       <div>
         <h3>{o.profit.mid < 0 ? 'Projected loss' : 'Projected profit'}</h3>
         <b className={`ev-sum ${o.profit.mid < 0 ? 'l' : 'w'}`}>{o.profit.mid < 0 ? '−' : '+'}{money(Math.abs(o.profit.mid))}</b>
-        <p>On {money(o.cost)} spent, once every ticket, tape and TV sale is in.</p>
+        <p>On {money(o.cost)} spent, once ticket, home video and TV money is all in.</p>
       </div>
       <div><h3>The rest of the run</h3><OutlookCard o={o} night /></div>
       <div className="ev-chair"><h3>The chairman</h3><p>{story.chairman}</p></div>

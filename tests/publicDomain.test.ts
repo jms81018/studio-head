@@ -9,7 +9,7 @@ const res = await loadBase();
 const cfg = structuredClone(defaultBalance);
 cfg.rights.versions.enabled = true;
 const v = cfg.rights.versions, on = contextFor(res, cfg);
-const g = startGame(on, 'base:studio.ninth_circle', 1985, 'free'), ctx = playContext(gameContext(on, g.world), g.play);
+const g = startGame(on, 'base:studio.ninth_circle', 1985, 'free_b'), ctx = playContext(gameContext(on, g.world), g.play);
 const ghost = ctx.db.properties['base:property.iron_marsh_ghost']!, who = ghost.characters[0]!, rival = 'base:studio.sable_finch';
 const cast = [{ personId: Object.keys(ctx.db.actors)[0]!, role: 'lead', characterId: who }] as never;
 const film = (x: Partial<FilmRecord>) => ({ id: `t:film.${x.title}`, title: 'T', year: 1984, week: 40, studioId: rival, genre: 'base:genre.horror', budget: 1e6, domestic: 1e6, international: 0, opening: 1e5, criticScore: 60, audienceScore: 60, credits: [{ personId: 'x', role: 'lead', characterId: who }], source: 'background', ...x }) as unknown as FilmRecord;

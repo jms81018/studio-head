@@ -27,8 +27,19 @@ export const GENRE_NOTE = {
   actor: 'How well they suit a whole film of that genre: the skills it calls for, plus their feel for it.',
   director: 'How well they would handle a whole film of that genre: their skills plus their feel for it.',
 } as const;
+/** What a column means, for its tooltip. */
+const HEAD_NOTE: Record<string, string> = {
+  suit: 'Is this someone you would picture in the part: right age, right kind of person', fit: 'How well they would play this kind of film, 0 to 100',
+  draw: 'Fame. How many tickets their name sells', charisma: 'Screen presence', range: 'How many kinds of part they can play',
+  vision: 'Vision: their ideas and style', craft: 'Craft: how well they run a film', actorDirection: 'What they get out of the cast', commercial: 'Feel for what big crowds like',
+  handling: 'How well they would make this script, 0 to 100',
+};
+const KNOWN_NOTE = {
+  actor: 'what we have learned about them so far. Pro is how professional they are on set; Leaks is how likely they are to give away the plot. A short bar means we are sure.',
+  director: 'what we have learned about them so far. Steady is how alike their films turn out; Ego is how much trouble they can be. A short bar means we are sure.',
+} as const;
 export function SkillKey({ kind }: { kind: 'actor' | 'director' }) {
-  return <p className="skillkey"><span><b>{kind === 'actor' ? 'Acting skills' : 'Directing skills'}:</b> {SKILL_NOTE[kind]}</span> <span><b>Genre fit:</b> {GENRE_NOTE[kind]}</span></p>;
+  return <p className="skillkey"><span><b>{kind === 'actor' ? 'Acting skills' : 'Directing skills'}:</b> {SKILL_NOTE[kind]}</span> <span><b>Genre fit:</b> {GENRE_NOTE[kind]}</span> <span><b>Known:</b> {KNOWN_NOTE[kind]}</span></p>;
 }
 
 /** Column headings for GenreCells; click one to sort by it. */
@@ -37,7 +48,7 @@ export function GenreHeads({ genres, sort, onSort, current }: { genres: Genre[];
 }
 
 export function SortHead({ id, label, title, sort, onSort, className }: { id: string; label: string; title?: string; sort: string; onSort: (id: string) => void; className?: string }) {
-  return <th className={className} aria-sort={sort === id ? 'descending' : 'none'}><button type="button" className="sorthead" title={title ?? `Sort by ${label.toLowerCase()}`} onClick={() => onSort(id)}>{label}{sort === id ? ' ↓' : ''}</button></th>;
+  return <th className={className} aria-sort={sort === id ? 'descending' : 'none'}><button type="button" className="sorthead" title={title ?? HEAD_NOTE[id] ?? `Sort by ${label.toLowerCase()}`} onClick={() => onSort(id)}>{label}{sort === id ? ' ↓' : ''}</button></th>;
 }
 
 /** A profile's full genre list, best first. */

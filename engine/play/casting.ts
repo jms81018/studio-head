@@ -97,7 +97,11 @@ export function castInStyle(
     // Nobody that big is asked to play a part this small.
     const limit = part.role === 'lead' || part.role === 'voice' || (part.role === 'co_lead' && style === 'stars') ? undefined : f.standing[part.role];
     const tooBig = limit === undefined ? 0 : f.standing.penalty * 100 * Math.max(0, o.standing - limit);
-    return fame - extravagant - tooBig + st.perYear * Math.max(0, st.youngAge - o.age) + st.upside * Math.max(0, o.fit - draw) - f.repeatPenalty * (seen.get(o.actor.id) ?? 0);
+    // Written for a woman, a man, or someone young: offer that, and anyone else only when nobody is left. The player can still
+    // cast against it by hand.
+    const suit = characterSuit(ctx, o.actor, part.character, date.year);
+    const wrong = (suit.rewrite ? 200 : 0) + Math.min(30, suit.ageGap);
+    return fame - extravagant - tooBig - wrong + st.perYear * Math.max(0, st.youngAge - o.age) + st.upside * Math.max(0, o.fit - draw) - f.repeatPenalty * (seen.get(o.actor.id) ?? 0);
   };
   const parts = scriptParts(ctx, script);
   const rated: Rated = new Map();

@@ -76,7 +76,7 @@ export function boardWeek(ctx: SimContext, play: PlaySave, world: SaveWorld, boa
       const met = v.goals.filter((g) => g.met).length;
       out.memos.push({
         title: `The board's verdict on ${board.year}: ${met} of ${v.goals.length}`,
-        body: `${lines.map((l) => `• ${l}`).join(' ')} Confidence ${before} → ${board.confidence}: the board is ${boardMood(board.confidence)}.`,
+        body: `${lines.map((l) => `• ${l}`).join('\n')}\nConfidence ${before} → ${board.confidence}: the board is ${boardMood(board.confidence)}.`,
         attention: false,
       });
       // Job security (difficulty): Easy never fires; Normal only after a thin-ice January; Hard at zero.
@@ -112,13 +112,13 @@ export function boardWeek(ctx: SimContext, play: PlaySave, world: SaveWorld, boa
   if (!board.goals.length && board.proposed.length && now >= (board.opened ?? absWeek({ year: board.year, week: 1 })) + ctx.cfg.board.strikeWeeks && board.year === date.year) {
     Object.assign(board, strikeOne(board.proposed));
     const dropped = board.proposed.find((g) => g.id === board.struck);
-    out.memos.push({ title: `The board's goals for ${board.year} are set`, body: `With no word from your office, the board dropped “${(dropped?.text ?? '').replace(/\.$/, '')}”. The year's goals: ${board.goals.map((g) => `• ${g.text}`).join(' ')}`, attention: false });
+    out.memos.push({ title: `The board's goals for ${board.year} are set`, body: `With no word from your office, the board dropped “${(dropped?.text ?? '').replace(/\.$/, '')}”. The year's goals:\n${board.goals.map((g) => `• ${g.text}`).join('\n')}`, attention: false });
   }
   if (date.week === 27 && board.goals.length && board.year === date.year) {
     const p = goalProgress(play, world);
     out.memos.push({
       title: `Midyear: ${p.filter((x) => x.met).length} of ${p.length} board goals met so far`,
-      body: `${p.map((x) => `• ${goalLine(x.goal, x.actual, x.met ? true : undefined)}`).join(' ')} The board is ${boardMood(board.confidence)}.`,
+      body: `${p.map((x) => `• ${goalLine(x.goal, x.actual, x.met ? true : undefined)}`).join('\n')}\nThe board is ${boardMood(board.confidence)}.`,
       attention: false,
     });
   }
@@ -131,7 +131,7 @@ export function openBoardYear(ctx: SimContext, play: PlaySave, board: BoardState
   openYear(ctx, board, ctx.db.studios[play.studioId]!, date.year, play.saveSeed, play.cash, absWeek(date));
   out.memos.push({
     title: `The board's goals for ${date.year}: strike one`,
-    body: `The board proposes four goals for ${date.year}. Strike the one you won't chase (it costs a little goodwill), or in ${ctx.cfg.board.strikeWeeks} weeks the board drops its least important. ${board.proposed.map((g) => `• ${g.text}`).join(' ')}`,
+    body: `The board proposes four goals for ${date.year}. You keep three. Strike the one you won't chase (it costs a little goodwill), or wait: in ${ctx.cfg.board.strikeWeeks} weeks the board drops its least important one.`,
     attention: true, strike: true,
   });
 }

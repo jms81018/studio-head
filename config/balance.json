@@ -265,7 +265,9 @@
       "market": { "pickUpChance": 0.75, "delayWeeks": [8, 20], "perMonth": 3, "aheadWeeks": [42, 60], "openWeeks": 6, "askMultiple": 1.5, "maxBids": 3,
         "offers": { "low": { "price": 0.7, "chance": 0.35 }, "ask": { "price": 1, "chance": 0.75 }, "high": { "price": 1.4, "chance": 0.95 } } }
     },
-    "rivalStudios": { "enabled": true, "tierWeight": { "major": 1, "mini_major": 0.7, "indie": 0.33 }, "offGenre": 2 }
+    "rivalStudios": { "enabled": true, "tierWeight": { "major": 1, "mini_major": 0.7, "indie": 0.33 }, "offGenre": 2,
+      "_producersAsBefore": "Companies that release through a bigger studio make about as many films a year as they did in the ten years before the start (at least one), and only the genres they are known for. Off until measured and approved.",
+      "producersAsBefore": false }
   },
 
   "results": {
@@ -761,7 +763,7 @@
     "_fill": "Cast the rest: how the casting director trades fit, star power (points of fit per point of draw above 50, leads and co-leads) and money. Suggestions only; no effect on results.",
     "_fillStyles": "The casting styles the player picks from, in points of fit. cost multiplies costWeight. leadDraw and coLeadDraw: points per point of draw above 50, counted up to nameDraw (minus = avoids fame). youngAge, perYear: points per year under that age. upside: points per point of fit above draw (better than they are famous). aList, aListPenalty: every style avoids people above that draw below the co-leads. repeatPenalty: per earlier time someone was suggested, so Suggest again brings new faces. starValue is the balance bots' picker.",
     "fill": {
-      "starValue": 0.15, "costWeight": 0.6, "aList": 60, "aListPenalty": 2, "standing": { "co_lead": 0.22, "supporting": 0.13, "ensemble": 0.07, "cameo": 0.1, "penalty": 3 }, "repeatPenalty": 60,
+      "starValue": 0.15, "costWeight": 0.6, "aList": 60, "aListPenalty": 2, "standing": { "co_lead": 0.22, "supporting": 0.13, "ensemble": 0.07, "cameo": 0.1, "penalty": 3 }, "repeatPenalty": 150,
       "styles": {
         "stars": { "overName": 0, "cost": 0.5, "leadDraw": 0.6, "coLeadDraw": 0.4, "nameDraw": 100, "youngAge": 0, "perYear": 0, "upside": 0 },
         "balanced": { "overName": 1, "cost": 1, "leadDraw": 0.6, "coLeadDraw": 0, "nameDraw": 60, "youngAge": 0, "perYear": 0, "upside": 0 },
@@ -775,7 +777,9 @@
     "actorBusyShare": 0.3,
     "directorBusyShare": 0.3,
     "supportingChance": 0.5,
-    "drawSpread": 18
+    "drawSpread": 18,
+    "_directorGenre": "Rivals choose directors who suit the genre. Off until measured over 300 paired games and approved.",
+    "directorGenre": false
   },
   "talentMarket": {
     "_readme": "EXPERIMENT, off by default: in-demand people are sometimes booked by other studios when you try to hire them. Chance = maxBooked x how far their reputation is above reputationFrom.",

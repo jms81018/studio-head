@@ -57,6 +57,16 @@
     "‘{title}’ opens to {weekend}, better than the trade expected",
     "Strong bow for {studio}’s ‘{title}’ at No. {rank}"
   ],
+  "soft_opening": [
+    "‘{title}’ opens quietly: {weekend} at No. {rank}",
+    "No. {rank} looks fine for ‘{title}’ until you see the budget: {weekend}",
+    "Empty seats for ‘{title}’, which starts with {weekend}",
+    "{studio} hoped for more: ‘{title}’ manages {weekend}",
+    "‘{title}’ limps in at {weekend}",
+    "Thin crowds for the {genre} ‘{title}’: {weekend}",
+    "{star} can't fill the house: ‘{title}’ takes {weekend}",
+    "A slow start for ‘{title}’: {weekend}"
+  ],
   "legs": [
     "‘{title}’ refuses to fade: {total} after {weeks} weeks",
     "Word of mouth keeps ‘{title}’ in the top ten, week {weeks}",

@@ -4,15 +4,22 @@ import type { Rng } from '../rng/rng';
 /** "$9.4M" style money for headlines and memos (the UI has its own, richer formatter). */
 export function moneyText(v: number): string {
   const a = Math.abs(v);
-  const s = a >= 1e9 ? `$${(a / 1e9).toFixed(2)}B` : a >= 1e6 ? `$${(a / 1e6).toFixed(1)}M` : `$${Math.round(a / 1e3)}K`;
+  const s = a >= 1e9 ? `$${(a / 1e9).toFixed(2)}B` : a >= 1e6 ? `$${(a / 1e6).toFixed(1)}M` : a < 500 ? '$0' : `$${Math.round(a / 1e3)}K`;
   return v < 0 ? `−${s}` : s;
 }
 
 /** Replace {key} placeholders. Unknown keys are left as they are, so a typo in a pack shows up. */
 export function fillTemplate(t: string, vars: Record<string, string | number>): string {
   return t.replace(/\{(\w+)\}/g, (m, k: string) => (vars[k] !== undefined ? String(vars[k]) : m))
-    .replace(POSSESSIVE, 's$1');
+    .replace(POSSESSIVE, 's$1')
+    .replace(PLURAL, (_, n: string, more: string, word: string) => `${n}${more}${word}${n === '1' ? '' : 's'}`)
+    .replace(AN_A, '$1n $2');
 }
+
+/** "1 more week(s)" is "1 more week", "3 week(s)" is "3 weeks". */
+const PLURAL = /\b(\d+)( more | )(\w+)\(s\)/g;
+/** Script grades: "came back with a A-" is "an A-", "got a F" is "an F". */
+const AN_A = /\b([Aa]) ([AF][+−-]?(?![\w.]))(?= *(?:$|[.,;:)]|and |on |from ))/g;
 
 /** "Ninth Circle Films’s" → "Ninth Circle Films’" */
 const POSSESSIVE = /s([’'])s\b/g;
@@ -64,7 +71,7 @@ const patternCache = new Map<string, RegExp>();
 function templatePattern(t: string): RegExp {
   let re = patternCache.get(t);
   if (!re) {
-    const parts = t.split(/\{\w+\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const parts = t.split(/\{\w+\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\\(s\\)', 's?').replace(/\b(a) $/i, '$1n? '));
     re = new RegExp(`^${parts.join('.+?')}$`, 's');
     patternCache.set(t, re);
   }

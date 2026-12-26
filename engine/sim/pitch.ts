@@ -21,12 +21,12 @@ const SMALL_WORDS = new Set(['the', 'of', 'and', 'a', 'an', 'in', 'on', 'for', '
 export function tidyTitle(t: string): string {
   return t.replace(/\b(?:The|A|An) (The|A|An) /g, '$1 ')
     .replace(/^(?:The|A|An) (?=(?:They|We|It|I|Who|What|Don't|Do|Never|Nobody|No|My|Our|His|Her|All|Every|Until|When|Where|How|Before|After)\b)/, '')
-    .replace(/\b([Aa]) (?=[AEIOaeio]|Un(?!i)|Up|Ug)/g, '$1n ').replace(/\s+/g, ' ').trim();
+    .replace(/\b([Aa]) (?=[AEIOaeio]|Un(?!i)|Up|Ug)/g, '$1n ').replace(/s's\b/g, "s'").replace(/\s+/g, ' ').trim();
 }
 
 /** The words of a title that count when checking for repeats ("The Silent Harbor" → silent, harbor). */
 export function titleWords(title: string): string[] {
-  return title.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).map((w) => w.replace(/'s$/, ''))
+  return title.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).map((w) => w.replace(/'s?$/, ''))
     .filter((w) => w.length >= 3 && !SMALL_WORDS.has(w));
 }
 

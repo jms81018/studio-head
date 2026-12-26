@@ -1,4 +1,4 @@
-import { crossoverSources, dressCast, partsWith, picksFor } from '../../../engine';
+import { fromAbsWeek, nextPayment, crossoverSources, dressCast, partsWith, picksFor } from '../../../engine';
 import { FanStrip } from './FanStrip';
 import { CharacterPicker } from './CharacterPicker';
 import { lengthOn, lengthCost, lengthNote, lengthRoom, lengthShowings, minutesText, refitStory, usualMinutes, withLength, cofinanceOn, partnerOffers, rightsCut, hasEffects, prepCost, prepEffect, prepOn, type Genre, type Prep, contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
@@ -38,7 +38,26 @@ export function CastSoFar({ onPick }: { onPick?: (part: number) => void }) {
         return onPick ? <button type="button" key={p.id} className="sofar-who" title={title} onClick={() => { onPick(i); document.querySelector('.app main')?.scrollTo({ top: 0 }); }}>{body}</button> : <span key={p.id} className="sofar-who" title={title}>{body}</span>;
       })}
       {open > 0 && <span className="sub">{open} part{open === 1 ? '' : 's'} open</span>}
+      <DueNow />
     </div>
+  );
+}
+
+/** What greenlighting this film would take from the bank today, from the first screen on. */
+function DueNow() {
+  const g = useGame();
+  const ctx = ctxOf(g);
+  const { offer, directorId, cast, budgetRatio, prep, partner } = g.draft;
+  if (!ctx || !g.save || !offer) return null;
+  const due = greenlightCosts(ctx, g.save, {
+    pitch: offer.pitch, directorId: directorId ?? '', cast: cast.filter((c): c is CastSlot => !!c), budget: Math.round(offer.budgetNeeded * budgetRatio), marketing: 0,
+    ...(prep ? { prep } : {}), ...(partner ? { partner } : {}),
+  }).upfront;
+  const short = due > g.save.cash, next = nextPayment(g.save);
+  return (
+    <span className={`sofar-due ${short ? 'bad' : ''}`} title="The script, the shoot and everyone's fees are paid the day you greenlight. Marketing is paid later.">
+      {money(due)} due now, {money(Math.max(0, g.save.cash))} in the bank{short && next ? `. Next money in: ${money(next.amount)} on ${dateLabel(fromAbsWeek(next.week))}` : ''}
+    </span>
   );
 }
 
@@ -183,7 +202,7 @@ export function CastStep() {
   const picks = g.draft.characters;
   const parts = useMemo(() => (ctx && g.save && offer ? partsWith(ctx, g.save, offer.pitch.script, picks) : []), [ctx?.db, g.save, offer, picks]);
   const [choosing, setChoosing] = useState(false);
-  const [sort, setSort] = useState('fit');
+  const [sort, setSort] = useState('suit');
   const skills = useMemo(() => new Map(ctx && g.save ? opts.map((o) => [o.actor.id, genreSkills(ctx, 'actor', o.actor, g.save!.date)]) : []), [opts]);
   const cast = parts.map((p, i) => (g.draft.cast[i]?.role === p.role ? g.draft.cast[i]! : null));
   // Suggested picks aren't decided yet: they stay a draft until kept.
@@ -376,7 +395,7 @@ export function ProductionStep() {
       <h2>Budget</h2>
       <div className="panel">
         <div className="row">
-          <div><b>{money(offer.budgetNeeded * r)}</b> <span className="sub">for {scopeLabel(offer.pitch.script.scope).toLowerCase()} {genre.name.toLowerCase()} that needs about {money(offer.budgetNeeded)}</span></div>
+          <div><b>{money(offer.budgetNeeded * r)}</b> <span className="sub">for {scopeLabel(offer.pitch.script.scope) === 'Epic' ? 'an' : 'a'} {scopeLabel(offer.pitch.script.scope).toLowerCase()} {genre.name.toLowerCase()} film that needs about {money(offer.budgetNeeded)}</span></div>
           <div className="sub">{r < 0.8 ? 'It will look cheap.' : r < 0.95 ? 'Tight.' : r <= 1.15 ? 'About right.' : genre.spectacle >= 0.6 ? 'Big money on screen: spectacle sells.' : 'Diminishing returns.'}</div>
         </div>
         <input className="wide" type="range" min={0.5} max={2} step={0.05} value={r} onChange={(e) => g.setDraft({ budgetRatio: Number(e.target.value) })} />
@@ -560,14 +579,14 @@ export function ReleaseStep() {
     <div>
       <h1>Release</h1>
       <h2>Opening weekend</h2>
-      <p className="lede">Taller bars are busier seasons; red means a crowded weekend. Rival films are fixed: what you see is what you'll face.</p>
+      <p className="lede"><b>Click a weekend.</b> Taller bars are busier seasons, when more people go to the pictures. Green weekends are open, gold are busy, red are crowded. The number is how many rival films open that weekend.</p>
       <div className="calendar">
         {weeks.map((w) => {
           const on = sel === w;
           const crowd = crowdLevel(w.crowding);
           return (
             <div key={`${w.date.year}-${w.date.week}`} className={`cal ${on ? 'on' : ''}`} onClick={() => g.setDraft({ release: w.date, marketing })}
-              title={`${dateLabel(w.date)} · ${seasonLabel(w.season)} · ${w.rivals.length} rival release(s)${w.rivals.length ? ': ' + w.rivals.map((r) => r.record.title).join(', ') : ''}`}>
+              title={`${dateLabel(w.date)} · ${seasonLabel(w.season)} · ${w.rivals.length} rival film${w.rivals.length === 1 ? '' : 's'}${w.rivals.length ? ': ' + w.rivals.map((r) => r.record.title).join(', ') : ''}`}>
               <div className="cal-bar" style={{ height: `${w.season * 50}px`, background: crowd === 'crowded' ? 'var(--bad)' : crowd === 'busy' ? '#b08a2a' : 'var(--good)' }} />
               <div className="cal-n">{w.rivals.length || ''}</div>
               <div className="cal-d">{dateLabel(w.date).split(',')[0]}</div>
@@ -617,7 +636,10 @@ export function ReleaseStep() {
       )}
       <div className="next"><CastSoFar />
         <button onClick={() => g.setPhase('story')}>← Back</button>
+        {!sel && <span className="sub">Pick an opening weekend first.</span>}
         {problems.length > 0 && <span className="bad">{problems.join(' ')}</span>}
+        {costs && costs.upfront > g.save.cash && !costs.scriptPaid && !offer.pitch.script.planId && !buyProblems(g.base!, g.save, offer.pitch.script.id).length && (
+          <button title="Pay for the script now and make the film when there is money for it" onClick={() => { g.buyDraftScript(); g.setPhase('pitch'); }}>Hold the script for later</button>)}
         {costs && !problems.length && <span className="sub">{money(costs.upfront)} now, {money(costs.marketing)} for the campaign {ctx.cfg.studioSim.marketingWeeksBefore} weeks before release.</span>}
         <button className="primary big" disabled={!sel || problems.length > 0} onClick={() => {
           if (g.draft.marketing === undefined) g.setDraft({ marketing });

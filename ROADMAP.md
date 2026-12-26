@@ -323,6 +323,7 @@ Next actions:
    8. Later from the same proposal, not scheduled: morale and demands; relationships and chemistry (at most about
       four quality points either way, and discoverable through results, screen tests and gossip); awards with step 9.
    9. **Now:** release patterns ([release.md](docs/proposals/release.md)): **F1 to F3 built** (patterns; festivals; overseas timing and holding screens), **off, being measured.** Next: deeper production ([production.md](docs/proposals/production.md), **the report from the set is on; script notes, choices before the shoot and the edit built, off**, being measured).
+      Five more ideas, ranked, **proposals only**: [next-ideas.md](docs/proposals/next-ideas.md) (rival studio heads, career recap and hall of fame, director's cuts, buying studios, composers).
    10. Bigger Database editor and deeper Options, with step 9. **Editor and most options built** (docs/proposals/depth.md); **Awards A1 and A2 built and on** (docs/proposals/awards.md): the page, the night, the race and its gossip; the board's awards goal is off until measured. Next there: A3 (campaigns), A4 (real past winners, editor).
 9. **Creation tools, tutorial and polish:**
    - Create an actor, director, studio and franchise in game, saved in the content pack format, with
@@ -337,6 +338,8 @@ Next actions:
   Board page; changing it would be a rule change (ask the owner).
 - **Board goals, for later: rival goals are too easy.** The simple bot meets about 95% of them from 1985 (85% from 2005).
   Make them harder: propose a target rate, then measure over 300 paired games before changing anything (owner).
+- From the three-year playtest: money comes in two lumps after a film opens, so a fast spender can run dry while hundreds of millions are owed (the top bar and the greenlight
+  screens now say when the next money lands); drawn posters of the same genre look alike side by side; most rival films have no named director; the office is sparse in the first weeks.
 - Rival films' full totals are known the week they open, so records can show a final gross early. (Industry shows
   only what a film has taken so far.)
 - Rival films don't change their actors' careers, and competition runs one way.

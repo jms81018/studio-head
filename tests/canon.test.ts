@@ -9,7 +9,7 @@ import { loadBase } from './helpers';
 const res = await loadBase();
 const base = contextFor(res, defaultBalance);
 const STUDIO = 'base:studio.ninth_circle';
-const g0 = startGame(base, STUDIO, 1985, 'canon', undefined, { characterRights: 'off' });
+const g0 = startGame(base, STUDIO, 1985, 'canon_f', undefined, { characterRights: 'off' });
 const ctxOf = (g: Game, b: SimContext = base) => playContext(gameContext(b, g.world), g.play);
 const weeks = (g: Game, n: number, b: SimContext = base) => { for (let i = 0; i < n; i++) g = advanceWeek(gameContext(b, g.world), g).game; return g; };
 const [one, two] = characterPool(ctxOf(g0), g0.play).filter((c) => c.playingAge.min >= 18).slice(0, 2).map((c) => c.id) as [string, string];

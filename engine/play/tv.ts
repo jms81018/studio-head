@@ -457,27 +457,27 @@ export function tvWeek(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, '
     const n = network(ctx, s), k = kindOf(ctx, n), dice = new Rng(`${play.saveSeed}:tv:${s.id}:${now}`), season = seasonOf(s)!;
     const say = (title: string, body: string, attention = true, headline?: string) => notes.push({ showId: s.id, title, body, attention, ...(headline ? { headline: { key: headline, vars: { show: s.title, network: n.shortName ?? n.name } } } : {}) });
     const over = (why: NonNullable<Show['why']>) => { s.state = 'over'; s.why = why; delete s.answer; play.bookings = play.bookings.flatMap((b) => (b.filmId !== s.id || b.to <= now ? [b] : b.from < now ? [{ ...b, to: now }] : [])); };
-    if (n.to && n.to < y) { over('cancelled'); say(`${n.name} has closed`, `‘${s.title}’ goes with it.`); continue; }
+    if (n.to && n.to < y) { over('cancelled'); say(`${n.shortName ?? n.name} has closed`, `‘${s.title}’ goes with it.`); continue; }
     if ((s.state === 'pilot' || s.state === 'waiting') && now >= (s.answer ?? now)) {
       if (s.state === 'pilot') {
         const read = pilotRead(ctx, play, s, season.quality, n, dice);
-        if (read >= c.pick.need) { startSeason(ctx, play, s, season.quality, keenOn(read - c.pick.need, c.asks.pilot)); say(`${n.name} orders ‘${s.title}’`, `${orderText(s)}, first one in ${fromAbsWeek(seasonOf(s)!.start).year === y ? 'the autumn' : 'the new year'}. They pay ${moneyText(episodeFee(ctx, s, y))} an episode; it costs us ${moneyText(episodeCost(ctx, s, y, fullOrder(seasonOf(s)!)) + regularsCost(ctx, s, play.date))}.${haggle(s)}`, true, 'tv_ordered'); }
-        else if (s.moved) { over('passed'); say(`‘${s.title}’ is dead`, `${n.name} passed too. The pilot money is gone.`); }
-        else { s.state = 'passed'; delete s.answer; say(`${n.name} passes on ‘${s.title}’`, 'You can offer the pilot to one other network, or let it go.'); }
+        if (read >= c.pick.need) { startSeason(ctx, play, s, season.quality, keenOn(read - c.pick.need, c.asks.pilot)); say(`${n.shortName ?? n.name} orders ‘${s.title}’`, `${orderText(s)}, first one in ${fromAbsWeek(seasonOf(s)!.start).year === y ? 'the autumn' : 'the new year'}. They pay ${moneyText(episodeFee(ctx, s, y))} an episode; it costs us ${moneyText(episodeCost(ctx, s, y, fullOrder(seasonOf(s)!)) + regularsCost(ctx, s, play.date))}.${haggle(s)}`, true, 'tv_ordered'); }
+        else if (s.moved) { over('passed'); say(`‘${s.title}’ is dead`, `${n.shortName ?? n.name} passed too. The pilot money is gone.`); }
+        else { s.state = 'passed'; delete s.answer; say(`${n.shortName ?? n.name} passes on ‘${s.title}’`, 'You can offer the pilot to one other network, or let it go.'); }
         continue;
       }
       const avg = season.level.reduce((a, b) => a + b, 0) / Math.max(1, season.level.length);
       const p = 1 / (1 + Math.exp(-(avg - needOf(ctx, s) + (n.tastes[s.genre] ?? 0) * 0.005) * c.renew.steep));
       const yes = dice.chance(p) || s.sure === true, rare = new Rng(`${play.saveSeed}:tvorder:${s.id}:${season.n}`), two = c.twoSeasons;
       delete s.sure;
-      if (yes) { const both = two.enabled && !s.ending && season.n >= two.from && avg - needOf(ctx, s) >= two.over && rare.chance(two.chance); startSeason(ctx, play, s, nextQuality(ctx, play, s), keenOn(avg - needOf(ctx, s), c.asks.renewal)); if (both) s.sure = true; say(both ? `‘${s.title}’ gets two more seasons` : `‘${s.title}’ is renewed`, `${n.name} wants season ${seasonOf(s)!.n}${both ? ` and season ${seasonOf(s)!.n + 1}, whatever the ratings do` : ''}${s.ask === undefined ? '' : `, ${orderText(s)}`}. The regulars get their raises.${haggle(s)}`, true, 'tv_renewed'); }
-      else if (s.moved) { over('cancelled'); say(`‘${s.title}’ is finished`, `${n.name} says no. That was the last door.`, true, 'tv_cancelled'); }
+      if (yes) { const both = two.enabled && !s.ending && season.n >= two.from && avg - needOf(ctx, s) >= two.over && rare.chance(two.chance); startSeason(ctx, play, s, nextQuality(ctx, play, s), keenOn(avg - needOf(ctx, s), c.asks.renewal)); if (both) s.sure = true; say(both ? `‘${s.title}’ gets two more seasons` : `‘${s.title}’ is renewed`, `${n.shortName ?? n.name} wants season ${seasonOf(s)!.n}${both ? ` and season ${seasonOf(s)!.n + 1}, whatever the ratings do` : ''}${s.ask === undefined ? '' : `, ${orderText(s)}`}. The regulars get their raises.${haggle(s)}`, true, 'tv_renewed'); }
+      else if (s.moved) { over('cancelled'); say(`‘${s.title}’ is finished`, `${n.shortName ?? n.name} says no. That was the last door.`, true, 'tv_cancelled'); }
       else if (c.farewell.enabled && season.n >= c.farewell.seasons && rare.chance(c.farewell.chance)) {
         s.state = 'passed'; delete s.answer;
         s.farewell = { order: clamp(Math.round(k.order * c.farewell.share), c.farewell.min, c.farewell.max), week: now + c.farewell.weeks };
-        say(`${n.name} cancels ‘${s.title}’, but offers a goodbye`, `After ${season.n} seasons and ${s.made} episodes, they would pay for ${s.farewell.order} more to finish the story. Say yes on the Shows page within ${c.farewell.weeks} weeks, offer it to one other network, or let it go.`, true, 'tv_cancelled');
+        say(`${n.shortName ?? n.name} cancels ‘${s.title}’, but offers a goodbye`, `After ${season.n} seasons and ${s.made} episodes, they would pay for ${s.farewell.order} more to finish the story. Say yes on the Shows page within ${c.farewell.weeks} weeks, offer it to one other network, or let it go.`, true, 'tv_cancelled');
       }
-      else { s.state = 'passed'; delete s.answer; say(`${n.name} cancels ‘${s.title}’`, `After ${season.n} season${season.n === 1 ? '' : 's'} and ${s.made} episodes. You can offer it to one other network, or let it go.`, true, 'tv_cancelled'); }
+      else { s.state = 'passed'; delete s.answer; say(`${n.shortName ?? n.name} cancels ‘${s.title}’`, `After ${season.n} season${season.n === 1 ? '' : 's'} and ${s.made} episodes. You can offer it to one other network, or let it go.`, true, 'tv_cancelled'); }
       continue;
     }
     if (s.trying && now >= s.trying.week) {
@@ -487,9 +487,9 @@ export function tvWeek(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, '
       const avg = before ? before.level.reduce((a, b) => a + b, 0) / Math.max(1, before.level.length) : 0;
       const over = before ? avg - needOf(ctx, { ...s, networkId: o.id }) + (o.tastes[s.genre] ?? 0) * 0.005 : pilotRead(ctx, play, s, q, o, dice) - c.pick.need;
       const theirs = orderFor(ctx, kindOf(ctx, o).order, ask, keenOn(over, before ? c.asks.renewal : c.asks.pilot));
-      if (o.to && o.to < y) say(`${o.name} is gone`, `‘${s.title}’ stays at ${n.name}, ${season.order} episodes.`);
-      else if (over < 0) say(`${o.name} says no to ‘${s.title}’`, `It stays at ${n.name}, which wants ${season.order} episodes.`);
-      else if (Math.abs(theirs - ask) >= Math.abs(fullOrder(season) - ask)) say(`${o.name} can’t do better for ‘${s.title}’`, `They would order ${theirs}. It stays at ${n.name}, which wants ${season.order}.`);
+      if (o.to && o.to < y) say(`${o.name} is gone`, `‘${s.title}’ stays at ${n.shortName ?? n.name}, ${season.order} episodes.`);
+      else if (over < 0) say(`${o.name} says no to ‘${s.title}’`, `It stays at ${n.shortName ?? n.name}, which wants ${season.order} episodes.`);
+      else if (Math.abs(theirs - ask) >= Math.abs(fullOrder(season) - ask)) say(`${o.name} can’t do better for ‘${s.title}’`, `They would order ${theirs}. It stays at ${n.shortName ?? n.name}, which wants ${season.order}.`);
       else {
         play.bookings = play.bookings.filter((b) => b.filmId !== s.id || b.from <= now);
         s.networkId = o.id;
@@ -521,10 +521,10 @@ export function tvWeek(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, '
         // A last episode planned as the finale moves with the finale.
         for (const m of season.moments ?? []) if (!m.done && m.ep === season.order) m.ep = season.full;
         season.order = season.full;
-        say(`${n.name} orders the rest of ‘${s.title}’`, `${more} more episodes, ${season.order} in all.`, true, 'tv_ordered');
+        say(`${n.shortName ?? n.name} orders the rest of ‘${s.title}’`, `${more} more episodes, ${season.order} in all.`, true, 'tv_ordered');
       } else {
         play.bookings = play.bookings.map((b) => (b.filmId === s.id && b.to > now ? { ...b, to: Math.min(b.to, now + season.order - season.level.length + 2) } : b));
-        say(`${n.name} leaves ‘${s.title}’ at ${season.order}`, 'No back nine. It finishes what it has, and the network decides on another season in May.');
+        say(`${n.shortName ?? n.name} leaves ‘${s.title}’ at ${season.order}`, 'No back nine. It finishes what it has, and the network decides on another season in May.');
       }
     }
     if (!pulled && season.level.length < season.order) continue;
@@ -557,7 +557,7 @@ export function tvWeek(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, '
       say(s.sold ? `More reruns of ‘${s.title}’ sold` : `‘${s.title}’ goes into reruns`, `${s.made} episodes are enough to run every day somewhere. ${moneyText(worth)} comes in over the next ${Math.round(c.reruns.quarters / 4)} years.`, !s.sold, s.sold ? undefined : 'tv_reruns');
       s.sold = s.made;
     }
-    if (pulled) { season.pulled = true; over('pulled'); say(`${n.name} pulls ‘${s.title}’`, `Off the air after ${season.level.length} episodes. Almost nobody was watching.`, true, 'tv_cancelled'); }
+    if (pulled) { season.pulled = true; over('pulled'); say(`${n.shortName ?? n.name} pulls ‘${s.title}’`, `Off the air after ${season.level.length} episodes. Almost nobody was watching.`, true, 'tv_cancelled'); }
     else if (s.ending) { over('ended'); say(`‘${s.title}’ takes its bow`, `${s.made} episodes over ${season.n} season${season.n === 1 ? '' : 's'}, ended the way we wanted.`, true, 'tv_finale'); }
     else { s.state = 'waiting'; s.answer = answerWeek(ctx, n, now); }
   }

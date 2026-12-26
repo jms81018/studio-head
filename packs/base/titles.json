@@ -10,9 +10,9 @@
     "The {adjective} {noun}",
     "{noun} of the {place}",
     "{adjective} {noun}",
-    "The Last {noun}",
+    "Under the {noun}",
     "{name}'s {noun}",
-    "Night of the {noun}",
+    "Before the {noun}",
     "{place} {noun}",
     "The {noun}",
     "{noun}",
@@ -881,7 +881,7 @@
     "True",
     "Hopeless",
     "Second",
-    "Last",
+    "Winding",
     "First",
     "Bittersweet",
     "Breathless",
@@ -1097,7 +1097,7 @@
     "Lonely",
     "Second",
     "Late",
-    "Last",
+    "Buried",
     "Common",
     "Grey"
   ],
@@ -1205,7 +1205,7 @@
     "Missing",
     "Shadow",
     "Sleeping",
-    "Last"
+    "Crimson"
   ],
   "genre.thriller.phrase": [
     "Cold Interest",
@@ -1311,7 +1311,7 @@
     "Lost",
     "Hidden",
     "Seventh",
-    "Last"
+    "Broken"
   ],
   "genre.fantasy.phrase": [
     "Bound by the Briar",

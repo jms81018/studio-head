@@ -253,7 +253,7 @@ export function castRivals(ctx: SimContext, play: PlaySave, now: number): Bookin
     }
     hire(directors, rc.directorBusyShare, (d) => {
       const s = personStatsAt(ctx.cfg, d, date, ctx.statChanges).stats;
-      return admired ? Math.exp((((s.vision ?? 50) + (s.craft ?? 50)) / 2 + (d.genres[film.record.genre] ?? 0) / 2 - 60) / 8) : 0.5 + (s.craft ?? 50) / 100;
+      return admired ? Math.exp((((s.vision ?? 50) + (s.craft ?? 50)) / 2 + (d.genres[film.record.genre] ?? 0) / 2 - 60) / 8) : (0.5 + (s.craft ?? 50) / 100) * (rc.directorGenre ? Math.exp((d.genres[film.record.genre] ?? 0) / 12) : 1);
     }, film, 'director', admired);
   }
   return out;
@@ -970,6 +970,17 @@ function memoVars(ctx: SimContext, play: PlaySave, p: Production, inc: Incident)
 /** Money already promised to future weeks (marketing not yet spent). */
 export const committedSpend = (play: PlaySave) => play.flows.filter((f) => f.amount < 0).reduce((s, f) => s - f.amount, 0);
 /** Money owed to the studio (rentals and home video not yet paid). */
+/** The next payment on its way to us. */
+export function nextPayment(play: PlaySave): { week: number; amount: number } | undefined {
+  const coming = play.flows.filter((f) => f.amount > 0);
+  if (!coming.length) return undefined;
+  const week = Math.min(...coming.map((f) => f.week));
+  return { week, amount: coming.filter((f) => f.week === week).reduce((s, f) => s + f.amount, 0) };
+}
+const nextMoney = (play: PlaySave) => { const n = nextPayment(play); return n ? ` The next payment is ${moneyText(n.amount)}, in ${monthOf(fromAbsWeek(n.week))}.` : ''; };
+/** Round figures people talk about: $100M, not $102M. */
+const roundMark = (v: number) => { const step = v >= 250e6 ? 50e6 : v >= 90e6 ? 25e6 : 10e6; return Math.round(v / step) * step; };
+
 export const moneyOwed = (play: PlaySave) => play.flows.filter((f) => f.amount > 0).reduce((s, f) => s + f.amount, 0);
 
 // ─── The week ───────────────────────────────────────────────────────────────
@@ -1507,11 +1518,12 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     };
     say(news(top.isNew ? 'number_one_new' : 'number_one', rowVars(top)), [top.filmId]);
     for (const row of chart.slice(1)) {
-      if (row.isNew && row.rank <= 3) say(news('big_opening', rowVars(row)), [row.filmId]);
+      // A weekend that is small for what the film cost isn't good news, wherever it landed.
+      if (row.isNew && row.rank <= 3) say(news(row.weekend < 0.2 * (world.films.find((f) => f.id === row.filmId)?.budget ?? 0) ? 'soft_opening' : 'big_opening', rowVars(row)), [row.filmId]);
       else if (!row.isNew && row.weeks >= 7 && row.rank <= 4) say(news('legs', rowVars(row)), [row.filmId]);
     }
     // Milestones: a film's running total crosses a round number this weekend.
-    const marks = [50e6, 100e6, 150e6, 200e6, 300e6, 400e6, 500e6].map((m) => convertMoney(cfg, m, 1985, date.year, 'ticketPrice'));
+    const marks = [50e6, 100e6, 150e6, 200e6, 300e6, 400e6, 500e6].map((m) => roundMark(convertMoney(cfg, m, 1985, date.year, 'ticketPrice')));
     // The domestic record, against films whose runs are over (a film still in release has no final total yet).
     const settled = historyFilms(ctx.db, world, play.startYear).filter((f) => absWeek({ year: f.year, week: f.week }) + cfg.pipeline.maxRunWeeks <= now);
     for (const row of chart) {
@@ -1525,7 +1537,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     }
     for (const row of chart) {
       const crossed = marks.filter((m) => row.total >= m && row.total - row.weekend < m).at(-1);
-      if (crossed) say(news('milestone', { ...rowVars(row), mark: moneyText(Math.round(crossed / 1e6) * 1e6) }), [row.filmId]);
+      if (crossed) say(news('milestone', { ...rowVars(row), mark: `$${Math.round(crossed / 1e6)}M` }), [row.filmId]);
     }
   } else say(news('slow_week', { month: monthOf(date) }));
   // Rivals changing their minds about a planned film: the biggest two this week. Their own dice, as for hype.
@@ -1672,9 +1684,12 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       }
     }
   }
+  const left = cfg.difficulty.bankruptWeeks - (play.finance?.weeksBelow ?? 0);
+  if (play.cash < 0 && !play.over && left === 4)
+    inbox(play, date, 'money', 'Four weeks to save the studio', `We have been below zero for ${cfg.difficulty.bankruptWeeks - left} weeks. Four more and ${studio.name} goes under. Cutting a campaign we have not paid for yet helps, and shelving a film gives back whatever is left of its reserve.${nextMoney(play)}`, true);
   if (play.cash < 0 && !play.over && !play.inbox.some((i) => i.kind === 'money' && now - absWeek(i.date) < 8)) {
     const owed = play.flows.filter((f) => f.amount > 0).reduce((t, f) => t + f.amount, 0);
-    inbox(play, date, 'money', 'We are overdrawn', memo('memo_broke', { cash: moneyText(-play.cash), owed: moneyText(owed) }), true);
+    inbox(play, date, 'money', 'We are overdrawn', `${memo('memo_broke', { cash: moneyText(-play.cash), owed: moneyText(owed) })}${nextMoney(play)}`, true);
   }
 
   // 9. Agents write in. Last, with their own dice and memo ids, so an unanswered letter changes nothing.

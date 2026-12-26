@@ -40,6 +40,9 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
       </section></div>
       <div className="mid">
         {making && <section className="pn"><h3 className="bar">Create a character<small>Your studio owns them</small></h3><div className="sec"><CharacterForm onMade={(id) => { setMaking(false); go(id); }} /></div></section>}
+        {!p && !making && <section className="pn"><h3 className="bar">Nobody here yet</h3><div className="sec">
+          <p>This is where the heroes and villains people know are kept, with every film they were in and who played them.</p>
+          <p>Two ways to start: press Create to make one, or make a film. The characters in a film that lands well can come back in sequels and crossovers.</p></div></section>}
         {p && <section className="pn">
           <h1 className="bar">{p.character.name}<small>{ARCHETYPE_NAMES[p.character.archetype]}{p.character.source && `, ${p.character.source.name}`}</small></h1>
           <div className="sec">

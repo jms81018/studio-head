@@ -33,4 +33,20 @@ numbers are the cut ones. Then the measurements below are repeated on the real b
 
 ## Results
 
-Being measured over 300 paired ten-year games on Hard: beginner, competent and expert bots at a major, a mini-major and a small studio.
+300 paired ten-year games each on Hard in the 2008 mod. "Fails" is fired or bankrupt within ten years; most failures are firings, and the bots don't react to the board's warnings.
+
+| | Largest: fails | profitable years | Mini-major: fails | profitable years | Small: fails | profitable years |
+|---|---|---|---|---|---|---|
+| Beginner, Hard today | 73% | 55% | 85% | 37% | 92% | 26% |
+| Beginner, scarce stars | 98% | 25% | 96% | 22% | 98% | 17% |
+| Good player, Hard today | 12% | 90% | 38% | 70% | 66% | 47% |
+| Good player, scarce stars | 43% | 73% | 65% | 53% | 78% | 39% |
+| Expert, Hard today | 1% | 99% | 6% | 94% | 25% | 78% |
+| Expert, scarce stars | 3% | 97% | 11% | 89% | 36% | 68% |
+
+What a good player earns back on each dollar of film cost at the largest studio falls from 85 cents of profit to 45. An expert's falls from $1.80 to $1.17.
+
+**Recommendation: build it and let Hard use it.** Hard at the largest studio is close to easy for a good player today. Scarce stars makes it a real challenge an expert still
+wins. Beginners already fail there most of the time and have Easy and Normal, which don't change.
+
+**Waiting for the owner.** Nothing is built or switched on.

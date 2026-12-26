@@ -10,7 +10,7 @@ const rivalsOff = { ...defaultBalance.contracts, rivals: { ...defaultBalance.con
 const off = contextFor(res, { ...defaultBalance, contracts: { ...rivalsOff, enabled: false } });
 // The player's own deals by themselves; rivals' are tested further down.
 const on = contextFor(res, { ...defaultBalance, contracts: rivalsOff });
-const g0 = startGame(on, 'base:studio.silver_harbor', 1985, 'deals');
+const g0 = startGame(on, 'base:studio.silver_harbor', 1985, 'deals_f');
 const ctxOf = (g: Game, b = on) => playContext(gameContext(b, g.world), g.play);
 const plan = simplePlan(ctxOf(g0), g0.play)!;
 const LEAD = plan.cast[0]!.personId;

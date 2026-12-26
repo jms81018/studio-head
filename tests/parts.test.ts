@@ -102,6 +102,7 @@ describe('cast the rest', () => {
   });
 
   it('casts in the style asked for, spends only what it is worth, and brings new faces the second time', () => {
+    let repeats = 0, asked = 0;
     const sum: Record<string, { lead: number; spent: number; age: number; aList: number; of: number }> = {};
     for (const seed of ['s1', 's2', 's3', 's4', 's5', 's6']) {
       const { ctx, s, options, parts, g, need } = setup(seed);
@@ -118,12 +119,21 @@ describe('cast the rest', () => {
         const picks = out.cast.flatMap((c) => (c ? [c.personId] : []));
         expect(picks.length).toBe(parts.filter((p) => !p.optional).length);
         const again = run(usual, new Map(picks.map((p) => [p, 1]))).cast.flatMap((c) => (c ? [c.personId] : []));
-        expect(again.filter((p) => picks.includes(p)).length).toBeLessThanOrEqual(1);
+        // Somebody may come back when hardly anyone else is right for a part.
+        const back = again.filter((p) => picks.includes(p)).length;
+        expect(back).toBeLessThanOrEqual(picks.length / 2);
+        repeats += back; asked += picks.length;
+        // A man isn't offered for a woman's part, or the reverse; the player can still choose that by hand.
+        for (const c of [out, run(usual, new Map(picks.map((p) => [p, 1])))]) c.cast.forEach((x, i) => {
+          const wants = parts[i]!.character.gender;
+          if (x && wants !== 'any') expect(by.get(x.personId)!.actor.gender).toBe(wants);
+        });
         const t = (sum[id] ??= { lead: 0, spent: 0, age: 0, aList: 0, of: 0 });
         t.lead += by.get(picks[0]!)!.stats.draw!; t.spent += out.spent; t.age += by.get(picks[0]!)!.age;
         out.cast.forEach((c, i) => { if (c && ['supporting', 'ensemble'].includes(parts[i]!.role)) { t.of++; if (by.get(c.personId)!.stats.draw! >= 70) t.aList++; } });
       }
     }
+    expect(repeats / asked).toBeLessThan(0.15);
     const { stars, balanced, rising, character } = sum as Record<'stars' | 'balanced' | 'rising' | 'character', (typeof sum)[string]>;
     expect(stars.lead).toBeGreaterThan(balanced.lead);
     expect(balanced.lead).toBeGreaterThan(character.lead);

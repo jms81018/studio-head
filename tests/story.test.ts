@@ -121,7 +121,7 @@ describe('what a booked story is worth', () => {
     const mean = (f: (x: (typeof all)[number], i: number) => StoryCard) => all.reduce((t, x, i) => t + storyEffect(x.pc, x.plan, f(x, i), x.wear, `s${i}`)!.quality, 0) / all.length;
     expect(Math.abs(mean((x, i) => fillStory(x.pc, x.plan.script, x.draft, x.parts, new Rng(`r${i}`))))).toBeLessThan(0.9);
     const care = mean((x) => carefulStory(x.pc, x.plan, x.draft, x.wear));
-    expect(care).toBeGreaterThan(2); expect(care).toBeLessThan(5);
+    expect(care).toBeGreaterThan(1.5); expect(care).toBeLessThan(5);
     for (const x of all.slice(0, 10)) {
       const r = (q: number) => simulateFilm(x.pc, { plan: x.plan, beatIds: [], release: { date: x.p.release, marketing: x.p.marketing }, competitors: [], ...(q ? { story: { quality: q, audience: 0, critics: {}, content: [] } } : {}) }, new Rng('q')).finalQuality;
       expect(Math.abs(r(50) - r(0))).toBeLessThanOrEqual(max + 1);

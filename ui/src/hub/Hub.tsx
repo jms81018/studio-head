@@ -173,7 +173,7 @@ function Takeover({ ctx, game, p, onClose }: { ctx: SimContext; game: Game; p: P
         <button className="go big" onClick={() => g.setView({ kind: 'event', productionId: p.id })}>Watch the weekend</button>
         <button className="big" onClick={onClose}>Close</button>
       </FightBanner>
-      <Chart ctx={ctx} rows={frontPage(ctx, game).chart.filter((r) => r.productionId !== p.id && r.title !== c.them?.title)} title="Holding over this weekend" />
+      <Chart ctx={ctx} rows={frontPage(ctx, game).chart.filter((r) => r.productionId !== p.id && r.title !== c.them?.title)} title="Also playing this weekend" />
     </div>
   );
 }
@@ -460,7 +460,7 @@ function OurFilms({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
             {(save.commissions ?? []).map((c) => (
               <tr key={c.id} className="writing"><td><b>Being written</b><div className="sub">{ctx.db.genres[c.genre]?.name}, {c.scope}{c.director ? `, for ${personName(ctx.db.directors[c.director.id]!)}` : ''}</div></td><td>development</td><td className="sub">Due in about {Math.max(1, c.due - now)} wk</td><td /><td /><td /><td className="r">{money(c.fee)}</td></tr>
             ))}
-            {[...save.films].reverse().slice(0, 8).map((f, i) => (
+            {[...save.films].sort((a, b) => absWeek(b.release) - absWeek(a.release)).slice(0, 8).map((f, i) => (
               <tr key={f.id ?? i} className={f.id ? 'link done' : ''} onClick={() => f.id && g.setView({ kind: 'results', filmId: f.id })}><td><b>{f.title}</b><div className="sub">{ctx.db.genres[f.genre]?.name}</div></td><td>finished</td><td className="sub">{money(f.worldwide)} worldwide</td><td>{dateLabel(f.release)}</td><td colSpan={2} className={f.profit >= 0 ? 'good' : 'bad'}>{f.verdict}, {money(f.profit)}</td><td className="r">{money(f.cost)}</td></tr>
             ))}
           </tbody>

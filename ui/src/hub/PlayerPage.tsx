@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { dateLabel, money } from '../game/format';
-import { anyName, execWorking, jobIn, list, playerCareer, worldwide, YOU } from '../../../engine';
+import { anyName, execWorking, jobIn, list, playerCareer, worldwide, YOU, absWeek } from '../../../engine';
 import { AnyPhoto, pickPhoto } from '../components/PlayerPhoto';
 import { ctxOf, useGame } from '../game/store';
 import { RecordBadges } from './PeopleRecords';
@@ -46,7 +46,7 @@ export function PlayerPage() {
         <section className="pn">
           <h3 className="bar">Your films<small>{save.films.length}</small></h3>
           <div className="well scrolltable">{save.films.length ? <table className="h-table num"><thead><tr><th>Opened</th><th>Film</th><th className="r">Worldwide</th><th className="r">Profit</th><th className="r">Critics</th></tr></thead>
-            <tbody>{[...save.films].reverse().map((f) => <tr key={f.id ?? f.title}><td>{dateLabel(f.release)}</td><td>{film(f)}</td><td className="r">{money(f.worldwide)}</td><td className={`r ${f.profit < 0 ? 'bad' : ''}`}>{money(f.profit)}</td><td className="r">{f.criticScore}</td></tr>)}</tbody></table> : <p className="story">Your first film hasn't finished its run yet.</p>}</div>
+            <tbody>{[...save.films].sort((a, b) => absWeek(b.release) - absWeek(a.release)).map((f) => <tr key={f.id ?? f.title}><td>{dateLabel(f.release)}</td><td>{film(f)}</td><td className="r">{money(f.worldwide)}</td><td className={`r ${f.profit < 0 ? 'bad' : ''}`}>{money(f.profit)}</td><td className="r">{f.criticScore}</td></tr>)}</tbody></table> : <p className="story">Your first film hasn't finished its run yet.</p>}</div>
         </section>
         {career.before.length > 0 && <section className="pn">
           <h3 className="bar">Before this job<small>{career.before.length} films, {money(career.beforeGross)}</small></h3>

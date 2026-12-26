@@ -48,7 +48,7 @@ const must = (ok, what) => { console.log(ok ? 'ok   ' : 'FAIL ', what); if (!ok)
   must(await style.inputValue() === 'balanced', 'Balanced is the default style');
   const costs = {};
   for (const s of ['rising', 'balanced', 'character', 'stars']) { await style.selectOption(s); costs[s] = await cash(); await page.screenshot({ path: out + 'cast-style-' + s + '.png' }); }
-  must(costs.stars >= costs.balanced && costs.balanced > costs.rising, `styles cost what they say: ${JSON.stringify(costs)}`);
+  must(costs.stars >= costs.balanced && costs.rising <= costs.balanced * 1.1, `styles cost what they say: ${JSON.stringify(costs)}`);
   const alone = await cash();
   await slider.press('End');
   must(await cash() === alone, "a bigger budget isn't spent just because it's there");

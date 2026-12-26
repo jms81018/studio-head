@@ -1,3 +1,4 @@
+import { useGame } from '../game/store';
 import { logoUrl, StudioPlate } from '../design/art';
 import { useMemo, useState } from 'react';
 import { filmMinutes, minutesText } from '../../../engine';
@@ -30,9 +31,10 @@ const VIEWS: [View, string][] = [
 
 /** Browse view of the merged database, with stats shown as of any year. */
 export function DatabaseScreen({ res }: { res: LoadResult }) {
+  const playing = useGame((s) => s.save?.date.year);
   const { db } = res;
   const [view, setView] = useState<View>('actors');
-  const [year, setYear] = useState(res.universe?.rules?.startYear ?? 1985);
+  const [year, setYear] = useState(playing ?? res.universe?.rules?.startYear ?? 1985);
   const history = useMemo(() => buildHistoryIndex(seedHistoryFromPacks(db, 3000)), [db]);
 
   /** Display name for any id in the database. */

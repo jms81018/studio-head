@@ -204,23 +204,23 @@
     },
     "heatZones": [
       {
-        "name": "Dead",
+        "name": "Empty",
         "color": "#6b6b6b"
       },
       {
-        "name": "Polite",
+        "name": "Thin",
         "color": "#9a8d63"
       },
       {
-        "name": "Buzzing",
+        "name": "Steady",
         "color": "#d9a13a"
       },
       {
-        "name": "Hot",
+        "name": "Full",
         "color": "#d8601f"
       },
       {
-        "name": "Riot",
+        "name": "Sold out",
         "color": "#c8231b"
       }
     ],
@@ -249,7 +249,7 @@
       },
       "grid": true,
       "scanlines": true,
-      "meterLabel": "Crowd reaction",
+      "meterLabel": "Turnout",
       "feudLabel": "Bad blood"
     }
   }

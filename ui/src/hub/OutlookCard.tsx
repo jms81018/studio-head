@@ -10,7 +10,7 @@ export function OutlookCard({ o, night = false, note }: { o: Outlook; night?: bo
   const at = (v: number) => `${Math.min(100, (100 * v) / top)}%`;
   return (
     <div className="ol">
-      <div className="ol-head"><span>Breaks even at</span><b>{money(o.breakEven)}</b><span>worldwide{!night && <>, an opening of about {money(o.breakEvenOpening)}</>}</span></div>
+      <div className="ol-head"><span>Breaks even at</span><b>{money(o.breakEven)}</b><span>worldwide{!night && <>, or an opening of about {money(o.breakEvenOpening)}</>}</span></div>
       <div className="ol-bar" role="img" aria-label={`Expected worldwide ${money(o.gross.low)} to ${money(o.gross.high)}, break-even ${money(o.breakEven)}`}>
         <i style={{ left: at(o.gross.low), width: `calc(${at(o.gross.high)} - ${at(o.gross.low)})` }} /><em style={{ left: at(o.gross.mid) }} /><u style={{ left: at(o.breakEven) }} />
       </div>
