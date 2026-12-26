@@ -73,7 +73,8 @@ require('fs').mkdirSync(out, { recursive: true });
   must(await page.locator('.talent tbody tr').count() === 0, 'search filters');
   await page.getByLabel('Find a name').fill('');
   await page.locator('.ig-tabs button', { hasText: 'Directors' }).click();
-  must(await page.locator('.talent tbody tr').count() > 15, 'directors listed');
+  // "Free now" is still on, so how many there are depends on the game.
+  must(await page.locator('.talent tbody tr').count() > 5, 'directors listed');
   await page.locator('.ig-tabs button', { hasText: 'Actors' }).click();
   await page.locator('.talent tbody tr').first().click();
   await page.screenshot({ path: out + 'page-person.png' });
