@@ -125,7 +125,9 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    less after each recent film ("tired", 0.5 a film over three years). The second isn't in the approved plan and needs the owner's yes.
    **Results, 300 paired ten-year games (Ninth Circle from 1985, a bot that puts a known character in every film):** margin 29% with none; 47% with the studio's own
    characters (+$386M ±$52M); 43% licensing at the plan's price (+$335M ±$55M); 23% at five times the price (−$48M ±$55M). Known characters sell too well
-   even when they're the studio's own, so price alone can't fix it. **Stays off.** A weaker setting (`pull.strength` 0.15 instead of 0.4) is being measured.
+   even when they're the studio's own, so price alone can't fix it. **Stays off.** **At `pull.strength` 0.15 instead of 0.4, same 300 seeds:** own
+   characters 35.5% (+$142M ±$48M); licensing at the plan's price 29.5% (+$32M ±$50M, about $89M paid over ten years); at twice the price 24.4% (−$63M ±$50M).
+   **Suggestion:** 0.15 with the plan's prices, base game only (the mod has no characters yet and is already rich). Needs the owner's yes, "tired" rule included.
 
 10. **Rivals dealing in rights** (`rights.rivals.enabled`), **loans and shared deals** (`rights.sharing.enabled`), **television rights** (`rights.television.enabled`) and **co-productions** (`rights.coproduction.enabled`): built and off. Measured after question 9 settles the prices.
     First guesses to approve or change: a loan costs a third of a license, a shared deal 40% up front plus 10% of what the film earns, and a studio that alone may release a work takes 8%.
@@ -140,6 +142,9 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 
 13. **Release patterns** (`patterns.enabled`), **festivals** (`festivals.enabled`), **overseas timing and holding screens** (`run.enabled`): built and off,
     being measured. With nothing chosen, a game is identical to today's.
+    **Release patterns, 300 paired ten-year games each from 1985:** a bot that opens small only when it looks right (plain genre, good script, no big name; about
+    one film in five) does a little worse than always opening wide: Ninth Circle 29.2% → 26.3% (−$86M ±$52M), Sable & Finch 28.2% → 26.5% (−$70M ±$50M). Opening every
+    film small is ruinous (40 games each: −3% and 5%). **Stays off:** a good use of it should at least break even. Festivals and the rest are still being measured.
 
 **A test thrown away.** The 300-game test of rivals changing the plan (Historical, Realistic, Chaos) finished, but a fault spoiled it: when a
 rival made one of the later "possible" films, our own film limit fell to a normal major's (6 instead of 18). The fault is fixed and tested.
