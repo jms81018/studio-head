@@ -566,3 +566,17 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Shared characters between shows and films (`tv.links`) stay off** until their test is done.
 - **Two bugs fixed along the way:** the weeks below zero that end a Hard game must run on without a break, as approved; they were adding up over the whole game. And on Easy, Hard and
   Custom some settings (rival releases, event chances, scandals) counted twice in weeks when somebody's fame changed.
+- **All of it together, measured** (paired ten-year games, with everything above against none of it; ± is the 95% range):
+
+  | Studio and player | Games | Margin | Ten-year profit | Ended early |
+  |---|---|---|---|---|
+  | Ninth Circle, careless beginner | 300 | 1.5% → 0.3% | −$20M ±17 | 17 → 22 |
+  | Ninth Circle, good player | 300 | 20.8% → 25.6% | +$116M ±53 | 2 → 0 |
+  | Sable & Finch, careless beginner | 300 | 6.5% → 3.4% | −$43M ±19 | 22 → 32 |
+  | Sable & Finch, good player | 300 | 23.6% → 26.8% | +$34M ±40 | 9 → 0 |
+  | 2008 mod, largest studio, Normal, beginner | 150 | 24.4% → 26.4% | +$218M ±288 | 0 → 0 |
+  | 2008 mod, largest studio, Normal, good player | 150 | 41.3% → 42.3% | +$110M ±312 | 0 → 0 |
+  | 2008 mod, smaller studio, Hard, beginner | 150 | −1.5% → −4.6% | −$31M ±36 | 87 → 101 |
+  | 2008 mod, smaller studio, Hard, good player | 150 | 4.3% → 1.7% | −$39M ±62 | 83 → 83 |
+
+  The base game's beginner uses the new choices by coin flip, so it stands for a careless player. Gossip was off in these games.
