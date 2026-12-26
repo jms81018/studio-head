@@ -144,7 +144,10 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
     being measured. With nothing chosen, a game is identical to today's.
     **Release patterns, 300 paired ten-year games each from 1985:** a bot that opens small only when it looks right (plain genre, good script, no big name; about
     one film in five) does a little worse than always opening wide: Ninth Circle 29.2% → 26.3% (−$86M ±$52M), Sable & Finch 28.2% → 26.5% (−$70M ±$50M). Opening every
-    film small is ruinous (40 games each: −3% and 5%). **Stays off:** a good use of it should at least break even. Festivals and the rest are still being measured.
+    film small is ruinous (40 games each: −3% and 5%). **Stays off:** a good use of it should at least break even. 
+    **Festivals, 300 paired ten-year games (Ninth Circle from 1985):** never entering 29.2%; entering every film a festival might like 30.8% (+$30M ±$46M, 6.5
+    entries in ten years); only the ones with good scripts 30.2% (+$15M ±$45M). No measurable effect on money. **Suggestion: switch on** in the base game (the mod
+    has no festivals until the importer brings them). Overseas timing and holding screens aren't measured yet.
 
 **A test thrown away.** The 300-game test of rivals changing the plan (Historical, Realistic, Chaos) finished, but a fault spoiled it: when a
 rival made one of the later "possible" films, our own film limit fell to a normal major's (6 instead of 18). The fault is fixed and tested.
