@@ -314,3 +314,26 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 ## 20. Fan casting: answered, FC1 built and on
 
 Approved: information only first, after film length is settled; no effect on fees for now; films only. The money effect stays off until its test is shown.
+
+## 21. The 2008 mod is too easy for its largest studio: cause found, fix being tested, nothing applied
+
+The largest studio earns 49% on everything it spends (300 games, simple bot, no television). Owner: too easy, find the cause and suggest a fix, change nothing yet.
+
+- **Cause:** too many stars and good directors for the number of films. The mod has 512 working actors in 2008 and 30 with a draw of 70 or more; the base game
+  in 2008 has 166 and 14. Directors: 64 against 21. The importer matched the *share* of stars, not the number, while rivals make as many films in both worlds.
+  So about 25 stars are free in an average week (base 10), and the bot's leads average a draw of 71 (base 49).
+- **Not the cause:** the opening-led rules (a base studio under them makes 2%), the studio's size (a mini-major does as well).
+
+48 paired ten-year games each, margin on everything spent (scripts, films, marketing, overhead):
+
+| Version | Margin | Ten-year profit against today |
+|---|---|---|
+| Today | 45% | |
+| Star fees up by two thirds | 34% | -$0.9B (±0.6) |
+| Rivals chase bigger stars | 44% | no clear change |
+| Fame above 50 cut by 35% | 31% | -$1.5B (±0.4) |
+| Director skill above 50 cut by 30% | 36% | -$1.0B (±0.5) |
+| All of the last three | 27% | -$1.9B (±0.5) |
+| Base game's major from 2008, for comparison | 9% | |
+
+**Being tested over 300 paired games:** fame and directors together (mod data only, everyone keeps their order), and a stronger cut, for the largest studio and a small one.
