@@ -315,7 +315,7 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 
 Approved: information only first, after film length is settled; no effect on fees for now; films only. The money effect stays off until its test is shown.
 
-## 21. The 2008 mod is too easy for its largest studio: cause found, fix being tested, nothing applied
+## 21. The 2008 mod is too easy for its largest studio: cause found, fix proposed, nothing applied
 
 The largest studio earns 49% on everything it spends (300 games, simple bot, no television). Owner: too easy, find the cause and suggest a fix, change nothing yet.
 
@@ -344,5 +344,11 @@ The largest studio earns 49% on everything it spends (300 games, simple bot, no 
 | Fame and directors | 30% | 70% | 1 | -1% | 42% | 57 |
 | Stronger cut of both | 21% | 65% | 9 | -6% | 38% | 93 |
 
-**It fixes the largest studio but is too harsh on the small one**, so it is not recommended as it stands. Being tried next: the same cuts with actor fees lowered to match,
-and a lighter cut.
+| Fame and directors, actor fees 25% lower | 36% | 74% | 0 | 5% | 49% | 20 |
+| **Stronger cut of both, actor fees 40% lower** | **30%** | **69%** | **2** | **5%** | **48%** | **21** |
+
+Without lower fees the cuts are too harsh on the small studio. Fame alone does too little for the largest (48 games: 52% against 55%), and a lighter cut without
+lower fees still hurts the small one.
+
+**Proposal (awaiting the owner, nothing applied):** the last row. Mod data only: draw above 50 and director skills above 50 are halved toward 50, everyone keeps
+their order, and actor fees are 40% lower. Not measured: the beginner bot. If approved, measure it on the rebuilt mod before pushing.
