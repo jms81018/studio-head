@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import rawBalance from '../config/balance.json';
+import { ScarceStars } from './model/pack';
 
 /** What one choice before the shoot does (sim/prep.ts). */
 const PrepPart = z.partialRecord(z.enum(['cost', 'feeCost', 'pre', 'shoot', 'quality', 'critics', 'audience', 'legacy', 'late', 'over', 'steadier', 'gamble']), z.number());
@@ -326,7 +327,7 @@ export const BalanceConfig = z.object({
     presets: z.record(z.enum(['easy', 'normal', 'hard']), z.object({
       cash: z.number().positive(), rivals: z.enum(['low', 'normal', 'high']), events: z.number().min(0),
       scandals: z.enum(['off', 'normal', 'high']), patience: z.enum(['patient', 'normal', 'impatient']),
-      hiddenStats: z.enum(['wide', 'normal', 'narrow', 'shown']), net: z.enum(['none', 'standard', 'big']), firing: z.enum(['never', 'warned', 'zero']),
+      hiddenStats: z.enum(['wide', 'normal', 'narrow', 'shown']), net: z.enum(['none', 'standard', 'big']), firing: z.enum(['never', 'warned', 'zero']), stars: z.enum(['usual', 'scarce']).optional(),
     })),
     rivals: z.object({ low: z.number(), normal: z.number(), high: z.number() }),
     scandals: z.object({ off: z.number(), normal: z.number(), high: z.number() }),
@@ -336,7 +337,10 @@ export const BalanceConfig = z.object({
     credit: z.object({ indie: z.number().min(0), mini_major: z.number().min(0), major: z.number().min(0) }),
     net: z.record(z.enum(['none', 'standard', 'big']), z.object({ creditScale: z.number().min(0), interest: z.number().min(0), bailout: z.boolean() })),
     repayShare: z.number().min(0).max(1), bailoutConfidence: z.number().min(0), bankruptWeeks: z.number().int().min(1),
+    scarceStars: ScarceStars.extend({ startYears: z.array(z.number().int()) }),
   }),
+  /** Which balance switches belong to a system that stays off in packs with a universe of their own. */
+  universes: z.object({ systems: z.record(z.string(), z.array(z.string())) }),
   ratings: z.object({
     /** Effects on (the rating is always recorded). Everything is relative to the genre's usual rating. */
     enabled: z.boolean(),

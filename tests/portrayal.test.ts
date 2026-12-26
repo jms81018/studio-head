@@ -6,7 +6,7 @@ import {
 import { loadBase } from './helpers';
 
 const res = await loadBase();
-const cfg = (match: boolean, fans = false) => ({ ...defaultBalance, casting: { ...defaultBalance.casting, match: { ...defaultBalance.casting.match, enabled: match } }, characters: { ...defaultBalance.characters, fans: { ...defaultBalance.characters.fans, enabled: fans } } });
+const cfg = (match: boolean, fans = false) => ({ ...defaultBalance, casting: { ...defaultBalance.casting, match: { ...defaultBalance.casting.match, enabled: match } }, characters: { ...defaultBalance.characters, pull: { ...defaultBalance.characters.pull, enabled: false }, fans: { ...defaultBalance.characters.fans, enabled: fans } } });
 const base = contextFor(res, cfg(false)), on = contextFor(res, cfg(true)), loud = contextFor(res, cfg(false, true));
 const JACK = 'base:character.jack_harrow', COLE = 'base:actor.cole_brannigan';
 const g0 = startGame(base, 'base:studio.ninth_circle', 1985, 'portrayal', undefined, { characterRights: 'off' });

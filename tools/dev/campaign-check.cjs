@@ -35,7 +35,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await card.click();
   await page.waitForSelector('.hype');
   if (!(await page.locator('label', { hasText: 'Early' }).locator('input').isChecked())) errors.push('the early trailer was not kept');
-  await page.locator('table.tour input').first().check();
+  await page.locator('section', { hasText: 'Press tour' }).locator('table.tour input:enabled').first().check();
   await page.getByLabel('Campaign spend').press('ArrowRight');
   const date = page.getByLabel('Release date');
   const opts = await date.locator('option').evaluateAll((o) => o.map((x) => x.value));

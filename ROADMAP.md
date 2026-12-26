@@ -302,12 +302,12 @@ Next actions:
       stay proposals; rivals can't hire you).
       **Character pool** (any character in any part, crossovers, profiles, rights): `docs/proposals/character-pool.md`, **approved; choosing, creating, profiles, the lock, the editor tab and rights R1 and R2 are built**: the half
       without money effects after the player character, then contracts, then buying rights with popularity and crossover effects.
-      Rights and public domain in full: `docs/proposals/rights.md`, **approved** (stages R1 to R8; money stages measured and shown first). R3, buying, and R4, rivals and bidding, R5, loans and shared deals, and R6, public domain audiences, are **built**, off until measured. R7, television rights and co-production, is **built**, off.
+      Rights and public domain in full: `docs/proposals/rights.md`, **approved** (stages R1 to R8; money stages measured and shown first). R3, buying, is **on** in the base game, with what a known character sells. R4, rivals and bidding, R5, loans and shared deals, and R6, public domain audiences, are **built**, off until measured. R7, television rights and co-production, is **built**, off.
       **Seven producing companies** join the 2008 mod in the slate step (`docs/proposals/real-slate.md`).
       **What If** (any casting, crew, project, ownership or universe decision can go differently; rivals drift from history; a
       timeline against real life; scenario files): `docs/proposals/what-if.md`, **approved**. Its steps ride along with
       the slates (W1 to W3, **built**; rivals' drift is off until its 300-game test is approved), character pool (W4, **built**, its two effects off until approved), contracts (W5, **built and on**, measured), television (W6, **built**, off until measured) who owns a work (W8, first half **built**) and universes (W7, **built**; its effect is off until measured) and buying rights (W8).
-      **Real co-financing** (pay half, keep half): **built, off** (docs/proposals/cofinance.md), being measured.
+      **Real co-financing** (pay half, keep half): **on** in the base game (docs/proposals/cofinance.md).
       **Television and crossovers between shows and films**, moved up from version three (owner): `docs/proposals/television.md`,
       **approved**, in its section 8 order: after contracts, before release patterns. You sell to networks first.
       **T1 to T4 built** (T3: rivals' shows, ratings chart, May; T4: `shows.json` and the importer's television step; both information only), **on** (the links between shows and films, T2, are off until measured).
@@ -322,7 +322,7 @@ Next actions:
       or more paired games, shown to the owner before anything is switched on.
    8. Later from the same proposal, not scheduled: morale and demands; relationships and chemistry (at most about
       four quality points either way, and discoverable through results, screen tests and gossip); awards with step 9.
-   9. **Now:** release patterns ([release.md](docs/proposals/release.md)): **F1 to F3 built** (patterns; festivals; overseas timing and holding screens), **off, being measured.** Next: deeper production ([production.md](docs/proposals/production.md), **the report from the set is on; script notes, choices before the shoot and the edit built, off**, being measured).
+   9. **Now:** release patterns ([release.md](docs/proposals/release.md)): festivals **on** in the base game; patterns, overseas timing and holding screens **built, off.** Deeper production ([production.md](docs/proposals/production.md)) **on** in the base game. **Scarce stars** ([scarce-stars.md](docs/proposals/scarce-stars.md)): **on** for new Hard games in the 2008 mod. Being measured: shared characters between shows and films (off).
       Five more ideas, ranked, **proposals only**: [next-ideas.md](docs/proposals/next-ideas.md) (rival studio heads, career recap and hall of fame, director's cuts, buying studios, composers).
    10. Bigger Database editor and deeper Options, with step 9. **Editor and most options built** (docs/proposals/depth.md); **Awards A1 and A2 built and on** (docs/proposals/awards.md): the page, the night, the race and its gossip; the board's awards goal is off until measured. Next there: A3 (campaigns), A4 (real past winners, editor).
 9. **Creation tools, tutorial and polish:**

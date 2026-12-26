@@ -109,7 +109,7 @@ function Stakes() {
     {offers.length ? <table className="h-table num"><thead><tr><th>Opens</th><th>Film</th><th>Studio</th><th>Genre</th><th className="r">The trade expects, worldwide</th><th className="r">Share</th><th className="r">Price</th><th /></tr></thead>
       <tbody>{offers.map((o) => <tr key={o.filmId}><td>{dateLabel(fromAbsWeek(o.week))}</td><td><b>{o.title}</b></td><td><StudioLink id={o.studioId} /></td><td>{ctx.db.genres[o.genre]?.name}</td><td className="r">{money(o.expects)}</td><td className="r">{Math.round(o.share * 100)}%</td><td className="r">{money(o.price)}</td>
         <td className="r"><button className="h-btn small" disabled={o.price > save.cash} onClick={() => g.stake(o.filmId)}>Buy in</button></td></tr>)}</tbody></table> : <p className="h-empty">Nobody is looking this week.</p>}
-    <p className="fin-note">A share pays its part of the cost now and earns the same part of what the studio takes home. The trade is often wrong.</p>
+    <p className="fin-note">You pay that share of the film’s cost now and earn the same share of what the studio takes home, which is well under half of the worldwide figure. Forecasts are often wrong, and buying into everything loses money.</p>
     <h3 className="h-kicker">Our shares</h3>
     {ours.length ? <table className="h-table num"><thead><tr><th>Opens</th><th>Film</th><th>Studio</th><th className="r">Share</th><th className="r">Paid</th><th className="r">Brings in</th><th className="r">Result</th></tr></thead>
       <tbody>{ours.map((s) => <tr key={s.filmId}><td>{dateLabel(fromAbsWeek(s.week))}</td><td><b>{s.title}</b></td><td>{studio(s.studioId)}</td><td className="r">{Math.round(s.share * 100)}%</td><td className="r">{money(s.paid)}</td>

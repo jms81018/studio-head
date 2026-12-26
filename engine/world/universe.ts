@@ -1,7 +1,7 @@
 import type { BalanceConfig } from '../config';
 import type { LoadResult } from '../content/loader';
 import type { Actor, Director } from '../model/entities';
-import type { Database, UniverseRules } from '../model/pack';
+import type { Database, ScarceStars, UniverseRules } from '../model/pack';
 import { Rng } from '../rng/rng';
 import type { SimContext } from '../sim/quality';
 import { clamp } from '../sim/util';
@@ -30,10 +30,56 @@ export const lastStartYear = (ctx: Pick<SimContext, 'universe'>) => Math.max(fir
 export function universeConfig(cfg: BalanceConfig, u: UniverseRules | undefined): BalanceConfig {
   if (!u) return cfg;
   return {
-    ...cfg,
+    ...withoutBaseSystems(cfg, u),
     aging: { ...cfg.aging, ...(cfg.aging.fameRise ? { fameRise: { ...cfg.aging.fameRise, fromDebutYear: u.startYear } } : {}) },
     retirement: { ...cfg.retirement, lowFromDebutYear: u.startYear },
   };
+}
+
+/** The base game's own systems, switched off unless this universe asks for them. */
+function withoutBaseSystems(cfg: BalanceConfig, u: UniverseRules): BalanceConfig {
+  const paths = Object.entries(cfg.universes.systems).filter(([name]) => !u.systems?.includes(name)).flatMap(([, p]) => p);
+  let out = cfg as unknown as Record<string, unknown>;
+  for (const path of paths) {
+    const set = (o: Record<string, unknown>, [k, ...rest]: string[]): Record<string, unknown> => ({ ...o, [k!]: rest.length ? set(o[k!] as Record<string, unknown>, rest) : false });
+    out = set(out, path.split('.'));
+  }
+  return out as unknown as BalanceConfig;
+}
+
+/** What scarce stars means in this universe, or undefined where it means nothing (the base game and most packs). */
+export function scarceRules(ctx: Pick<SimContext, 'cfg' | 'universe'>): ScarceStars | undefined {
+  const u = ctx.universe, c = ctx.cfg.difficulty.scarceStars;
+  return u?.scarceStars ?? (u?.boxOffice === 'opening_led' && c.startYears.includes(u.startYear) ? c : undefined);
+}
+
+/** On the people of a game that already has the cut, so that applying it again changes nothing. Copies of the database keep it. */
+const CUT = Symbol('scarce stars');
+const scarceDbs = new WeakMap<Database, Map<string, Database>>();
+/**
+ * The people of a game played with scarce stars: fame and directors' skills above a line move back towards it, and actors cost less because
+ * they bring in less. Nobody passes anybody, and people who arrive later get the same.
+ */
+export function withScarceStars(ctx: SimContext): SimContext {
+  const r = scarceRules(ctx);
+  if (!r || CUT in ctx.db) return ctx;
+  const key = `${r.above}|${r.keep}|${r.fees}`;
+  let by = scarceDbs.get(ctx.db);
+  if (!by) scarceDbs.set(ctx.db, (by = new Map()));
+  let db = by.get(key);
+  if (!db) {
+    const cut = (v: number) => (v > r.above ? Math.round(r.above + (v - r.above) * r.keep) : v);
+    const each = <P>(people: Record<string, P>, f: (p: P) => P) => Object.fromEntries(Object.entries(people).map(([id, p]) => [id, f(p)]));
+    const next = {
+      ...ctx.db,
+      actors: each(ctx.db.actors, (a) => ({ ...a, stats: { ...a.stats, draw: cut(a.stats.draw) }, salary: { ...a.salary, base: Math.round((a.salary.base * r.fees) / 1000) * 1000 } })),
+      [CUT]: true,
+      directors: each(ctx.db.directors, (d) => ({ ...d, stats: Object.fromEntries(Object.entries(d.stats).map(([k, v]) => [k, cut(v)])) as Director['stats'] })),
+    };
+    db = next;
+    by.set(key, db);
+  }
+  return { ...ctx, db };
 }
 
 /** The engine context for a loaded universe. */

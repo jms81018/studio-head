@@ -7,8 +7,9 @@ import { loadBase } from './helpers';
 
 const res = await loadBase();
 const cfg = structuredClone(defaultBalance);
-cfg.rights.deals.enabled = true; cfg.characters.pull.enabled = true;
-const on = contextFor(res, cfg), off = contextFor(res, defaultBalance);
+const none = structuredClone(defaultBalance);
+none.rights.deals.enabled = none.characters.pull.enabled = false;
+const on = contextFor(res, cfg), off = contextFor(res, none);
 const g = startGame(on, 'base:studio.ninth_circle', 1985, 'deals'), ctx = playContext(gameContext(on, g.world), g.play);
 const P = (id: string) => ctx.db.properties[`base:property.${id}`]!;
 const quasar = P('moon_miner'), comet = P('humphrey_bean'), girl = 'base:character.humphrey_bean', nightdial = P('nightdial');
@@ -17,7 +18,7 @@ const buy = (play: PlaySave, p = comet, t: { kind: 'license' | 'owned'; films: n
 const plan = (play: PlaySave): FilmChoices => { const p = simplePlan(ctx, play) as FilmChoices; return { ...p, cast: dressCast(ctx, play, p.pitch.script, p.cast, { [p.cast[0]!.partId!]: girl }).map((x) => x!) }; };
 
 describe('buying rights', () => {
-  it('is off by default, and says why something can’t be bought', () => {
+  it('can be off, and says why something can’t be bought', () => {
     expect(rightsProblem(playContext(gameContext(off, g.world), g.play), g.play, comet)).toMatch(/for sale/);
     expect(rightsProblem(ctx, g.play, P('third_rail'))).toMatch(/has the film rights/);
     expect(rightsProblem(ctx, g.play, P('gravediggers_daughter'))).toMatch(/Another studio owns/);
@@ -81,7 +82,7 @@ describe('a known character', () => {
     // The same hero again and again wears thin.
     const film = { ...Object.values(ctx.db.films).find((f) => f.credits.some((x) => x.characterId === jack))!, id: 'x:film.again', year: 1985, week: 5, domestic: 2e7, international: 1e7, legacy: 0, source: 'player' } as unknown as (typeof g.world.films)[number];
     expect(knownPull(ctx, g.play, { films: [film] }, [c(jack, 'lead')])).toBeLessThan(pull(c(jack, 'lead')));
-    expect(knownMultiplier(ctx, { known: 100 })).toBeCloseTo(1.4);
+    expect(knownMultiplier(ctx, { known: 100 })).toBeCloseTo(1 + cfg.characters.pull.strength);
     expect(knownMultiplier(off, { known: 100 })).toBe(1);
   });
 });

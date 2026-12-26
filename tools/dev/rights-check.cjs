@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   await page.getByRole('tab', { name: 'Rights' }).click();
   await page.getByLabel('Find a work, owner or character').fill('Humphrey');
   await btn('Make an offer').first().click();
-  must(/Neutral, 50 of 100/.test(await page.locator('.rightsoffer').innerText()), 'the holder has a view of us');
+  must(/think of us: neutral, 50 of 100/.test(await page.locator('.rightsoffer').innerText()), 'the holder has a view of us');
   await page.locator('.rightsoffer .primary').click();
   must(/wants about/.test(await page.getByRole('status').innerText()), 'a low offer gets a price');
   await btn(/^Use \$/).click();

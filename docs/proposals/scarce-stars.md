@@ -1,6 +1,6 @@
 # Scarce stars: a harder 2008 mod, on Hard only
 
-**Status: proposal. Not built into the game, nothing changed.** Easy and Normal stay exactly as they are (owner). Results: see the end.
+**Status: approved, built and on for new Hard games in the 2008 mod only** (`difficulty.scarceStars` in balance.json; a pack can bring its own as `universe.scarceStars`, so no importer run is needed). Easy and Normal stay exactly as they are (owner). Results: see the end.
 
 The 2008 mod has far more stars and good directors than films to put them in, so a good player earns a lot (docs/questions.md, 21). Cutting them for
 everyone was too hard on beginners. This makes it part of Hard instead.
@@ -49,4 +49,4 @@ What a good player earns back on each dollar of film cost at the largest studio 
 **Recommendation: build it and let Hard use it.** Hard at the largest studio is close to easy for a good player today. Scarce stars makes it a real challenge an expert still
 wins. Beginners already fail there most of the time and have Easy and Normal, which don't change.
 
-**Waiting for the owner.** Nothing is built or switched on.
+**Approved by the owner.** On for new Hard games in the 2008 mod.

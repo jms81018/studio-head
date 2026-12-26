@@ -110,6 +110,14 @@ describe('the safety net', () => {
     expect(h.play.over?.reason).toBe('bankrupt');
     const date = h.play.date;
     expect(advanceWeek(gameContext(ctx, h.world), h).game.play.date).toEqual(date);
+    // Eight weeks in a row, not eight in all: one week above zero starts the count again.
+    let k: Game = startGame(ctx, MID, 1985, 'dips', undefined, { difficulty: presetDifficulty(cfg, 'hard') });
+    for (let i = 0; i < 20; i++) {
+      k = { ...k, play: { ...k.play, cash: i % 5 === 4 ? 1e9 : -1e9 } };
+      k = advanceWeek(gameContext(ctx, k.world), k).game;
+      expect(k.play.finance?.weeksBelow ?? 0).toBe(i % 5 === 4 ? 0 : (i % 5) + 1);
+    }
+    expect(k.play.over).toBeFalsy();
   });
 });
 

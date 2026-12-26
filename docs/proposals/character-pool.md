@@ -1,6 +1,6 @@
 # Proposal: the character pool
 
-> Status: **approved, in the order below** (section 5 and license prices still need their own approval and measurements). **The first half (sections 1 to 3, and ownership and the lock from section 4) is built;** the rest is not. Not built yet: saving a character made in a game into a mod, and marking crossovers in the records. It brings part of [universes.md](universes.md) forward: persistent characters and
+> Status: **what a known character sells is on in the base game at 0.15, with audiences tiring of anyone seen too often (owner).** **Approved, in the order below** (section 5 and license prices still need their own approval and measurements). **The first half (sections 1 to 3, and ownership and the lock from section 4) is built;** the rest is not. Not built yet: saving a character made in a game into a mod, and marking crossovers in the records. It brings part of [universes.md](universes.md) forward: persistent characters and
 > simple crossovers. Every number is a starting guess, and none is switched on without the owner's approval.
 
 ## What exists today

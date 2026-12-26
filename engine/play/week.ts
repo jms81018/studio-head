@@ -1663,7 +1663,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   }
 
   // 8. The bank: the credit line, the one bailout, bankruptcy (step 8a; nothing happens while cash stays above zero).
-  if (!play.over && (play.cash < 0 || (play.finance?.debt ?? 0) > 0)) {
+  // Also the first week back above zero, or the weeks below would add up instead of having to run on.
+  if (!play.over && (play.cash < 0 || (play.finance?.debt ?? 0) > 0 || (play.finance?.weeksBelow ?? 0) > 0)) {
     const d = difficultyOf(cfg, play.settings);
     const net = netLevel(d);
     const f = financeWeek(cfg, net, studio.tier, date.year, play.cash, play.finance ?? newFinance());

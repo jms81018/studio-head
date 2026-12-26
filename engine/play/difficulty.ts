@@ -29,6 +29,8 @@ export interface Difficulty {
   freePlay: boolean;
   /** Job security: the board never fires you, whatever the difficulty. */
   jobSecurity: boolean;
+  /** Star fame, directors' skills and actors' fees cut, in packs that have the numbers for it (world/universe.ts). Left out: usual. */
+  stars?: 'usual' | 'scarce' | undefined;
 }
 
 /** A preset's full settings. */
@@ -57,17 +59,19 @@ const isNormal = (cfg: BalanceConfig, d: Difficulty) => {
     && d.patience === n.patience && d.hiddenStats === n.hiddenStats && firingRule(d) === cfg.board.firing;
 };
 
+/** On numbers that already have a difficulty applied: a week applies its settings again whenever somebody's fame changes, and must not count them twice. */
+const APPLIED = Symbol('difficulty');
 const cache = new WeakMap<BalanceConfig, Map<string, BalanceConfig>>();
 
 /** The balance numbers for a game played at this difficulty. Cached; Normal returns `cfg` itself. */
 export function difficultyConfig(cfg: BalanceConfig, d: Difficulty): BalanceConfig {
-  if (isNormal(cfg, d)) return cfg;
+  if (APPLIED in cfg || isNormal(cfg, d)) return cfg;
   let byKey = cache.get(cfg);
   if (!byKey) cache.set(cfg, (byKey = new Map()));
   const key = JSON.stringify(d);
   const hit = byKey.get(key);
   if (hit) return hit;
-  const c: BalanceConfig = JSON.parse(JSON.stringify(cfg));
+  const c: BalanceConfig = Object.assign(JSON.parse(JSON.stringify(cfg)), { [APPLIED]: true });
   const D = cfg.difficulty;
   c.boxOffice.releasesPerWeek *= D.rivals[d.rivals];
   const e = d.events;

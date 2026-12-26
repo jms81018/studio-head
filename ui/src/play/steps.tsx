@@ -1,4 +1,4 @@
-import { fromAbsWeek, nextPayment, crossoverSources, dressCast, partsWith, picksFor } from '../../../engine';
+import { committedSpend, fromAbsWeek, nextPayment, crossoverSources, dressCast, partsWith, picksFor } from '../../../engine';
 import { FanStrip } from './FanStrip';
 import { CharacterPicker } from './CharacterPicker';
 import { lengthOn, lengthCost, lengthNote, lengthRoom, lengthShowings, minutesText, refitStory, usualMinutes, withLength, cofinanceOn, partnerOffers, rightsCut, hasEffects, prepCost, prepEffect, prepOn, type Genre, type Prep, contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
@@ -53,10 +53,12 @@ function DueNow() {
     pitch: offer.pitch, directorId: directorId ?? '', cast: cast.filter((c): c is CastSlot => !!c), budget: Math.round(offer.budgetNeeded * budgetRatio), marketing: 0,
     ...(prep ? { prep } : {}), ...(partner ? { partner } : {}),
   }).upfront;
-  const short = due > g.save.cash, next = nextPayment(g.save);
+  const short = due > g.save.cash, next = nextPayment(g.save), left = g.save.cash - due;
+  // This film's own advertising, and everyone else's still to pay: more than what is left is how studios go broke.
+  const bills = committedSpend(g.save) + (g.draft.marketing ?? suggestedMarketing(ctx, ctx.db.genres[offer.pitch.script.genre]!, offer.pitch.script.scope, g.save.date.year));
   return (
     <span className={`sofar-due ${short ? 'bad' : ''}`} title="The script, the shoot and everyone's fees are paid the day you greenlight. Marketing is paid later.">
-      {money(due)} due now, {money(Math.max(0, g.save.cash))} in the bank{short && next ? `. Next money in: ${money(next.amount)} on ${dateLabel(fromAbsWeek(next.week))}` : ''}
+      {money(due)} due now, {money(g.save.cash)} in the bank{!short && left < bills ? <b className="bad">. That leaves {money(left)}, with about {money(bills)} of advertising to come</b> : ''}{short && next ? `. Next money in: ${money(next.amount)} on ${dateLabel(fromAbsWeek(next.week))}` : ''}
     </span>
   );
 }
@@ -474,6 +476,7 @@ function PrepPanel({ genre }: { genre: Genre }) {
   return (
     <>
       <h2>Before the shoot</h2>
+      <p className="sub">Optional. The underlined choices are the usual way and cost nothing extra. The others can make a better film, but they rarely pay for themselves.</p>
       <div className="panel content-panel"><table className="kv"><tbody>
         {PREP_CHOICES.filter((x) => x.key !== 'effects' || hasEffects(ctx, genre)).map((x) => {
           const now = x.ways.find((w) => w.value === g.draft.prep?.[x.key]) ?? x.ways[0]!;
@@ -625,6 +628,7 @@ export function ReleaseStep() {
         <>
           <h2>Share the risk</h2>
           <div className="panel">
+            <p className="sub">Another studio can pay part of the bill for the same part of the income. You lose less on a flop and earn less on a hit. Worth it when one film could empty the bank.</p>
             <label className="opt-row"><input type="radio" name="partner" checked={!chosen} onChange={() => g.setDraft({ partner: undefined })} /> <b>Make it alone</b> <span className="sub">All of the cost and all of the income are ours.</span></label>
             {offers.map((o) => (
               <label key={o.studioId + o.share} className="opt-row"><input type="radio" name="partner" checked={terms === o} onChange={() => g.setDraft({ partner: o })} />

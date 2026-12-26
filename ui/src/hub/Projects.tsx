@@ -87,7 +87,7 @@ export function Projects() {
         </>
       )}
 
-      <h3 className="h-kicker">In development</h3>
+      <h3 className="h-kicker">In development{scriptWorkOn(ctx) && <small>{save.development.length ? 'a rewrite lifts a weak script; reader’s notes tell you how good one really is' : 'buy a script to have it rewritten before you shoot it'}</small>}</h3>
       {(save.projects?.length ?? 0) + save.development.length + (save.commissions?.length ?? 0) + save.desk.offers.length > 0 ? (
         <table className="h-table num">
           <thead><tr><th>Script</th><th>Genre</th><th>Coverage</th><th>Status</th><th className="r">Price</th><th className="r">Needs</th></tr></thead>

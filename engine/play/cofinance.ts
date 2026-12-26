@@ -1,6 +1,6 @@
 /**
  * Co-financing (docs/proposals/cofinance.md): sell a share of a film to another studio at the greenlight, or buy a share of
- * a rival's. A share pays its part of the cost and takes the same part of what the studio earns. Off until approved.
+ * a rival's. A share pays its part of the cost and takes the same part of what the studio earns. On in the base game (owner).
  */
 import { absWeek } from '../ai/bots';
 import type { FilmRecord } from '../model/world';

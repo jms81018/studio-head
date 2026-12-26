@@ -1,5 +1,5 @@
 /**
- * Work on a script the studio holds (docs/proposals/production.md, P2). Off until approved.
+ * Work on a script the studio holds (docs/proposals/production.md, P2). On in the base game (owner).
  *
  * A reader's notes give a sharper grade for the same script. A rewrite is a new draft: weak scripts tend to gain, strong ones to
  * lose, and nobody sees the real quality, only the new grade. Each has its own dice, so nothing else in the game moves.

@@ -1,7 +1,7 @@
 import { useOptions } from '../game/options';
 import { logoUrl, StudioPlate } from '../design/art';
 import { useMemo, useState } from 'react';
-import { applyScenarios, decisionLine, scenarioIssues, distributorCut, convertMoney, defaultBalance, firstStartYear, lastStartYear, monthOf, presetDifficulty, startWeek, type Difficulty, type SimContext, type WorldHistory, type Studio, type Submissions } from '../../../engine';
+import { scarceRules, applyScenarios, decisionLine, scenarioIssues, distributorCut, convertMoney, defaultBalance, firstStartYear, lastStartYear, monthOf, presetDifficulty, startWeek, type Difficulty, type SimContext, type WorldHistory, type Studio, type Submissions } from '../../../engine';
 import { Stat } from '../components/bits';
 import { money } from '../game/format';
 import { useGame } from '../game/store';
@@ -125,7 +125,7 @@ export function NewGameScreen() {
 
       <section className="ng-step">
         <h2><span>7</span> Difficulty</h2>
-        <DifficultyPicker value={diff} onChange={setDiff} />
+        <DifficultyPicker value={diff} onChange={setDiff} scarce={!!scarceRules(base)} />
       </section>
 
       <section className="ng-step">
@@ -175,12 +175,12 @@ const PRESET_NOTES: Record<'easy' | 'normal' | 'hard', string> = {
 };
 
 /** Presets plus every slider (Custom), Free Play and job security. */
-function DifficultyPicker({ value, onChange }: { value: Difficulty; onChange: (d: Difficulty) => void }) {
+function DifficultyPicker({ value, onChange, scarce }: { value: Difficulty; onChange: (d: Difficulty) => void; scarce: boolean }) {
   const set = (patch: Partial<Difficulty>) => onChange({ ...value, ...patch, preset: 'custom' });
   const pick = (p: 'easy' | 'normal' | 'hard') => onChange(presetDifficulty(defaultBalance, p, { freePlay: value.freePlay, jobSecurity: value.jobSecurity }));
   const radios = <K extends keyof Difficulty>(key: K, opts: [Difficulty[K], string][]) => (
     <span>{opts.map(([v, l]) => (
-      <label key={String(v)} style={{ marginRight: 10 }}><input type="radio" name={String(key)} checked={value[key] === v} onChange={() => set({ [key]: v } as Partial<Difficulty>)} /> {l}</label>
+      <label key={String(v)} style={{ marginRight: 10 }}><input type="radio" name={String(key)} checked={(value[key] ?? (key === 'stars' ? 'usual' : undefined)) === v} onChange={() => set({ [key]: v } as Partial<Difficulty>)} /> {l}</label>
     ))}</span>
   );
   return (
@@ -189,7 +189,7 @@ function DifficultyPicker({ value, onChange }: { value: Difficulty; onChange: (d
         {(['easy', 'normal', 'hard'] as const).map((p) => (
           <button key={p} className={`h-btn ${value.preset === p ? 'primary' : 'ghost'}`} onClick={() => pick(p)}>{p[0]!.toUpperCase() + p.slice(1)}</button>
         ))}
-        <span className="sub" style={{ marginLeft: 10 }}>{value.preset === 'custom' ? 'Custom: your own mix below.' : PRESET_NOTES[value.preset]}</span>
+        <span className="sub" style={{ marginLeft: 10 }}>{value.preset === 'custom' ? 'Custom: your own mix below.' : PRESET_NOTES[value.preset]}{scarce && value.stars === 'scarce' ? ' Fewer big names too: stars sell fewer tickets and cost less, and great directors are rare.' : ''}</span>
       </div>
       <details>
         <summary>Custom settings</summary>
@@ -202,6 +202,7 @@ function DifficultyPicker({ value, onChange }: { value: Difficulty; onChange: (d
           <tr><td>Firing</td><td>{radios('firing', [['never', 'never'], ['warned', 'after a warning year'], ['zero', 'at zero confidence']])}</td></tr>
           <tr><td>Safety net</td><td>{radios('net', [['big', 'generous bank'], ['standard', 'bank and one bailout'], ['none', 'none']])}</td></tr>
           <tr><td>Hidden stats</td><td>{radios('hiddenStats', [['wide', 'harder to read'], ['normal', 'usual'], ['narrow', 'easier'], ['shown', 'shown']])}</td></tr>
+          {scarce && <tr><td>Stars</td><td>{radios('stars', [['usual', 'usual'], ['scarce', 'scarce']])} <span className="sub">scarce: stars sell fewer tickets and cost less, and great directors are rare</span></td></tr>}
         </tbody></table>
       </details>
       <label className="opt-row"><input type="checkbox" checked={value.jobSecurity} onChange={(e) => onChange({ ...value, jobSecurity: e.target.checked })} /> <b>Job security</b> <span className="sub">the board never fires you, whatever the difficulty (the bank still can)</span></label>

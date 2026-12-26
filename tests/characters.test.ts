@@ -7,7 +7,8 @@ import {
 import { loadBase } from './helpers';
 
 const res = await loadBase();
-const base = contextFor(res, defaultBalance);
+// What known characters sell is tested in rightsDeals.test.ts; here it is off, so everything else must stay the same.
+const base = contextFor(res, { ...defaultBalance, characters: { ...defaultBalance.characters, pull: { ...defaultBalance.characters.pull, enabled: false } } });
 const STUDIO = 'base:studio.ninth_circle';
 const start = (rights: 'on' | 'off' = 'off') => startGame(base, STUDIO, 1985, 'pool', undefined, { characterRights: rights });
 const ctxOf = (g: Game) => playContext(gameContext(base, g.world), g.play);

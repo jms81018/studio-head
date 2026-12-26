@@ -1,5 +1,5 @@
 /**
- * Festivals (docs/proposals/release.md, F2). Off until approved.
+ * Festivals (docs/proposals/release.md, F2). On in the base game (owner).
  *
  * A finished film can be entered for a fee. If it is picked, it premieres there: the critics' reviews are published weeks before
  * it opens, good ones add hype and bad ones cost it, and it may win the top prize. The prize is honor: legacy points and a line
@@ -42,6 +42,14 @@ export function festivalOptions(ctx: SimContext, play: PlaySave, p: Production):
     out.push({ festival, week: w, fee, ...(problem ? { problem } : {}) });
   }
   return out;
+}
+
+/** The next festivals a film could be ready for, whenever it opens: entering one means opening after it. */
+export function festivalsAhead(ctx: SimContext, play: PlaySave, p: Production, count = 2): { festival: Festival; week: number }[] {
+  const out: { festival: Festival; week: number }[] = [], from = Math.max(p.schedule.ready, absWeek(play.date) + ctx.cfg.festivals.enterWeeks);
+  if (!festivalsOn(ctx) || p.result || p.platform || p.notices) return out;
+  for (let w = from; w < from + 52 && out.length < count; w++) for (const festival of festivalsIn(ctx, w)) out.push({ festival, week: w });
+  return out.slice(0, count);
 }
 
 /** How much a festival's programmers like a film, against its standard: its reviews as they'll read, its genre, the studio's name, and luck. */

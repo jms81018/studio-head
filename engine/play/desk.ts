@@ -21,7 +21,7 @@ import { scoredBeats, beatAllowed } from '../sim/beats';
 import { crowding, normalCrowding, seasonFactor, typicalMarketing } from '../sim/boxoffice';
 import { generateBackgroundSlate, withPrestige, plannedSlate, plansYear, type BackgroundFilm } from '../sim/background';
 import { knownRange } from '../sim/discovery';
-import { startWeek, withRolledHidden } from '../world/universe';
+import { startWeek, withRolledHidden, withScarceStars } from '../world/universe';
 import { convertMoney } from '../sim/economy';
 import { simulateFilm, type FilmResult } from '../sim/film';
 import { generatePitch, scriptPrice, titleWords, type Pitch } from '../sim/pitch';
@@ -62,8 +62,8 @@ function withoutPlanned(cfg: SimContext['cfg']): SimContext['cfg'] {
 
 /** The engine context with this save's permanent stat changes applied. */
 export function playContext(base: SimContext, save: PlaySave): SimContext {
-  const cfg = difficultyConfig(base.cfg, difficultyOf(base.cfg, save.settings));
-  const market = offMarket(withRolledHidden(base, save.saveSeed), save.player?.personId);
+  const diff = difficultyOf(base.cfg, save.settings), cfg = difficultyConfig(base.cfg, diff);
+  const market = offMarket(withRolledHidden(diff.stars === 'scarce' ? withScarceStars(base) : base, save.saveSeed), save.player?.personId);
   return { ...market, ...(save.owners ? { db: withOwners(market.db, save.owners) } : {}), cfg: save.planned ? cfg : withoutPlanned(cfg), statChanges: indexStatChanges(save.statChanges), ...((deals) => (deals ? { deals } : {}))(cfg.contracts.enabled ? agreedFees(save) : undefined), ...((loans) => (loans ? { loans } : {}))(cfg.contracts.enabled ? loanRates({ cfg }, save) : undefined) };
 }
 

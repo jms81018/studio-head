@@ -2,7 +2,7 @@ import { StoryLines } from '../play/StoryStep';
 import { useMemo, useState } from 'react';
 import {
   absWeek, officialOffer, campaignOf, expectedCost, outlookFor, campaignQuote, campaignStarted, fromAbsWeek, hypeMeter, knownRange, normalSpend, personStatsAt, rivalWeeks, tourable, tourPrice, tourProblem,
-  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production, patternsOn, patternProblem, choiceOf, festivalOptions, festivalsOn, editOn, editProblem, trimFor, cutEffect, ratingEffects, contentBeats, storyDraft, setReport, runChoicesOn, type PlatformChoice, type ReleasePattern } from '../../../engine';
+  trackingFor, trailerWeeksBefore, TRAILER_TIMINGS, type CampaignChange, type SimContext, type TrailerTiming, contractsOn, replaceQuote, standIns, type Production, patternsOn, patternProblem, choiceOf, festivalOptions, festivalsAhead, festivalsOn, editOn, editProblem, trimFor, cutEffect, ratingEffects, contentBeats, storyDraft, setReport, runChoicesOn, type PlatformChoice, type ReleasePattern } from '../../../engine';
 import { crowdLevel, dateLabel, money, personName, seasonLabel } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { OutlookCard } from './OutlookCard';
@@ -121,7 +121,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
             {p.festival && <p>{p.festival.state === 'entered' ? <>Entered in the <b>{ctx.db.festivals[p.festival.id]?.name}</b>, {dateLabel(fromAbsWeek(p.festival.week))}.</>
               : p.festival.state === 'passed' ? <>The {ctx.db.festivals[p.festival.id]?.name} passed on it.</>
                 : <>It premiered at the <b>{ctx.db.festivals[p.festival.id]?.name}</b>{p.festival.prize ? ` and won the ${ctx.db.festivals[p.festival.id]?.prize}` : ''}. Critics <b>{p.notices?.criticScore}</b>, audiences <b>{p.notices?.audienceScore}</b>.</>}</p>}
-            {p.festival?.state !== 'entered' && !p.notices && (fests.length ? <table className="tour"><thead><tr><th /><th>Festival</th><th>Held</th><th>Likes</th><th>Picks films around</th><th>Fee</th></tr></thead><tbody>
+            {p.festival?.state !== 'entered' && !p.notices && (fests.length ? <table className="tour"><thead><tr><th /><th>Festival</th><th>Held</th><th>Likes</th><th title="The critic score a film usually needs to be picked. The genres it likes get in with a little less.">Critic score needed</th><th>Fee</th></tr></thead><tbody>
               {fests.map((o) => { const likes = Object.entries(o.festival.tastes).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3); return (
                 <tr key={o.festival.id + o.week} title={o.festival.bio}>
                   <td><input type="checkbox" aria-label={`Enter the ${o.festival.name}`} disabled={!!o.problem} checked={draft.festival === o.festival.id && !o.problem} onChange={() => { const { festival, ...rest } = draft; setDraft(festival === o.festival.id ? rest : { ...rest, festival: o.festival.id }); }} /></td>
@@ -129,6 +129,7 @@ export function CampaignDesk({ productionId }: { productionId: string }) {
                   <td>{likes.map(([id]) => ctx.db.genres[id]?.name.toLowerCase()).join(', ')}</td><td>{o.festival.standard}</td><td>{money(o.fee)}</td>
                 </tr>); })}
             </tbody></table> : <p className="sub">None between now and the opening.</p>)}
+            {!p.festival && !p.notices && !fests.some((o) => !o.problem) && festivalsAhead(ctx, save, p).map((x) => <p key={x.festival.id} className="sub">To premiere at the {x.festival.name}, {dateLabel(fromAbsWeek(x.week))}, pick an opening weekend after it.</p>)}
           </section>}
           {editOn(ctx) && <EditPanel ctx={ctx} film={p} now={now} />}
           <section className="panel">
@@ -210,7 +211,7 @@ function EditPanel({ ctx, film: p, now }: { ctx: SimContext; film: Production; n
   const was = effects(p.content), fx = trim && effects(trim.content), draw = (e: typeof was) => e.reach * (1 + e.brandPct / 100);
   return (
     <section className="panel">
-      <h2>The edit <span className="sub">there is no going back on these; left alone, the cut you screened opens</span></h2>
+      <h2>The edit <span className="sub">optional, and final: do nothing and the cut you screened is the one that opens</span></h2>
       {(['director', 'studio'] as const).map((cut) => { const e = cutEffect(ctx, p, cut); return (
         <p key={cut}><button className="h-btn ghost" disabled={!!problem || !!p.cut} onClick={() => g.edit(p.id, { cut })}>{cut === 'director' ? 'The director’s cut' : 'The studio’s cut'}</button>
           {' '}{p.cut === cut ? <b>This is the one that opens. </b> : null}<span className="sub">Critics {by(e.critics)}, audiences {by(e.audience)}.{cut === 'studio' && ` ${who} won’t work with us for ${Math.round(ctx.cfg.production.depth.edit.studio.sourWeeks / 52 * 10) / 10} years.`}</span></p>); })}

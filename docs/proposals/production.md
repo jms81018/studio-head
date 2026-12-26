@@ -1,6 +1,6 @@
 # Design: deeper production
 
-> **Status: P1 built and on; P2, P3 and P4 built, off** (`production.depth.scripts`, `.prep` and `.edit`). P1 is information only. P2 to P4 change money or quality: each is built switched off
+> **Status: P1 to P4 on in the base game** (`production.depth.scripts`, `.prep` and `.edit`, owner); P2 to P4 off in the 2008 mod, where they aren't measured. P1 is information only. P2 to P4 change money or quality: each is built switched off
 > (`production.depth.*`), measured over 300 or more paired games, and switched on only when the owner approves.
 > **Doing nothing must always give exactly today's film.** Every choice below is a trade, never a free bonus.
 

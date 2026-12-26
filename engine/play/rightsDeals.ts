@@ -1,7 +1,7 @@
 /**
  * Buying rights (docs/proposals/rights.md, R3): a license for some films or a work outright, from the holder who owns it; what each
  * holder thinks of us; and what a known character is worth on opening weekend (character-pool.md, section 5).
- * Off until the owner has seen both measured together: rights.deals.enabled and characters.pull.enabled.
+ * Both on in the base game (owner): rights.deals.enabled and characters.pull.enabled.
  */
 import { absWeek } from '../ai/bots';
 import type { Property, RightsHolder } from '../model/entities';

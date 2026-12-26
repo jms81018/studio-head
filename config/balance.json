@@ -266,8 +266,8 @@
         "offers": { "low": { "price": 0.7, "chance": 0.35 }, "ask": { "price": 1, "chance": 0.75 }, "high": { "price": 1.4, "chance": 0.95 } } }
     },
     "rivalStudios": { "enabled": true, "tierWeight": { "major": 1, "mini_major": 0.7, "indie": 0.33 }, "offGenre": 2,
-      "_producersAsBefore": "Companies that release through a bigger studio make about as many films a year as they did in the ten years before the start (at least one), and only the genres they are known for. Off until measured and approved.",
-      "producersAsBefore": false }
+      "_producersAsBefore": "Companies that release through a bigger studio make about as many films a year as they did in the ten years before the start (at least one), and only the genres they are known for. ON (owner, after 300 paired games).",
+      "producersAsBefore": true }
   },
 
   "results": {
@@ -389,15 +389,15 @@
     "maxInProgress": { "indie": 3, "mini_major": 4, "major": 6 },
     "maxInDevelopment": { "indie": 4, "mini_major": 6, "major": 10 },
     "depth": {
-      "_readme": "Deeper production (docs/proposals/production.md). Each part is OFF until the owner has seen it measured. scripts: a reader's notes re-grade a held script with a smaller error (sd, against pitch.coverageSd) for `cost` of the budget it needs; a rewrite moves its hidden quality by normal(pull x (par - quality), sd), times fade for each draft before, for priceShare of its price and at least `least` of the budget it needs.",
+      "_readme": "Deeper production (docs/proposals/production.md). ON in the base game (owner, after 300 paired games). scripts: a reader's notes re-grade a held script with a smaller error (sd, against pitch.coverageSd) for `cost` of the budget it needs; a rewrite moves its hidden quality by normal(pull x (par - quality), sd), times fade for each draft before, for priceShare of its price and at least `least` of the budget it needs.",
       "scripts": {
-        "enabled": false,
+        "enabled": true,
         "notes": { "weeks": 1, "cost": 0.004, "sd": 5 },
         "rewrite": { "weeks": 5, "priceShare": 0.5, "least": 0.012, "par": 60, "pull": 0.25, "sd": 7, "fade": 0.6, "most": 2 }
       },
       "_prep": "Before the shoot. cost: share of the budget, on top; feeCost: share of the fees; pre, shoot: weeks; quality, critics, audience, legacy: points; late, over: chance of one more late stretch (1 to lateWeeks) or overspend (overShare of the budget); steadier: share of cast inconsistency removed; gamble: added chance that casting against type comes off. Effects are offered from this much spectacle.",
       "prep": {
-        "enabled": false, "effectsFrom": 0.5, "lateWeeks": 3, "overShare": 0.05,
+        "enabled": true, "effectsFrom": 0.5, "lateWeeks": 3, "overShare": 0.05,
         "location": { "cost": 0.08, "quality": 2, "late": 0.25, "over": 0.2 },
         "real": { "cost": 0.05, "shoot": 2, "critics": 4, "legacy": 1, "late": 0.15, "over": 0.2 },
         "digital": { "shoot": -2, "critics": -3, "legacy": -1 },
@@ -405,7 +405,7 @@
       },
       "_edit": "After the test screening. The director's cut moves critics by perVision for each point of vision above par (at most `most`) and audiences by a little; the studio's cut trades critics for audiences, and that director won't work with us for sourWeeks. Trimming for a milder rating costs trimQuality points; the ratings rules do the rest. Locked lockWeeks before the opening.",
       "edit": {
-        "enabled": false, "lockWeeks": 1, "trimQuality": -1.5,
+        "enabled": true, "lockWeeks": 1, "trimQuality": -1.5,
         "director": { "par": 60, "perVision": 0.15, "most": 5, "audience": -2 },
         "studio": { "critics": -4, "audience": 3, "sourWeeks": 78 }
       }
@@ -509,7 +509,7 @@
     "presets": {
       "easy": { "cash": 1.5, "rivals": "low", "events": 0.75, "scandals": "normal", "patience": "patient", "hiddenStats": "narrow", "net": "big", "firing": "never" },
       "normal": { "cash": 1, "rivals": "normal", "events": 1, "scandals": "normal", "patience": "normal", "hiddenStats": "normal", "net": "standard", "firing": "warned" },
-      "hard": { "cash": 0.75, "rivals": "high", "events": 1.25, "scandals": "high", "patience": "impatient", "hiddenStats": "wide", "net": "none", "firing": "zero" }
+      "hard": { "cash": 0.75, "rivals": "high", "events": 1.25, "scandals": "high", "patience": "impatient", "hiddenStats": "wide", "net": "none", "firing": "zero", "stars": "scarce" }
     },
     "rivals": { "low": 0.8, "normal": 1, "high": 1.25 },
     "scandals": { "off": 0, "normal": 1, "high": 1.5 },
@@ -526,7 +526,18 @@
     },
     "repayShare": 0.25,
     "bailoutConfidence": 25,
-    "bankruptWeeks": 8
+    "bankruptWeeks": 8,
+    "_scarceStars": "For packs with far more stars than films. In a new game with stars 'scarce' (Hard, or Custom), actors' draw and directors' skills above `above` keep only `keep` of the rest, and actors' fees are multiplied by `fees`. Only for box office 'opening_led' packs that start in one of startYears, or packs that bring numbers of their own (universe.scarceStars). To undo: set presets.hard.stars to 'usual'.",
+    "scarceStars": { "above": 50, "keep": 0.5, "fees": 0.6, "startYears": [2008] }
+  },
+  "universes": {
+    "_readme": "Systems measured only in the base game. In a pack with a universe of its own they stay off, unless its pack.json asks for them by name (universe.systems).",
+    "systems": {
+      "cofinance": ["cofinance.enabled"],
+      "production_depth": ["production.depth.scripts.enabled", "production.depth.prep.enabled", "production.depth.edit.enabled"],
+      "festivals": ["festivals.enabled"],
+      "known_characters": ["characters.pull.enabled", "rights.deals.enabled"]
+    }
   },
   "ratings": {
     "_readme": "Step 8b. Content levels (0-3 per tag) start at the genre's usual content; story beats add theirs on top. rating_rules.json (pack data) turns content into a rating for the release year. Every effect is relative to the rating the genre's usual content gets, so the usual rating changes nothing. Reach: a rating's youth access and screens, weighted by the genre's under-17 share. Fans: audience points lost per level below the genre's fanContent. Critics: each critic's ratingBias, relative. Brand: opening % from the studio's familyFriendly and edgy axes against the rating's family and edge shift. Merch potential is only recorded.",
@@ -614,7 +625,7 @@
   },
   "_characters": "The character pool. Popularity is SHOWN ONLY: it touches no result. After a film it moves perPoint for each audience point above or below likedAt, times the film's reach (square root of its share of the year's biggest film; a cameo counts cameoShare). Gains shrink near 100. An unused year costs fadePerYear, down to fadeFloor.",
   "characters": { "_fanCasting": "Fan casting (docs/proposals/fan-casting.md). ON: information only, it moves no hype, money or quality. from, news, loud: the character's popularity.", "fanCasting": { "enabled": true, "from": 30, "news": 50, "loud": 70, "star": 58, "unknown": 40, "longChance": 0.6, "noise": 0.25, "settles": 15, "awayWeeks": 104, "awayAudience": 75 },
-    "_fans": "W4: what fans make of who plays a pool character. The mood and the headlines are always there; its effect on the opening is OFF until the owner has seen it measured.", "fans": { "enabled": false, "points": 10, "fitMid": 60, "perFit": 2, "perYear": 4, "type": 12, "attachment": 0.6 }, "_pull": "What known characters sell. OFF until measured with rights.deals.", "pull": { "enabled": false, "strength": 0.4, "others": 0.25, "crossover": 0.5, "tired": 0.5, "tiredYears": 3, "parts": { "lead": 1, "voice": 1, "co_lead": 1, "supporting": 0.5, "ensemble": 0.1, "cameo": 0.1 } }, "popularity": { "likedAt": 60, "perPoint": 1.2, "cameoShare": 0.2, "fadePerYear": 1, "fadeFloor": 20 } },
+    "_fans": "W4: what fans make of who plays a pool character. The mood and the headlines are always there; its effect on the opening is OFF until the owner has seen it measured.", "fans": { "enabled": false, "points": 10, "fitMid": 60, "perFit": 2, "perYear": 4, "type": 12, "attachment": 0.6 }, "_pull": "What known characters sell. ON in the base game with rights.deals (owner, after 300 paired games: 0.4 was far too much). tired: what each recent film with them takes off.", "pull": { "enabled": true, "strength": 0.15, "others": 0.25, "crossover": 0.5, "tired": 0.5, "tiredYears": 3, "parts": { "lead": 1, "voice": 1, "co_lead": 1, "supporting": 0.5, "ensemble": 0.1, "cameo": 0.1 } }, "popularity": { "likedAt": 60, "perPoint": 1.2, "cameoShare": 0.2, "fadePerYear": 1, "fadeFloor": 20 } },
   "tv": {
     "_readme": "Television (docs/proposals/television.md, T1). ON (owner approved after 300 paired games). Money in 1985 dollars. A level of 1 is what the network hoped for.",
     "enabled": true, "maxShows": { "major": 4, "mini_major": 2, "indie": 1 }, "concepts": 5, "regulars": 3, "regularShare": 0.025, "raise": 0.08, "star": { "from": 55, "perPoint": 0.09 },
@@ -645,8 +656,8 @@
       "homework": { "alone": { "gain": 0.5, "newcomers": 0 }, "better": { "gain": 1, "newcomers": 1 }, "essential": { "gain": 1.6, "newcomers": 5 } } }
   },
   "cofinance": {
-    "_readme": "Sharing films (docs/proposals/cofinance.md). OFF until the owner has seen it measured. sell: rival studios offer for one of `shares` of our film, paying base + perReturn x (the profit they expect / cost, read with an error of readingSd, plus taste for their own genres) of that share's cost, between min and max; none below refuseBelow; reach: the most each size puts in, in normal budgets of the genre. buy: this chance that a rival's film opening from..to weeks ahead wants a partner, priced the same way from what the trade expects (error readingSd).",
-    "enabled": false,
+    "_readme": "Sharing films (docs/proposals/cofinance.md). ON in the base game (owner, after 300 paired games). sell: rival studios offer for one of `shares` of our film, paying base + perReturn x (the profit they expect / cost, read with an error of readingSd, plus taste for their own genres) of that share's cost, between min and max; none below refuseBelow; reach: the most each size puts in, in normal budgets of the genre. buy: this chance that a rival's film opening from..to weeks ahead wants a partner, priced the same way from what the trade expects (error readingSd).",
+    "enabled": true,
     "sell": { "shares": [0.25, 0.5], "offers": 4, "interest": 0.5, "base": 0.95, "perReturn": 0.35, "min": 0.8, "max": 1.15, "readingSd": 0.15, "taste": 0.05, "refuseBelow": -0.35, "reach": { "indie": 0.6, "mini_major": 1.5, "major": 4 } },
     "buy": { "shares": [0.25, 0.5], "chance": 0.08, "from": 4, "to": 26, "base": 1.05, "perReturn": 0.6, "min": 0.5, "max": 2.5, "readingSd": 0.45 }
   },
@@ -657,8 +668,8 @@
     "hold": { "from": 3, "cost": 0.08, "base": 0.12, "slope": 0.01, "par": 78, "min": 0.02, "max": 0.3, "fade": 0.85 }
   },
   "festivals": {
-    "_readme": "Festivals (docs/proposals/release.md, F2). OFF until the owner has seen them measured. A film is picked when its reviews + the festival's taste + prestige x (studio prestige - 50) / 50 + luck (sd) reach the festival's standard. A premiere publishes the reviews and adds (critics - par) x hype points, prizeHype more for the top prize, never beyond maxHype either way (balance hype.openingWeight turns points into tickets). The prize goes to a film `field` points above the standard. Entries close enterWeeks before.",
-    "enabled": false, "fee": 60000, "enterWeeks": 2, "prestige": 4, "sd": 5, "field": 9, "par": 72, "hype": 0.35, "prizeHype": 3, "maxHype": 7, "prizeLegacy": 3
+    "_readme": "Festivals (docs/proposals/release.md, F2). ON in the base game (owner, after 300 paired games). A film is picked when its reviews + the festival's taste + prestige x (studio prestige - 50) / 50 + luck (sd) reach the festival's standard. A premiere publishes the reviews and adds (critics - par) x hype points, prizeHype more for the top prize, never beyond maxHype either way (balance hype.openingWeight turns points into tickets). The prize goes to a film `field` points above the standard. Entries close enterWeeks before.",
+    "enabled": true, "fee": 60000, "enterWeeks": 2, "prestige": 4, "sd": 5, "field": 9, "par": 72, "hype": 0.35, "prizeHype": 3, "maxHype": 7, "prizeLegacy": 3
   },
   "awards": {
     "_readme": "Awards season (docs/proposals/awards.md). Information only: no money, quality or fame. A person's score = performance x how good they are at the part + the rest from how the film was received. popularScale: points for a film ten times as big as the year's typical one, in popular categories. A newcomer debuted within newcomerYears. personLuck: how much more luck there is in noticing a person than a film. perFilm: most places one film can take in a category. goals: whether the board may ask for awards (off until the owner approves: it changes which goals are proposed). rumorChance: how often in a race week a gossip source names a winner. A win counts as recent for recentYears; earlier nominations count for owedYears. How each body votes is in the packs (awards.json).",
@@ -690,9 +701,9 @@
     "_coproduction": "R7, OFF until measured; needs rights.sharing and cofinance. The studio that holds a work makes one film of it with us: it pays share of everything planned and takes share of the income. fee: against a one-film license.", "coproduction": { "enabled": false, "fee": 0.1, "share": 0.5 },
     "_rivals": "R4, OFF until measured; needs rights.deals.",
     "rivals": { "enabled": false, "perTier": { "major": 2, "mini_major": 1, "indie": 1 }, "buyChance": 0.12, "offerChance": 0.2, "useChance": 0.35, "bidFrom": 60, "bidders": 3, "bidWeeks": 3, "bidMean": 0, "bidSd": 0.25, "answerWeeks": 6, "buyShare": 0.25, "hitAt": 2.5, "flopAt": 1.5, "hitYears": 5, "idleYears": 2, "markup": 2, "eager": 1.2 },
-    "_deals": "R3, OFF until the owner has seen it measured with characters.pull. share: one film's license as a share of a normal budget for its genre, from an unknown work to an adored one.",
+    "_deals": "R3, ON in the base game with characters.pull (owner). share: one film's license as a share of a normal budget for its genre, from an unknown work to an adored one.",
     "deals": {
-      "enabled": false, "scale": 1, "share": [0.03, 0.1], "films": 3, "years": 8, "extraFilm": 0.8, "extraYear": 0.05, "ownedFilms": 8,
+      "enabled": true, "scale": 1, "share": [0.03, 0.1], "films": 3, "years": 8, "extraFilm": 0.8, "extraYear": 0.05, "ownedFilms": 8,
       "neverSell": ["protective"], "rounds": 3, "insult": 0.5, "coolWeeks": 26,
       "attitude": { "start": 50, "price": 0.25, "refuse": 15, "drift": 0.1, "likedAt": 70, "dislikedAt": 45, "liked": 8, "disliked": 10, "profit": 4, "unused": 8,
         "cares": { "protective": { "fans": 1.5, "money": 0.5 }, "mercenary": { "fans": 0.5, "money": 1.5 }, "hands_off": { "fans": 0.5, "money": 0.5 }, "collaborative": { "fans": 1.2, "money": 0.8 } } }
@@ -778,8 +789,8 @@
     "directorBusyShare": 0.3,
     "supportingChance": 0.5,
     "drawSpread": 18,
-    "_directorGenre": "Rivals choose directors who suit the genre. Off until measured over 300 paired games and approved.",
-    "directorGenre": false
+    "_directorGenre": "Rivals choose directors who suit the genre. ON (owner, after 300 paired games).",
+    "directorGenre": true
   },
   "talentMarket": {
     "_readme": "EXPERIMENT, off by default: in-demand people are sometimes booked by other studios when you try to hire them. Chance = maxBooked x how far their reputation is above reputationFrom.",

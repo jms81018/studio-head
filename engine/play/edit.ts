@@ -1,5 +1,5 @@
 /**
- * The edit (docs/proposals/production.md, P4): whose cut opens, and trimming for a milder rating. Off until approved.
+ * The edit (docs/proposals/production.md, P4): whose cut opens, and trimming for a milder rating. On in the base game (owner).
  * Decided between the test screening and the opening; saying nothing opens the cut the screening saw.
  */
 import { absWeek } from '../ai/bots';

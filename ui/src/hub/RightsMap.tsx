@@ -32,7 +32,7 @@ export function RightsMap() {
     <div className="rightsmap">
       {off && <p className="sub">Character rights are off in this game: anyone may use anyone. This is who would own them.</p>}
       <div className="h-filters row">
-        <input className="search" placeholder="Find a work, owner or character" aria-label="Find a work, owner or character" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="search wide" placeholder="Find a work, owner or character" aria-label="Find a work, owner or character" value={q} onChange={(e) => setQ(e.target.value)} />
         <select value={filter} aria-label="Show" onChange={(e) => setFilter(e.target.value as keyof typeof FILTERS)}>{Object.entries(FILTERS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         <span className="sub">{shown.length} of {rows.length}</span>
       </div>
@@ -87,7 +87,8 @@ function OfferBox({ id, close }: { id: string; close: () => void }) {
   const change = (x: Partial<typeof t>) => { const { characterId: _c, ...base } = { ...t, ...x }, who = x.characterId ?? t.characterId ?? p.characters[0]; const n = { ...base, ...(base.kind === 'loan' && who ? { characterId: who } : {}) }; setT(n); setFee(Math.round(rightsAsk(ctx, save, g.world, p, n) * 0.9)); setSaid(null); };
   return (
     <section className="pn rightsoffer"><h3 className="bar">{p.name}<small>{holder?.name ?? ctx.db.studios[p.holderId]?.name}</small></h3><div className="sec">
-      <p>{other ? `This deal is with ${other.shortName}, who ${other.id === p.holderId ? 'own the work' : 'hold the film rights'}. ` : holder && `${holderWord(view.score)}, ${view.score} of 100. `}The work is {workPopularity(ctx, save, g.world, p)} of 100 with the public.</p>
+      <p>{other ? `This deal is with ${other.shortName}, who ${other.id === p.holderId ? 'own the work' : 'hold the film rights'}. ` : holder && <>What they think of us: <b>{holderWord(view.score).toLowerCase()}</b>, {view.score} of 100. </>}How well the public knows the work: <b>{workPopularity(ctx, save, g.world, p)}</b> of 100.</p>
+      {!problem && t.kind !== 'television' && <p className="sub">With the rights you can put its characters in a film: greenlight any script, and press “Change character” when you cast it.{ctx.cfg.characters.pull.enabled && ' Famous characters sell tickets.'}</p>}
       {view.notes.slice(0, 3).map((n, i) => <p key={i} className="sub">{n.text} ({n.by > 0 ? '+' : ''}{n.by}).</p>)}
       {!problem && <>
         <div className="row"><label>Deal <select value={t.kind} onChange={(e) => change({ kind: e.target.value as RightsTerms['kind'] })}>{kinds.map((k) => <option key={k} value={k}>{DEALS[k]}</option>)}</select></label>

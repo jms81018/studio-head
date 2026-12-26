@@ -1,6 +1,6 @@
 # Design: co-financing
 
-> **Status: built, switched off** (`cofinance.enabled`). Measured over 300 or more paired games, and switched on only when the owner approves.
+> **Status: on in the base game** (`cofinance.enabled`, owner), after 300 paired games at each of two studios. Off in the 2008 mod, where it isn't measured.
 > A film made alone must give exactly today's numbers.
 
 **Why:** a small studio can't afford a big film, and one flop can sink it. Sharing buys safety and gives up some of the upside.

@@ -108,6 +108,10 @@ A pack with a `universe` block replaces the base universe instead of adding to i
   the base game's rules apply. Stars are worth less under it, so price them lower than the going rate.
 - `inventNewcomers`: `false` means only the pack's own people arrive, in their `debutYear`.
 - `rollHidden`: hidden traits left at exactly 50 are rolled for each save; any other value is kept.
+- `systems`: features that are on in the base game but stay off in another universe unless it asks for them, because they were balanced for the base game:
+  any of `"cofinance"`, `"production_depth"`, `"festivals"` (bring your own `festivals.json`) and `"known_characters"` (buying rights, and what famous characters sell).
+- `scarceStars`: `{ "above": 50, "keep": 0.5, "fees": 0.6 }` makes big names rarer in games that ask for it (Hard, or "Stars: scarce" in Custom settings): fame and director
+  skill above 50 count half, and actors' fees are 40% lower. Left out, an `"opening_led"` pack that starts in 2008 uses the numbers in `balance.json`; any other pack has no such choice.
 - `tone`: how the game writes about the pack's people. `"neutral"` (used when it is left out) is for real people: headlines,
   memos, rumors and shoot problems talk about schedules, contracts, insurance and creative differences, never tantrums, injuries,
   private life or made-up quotes. `"full"` uses the base game's livelier voice; choose it only for invented people. The neutral

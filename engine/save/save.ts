@@ -169,7 +169,7 @@ const PlaySaveSchema = z.object({
     difficulty: z.object({
       preset: z.enum(['easy', 'normal', 'hard', 'custom']), cash: z.number().positive(), rivals: z.enum(['low', 'normal', 'high']), events: z.number().min(0),
       scandals: z.enum(['off', 'normal', 'high']), patience: z.enum(['patient', 'normal', 'impatient']), hiddenStats: z.enum(['wide', 'normal', 'narrow', 'shown']),
-      net: z.enum(['none', 'standard', 'big']), firing: z.enum(['never', 'warned', 'zero']), freePlay: z.boolean(), jobSecurity: z.boolean(),
+      net: z.enum(['none', 'standard', 'big']), firing: z.enum(['never', 'warned', 'zero']), freePlay: z.boolean(), jobSecurity: z.boolean(), stars: z.enum(['usual', 'scarce']).optional(),
     }).optional(),
   }).optional(),
   finance: z.object({ debt: z.number(), bailoutUsed: z.boolean(), weeksBelow: z.number().int(), full: z.boolean().optional() }).optional(),

@@ -554,3 +554,15 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **No money effect from fan casting until the owner has seen the test.**
 - **The board does not count rerun money when it is sold** (`board.rerunsWhenSold` stays off). Over 300 careers at each of two small studios it saved nobody
   on balance, and it made losing years look profitable.
+
+## Six switches, and what stays off in the 2008 mod (owner)
+
+- **On in the base game only:** co-financing, deeper production (script work, choices before the shoot, the edit), festivals, what a known character sells
+  (`characters.pull.strength` 0.15, and less for a character seen too often) and buying rights at the planned price. Each was measured over 300 or more paired games in the base game
+  and not in the mod. `universes.systems` in `config/balance.json` keeps them off in any replacement universe that doesn't list them in `universe.systems`.
+- **On in both:** rivals that release through a bigger studio make about as many films as before the game, and rivals prefer a director who suits the genre.
+- **Scarce stars, new Hard games in the 2008 mod only:** fame and director skill above 50 count half, actors' fees are 40% lower. A save remembers it as `stars` in its difficulty,
+  so games begun earlier keep the stars they had. Custom settings can pick either.
+- **Shared characters between shows and films (`tv.links`) stay off** until their test is done.
+- **Two bugs fixed along the way:** the weeks below zero that end a Hard game must run on without a break, as approved; they were adding up over the whole game. And on Easy, Hard and
+  Custom some settings (rival releases, event chances, scandals) counted twice in weeks when somebody's fame changed.

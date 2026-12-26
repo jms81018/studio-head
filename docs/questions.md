@@ -119,7 +119,7 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 8. **Shows and films that affect each other** (`tv.links.enabled`): built, off, not measured yet. It can only matter once television is on, so
    it can be measured now.
 
-9. **Buying rights, and what a known character sells** (`rights.deals.enabled`, `characters.pull.enabled`): built and off. In a three-game
+9. **Buying rights, and what a known character sells** (`rights.deals.enabled`, `characters.pull.enabled`): **ANSWERED: ON in the base game at 0.15 with the plan's prices, the "tired" rule included (owner).** In a three-game
    probe the plan's starting numbers were far too generous: a license cost under $2M a film and the bot's profit roughly doubled, so
    these can't go on as planned. Two changes are in the 300-game test: prices up to five times higher, and a hero who sells
    less after each recent film ("tired", 0.5 a film over three years). The second isn't in the approved plan and needs the owner's yes.
@@ -127,7 +127,7 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    characters (+$386M ±$52M); 43% licensing at the plan's price (+$335M ±$55M); 23% at five times the price (−$48M ±$55M). Known characters sell too well
    even when they're the studio's own, so price alone can't fix it. **Stays off.** **At `pull.strength` 0.15 instead of 0.4, same 300 seeds:** own
    characters 35.5% (+$142M ±$48M); licensing at the plan's price 29.5% (+$32M ±$50M, about $89M paid over ten years); at twice the price 24.4% (−$63M ±$50M).
-   **Suggestion:** 0.15 with the plan's prices, base game only (the mod has no characters yet and is already rich). Needs the owner's yes, "tired" rule included.
+   **Suggestion:** 0.15 with the plan's prices, base game only (the mod has no characters yet and is already rich). Approved.
 
 10. **Rivals dealing in rights** (`rights.rivals.enabled`), **loans and shared deals** (`rights.sharing.enabled`), **television rights** (`rights.television.enabled`) and **co-productions** (`rights.coproduction.enabled`): built and off. Measured after question 9 settles the prices.
     First guesses to approve or change: a loan costs a third of a license, a shared deal 40% up front plus 10% of what the film earns, and a studio that alone may release a work takes 8%.
@@ -140,7 +140,7 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
 12. **Owning whole studios:** scenarios only, buying a rival's library, or buying the studio itself? Proposal at the end of
     `docs/proposals/what-if.md`. Suggestion: the first two, and the third later together with owning a network.
 
-13. **Release patterns** (`patterns.enabled`), **festivals** (`festivals.enabled`), **overseas timing and holding screens** (`run.enabled`): built and off,
+13. **Release patterns** (`patterns.enabled`), **festivals** (`festivals.enabled`, **ANSWERED: ON in the base game, owner**), **overseas timing and holding screens** (`run.enabled`): the other two are built and off,
     being measured. With nothing chosen, a game is identical to today's.
     **Release patterns, 300 paired ten-year games each from 1985:** a bot that opens small only when it looks right (plain genre, good script, no big name; about
     one film in five) does a little worse than always opening wide: Ninth Circle 29.2% → 26.3% (−$86M ±$52M), Sable & Finch 28.2% → 26.5% (−$70M ±$50M). Opening every
@@ -158,6 +158,8 @@ Historical, the studio's position after five years moves −$23M ±$74M on Reali
 default once the real slate is on. It does nothing without the slate, so it waits for that decision.
 
 ## 14. Deeper production: script work, choices before the shoot, the edit
+
+**ANSWERED: ON in the base game (owner).**
 
 Built and switched off: reader's notes and rewrites (`production.depth.scripts`), location, effects and rehearsal (`.prep`), and the
 director's cut, the studio's cut and trimming for a rating (`.edit`). Being measured over 300 paired games at a major. The target is that
@@ -179,6 +181,8 @@ nothing chosen, a game is identical to today's.
 **Question when it is done:** switch them on?
 
 ## 15. Co-financing
+
+**ANSWERED: ON in the base game (owner).**
 
 Built and switched off (`cofinance.enabled`): share your film with another studio, or buy into a rival's.
 **Result (300 paired ten-year games each, base game from 1985; change in ten-year profit):**
@@ -403,7 +407,7 @@ lower fees still hurts the small one.
 With the lighter cut the ordinary bot's margin at the largest studio goes from 55% to 47%, and at the small one from 13% to 8% (48 games). The approved cut: 35% and 4%.
 **Answered by the owner: neither version on Easy or Normal. Measure the approved cut on Hard only.** Done (300 paired games):
 a good player at the largest studio fails 43% of the time instead of 12%, an expert 3% instead of 1%, a beginner 98% instead of 73%. Full table and design:
-`docs/proposals/scarce-stars.md`. **Waiting for the owner:** build it and let Hard use it? (Suggested: yes.)
+`docs/proposals/scarce-stars.md`. **ANSWERED: built, for new Hard games in the 2008 mod only (owner).**
 
 ## 22. Rivals in the 2008 mod: how many films, and who directs them
 
@@ -412,4 +416,4 @@ make about as many films as they did in the ten years before the game, in their 
 (rivals prefer a director who suits the genre). Both change who is free for the player, so they need 300 paired games first. **Each alone, 300 paired ten-year games** (margin before → after; change in
 ten-year profit, 95% range): film counts, a major in the mod 50.0% → 49.8% (−$15M ±$230M); directors, the same major 50.0% → 49.6% (−$47M ±$220M); directors, the base game
 from 1985 35.8% → 35.1% (−$20M ±$60M). Nobody was fired in any of them. Both together: the major 50.0% → 50.2%
-(+$17M ±$252M, no firings); a small studio in the mod 11.2% → 14.3% (+$110M ±$83M, games that ended early 24 → 25 of 300). **Suggestion: switch both on.** Waiting for the owner.
+(+$17M ±$252M, no firings); a small studio in the mod 11.2% → 14.3% (+$110M ±$83M, games that ended early 24 → 25 of 300). **ANSWERED: both ON, base game and 2008 mod (owner).**

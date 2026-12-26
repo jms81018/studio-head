@@ -1,3 +1,4 @@
+import { withScarceStars } from '../world/universe';
 import { firingDue } from '../sim/board';
 import { bookedUntil } from '../play/desk';
 import { difficultyConfig, netLevel, type Difficulty } from '../play/difficulty';
@@ -127,7 +128,7 @@ export interface StudioRun {
 
 export function runStudio(packCtx: SimContext, rng: Rng, opts: StudioRunOptions): StudioRun {
   const diff = opts.difficulty;
-  const baseCtx: SimContext = diff ? { ...packCtx, cfg: difficultyConfig(packCtx.cfg, diff) } : packCtx;
+  const baseCtx: SimContext = diff ? { ...(diff.stars === 'scarce' ? withScarceStars(packCtx) : packCtx), cfg: difficultyConfig(packCtx.cfg, diff) } : packCtx;
   const cfg = baseCtx.cfg;
   const studio = baseCtx.db.studios[opts.studioId];
   if (!studio) throw new Error(`unknown studio ${opts.studioId}`);

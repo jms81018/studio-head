@@ -1,6 +1,6 @@
 # Design: release patterns, festivals and international timing
 
-> **Status: F1 to F3 built, switched off** (`patterns.enabled`, `festivals.enabled`, `run.enabled`). Each is measured over 300 or more paired games, and switched on only when the owner
+> **Status: F2, festivals, on in the base game (owner). F1 and F3 built, switched off** (`patterns.enabled`, `run.enabled`). Each is measured over 300 or more paired games, and switched on only when the owner
 > approves. A standard wide release, opening everywhere at once, must give exactly today's numbers.
 
 **Why:** today every film lives or dies on one weekend. Small, good films need another way to win.

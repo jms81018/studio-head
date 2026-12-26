@@ -5,6 +5,10 @@ import { EraSkin } from './skin';
 
 export const PACK_FORMAT_VERSION = 1;
 
+/** How far star fame, directors' skills and actors' fees come down in a game with scarce stars. */
+export const ScarceStars = z.object({ above: z.number().min(0).max(100), keep: z.number().min(0).max(1), fees: z.number().positive() });
+export type ScarceStars = z.infer<typeof ScarceStars>;
+
 /**
  * Makes a pack a universe of its own: it replaces the base pack's people, studios and films instead of adding to
  * them, and brings its own history and first year of play. See docs/content-packs.md, "Replacement universes".
@@ -30,6 +34,10 @@ export const UniverseRules = z.object({
   boxOffice: z.enum(['opening_led']).optional(),
   /** Hidden traits left at 50 are rolled for each save. */
   rollHidden: z.boolean().default(false),
+  /** Systems of the base game this universe wants (balance.json, universes.systems). They are off here otherwise: they were measured with the base game's people. */
+  systems: z.array(z.string()).optional(),
+  /** What "Stars: scarce" does here: draw and directors' skills above `above` keep `keep` of the rest, actors' fees times `fees`. Left out: balance.json, difficulty.scarceStars, where it applies. */
+  scarceStars: ScarceStars.optional(),
 });
 export type UniverseRules = z.infer<typeof UniverseRules>;
 

@@ -37,7 +37,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await raise('language', 'strong language');
   const rated = (await badge.innerText()).trim();
   const fx = await page.locator('.rating-fx').innerText();
-  await page.locator('.content-panel').screenshot({ path: out + 'rating-1-panel.png' });
+  await page.locator('.content-panel').last().screenshot({ path: out + 'rating-1-panel.png' });
   await page.getByRole('button', { name: /Plan the release/ }).click();
   const cals = page.locator('.cal');
   const n = await cals.count();
