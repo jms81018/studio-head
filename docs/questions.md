@@ -162,6 +162,20 @@ default once the real slate is on. It does nothing without the slate, so it wait
 Built and switched off: reader's notes and rewrites (`production.depth.scripts`), location, effects and rehearsal (`.prep`), and the
 director's cut, the studio's cut and trimming for a rating (`.edit`). Being measured over 300 paired games at a major. The target is that
 choosing sensibly is worth no more than about 3 points of margin for all three together, and choosing at random loses.
+
+**Results, 300 paired ten-year games each (Ninth Circle from 1985):**
+
+| | Margin | Change in ten-year profit | Critics |
+|---|---|---|---|
+| Not used | 29.2% | | 67.4 |
+| Script work only | 28.1% | −$22M ±$55M | 67.0 |
+| Choices before the shoot only | 26.5% | −$38M ±$53M | 69.5 |
+| The edit only | 29.9% | +$17M ±$40M | 68.9 |
+| All three, sensibly | 26.2% | −$46M ±$51M | 70.5 |
+| All three, at random | 15.2% | −$292M ±$49M | 64.1 |
+
+Inside the target: sensible use buys about 3 points of reviews for no clear change in profit, and careless use costs a lot. **Suggestion: switch on.** With
+nothing chosen, a game is identical to today's.
 **Question when it is done:** switch them on?
 
 ## 15. Co-financing
