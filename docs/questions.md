@@ -336,4 +336,13 @@ The largest studio earns 49% on everything it spends (300 games, simple bot, no 
 | All of the last three | 27% | -$1.9B (±0.5) |
 | Base game's major from 2008, for comparison | 9% | |
 
-**Being tested over 300 paired games:** fame and directors together (mod data only, everyone keeps their order), and a stronger cut, for the largest studio and a small one.
+300 paired games each (no change applied):
+
+| Version | Largest: margin | profitable years | ended early | Small: margin | profitable years | ended early |
+|---|---|---|---|---|---|---|
+| Today | 50% | 77% | 0 | 13% | 51% | 16 |
+| Fame and directors | 30% | 70% | 1 | -1% | 42% | 57 |
+| Stronger cut of both | 21% | 65% | 9 | -6% | 38% | 93 |
+
+**It fixes the largest studio but is too harsh on the small one**, so it is not recommended as it stands. Being tried next: the same cuts with actor fees lowered to match,
+and a lighter cut.
