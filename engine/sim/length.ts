@@ -28,7 +28,13 @@ export function withLength<T extends Script>(ctx: SimContext, script: T, minutes
   const { length: _, ...rest } = script, usual = usualMinutes(ctx, script, year);
   return (minutes === usual || !lengthOn(ctx) ? rest : { ...rest, length: { minutes, usual } }) as T;
 }
-const lengthOf = (ctx: SimContext, script: { length?: FilmLength | undefined }) => (lengthOn(ctx) ? script.length : undefined);
+/** The length that counts: the first `grace` minutes either way play as the usual one, and only those beyond them are felt. */
+function lengthOf(ctx: SimContext, script: { length?: FilmLength | undefined }): FilmLength | undefined {
+  const l = lengthOn(ctx) ? script.length : undefined;
+  if (!l) return undefined;
+  const d = l.minutes - l.usual, felt = Math.sign(d) * Math.max(0, Math.abs(d) - rules(ctx).grace);
+  return felt ? { minutes: l.usual + felt, usual: l.usual } : undefined;
+}
 /** Share of the usual length added (or, below zero, left out). */
 const extra = (l: FilmLength) => l.minutes / l.usual - 1;
 
@@ -77,7 +83,7 @@ export const minutesText = (m: number): string => `${Math.floor(m / 60)}h ${Stri
 /** One plain line on what the length does, for the greenlight sheet. */
 export function lengthNote(ctx: SimContext, genre: Pick<Genre, 'id' | 'name'>, script: { length?: FilmLength | undefined }): string {
   const l = lengthOf(ctx, script);
-  if (!l) return 'The usual length: nothing gained, nothing lost.';
+  if (!l) return lengthOn(ctx) && script.length ? 'Close enough to the usual length: nothing gained, nothing lost.' : 'The usual length: nothing gained, nothing lost.';
   if (l.minutes < l.usual) return `Shorter than usual. ${l.usual - l.minutes >= 15 ? 'It will feel thin.' : 'It may feel a little thin.'}`;
   const kind = rules(ctx).genres[slug(genre.id)] ?? 'middle', over = l.minutes - l.usual, p = rules(ctx).patience[kind];
   return over <= p.free ? `${genre.name} audiences will sit through it, and a very good one feels like an event.` : kind === 'low' ? `Audiences have little patience for a long ${genre.name.toLowerCase()} film. Only a very good one gets away with it.`

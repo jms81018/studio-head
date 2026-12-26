@@ -243,7 +243,7 @@ First results for single shows (about 200 to 390 shows each, one network, paired
   Major from 1985: profit +$19M (±29M), margin 24.0% to 24.5%, 145 games identical, 77 better, 78 worse. Major in the 2008 mod: -$14M (±84M),
   35.2% to 35.1%, 220 identical, 39 better, 41 worse.
 
-### Film length: finished as first built
+### Film length: tests finished, waiting for the owner
 
 300 paired ten-year games per start. "Casual" picks a length between 20 minutes under and 30 over the usual without looking; "careful" follows the greenlight forecast.
 
@@ -262,7 +262,17 @@ First results for single shows (about 200 to 390 shows each, one network, paired
   budget, but full games lose about three times as much.
 - **Where the career cost comes from** (300 more paired games from 1985, gentler numbers, one cost removed at a time, against casual choices with
   all of them): reviews +$74M (±43M), budget -$17M (±39M), shoot -$22M (±44M). The weaker reviews are nearly all of it.
-- **Being tested:** the first 10 minutes either way play exactly as the usual length (no cost, no saving), and only minutes beyond that count, at the gentler numbers.
+- **Third version, in the game but OFF: the suggestion is to switch it on.** The first 10 minutes either way play exactly as the usual length (`grace`: no cost, no
+  saving) and only minutes beyond count, at the gentler numbers. 300 paired ten-year games each, against today:
+
+  | | 1985: profit, margin (26.5% today) | 2008 mod: profit, margin (33.7% today) |
+  |---|---|---|
+  | Careful | +$14M (±42M), 27.4% | -$2M (±146M), 33.4% |
+  | Casual | -$85M (±52M), 22.6% | -$95M (±162M), 32.1% |
+  | Always 25 short | -$95M (±47M), 22.4% | |
+
+  Reading the forecast costs nothing and is no free bonus. Not reading it still costs something from 1985, about a third less than in the first version. Games that end
+  early: no more than today. Always 45 minutes long was not run again at these numbers.
   Making the first 15 minutes nearly free was tried on single films and dropped: always going a little short then paid.
 
 ## 19. Television at small studios: finished

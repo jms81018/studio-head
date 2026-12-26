@@ -38,6 +38,16 @@ describe('how long a film runs', () => {
     expect(lengthShowings(off, s)).toBeUndefined(); expect(lengthCost(off, s)).toBe(1); expect(lengthPoints(off, s, 50)).toEqual({ audience: 0, critics: 0 });
   });
 
+  it('ten minutes either way play as the usual length, and only the minutes beyond that count', () => {
+    const s = script('thriller'), usual = usualMinutes(pc, s, 1985), by = (d: number) => withLength(pc, s, usual + d, 1985);
+    for (const d of [-10, -5, 5, 10]) {
+      expect(by(d).length?.minutes).toBe(usual + d);
+      expect([lengthCost(pc, by(d)), lengthShowings(pc, by(d)), lengthPoints(pc, by(d), 50)]).toEqual([1, undefined, { audience: 0, critics: 0 }]);
+    }
+    const bare = contextFor(res, { ...on.cfg, length: { ...on.cfg.length, grace: 0 } });
+    for (const d of [-25, 15, 40]) expect([lengthCost(pc, by(d)), lengthPoints(pc, by(d), 50)]).toEqual([lengthCost(bare, by(d - Math.sign(d) * 10)), lengthPoints(bare, by(d - Math.sign(d) * 10), 50)]);
+  });
+
   it('a short film gains a little on the opening at most, and feels thin', () => {
     const s = withLength(pc, script('thriller'), 75, 1985);
     expect(lengthShowings(pc, s)!.open).toBeLessThanOrEqual(1.03);
@@ -46,8 +56,8 @@ describe('how long a film runs', () => {
 
   it('three hours sink a comedy and suit an epic, and a good film is forgiven', () => {
     const points = (genre: string, q: number) => lengthPoints(pc, withLength(pc, script(genre), 180, 1985), q);
-    expect(points('comedy', 62).audience).toBe(-8);
-    expect(points('comedy', 80).audience).toBeCloseTo(-4);
+    expect(points('comedy', 62).audience).toBeCloseTo(-4.2);
+    expect(points('comedy', 80).audience).toBeCloseTo(-2.1);
     expect(points('fantasy', 62).audience).toBeGreaterThan(-1.5);
     expect(points('fantasy', 80)).toMatchObject({ critics: 4 }); expect(points('fantasy', 80).audience).toBeGreaterThan(3);
     expect(points('comedy', 80).critics).toBe(0);
@@ -55,7 +65,7 @@ describe('how long a film runs', () => {
   });
 
   it('a long film has room for one more moment, and a booked story follows the length', () => {
-    const s = plan.pitch.script, long = withLength(pc, s, usualMinutes(pc, s, 1985) + 30, 1985), a = storyDraft(pc, s), b = storyDraft(pc, long);
+    const s = plan.pitch.script, long = withLength(pc, s, usualMinutes(pc, s, 1985) + 35, 1985), a = storyDraft(pc, s), b = storyDraft(pc, long);
     expect(b).toHaveLength(a.length + 1);
     expect(b.filter((x) => x.beatId)).toEqual(a.filter((x) => x.beatId));
     expect(refitStory(a, b)).toEqual(b);

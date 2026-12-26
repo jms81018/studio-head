@@ -518,7 +518,7 @@ export const BalanceConfig = z.object({
   }),
   /** How long films run (sim/length.ts). */
   length: z.object({
-    enabled: z.boolean(), min: z.number().int(), max: z.number().int(), step: z.number().int().min(1), spread: z.number().min(0),
+    enabled: z.boolean(), min: z.number().int(), max: z.number().int(), step: z.number().int().min(1), spread: z.number().min(0), /** So many minutes either way play as the usual length; only those beyond count. */ grace: z.number().min(0),
     usual: z.record(z.string(), z.number()), perDouble: z.number(), budget: z.number().min(0), shoot: z.number().min(0),
     turnaround: z.number().min(0), showings: z.number().min(0), catchUp: z.number().min(0).max(1), shortGain: z.number().min(0),
     genres: z.record(z.string(), z.enum(['low', 'middle', 'high'])), patience: z.record(z.enum(['low', 'middle', 'high']), z.object({ per10: z.number().min(0), free: z.number().min(0), reward: z.number().min(0) })),

@@ -720,15 +720,16 @@
     }
   },
   "length": {
-    "_readme": "How long films run (docs/proposals/lengths.md, L1). OFF until the owner has seen it measured. At the usual length nothing changes. usual: minutes by genre, times 1 + perDouble for each doubling of size. budget, shoot: how much of the extra length they follow. Showings a day go by length + turnaround; `showings` is how much of that the opening feels, catchUp what later weeks win back, shortGain the most a short film gains. patience: audience points lost for each 10 minutes over, past `free` minutes; `forgiven` multiplies them by the film's quality. event: critics' bonus for a good long film. thin: points lost for each 10 minutes short. most: the limit. roomFrom: extra minutes that give the story one more slot. spread: how much invented films' running times vary, for show.",
+    "_readme": "How long films run (docs/proposals/lengths.md, L1). OFF until the owner has seen it measured. At the usual length, and up to `grace` minutes either side of it, nothing changes; only the minutes beyond that count for everything below. usual: minutes by genre, times 1 + perDouble for each doubling of size. budget, shoot: how much of the extra length they follow. Showings a day go by length + turnaround; `showings` is how much of that the opening feels, catchUp what later weeks win back, shortGain the most a short film gains. patience: audience points lost for each 10 minutes over, past `free` minutes; `forgiven` multiplies them by the film's quality. event: critics' bonus for a good long film. thin: points lost for each 10 minutes short. most: the limit. roomFrom: extra minutes that give the story one more slot. spread: how much invented films' running times vary, for show.",
     "enabled": false, "min": 75, "max": 210, "step": 5, "spread": 8,
+    "grace": 10,
     "usual": { "animation": 90, "horror": 95, "comedy": 100, "romance": 105, "thriller": 110, "action": 115, "scifi": 115, "drama": 115, "fantasy": 125, "default": 110 },
     "perDouble": 0.08, "budget": 0.5, "shoot": 0.5, "turnaround": 20, "showings": 0.12, "catchUp": 0.4, "shortGain": 0.02,
     "genres": { "comedy": "low", "horror": "low", "animation": "low", "drama": "high", "fantasy": "high" },
-    "patience": { "low": { "per10": 1, "free": 0, "reward": 0 }, "middle": { "per10": 0.5, "free": 0, "reward": 0.5 }, "high": { "per10": 0.5, "free": 40, "reward": 1 } },
+    "patience": { "low": { "per10": 0.6, "free": 0, "reward": 0 }, "middle": { "per10": 0.3, "free": 0, "reward": 0.5 }, "high": { "per10": 0.5, "free": 40, "reward": 1 } },
     "forgiven": { "50": 2, "62": 1, "75": 0.5 },
     "event": { "from": 62, "over": 15, "minutes": 30, "critics": 4, "audience": 4 },
-    "thin": 1.5, "most": 8, "roomFrom": 25
+    "thin": 1.2, "most": 8, "roomFrom": 25
   },
   "casting": {
     "_readme": "Bigger casts (docs/proposals/casting.md, workload.md). ensembles: scripts need casts that grow with scope (sizes: the first row whose `below` is above the script's scope; [fewest, most] per tier) instead of three people. overlap: the narrow availability rule: anyone below starDraw can hold up to maxJobs at once, leads and co-leads still clash with each other, and ensemble and cameo parts are booked only shortBookingWeeks; stars take one job at a time. rivalCasts: rival films fill the same tiers. ON (owner approved after 300 paired games from 1985 and from 2005, with the director change; casting.md round 4).",
