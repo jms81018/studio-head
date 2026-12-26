@@ -123,6 +123,9 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    probe the plan's starting numbers were far too generous: a license cost under $2M a film and the bot's profit roughly doubled, so
    these can't go on as planned. Two changes are in the 300-game test: prices up to five times higher, and a hero who sells
    less after each recent film ("tired", 0.5 a film over three years). The second isn't in the approved plan and needs the owner's yes.
+   **Results, 300 paired ten-year games (Ninth Circle from 1985, a bot that puts a known character in every film):** margin 29% with none; 47% with the studio's own
+   characters (+$386M ±$52M); 43% licensing at the plan's price (+$335M ±$55M); 23% at five times the price (−$48M ±$55M). Known characters sell too well
+   even when they're the studio's own, so price alone can't fix it. **Stays off.** A weaker setting (`pull.strength` 0.15 instead of 0.4) is being measured.
 
 10. **Rivals dealing in rights** (`rights.rivals.enabled`), **loans and shared deals** (`rights.sharing.enabled`), **television rights** (`rights.television.enabled`) and **co-productions** (`rights.coproduction.enabled`): built and off. Measured after question 9 settles the prices.
     First guesses to approve or change: a loan costs a third of a license, a shared deal 40% up front plus 10% of what the film earns, and a studio that alone may release a work takes 8%.
@@ -139,8 +142,12 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
     being measured. With nothing chosen, a game is identical to today's.
 
 **A test thrown away.** The 300-game test of rivals changing the plan (Historical, Realistic, Chaos) finished, but a fault spoiled it: when a
-rival made one of the later "possible" films, our own film limit fell to a normal major's (6 instead of 18). The fault is fixed and tested. The
-test is running again.
+rival made one of the later "possible" films, our own film limit fell to a normal major's (6 instead of 18). The fault is fixed and tested.
+
+**Results, 300 paired five-year games as the big major with the real slate on (an older private build, so compare the columns, not the levels):** against
+Historical, the studio's position after five years moves −$23M ±$74M on Realistic and +$192M ±$81M on Chaos; profitable years 57 / 55 / 55%; board goals met
+48 / 48 / 49%; first choice of lead free 44 / 46 / 47%. Chaos releases about 11% fewer films a year (138 against 155). **Suggestion:** Realistic as the
+default once the real slate is on. It does nothing without the slate, so it waits for that decision.
 
 ## 14. Deeper production: script work, choices before the shoot, the edit
 
