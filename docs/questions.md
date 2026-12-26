@@ -205,7 +205,15 @@ five stars costs like an event film and opens like a small one.
 
   None of the three size settings is right. "Above 45%" barely moves a Stars cast (openings $22.8M → $22.0M over 44 scripts) because it also
   shrinks every film with a cheap cast by about 13%. Only films whose fees come near the whole script budget gain (about a quarter).
-  **Now being measured:** the same rule without the shrinking, so dear casts add size and nothing else changes, from 45% and from 35%.
+  **The same rule without the shrinking** (dear casts add size, nothing else changes), 300 paired games against today's 49.3%:
+
+  | | Margin | Profitable years | Profit | Average opening ($26.1M today) |
+  |---|---|---|---|---|
+  | Fees above 45% of the budget add size | 54.0% | 79% | +$508M (±181) | $27.7M |
+  | Fees above 35% of the budget add size | 58.4% | 79% | +$968M (±203) | $28.6M |
+
+  Both make star casts open bigger, and both hand the richest studio more money in a universe that is already generous.
+  **Suggestion: leave film size as it is** unless star-led films still feel too small in play; then use 45% together with something that takes the money back, measured first.
   **Small parts rule:** no effect on money here; not measured in the base game yet.
 
 ## 18. Lengths of films and seasons
