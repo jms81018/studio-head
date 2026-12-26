@@ -180,8 +180,20 @@ nothing chosen, a game is identical to today's.
 
 ## 15. Co-financing
 
-Built and switched off (`cofinance.enabled`): share your film with another studio, or buy into a rival's. Being measured over 300 paired games at an indie and a major.
-Expected: sharing steadies a small studio and costs a little profit. **Question when it is done:** switch it on?
+Built and switched off (`cofinance.enabled`): share your film with another studio, or buy into a rival's.
+**Result (300 paired ten-year games each, base game from 1985; change in ten-year profit):**
+
+| | Sable & Finch margin | change | Ninth Circle margin | change |
+|---|---|---|---|---|
+| Not used (today) | 28.2% | | 29.2% | |
+| Share half of any film costing over a third of the cash | 32.8% | +$17M (±50) | 31.0% | -$21M (±50) |
+| Share half of every film | 41.8% | -$92M (±39) | 38.6% | -$167M (±42) |
+| Buy into rivals' films only when the forecast is strong | 27.9% | +$1M (±16) | 28.7% | -$2M (±23) |
+| Buy into nearly everything | 17.0% | -$132M (±30) | 16.6% | -$166M (±40) |
+
+Sharing is safety, not free money. Margin rises because the partner pays half the cost, but profit does not. The average lowest cash
+in a career goes from $7M to $17M and from $10M to $26M. Careers ending early are too rare here to compare (0 to 2 in 300).
+Not tested in the 2008 mod. **Question: switch it on in the base game?** (suggested: yes)
 
 ## 16. Awards season
 
