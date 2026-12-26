@@ -315,8 +315,8 @@ Next actions:
       **Lengths of films and seasons** (running time, episodes per season, back nine, final seasons, multi season pickups):
       `docs/proposals/lengths.md`, **approved**. L2 (episodes) and L3 (renewals) **on**, for rivals' shows too. L1 (film length) **on** (owner).
       **Colours:** "premiere night" (near-black, gold, theater red), **on**.
-      **Fan casting:** fans push names before you cast a known character, sequel or adaptation: `docs/proposals/fan-casting.md`, **approved, not
-      built.** Next after film length is settled: FC1, information only, films only, no effect on fees. Any money effect stays off until its test is shown (owner).
+      **Fan casting:** fans push names before you cast a known character, sequel or adaptation: `docs/proposals/fan-casting.md`, FC1 **on**
+      (information only, films only, no effect on fees). Any money effect stays off until its test is shown (owner).
       **Opening luck** for action, sci-fi and fantasy: `docs/proposals/opening-luck.md`: **on**.
    7. **Contracts: built and on, for the player and rivals** (owner: ahead of release and production). A short design first, then measurements over 300
       or more paired games, shown to the owner before anything is switched on.

@@ -311,6 +311,6 @@ First results for single shows (about 200 to 390 shows each, one network, paired
   player's losses in practice: of 600 careless careers one was saved, two were newly fired and five were fired later. It does move the books: 57 losing years
   read as profitable and 64 profitable years read as losses.
 
-## 20. Fan casting: answered
+## 20. Fan casting: answered, FC1 built and on
 
 Approved: information only first, after film length is settled; no effect on fees for now; films only. The money effect stays off until its test is shown.

@@ -104,7 +104,7 @@ export function Projects() {
               <tr key={h.pitch.script.id} className="link" onClick={() => open(h)}>
                 <td><b>{h.pitch.script.title}</b><div className="sub">{h.pitch.script.logline}</div></td>
                 <td>{genre(h.pitch.script.genre)}</td><td><b>{h.pitch.coverage}</b></td>
-                <td>{h.commissioned ? 'Commissioned' : 'Bought'} {dateLabel(h.bought)}{h.director && <> · for <PersonLink id={h.director.id} /></>}
+                <td>{h.commissioned ? 'Commissioned' : 'Bought'} {dateLabel(h.bought)}{h.director && <> · for <PersonLink id={h.director.id} /></>}{h.announced !== undefined && <div className="sub">Announced; fans are arguing over the cast</div>}
                   {scriptWorkOn(ctx) && (h.work ? <div className="sub">{h.work.kind === 'notes' ? 'With a reader' : 'Being rewritten'}, back {dateLabel(fromAbsWeek(h.work.due))}</div>
                     : <div className="scriptwork">{(['notes', 'rewrite'] as const).map((k) => { const no = scriptWorkProblem(ctx, save, h, k); return (
                       <button key={k} className="h-btn small" disabled={!!no} title={no ?? (k === 'notes' ? 'A close read: a much better guide to how good this draft is' : 'A new draft. Weak scripts usually gain; strong ones usually lose')}

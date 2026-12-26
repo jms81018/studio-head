@@ -76,7 +76,7 @@ export function lastPortrayal(ctx: SimContext, play: PlaySave, world: Pick<SaveW
   const said = (play.verdicts ?? []).filter((v) => v.characterId === characterId && v.personId === last.personId).at(-1);
   return { personId: last.personId, value: said?.value ?? verdictOf(last.film.audienceScore), films: seen.filter((f) => f.personId === last.personId).length };
 }
-const verdictOf = (audience: number, performance = 60) => Math.round(clamp((audience - 60) * 2 + (performance - 60) * 1.5, -100, 100));
+export const verdictOf = (audience: number, performance = 60) => Math.round(clamp((audience - 60) * 2 + (performance - 60) * 1.5, -100, 100));
 
 /** Fans on this casting, on paper: they know the character, the actor and who had the part before. Nothing hidden is used. */
 export function fanTake(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, script: Script, slot: CastSlot, others: readonly CastSlot[] = [slot]): FanTake | undefined {

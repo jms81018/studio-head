@@ -2,7 +2,7 @@ import { ceremonyNow, createCharacter, promoteCharacter, holdScreenTest, negotia
 import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
 import { slateCovers, holdScreens, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, replacePerson, bookMoment, answerRightsOffer, sellAsOfficial, offerForRights, type RightsAnswer, type RightsTerms, linkedSlate, changeRunner, dropMoment, filmOfShow, reviveShow, setHomework, type CommissionScope, type Homework, type MomentKind, type MomentOption, makePilot, shopShow, askEpisodes, takeFarewell, tryNetwork, cutPrice, endShow, type NewShow, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
-  absWeek, advanceWeek, buyScript, workOnScript, type ScriptWork, type Prep, editFilm, type Cut, buyStake, type FilmPartner, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Reality, type Submissions, type WorldHistory, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
+  absWeek, advanceWeek, announceCharacters, buyScript, workOnScript, type ScriptWork, type Prep, editFilm, type Cut, buyStake, type FilmPartner, commissionScript, setSubmissions, type CommissionRequest, type Difficulty, type Reality, type Submissions, type WorldHistory, decideIncident, changeCampaign, type CampaignChange, type TrailerTiming, strikeGoal, defaultBalance, emptyWorld, gameContext, greenlight, offerPitches, playContext, readSaveFile,
   restoreSave, SaveError, createWorldBuilder, firstStartYear, contextFor, saveUniverse, saveToText, simUntil, startGame, studioOf, summarize, toSaveFile,
   type CastSlot, type FilmChoices, type Game, type GameDate, type InboxItem, type LoadedPack, type LoadResult, type PitchOffer,
   type PlaySave, type SaveFile, type SaveListing, type SaveSummary, type SaveWorld, type SimContext,
@@ -110,7 +110,7 @@ export interface Draft {
 /** A fresh draft for a script. One of the studio's own projects brings its director, cast and date with it. */
 export function draftFor(ctx: SimContext, save: PlaySave, o: PitchOffer & Partial<HeldScript> & Partial<StudioProject>): Partial<Draft> {
   const project = o.planId ? (o as StudioProject) : undefined;
-  if (!project) return { offer: o, directorId: o.director?.id, cast: [], characters: undefined, suggested: undefined, usualNeeded: undefined, beatIds: [], story: undefined, prep: undefined, partner: undefined, budgetRatio: 1, marketing: undefined, release: undefined };
+  if (!project) return { offer: o, directorId: o.director?.id, cast: [], characters: o.characters, suggested: undefined, usualNeeded: undefined, beatIds: [], story: undefined, prep: undefined, partner: undefined, budgetRatio: 1, marketing: undefined, release: undefined };
   const script = o.pitch.script;
   const plan = draftPlan(save, o.pitch, o.budgetNeeded);
   const director = directorOptions(ctx, save, plan).find((d) => d.director.id === project.directorId && !d.busy)?.director.id;
@@ -205,6 +205,8 @@ interface GameState {
   answerDeal: (dealId: string, what: 'match' | 'let_go' | 'raise' | 'refuse') => void;
   /** Hold a screen test for a part of the film being planned. */
   screenTest: (slot: { partId: string; characterId?: string }, personId: string) => void;
+  /** Tell the papers who a held script is about, before anyone is cast (fan casting). */
+  announce: (scriptId: string, picks: Record<string, string>) => void;
   setPhase: (p: Phase) => void;
   setDraft: (patch: Partial<Draft>) => void;
   newPitches: () => void;
@@ -542,6 +544,11 @@ export const useGame = create<GameState>((set, get) => {
       return out.id;
     },
 
+    announce: (scriptId, picks) => {
+      const { base, save, world } = get();
+      set({ save: announceCharacters(base!, save!, world, scriptId, picks), dirty: true });
+      autosave(get, set);
+    },
     setPhase: (phase) => set({ phase }),
     setDraft: (patch) => set({ draft: { ...get().draft, ...patch } }),
 

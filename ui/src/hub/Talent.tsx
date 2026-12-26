@@ -1,4 +1,5 @@
 import { DealBox } from './Deals';
+import { wantedFor } from '../../../engine';
 import { drawnRecord, posterOfRecord, PosterThumb } from '../design/art';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RecordBadges } from './PeopleRecords';
@@ -202,6 +203,7 @@ export function PersonPage({ personId }: { personId: string }) {
               <p className="skillnote">{GENRE_NOTE[kind]}</p>
             </div>
           </div>
+          {wantedFor(ctx, save, p.id).map((w) => <p key={w.title + w.character} className="pbio">Fans want them as <b>{w.character}</b> in ‘{w.title}’ ({w.pick.share}% of the noise).</p>)}
           {p.bio && <p className="pbio">{p.bio}</p>}
         </section>
         <section className="pn">

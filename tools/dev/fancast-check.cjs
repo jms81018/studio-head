@@ -1,0 +1,64 @@
+const { chromium } = require('playwright');
+// Browser check of fan casting: put a known character in a script, see who fans want, announce it, read the news, cast someone.
+// Needs the dev server (npm run dev).   node tools/dev/fancast-check.cjs [url] [screenshot folder]
+const url = process.argv[2] ?? 'http://localhost:5173/';
+const out = (process.argv[3] ?? 'reports/screens') + '/';
+require('fs').mkdirSync(out, { recursive: true });
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: Number(process.env.SCALE ?? 1) });
+  page.setDefaultTimeout(15000);
+  const errors = [];
+  const must = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) errors.push(what); };
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  page.on('dialog', (d) => d.accept());
+  const btn = (name) => page.getByRole('button', { name });
+  await page.goto(url);
+  await btn('New Game').click();
+  await page.locator('input[name=rights]').last().check();
+  await page.locator('.studio.pickable').first().click();
+  await btn(/^Run /).click();
+  await page.waitForSelector('.hub', { timeout: 120000 });
+  await btn('Greenlight a film').first().click();
+  await page.click('.pitch:not(.held) >> nth=0'); await btn(/Buy the script/).click();
+  await page.click('table.pick tbody tr:not(.dim) >> nth=0'); await btn(/Cast the film/).click();
+  await page.waitForSelector('.casting');
+  must(await page.locator('.fanstrip').count() === 0, 'no campaign for a character nobody knows');
+  await btn('Change character').click();
+  // The best known character we can use.
+  const rows = page.locator('.charpick tbody tr:not(.dim)');
+  await rows.first().getByRole('button').last().click();
+  await page.waitForSelector('.fanstrip');
+  const n = await page.locator('.fanpick').count();
+  must(n >= 3 && n <= 5, `${n} names pushed`);
+  must(await page.locator('.fanstrip').evaluate((e) => e.scrollWidth <= e.clientWidth + 1), 'the strip fits at 1280');
+  must(await page.locator('table.pick').last().locator('tbody tr').nth(2).isVisible(), 'the table still shows people under it');
+  await page.screenshot({ path: out + 'fancast-1-cast.png' });
+  await btn(/and announce it$/).click();
+  must(/Announced/.test(await page.locator('.fanstrip').innerText()), 'announced from the cast screen');
+  const free = page.locator('.fanpick:not(:disabled)').first(), name = await free.locator('b').innerText();
+  await btn('Projects').first().click();
+  must(/fans are arguing/.test(await page.locator('.h-page').innerText()), 'Projects says so');
+  await btn('Next week').click();
+  await page.waitForTimeout(800);
+  await btn('News and gossip').first().click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: out + 'fancast-2-news.png' });
+  console.log('front runner to cast:', name);
+  // Back to the script: the character and the names are where they were left.
+  await btn('Projects').first().click();
+  await page.locator('tr', { hasText: 'fans are arguing' }).click();
+  await btn(/Into development|→/).last().click();
+  await page.click('table.pick tbody tr:not(.dim) >> nth=0'); await btn(/Cast the film/).click();
+  await page.waitForSelector('.fanstrip');
+  must(await page.locator('.fanpick').count() === n, 'the same names a week later');
+  await page.locator('.fanpick:not(:disabled)').first().click();
+  must((await page.locator('.part').first().innerText()).includes(name), 'one click casts them');
+  await page.locator('.part').first().click();
+  must(await page.locator('.fanpick.on').count() === 1, 'and the strip shows who has it');
+  await page.screenshot({ path: out + 'fancast-3-picked.png' });
+  console.log(errors.length ? errors.join('\n') : 'no errors');
+  await browser.close();
+  process.exit(errors.length ? 1 : 0);
+})().catch((e) => { console.error(e.message); process.exit(1); });
