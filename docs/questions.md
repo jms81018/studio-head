@@ -239,7 +239,9 @@ First results for single shows (about 200 to 390 shows each, one network, paired
 - **Rivals' shows follow the same renewal rules** (`tv.rivals.renewals`). Over 30 years from 1985 (four games): a show lasts 3.9 seasons
   instead of 3.6, about the same number are on the air, and two in three new broadcast shows get their back nine (the rest stop at 13 or are pulled sooner).
   They are still information only. The one way they touch you is titles: about one show idea in ten is dropped because a rival's show has its
-  name (127 of 1,200 before, 114 after), which reshuffles luck. 300 paired games at a major in 1985 and in the 2008 mod are being run to confirm.
+  name (127 of 1,200 before, 114 after), which reshuffles luck. **Confirmed over 300 paired games each: luck only.**
+  Major from 1985: profit +$19M (±29M), margin 24.0% to 24.5%, 145 games identical, 77 better, 78 worse. Major in the 2008 mod: -$14M (±84M),
+  35.2% to 35.1%, 220 identical, 39 better, 41 worse.
 
 ### Film length: finished as first built
 
