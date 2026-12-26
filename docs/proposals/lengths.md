@@ -1,7 +1,7 @@
 # Proposal: how long films and seasons are
 
 > Status: **approved (owner), in the order L1, L2, L3. L2 and L3 are ON after 300 paired games per studio (`tv.asks`,
-> `tv.backNine`, `tv.farewell`, `tv.twoSeasons`, and `tv.rivals.renewals` for rivals' shows). L1 (`length.enabled`) is built and tested, off, waiting for the owner:
+> `tv.backNine`, `tv.farewell`, `tv.twoSeasons`, and `tv.rivals.renewals` for rivals' shows). L1 (`length.enabled`) is ON too:
 > the first 10 minutes either way are free, thin is −1.2, low −0.6 and middle −0.3 (docs/questions.md, 18).** Nothing that
 > moves money is switched on without 300 or more paired games and the owner's yes.
 

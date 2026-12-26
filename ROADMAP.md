@@ -313,7 +313,7 @@ Next actions:
       **T1 to T4 built** (T3: rivals' shows, ratings chart, May; T4: `shows.json` and the importer's television step; both information only), **on** (the links between shows and films, T2, are off until measured).
       Owning a network or a streaming service is for later, on this list.
       **Lengths of films and seasons** (running time, episodes per season, back nine, final seasons, multi season pickups):
-      `docs/proposals/lengths.md`, **approved**. L2 (episodes) and L3 (renewals) **on**, for rivals' shows too. L1 (film length) built and tested, off, waiting for the owner.
+      `docs/proposals/lengths.md`, **approved**. L2 (episodes) and L3 (renewals) **on**, for rivals' shows too. L1 (film length) **on** (owner).
       **Colours:** "premiere night" (near-black, gold, theater red), **on**.
       **Fan casting:** fans push names before you cast a known character, sequel or adaptation: `docs/proposals/fan-casting.md`, **approved, not
       built.** Next after film length is settled: FC1, information only, films only, no effect on fees. Any money effect stays off until its test is shown (owner).

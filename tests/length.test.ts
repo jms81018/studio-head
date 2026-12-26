@@ -6,7 +6,7 @@ import {
 import { loadBase } from './helpers';
 
 const res = await loadBase();
-const on = contextFor(res, { ...defaultBalance, length: { ...defaultBalance.length, enabled: true } }), off = contextFor(res, defaultBalance);
+const on = contextFor(res, { ...defaultBalance, length: { ...defaultBalance.length, enabled: true } }), off = contextFor(res, { ...defaultBalance, length: { ...defaultBalance.length, enabled: false } });
 const s0 = startGame(on, 'base:studio.silver_harbor', 1985, 'length'), pc = playContext(on, s0.play), plan = simplePlan(pc, s0.play)!;
 const script = (genre: string, scope = 1): Script => ({ id: 'x', title: 'X', genre: `base:genre.${genre}`, logline: '', quality: 60, scope });
 const finish = (ctx: typeof on, g: Game) => { for (let i = 0; i < 90 && !g.play.films.length; i++) g = advanceWeek(gameContext(ctx, g.world), g).game; return g; };
@@ -17,7 +17,7 @@ const at = (c: FilmChoices, minutes: number): FilmChoices => {
 };
 
 describe('how long a film runs', () => {
-  it('ships switched off', () => expect(defaultBalance.length.enabled).toBe(false));
+  it('ships switched on', () => expect(defaultBalance.length.enabled).toBe(true));
 
   it('the usual length is the same game as none at all', () => {
     const usual = usualMinutes(pc, plan.pitch.script, 1985);

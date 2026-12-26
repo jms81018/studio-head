@@ -547,6 +547,8 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 
 ## Fan casting and the board's rerun rule
 
+- **Film length ON** (`length.enabled`), base game and 2008 mod (owner). Following the forecast is worth nothing either way; picking blindly costs about $85M over ten years from 1985.
+- **Film size by star fees stays OFF** (`boxOffice.openingLed.countFees`, owner): openings grow, but an already rich Warner gets richer.
 - **Fan casting approved** (`docs/proposals/fan-casting.md`): the information-only part is built once film length is settled. Films only at first.
 - **Being the fans' favorite does not raise anyone's fee for now:** a second money effect would hide the first in the test.
 - **No money effect from fan casting until the owner has seen the test.**

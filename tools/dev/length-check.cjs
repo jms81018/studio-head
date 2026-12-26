@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 // Film length in a browser: pick a script, move the length slider, see what it does, and greenlight it.
 //   node tools/dev/length-check.cjs [url] [screenshot folder]
-const url = (process.argv[2] ?? 'http://localhost:5173/') + '?set=length.enabled=true';
+const url = (process.argv[2] ?? 'http://localhost:5173/');
 const out = (process.argv[3] ?? 'reports/screens') + '/';
 require('fs').mkdirSync(out, { recursive: true });
 (async () => {
