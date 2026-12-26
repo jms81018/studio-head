@@ -365,3 +365,8 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .aw-end { text-align: center; } .aw-end h1 { font: 400 clamp(28px, 5vh, 50px)/1.1 var(--f-big); color: var(--acc); margin: 14px 0 4px; } .aw-line { text-align: left; background: var(--panel); border-left: 4px solid var(--line); padding: 6px 10px; display: grid; } .aw-line.you { border-color: var(--acc); background: var(--pick); } .aw-line em { font-style: normal; color: var(--mut); font-size: 12px; } .aw-only { align-self: center; }
 
 .pilotpair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* Fan casting */
+.fanstrip { display: flex; gap: 6px; align-items: stretch; flex-wrap: wrap; margin: 4px 0 6px; } .fanstrip-head { display: flex; flex-direction: column; justify-content: center; padding-right: 4px; } .fanstrip > .sub { align-self: center; }
+.fanpick { display: flex; gap: 6px; align-items: center; padding: 3px 8px 3px 4px; text-align: left; } .fanpick > span { display: flex; flex-direction: column; line-height: 1.25; } .fanpick em { font-style: normal; font-size: 11px; color: var(--muted, #b9aa8c); }
+.fanpick.on { outline: 1px solid var(--acc); } .fanpick:disabled { opacity: 1; cursor: default; } .fanpick:disabled b { color: var(--muted, #b9aa8c); } .fan-announce { align-self: center; } .fanmark { margin-left: 6px; } .fanarg { margin: 4px 0; }

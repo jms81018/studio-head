@@ -188,6 +188,65 @@
     "‘{title}’ has fans of {character} writing letters",
     "{studio} stands by {star} as {character} while fans object"
   ],
+  "fancast_start": [
+    "Who should play {character}? Fans of ‘{title}’ say {star}",
+    "{star} for {character}, say {share}% of fans who wrote in",
+    "‘{title}’ has no {character} yet, and fans already have a favorite: {star}",
+    "Fans open the campaign: {star} as {character}",
+    "One name keeps coming up for {character}: {star}"
+  ],
+  "fancast_push": [
+    "A small, loud camp wants {other} as {character}, not {star}",
+    "Not everyone is for {star}: some fans see {other} as {character}",
+    "{other} as {character}? The idea will not go away",
+    "Fans of ‘{title}’ argue it out: {star} or {other}"
+  ],
+  "fancast_wait": [
+    "Still no {character} for ‘{title}’, and fans are getting restless",
+    "Weeks on, fans keep asking: who is {character}?",
+    "{star} still leads the fans’ count for {character}"
+  ],
+  "fancast_front": [
+    "They asked for {star}, they got {star}: ‘{title}’ has its {character}",
+    "{studio} listens: {star} is {character}",
+    "Fans get their {character}, and it is {star}"
+  ],
+  "fancast_listed": [
+    "{star} is {character}; the {other} camp grumbles, most fans cheer",
+    "Fans’ other favorite wins: {star} will play {character}",
+    "{star} as {character} pleases most, though many had hoped for {other}"
+  ],
+  "fancast_busy": [
+    "{other} was not free, so {star} is {character}, and fans sigh",
+    "Fans wanted {other} for {character}. With {other} booked, it is {star}",
+    "{star} takes {character} while {other} is busy elsewhere"
+  ],
+  "fancast_angry": [
+    "Fans wanted {other}. {studio} gives them {star} as {character}",
+    "‘Why not {other}?’ Fans fume over {star} as {character}",
+    "{studio} ignores the campaign for {other}; fans of {character} are furious"
+  ],
+  "fancast_heeded_right": [
+    "Fans called it: {star} was {character} all along",
+    "They asked for {star}, and ‘{title}’ proves them right"
+  ],
+  "fancast_heeded_wrong": [
+    "Careful what you wish for: {star} is not the {character} fans imagined",
+    "Fans got their {character} in ‘{title}’ and wish they hadn’t"
+  ],
+  "fancast_ignored_right": [
+    "‘We said {other},’ say fans, leaving ‘{title}’",
+    "Fans told {studio} so: {star} was the wrong {character}"
+  ],
+  "fancast_ignored_wrong": [
+    "They wanted {other}. Now they can’t picture anyone but {star}",
+    "Fans take it back: {star} is {character}",
+    "{studio} was right about {star}, admit the fans of {character}"
+  ],
+  "fancast_away": [
+    "The {character} that never was: {star} wins the crowd in ‘{title}’",
+    "Fans who wanted {star} for ‘{other}’ point to ‘{title}’"
+  ],
   "fans_won": [
     "They doubted {star}. Now {star} is {character}",
     "Fans take it back: {star} wins them over as {character}",

@@ -357,6 +357,8 @@ export const Character = z.object({
   traits: z.array(z.string()).default([]),
   /** The character's apparent age; actors far outside it fit worse (version 1.1). */
   playingAge: z.object({ min: z.number().int().min(0).max(120), max: z.number().int().min(0).max(120) }).optional(),
+  /** Actors fans have long wanted in the part (fan casting). Left out: the game finds them. */
+  fanCasts: z.array(Id).optional(),
   firstAppearance: Year.optional(),
   /** What came into the character when: name, look, powers, companions. Each becomes free on its own date. */
   versions: z.array(z.object({ name: z.string().min(1), year: Year, /** The exact year it is free, when the usual rule is wrong. */ publicFrom: Year.optional() })).default([]),

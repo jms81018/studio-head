@@ -1,4 +1,5 @@
-import { crossoverSources, dressCast, partsWith } from '../../../engine';
+import { crossoverSources, dressCast, partsWith, picksFor } from '../../../engine';
+import { FanStrip } from './FanStrip';
 import { CharacterPicker } from './CharacterPicker';
 import { lengthOn, lengthCost, lengthNote, lengthRoom, lengthShowings, minutesText, refitStory, usualMinutes, withLength, cofinanceOn, partnerOffers, rightsCut, hasEffects, prepCost, prepEffect, prepOn, type Genre, type Prep, contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
 import { TRAILER_NOTE } from '../hub/CampaignDesk';
@@ -194,6 +195,8 @@ export function CastStep() {
   const [money0, setMoney] = useState<number | null>(null);
   // How often each person was suggested for this film, so asking again brings new faces.
   const seen = useRef(new Map<string, number>());
+  const known = parts[Math.min(slot, parts.length - 1)], knownAs = known && picks?.[known.id];
+  const wanted = useMemo(() => (ctx && g.save && offer && known && knownAs ? picksFor(ctx, g.save, g.world, offer.pitch.script, known, knownAs) : undefined), [ctx?.db, g.save, offer, known, knownAs]);
   if (!ctx || !offer || !g.save || !parts.length) return null;
   const year = g.save.date.year;
   const genre = ctx.db.genres[offer.pitch.script.genre]!;
@@ -301,6 +304,7 @@ export function CastStep() {
       {choosing && <CharacterPicker key={part.id} part={part} role={roleName(role).toLowerCase()} taken={Object.values(picks ?? {})} {...(picks?.[part.id] ? { picked: picks[part.id]! } : {})} onPick={setCharacter} onClose={() => setChoosing(false)} />}
       <h2>{part.character.name} {!choosing && <button type="button" className="h-btn ghost" onClick={() => setChoosing(true)}>Change character</button>} <span className="sub">{roleName(role).toLowerCase()} · {part.character.type.toLowerCase()} · {genderName(part.character.gender)}{part.character.age.min}–{part.character.age.max} · {part.character.traits.join(', ')}</span></h2>
       {((t) => t && <p className="sub fansline"><b className={t.mood}>{FAN_MOOD[t.mood]}.</b> {t.why}{ctx.cfg.characters.fans.enabled ? '' : ' Talk only: it doesn\'t change the opening.'}</p>)(takeOf(sel))}
+      {wanted && <FanStrip picks={wanted} options={byId} feeOf={feeOf} problemOf={(o) => partProblem(ctx, o, part)} chosen={cast[sel]?.personId} onPick={assign} picked={picks ?? {}} />}
       <SkillKey kind="actor" />
       <div className="tablewrap"><table className="dense pick">
         <thead>
@@ -319,7 +323,7 @@ export function CastStep() {
             return (
               <tr key={o.actor.id} className={taken === sel ? 'sel' : taken >= 0 || problem ? 'dim' : ''} onClick={() => !problem && assign(o)}>
                 <td><Portrait person={o.actor} size={24} /></td>
-                <td><b>{personName(o.actor)}</b>{taken >= 0 && <span className="tag">{parts[taken]!.character.name}</span>}{b ? <Busy b={b} /> : !problem && ctx.loans?.[o.actor.id] ? <span className="sub"> on loan from {ctx.db.studios[rivalDeal(save, o.actor.id)?.studioId ?? '']?.shortName ?? 'a rival'}</span> : problem && <span className="sub"> {problem}</span>}</td>
+                <td><b>{personName(o.actor)}</b>{((w) => w && <span className="tag fanmark" title="One of the names fans push">fans {w.share}%</span>)(wanted?.find((w) => w.personId === o.actor.id))}{taken >= 0 && <span className="tag">{parts[taken]!.character.name}</span>}{b ? <Busy b={b} /> : !problem && ctx.loans?.[o.actor.id] ? <span className="sub"> on loan from {ctx.db.studios[rivalDeal(save, o.actor.id)?.studioId ?? '']?.shortName ?? 'a rival'}</span> : problem && <span className="sub"> {problem}</span>}</td>
                 <td>{o.age}</td>
                 <td className="suitcol">{s.ageGap ? `${s.ageGap} yr too ${o.age < part.character.age.min ? 'young' : 'old'}` : s.type ? '✓ the type' : s.type === false ? 'not the type' : 'right age'}{s.rewrite && <span title="Written for another gender; casting them means a rewrite"> · rewrite</span>}
                   {ctx.cfg.casting.match.enabled && !problem && ((w) => w ? <b className="testword"> {w}</b> : left > 0 && <button type="button" onClick={(e) => { e.stopPropagation(); g.screenTest(partSlot, o.actor.id); }} title={`${left} left for this film`}>Test</button>)(screenTest(ctx, save, offer.pitch.script, partSlot, o.actor.id))}</td>

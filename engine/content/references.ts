@@ -53,6 +53,7 @@ export function validateReferences(db: Database): LoadIssue[] {
     if (c.franchiseId && !db.franchises[c.franchiseId]) err(c.id, `unknown franchise "${c.franchiseId}"`);
     if (c.propertyId && !db.properties[c.propertyId]) err(c.id, `unknown property "${c.propertyId}"`);
     if (c.playingAge && c.playingAge.min > c.playingAge.max) err(c.id, `playingAge min ${c.playingAge.min} is above max ${c.playingAge.max}`);
+    for (const a of c.fanCasts ?? []) if (!db.actors[a]) err(c.id, `fanCasts: unknown actor "${a}"`);
     for (const r of c.startState.relationships) {
       if (!db.characters[r.characterId]) err(c.id, `relationship: unknown character "${r.characterId}"`);
     }

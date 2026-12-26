@@ -47,7 +47,10 @@ const ToldSchema = z.object({
   combos: z.array(z.object({ id: z.string(), name: z.string(), line: z.string(), good: z.boolean(), found: z.boolean() })),
   voices: z.array(z.object({ criticId: z.string(), good: z.boolean(), text: z.string() })),
 });
+const FanPicks = z.array(z.object({ personId: z.string(), kind: z.enum(['last', 'star', 'fit', 'long']), share: z.number() }));
+const FanCastFields = { characterId: z.string(), picks: FanPicks, castId: z.string(), answer: z.enum(['front', 'listed', 'shrug', 'busy', 'angry']) };
 const ProductionSchema = z.object({
+  fanCast: z.object(FanCastFields).optional(),
   dealFees: z.record(z.string(), z.number()).optional(), replaceCost: z.number().optional(), prepCost: z.number().optional(), partner: z.object({ studioId: z.string(), share: z.number(), paid: z.number(), co: z.literal(true).optional() }).optional(), cut: z.enum(['director', 'studio']).optional(), trimmed: z.literal(true).optional(), prep: z.object({ where: z.literal('location').optional(), effects: z.enum(['real', 'digital']).optional(), rehearse: z.literal(true).optional() }).optional(), homework: z.enum(['alone', 'better', 'essential']).optional(), linked: z.number().optional(), known: z.number().optional(), version: z.object({ open: z.number(), audience: z.number() }).optional(), official: z.number().optional(), rightsCut: z.number().optional(),
   fans: z.object({ characterId: z.string(), personId: z.string(), score: z.number(), mood: z.enum(['love', 'warm', 'split', 'backlash']), instead: z.string().optional(), why: z.string(), points: z.number() }).optional(),
   told: ToldSchema.optional(),
@@ -134,6 +137,7 @@ const PlaySaveSchema = z.object({
   desk: z.object({ offers: z.array(z.lazy(() => OfferSchema)), arrived: GameDate }),
   development: z.array(z.lazy(() => OfferSchema.extend({
     work: z.object({ kind: z.enum(['notes', 'rewrite']), due: z.number().int() }).optional(), read: z.boolean().optional(), drafts: z.number().int().optional(),
+    announced: z.number().int().optional(), characters: z.record(z.string(), z.string()).optional(), fans: z.record(z.string(), z.lazy(() => FanPicks)).optional(),
     bought: GameDate, commissioned: z.boolean().optional(), director: z.object({ id: z.string(), fee: z.number() }).optional(),
   }))),
   characters: z.object({
@@ -177,6 +181,7 @@ const PlaySaveSchema = z.object({
   })).optional(),
   verdicts: z.array(z.object({ characterId: z.string(), personId: z.string(), value: z.number(), week: z.number().int(), title: z.string() })).optional(),
   screenTests: z.array(z.string()).optional(),
+  fanCalls: z.array(z.lazy(() => z.object({ ...FanCastFields, filmId: z.string(), title: z.string(), week: z.number().int(), right: z.boolean().optional(), away: z.literal(true).optional() }))).optional(),
   deals: z.array(z.object({
     id: z.string(), personId: z.string(), films: z.number().int(), years: z.number().int(), fee: z.number(), step: z.number(), characterId: z.string().optional(), used: z.number().int(),
     signed: z.number().int(), until: z.number().int(), advance: z.number(), state: z.enum(['open', 'done', 'ended', 'bought_out', 'lapsed']), paidOut: z.number().optional(),

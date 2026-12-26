@@ -1,4 +1,5 @@
-import { minutesText, promotable, studioPack } from '../../../engine';
+import { minutesText, poolCharacter, promotable, studioPack } from '../../../engine';
+import { FanArgument } from '../play/FanStrip';
 import { posterFor } from '../../../engine';
 import { useMemo, useState } from 'react';
 import {
@@ -60,6 +61,7 @@ export function FilmResults({ filmId }: { filmId: string }) {
   const rank = year.findIndex((v) => v <= f.worldwide) + 1;
   const saved = theatrical < f.cost && f.profit >= 0;
   const ok = f.profit >= 0;
+  const call = g.save!.fanCalls?.find((c) => c.filmId === f.id);
   return (
     <div className="h-sheet">
       <div className="h-sheet-head">
@@ -123,6 +125,7 @@ export function FilmResults({ filmId }: { filmId: string }) {
               <ul className="ig-notes">{f.shoot.map((t, i) => <li key={i} className="plain">{t}</li>)}</ul>
             </>
           )}
+          {call && <><h3 style={{ marginTop: 14 }}>The argument over the cast</h3><p className="fanarg"><FanArgument fan={call} right={call.right} character={poolCharacter(ctx, g.save!, call.characterId)?.name ?? 'the part'} /></p></>}
           {f.told && <><h3 style={{ marginTop: 14 }}>The story</h3><StoryReportCard told={f.told} /></>}
           {f.notes && f.notes.length > 0 && (
             <>

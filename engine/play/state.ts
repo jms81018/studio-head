@@ -11,6 +11,7 @@ import type { BoughtGrant, HolderView, RightsTalks } from './rightsDeals';
 import type { TvState } from './tv';
 import type { Canon } from './canon';
 import type { FanTake, Verdict } from './portrayal';
+import type { FanCall, FanCast, FanPick } from './fanCasting';
 import type { CharactersState } from './characters';
 import type { BigWeekend } from '../world/peopleRecords';
 import type { CashNote } from './books';
@@ -239,6 +240,8 @@ export interface Production {
   rightsCut?: number;
   /** What fans made of a pool character's casting, on the day. */
   fans?: FanTake;
+  /** The names fans pushed for its best-loved character, and what they make of who got the part. */
+  fanCast?: FanCast;
   /** How its story went down, from release week. */
   told?: StoryReport;
   /** Set on release week. */
@@ -256,6 +259,10 @@ export interface HeldScript extends PitchOffer {
   commissioned?: boolean;
   /** Developed with this director: their fee was locked when the script was ordered. */
   director?: { id: string; fee: number };
+  /** Fan casting: the week we said who the film is about, who plays in it, and the names fans push for each character. */
+  announced?: number;
+  characters?: Record<string, string>;
+  fans?: Record<string, FanPick[]>;
 }
 
 export type Submissions = 'on' | 'focus' | 'off';
@@ -397,6 +404,8 @@ export interface PlaySave {
   canon?: Canon;
   /** What fans made of each portrayal of a pool character, and the screen tests held (play/portrayal.ts). */
   verdicts?: Verdict[];
+  /** Arguments with fans about casting that a film has settled, or tried to. */
+  fanCalls?: FanCall[];
   screenTests?: string[];
   /** Deals for several films, past and present, and talks under way (play/contracts.ts). */
   deals?: Deal[];

@@ -1,7 +1,12 @@
 # Fan casting
 
-**Status: approved (owner): build FC1, information only, once film length is settled.** Films only at first; being the fans' favorite does not raise
-anyone's price for now. No money effect may be switched on before the owner has seen its test. Nothing is built yet.
+**Status: FC1 is built and ON: information only, films only** (`engine/play/fanCasting.ts`, `characters.fanCasting`). It moves no hype, money, fee or
+quality; a test plays the same film with it on and off and compares the books. Being the fans' favorite does not raise a fee. FC2 and FC3 (the money effect)
+are not built and wait for a test the owner has seen.
+
+As built: the campaign runs in the news for a script we hold once its character is **announced** from the cast screen (weeks 1, 4 and, for the best loved, 8).
+Cast at once and the names still show; there is just no campaign first. Only characters in the pool count, so a universe without any (the private 2008 mod
+today) has fan casting only for characters made or kept during the game.
 
 Before you cast a character people already know, fans push a few names. You can give them what they want, or not. Then the film
 opens, and either of you can turn out to be wrong.

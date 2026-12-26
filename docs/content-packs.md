@@ -296,7 +296,7 @@ score (`ratings.fanPenalty` in balance.json).
 Archetypes: `hero, villain, antihero, sidekick, mentor, love_interest, comic_relief, other`.
 
 Characters can also carry `propertyId` (the source material), `traits` (what fans expect, such as
-`"wisecracking"`), `playingAge` (`{ "min": 22, "max": 42 }`), `firstAppearance` (a year) and
+`"wisecracking"`), `playingAge` (`{ "min": 22, "max": 42 }`), `fanCasts` (actors fans have long wanted in the part; the game adds its own), `firstAppearance` (a year) and
 `startState`: `{ "status": "alive", "relationships": [{ "characterId": "…", "kind": "ally", "strength": 60 }] }`.
 Characters exist apart from the actors who play them; films record who played whom (see Film).
 

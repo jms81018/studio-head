@@ -4,6 +4,8 @@ import { dateLabel, money, personName } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
 import { Portrait } from '../components/Portrait';
 import { CharacterForm } from '../play/CharacterPicker';
+import { FanArgument } from '../play/FanStrip';
+import { fanRecord } from '../../../engine';
 
 const BOND: Record<string, string> = { ally: 'On the side of', enemy: 'Enemy of', romance: 'In love with', family: 'Family of', mentor: 'Mentor or pupil of', rival: 'Rival of', parted: 'Parted from' };
 
@@ -26,6 +28,7 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
   const seasons = p && tvOn(ctx) ? timeline(ctx, save, g.world).filter((e) => e.kind === 'season' && e.characters.includes(p.character.id)) : [];
   const died = p?.status.event;
   const canSettle = p && (p.status.status === 'dead' || p.status.status === 'alive') && !characterLock(ctx, save, p.character.id);
+  const calls = [...(save.fanCalls ?? [])].reverse().filter((c) => c.characterId === p?.character.id), record = fanRecord(save);
   return (
     <div className="personpage charpage">
       <div className="side charlist"><section className="pn">
@@ -64,6 +67,7 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
         {promises.length > 0 && <section className="pn"><h3 className="bar">Promises to audiences<small>{promises.filter((x) => x.state === 'open').length} open</small></h3><div className="well">{promises.map((x) => (
           <div key={x.id} className="story"><b>‘{x.title}’</b> <span className={x.state === 'kept' ? 'good' : x.state === 'broken' ? 'bad' : ''}>{x.state === 'kept' ? `kept by ‘${x.by}’` : x.state === 'broken' ? 'let go' : `until ${dateLabel(fromAbsWeek(x.due))}`}</span>
             <div className="sub">{x.text}.{x.state === 'open' && !promisePeople(save, x).length && ' Keep a character from its results page to continue it.'}</div></div>))}</div></section>}
+        {calls.length > 0 && <section className="pn"><h3 className="bar">Fans and our castings<small>{record.settled > 0 && `right ${record.right} of ${record.settled} times`}</small></h3><div className="well">{calls.map((c) => <div key={c.filmId} className="story"><b>‘{c.title}’</b><div className="sub"><FanArgument fan={c} right={c.right} character={p.character.name} /></div></div>)}</div></section>}
         <section className="pn"><h3 className="bar">Popularity<small>information only</small></h3><div className="well scrolltable"><table className="kv"><tbody>{[...p.popularity].reverse().map((x) => <tr key={x.year}><td>{x.year}</td><td className="h-bar-cell"><span className="popbar"><i style={{ width: `${x.value}%` }} /></span> {x.value}</td></tr>)}</tbody></table></div></section>
       </div>}
     </div>

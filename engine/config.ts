@@ -382,6 +382,8 @@ export const BalanceConfig = z.object({
     outlook: z.object({ samples: z.number().int().min(50).max(5000), critic: z.number(), perGrade: z.number(), criticSd: z.number().min(0), audience: z.number(), link: z.number(), audienceSd: z.number().min(0) }),
   }),
   characters: z.object({
+    /** Fans push names before a known character is cast (play/fanCasting.ts). Popularity from which there is a list, news, and news for longer. */
+    fanCasting: z.object({ enabled: z.boolean(), from: z.number(), news: z.number(), loud: z.number(), /** Draw of a big name, and of a near unknown. */ star: z.number(), unknown: z.number(), longChance: z.number().min(0).max(1), noise: z.number().min(0), /** How clear the film's verdict must be to settle it. */ settles: z.number().min(0), awayWeeks: z.number().int(), awayAudience: z.number() }),
     /** Fans on a character's casting (play/portrayal.ts). points: hype points at full love and full agreement. */
     fans: z.object({ enabled: z.boolean(), points: z.number().min(0), fitMid: z.number(), perFit: z.number(), perYear: z.number(), type: z.number(), attachment: z.number().min(0) }),
     /** What known characters add to the opening: strength at 100, each part's share, and others' from the same or another world. */

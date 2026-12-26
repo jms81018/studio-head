@@ -33,6 +33,7 @@ import { holdersYear, knownMultiplier, knownSlate, loanProblems, marketWeek, not
 import { rivalUse } from './rightsMarket';
 import { rivalVersion, versionSlate } from './publicDomain';
 import { castMatches, fansOnCast, noteVerdicts } from './portrayal';
+import { callKey, campaignNews, fanCastOf, gotAway, settleFanCast, type FanNews } from './fanCasting';
 import { characterProblems, characterStatus, crossoverSources, noteCharacterFates, poolCharacter } from './characters';
 import { anyName, appointed, headOf, runNews, yearNews, type PlayerCharacter } from './player';
 import { bookedStory, storyLeak, storyReport } from './storyplay';
@@ -489,6 +490,8 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   const production = setUp(ctx, play, c, costs, play.date);
   const fans = fansOnCast(ctx, play, game.world, c.pitch.script, c.cast);
   if (fans) production.fans = fans;
+  const fanCast = fanCastOf(ctx, game.play, game.world, c.pitch.script, c.cast);
+  if (fanCast) production.fanCast = fanCast;
   if (ctx.deals || ctx.loans) useDeals(ctx, play, production);
   useGrants(ctx, play, production);
   if (ctx.cfg.characters.pull.enabled) play.slate = knownSlate(ctx, play, game.world);
@@ -665,6 +668,8 @@ export function replacePerson(base: SimContext, game: Game, filmId: string, oldI
   }
   const fans = fansOnCast(ctx, play, game.world, p.pitch.script, p.cast);
   if (fans) p.fans = fans; else delete p.fans;
+  const argued = p.fanCast && fanCastOf(ctx, play, game.world, p.pitch.script, p.cast, p.fanCast);
+  if (argued) p.fanCast = argued;
   p.log!.push({ week: now, text: `${is} replaced ${was}${q.done > 0 ? `, with ${Math.round(q.done * 100)}% of the film shot` : ' before the cameras rolled'}.`, people: [newId, oldId], known: 'press' });
   if (p.incidents) { delaySchedule(ctx, play, p, q.weeks, 'shoot', now); checkLate(ctx, play, p, now); }
   else p.schedule = { ...p.schedule, wrap: p.schedule.wrap + q.weeks, ready: p.schedule.ready + q.weeks };
@@ -1228,9 +1233,10 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     // A pool character's casting: its own dice, so the rest of the week's news is the same with or without it.
     if (p.fans && !p.result && now === g + 1) {
       const f = p.fans;
-      const key = f.mood === 'backlash' ? 'fans_backlash' : f.instead ? 'fans_recast' : f.mood === 'love' ? 'fans_love' : f.mood === 'split' ? 'fans_split' : undefined;
+      const a = p.fanCast?.characterId === f.characterId ? p.fanCast : undefined;
+      const key = a && a.answer !== 'shrug' ? `fancast_${a.answer}` : f.mood === 'backlash' ? 'fans_backlash' : f.instead ? 'fans_recast' : f.mood === 'love' ? 'fans_love' : f.mood === 'split' ? 'fans_split' : undefined;
       const character = poolCharacter(ctx, play, f.characterId)?.name;
-      if (key && character) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:fans:${p.id}`), key, { ...vars, star: personName(ctx, f.personId), character, before: f.instead ? personName(ctx, f.instead) : '' }, usedNews, '', monthOf(date)), [p.id]);
+      if (key && character) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:fans:${p.id}`), key, { ...vars, star: personName(ctx, f.personId), character, other: a ? personName(ctx, a.picks[0]!.personId) : '', before: f.instead ? personName(ctx, f.instead) : '' }, usedNews, '', monthOf(date)), [p.id]);
     }
     // The campaign (step 8c): fans react to the casting, the trailer runs, the tour goes out, the meter moves.
     if (hypeEnabled(ctx) && !p.result && now < r) {
@@ -1332,11 +1338,13 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       noteCharacterFates(ctx, play, p);
       const kept = noteCanon(ctx, play, p);
       const turned = noteVerdicts(play, p, result);
+      const call = settleFanCast(ctx, play, p, result), settled = call && callKey(call);
       noteHolders(ctx, play, p, result);
       const storyDice = new Rng(`${play.saveSeed}:canon:${p.id}`);
       const canonNews = (key: string, v: Record<string, string>) => say(freshHeadline(ctx.db, storyDice, key, { ...vars, ...v }, usedNews, '', monthOf(date)), [p.id]);
       for (const id of back) if (characterStatus(ctx, play, id).status === 'alive') canonNews('character_returns', { character: poolCharacter(ctx, play, id)!.name });
-      for (const x of turned) canonNews(x.turn === 'won' ? 'fans_won' : 'fans_lost', { star: personName(ctx, x.personId), character: poolCharacter(ctx, play, x.characterId)!.name });
+      if (call && settled) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:fancall:${p.id}`), settled, { ...vars, star: personName(ctx, call.castId), other: personName(ctx, call.picks[0]!.personId), character: poolCharacter(ctx, play, call.characterId)?.name ?? '' }, usedNews, '', monthOf(date)), [p.id]);
+      else for (const x of turned) canonNews(x.turn === 'won' ? 'fans_won' : 'fans_lost', { star: personName(ctx, x.personId), character: poolCharacter(ctx, play, x.characterId)!.name });
       for (const x of kept.slice(0, 1)) canonNews('promise_kept', { before: x.title });
       const worlds = crossoverSources(ctx, play, p.cast.map((c) => c.characterId));
       // Its own dice, so the rest of the week's news is the same with or without it.
@@ -1440,6 +1448,9 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
       body: s.back ? `${studioOf(s.studioId)} has sent our ${moneyText(s.paid)} back.` : `${studioOf(s.studioId)}’s film has opened. Our ${Math.round(s.share * 100)}% cost ${moneyText(s.paid)} and should bring in about ${moneyText(s.income!)}: ${up >= 0 ? `${moneyText(up)} ahead` : `${moneyText(-up)} down`}.` });
   }
   if (newRecords.length) world.films = [...world.films, ...(newRecords as SaveWorld['films'])];
+  // Fans and the parts we haven't cast yet, and the one who got away. Its own dice: other news is the same with or without it.
+  for (const n of [...campaignNews(ctx, play, world, now), ...[gotAway(ctx, play, newRecords, now)].filter((x): x is FanNews => !!x)])
+    say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:fancast:${n.seed}`), n.key, n.vars, usedNews, '', monthOf(date)), n.refs);
   // Records that fall on opening weekend: the opening itself, and the reviews.
   const recordNews = (kind: 'opening' | 'critic', key: string, show: (v: number) => string | number) => {
     const best = [...newRecords].sort((a, b) => recordValue(b, kind) - recordValue(a, kind))[0];
