@@ -592,4 +592,7 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Casting shows who played the character last**, with a button to hire them again.
 - **A pack can switch on systems that are off in the base game** (`universes.extra`): shared characters, the rights market and its own planned films. The base game is unchanged.
 - **2008 mod:** known characters, rights and shared characters are on (owner approved). Who holds what is a private settings file; the importer works out films, past players and popularity.
-
+- **Its planned films are on too** (`planned_films`), because the owner asked for a studio's real films as projects to greenlight. It is by far the biggest change to money: see docs/questions.md, 24.
+- **Rivals also deal in rights there** (`rights_market`). My choice, so that there is somebody to deal with; off in the base game.
+- **More people:** 640 actors and 75 directors at the start, up from 500 and 61. Nobody under 19 in the first year.
+- **"Cast the rest" reads the name of a part:** "Mrs. Hale" goes to a woman, "Mr. Hale" to a man. It changes who is suggested in the base game as well.

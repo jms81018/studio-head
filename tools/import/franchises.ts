@@ -61,7 +61,7 @@ export function castLines(text: string): CastLine[] {
     const m = /^[\s*;|:]*(.+?)\s+as\s+(.+)$/.exec(clean(l));
     if (!m || m[1]!.length > 50) return [];
     // What comes after a colon or a full stop describes the part.
-    return [{ name: m[1]!.replace(/\s*\(.*\)$/, '').replace(/\s+(?:reprises|returns|reprising|portrays|plays|voices)\b.*$/, ''), as: m[2]!.split(/:|\.\s|\s[–—]\s|, (?:a|an|the|who|whose)\s/i)[0]!.trim() }];
+    return [{ name: m[1]!.replace(/\s*\(.*\)$/, '').replace(/\s+(?:reprises|returns|reprising|portrays|plays|voices)\b.*$/, ''), as: m[2]!.split(/:|(?<=[a-z]{4})\.\s|\s[–—]\s|, (?:a|an|the|who|whose)\s/i)[0]!.trim() }];
   });
 }
 const YOUNG = /\b(young|younger|teen|teenage|child|baby|boy|girl|year old|toddler|infant)\b/;

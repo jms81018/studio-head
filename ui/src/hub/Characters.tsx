@@ -19,7 +19,7 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
   const rows = all.filter((p) => !q || `${p.character.name} ${p.character.source?.name ?? ''}`.toLowerCase().includes(q.toLowerCase()));
   const p = all.find((x) => x.character.id === characterId) ?? rows[0] ?? all[0];
   const go = (id: string) => g.setView({ kind: 'characters', characterId: id });
-  const person = (id: string) => { const a = ctx.db.actors[id]; return a ? <button type="button" className="namelink" onClick={() => g.setView({ kind: 'person', personId: id })}>{personName(a)}</button> : <>Unknown</>; };
+  const person = (id: string, name?: string) => { const a = ctx.db.actors[id]; return a ? <button type="button" className="namelink" onClick={() => g.setView({ kind: 'person', personId: id })}>{personName(a)}</button> : <>{name ?? 'Unknown'}</>; };
   const rec = ctx.db.characters[p?.character.id ?? ''];
   const traits = rec ? traitRights(ctx, save, rec) : [];
   const bonds = p ? bondsOf(ctx, save, p.character.id) : [];
@@ -55,18 +55,18 @@ export function CharactersPage({ characterId }: { characterId?: string }) {
               {p.character.traits.length > 0 && <tr><td>Traits</td><td>{p.character.traits.join(', ').replaceAll('_', ' ')}</td></tr>}
               {(traits.length > 0) && <tr><td>First seen</td><td>{traits.map((t) => <div key={t.name}>{t.name}, {t.year} <span className={t.free ? 'good' : 'sub'}>{t.free ? 'free to all' : t.freeFrom ? `owned until ${t.freeFrom}` : 'owned'}</span></div>)}</td></tr>}
               {bonds.length > 0 && <tr><td>With others</td><td>{bonds.map((b) => <div key={b.with}>{BOND[b.kind] ?? b.kind} <button type="button" className="namelink" onClick={() => go(b.with)}>{b.name}</button>{b.title && <span className="sub"> since ‘{b.title}’</span>}</div>)}</td></tr>}
-              {best && <tr><td>Best received</td><td>{person(best.personId)}, audiences {best.audience}</td></tr>}
+              {best && <tr><td>Best received</td><td>{person(best.personId, best.name)}, audiences {best.audience}</td></tr>}
             </tbody></table>
           </div>
         </section>}
         {p && <section className="pn"><h3 className="bar">Films<small>{p.films.length}</small></h3>
           <div className="well scrolltable">{p.films.length ? <table className="h-table num"><thead><tr><th>Year</th><th>Film</th><th>Played by</th><th>Part</th><th className="r">Worldwide</th><th className="r">Critics</th><th className="r">Audience</th></tr></thead><tbody>
-            {p.films.map((x) => <tr key={`${x.film.id}${x.personId}`}><td>{x.film.year}</td><td><b>{x.film.title}</b></td><td>{person(x.personId)}</td><td>{x.role.replace('_', '-')}</td><td className="r">{money(worldwide(x.film))}</td><td className="r">{x.film.criticScore}</td><td className="r">{x.film.audienceScore}</td></tr>)}
+            {p.films.map((x) => <tr key={`${x.film.id}${x.personId}`}><td>{x.film.year}</td><td><b>{x.film.title}</b></td><td>{person(x.personId, x.name)}</td><td>{x.role.replace('_', '-')}</td><td className="r">{money(worldwide(x.film))}</td><td className="r">{x.film.criticScore}</td><td className="r">{x.film.audienceScore}</td></tr>)}
           </tbody></table> : <p className="story">Never on screen. Put them in a film from the casting step.</p>}</div></section>}
         {seasons.length > 0 && <section className="pn"><h3 className="bar">Television<small>{seasons.length}</small></h3><div className="well">{seasons.map((e) => <div key={e.id} className="story"><b>{e.title}</b> <span className="sub">{dateLabel(fromAbsWeek(e.week))}</span></div>)}</div></section>}
       </div>
       {p && <div className="side">
-        <section className="pn"><h3 className="bar">Played by</h3><div className="sec">{p.players.length ? p.players.map((x) => { const a = ctx.db.actors[x.personId]; return <div key={x.personId} className="row charwho">{a && <Portrait person={a} size={40} />}<span>{person(x.personId)}<em className="sub"> {x.films} film{x.films === 1 ? '' : 's'}, audiences {x.audience}{((v) => v && <> · {v.value >= 40 ? 'fans love them in it' : v.value >= 0 ? 'fans accept them' : v.value > -40 ? 'fans aren\'t convinced' : 'fans want someone else'}</>)((save.verdicts ?? []).filter((v) => v.characterId === p.character.id && v.personId === x.personId).at(-1))}</em></span></div>; }) : <p className="sub">Nobody yet.</p>}</div></section>
+        <section className="pn"><h3 className="bar">Played by</h3><div className="sec">{p.players.length ? p.players.map((x) => { const a = ctx.db.actors[x.personId]; return <div key={x.personId || x.name} className="row charwho">{a && <Portrait person={a} size={40} />}<span>{person(x.personId, x.name)}<em className="sub"> {x.films} film{x.films === 1 ? '' : 's'}, audiences {x.audience}{((v) => v && <> · {v.value >= 40 ? 'fans love them in it' : v.value >= 0 ? 'fans accept them' : v.value > -40 ? 'fans aren\'t convinced' : 'fans want someone else'}</>)((save.verdicts ?? []).filter((v) => v.characterId === p.character.id && v.personId === x.personId).at(-1))}</em></span></div>; }) : <p className="sub">Nobody yet.</p>}</div></section>
         {promises.length > 0 && <section className="pn"><h3 className="bar">Promises to audiences<small>{promises.filter((x) => x.state === 'open').length} open</small></h3><div className="well">{promises.map((x) => (
           <div key={x.id} className="story"><b>‘{x.title}’</b> <span className={x.state === 'kept' ? 'good' : x.state === 'broken' ? 'bad' : ''}>{x.state === 'kept' ? `kept by ‘${x.by}’` : x.state === 'broken' ? 'let go' : `until ${dateLabel(fromAbsWeek(x.due))}`}</span>
             <div className="sub">{x.text}.{x.state === 'open' && !promisePeople(save, x).length && ' Keep a character from its results page to continue it.'}</div></div>))}</div></section>}

@@ -18,6 +18,8 @@ tracked file holds imported records.
 5. Change numbers in the game's Database editor, not in the mod's files: a rerun rewrites the files, while the editor's
    changes live in their own mod and load on top.
 
+A film is kept when one of your studios released it. If old films are missing, their distributor probably went by another name then: add that name to the studio's `aliases` in `studios.json`.
+
 Options: `--start 2008`, `--actors 640`, `--directors 75`, `--executives 80`, `--out <folder>`.
 
 ## Sources

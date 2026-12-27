@@ -431,3 +431,19 @@ from 1985 35.8% → 35.1% (−$20M ±$60M). Nobody was fired in any of them. Bot
 ## Other start years (docs/proposals/other-start-years.md)
 
 - Which first, 2000 or 2015? Is 2015 worth playing before streaming income exists? May the game invent newcomers once real debuts run out?
+
+## 24. The 2008 mod with its planned films and known characters (test still running)
+
+Paired five-year games at the largest studio, 2008 to 2012, simple bot. **54 of 300 games so far, so these are not final.** "Picky" passes on its own planned films graded C or lower.
+
+| | Margin | Profit over five years | Films | Critics |
+|---|---|---|---|---|
+| Before | 23.8% | +$1.89B | 43.6 | 70 |
+| Planned films, picky | -1.3% | -$0.11B | 61.4 | 62 |
+| + characters, rights, shared characters, ignored | -0.8% | -$0.08B | 62.1 | 62 |
+| + characters, used | -2.4% | -$0.21B | 61.1 | 61 |
+
+- Characters, rights and shared characters don't make the studio richer: -$132M (±$243M) against ignoring them.
+- The planned films cost about $2.0B (±$0.45B): five start the game already paid for, and they come with their own director and cast, reviewed about 9 points lower than films picked from the open desk.
+- Two more large studios follow. **Question: keep the planned films as they are, or ease them?** Nothing is changed until the owner decides.
+

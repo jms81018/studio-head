@@ -67,6 +67,9 @@ describe('known characters from the importer', () => {
 });
 
 describe('a shared surname', () => {
+  it('keeps the initials in a name', () => {
+    expect(castLines('== Cast ==\n* [[Ada Quill]] as [[Rolf T. Hane]], a captain. Hane leads.')).toEqual([{ name: 'Ada Quill', as: 'Rolf T. Hane' }]);
+  });
   it('belongs to whoever the line names more fully', () => {
     const lines = [{ name: 'Ada Quill', as: 'Betsy Soot' }, { name: 'Rolf Hane', as: 'General Soot' }], old = { name: 'Ashen Soot', aliases: ['Soot'] }, betsy = { name: 'Betsy Soot', aliases: [] };
     expect(playerOf(lines, old, [old, betsy])).toBe('Rolf Hane');
