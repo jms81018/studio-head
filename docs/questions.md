@@ -432,18 +432,18 @@ from 1985 35.8% → 35.1% (−$20M ±$60M). Nobody was fired in any of them. Bot
 
 - Which first, 2000 or 2015? Is 2015 worth playing before streaming income exists? May the game invent newcomers once real debuts run out?
 
-## 24. The 2008 mod with its planned films and known characters (test still running)
+## 24. The 2008 mod with its planned films and known characters (largest studio finished, two more running)
 
-Paired five-year games at the largest studio, 2008 to 2012, simple bot. **54 of 300 games so far, so these are not final.** "Picky" passes on its own planned films graded C or lower.
+Paired five-year games at the largest studio, 2008 to 2012, simple bot, 300 games. "Picky" passes on its own planned films graded C or lower.
 
 | | Margin | Profit over five years | Films | Critics |
 |---|---|---|---|---|
-| Before | 23.8% | +$1.89B | 43.6 | 70 |
-| Planned films, picky | -1.3% | -$0.11B | 61.4 | 62 |
-| + characters, rights, shared characters, ignored | -0.8% | -$0.08B | 62.1 | 62 |
-| + characters, used | -2.4% | -$0.21B | 61.1 | 61 |
+| Before | 22.6% | +$1.78B | 43.8 | 70 |
+| Planned films, picky | -2.4% | -$0.21B | 59.3 | 61 |
+| + characters, rights, shared characters, ignored | -1.2% | -$0.10B | 61.0 | 62 |
+| + characters, used | -1.8% | -$0.16B | 59.5 | 61 |
 
-- Characters, rights and shared characters don't make the studio richer: -$132M (±$243M) against ignoring them.
-- The planned films cost about $2.0B (±$0.45B): five start the game already paid for, and they come with their own director and cast, reviewed about 9 points lower than films picked from the open desk.
+- Characters, rights and shared characters don't clearly make the studio richer: switched on but ignored +$105M (±$96M), used +$51M (±$110M), both against planned films alone. Games that ended early: 0 before, 3 to 5 of 300 after.
+- The planned films cost about $2.0B (±$0.16B): five start the game already paid for, and they come with their own director and cast, reviewed about 9 points lower than films picked from the open desk.
 - Two more large studios follow. **Question: keep the planned films as they are, or ease them?** Nothing is changed until the owner decides.
-
+- "Cast the rest" reading a part's name, base game, 150 paired five-year games at each of two studios: +$8M (±$16M) and -$1M (±$20M). No effect on money.
