@@ -427,3 +427,7 @@ make about as many films as they did in the ten years before the game, in their 
 ten-year profit, 95% range): film counts, a major in the mod 50.0% → 49.8% (−$15M ±$230M); directors, the same major 50.0% → 49.6% (−$47M ±$220M); directors, the base game
 from 1985 35.8% → 35.1% (−$20M ±$60M). Nobody was fired in any of them. Both together: the major 50.0% → 50.2%
 (+$17M ±$252M, no firings); a small studio in the mod 11.2% → 14.3% (+$110M ±$83M, games that ended early 24 → 25 of 300). **ANSWERED: both ON, base game and 2008 mod (owner).**
+
+## Other start years (docs/proposals/other-start-years.md)
+
+- Which first, 2000 or 2015? Is 2015 worth playing before streaming income exists? May the game invent newcomers once real debuts run out?
