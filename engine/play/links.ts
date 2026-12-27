@@ -91,9 +91,9 @@ export function setupsFor(play: PlaySave, filmId: string, week: number): { show:
 }
 
 /** What the last title does to a film's opening, in hype points, and why. The points only count while links are on. */
-export function filmLink(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, p: Pick<Production, 'id' | 'cast' | 'release' | 'homework'>): { lead: LeadIn; points: number; setups: { show: Show; ready: boolean }[] } | undefined {
+export function filmLink(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, p: Pick<Production, 'id' | 'cast' | 'release' | 'homework'>, entries?: Entry[]): { lead: LeadIn; points: number; setups: { show: Show; ready: boolean }[] } | undefined {
   const c = ctx.cfg.tv.links, week = absWeek(p.release);
-  const lead = leadIn(ctx, play, world, p.cast.flatMap((x) => (x.characterId ? [x.characterId] : [])), week, p.id);
+  const lead = leadIn(ctx, play, world, p.cast.flatMap((x) => (x.characterId ? [x.characterId] : [])), week, p.id, entries);
   const setups = setupsFor(play, p.id, week);
   if (!lead) return undefined;
   const k = c.homework[p.homework ?? 'better']!;
@@ -104,9 +104,11 @@ export function filmLink(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld,
 /** The slate with each coming film's link points brought up to date, so the estimates, the hype meter and opening night agree. The same slate while links are off. */
 export function linkedSlate(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>): Production[] {
   if (!ctx.cfg.tv.links.enabled) return play.slate;
+  // Reading back through every film and show is slow, so once for the whole slate.
+  const entries = play.slate.some((p) => !p.result) ? timeline(ctx, play, world) : [];
   return play.slate.map((p) => {
     if (p.result) return p;
-    const { linked: was, ...rest } = p, linked = filmLink(ctx, play, world, p)?.points ?? 0;
+    const { linked: was, ...rest } = p, linked = filmLink(ctx, play, world, p, entries)?.points ?? 0;
     return linked === (was ?? 0) ? p : { ...rest, ...(linked ? { linked } : {}) };
   });
 }

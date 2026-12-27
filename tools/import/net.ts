@@ -86,6 +86,8 @@ export class Net {
       text = raw.query.pages[0]?.revisions?.[0]?.slots.main.content ?? '';
       this.save(file, text);
     }
+    // A redirect to one part of a page is a mention, not an article of their own.
+    if (/^\s*#REDIRECT:?\s*\[\[[^\]|]*#/i.test(text)) return '';
     const to = /^\s*#REDIRECT:?\s*\[\[([^\]|#]+)/i.exec(text)?.[1]?.trim() ?? listedCharacter(text, title);
     return to && hops ? this.pageAsOf(to, day, hops - 1) : text;
   }

@@ -207,7 +207,8 @@ don't keep rights in a usable form; the importer names none itself. Without it, 
 - `rights` can say `"exclusive": false` (the owner still licenses to others), `"kind": "distribution"`, `"useItOrLoseItYears"` and `"unclear": true`.
 - `series` are series as Wikidata names them; `films` single titles. From those films' cast lists on Wikipedia the importer reads who played whom. Flashback children are left out.
 - **Popularity is an estimate** for the month the game opens: 22 + 14 × ln(1 + Wikipedia languages covering the character then), plus up to 14 points for the best takings of
-  their films in the ten years before (40% of that when they weren't among the first two billed), between 15 and 92. `"languages": 40` skips looking the number up.
+  their films in the ten years before (40% of that when they weren't among the first two billed), between 15 and 92. `"languages": 40` skips looking the number up. A first-named character without an article
+  of their own counts a third of the languages of the work's `article` (or, left out, its last film's).
 - Everything unsure is listed in `Importer/franchises-report.txt`.
 
 ## Planned films and producing companies

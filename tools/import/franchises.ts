@@ -18,7 +18,7 @@ const FILE = z.object({
   works: z.array(z.object({
     name: z.string(), kind: z.string().default('comic_series'),
     /** A holder's key, or a studio's name. Left out: the studio that released the last film, marked as unsure. */
-    holder: z.string().optional(), source: z.string().optional(), unclear: z.boolean().optional(),
+    holder: z.string().optional(), /** The article on the work itself. Left out: its last film. */ article: z.string().optional(), source: z.string().optional(), unclear: z.boolean().optional(),
     firstYear: Yr, publicFrom: Yr.optional(), genres: z.array(z.string()).min(1),
     /** Film series as Wikidata names them, and single films by title, or "Title (1999)". */
     series: z.array(z.string()).default([]), films: z.array(z.string()).default([]),
@@ -120,7 +120,7 @@ export async function franchises(net: Net, file: FranchiseFile, o: FranchiseInpu
     const guessed = !w.holder;
     if (guessed || w.unclear) notes.push(`${w.name}: the owner isn't certain${guessed ? ' (the studio that released the last film)' : ''}.`);
     const workId = id('property', w.name), people: string[] = [], fame: number[] = [];
-    for (const c of w.characters) {
+    for (const [i, c] of w.characters.entries()) {
       let key = id('character', c.name);
       if (seen.has(key)) key = id('character', `${c.name} ${w.name}`);
       seen.add(key); people.push(key);
@@ -136,7 +136,11 @@ export async function franchises(net: Net, file: FranchiseFile, o: FranchiseInpu
         if (credit) credit.characterId = key;
         else if (past.has(rec.id)) playedBy.push({ filmId: rec.id, name: who });
       }
-      const languages = c.languages ?? languagesIn(await net.pageAsOf(c.article ?? c.name, `${o.startYear}-01-15`));
+      const covered = async (title: string) => languagesIn(await net.pageAsOf(title, `${o.startYear}-01-15`));
+      let languages = c.languages ?? await covered(c.article ?? c.name);
+      // A lead nobody had written about apart from the work itself: a third of what covered the work.
+      const about = w.article ?? released.at(-1)?.article;
+      if (!languages && c.languages === undefined && i === 0 && about) languages = Math.round((await covered(about)) / 3);
       const popularity = popularityOf(languages, best, lead);
       fame.push(popularity);
       characters.push({
@@ -145,9 +149,10 @@ export async function franchises(net: Net, file: FranchiseFile, o: FranchiseInpu
       });
     }
     for (const f of films) { const rec = inGame.get(f.id); if (rec && !rec.propertyId) rec.propertyId = workId; }
+    const source = [...released, ...films].map((f) => inGame.get(f.id)?.id).find((x) => x && past.has(x));
     const top = Math.max(...fame), critics = released.map((f) => f.critic).filter((x): x is number => x !== undefined);
     properties.push({
-      id: workId, name: w.name, kind: w.kind, holderId, firstYear: w.firstYear, ...(w.publicFrom ? { publicFrom: w.publicFrom } : {}), popularity: { [o.startYear]: top },
+      id: workId, name: w.name, kind: w.kind, ...(w.kind === 'film' && source ? { sourceFilmId: source } : {}), holderId, firstYear: w.firstYear, ...(w.publicFrom ? { publicFrom: w.publicFrom } : {}), popularity: { [o.startYear]: top },
       fanbase: { size: top, intensity: Math.min(95, 40 + films.length * 4) }, awareness: Math.min(100, top + 5), ...(critics.length ? { prestige: Math.round(critics.reduce((a, b) => a + b, 0) / critics.length) } : {}),
       genres: Object.fromEntries(w.genres.map((g, i) => [o.genreId(g), i ? 5 : 10])), characters: people,
       ext: { estimated: ['popularity', 'fanbase', 'awareness', ...(guessed ? ['holderId'] : [])], ...(w.source ? { source: w.source } : {}), ...(guessed || w.unclear ? { unclear: true } : {}) },

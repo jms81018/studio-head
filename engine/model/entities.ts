@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  Bonus, CareerCurve, Ext, Gender, GenreBonusMap, HexColor, Id, Money, Rating, Score, Stat, Week, Year,
+  Bonus, CareerCurve, Ext, Gender, GenreBonusMap, HexColor, Id, Money, Rating, Score, Stat, Week, Year, OldYear,
 } from './common';
 
 // ─── People ──────────────────────────────────────────────────────────────────
@@ -359,7 +359,7 @@ export const Character = z.object({
   playingAge: z.object({ min: z.number().int().min(0).max(120), max: z.number().int().min(0).max(120) }).optional(),
   /** Actors fans have long wanted in the part (fan casting). Left out: the game finds them. */
   fanCasts: z.array(Id).optional(),
-  firstAppearance: Year.optional(),
+  firstAppearance: OldYear.optional(),
   /** Who played them in films before the start, for people the pack doesn't have. */
   playedBy: z.array(z.object({ filmId: Id, name: z.string().min(1) })).default([]),
   /** What came into the character when: name, look, powers, companions. Each becomes free on its own date. */
@@ -425,7 +425,7 @@ export const Property = z.object({
   kind: z.enum(PROPERTY_KINDS),
   /** A rights holder, or a studio for its own originals. */
   holderId: Id,
-  firstYear: Year,
+  firstYear: OldYear,
   /** The exact year it becomes public domain, when the usual rule (balance.json, rights.publicDomain) is wrong. */
   publicFrom: Year.optional(),
   /** Popularity over time: year → 0–100, interpolated between years. */

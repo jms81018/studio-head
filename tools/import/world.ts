@@ -374,7 +374,8 @@ async function main() {
   write(join(work, 'television.txt'), `Networks\n${tv.networks.map((n) => `  ${n.name} (${n.kind}), reach ${n.reach}`).join('\n')}\n\nCompanies that make shows here but belong to no studio in studios.json. Give them one under "makers" in networks.json.\n${[...tv.unplaced].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([c, n]) => `  ${c}: ${n}`).join('\n')}\n`);
   if (notFound.length) console.log(`Not found on the always-include list: ${notFound.join(', ')}`);
   const arriving = new Map([...newActors, ...newDirectors].map((c) => [c.person.name, c.arrives]));
-  for (const r of [...actors.refused, ...directors.refused]) console.log(arriving.has(r.name) ? `${r.name} arrives in ${arriving.get(r.name)}: ${r.why}` : `Can't include ${r.name}: ${r.why}`);
+  const chosen = new Set([...actors.chosen, ...directors.chosen].map((c) => c.person.name));
+  for (const r of [...actors.refused, ...directors.refused].filter((x) => !chosen.has(x.name))) console.log(arriving.has(r.name) ? `${r.name} arrives in ${arriving.get(r.name)}: ${r.why}` : `Can't include ${r.name}: ${r.why}`);
   console.log(bad.length ? `The pack checker found ${bad.length} problems:\n${bad.slice(0, 10).map((i) => `  ${i.path ?? i.file}: ${i.message}`).join('\n')}` : 'The pack checker found no problems.');
   console.log(`\nThe mod:   ${mod}\nReports:   ${join(work, 'who-made-the-cut.txt')} and ratings.txt\nAdd names: ${alwaysFile}`);
   const unused = settings.filter((s) => !s.skip && !picks.some((p) => p.choice === s)).map((s) => s.name);

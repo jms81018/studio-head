@@ -58,13 +58,24 @@ export const grantsNow = (ctx: SimContext, play: PlaySave): Grant[] =>
 /** A bought license with every film already greenlit is spent. */
 const spent = (g: Grant) => g.films !== undefined && g.made!.length >= g.films;
 
+/** The years each studio released films of each work, from the pack's history: kept, because it is asked for all the time. */
+const madeBy = new WeakMap<object, Map<string, number[]>>();
+function yearsMade(ctx: SimContext, propertyId: string, studioId: string): readonly number[] {
+  let m = madeBy.get(ctx.db.films);
+  if (!m) {
+    madeBy.set(ctx.db.films, m = new Map());
+    for (const f of Object.values(ctx.db.films)) if (f.propertyId) { const k = `${f.propertyId}|${f.studioId}`; m.set(k, [...(m.get(k) ?? []), f.year]); }
+  }
+  return m.get(`${propertyId}|${studioId}`) ?? [];
+}
+
 export interface GrantEnd { year: number; why: 'term' | 'unused' }
 /** The last year a grant holds, and why it ends then. Undefined: for good. */
 export function grantEnd(ctx: SimContext, play: PlaySave, g: Grant): GrantEnd | undefined {
   let unused: number | undefined;
   if (g.useItOrLoseItYears && g.studioId !== ctx.db.properties[g.propertyId]?.holderId) {
     let last = g.from;
-    for (const f of Object.values(ctx.db.films)) if (f.propertyId === g.propertyId && f.studioId === g.studioId && f.year < play.startYear) last = Math.max(last, f.year);
+    for (const y of yearsMade(ctx, g.propertyId, g.studioId)) if (y < play.startYear) last = Math.max(last, y);
     unused = Math.max(last, play.rightsUsed?.[g.key] ?? 0) + g.useItOrLoseItYears;
   }
   if (unused !== undefined && (g.until === undefined || unused < g.until)) return { year: unused, why: 'unused' };

@@ -133,8 +133,13 @@ export const ownsPlanned = (db: Pick<Database, 'studios'>, studioId: string, f: 
  */
 export interface ChangedHands { moved?: readonly { planId: string; studioId: string; year: number; week: number }[]; taken?: readonly string[] }
 
+/** The years a pack has films planned for, kept because it is asked for all the time. */
+const planned = new WeakMap<object, ReadonlySet<number>>();
 export function plansYear(ctx: SimContext, year: number): boolean {
-  return ctx.planYears ? ctx.planYears.has(year) : Object.values(ctx.db.planned_films).some((f) => f.year === year);
+  if (ctx.planYears) return ctx.planYears.has(year);
+  let years = planned.get(ctx.db.planned_films);
+  if (!years) planned.set(ctx.db.planned_films, years = new Set(Object.values(ctx.db.planned_films).map((f) => f.year)));
+  return years.has(year);
 }
 
 export function plannedSlate(ctx: SimContext, saveSeed: string, year: number, playerStudioId: string, startYear: number, hands: ChangedHands = {}): BackgroundFilm[] {

@@ -8,6 +8,8 @@ export const Score = z.number().min(0).max(100);
 export const Bonus = z.number().int().min(-50).max(50);
 
 export const Year = z.number().int().min(1880).max(2200);
+/** When a story or character first appeared: some are centuries old. */
+export const OldYear = z.number().int().min(1).max(2200);
 export const Week = z.number().int().min(1).max(52);
 
 /**
