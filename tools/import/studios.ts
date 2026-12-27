@@ -27,7 +27,7 @@ export interface StudioChoice { name: string; shortName?: string; tier?: Studio[
 
 /** "Bluebell Pictures", "Bluebell Films" and "Bluebell Releasing" are one company. */
 export const studioKey = (name: string): string =>
-  name.toLowerCase().replace(/[.,'’&]/g, ' ').replace(/\b(pictures?|films?|entertainment|studios?|releasing|distribution|distributing|corporation|company|co|inc|llc|ltd|international|group|motion|cinema|classics?|the|features?|media|productions?)\b/g, (w) => (/classics?|features?/.test(w) ? w : ' ')).replace(/\s+/g, ' ').trim() || name.toLowerCase();
+  name.toLowerCase().replace(/-/g, ' ').replace(/[.,'’&]/g, ' ').replace(/\b(pictures?|films?|entertainment|studios?|releasing|distribution|distributing|corporation|company|co|inc|llc|ltd|international|group|motion|cinema|classics?|the|features?|media|productions?)\b/g, (w) => (/classics?|features?/.test(w) ? w : ' ')).replace(/\s+/g, ' ').trim() || name.toLowerCase();
 
 export interface StudioPick { key: string; choice: StudioChoice; films: SourceFilm[]; share: number; tier: Studio['tier']; producer?: { releasedBy?: string; owns: boolean } }
 

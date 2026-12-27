@@ -92,12 +92,11 @@ export function Projects() {
         <table className="h-table num">
           <thead><tr><th>Script</th><th>Genre</th><th>Coverage</th><th>Status</th><th className="r">Price</th><th className="r">Needs</th></tr></thead>
           <tbody>
-            {(save.projects ?? []).map((p) => (
-              <tr key={p.planId} className="link ownplan" onClick={() => open(p)}>
-                <td><PosterThumb db={ctx.db} poster={posterOfScript(ctx.db, p.pitch.script)} film={drawnScript(p.pitch.script, save.date.year, save.studioId)} /><b>{p.pitch.script.title}</b><div className="sub">{p.pitch.script.logline}</div></td>
-                <td>{genre(p.pitch.script.genre)}</td><td><b>{p.pitch.coverage}</b></td>
-                <td>{p.paid ? 'Won from a rival' : 'Our own'}, planned for {dateLabel(p.release)} <button className="h-btn small" onClick={(e) => { e.stopPropagation(); g.pass(p.planId); }} title="Let this film go">Pass</button></td>
-                <td className="r">{p.paid ? 'paid' : money(p.price)}</td><td className="r">{money(p.budgetNeeded)}</td>
+            {(save.commissions ?? []).map((c) => (
+              <tr key={c.id}>
+                <td><b>{c.title ?? 'Untitled'}</b><div className="sub">Being written. {commissionLine(ctx, save, c)}</div></td><td>{genre(c.genre)}</td><td>—</td>
+                <td>Arrives {dateLabel(fromAbsWeek(c.due))}, {Math.max(1, c.due - now)} wk{c.director && <> · for <PersonLink id={c.director.id} /></>}</td>
+                <td className="r">{money(c.fee)} paid</td><td className="r">{c.scope}</td>
               </tr>
             ))}
             {save.development.map((h) => (
@@ -112,11 +111,12 @@ export function Projects() {
                 <td className="r">paid</td><td className="r">{money(h.budgetNeeded)}</td>
               </tr>
             ))}
-            {(save.commissions ?? []).map((c) => (
-              <tr key={c.id}>
-                <td><b>{c.title ?? 'Untitled'}</b><div className="sub">Being written. {commissionLine(ctx, save, c)}</div></td><td>{genre(c.genre)}</td><td>—</td>
-                <td>Arrives {dateLabel(fromAbsWeek(c.due))}, {Math.max(1, c.due - now)} wk{c.director && <> · for <PersonLink id={c.director.id} /></>}</td>
-                <td className="r">{money(c.fee)} paid</td><td className="r">{c.scope}</td>
+            {(save.projects ?? []).map((p) => (
+              <tr key={p.planId} className="link ownplan" onClick={() => open(p)}>
+                <td><PosterThumb db={ctx.db} poster={posterOfScript(ctx.db, p.pitch.script)} film={drawnScript(p.pitch.script, save.date.year, save.studioId)} /><b>{p.pitch.script.title}</b><div className="sub">{p.pitch.script.logline}</div></td>
+                <td>{genre(p.pitch.script.genre)}</td><td><b>{p.pitch.coverage}</b></td>
+                <td>{p.paid ? 'Won from a rival' : 'Our own'}, planned for {dateLabel(p.release)} <button className="h-btn small" onClick={(e) => { e.stopPropagation(); g.pass(p.planId); }} title="Let this film go">Pass</button></td>
+                <td className="r">{p.paid ? 'paid' : money(p.price)}</td><td className="r">{money(p.budgetNeeded)}</td>
               </tr>
             ))}
             {save.desk.offers.map((o) => (

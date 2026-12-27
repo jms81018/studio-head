@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   absWeek, characterLock, characterPool, characterProfile, commissionLine, commissionProblems, commissionQuote, fromAbsWeek, isWorking, MOST_CHARACTERS, rightsDealsOn, rightsNote, studioFocus,
   SUBJECT_KINDS, subjectKinds, titleIdeas, type CharacterProfile, type Commission, type CommissionRequest, type CommissionScope, type SimContext, type SubjectKind,
@@ -90,6 +90,10 @@ export function CommissionDesk() {
     if (made) setDone(made);
   };
   const again = () => { setDone(null); setChars([]); setTitle(''); setKind(''); setRush(''); setDeal(''); };
+
+  // Commission pressed again: a fresh page, not the last order's receipt.
+  const view = useRef(g.view);
+  useEffect(() => { if (g.view !== view.current) { view.current = g.view; setDone(null); setChars([]); setTitle(''); setKind(''); setRush(''); setDeal(''); } }, [g.view]);
 
   if (done) return (
     <div className="h-greenlight">

@@ -48,6 +48,10 @@ describe('importer: reading an infobox', () => {
     expect(releaseDate('{{film date|2008|May|2}}')).toEqual({ year: 2008, month: 5, day: 2 });
     expect(releaseDate('{{Film date|2008|1|19|[[Some Festival|Festival]]|2008|8|1}}')).toEqual({ year: 2008, month: 8, day: 1 });
     expect(releaseDate('2008')).toBeUndefined();
+    // A territory on a line of its own belongs to its neighbour.
+    const by = (d: string) => parseInfobox(`{{Infobox film\n| distributor = ${d}\n| released = x\n}}`).distributors;
+    expect(by('{{Plainlist|\n* [[Bluebell Pictures]]<br>(United States and Canada)\n* [[Overseas Films]] (International)\n}}')).toEqual(['Bluebell Pictures']);
+    expect(by('North America:<br>Bluebell Pictures<br>International:<br>Overseas Films')).toEqual(['Bluebell Pictures']);
     expect(parseInfobox('no infobox here')).toEqual({ starring: [], distributors: [] });
   });
   it('ignores notes to editors, footnotes and rentals when it reads a gross', () => {

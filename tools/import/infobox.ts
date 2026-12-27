@@ -76,8 +76,16 @@ export function credited(raw: string): { title: string; plain: boolean }[] {
 /** Names in a list field: links, or plain text split on breaks and bullets. A note such as "(United States)" is dropped. */
 export function names(raw: string): string[] {
   const s = clean(raw);
-  const items = s.replace(/\{\{(?:plainlist|ubl|unbulleted list|plain list|hlist)\s*\|?/gi, '\n').replace(/\{\{(?:small|nowrap)\s*\|/gi, '').replace(/\}\}/g, '\n').replace(/\[\[(?:[^\]|]*\|)?([^\]]+)\]\]/g, '$1')
+  const split = s.replace(/\{\{(?:plainlist|ubl|unbulleted list|plain list|hlist)\s*\|?/gi, '\n').replace(/\{\{(?:small|nowrap)\s*\|/gi, '').replace(/\}\}/g, '\n').replace(/\[\[(?:[^\]|]*\|)?([^\]]+)\]\]/g, '$1')
     .split(/<br\s*\/?>|\n|\*|\|/i).map((x) => x.replace(/<[^>]+>/g, '').replace(/'''?/g, '').trim()).filter((x) => x && !/[{}=[\]]/.test(x));
+  // A territory on a line of its own belongs to its neighbour: "(United States)" to the name before it, "North America:" to the one after.
+  const items: string[] = [];
+  let label = '';
+  for (const x of split) {
+    if (/^\(.*\)$/.test(x)) { if (items.length) items[items.length - 1] += ` ${x}`; }
+    else if (/:$/.test(x)) label = ` (${x.slice(0, -1)})`;
+    else { items.push(x + label); label = ''; }
+  }
   // Distribution split by territory: keep the American one when it is marked.
   const us = items.filter((x) => /united states|north america|\bU\.?S\.?A?\b|domestic/i.test(x));
   return (us.length ? us : items).map((x) => x.replace(/\s*\(.*$/, '').trim()).filter((x) => x.length > 1 && x.length < 60 && !/^\(/.test(x));

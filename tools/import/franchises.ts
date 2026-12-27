@@ -61,15 +61,18 @@ export function castLines(text: string): CastLine[] {
     const m = /^[\s*;|:]*(.+?)\s+as\s+(.+)$/.exec(clean(l));
     if (!m || m[1]!.length > 50) return [];
     // What comes after a colon or a full stop describes the part.
-    return [{ name: m[1]!.replace(/\s*\(.*\)$/, ''), as: m[2]!.split(/:\s|\.\s|\s[–—]\s|, (?:a|an|the|who|whose)\s/i)[0]!.trim() }];
+    return [{ name: m[1]!.replace(/\s*\(.*\)$/, '').replace(/\s+(?:reprises|returns|reprising|portrays|plays|voices)\b.*$/, ''), as: m[2]!.split(/:|\.\s|\s[–—]\s|, (?:a|an|the|who|whose)\s/i)[0]!.trim() }];
   });
 }
 const YOUNG = /\b(young|younger|teen|teenage|child|baby|boy|girl|year old|toddler|infant)\b/;
 /** Whoever a cast list has in the part, leaving out flashback children. */
-export function playerOf(lines: readonly CastLine[], c: Pick<Who, 'name' | 'aliases'>): string | undefined {
-  const names = [c.name, ...c.aliases].map(plain).filter((n) => n.length > 1);
-  const fits = (l: CastLine) => { const as = ` ${plain(l.as)} `; return !YOUNG.test(as) && names.some((n) => as.includes(` ${n} `)); };
-  return lines.find(fits)?.name;
+export function playerOf(lines: readonly CastLine[], c: Pick<Who, 'name' | 'aliases'>, others: readonly Pick<Who, 'name' | 'aliases'>[] = [], before: ReadonlySet<string> = new Set()): string | undefined {
+  const match = (as: string, w: Pick<Who, 'name' | 'aliases'>) => Math.max(0, ...[w.name, ...w.aliases].map(plain).filter((n) => n.length > 1 && as.replaceAll(` ${n} s `, ' ').includes(` ${n} `)).map((n) => n.length));
+  // A shared surname goes to whoever the line names more fully.
+  const fits = (l: CastLine) => { const as = ` ${plain(l.as)} `, mine = match(as, c); return !YOUNG.test(as) && mine > 0 && !others.some((o) => o !== c && match(as, o) > mine); };
+  const all = lines.filter(fits);
+  // Somebody who played them before comes ahead of a passing joke or a double.
+  return (all.find((l) => before.has(l.name)) ?? all[0])?.name;
 }
 
 /** Links to other languages at the foot of an article, as they were kept before 2013: "[[fr:Exemple]]". */
@@ -126,9 +129,11 @@ export async function franchises(net: Net, file: FranchiseFile, o: FranchiseInpu
       seen.add(key); people.push(key);
       const playedBy: { filmId: string; name: string }[] = [];
       let best = 0, lead = false;
-      for (const f of films) {
-        const who = playerOf(cast.get(f.id) ?? [], c), rec = inGame.get(f.id);
+      const before = new Set<string>();
+      for (const f of [...films].sort((a, b) => a.year - b.year || a.month - b.month)) {
+        const who = playerOf(cast.get(f.id) ?? [], c, w.characters, before), rec = inGame.get(f.id);
         if (!who) continue;
+        before.add(who);
         const billed = (cast.get(f.id) ?? []).findIndex((l) => l.name === who);
         if (f.year < o.startYear && f.year >= o.startYear - 10) { best = Math.max(best, o.toStart(f.worldwide ?? f.domestic ?? 0, f.year)); if (billed <= 1) lead = true; }
         if (!rec) continue;

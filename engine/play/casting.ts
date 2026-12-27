@@ -36,6 +36,10 @@ export interface CastingDraft {
   spent: number;
 }
 
+/** "Mrs. Hale" is a woman and "Mr. Hale" a man, even where the part could be anyone's: the casting director reads the name. */
+const titled = (name: string): 'female' | 'male' | undefined => (/^(Mrs|Ms|Miss|Lady|Aunt|Sister)\b/.test(name) ? 'female' : /^(Mr|Sir|Lord|Uncle|Father)\b/.test(name) ? 'male' : undefined);
+const misread = (o: ActorOption, part: Part): number => { const t = titled(part.character.name); return t && o.actor.gender !== t && o.actor.gender !== 'nonbinary' ? 40 : 0; };
+
 /** Extra points for someone in a part, on top of fit and looks. */
 type Taste = (o: ActorOption, part: Part) => number;
 
@@ -60,7 +64,7 @@ function pick(ctx: SimContext, parts: readonly Part[], options: readonly ActorOp
         if (partProblem(ctx, o, part)) continue;
         const suit = characterSuit(ctx, o.actor, part.character, year);
         // Someone near the part's age and type, even while that is only for show.
-        const looks = -Math.min(12, suit.ageGap) - (suit.rewrite ? 6 : 0) + (suit.type ? 3 : 0);
+        const looks = -Math.min(12, suit.ageGap) - (suit.rewrite ? 6 : 0) - misread(o, part) + (suit.type ? 3 : 0);
         const star = taste ? taste(o, part) : isLeadRole(part.role) ? value * ((o.stats.draw ?? 0) - 50) * (part.role === 'co_lead' ? 0.5 : 1) : 0;
         list.push({ o, score: w[part.role] * (o.fit + looks + star), fee: partFee(ctx, o, part, parts) });
       }
@@ -100,7 +104,7 @@ export function castInStyle(
     // Written for a woman, a man, or someone young: offer that, and anyone else only when nobody is left. The player can still
     // cast against it by hand.
     const suit = characterSuit(ctx, o.actor, part.character, date.year);
-    const wrong = (suit.rewrite ? 200 : 0) + Math.min(30, suit.ageGap);
+    const wrong = (suit.rewrite || misread(o, part) ? 200 : 0) + Math.min(30, suit.ageGap);
     return fame - extravagant - tooBig - wrong + st.perYear * Math.max(0, st.youngAge - o.age) + st.upside * Math.max(0, o.fit - draw) - f.repeatPenalty * (seen.get(o.actor.id) ?? 0);
   };
   const parts = scriptParts(ctx, script);

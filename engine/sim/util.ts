@@ -23,5 +23,5 @@ export function keyframes(frames: Record<string, number>, x: number): number {
 
 /** Fill {placeholders} in a template. Unknown keys are left as-is. */
 export function fill(template: string, vars: Record<string, string>): string {
-  return template.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
+  return template.replace(/\b([Aa]) (?=\{genre\})/g, (m, a: string) => (/^[aeiou]/i.test(vars.genre ?? '') ? `${a}n ` : m)).replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
 }

@@ -69,7 +69,10 @@ export function titleIdeas(ctx: SimContext, play: PlaySave, w: Films, s: Subject
   if (last) { const { base, n } = numbered(last.title.split(': ')[0]!); for (let k = n + 1; k < n + 5; k++) follow.push(`${base} ${k}`); }
   const fill = (t: string) => t.replaceAll('{a}', names[0]!).replaceAll('{b}', names[1] ?? names[0]!).replaceAll('{world}', poolCharacter(ctx, play, s.characters[0]!)?.source?.name ?? names[0]!);
   const kind = s.characters.length > 1 && s.kind !== 'crossover' ? 'team_up' : s.kind;
-  const ideas = [...follow, ...list(ctx.db, `titles.about.${kind}`).map(fill), `${names[0]} Returns`].map((t) => t.replace(/\b(The|A) (The|A) /g, '$1 '));
+  // Nobody returns, or is alone again, before their first film.
+  const before = s.characters.length > 1 || !!lastFilmWith(ctx, play, w, s.characters);
+  const ideas = [...follow, ...list(ctx.db, `titles.about.${kind}`).map(fill), `${names[0]} Returns`].map((t) => t.replace(/\b(The|A) (The|A) /g, '$1 ')).filter((t) => before || !/\b(returns?|again|rises|last|final)\b/i.test(t));
+  if (!before) ideas.unshift(names[0]!);
   return [...new Set(ideas)].filter((t) => !used.has(plain(t)));
 }
 

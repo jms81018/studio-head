@@ -66,6 +66,17 @@ describe('known characters from the importer', () => {
   });
 });
 
+describe('a shared surname', () => {
+  it('belongs to whoever the line names more fully', () => {
+    const lines = [{ name: 'Ada Quill', as: 'Betsy Soot' }, { name: 'Rolf Hane', as: 'General Soot' }], old = { name: 'Ashen Soot', aliases: ['Soot'] }, betsy = { name: 'Betsy Soot', aliases: [] };
+    expect(playerOf(lines, old, [old, betsy])).toBe('Rolf Hane');
+    expect(playerOf(lines, betsy, [old, betsy])).toBe('Ada Quill');
+    expect(playerOf([{ name: 'Kit Vane', as: "Soot's son" }], old, [old, betsy])).toBeUndefined();
+    expect(playerOf([{ name: 'Rolf Hane', as: "Ashen Soot, captain. Soot's crew follows" }], old, [old, betsy])).toBe('Rolf Hane');
+    expect(playerOf([{ name: 'Joke Cameo', as: 'Ashen Soot' }, { name: 'Rolf Hane', as: 'Ashen Soot' }], old, [old], new Set(['Rolf Hane']))).toBe('Rolf Hane');
+  });
+});
+
 describe('pages that only list meanings of a name', () => {
   it('lead on to the character among them', () => {
     expect(listedCharacter("'''Soot''' may refer to:\n* [[Soot]], a powder\n* [[Soot (Moth Comics)]]", 'Soot')).toBe('Soot (Moth Comics)');
