@@ -18,7 +18,7 @@ tracked file holds imported records.
 5. Change numbers in the game's Database editor, not in the mod's files: a rerun rewrites the files, while the editor's
    changes live in their own mod and load on top.
 
-Options: `--start 2008`, `--actors 500`, `--directors 61`, `--executives 80`, `--out <folder>`.
+Options: `--start 2008`, `--actors 640`, `--directors 75`, `--executives 80`, `--out <folder>`.
 
 ## Sources
 
@@ -193,7 +193,7 @@ the file the mod has no awards season.
 ## Characters and franchises
 
 `Importer/franchises.json` is optional: which characters and franchises exist, and who held the film rights at the start. You write it, because the open sources
-don't keep rights in a usable form; the importer names none itself. Without it, the mod has no known characters.
+don't keep rights in a usable form; the importer names none itself. Without it, the mod has no known characters. In `always-include.txt`, a line can be a Wikidata number with a note, such as `Q123  # Ada Quill`.
 
 ```json
 { "holders": [{ "key": "moth", "name": "Moth Books", "kind": "publisher", "temperament": "mercenary" }],
@@ -218,7 +218,7 @@ don't keep rights in a usable form; the importer names none itself. Without it, 
   rival makes one.
 - `reality.json` holds published grosses, and openings for films that opened at number one. Nothing in it is estimated, and only the
   Timeline tab reads it.
-- **Their directors.** A director who isn't among the 61 but made a film before the start is rated on that record with the measures above, against the 61, whose
+- **Their directors.** A director who isn't among the 75 but made a film before the start is rated on that record with the measures above, against the 61, whose
   own numbers don't change. A short record is pulled toward an ordinary director (half at two films), and with one film it is flagged as
   estimated. They come with their own planned films (`attachedTo`) and can't be hired for others. A first-time director is left as a name, and the game gives them ordinary numbers in each save.
 - Cast members who weren't adults the year before release, or whose age is unknown, are left out.

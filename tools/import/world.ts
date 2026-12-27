@@ -31,8 +31,8 @@ import { fetchShows, seasonRatings, showPeople, television, type TvSettings } fr
 import { keyframes } from '../../engine/sim/util';
 
 const START = Number(arg('start') ?? 2008);
-const ACTORS = Number(arg('actors') ?? 500);
-const DIRECTORS = Number(arg('directors') ?? 61);
+const ACTORS = Number(arg('actors') ?? 640);
+const DIRECTORS = Number(arg('directors') ?? 75);
 const STUDIOS = 18;
 /** New people a year, keeping the working pool about level (docs/importer.md). */
 const NEW_ACTORS = Number(arg('new-actors') ?? 15);

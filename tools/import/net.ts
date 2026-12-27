@@ -86,14 +86,17 @@ export class Net {
       text = raw.query.pages[0]?.revisions?.[0]?.slots.main.content ?? '';
       this.save(file, text);
     }
-    const to = /^\s*#REDIRECT:?\s*\[\[([^\]|#]+)/i.exec(text)?.[1]?.trim();
+    const to = /^\s*#REDIRECT:?\s*\[\[([^\]|#]+)/i.exec(text)?.[1]?.trim() ?? listedCharacter(text, title);
     return to && hops ? this.pageAsOf(to, day, hops - 1) : text;
   }
 
   /** Whole Wikipedia articles (lists and tables): title asked for → wikitext, '' when there is no such page. */
   async articles(titles: readonly string[]): Promise<Map<string, string>> {
     const out = new Map<string, string>();
-    for (const part of chunks(titles, 10)) {
+    // Kept page by page, so a longer list only downloads what is new. Batches kept by older versions are still used.
+    const one = (t: string) => this.file(`page:${t}`);
+    const left = titles.filter((t) => { if (!existsSync(one(t))) return true; out.set(t, gunzipSync(readFileSync(one(t))).toString('utf8')); this.cached++; return false; });
+    for (const part of chunks(left, 10)) {
       const params = new URLSearchParams({ action: 'query', titles: part.join('|'), prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', format: 'json', formatversion: '2', maxlag: '5' });
       const key = `pages:${part.join('|')}`;
       const have = existsSync(this.file(key));
@@ -102,7 +105,7 @@ export class Net {
       const q = (JSON.parse(raw) as { query: { pages: { title: string; revisions?: { slots: { main: { content: string } } }[] }[]; redirects?: { from: string; to: string }[] } }).query;
       const text = new Map(q.pages.map((x) => [x.title, x.revisions?.[0]?.slots.main.content ?? '']));
       const to = new Map((q.redirects ?? []).map((r) => [r.from, r.to]));
-      for (const t of part) out.set(t, text.get(to.get(t) ?? t) ?? '');
+      for (const t of part) { out.set(t, text.get(to.get(t) ?? t) ?? ''); this.save(one(t), out.get(t)!); }
     }
     return out;
   }
@@ -201,4 +204,11 @@ export function buckets(ids: readonly string[], n: number): string[][] {
   const out: string[][] = Array.from({ length: count }, () => []);
   for (const id of [...new Set(ids)].sort()) out[parseInt(createHash('sha1').update(id).digest('hex').slice(0, 8), 16) % count]!.push(id);
   return out.filter((b) => b.length);
+}
+
+/** On a page that only lists meanings of a name ("X may refer to"): the page of the character among them. */
+export function listedCharacter(text: string, title: string): string | undefined {
+  if (!/\bmay (?:also )?(?:refer to|mean)\b/i.test(text.slice(0, 400)) && !/\{\{(?:disambig(?:uation)?|disamb|hndis|geodis)\s*[|}]/i.test(text)) return undefined;
+  const links = [...text.matchAll(/\[\[([^\]|#]+)/g)].map((m) => m[1]!.trim()).filter((l) => l !== title);
+  return links.find((l) => /\((?:[^)]*\b)?(?:comics|character)\)$/i.test(l)) ?? links.find((l) => /\((?:[^)]*\b)?(?:film|movie|series|novel)\)$/i.test(l));
 }

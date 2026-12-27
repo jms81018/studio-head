@@ -49,7 +49,7 @@ export function readSettings(folder: string): Settings {
   let lines: string[] = [];
   if (!existsSync(alwaysFile)) warnings.push(`always-include.txt is MISSING. Looked for: ${alwaysFile}. ${nobody}${rename('always-include.txt')}`);
   else {
-    lines = readText(alwaysFile).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+    lines = readText(alwaysFile).split(/\r?\n/).map((l) => l.replace(/\s+#.*$/, '').trim()).filter((l) => l && !l.startsWith('#'));
     if (!lines.length) warnings.push(`always-include.txt has NO NAMES in it: ${alwaysFile}. ${nobody}${rename('always-include.txt')}`);
   }
   return { studios, lines, warnings };

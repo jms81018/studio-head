@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Film, PlannedFilm } from '../engine';
 import { castLines, filmsOfWork, franchises, languagesIn, playerOf, popularityOf, readFranchises } from '../tools/import/franchises';
-import type { Net } from '../tools/import/net';
+import { listedCharacter, type Net } from '../tools/import/net';
 import type { SourceFilm } from '../tools/import/sources';
 
 const PAGE = `Intro.
@@ -63,5 +63,12 @@ describe('known characters from the importer', () => {
     expect(r.rights).toMatchObject([{ studioId: 'p:studio.big', exclusive: false, confidence: 'sourced' }]);
     expect(r.properties.map((p) => p.holderId)).toEqual(['p:holder.moth', 'p:studio.big']);
     expect(r.notes.join()).toMatch(/Gone Studio isn't a studio.*Lone Film: the owner isn't certain.*Orphan: left out/s);
+  });
+});
+
+describe('pages that only list meanings of a name', () => {
+  it('lead on to the character among them', () => {
+    expect(listedCharacter("'''Soot''' may refer to:\n* [[Soot]], a powder\n* [[Soot (Moth Comics)]]", 'Soot')).toBe('Soot (Moth Comics)');
+    expect(listedCharacter("'''Soot''' is a villain, seen in [[Ash (comics)]]. The name may refer to coal.".padStart(600), 'Soot')).toBeUndefined();
   });
 });
