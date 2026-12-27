@@ -1,5 +1,5 @@
 import { RatingsTable, ShowsPage } from './Shows';
-import { ceremonyNow, playContext as tvCtx, rivalTvOn } from '../../../engine';
+import { commissionLine, ceremonyNow, playContext as tvCtx, rivalTvOn } from '../../../engine';
 import { DealsPage } from './Deals';
 import { CharactersPage } from './Characters';
 import { UniversePage } from './Universe';
@@ -458,7 +458,7 @@ function OurFilms({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
               );
             })}
             {(save.commissions ?? []).map((c) => (
-              <tr key={c.id} className="writing"><td><b>Being written</b><div className="sub">{ctx.db.genres[c.genre]?.name}, {c.scope}{c.director ? `, for ${personName(ctx.db.directors[c.director.id]!)}` : ''}</div></td><td>development</td><td className="sub">Due in about {Math.max(1, c.due - now)} wk</td><td /><td /><td /><td className="r">{money(c.fee)}</td></tr>
+              <tr key={c.id} className="writing"><td><b>{c.title ?? 'Untitled script'}</b><div className="sub">{commissionLine(ctx, save, c)}</div></td><td>being written</td><td className="sub">Arrives in {Math.max(1, c.due - now)} wk</td><td>{dateLabel(fromAbsWeek(c.due))}</td><td /><td /><td className="r">{money(c.fee)}</td></tr>
             ))}
             {[...save.films].sort((a, b) => absWeek(b.release) - absWeek(a.release)).slice(0, 8).map((f, i) => (
               <tr key={f.id ?? i} className={f.id ? 'link done' : ''} onClick={() => f.id && g.setView({ kind: 'results', filmId: f.id })}><td><b>{f.title}</b><div className="sub">{ctx.db.genres[f.genre]?.name}</div></td><td>finished</td><td className="sub">{money(f.worldwide)} worldwide</td><td>{dateLabel(f.release)}</td><td colSpan={2} className={f.profit >= 0 ? 'good' : 'bad'}>{f.verdict}, {money(f.profit)}</td><td className="r">{money(f.cost)}</td></tr>

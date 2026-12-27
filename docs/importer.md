@@ -190,6 +190,26 @@ Written to `networks.json` and `shows.json` in the mod. Television itself is swi
 copies it into the mod and names none itself. It always sets `past: false`, so no winner is made up for the years before the start. Without
 the file the mod has no awards season.
 
+## Characters and franchises
+
+`Importer/franchises.json` is optional: which characters and franchises exist, and who held the film rights at the start. You write it, because the open sources
+don't keep rights in a usable form; the importer names none itself. Without it, the mod has no known characters.
+
+```json
+{ "holders": [{ "key": "moth", "name": "Moth Books", "kind": "publisher", "temperament": "mercenary" }],
+  "works": [{ "name": "Moth Knight", "kind": "comic_series", "holder": "moth", "firstYear": 1950, "genres": ["action", "fantasy"],
+    "series": ["Moth Knight film series"], "films": ["Moth Knight Begins (2004)"],
+    "rights": [{ "studio": "Big Studio", "from": 1999, "until": 2012, "source": "The article it comes from" }],
+    "characters": [{ "name": "Moth Knight", "type": "hero", "gender": "male", "ages": [25, 45], "traits": ["brooding"], "aliases": ["Ed Lamb"], "article": "Moth Knight" }] }] }
+```
+
+- `holder` is a holder's key, or a studio's name when the studio owns it. Left out, it is the studio that released the last film, marked as unsure.
+- `rights` can say `"exclusive": false` (the owner still licenses to others), `"kind": "distribution"`, `"useItOrLoseItYears"` and `"unclear": true`.
+- `series` are series as Wikidata names them; `films` single titles. From those films' cast lists on Wikipedia the importer reads who played whom. Flashback children are left out.
+- **Popularity is an estimate** for the month the game opens: 22 + 14 × ln(1 + Wikipedia languages covering the character then), plus up to 14 points for the best takings of
+  their films in the ten years before (40% of that when they weren't among the first two billed), between 15 and 92. `"languages": 40` skips looking the number up.
+- Everything unsure is listed in `Importer/franchises-report.txt`.
+
 ## Planned films and producing companies
 
 - The three years from the start are written to `planned_films.json`: title, studio, date, genre, budget, rating, director and the first

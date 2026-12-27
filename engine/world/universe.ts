@@ -36,14 +36,13 @@ export function universeConfig(cfg: BalanceConfig, u: UniverseRules | undefined)
   };
 }
 
-/** The base game's own systems, switched off unless this universe asks for them. */
+/** The base game's own systems, switched off unless this universe asks for them, and the ones only a universe that asks gets. */
 function withoutBaseSystems(cfg: BalanceConfig, u: UniverseRules): BalanceConfig {
-  const paths = Object.entries(cfg.universes.systems).filter(([name]) => !u.systems?.includes(name)).flatMap(([, p]) => p);
+  const asked = (names: Record<string, string[]>, want: boolean) => Object.entries(names).filter(([name]) => !!u.systems?.includes(name) === want).flatMap(([, p]) => p);
   let out = cfg as unknown as Record<string, unknown>;
-  for (const path of paths) {
-    const set = (o: Record<string, unknown>, [k, ...rest]: string[]): Record<string, unknown> => ({ ...o, [k!]: rest.length ? set(o[k!] as Record<string, unknown>, rest) : false });
-    out = set(out, path.split('.'));
-  }
+  const set = (o: Record<string, unknown>, [k, ...rest]: string[], v: boolean): Record<string, unknown> => ({ ...o, [k!]: rest.length ? set(o[k!] as Record<string, unknown>, rest, v) : v });
+  for (const path of asked(cfg.universes.systems, false)) out = set(out, path.split('.'), false);
+  for (const path of asked(cfg.universes.extra, true)) out = set(out, path.split('.'), true);
   return out as unknown as BalanceConfig;
 }
 

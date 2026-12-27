@@ -109,7 +109,9 @@ A pack with a `universe` block replaces the base universe instead of adding to i
 - `inventNewcomers`: `false` means only the pack's own people arrive, in their `debutYear`.
 - `rollHidden`: hidden traits left at exactly 50 are rolled for each save; any other value is kept.
 - `systems`: features that are on in the base game but stay off in another universe unless it asks for them, because they were balanced for the base game:
-  any of `"cofinance"`, `"production_depth"`, `"festivals"` (bring your own `festivals.json`) and `"known_characters"` (buying rights, and what famous characters sell).
+  any of `"cofinance"`, `"production_depth"`, `"festivals"` (bring your own `festivals.json`) and `"known_characters"` (buying rights, and what famous characters sell). Three more are off in the base game and on only for a pack that names them:
+  `"shared_characters"` (films and shows with the same characters help or hurt each other), `"rights_market"` (rivals buy rights, and studios lend, share and sell theirs) and
+  `"planned_films"` (the pack's own upcoming films, below).
 - `scarceStars`: `{ "above": 50, "keep": 0.5, "fees": 0.6 }` makes big names rarer in games that ask for it (Hard, or "Stars: scarce" in Custom settings): fame and director
   skill above 50 count half, and actors' fees are 40% lower. Left out, an `"opening_led"` pack that starts in 2008 uses the numbers in `balance.json`; any other pack has no such choice.
 - `tone`: how the game writes about the pack's people. `"neutral"` (used when it is left out) is for real people: headlines,
@@ -559,7 +561,7 @@ Only the 1980s skin exists so far; the `trend`, `email` and `tracker` panel styl
 ### Planned films (`planned_films.json`)
 
 A universe's own upcoming releases. In every year the file covers, rival studios release these instead of invented films; other
-years are generated as usual. **Switched off for now** (`boxOffice.plannedFilms.enabled` in `balance.json`), and new games only.
+years are generated as usual. Off unless the pack's `universe.systems` names `"planned_films"`, and new games only.
 
 ```json
 [{ "id": "mypack:film.next_one", "title": "The Next One", "studioId": "mypack:studio.big", "year": 2009, "week": 20,
@@ -579,6 +581,7 @@ years are generated as usual. **Switched off for now** (`boxOffice.plannedFilms.
   - A script's quality is rolled per save. `own.scriptShift` makes these films as good on average as when a rival makes them.
   - `budget` covers the people as well: the fees come out of it, but at least 60% goes on production. The film's size
     is still the whole budget's, as for a rival's film (`needShare` on the script).
+- `propertyId` names the work a film is made from, and `characterId` on a credit who they play. If somebody else gets the film rights, a film that hasn't started shooting stops.
 - Credits without a `personId` may give `gender` and `birthYear`. On the player's films such people can be kept but never hired for
   another film. Their abilities are unknown, so each save gives them an ordinary working person's.
 - Films change hands (`boxOffice.plannedFilms.market`, `engine/play/market.ts`):
@@ -633,6 +636,9 @@ both `titles.place` (common places, which get "the": *Escape from the Island*) a
 and in one year's rival releases, re-roll to avoid reusing a word, so bigger lists mean fewer odd
 combinations. Keep titles original: no real film titles or close copies. `titles.taken` lists titles real films use
 (without "The"); when one comes up, a phrase from `titles.twist` is added (*The Verdict at Low Tide*).
+
+Titles for scripts about known characters are the lists `about.solo`, `about.sequel`, `about.reboot`, `about.team_up` and `about.crossover`. `{a}` and `{b}` are the first two
+characters and `{world}` where the first comes from. The same keys in `loglines.json` give the one-line summary, where `{names}` is everyone.
 
 ## Where mods go
 
@@ -819,6 +825,7 @@ Who may film a character comes from three places: the property's `holderId`, its
 - `media`: `film`, `television`, `animation`, `games`, `merchandise`. Only `film` is used in play so far; the map shows the rest.
 - `kind`: `owned`, `license`, `option`, `shared`, `distribution` (releases films but can't make them).
 - `characters`: only these. Empty means the whole property.
+- `exclusive`: `false` when the owner still licenses the work to others. Left out: nobody else can have it while this lasts.
 - `useItOrLoseItYears`: the rights go back unless a film starts shooting within that many years of the last one.
 - `confidence`: `unclear` shows a "?" on the map.
 

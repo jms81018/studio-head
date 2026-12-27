@@ -4,10 +4,11 @@
  * Both on in the base game (owner): rights.deals.enabled and characters.pull.enabled.
  */
 import { absWeek } from '../ai/bots';
-import type { Property, RightsHolder } from '../model/entities';
+import type { PlannedFilm, Property, RightsHolder } from '../model/entities';
 import type { CastSlot } from '../model/production';
 import type { FilmResult } from '../sim/film';
 import type { SimContext } from '../sim/quality';
+import { ownsPlanned } from '../sim/background';
 import { budgetNeeded } from '../sim/quality';
 import { clamp } from '../sim/util';
 import type { SaveWorld } from '../save/save';
@@ -91,7 +92,7 @@ const talksOn = (play: PlaySave, id: string) => play.rightsTalks?.find((t) => t.
 /** A studio with rights of its own to this work that would share them: the owner, or whoever holds the film rights. */
 export function sharer(ctx: SimContext, play: PlaySave, p: Property): string | undefined {
   if (!ctx.cfg.rights.sharing.enabled || !rightsMarketOn(ctx, play) || p.holderId === play.studioId) return undefined;
-  return filmGrants(ctx, play, p.id).find((g) => g.studioId !== play.studioId)?.studioId ?? (ctx.db.studios[p.holderId] ? p.holderId : undefined);
+  return filmGrants(ctx, play, p.id).find((g) => !g.open && g.studioId !== play.studioId)?.studioId ?? (ctx.db.studios[p.holderId] ? p.holderId : undefined);
 }
 /** Another studio parts with a work of its own only after a flop, or when it has done nothing with it for a while. */
 const wouldSell = (ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'> | undefined, p: Property): boolean => { const l = studioLends(ctx, play, world, p); return 'factor' in l && l.factor === ctx.cfg.rights.rivals.eager; };
@@ -125,7 +126,7 @@ function buyProblem(ctx: SimContext, play: PlaySave, p: Property, world?: Pick<S
   if (!p.characters.length) return 'There is nobody in it to film yet.';
   const grants = filmGrants(ctx, play, p.id);
   if (grants.some((g) => g.studioId === play.studioId && g.kind === 'owned')) return 'We own the film rights.';
-  const other = grants.find((g) => g.studioId !== play.studioId && g.studioId !== p.holderId);
+  const other = grants.find((g) => !g.open && g.studioId !== play.studioId && g.studioId !== p.holderId);
   if (other) return `${ctx.db.studios[other.studioId]?.name ?? 'Another studio'} has the film rights.`;
   if (holder && holderView(ctx, play, holder.id).score < ctx.cfg.rights.deals.attitude.refuse) return `${holder.name} won’t deal with us after the last ones.`;
   const cool = talksOn(play, p.id)?.coolUntil;
@@ -159,6 +160,19 @@ export function useShowGrants(ctx: SimContext, play: PlaySave, showId: string, c
 }
 
 export interface RightsAnswer { says: 'yes' | 'bidding' | 'price' | 'not_for_sale' | 'gone'; text: string; ask?: number; left: number }
+/** Weeks before opening from which a rival's film is too far along to stop. */
+const TOO_LATE = 45;
+/** Rivals' planned films of a work that hasn't started shooting stop while its film rights are ours. */
+export const stoodDown = (ctx: SimContext, play: PlaySave, propertyId: string, until?: number): PlannedFilm[] => {
+  const now = absWeek(play.date), gone = new Set(play.taken ?? []);
+  return !play.planned ? [] : Object.values(ctx.db.planned_films).filter((f) => f.propertyId === propertyId && !gone.has(f.id) && !ownsPlanned(ctx.db, play.studioId, f) && absWeek({ year: f.year, week: f.week }) > now + TOO_LATE && (until === undefined || f.year <= until));
+};
+function standDown(ctx: SimContext, play: PlaySave, propertyId: string, until?: number): void {
+  const off = stoodDown(ctx, play, propertyId, until);
+  if (!off.length) return;
+  play.taken = [...(play.taken ?? []), ...off.map((f) => f.id)];
+  play.decisions = [...(play.decisions ?? []), ...off.map((f) => ({ week: absWeek(play.date), by: 'you' as const, do: 'cancel' as const, filmId: f.id, title: f.title, was: ctx.db.studios[f.studioId]?.shortName ?? '' }))];
+}
 /** The rights change hands and the fee is paid. Changes `play`. */
 function sign(ctx: SimContext, play: PlaySave, t: RightsTerms & { propertyId: string; share?: number; with?: string }): BoughtGrant {
   const grant: BoughtGrant = {
@@ -169,6 +183,7 @@ function sign(ctx: SimContext, play: PlaySave, t: RightsTerms & { propertyId: st
   // Bought from a studio, the work itself changes hands.
   if (t.kind === 'owned' && ctx.db.studios[ctx.db.properties[t.propertyId]!.holderId]) changeOwner(ctx.db, play, t.propertyId, play.studioId, 'you');
   else play.grants = [...(play.grants ?? []), grant];
+  if (t.kind === 'license' || t.kind === 'owned') standDown(ctx, play, t.propertyId, grant.until);
   pay(play, t.fee);
   return grant;
 }
@@ -197,8 +212,10 @@ export function offerForRights(ctx: SimContext, src: PlaySave, world: Pick<SaveW
       return { play, answer: { says: 'bidding', left: 0, text: `${owner} likes it, but ${rivals.map((id) => ctx.db.studios[id]?.name ?? 'a rival').join(' and ')} ${rivals.length === 1 ? 'is' : 'are'} interested too. Sealed bids close in ${ctx.cfg.rights.rivals.bidWeeks} weeks, and ours is ${moneyText(fee)}.` } };
     }
     const was = src.grants?.find((g) => g.propertyId === propertyId && g.kind === 'license' && !g.media && (g.until ?? Infinity) >= src.date.year);
+    const stopped = terms.kind === 'license' || terms.kind === 'owned' ? stoodDown(ctx, src, propertyId, terms.kind === 'owned' ? undefined : src.date.year + years) : [];
     const grant = sign(ctx, play, { propertyId, kind: terms.kind, films: one, years, fee, ...(terms.kind === 'loan' ? { characterId: terms.characterId! } : {}), ...(terms.kind === 'shared' ? { share: ctx.cfg.rights.sharing.share } : {}), ...(other ? { with: other } : {}) });
-    return { play, answer: { says: 'yes', text: terms.kind === 'owned' ? `‘${p.name}’ is ours.` : terms.kind === 'television' ? `One show from ‘${p.name}’, for as long as it runs, with its pilot shot by the end of ${grant.until}.` : terms.kind === 'coproduction' ? `Agreed: one film of ‘${p.name}’ with ${owner}, greenlit by the end of ${grant.until}. They pay ${Math.round(ctx.cfg.rights.coproduction.share * 100)}% of what it costs and take the same of what it earns.` : terms.kind === 'loan' ? `${owner} lends us ${ctx.db.characters[terms.characterId!]?.name} for one film, in a smaller part, greenlit by the end of ${grant.until}.` : terms.kind === 'shared' ? `Agreed: ${films === 1 ? 'one film' : `${films} films`}, and ${owner} takes ${Math.round(ctx.cfg.rights.sharing.share * 100)}% of what we earn from ${films === 1 ? 'it' : 'them'}.` : `${was ? 'Added: ' : ''}${films === 1 ? 'one film' : `${films} films`} of ‘${p.name}’, greenlit by the end of ${grant.until}.`, left: 0 } };
+    const halted = stopped.length ? ` Nobody else can film it meanwhile: ${stopped.map((f) => `‘${f.title}’`).join(' and ')} ${stopped.length === 1 ? 'is' : 'are'} off.` : '';
+    return { play, answer: { says: 'yes', text: (terms.kind === 'owned' ? `‘${p.name}’ is ours.` : terms.kind === 'television' ? `One show from ‘${p.name}’, for as long as it runs, with its pilot shot by the end of ${grant.until}.` : terms.kind === 'coproduction' ? `Agreed: one film of ‘${p.name}’ with ${owner}, greenlit by the end of ${grant.until}. They pay ${Math.round(ctx.cfg.rights.coproduction.share * 100)}% of what it costs and take the same of what it earns.` : terms.kind === 'loan' ? `${owner} lends us ${ctx.db.characters[terms.characterId!]?.name} for one film, in a smaller part, greenlit by the end of ${grant.until}.` : terms.kind === 'shared' ? `Agreed: ${films === 1 ? 'one film' : `${films} films`}, and ${owner} takes ${Math.round(ctx.cfg.rights.sharing.share * 100)}% of what we earn from ${films === 1 ? 'it' : 'them'}.` : `${was ? 'Added: ' : ''}${films === 1 ? 'one film' : `${films} films`} of ‘${p.name}’, greenlit by the end of ${grant.until}.`) + halted, left: 0 } };
   }
   const old = talksOn(src, propertyId), rounds = (old && now - old.week <= 13 && old.coolUntil === undefined ? old.rounds : 0) + (fee < ask * c.insult ? 2 : 1), left = Math.max(0, c.rounds - rounds);
   play.rightsTalks!.push({ propertyId, rounds, week: now, ...(left ? {} : { coolUntil: now + c.coolWeeks }) });

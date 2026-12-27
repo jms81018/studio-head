@@ -240,12 +240,13 @@ export function characterStatus(ctx: SimContext, play: PlaySave, id: string): { 
   return event ? { status: event.status, event } : { status: ctx.db.characters[id]?.startState.status ?? 'alive' };
 }
 
-export interface Portrayal { film: FilmRecord; personId: string; role: string }
+/** `name` alone is somebody the pack doesn't have. */
+export interface Portrayal { film: FilmRecord; personId: string; role: string; name?: string }
 export interface CharacterProfile {
   character: PoolCharacter;
   films: Portrayal[];
   /** Everyone who has played them, with the audience's average, best first. */
-  players: { personId: string; films: number; audience: number }[];
+  players: { personId: string; films: number; audience: number; name?: string }[];
   /** Shown only: what audiences make of them, by year. The last entry is now. */
   popularity: { year: number; value: number }[];
   status: ReturnType<typeof characterStatus>;
@@ -270,6 +271,14 @@ const byCharacter = (films: readonly FilmRecord[]) => {
   return m;
 };
 
+/** Films with them before the start, played by people the pack doesn't have. */
+const playedByOthers = (ctx: SimContext, book: readonly FilmRecord[], id: string): Portrayal[] => {
+  const l = ctx.db.characters[id]?.playedBy ?? [];
+  if (!l.length) return [];
+  const by = new Map(l.map((x) => [x.filmId, x.name]));
+  return book.flatMap((film) => { const name = by.get(film.id); return name ? [{ film, personId: '', role: 'supporting', name }] : []; });
+};
+
 export function characterProfile(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, id: string): CharacterProfile | undefined {
   const character = poolCharacter(ctx, play, id);
   if (!character) return undefined;
@@ -277,11 +286,12 @@ export function characterProfile(ctx: SimContext, play: PlaySave, world: Pick<Sa
   const from = character.made?.from;
   const first = from && book.find((f) => f.id === from.filmId);
   const was = first?.credits.find((c) => c.as === from!.as);
-  const films = [...(first && was ? [{ film: first, personId: was.personId, role: was.role }] : []), ...(byCharacter(book).get(id) ?? [])]
+  const films = [...(first && was ? [{ film: first, personId: was.personId, role: was.role }] : []), ...(byCharacter(book).get(id) ?? []), ...playedByOthers(ctx, book, id)]
     .filter((x) => x.film.year <= play.date.year).sort((a, b) => a.film.year - b.film.year || a.film.week - b.film.week);
   const by = new Map<string, number[]>();
-  for (const x of films) by.set(x.personId, [...(by.get(x.personId) ?? []), x.film.audienceScore]);
-  const players = [...by].map(([personId, l]) => ({ personId, films: l.length, audience: Math.round(l.reduce((a, b) => a + b, 0) / l.length) })).sort((a, b) => b.audience - a.audience);
+  const names = new Map(films.flatMap((x) => (x.name ? [[x.name, x.name] as const] : [])));
+  for (const x of films) { const k = x.name ?? x.personId; by.set(k, [...(by.get(k) ?? []), x.film.audienceScore]); }
+  const players = [...by].map(([k, l]) => ({ personId: names.has(k) ? '' : k, ...(names.has(k) ? { name: k } : {}), films: l.length, audience: Math.round(l.reduce((a, b) => a + b, 0) / l.length) })).sort((a, b) => b.audience - a.audience);
 
   // Pack popularity is where they stand when the game opens; films since then move it.
   const k = ctx.cfg.characters.popularity;

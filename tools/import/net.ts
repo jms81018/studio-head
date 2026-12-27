@@ -76,6 +76,20 @@ export class Net {
     return text;
   }
 
+  /** A whole article as it stood on a day, '' if it didn't exist yet. */
+  async pageAsOf(title: string, day: string, hops = 2): Promise<string> {
+    const file = this.file(`pageasof:${day}:${title}`);
+    let text: string;
+    if (existsSync(file)) { this.cached++; text = gunzipSync(readFileSync(file)).toString('utf8'); } else {
+      const params = new URLSearchParams({ action: 'query', titles: title, prop: 'revisions', rvprop: 'content', rvslots: 'main', rvlimit: '1', rvstart: `${day}T00:00:00Z`, redirects: '1', format: 'json', formatversion: '2', maxlag: '5' });
+      const raw = await this.fetch('wikipedia', `https://en.wikipedia.org/w/api.php?${params}`, {}) as { query: { pages: { revisions?: { slots: { main: { content?: string } } }[] }[] } };
+      text = raw.query.pages[0]?.revisions?.[0]?.slots.main.content ?? '';
+      this.save(file, text);
+    }
+    const to = /^\s*#REDIRECT:?\s*\[\[([^\]|#]+)/i.exec(text)?.[1]?.trim();
+    return to && hops ? this.pageAsOf(to, day, hops - 1) : text;
+  }
+
   /** Whole Wikipedia articles (lists and tables): title asked for → wikitext, '' when there is no such page. */
   async articles(titles: readonly string[]): Promise<Map<string, string>> {
     const out = new Map<string, string>();

@@ -28,6 +28,7 @@ const BotSkillConfig = z.object({
 
 /** How much a holder minds the fans and the money. */
 const Cares = z.object({ fans: z.number(), money: z.number() });
+const Rush = z.object({ weeks: z.number().positive().max(1), fee: z.number().min(1), quality: z.number().max(0) });
 export const BalanceConfig = z.object({
   aging: z.object({
     curves: z.object({ early_bloomer: CurvePreset, steady: CurvePreset, late_bloomer: CurvePreset }),
@@ -340,7 +341,7 @@ export const BalanceConfig = z.object({
     scarceStars: ScarceStars.extend({ startYears: z.array(z.number().int()) }),
   }),
   /** Which balance switches belong to a system that stays off in packs with a universe of their own. */
-  universes: z.object({ systems: z.record(z.string(), z.array(z.string())) }),
+  universes: z.object({ systems: z.record(z.string(), z.array(z.string())), extra: z.record(z.string(), z.array(z.string())).default({}) }),
   ratings: z.object({
     /** Effects on (the rating is always recorded). Everything is relative to the genre's usual rating. */
     enabled: z.boolean(),
@@ -375,6 +376,8 @@ export const BalanceConfig = z.object({
     commission: z.object({
       weeks: z.tuple([z.number().int().min(1), z.number().int().min(1)]), bigExtraWeeks: z.number().int().min(0), directorExtraWeeks: z.number().int().min(0),
       feeGrade: z.string(), scopes: z.object({ small: z.number().positive(), standard: z.number().positive(), big: z.number().positive() }),
+      /** In a hurry: what each way does to the weeks, the fee and the script's hidden quality. */
+      rush: z.object({ paid: Rush, fast: Rush }),
     }),
   }),
   pipeline: z.object({

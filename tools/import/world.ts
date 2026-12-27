@@ -6,6 +6,7 @@
  * How every number is worked out: docs/importer.md.
  */
 import { readAwards } from './awards';
+import { franchises, readFranchises } from './franchises';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,7 +83,9 @@ async function main() {
   console.log(`Building the ${START} universe. The first run downloads for a while; reruns reuse it.\n`);
   const net = new Net(join(work, 'cache'));
   const base = await loadPacks(fsPackSource(fileURLToPath(new URL('../../packs', import.meta.url))));
-  const universe = { startYear: START, startWeek: 1, inventNewcomers: false, rollHidden: true, boxOffice: 'opening_led' as const };
+  const franchiseFile = join(work, 'franchises.json');
+  const asked = existsSync(franchiseFile) ? readFranchises(readFileSync(franchiseFile, 'utf8')) : undefined;
+  const universe = { startYear: START, startWeek: 1, inventNewcomers: false, rollHidden: true, boxOffice: 'opening_led' as const, systems: ['planned_films', ...(asked ? ['known_characters', 'shared_characters', 'rights_market'] : [])] };
   const ctx = { ...contextFor(base, universeConfig(defaultBalance, universe)), universe };
   const cfg = ctx.cfg;
 
@@ -313,9 +316,18 @@ async function main() {
   const awards = existsSync(awardsFile) ? readAwards(readFileSync(awardsFile, 'utf8')) : undefined;
   console.log(awards ? `Awards: ${awards.map((a) => a.name).join(', ')}.` : `No awards.json in ${work}: this mod will have no awards season.`);
 
+  // 6f. Known characters and franchises: yours to list, with who holds the film rights.
+  const nameKey = (s: string) => studioKey(s).toLowerCase();
+  const known2 = asked && await franchises(net, asked, {
+    startYear: START, pack: PACK, films: allFilms, history, planned, ideas, genreId: (g) => genreId(g as G), toStart: (v, y) => convertMoney(cfg, v, y, START, 'ticketPrice'),
+    studioId: (n) => { const p = picks.find((x) => [x.key, x.choice.name, x.choice.shortName, ...(x.choice.aliases ?? [])].some((k) => k && nameKey(k) === nameKey(n))); return p && `${PACK}:studio.${slug(p.key)}`; },
+    actorId: ((by) => (n: string) => by.get(n))(new Map(actorRecs.map((a) => [`${a.name.first} ${a.name.last}`.trim(), a.id]))),
+  });
+  console.log(known2 ? `Characters: ${known2.characters.length}, in ${known2.properties.length} franchises.` : `No franchises.json in ${work}: this mod will have no known characters or franchises.`);
+
   // 7. Write the mod. Only the importer's own files are replaced; edits live in their own mod and load on top.
   mkdirSync(mod, { recursive: true });
-  for (const f of ['actors.json', 'directors.json', 'executives.json', 'studios.json', 'networks.json', 'shows.json', 'awards.json', 'films.json', 'planned_films.json', 'film_ideas.json', 'reality.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
+  for (const f of ['actors.json', 'directors.json', 'executives.json', 'studios.json', 'networks.json', 'shows.json', 'awards.json', 'rights_holders.json', 'properties.json', 'characters.json', 'rights.json', 'films.json', 'planned_films.json', 'film_ideas.json', 'reality.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
   write(join(mod, 'actors.json'), actorRecs);
   write(join(mod, 'directors.json'), directorRecs);
   write(join(mod, 'executives.json'), execs);
@@ -323,6 +335,13 @@ async function main() {
   write(join(mod, 'networks.json'), tv.networks);
   write(join(mod, 'shows.json'), tv.shows);
   if (awards) write(join(mod, 'awards.json'), awards);
+  if (known2) {
+    write(join(mod, 'rights_holders.json'), known2.holders);
+    write(join(mod, 'properties.json'), known2.properties);
+    write(join(mod, 'characters.json'), known2.characters);
+    write(join(mod, 'rights.json'), known2.rights);
+    write(join(work, 'franchises-report.txt'), [`${known2.characters.length} characters in ${known2.properties.length} franchises.`, '', 'NOT CERTAIN', ...known2.notes, ''].join('\n'));
+  }
   write(join(mod, 'films.json'), history);
   write(join(mod, 'planned_films.json'), planned);
   write(join(mod, 'film_ideas.json'), ideas);

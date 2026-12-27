@@ -72,7 +72,7 @@ export function holdScreenTest(ctx: SimContext, play: PlaySave, script: Pick<Scr
 export function lastPortrayal(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, characterId: string): { personId: string; value: number; films: number } | undefined {
   const seen = characterProfile(ctx, play, world, characterId)?.films.filter((f) => f.role !== 'cameo') ?? [];
   const last = seen.at(-1);
-  if (!last) return undefined;
+  if (!last?.personId) return undefined;
   const said = (play.verdicts ?? []).filter((v) => v.characterId === characterId && v.personId === last.personId).at(-1);
   return { personId: last.personId, value: said?.value ?? verdictOf(last.film.audienceScore), films: seen.filter((f) => f.personId === last.personId).length };
 }

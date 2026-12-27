@@ -19,6 +19,8 @@ export interface SourceFilm {
   distributors: string[];
   producers: string[];
   series?: string;
+  /** Every series the source puts it in. */
+  inSeries?: string[];
   mpa?: string;
   critic?: number;
   audience?: number;
@@ -111,7 +113,7 @@ export async function fetchFilms(net: Net, from: number, to: number, minLinks: n
         case 'P136': add(f.genres, r.vl); break;
         case 'P750': add(f.distributors, r.vl); break;
         case 'P272': add(f.producers, r.vl); break;
-        case 'P179': if (!isStudioList(r.vl)) f.series ??= r.vl; break;
+        case 'P179': if (!isStudioList(r.vl)) f.series ??= r.vl; if (r.vl) add(f.inSeries ??= [], r.vl); break;
         case 'P1657': f.mpa ??= r.vl; break;
       }
     }

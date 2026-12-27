@@ -53,6 +53,7 @@ export function validateReferences(db: Database): LoadIssue[] {
     if (c.franchiseId && !db.franchises[c.franchiseId]) err(c.id, `unknown franchise "${c.franchiseId}"`);
     if (c.propertyId && !db.properties[c.propertyId]) err(c.id, `unknown property "${c.propertyId}"`);
     if (c.playingAge && c.playingAge.min > c.playingAge.max) err(c.id, `playingAge min ${c.playingAge.min} is above max ${c.playingAge.max}`);
+    for (const x of c.playedBy) if (!db.films[x.filmId]) err(c.id, `playedBy: unknown film "${x.filmId}"`);
     for (const a of c.fanCasts ?? []) if (!db.actors[a]) err(c.id, `fanCasts: unknown actor "${a}"`);
     for (const r of c.startState.relationships) {
       if (!db.characters[r.characterId]) err(c.id, `relationship: unknown character "${r.characterId}"`);
@@ -140,6 +141,8 @@ export function validateReferences(db: Database): LoadIssue[] {
     genre(film.id, film.genre, 'genre');
     if (db.films[film.id]) err(film.id, 'is both a finished film and a planned one');
     if (db.planned_films[film.id] && db.film_ideas[film.id]) err(film.id, 'is both a planned film and only an idea');
+    if (film.propertyId && !db.properties[film.propertyId]) err(film.id, `unknown property "${film.propertyId}"`);
+    for (const c of film.credits) if (c.characterId && !db.characters[c.characterId]) err(film.id, `credit: unknown character "${c.characterId}"`);
     for (const p of film.partners) if (/^[a-z0-9_-]+:/.test(p) && !db.studios[p]) err(film.id, `unknown partner "${p}"`);
     for (const c of film.credits) {
       if (c.personId && !(c.role === 'director' ? db.directors[c.personId] : db.actors[c.personId])) err(film.id, `credit: unknown ${c.role === 'director' ? 'director' : 'actor'} "${c.personId}" (leave personId out for someone who isn't in the people files)`);

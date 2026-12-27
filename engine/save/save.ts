@@ -30,6 +30,7 @@ const PitchSchema = z.object({
     length: z.object({ minutes: z.number(), usual: z.number() }).optional() }),
   coverage: z.string(),
 });
+const SubjectFields = z.object({ kind: z.enum(['solo', 'sequel', 'reboot', 'team_up', 'crossover']), characters: z.array(z.string()) });
 const OfferSchema = z.object({ pitch: PitchSchema, price: z.number(), budgetNeeded: z.number() });
 /** A film's results while it plays. The parts the game reads are checked; the rest is kept as is. */
 const ResultSchema = z.looseObject({
@@ -138,7 +139,7 @@ const PlaySaveSchema = z.object({
   development: z.array(z.lazy(() => OfferSchema.extend({
     work: z.object({ kind: z.enum(['notes', 'rewrite']), due: z.number().int() }).optional(), read: z.boolean().optional(), drafts: z.number().int().optional(),
     announced: z.number().int().optional(), characters: z.record(z.string(), z.string()).optional(), fans: z.record(z.string(), z.lazy(() => FanPicks)).optional(),
-    bought: GameDate, commissioned: z.boolean().optional(), director: z.object({ id: z.string(), fee: z.number() }).optional(),
+    bought: GameDate, commissioned: z.boolean().optional(), about: z.lazy(() => SubjectFields).optional(), director: z.object({ id: z.string(), fee: z.number() }).optional(),
   }))),
   characters: z.object({
     made: z.array(z.object({
@@ -177,7 +178,7 @@ const PlaySaveSchema = z.object({
   focusLearned: z.record(z.string(), z.number()).optional(),
   commissions: z.array(z.object({
     id: z.string(), genre: z.string(), scope: z.enum(['small', 'standard', 'big']), director: z.object({ id: z.string(), fee: z.number() }).optional(),
-    fee: z.number(), ordered: GameDate, title: z.string().optional(), due: z.number().int(),
+    fee: z.number(), ordered: GameDate, title: z.string().optional(), due: z.number().int(), about: z.lazy(() => SubjectFields).optional(), rush: z.enum(['paid', 'fast']).optional(),
   })).optional(),
   verdicts: z.array(z.object({ characterId: z.string(), personId: z.string(), value: z.number(), week: z.number().int(), title: z.string() })).optional(),
   screenTests: z.array(z.string()).optional(),

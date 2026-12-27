@@ -64,8 +64,8 @@ then the world is built), **Load Game**, **Database editor**, **Mods**, **Option
 
 **Getting around:** the bar along the bottom holds the game's ten pages, then **Next week** and **Sim until something
 needs me**; number keys 1 to 9 and 0 open the pages, Alt+Left and Alt+Right go back and forward. The top line shows
-your cash, what's owed and the board's mood; under it are the headlines and the smaller commands (greenlight, commission,
-agents, shortlist, mods, menu). Click any name to open that person's page, with the talent list beside it to search, filter and click through. Star people on the
+your cash, what's owed and the board's mood; under it are the headlines and the smaller commands (greenlight, commission a script,
+agents, shortlist, mods, menu). **Commission a script** takes an original idea, or a character from a franchise: if somebody else has the film rights you can try to get them on the same page. Click any name to open that person's page, with the talent list beside it to search, filter and click through. Star people on the
 Talent page to keep a shortlist (saved with the game). The Calendar draws your
 films across the year against every rival opening. Finances shows cash over time, the books by year or week, money
 owed film by film, and profit by genre, lead and director. Board shows this year's goals, confidence over time and

@@ -70,7 +70,7 @@ export function RightsMap() {
 
 /** Talks with a holder: terms on top, then what they think of us. */
 const DEALS: Record<RightsTerms['kind'], string> = { license: 'License', owned: 'Buy it outright', loan: 'Borrow one character', shared: 'Share the rights', coproduction: 'Make one film together', television: 'Television rights' };
-function OfferBox({ id, close }: { id: string; close: () => void }) {
+export function OfferBox({ id, close }: { id: string; close: () => void }) {
   const g = useGame();
   const ctx = ctxOf(g)!, save = g.save!, p = ctx.db.properties[id]!, c = ctx.cfg.rights.deals;
   const [t, setT] = useState<Omit<RightsTerms, 'fee'>>(() => {

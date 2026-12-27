@@ -1,4 +1,4 @@
-import { committedSpend, fromAbsWeek, nextPayment, crossoverSources, dressCast, partsWith, picksFor } from '../../../engine';
+import { characterProfile, committedSpend, fromAbsWeek, nextPayment, crossoverSources, dressCast, partsWith, picksFor } from '../../../engine';
 import { FanStrip } from './FanStrip';
 import { CharacterPicker } from './CharacterPicker';
 import { lengthOn, lengthCost, lengthNote, lengthRoom, lengthShowings, minutesText, refitStory, usualMinutes, withLength, cofinanceOn, partnerOffers, rightsCut, hasEffects, prepCost, prepEffect, prepOn, type Genre, type Prep, contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
@@ -218,11 +218,17 @@ export function CastStep() {
   const seen = useRef(new Map<string, number>());
   const known = parts[Math.min(slot, parts.length - 1)], knownAs = known && picks?.[known.id];
   const wanted = useMemo(() => (ctx && g.save && offer && known && knownAs ? picksFor(ctx, g.save, g.world, offer.pitch.script, known, knownAs) : undefined), [ctx?.db, g.save, offer, known, knownAs]);
+  const lastTime = useMemo(() => {
+    const p = ctx && g.save && knownAs ? characterProfile(ctx, g.save, g.world, knownAs) : undefined, x = p?.films.filter((f) => f.role !== 'cameo').at(-1);
+    const player = x && p?.players.find((y) => (x.name ? y.name === x.name : y.personId === x.personId)), who = ctx?.db.actors[x?.personId ?? ''];
+    return x && (x.name || who) ? { film: x.film, id: x.personId, name: x.name ?? personName(who!), films: player?.films ?? 1 } : undefined;
+  }, [ctx?.db, g.save, g.world, knownAs]);
   if (!ctx || !offer || !g.save || !parts.length) return null;
   const year = g.save.date.year;
   const genre = ctx.db.genres[offer.pitch.script.genre]!;
   const genres = Object.values(ctx.db.genres);
   const byId = new Map(opts.map((o) => [o.actor.id, o]));
+  const before = lastTime && { ...lastTime, option: byId.get(lastTime.id) }, beforeNo = before?.option && known ? partProblem(ctx, before.option, known) : undefined;
   const sel = Math.min(slot, parts.length - 1);
   const part = parts[sel]!;
   const role = part.role;
@@ -325,6 +331,8 @@ export function CastStep() {
       {choosing && <CharacterPicker key={part.id} part={part} role={roleName(role).toLowerCase()} taken={Object.values(picks ?? {})} {...(picks?.[part.id] ? { picked: picks[part.id]! } : {})} onPick={setCharacter} onClose={() => setChoosing(false)} />}
       <h2>{part.character.name} {!choosing && <button type="button" className="h-btn ghost" onClick={() => setChoosing(true)}>Change character</button>} <span className="sub">{roleName(role).toLowerCase()} · {part.character.type.toLowerCase()} · {genderName(part.character.gender)}{part.character.age.min}–{part.character.age.max} · {part.character.traits.join(', ')}</span></h2>
       {((t) => t && <p className="sub fansline"><b className={t.mood}>{FAN_MOOD[t.mood]}.</b> {t.why}{ctx.cfg.characters.fans.enabled ? '' : ' Talk only: it doesn\'t change the opening.'}</p>)(takeOf(sel))}
+      {before && <p className="sub lastplayed">Last played by <b>{before.name}</b> in ‘{before.film.title}’ ({before.film.year}){before.films > 1 ? `, ${before.films} films in all` : ''}. {before.option
+        ? cast[sel]?.personId === before.option.actor.id ? 'Cast again.' : beforeNo ? `Not available: ${beforeNo}.` : <button type="button" className="h-btn small" onClick={() => assign(before.option!)}>Cast them again, {money(feeOf(before.option))}</button> : 'They aren’t working now.'}</p>}
       {wanted && <FanStrip picks={wanted} options={byId} feeOf={feeOf} problemOf={(o) => partProblem(ctx, o, part)} chosen={cast[sel]?.personId} onPick={assign} picked={picks ?? {}} />}
       <SkillKey kind="actor" />
       <div className="tablewrap"><table className="dense pick">

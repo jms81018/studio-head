@@ -257,6 +257,8 @@ export interface HeldScript extends PitchOffer {
   drafts?: number;
   /** Written to order rather than bought off the desk. */
   commissioned?: boolean;
+  /** What it was ordered to be about. */
+  about?: Subject;
   /** Developed with this director: their fee was locked when the script was ordered. */
   director?: { id: string; fee: number };
   /** Fan casting: the week we said who the film is about, who plays in it, and the names fans push for each character. */
@@ -274,6 +276,9 @@ export interface GameOver {
   date: GameDate;
   text: string;
 }
+export type SubjectKind = 'solo' | 'sequel' | 'reboot' | 'team_up' | 'crossover';
+/** Known characters a script is written for, the lead first. */
+export interface Subject { kind: SubjectKind; characters: string[] }
 export type CommissionScope = 'small' | 'standard' | 'big';
 
 /** A script being written to order. It holds a development slot until it arrives. */
@@ -286,8 +291,10 @@ export interface Commission {
   ordered: GameDate;
   /** Absolute week the script arrives. */
   due: number;
-  /** The film of one of our shows: its title is settled. */
+  /** The title we asked for. Left out: the writers pick one. */
   title?: string;
+  about?: Subject;
+  rush?: 'paid' | 'fast';
 }
 
 /** Money by calendar year, as it actually moved. */

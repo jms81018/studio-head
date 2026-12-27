@@ -45,6 +45,7 @@ export * from './play/text';
 export * from './play/week';
 export * from './play/schedule';
 export * from './play/scripts';
+export * from './play/subject';
 export * from './play/own';
 export * from './play/whatif';
 export * from './play/drift';

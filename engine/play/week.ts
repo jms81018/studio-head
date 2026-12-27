@@ -40,7 +40,7 @@ import { bookedStory, storyLeak, storyReport } from './storyplay';
 import { storyDraft } from '../sim/story';
 import { bothCuts, distributorCut, studioRevenue } from '../sim/boxoffice';
 import { noteCash } from './books';
-import type { Actor, Director } from '../model/entities';
+import type { Actor, Director, PlannedFilm } from '../model/entities';
 import type { Database } from '../model/pack';
 import type { CastSlot, FilmPlan, Script } from '../model/production';
 import type { DiscoveredStats, FilmRecord, GameDate, StatChange } from '../model/world';
@@ -61,7 +61,7 @@ import { Rng } from '../rng/rng';
 import type { SaveWorld } from '../save/save';
 import { suggestedMarketing, blocks, bookedUntil, bookingClash, competitorsAround, isStar, roleClash, shortBooking, newPlaySave, offerPitches, playContext, rivalSlate, type FilmChoices } from './desk';
 import { freshHeadline, listTitles, moneyText, phrase } from './text';
-import type { StudioProject, AgentLetters, Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult, Submissions, Decision, WorldHistory } from './state';
+import type { Commission, StudioProject, AgentLetters, Booking, InboxItem, InboxKind, LedgerYear, LogLine, MadeFilm, PlaySave, Production, StoredResult, Submissions, Decision, WorldHistory } from './state';
 import { actorsFreeAt, developmentCap, filmCap, filmsInProgress, scheduleFor } from './schedule';
 import { difficultyOf, netLevel, type Difficulty } from './difficulty';
 import { creditLimit, financeWeek, newFinance } from '../sim/finance';
@@ -390,6 +390,20 @@ export function startGame(
   return { play, world };
 }
 
+/** Who plays whom in a rival's planned film. Whoever got the lead plays the lead's character, whether or not they were the plan. */
+function plannedParts(plan: PlannedFilm | undefined, credits: FilmRecord['credits']): FilmRecord['credits'] {
+  if (!plan?.credits.some((c) => c.characterId)) return credits;
+  const lead = (r: string) => r === 'lead' || r === 'voice', first = plan.credits.find((c) => lead(c.role));
+  const by = new Map(plan.credits.flatMap((c) => (c.personId && c.characterId ? [[c.personId, c.characterId] as const] : [])));
+  const taken = new Set(credits.flatMap((c) => by.get(c.personId) ?? []));
+  let open = first?.characterId && !taken.has(first.characterId) ? first.characterId : undefined;
+  return credits.map((c) => {
+    let characterId = by.get(c.personId);
+    if (!characterId && open && lead(c.role)) { characterId = open; open = undefined; }
+    return characterId ? { ...c, characterId } : c;
+  });
+}
+
 // ─── Greenlight ─────────────────────────────────────────────────────────────
 
 export interface GreenlightCosts {
@@ -500,6 +514,7 @@ export function greenlight(base: SimContext, game: Game, c: FilmChoices): { game
   if (play.projects) play.projects = play.projects.filter((x) => x.planId !== c.pitch.script.planId);
   const learned = learnFocus(ctx, play, c.pitch.script.genre);
   if (learned) play.focusLearned = learned;
+  if (heldScript(game.play, c.pitch.script.id)?.about?.kind === 'reboot') production.homework = 'alone';
   logDecisions(play, playedDifferently(ctx, c, play.date));
   // The script leaves the desk.
   play.desk = { ...play.desk, offers: play.desk.offers.filter((o) => o.pitch.script.id !== c.pitch.script.id) };
@@ -717,9 +732,22 @@ export function workOnScript(base: SimContext, game: Game, scriptId: string, kin
   return { ...game, play };
 }
 
+const joined = (l: readonly string[]) => (l.length < 2 ? l[0] ?? '' : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
+/** What is being written, in a sentence. */
+export function commissionLine(ctx: SimContext, play: PlaySave, c: Pick<Commission, 'genre' | 'scope' | 'about' | 'rush' | 'director'>): string {
+  const genre = (ctx.db.genres[c.genre]?.name ?? '').toLowerCase(), size = { small: 'small', standard: 'standard-size', big: 'big' }[c.scope];
+  const names = (c.about?.characters ?? []).flatMap((id) => poolCharacter(ctx, play, id)?.name ?? []);
+  const what = c.about && names.length ? `${{ solo: 'A solo film', sequel: 'A sequel', reboot: 'A reboot', team_up: 'A team up', crossover: 'A crossover' }[c.about.kind]} with ${joined(names)}: a ${size} ${genre} script` : `An original ${size} ${genre} script`;
+  return `${what}${c.director ? `, written for ${personName(ctx, c.director.id)}` : ''}${c.rush === 'paid' ? ', rushed with extra writers' : c.rush === 'fast' ? ', rushed, so expect it rougher' : ''}.`;
+}
+
 /** Order a script written to genre and scope (optionally with a director). The fee is paid now. */
 export function commissionScript(base: SimContext, game: Game, req: CommissionRequest): Game {
-  return { ...game, play: orderCommission(playContext(base, game.play), game.play, req) };
+  const ctx = playContext(base, game.play);
+  const ordered = orderCommission(ctx, game.play, req), c = ordered.commissions!.at(-1)!;
+  const play: PlaySave = { ...ordered, inbox: [...ordered.inbox] };
+  inbox(play, play.date, 'scripts', `Writing starts on ${c.title ? `‘${c.title}’` : 'a new script'}`, `${commissionLine(ctx, play, c)} We paid ${moneyText(c.fee)}. It lands in development around ${monthOf(fromAbsWeek(c.due))}, and we'll send word.`, false);
+  return { ...game, play };
 }
 
 /** Change the submissions setting for this game. Turning them off clears the desk. */
@@ -1426,8 +1454,8 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (f.record.week !== date.week) continue;
     const booked = play.bookings.filter((b) => b.filmId === f.record.id);
     // A planned film shot before the game began was never booked: it keeps its own people.
-    const own = play.planned && !booked.length ? (ctx.db.planned_films[f.record.id]?.credits ?? []).flatMap((c) => (c.personId ? [{ personId: c.personId, role: c.role }] : [])) : [];
-    const credits = booked.length ? booked.map((b) => ({ personId: b.personId, role: b.role })) : own;
+    const own = play.planned && !booked.length ? (ctx.db.planned_films[f.record.id]?.credits ?? []).flatMap((c) => (c.personId ? [{ personId: c.personId, role: c.role, ...(c.characterId ? { characterId: c.characterId } : {}) }] : [])) : [];
+    const credits = booked.length ? plannedParts(play.planned ? ctx.db.planned_films[f.record.id] : undefined, booked.map((b) => ({ personId: b.personId, role: b.role }))) : own;
     const used = rivalUse(ctx, play, credits.length ? { ...f.record, credits: withFees(marketCtx(ctx), credits, booked[0]?.from ?? now - s.leadTimeWeeks) } : f.record);
     const free = used.property ? undefined : rivalVersion(ctx, play, world, used.rec);
     newRecords.push(free?.rec ?? used.rec);
@@ -1605,7 +1633,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         const g = (ctx.db.genres[h.pitch.script.genre]?.name ?? '').toLowerCase();
         const d = h.director ? ctx.db.directors[h.director.id] : undefined;
         inbox(play, date, 'scripts', `Writers' room: ‘${h.pitch.script.title}’ is in`,
-          `The ${g} script we commissioned is on your desk, graded ${h.pitch.coverage} by the readers. ${h.pitch.script.logline}${d ? ` Written for ${d.name.first} ${d.name.last}, whose fee is locked if we go ahead.` : ''} It's in development; greenlight it or let it sit.`, true);
+          `${h.about ? `The ${g} script about ${joined(h.about.characters.flatMap((id) => poolCharacter(ctx, play, id)?.name ?? []))}` : `The ${g} script`} we commissioned is on your desk, graded ${h.pitch.coverage} by the readers. ${h.pitch.script.logline}${d ? ` Written for ${d.name.first} ${d.name.last}, whose fee is locked if we go ahead.` : ''} It's in development; greenlight it or let it sit.`, true);
       }
     }
   }

@@ -24,6 +24,8 @@ export interface Grant {
   useItOrLoseItYears?: number;
   source?: string;
   unclear?: true;
+  /** The owner still licenses the work to others. */
+  open?: true;
   /** Bought: how many films it covers, and those greenlit under it. */
   films?: number;
   made?: string[];
@@ -42,7 +44,7 @@ export function allGrants(ctx: SimContext): Grant[] {
       ...Object.values(ctx.db.rights).map((r) => ({
         key: r.id, propertyId: r.propertyId, studioId: r.studioId, media: r.media, kind: r.kind, from: r.from, ...(r.characters.length ? { characters: r.characters } : {}),
         ...(r.until !== undefined ? { until: r.until } : {}), ...(r.useItOrLoseItYears ? { useItOrLoseItYears: r.useItOrLoseItYears } : {}),
-        ...(r.source ? { source: r.source } : {}), ...(r.confidence === 'unclear' ? { unclear: true as const } : {}),
+        ...(r.source ? { source: r.source } : {}), ...(r.confidence === 'unclear' ? { unclear: true as const } : {}), ...(r.exclusive ? {} : { open: true as const }),
       })),
     ];
     grantCache.set(ctx.db, out);

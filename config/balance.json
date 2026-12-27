@@ -537,6 +537,12 @@
       "production_depth": ["production.depth.scripts.enabled", "production.depth.prep.enabled", "production.depth.edit.enabled"],
       "festivals": ["festivals.enabled"],
       "known_characters": ["characters.pull.enabled", "rights.deals.enabled"]
+    },
+    "_extra": "The other way round: off in the base game, on in a pack that asks for them by name.",
+    "extra": {
+      "shared_characters": ["tv.links.enabled"],
+      "rights_market": ["rights.rivals.enabled", "rights.sharing.enabled"],
+      "planned_films": ["boxOffice.plannedFilms.enabled"]
     }
   },
   "ratings": {
@@ -597,7 +603,9 @@
     "maxLearnedShare": 0.45,
     "learnStep": 2,
     "learnMax": 15,
-    "commission": { "weeks": [8, 14], "bigExtraWeeks": 3, "directorExtraWeeks": 3, "feeGrade": "C+", "scopes": { "small": 0.7, "standard": 1.0, "big": 1.6 } }
+    "commission": { "weeks": [8, 14], "bigExtraWeeks": 3, "directorExtraWeeks": 3, "feeGrade": "C+", "scopes": { "small": 0.7, "standard": 1.0, "big": 1.6 },
+      "_rush": "A hurry, only when asked for. paid: more writers, same quality. fast: the same writers, a rougher script. weeks and fee are multiples; quality is points off the hidden quality.",
+      "rush": { "paid": { "weeks": 0.5, "fee": 1.75, "quality": 0 }, "fast": { "weeks": 0.5, "fee": 1, "quality": -8 } } }
   },
   "pipeline": {
     "_readme": "The weekly game (step 6). Timing and presentation only: costs and revenue are the studioSim rules above. A film is in pre-production for preProductionWeeks after greenlight; its shoot and post lengths are in production below. studioSim.leadTimeWeeks and personBusyWeeks still time rival films and the headless studio runner.",

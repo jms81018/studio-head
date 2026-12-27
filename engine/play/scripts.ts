@@ -14,7 +14,8 @@ import { directorFee } from '../sim/salary';
 import { isWorking } from '../sim/aging';
 import { Rng } from '../rng/rng';
 import { developmentCap } from './schedule';
-import type { Commission, CommissionScope, HeldScript, PlaySave, Submissions } from './state';
+import type { Commission, CommissionScope, HeldScript, PlaySave, Subject, Submissions } from './state';
+import { subjectLine, subjectParts, subjectProblems } from './subject';
 import { deskQualityShift } from './desk';
 
 // ─── Focus ──────────────────────────────────────────────────────────────────
@@ -93,6 +94,12 @@ export interface CommissionRequest {
   genre: string;
   scope: CommissionScope;
   directorId?: string;
+  /** The title. Left out: the writers pick one. */
+  title?: string;
+  /** Who it is about. Left out: an original idea. */
+  about?: Subject;
+  /** Half the time: for more money, or for a rougher script. */
+  rush?: 'paid' | 'fast';
 }
 
 export interface CommissionQuote {
@@ -110,11 +117,12 @@ export function commissionQuote(ctx: SimContext, play: PlaySave, req: Commission
   const genre = ctx.db.genres[req.genre];
   const fee = genre ? scriptPrice(ctx, { id: 'quote', title: '', logline: '', genre: req.genre, quality: 50, scope }, c.feeGrade, play.date.year) : 0;
   const extra = (req.scope === 'big' ? c.bigExtraWeeks : 0) + (req.directorId ? c.directorExtraWeeks : 0);
+  const hurry = req.rush ? c.rush[req.rush] : undefined, wait = (w: number) => (hurry ? Math.max(2, Math.round((w + extra) * hurry.weeks)) : w + extra);
   const d = req.directorId ? ctx.db.directors[req.directorId] : undefined;
   return {
-    fee,
+    fee: hurry ? Math.round(fee * hurry.fee) : fee,
     ...(d ? { directorFee: Math.round(directorFee(ctx, d, play.date)) } : {}),
-    weeks: [c.weeks[0] + extra, c.weeks[1] + extra],
+    weeks: [wait(c.weeks[0]), wait(c.weeks[1])],
     budgetNeeded: genre ? Math.round(budgetNeeded(ctx, genre, scope, play.date.year)) : 0,
   };
 }
@@ -134,13 +142,14 @@ export function commissionProblems(ctx: SimContext, play: PlaySave, req: Commiss
     const d = ctx.db.directors[req.directorId];
     if (!d || !isWorking(ctx.cfg, d, play.date.year)) out.push('That director isn\'t available.');
   }
+  if (req.about) out.push(...subjectProblems(ctx, play, req.about));
   const q = commissionQuote(ctx, play, req);
   if (q.fee > play.cash) out.push(`Not enough cash: the fee is due now and you have less than it.`);
   return out;
 }
 
 /** Order a script. The fee is paid now; the script arrives some weeks later. Returns a new save. */
-export function orderCommission(ctx: SimContext, play: PlaySave, req: CommissionRequest, title?: string): PlaySave {
+export function orderCommission(ctx: SimContext, play: PlaySave, req: CommissionRequest, title = req.title?.trim()): PlaySave {
   const problems = commissionProblems(ctx, play, req);
   if (problems.length) throw new Error(problems.join(' '));
   const q = commissionQuote(ctx, play, req);
@@ -151,6 +160,7 @@ export function orderCommission(ctx: SimContext, play: PlaySave, req: Commission
     id, genre: req.genre, scope: req.scope, fee: q.fee, ordered: play.date,
     due: absWeek(play.date) + rng.int(q.weeks[0], q.weeks[1]),
     ...(req.directorId && q.directorFee !== undefined ? { director: { id: req.directorId, fee: q.directorFee } } : {}), ...(title ? { title } : {}),
+    ...(req.about ? { about: req.about } : {}), ...(req.rush ? { rush: req.rush } : {}),
   };
   const ledger = play.ledger.map((l) => ({ ...l }));
   let year = ledger.find((l) => l.year === play.date.year);
@@ -171,13 +181,13 @@ export function deliverCommissions(ctx: SimContext, play: PlaySave, date: GameDa
   for (const c of play.commissions ?? []) {
     if (c.due > now) { waiting.push(c); continue; }
     const rng = new Rng(`${play.saveSeed}:commission:${c.id}:script`);
-    const pitch = generatePitch(ctx, rng, c.genre, { qualityShift: deskQualityShift(ctx, play), avoidWords });
+    const pitch = generatePitch(ctx, rng, c.genre, { qualityShift: deskQualityShift(ctx, play) + (c.rush ? ctx.cfg.scriptSupply.commission.rush[c.rush].quality : 0), avoidWords });
     const scope = ctx.cfg.scriptSupply.commission.scopes[c.scope];
-    const script = { ...pitch.script, scope, ...(c.title ? { title: c.title } : {}) };
+    const script = { ...pitch.script, scope, ...(c.title ? { title: c.title } : {}), ...(c.about ? { logline: subjectLine(ctx, play, c.about, c.id) } : {}) };
     const genre = ctx.db.genres[c.genre]!;
     delivered.push({
       pitch: { ...pitch, script }, price: c.fee, budgetNeeded: Math.round(budgetNeeded(ctx, genre, scope, date.year)),
-      bought: date, commissioned: true, ...(c.director ? { director: c.director } : {}),
+      bought: date, commissioned: true, ...(c.about ? { about: c.about, characters: subjectParts(ctx, play, script, c.about.characters) } : {}), ...(c.director ? { director: c.director } : {}),
     });
   }
   return { delivered, waiting };

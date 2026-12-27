@@ -1,4 +1,4 @@
-import { posterFor } from '../../../engine';
+import { commissionLine, posterFor } from '../../../engine';
 import { drawnMade, drawnScript, leadIds, posterOfScript, PosterThumb } from '../design/art';
 import { useMemo, useState } from 'react';
 import {
@@ -114,8 +114,8 @@ export function Projects() {
             ))}
             {(save.commissions ?? []).map((c) => (
               <tr key={c.id}>
-                <td><i>Being written</i></td><td>{genre(c.genre)}</td><td>—</td>
-                <td>Due in about {Math.max(1, c.due - now)} wk{c.director && <> · for <PersonLink id={c.director.id} /></>}</td>
+                <td><b>{c.title ?? 'Untitled'}</b><div className="sub">Being written. {commissionLine(ctx, save, c)}</div></td><td>{genre(c.genre)}</td><td>—</td>
+                <td>Arrives {dateLabel(fromAbsWeek(c.due))}, {Math.max(1, c.due - now)} wk{c.director && <> · for <PersonLink id={c.director.id} /></>}</td>
                 <td className="r">{money(c.fee)} paid</td><td className="r">{c.scope}</td>
               </tr>
             ))}

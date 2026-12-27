@@ -1750,5 +1750,39 @@
     "Drummond",
     "Farraday",
     "Nightingale"
+  ],
+  "about.solo": [
+    "{a}",
+    "{a} Returns",
+    "The Rise of {a}",
+    "{a}: The Beginning",
+    "{a} Alone",
+    "The Last Stand of {a}"
+  ],
+  "about.sequel": [
+    "{a} Returns",
+    "{a}: The Next Chapter",
+    "{a} Strikes Back",
+    "{a} Rises Again",
+    "The Return of {a}"
+  ],
+  "about.reboot": [
+    "{a} Begins Again",
+    "The New {a}",
+    "{a}: The First Year",
+    "{a} Reborn",
+    "{a}"
+  ],
+  "about.team_up": [
+    "{a} and {b}",
+    "{a} & {b}: Allies",
+    "{a} and {b} Unite",
+    "{a}, {b} and the Long Night"
+  ],
+  "about.crossover": [
+    "{a} vs. {b}",
+    "{a} Meets {b}",
+    "{a} and {b}: Worlds Collide",
+    "{a} Against {b}"
   ]
 }

@@ -580,3 +580,16 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
   | 2008 mod, smaller studio, Hard, good player | 150 | 4.3% → 1.7% | −$39M ±62 | 83 → 83 |
 
   The base game's beginner uses the new choices by coin flip, so it stands for a careless player. Gossip was off in these games.
+
+## Scripts about known characters (owner request, top priority)
+
+- **Commissions can be about somebody:** one character or up to six, as a solo film, sequel, reboot, team up or crossover, with our own title. The film rights are needed to order it. The script is as good or bad as any other;
+  what changes is who is in it. The characters arrive already in their parts.
+- **Rights are bought from the same page.** A right can be marked as not exclusive (`exclusive: false`): the holder still licenses the work to others. When we get the film rights, rivals' planned films of that work that
+  haven't started shooting stop.
+- **Rush orders** (`scriptSupply.commission.rush`): half the time for 1.75 times the fee, or for the same fee and 8 points off the script's hidden quality. Only when asked for, so nothing changes for a game that doesn't.
+- **An order is confirmed on screen**, with the cost and the date, and by a memo; it is listed by title until it arrives.
+- **Casting shows who played the character last**, with a button to hire them again.
+- **A pack can switch on systems that are off in the base game** (`universes.extra`): shared characters, the rights market and its own planned films. The base game is unchanged.
+- **2008 mod:** known characters, rights and shared characters are on (owner approved). Who holds what is a private settings file; the importer works out films, past players and popularity.
+

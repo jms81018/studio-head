@@ -360,6 +360,8 @@ export const Character = z.object({
   /** Actors fans have long wanted in the part (fan casting). Left out: the game finds them. */
   fanCasts: z.array(Id).optional(),
   firstAppearance: Year.optional(),
+  /** Who played them in films before the start, for people the pack doesn't have. */
+  playedBy: z.array(z.object({ filmId: Id, name: z.string().min(1) })).default([]),
   /** What came into the character when: name, look, powers, companions. Each becomes free on its own date. */
   versions: z.array(z.object({ name: z.string().min(1), year: Year, /** The exact year it is free, when the usual rule is wrong. */ publicFrom: Year.optional() })).default([]),
   /** State at the start of the database; play changes it in the save (version 1.1). */
@@ -464,6 +466,8 @@ export const RightsGrant = z.object({
   until: Year.optional(),
   /** Goes back to the owner if no film starts shooting for this many years. */
   useItOrLoseItYears: z.number().int().min(1).max(50).optional(),
+  /** False: the owner still licenses the work to others. */
+  exclusive: z.boolean().default(true),
   /** Where the entry comes from. */
   source: z.string().optional(),
   confidence: z.enum(['sourced', 'unclear']).default('sourced'),
@@ -611,6 +615,8 @@ export const PlannedCredit = z.object({
   personId: Id.optional(), name: z.string().min(1), role: CreditRole,
   /** For someone who isn't in the people files, when known. */
   gender: Gender.optional(), birthYear: Year.optional(),
+  /** Who they play, from the characters file. */
+  characterId: Id.optional(),
 });
 export type PlannedCredit = z.infer<typeof PlannedCredit>;
 
@@ -632,6 +638,8 @@ export const PlannedFilm = z.object({
   /** Running time in minutes. Left out: the genre's usual. */
   minutes: z.number().int().min(20).max(600).optional(),
   series: z.string().optional(),
+  /** The work it is made from (properties.json). Whoever else gets the film rights stops it, if it hasn't started shooting. */
+  propertyId: Id.optional(),
   /** Companies that made it with the releasing studio: studio ids, or names of companies that aren't in the game. */
   partners: z.array(z.string()).default([]),
   /** Billing order, director included. */

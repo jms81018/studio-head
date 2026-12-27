@@ -21,6 +21,7 @@ import { actorFee, directorFee } from '../sim/salary';
 import { clamp } from '../sim/util';
 import { absWeek, fromAbsWeek } from '../ai/bots';
 import { slotFor } from './casting';
+import { characterLock } from './characters';
 import { filmCap, plannedWeeks, scheduleFor } from './schedule';
 import type { PlaySave, StudioProject } from './state';
 
@@ -106,7 +107,8 @@ export function projectFor(ctx: SimContext, play: PlaySave, f: PlannedFilm, at: 
     const parts = scriptParts(ctx, s).filter((x) => !x.optional);
     const seen = new Set<string>(director ? [director.id] : []);
     const people = f.credits.filter((c) => c.role !== 'director').map(person).filter((id) => ctx.db.actors[id] && !seen.has(id) && !!seen.add(id));
-    return people.slice(0, parts.length).map((id, i) => slotFor(parts[i]!, id));
+    const plays = new Map(f.credits.flatMap((c) => (c.characterId && c.role !== 'director' && ctx.db.characters[c.characterId] && !characterLock(ctx, play, c.characterId) ? [[person(c), c.characterId] as const] : [])));
+    return people.slice(0, parts.length).map((id, i) => { const slot = slotFor(parts[i]!, id), who = plays.get(id); return who ? { ...slot, characterId: who, as: ctx.db.characters[who]!.name } : slot; });
   };
   // A film's reported budget pays for everyone on it, so what is left after the fees goes on screen. Its size is the whole
   // budget's, as for a rival's planned film.

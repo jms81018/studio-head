@@ -162,5 +162,35 @@
     "Two divorced couples end up as neighbours.",
     "The worst local news team in the state is also the only one.",
     "A landlord moves in with the tenants to teach them a lesson."
+  ],
+  "about.solo": [
+    "{a} faces the one enemy who knows every weakness.",
+    "{a} loses everything, and has to start again from nothing.",
+    "A promise {a} made long ago comes due.",
+    "{a} is blamed for a disaster, and has three days to prove otherwise.",
+    "Everyone wants to be saved by {a}. This time, who saves {a}?",
+    "An old mistake finds {a}, and it has been waiting."
+  ],
+  "about.sequel": [
+    "Years after the last one, {a} finds out who really won.",
+    "{a} is back, and so is everything that was left unfinished.",
+    "The world moved on. Then somebody came looking for {a}.",
+    "{a} thought it was over. It was only the first half."
+  ],
+  "about.reboot": [
+    "Before anybody knew the name, there was {a}. From the first day.",
+    "{a}, told fresh: who they are, and what made them.",
+    "Forget what you know. This is where {a} begins."
+  ],
+  "about.team_up": [
+    "{names} can’t stand each other. The world needs them to try.",
+    "{names} are after the same thing, and only together can they get it.",
+    "One threat too big for any of them brings {names} into one room.",
+    "{names} have a common enemy, and no plan at all."
+  ],
+  "about.crossover": [
+    "Two worlds meet when {a} crosses the path of {b}.",
+    "{names} were never supposed to meet. Now neither can leave.",
+    "{a} against {b}: only one of them understands what is really going on."
   ]
 }
