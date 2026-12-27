@@ -310,7 +310,7 @@ Next actions:
       **Real co-financing** (pay half, keep half): **on** in the base game (docs/proposals/cofinance.md).
       **Television and crossovers between shows and films**, moved up from version three (owner): `docs/proposals/television.md`,
       **approved**, in its section 8 order: after contracts, before release patterns. You sell to networks first.
-      **T1 to T4 built** (T3: rivals' shows, ratings chart, May; T4: `shows.json` and the importer's television step; both information only), **on** (the links between shows and films, T2, are off until measured).
+      **T1 to T4 built** (T3: rivals' shows, ratings chart, May; T4: `shows.json` and the importer's television step; both information only), **on** (the links between shows and films, T2, are measured and off, waiting for a yes).
       Owning a network or a streaming service is for later, on this list.
       **Lengths of films and seasons** (running time, episodes per season, back nine, final seasons, multi season pickups):
       `docs/proposals/lengths.md`, **approved**. L2 (episodes) and L3 (renewals) **on**, for rivals' shows too. L1 (film length) **on** (owner).
@@ -322,7 +322,7 @@ Next actions:
       or more paired games, shown to the owner before anything is switched on.
    8. Later from the same proposal, not scheduled: morale and demands; relationships and chemistry (at most about
       four quality points either way, and discoverable through results, screen tests and gossip); awards with step 9.
-   9. **Now:** release patterns ([release.md](docs/proposals/release.md)): festivals **on** in the base game; patterns, overseas timing and holding screens **built, off.** Deeper production ([production.md](docs/proposals/production.md)) **on** in the base game. **Scarce stars** ([scarce-stars.md](docs/proposals/scarce-stars.md)): **on** for new Hard games in the 2008 mod. Being measured: shared characters between shows and films (off).
+   9. **Now:** release patterns ([release.md](docs/proposals/release.md)): festivals **on** in the base game; patterns, overseas timing and holding screens **built, off.** Deeper production ([production.md](docs/proposals/production.md)) **on** in the base game. **Scarce stars** ([scarce-stars.md](docs/proposals/scarce-stars.md)): **on** for new Hard games in the 2008 mod. Shared characters between shows and films: measured, **off**, waiting for a yes ([questions.md](docs/questions.md), item 8).
       Five more ideas, ranked, **proposals only**: [next-ideas.md](docs/proposals/next-ideas.md) (rival studio heads, career recap and hall of fame, director's cuts, buying studios, composers).
    10. Bigger Database editor and deeper Options, with step 9. **Editor and most options built** (docs/proposals/depth.md); **Awards A1 and A2 built and on** (docs/proposals/awards.md): the page, the night, the race and its gossip; the board's awards goal is off until measured. Next there: A3 (campaigns), A4 (real past winners, editor).
 9. **Creation tools, tutorial and polish:**

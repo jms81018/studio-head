@@ -116,8 +116,18 @@ Nothing here blocks the queue. Answered questions move to `DECISIONS.md`.
    | Careless choices | −$69M (±10) | +$92M (±8) | +$23M (±14) | 56% | −$57M (±81) |
 
    Shows cost first and pay late. The studio's own profit doesn't clearly change.
-8. **Shows and films that affect each other** (`tv.links.enabled`): built, off, not measured yet. It can only matter once television is on, so
-   it can be measured now.
+8. **Shows and films that affect each other** (`tv.links.enabled`): built, off, **measured, waiting for a yes.** 300 paired ten-year games
+   at each of two studios from 1985, with today's settings; the bot puts known characters in nearly every film and in its shows. ± is the 95% range.
+
+   | | Ninth Circle: margin | Ten-year profit | Silver Harbor: margin | Ten-year profit |
+   |---|---|---|---|---|
+   | Off | 21.2% | - | 27.6% | - |
+   | On, nothing chosen | 21.7% | +$18M ±45 | 28.2% | +$24M ±47 |
+   | On, used sensibly | 21.4% | +$8M ±49 | 29.0% | +$55M ±46 |
+   | On, always "you need to have seen it" | 21.0% | −$8M ±50 | 28.1% | +$22M ±45 |
+
+   Critic and audience scores don't move. Per game about 33 films are helped by an earlier title and 24 hurt. Suggestion: on in the base game only,
+   listed in `universes.systems`, and measured in the 2008 mod before it goes on there.
 
 9. **Buying rights, and what a known character sells** (`rights.deals.enabled`, `characters.pull.enabled`): **ANSWERED: ON in the base game at 0.15 with the plan's prices, the "tired" rule included (owner).** In a three-game
    probe the plan's starting numbers were far too generous: a license cost under $2M a film and the bot's profit roughly doubled, so
