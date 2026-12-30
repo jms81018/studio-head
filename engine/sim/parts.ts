@@ -35,6 +35,8 @@ export interface Part {
   character: PartCharacter;
   /** Cameos can be left empty. */
   optional: boolean;
+  /** The known character in it, when somebody chose one. */
+  known?: string;
 }
 
 /** Carries the film: these clash with each other when someone is booked twice. */
@@ -84,13 +86,27 @@ function characterFor(ctx: SimContext, rng: Rng, genre: Genre, role: PartRole, u
   return { name, type: type?.name ?? 'Character', gender: type?.gender ?? 'any', age: type?.age ?? { min: 18, max: 80 }, traits, suits: type?.suits ?? [], ...(type?.side === 'villain' ? { villain: true as const } : {}) };
 }
 
+/**
+ * A script about a known world: its other people take the parts below the lead, best known first. Names, ages and gender only;
+ * the tiers, and so the fees, stay as drawn. The lead's part keeps its drawn name until somebody is chosen for it.
+ */
+function fromWorld(ctx: SimContext, propertyId: string, parts: readonly Part[]): Part[] {
+  const people = [...(ctx.db.properties[propertyId]?.people ?? [])];
+  return parts.map((p, i) => {
+    if (i === 0 || !people.length) return p;
+    const at = people.findIndex((x) => !!x.villain === !!p.character.villain);
+    const x = people.splice(at >= 0 ? at : 0, 1)[0]!;
+    return { ...p, character: { name: x.name, type: x.villain ? 'Villain' : p.character.villain ? p.character.type : 'From the original', gender: x.gender ?? 'any', age: x.ages ?? p.character.age, traits: [], suits: [], ...(p.character.villain ? { villain: true as const } : {}) } };
+  });
+}
+
 const cache = new WeakMap<object, Map<string, Part[]>>();
 
 /** The parts of a script, most important first. */
-export function scriptParts(ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope'>): Part[] {
+export function scriptParts(ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope'> & { world?: string | undefined }): Part[] {
   let byKey = cache.get(ctx.db);
   if (!byKey) cache.set(ctx.db, (byKey = new Map()));
-  const key = `${script.id}|${script.genre}|${script.scope}|${ctx.cfg.casting.ensembles ? JSON.stringify(ctx.cfg.casting.sizes) : ''}`;
+  const key = `${script.id}|${script.genre}|${script.scope}|${script.world ?? ''}|${ctx.cfg.casting.ensembles ? JSON.stringify(ctx.cfg.casting.sizes) : ''}`;
   let parts = byKey.get(key);
   if (!parts) {
     const genre = ctx.db.genres[script.genre];
@@ -99,6 +115,7 @@ export function scriptParts(ctx: SimContext, script: Pick<Script, 'id' | 'genre'
     const rng = new Rng(`${script.id}:parts`);
     const types = new Set<string>(), names = new Set<string>();
     parts = roles.map((role, i) => ({ id: `p${i + 1}`, role, character: characterFor(ctx, rng, genre, role, types, names), optional: role === 'cameo' }));
+    if (script.world) parts = fromWorld(ctx, script.world, parts);
     if (byKey.size > 2000) byKey.clear();
     byKey.set(key, parts);
   }
@@ -154,7 +171,7 @@ export function characterSuit(ctx: SimContext, actor: Pick<Actor, 'birthYear' | 
 }
 
 /** The character a cast slot plays, if the script has that part. */
-export const slotCharacter = (ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope'>, slot: CastSlot): PartCharacter | undefined =>
+export const slotCharacter = (ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope' | 'world'>, slot: CastSlot): PartCharacter | undefined =>
   slot.partId ? scriptParts(ctx, script).find((p) => p.id === slot.partId)?.character : undefined;
 
 /** The names that sell the film: leads in full, co-leads at casting.coLeadStarShare when that lifts it. */

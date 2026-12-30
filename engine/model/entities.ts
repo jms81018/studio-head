@@ -56,6 +56,8 @@ const personBase = {
   genres: GenreBonusMap.default({}),
   /** Set for someone who comes with particular planned films (their ids): they work on those only and can't be hired for others. */
   attachedTo: z.array(Id).optional(),
+  /** When they die, for a pack about real people. From that week they can't be hired; a film finished before then still opens. */
+  died: z.object({ year: Year, week: z.number().int().min(1).max(52) }).optional(),
   /** Persona/typecasting tags (wholesome, edgy, glamour, action_hero, tabloid...). Brand fit reads these. */
   tags: z.array(z.string()).default([]),
   ext: Ext,
@@ -140,6 +142,9 @@ export const Festival = z.object({
 });
 export type Festival = z.infer<typeof Festival>;
 
+export const CreditRole = z.enum(['lead', 'co_lead', 'supporting', 'ensemble', 'cameo', 'voice', 'director']);
+export type CreditRole = z.infer<typeof CreditRole>;
+
 /** One prize a body gives (docs/proposals/awards.md). `genre` limits it to one genre; `least`: not given with fewer to choose from. */
 export const AwardCategory = z.object({
   id: z.string().regex(/^[a-z0-9_]+$/),
@@ -197,6 +202,23 @@ export const AwardBody = z.object({
   ext: Ext,
 });
 export type AwardBody = z.infer<typeof AwardBody>;
+
+/** One nomination from before the game began, for a pack that knows them (real years in a real universe). They replace the worked-out past. */
+export const PastAward = z.object({
+  id: Id,
+  awardId: Id,
+  category: z.string().min(1),
+  /** The year of the films, not of the ceremony. */
+  year: Year,
+  won: z.boolean().default(false),
+  filmId: Id.optional(),
+  personId: Id.optional(),
+  /** Names, for a film or a person the pack doesn't have. */
+  film: z.string().optional(),
+  person: z.string().optional(),
+  ext: Ext,
+});
+export type PastAward = z.infer<typeof PastAward>;
 
 // ─── Studios ─────────────────────────────────────────────────────────────────
 
@@ -361,7 +383,7 @@ export const Character = z.object({
   fanCasts: z.array(Id).optional(),
   firstAppearance: OldYear.optional(),
   /** Who played them in films before the start, for people the pack doesn't have. */
-  playedBy: z.array(z.object({ filmId: Id, name: z.string().min(1) })).default([]),
+  playedBy: z.array(z.object({ filmId: Id, name: z.string().min(1), role: CreditRole.optional() })).default([]),
   /** What came into the character when: name, look, powers, companions. Each becomes free on its own date. */
   versions: z.array(z.object({ name: z.string().min(1), year: Year, /** The exact year it is free, when the usual rule is wrong. */ publicFrom: Year.optional() })).default([]),
   /** State at the start of the database; play changes it in the save (version 1.1). */
@@ -391,6 +413,8 @@ export const RightsHolder = z.object({
   temperament: z.enum(['protective', 'mercenary', 'hands_off', 'collaborative']).default('mercenary'),
   /** How hard the holder pushes back on changes, 0–100. */
   fidelityDemand: Score.default(50),
+  /** The studio that is the same company: its people see these characters as their own, not as licensed. */
+  studioId: Id.optional(),
   description: z.string().default(''),
   ext: Ext,
 });
@@ -440,6 +464,8 @@ export const Property = z.object({
   sourceQuality: Score.default(50),
   genres: GenreBonusMap.default({}),
   characters: z.array(Id).default([]),
+  /** Others in its world, by name: they fill the smaller parts of a script about it. */
+  people: z.array(z.object({ name: z.string().min(1), gender: z.enum(['male', 'female']).optional(), ages: z.object({ min: z.number().int(), max: z.number().int() }).optional(), villain: z.literal(true).optional() })).default([]),
   arcs: z.array(Id).default([]),
   /** Sacred elements, most sacred first is not required: the UI sorts and shows the top few. */
   iconic: z.array(IconicElement).default([]),
@@ -545,8 +571,6 @@ export type CharacterType = z.infer<typeof CharacterType>;
 
 // ─── Historical films (pre-start-year history) ───────────────────────────────
 
-export const CreditRole = z.enum(['lead', 'co_lead', 'supporting', 'ensemble', 'cameo', 'voice', 'director']);
-export type CreditRole = z.infer<typeof CreditRole>;
 
 export const Credit = z.object({
   personId: Id,

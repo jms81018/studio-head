@@ -72,7 +72,7 @@ export function AgentsPage({ agentId }: { agentId?: string }) {
           <h3 className="h-kicker">{on.agent.name}, {on.agent.agency}</h3>
           <p className="fin-note">{on.agent.bio}</p>
           <div className="studio-cols">
-            <section><h3 className="h-kicker">Clients</h3>{on.clients.slice(0, 24).map((id, i, all) => <Fragment key={id}><span className="nowrap"><PersonLink id={id} />{i < all.length - 1 && ','}</span> </Fragment>)}{on.clients.length > 24 && <span className="sub"> and {on.clients.length - 24} more</span>}</section>
+            <section><h3 className="h-kicker">Clients</h3>{on.clients.map((id, i, all) => <Fragment key={id}><span className="nowrap"><PersonLink id={id} />{i < all.length - 1 && ','}</span> </Fragment>)}</section>
             <section><h3 className="h-kicker">Letters this past year</h3>
               {letters.length ? letters.map((o) => <div key={o.id}>{dateLabel(fromAbsWeek(o.week))}: <PersonLink id={o.people[0]!} /> <span className="sub">{KIND[o.kind]}, {o.answer ? ANSWER[o.answer] : 'waiting for your answer'}</span></div>) : <p className="h-empty">Nothing yet.</p>}
             </section>

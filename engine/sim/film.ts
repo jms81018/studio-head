@@ -158,7 +158,9 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const long = lengthPoints(ctx, plan.script, finalQuality);
   const shift = prep.critics + (input.edit?.critics ?? 0) + long.critics;
   const critics = shift ? Object.fromEntries(Object.keys(db.critics).map((id) => [id, shift + (input.story?.critics[id] ?? 0)])) : input.story?.critics;
+  const usualRun = usualMinutes(ctx, plan.script, release.date.year);
   const fresh = receive(ctx, {
+    minutes: plan.script.length?.minutes ?? plan.script.written ?? usualRun, usualMinutes: usualRun,
     title: plan.script.title, genre, year: release.date.year, quality: finalQuality,
     directorVision: dNow.vision!, directorCommercial: dNow.commercial!, directorName: `${director.name.first} ${director.name.last}`,
     leadName, leadDraw, leadCharisma, budgetRatio: quality.budgetRatio, inspired, failedGamble, beatAudience: beats.audience + (input.story?.audience ?? 0) + (input.version?.audience ?? 0) + prep.audience + (input.edit?.audience ?? 0) + long.audience, ratingFx, ...(critics ? { storyCritics: critics } : {}),

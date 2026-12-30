@@ -1,7 +1,9 @@
+import { withRivalUses } from './rightsMarket';
 import type { FilmPartner } from './cofinance';
 import { sourOn } from './edit';
 import { agreedFees, loanRates, ownView } from './contracts';
 import { offMarket } from './player';
+import { withDeaths } from './passing';
 import type { StoryCard } from '../sim/story';
 import type { TrailerTiming } from '../sim/hype';
 import type { ContentChoice } from '../sim/ratings';
@@ -63,7 +65,7 @@ function withoutPlanned(cfg: SimContext['cfg']): SimContext['cfg'] {
 /** The engine context with this save's permanent stat changes applied. */
 export function playContext(base: SimContext, save: PlaySave): SimContext {
   const diff = difficultyOf(base.cfg, save.settings), cfg = difficultyConfig(base.cfg, diff);
-  const market = offMarket(withRolledHidden(diff.stars === 'scarce' ? withScarceStars(base) : base, save.saveSeed), save.player?.personId);
+  const market = offMarket(withDeaths(withRolledHidden(diff.stars === 'scarce' ? withScarceStars(base) : base, save.saveSeed), save.date), save.player?.personId);
   return { ...market, ...(save.owners ? { db: withOwners(market.db, save.owners) } : {}), cfg: save.planned ? cfg : withoutPlanned(cfg), statChanges: indexStatChanges(save.statChanges), ...((deals) => (deals ? { deals } : {}))(cfg.contracts.enabled ? agreedFees(save) : undefined), ...((loans) => (loans ? { loans } : {}))(cfg.contracts.enabled ? loanRates({ cfg }, save) : undefined) };
 }
 
@@ -255,7 +257,9 @@ export function beatOptions(ctx: SimContext, genreId: string) {
 /** Rival releases for a year. Fixed per save, so the calendar the player reads is the one they face. */
 const slateCache = new WeakMap<object, Map<string, BackgroundFilm[]>>();
 
-export function rivalSlate(ctx: SimContext, save: PlaySave, year: number): BackgroundFilm[] {
+/** A year's rival films. One that has become a film about a known character goes by its new title. */
+export const rivalSlate = (ctx: SimContext, save: PlaySave, year: number): BackgroundFilm[] => withRivalUses(plainSlate(ctx, save, year), save.rivalUses);
+function plainSlate(ctx: SimContext, save: PlaySave, year: number): BackgroundFilm[] {
   // Pure for a given content database, seed, studio and year, so it is cached per database.
   let byKey = slateCache.get(ctx.db);
   if (!byKey) slateCache.set(ctx.db, (byKey = new Map()));

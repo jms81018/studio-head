@@ -129,7 +129,8 @@ export function rightsNote(ctx: SimContext, play: PlaySave, id: string): string 
   const lock = characterLock(ctx, play, id);
   if (lock) return lock;
   const r = characterRights(ctx, play, id);
-  return r.ownerId === play.studioId ? 'Ours' : r.free ? 'Public domain' : r.until ? `Licensed until the end of ${r.until}` : 'Licensed to us';
+  const sister = ctx.db.rights_holders[r.ownerId ?? '']?.studioId === play.studioId;
+  return r.ownerId === play.studioId || (sister && !r.until) ? 'Ours' : r.free ? 'Public domain' : r.until ? `Licensed until the end of ${r.until}` : 'Licensed to us';
 }
 
 // ─── Parts ──────────────────────────────────────────────────────────────────
@@ -144,15 +145,15 @@ const asPart = (c: PoolCharacter, was: PartCharacter): PartCharacter => ({
 });
 
 /** The script's parts with the chosen characters in them. The tiers never change, so neither do fees and bookings. */
-export function partsWith(ctx: SimContext, play: PlaySave, script: Pick<Script, 'id' | 'genre' | 'scope'>, picks: PartPicks = {}): Part[] {
+export function partsWith(ctx: SimContext, play: PlaySave, script: Pick<Script, 'id' | 'genre' | 'scope' | 'world'>, picks: PartPicks = {}): Part[] {
   return scriptParts(ctx, script).map((p) => {
     const c = picks[p.id] ? poolCharacter(ctx, play, picks[p.id]!) : undefined;
-    return c ? { ...p, character: asPart(c, p.character) } : p;
+    return c ? { ...p, character: asPart(c, p.character), known: c.id } : p;
   });
 }
 
 /** A draft cast after a choice changed: every slot carries its part's current character. */
-export function dressCast(ctx: SimContext, play: PlaySave, script: Pick<Script, 'id' | 'genre' | 'scope'>, cast: readonly (CastSlot | null)[], picks: PartPicks = {}): (CastSlot | null)[] {
+export function dressCast(ctx: SimContext, play: PlaySave, script: Pick<Script, 'id' | 'genre' | 'scope' | 'world'>, cast: readonly (CastSlot | null)[], picks: PartPicks = {}): (CastSlot | null)[] {
   const parts = new Map(partsWith(ctx, play, script, picks).map((p) => [p.id, p]));
   return cast.map((c) => {
     const part = parts.get(c?.partId ?? '');
@@ -275,8 +276,8 @@ const byCharacter = (films: readonly FilmRecord[]) => {
 const playedByOthers = (ctx: SimContext, book: readonly FilmRecord[], id: string): Portrayal[] => {
   const l = ctx.db.characters[id]?.playedBy ?? [];
   if (!l.length) return [];
-  const by = new Map(l.map((x) => [x.filmId, x.name]));
-  return book.flatMap((film) => { const name = by.get(film.id); return name ? [{ film, personId: '', role: 'supporting', name }] : []; });
+  const by = new Map(l.map((x) => [x.filmId, x]));
+  return book.flatMap((film) => { const x = by.get(film.id); return x ? [{ film, personId: '', role: x.role ?? 'supporting', name: x.name }] : []; });
 };
 
 export function characterProfile(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, id: string): CharacterProfile | undefined {
@@ -311,6 +312,20 @@ export function characterProfile(ctx: SimContext, play: PlaySave, world: Pick<Sa
   }
   return { character, films, players, popularity, status: characterStatus(ctx, play, id) };
 }
+
+const known = new WeakMap<readonly FilmRecord[], Map<string, Set<string>>>();
+/** The known characters each person is remembered as (real parts, not cameos): a face people already have a name for. */
+export function facesOf(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>): Map<string, Set<string>> {
+  const book = historyFilms(ctx.db, world, play.startYear);
+  let m = known.get(book);
+  if (!m) {
+    known.set(book, (m = new Map()));
+    for (const f of book) for (const c of f.credits) if (c.characterId && (c.role === 'lead' || c.role === 'co_lead' || c.role === 'supporting')) m.set(c.personId, (m.get(c.personId) ?? new Set()).add(c.characterId));
+  }
+  return m;
+}
+/** Would people see somebody else's character in them? */
+export const alreadySomebody = (faces: ReturnType<typeof facesOf>, personId: string, characterId: string): boolean => { const s = faces.get(personId); return !!s?.size && !s.has(characterId); };
 
 export const popularityNow = (ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, id: string) => characterProfile(ctx, play, world, id)?.popularity.at(-1)?.value ?? 0;
 

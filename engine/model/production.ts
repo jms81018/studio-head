@@ -20,6 +20,8 @@ export interface Script {
   needShare?: number;
   /** Its length in minutes, when it is known: a planned film's own. */
   written?: number;
+  /** The property it is about: its smaller parts go to people from that world. */
+  world?: string;
   /** The running time chosen, when it isn't the usual one (sim/length.ts). */
   length?: FilmLength;
 }

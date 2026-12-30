@@ -11,13 +11,14 @@ import { absWeek } from '../ai/bots';
 import type { AwardBody, AwardCategory } from '../model/entities';
 import type { AwardRecord, FilmRecord, GameDate } from '../model/world';
 import { personStatsAt } from '../sim/aging';
-import { castFit, type SimContext } from '../sim/quality';
+import { budgetNeeded, castFit, type SimContext } from '../sim/quality';
 import { clamp } from '../sim/util';
 import type { SaveWorld } from '../save/save';
 import type { PlaySave } from './state';
 import { historyFilms } from '../world/records';
 
-export interface Nominee { filmId: string; personId?: string; score: number }
+/** `film` and `person`: names of those the pack doesn't have. `won`: the pack says how this one ended, so nothing is drawn. */
+export interface Nominee { filmId: string; personId?: string; score: number; film?: string; person?: string; won?: true }
 export interface AwardSeason {
   awardId: string;
   /** The year of the films. */
@@ -66,6 +67,19 @@ function pastOf(b: AwardBody, records: readonly AwardRecord[], year: number, mem
   return p;
 }
 
+/**
+ * What a film brings besides its reviews, in points: who directed it, how good its leads are, the studio's name and the money on
+ * screen. Good notices alone don't make a small cop thriller the picture of the year.
+ */
+function prestigeOf(ctx: SimContext, f: FilmRecord, at: GameDate): number {
+  const k = ctx.cfg.awards.prestige, mean = (l: number[], none: number) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : none);
+  const directors = f.credits.flatMap((c) => { const d = c.role === 'director' ? ctx.db.directors[c.personId] : undefined; if (!d) return []; const s = personStatsAt(ctx.cfg, d, at, ctx.statChanges).stats; return [(s.vision! + s.craft!) / 2]; });
+  const leads = f.credits.flatMap((c) => { const a = c.role === 'lead' || c.role === 'co_lead' || c.role === 'voice' ? ctx.db.actors[c.personId] : undefined; return a ? [personStatsAt(ctx.cfg, a, at, ctx.statChanges).stats.range!] : []; });
+  const genre = ctx.db.genres[f.genre], usual = genre ? budgetNeeded(ctx, genre, 1, f.year) : 0;
+  return k.director * (mean(directors, k.unknown) - k.typical) + k.cast * (mean(leads, k.unknown) - k.typical) + k.studio * ((ctx.db.studios[f.studioId]?.prestige ?? 40) - 50)
+    + (usual > 0 && f.budget > 0 ? k.budget * clamp(Math.log10(f.budget / usual) * 2, -1, 1) : 0);
+}
+
 /** Everybody in one category, best first. */
 function field(ctx: SimContext, b: AwardBody, c: AwardCategory, films: readonly FilmRecord[], year: number, past: Past, seed: string): Nominee[] {
   const k = ctx.cfg.awards, w = b.weights, out = new Map<string, Nominee>();
@@ -86,7 +100,7 @@ function field(ctx: SimContext, b: AwardBody, c: AwardCategory, films: readonly 
     // Voters tire of a studio that keeps winning, whoever it is.
     const tired = Math.min(w.sweptMax, (past.studios.get(f.studioId) ?? 0) * w.swept);
     const size = w.scale * clamp(Math.log10(Math.max(1, worldwide(f)) / typical), -1, 1);
-    const film = f.criticScore + (f.audienceScore - f.criticScore) * w.audience + size + late + (c.genre ? 0 : taste) - tired;
+    const film = f.criticScore + (f.audienceScore - f.criticScore) * w.audience + size + late + (c.genre ? 0 : taste) - tired + prestigeOf(ctx, f, at);
     if (c.for === 'picture' || c.for === 'script') { add(f, film); continue; }
     if (c.for === 'popular') { add(f, f.audienceScore + k.popularScale * clamp(Math.log10(Math.max(1, worldwide(f)) / typical), -1, 1.5)); continue; }
     for (const x of f.credits) {
@@ -163,6 +177,8 @@ export function raceOdds(b: AwardBody, year: number, seed: string, cat: { id: st
 export const raceWeek = (b: AwardBody, year: number, now: number) => clamp(now - (nominationWeek(b, year) ?? now), 0, raceWeeks(b, year) - 1);
 
 function winnerOf(b: AwardBody, year: number, seed: string, cat: { id: string; nominees: Nominee[] }): number {
+  const known = cat.nominees.findIndex((n) => n.won);
+  if (known >= 0) return known;
   const at = standings(b, year, seed, cat, raceWeeks(b, year));
   return at.indexOf(Math.max(...at));
 }
@@ -171,11 +187,35 @@ function winnerOf(b: AwardBody, year: number, seed: string, cat: { id: string; n
 function recordsOf(b: AwardBody, year: number, seed: string, cats: AwardSeason['categories']): AwardRecord[] {
   return cats.flatMap((c) => {
     const w = winnerOf(b, year, seed, c);
-    return c.nominees.flatMap((n, i) => (i === w || b.nominations !== undefined ? [{ awardId: b.id, category: c.id, year, filmId: n.filmId, ...(n.personId ? { personId: n.personId } : {}), won: i === w }] : []));
+    return c.nominees.flatMap((n, i) => (i === w || b.nominations !== undefined ? [{ awardId: b.id, category: c.id, year, filmId: n.filmId, ...(n.personId ? { personId: n.personId } : {}), ...(n.film ? { film: n.film } : {}), ...(n.person ? { person: n.person } : {}), won: i === w }] : []));
   });
 }
 
 // ─── History ─────────────────────────────────────────────────────────────────
+
+const known = new WeakMap<object, Map<string, AwardRecord[]>>();
+/** What the pack knows about a body's past, oldest first. */
+function pastAwards(ctx: SimContext, awardId: string): AwardRecord[] {
+  const all = ctx.db.past_awards;
+  let by = known.get(all);
+  if (!by) {
+    known.set(all, (by = new Map()));
+    for (const a of Object.values(all).sort((x, y) => x.year - y.year || Number(y.won) - Number(x.won) || (x.id < y.id ? -1 : 1))) {
+      const r: AwardRecord = { awardId: a.awardId, category: a.category, year: a.year, won: a.won, ...(a.filmId ? { filmId: a.filmId } : {}), ...(a.personId ? { personId: a.personId } : {}), ...(a.film ? { film: a.film } : {}), ...(a.person ? { person: a.person } : {}) };
+      by.set(a.awardId, [...(by.get(a.awardId) ?? []), r]);
+    }
+  }
+  return by.get(awardId) ?? [];
+}
+/** Nominees the pack knows for a year, winner included. Undefined when it knows none: they are voted on as usual. */
+function pastSeason(ctx: SimContext, b: AwardBody, year: number): AwardSeason['categories'] | undefined {
+  const l = pastAwards(ctx, b.id).filter((r) => r.year === year);
+  if (!l.length) return undefined;
+  return categoriesIn(b, year).flatMap((c) => {
+    const n = l.filter((r) => r.category === c.id);
+    return n.some((r) => r.won) ? [{ id: c.id, nominees: n.map((r): Nominee => ({ filmId: r.filmId ?? '', ...(r.personId ? { personId: r.personId } : {}), ...(r.film ? { film: r.film } : {}), ...(r.person ? { person: r.person } : {}), score: 80, ...(r.won ? { won: true as const } : {}) })) }] : [];
+  });
+}
 
 const cache = new WeakMap<object, Map<string, AwardRecord[]>>();
 /**
@@ -188,8 +228,10 @@ export function awardHistory(ctx: SimContext, play: Pick<PlaySave, 'date' | 'sta
   const first = films.length ? Math.min(...films.map((f) => f.year)) : play.date.year;
   const out: AwardRecord[] = [];
   for (const b of awardBodies(ctx)) {
-    if (!b.past) continue;
     const played = world.awards.filter((r) => r.awardId === b.id).reduce((y, r) => Math.min(y, r.year), Infinity);
+    const told = pastAwards(ctx, b.id);
+    if (told.length) { out.push(...told.filter((r) => r.year < played && r.year < play.startYear && r.year <= lastDecided(b, play.date))); continue; }
+    if (!b.past) continue;
     const last = Math.min(lastDecided(b, play.date), played - 1);
     if (last < first) continue;
     let byKey = cache.get(ctx.db.films);
@@ -234,7 +276,7 @@ export function awardsWeek(ctx: SimContext, play: PlaySave, world: SaveWorld): A
     const named = nominationWeek(b, year), night = awardNight(b, year);
     if (now !== named && now !== night) continue;
     const held = play.awards?.find((s) => s.awardId === b.id && s.year === year && !s.done);
-    const cats = held?.categories ?? contenders(ctx, b, historyFilms(ctx.db, world, play.startYear), year, awardHistory(ctx, play, world), seed);
+    const cats = held?.categories ?? (year < play.startYear ? pastSeason(ctx, b, year) : undefined) ?? contenders(ctx, b, historyFilms(ctx.db, world, play.startYear), year, awardHistory(ctx, play, world), seed);
     if (!cats.length) continue;
     const others = (play.awards ?? []).filter((s) => s.awardId !== b.id);
     if (now === named) {
@@ -266,13 +308,13 @@ export function ceremonyNow(ctx: SimContext, play: PlaySave, world: Pick<SaveWor
 
 /** Gossip about open races, and the settling of it on the night. */
 export function awardGossip(ctx: SimContext, play: PlaySave, films: ReadonlyMap<string, FilmRecord>, events: AwardEvent[], g: GossipState, rc: RumorContext) {
-  const idOf = (n: { filmId?: string | undefined; personId?: string | undefined }) => n.personId ?? n.filmId ?? '';
+  const idOf = (n: { filmId?: string | undefined; personId?: string | undefined; person?: string | undefined; film?: string | undefined }) => n.personId ?? n.person ?? (n.filmId || n.film) ?? '';
   for (const e of events) if (e.kind === 'winners') for (const r of e.records) if (r.won) settleAwardRumors(g, `${r.awardId}:${r.year}:${r.category}`, idOf(r), rc.now);
   const open = (play.awards ?? []).filter((s) => !s.done && ctx.db.awards[s.awardId] && rc.now > (nominationWeek(ctx.db.awards[s.awardId]!, s.year) ?? rc.now));
   if (!open.length || !rc.rng.chance(ctx.cfg.awards.rumorChance)) return;
   const s = rc.rng.pick(open), b = ctx.db.awards[s.awardId]!, cat = rc.rng.pick(s.categories), w = winnerOf(b, s.year, play.saveSeed, cat);
   const nominee = (id: string) => cat.nominees.find((n) => idOf(n) === id);
-  const label = (id: string) => (nominee(id)?.personId ? nameOf(ctx, id) : `‘${films.get(id)?.title ?? 'a film'}’`);
+  const label = (id: string) => (nominee(id)?.personId ? nameOf(ctx, id) : nominee(id)?.person ?? `‘${films.get(id)?.title ?? nominee(id)?.film ?? 'a film'}’`);
   const winner = idOf(cat.nominees[w]!);
   awardRumor(rc, g, {
     key: `${b.id}:${s.year}:${cat.id}`, settleBy: awardNight(b, s.year), winner, others: [...new Set(cat.nominees.map(idOf))].filter((x) => x !== winner),
@@ -306,7 +348,7 @@ export function awardMemo(ctx: SimContext, play: PlaySave, films: ReadonlyMap<st
   }
   const won = e.records.filter((r) => r.won && ours(r.filmId)), up = e.season.categories.reduce((n, c) => n + c.nominees.filter((x) => ours(x.filmId)).length, 0);
   const pic = e.records.find((r) => r.won && b.categories.find((c) => c.id === r.category)?.for === 'picture');
-  const top = pic ? ` ${categoryName(b, pic.category)} went to ‘${films.get(pic.filmId ?? '')?.title}’.` : '';
+  const top = pic ? ` ${categoryName(b, pic.category)} went to ‘${films.get(pic.filmId ?? '')?.title ?? pic.film ?? 'another film'}’.` : '';
   if (won.length) return { title: `${won.length === 1 ? 'We won' : `We won ${won.length}`} at ${who}`, body: `${list(won.map((r) => ({ cat: r.category, filmId: r.filmId, personId: r.personId })))}.${won.some((r) => r === pic) ? '' : top}`, attention: true };
   if (b.nominations !== undefined && up) return { title: `Empty-handed at ${who}`, body: `${up === 1 ? 'Our one nomination' : `Our ${up} nominations`} came to nothing.${top}`, attention: true };
   return { title: `${who[0]!.toUpperCase()}${who.slice(1)}: the winners`, body: `Nothing for us this time.${top} The Awards page has them all.`, attention: false };
@@ -321,7 +363,7 @@ export function awardStories(ctx: SimContext, films: ReadonlyMap<string, FilmRec
   const cat = e.season.categories.find((c) => c.id === picture?.id);
   if (e.kind === 'nominations') {
     const count = new Map<string, number>();
-    for (const c of e.season.categories) for (const id of new Set(c.nominees.map((n) => n.filmId))) count.set(id, (count.get(id) ?? 0) + 1);
+    for (const c of e.season.categories) for (const id of new Set(c.nominees.flatMap((n) => n.filmId || []))) count.set(id, (count.get(id) ?? 0) + 1);
     const lead = [...count].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))[0];
     if (lead && lead[1] > 1) out.push({ key: 'awards_nominations', vars: { ...base(lead[0]), count: lead[1] }, filmId: lead[0] });
     // The snub: the best-reviewed film of the year left out of the big one.
@@ -334,7 +376,7 @@ export function awardStories(ctx: SimContext, films: ReadonlyMap<string, FilmRec
   if (top?.filmId) {
     const odds = cat && b.nominations !== undefined ? raceOdds(b, e.year, seed, cat, raceWeek(b, e.year, awardNight(b, e.year) - 1)) : undefined;
     const fav = odds ? cat!.nominees[odds.indexOf(Math.max(...odds))] : undefined;
-    const upset = fav && fav.filmId !== top.filmId;
+    const upset = fav && fav.filmId !== top.filmId && films.has(fav.filmId);
     out.push({ key: upset ? 'awards_upset' : 'awards_picture', vars: { ...base(top.filmId), favourite: upset ? films.get(fav.filmId)?.title ?? '' : '' }, filmId: top.filmId });
   }
   const person = e.records.filter((r) => r.won && r.personId && r.filmId).map((r) => ({ r, c: b.categories.find((c) => c.id === r.category)! })).find((x) => x.c.for === (e.year % 2 ? 'lead' : 'director'));
@@ -352,7 +394,7 @@ export function raceStories(ctx: SimContext, play: PlaySave, films: ReadonlyMap<
     if (!cat) return [];
     const lead = (week: number) => { const at = standings(b, s.year, play.saveSeed, cat, raceWeek(b, s.year, week)); return cat.nominees[at.indexOf(Math.max(...at))]!.filmId; };
     const is = lead(now), was = lead(now - 1);
-    if (is === was) return [];
+    if (is === was || !films.has(is) || !films.has(was)) return [];
     const f = films.get(is);
     return [{ key: 'awards_race', vars: { award: awardName(b), trophy: b.trophy, title: f?.title ?? '', studio: ctx.db.studios[f?.studioId ?? '']?.name ?? 'an independent', old: films.get(was)?.title ?? '' }, filmId: is }];
   });

@@ -238,3 +238,13 @@ export async function findPeople(net: Net, names: readonly string[]): Promise<Ma
   }
   return out;
 }
+
+/** People who had stopped working before a year, with the year they stopped (the source's end of their working life). */
+export async function stoppedBefore(net: Net, ids: readonly string[], year: number): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  for (const part of chunks([...ids].sort(), 200)) {
+    for (const r of await net.sparql(`SELECT ?p (MAX(YEAR(?e)) AS ?end) WHERE { VALUES ?p { ${values(part)} } ?p wdt:P2032 ?e } GROUP BY ?p`)) if (Number(r.end) < year) out.set(r.p!, Number(r.end) + 1);
+  }
+  return out;
+}
+export const weekOfDate = (d: string): { year: number; week: number } => ({ year: Number(d.slice(0, 4)), week: Math.min(52, Math.max(1, Math.ceil(((Number(d.slice(5, 7)) - 1) * 30.4 + Number(d.slice(8, 10))) / 7.02))) });

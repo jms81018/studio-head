@@ -59,7 +59,7 @@ describe('known characters from the importer', () => {
     expect(past.credits[0]!.characterId).toBe('p:character.moth_knight');
     expect(plan.credits[0]!.characterId).toBe('p:character.baron_soot');
     expect([past.propertyId, plan.propertyId]).toEqual(['p:property.moth_knight', 'p:property.moth_knight']);
-    expect(r.characters.find((c) => c.id === 'p:character.baron_soot')!.playedBy).toEqual([{ filmId: 'p:film.q1', name: 'Rolf Hane' }]);
+    expect(r.characters.find((c) => c.id === 'p:character.baron_soot')!.playedBy).toEqual([{ filmId: 'p:film.q1', name: 'Rolf Hane', role: 'supporting' }]);
     expect(r.rights).toMatchObject([{ studioId: 'p:studio.big', exclusive: false, confidence: 'sourced' }]);
     expect(r.properties.map((p) => p.holderId)).toEqual(['p:holder.moth', 'p:studio.big']);
     expect(r.notes.join()).toMatch(/Gone Studio isn't a studio.*Lone Film: the owner isn't certain.*Orphan: left out/s);

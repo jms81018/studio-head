@@ -16,6 +16,7 @@ import { dropLapsed, noteRightsUse, rightsHeadline, rightsMemo, rightsNews } fro
 import { deadProblems, noteCanon, openingPoints, promisePeople, promisesWeek } from './canon';
 import { advanceFor, contractsWeek, dealMemo, rivalDeal, rivalSignings, filmCtx, marketCtx, ownView, useDeals } from './contracts';
 import { replaceQuote, swapPerson } from './replace';
+import { diedIn, finishedBefore } from './passing';
 import { tvOn, tvWeek } from './tv';
 import { citiesWeek, choiceOf, patternEffect, patternsOn } from './pattern';
 import { awardGossip, awardMemo, awardsOn, awardStories, awardsWeek, raceStories } from './awards';
@@ -30,7 +31,7 @@ import { starPower } from '../sim/parts';
 import { inheritShows, rivalTvNews, rivalTvOn } from './tvRivals';
 import { linkedSlate } from './links';
 import { holdersYear, knownMultiplier, knownSlate, loanProblems, marketWeek, noteHolders, useGrants } from './rightsDeals';
-import { rivalUse } from './rightsMarket';
+import { planRivalUse, rivalUse } from './rightsMarket';
 import { rivalVersion, versionSlate } from './publicDomain';
 import { castMatches, fansOnCast, noteVerdicts } from './portrayal';
 import { callKey, campaignNews, fanCastOf, gotAway, settleFanCast, type FanNews } from './fanCasting';
@@ -205,7 +206,8 @@ export function castRivals(ctx: SimContext, play: PlaySave, now: number): Bookin
       for (const credit of planned.credits) {
         const role = credit.role;
         const person = credit.personId ? (role === 'director' ? ctx.db.directors[credit.personId] : ctx.db.actors[credit.personId]) : undefined;
-        if (!person || !isWorking(ctx.cfg, person, rel.year, role === 'director' ? 0 : undefined)) continue;
+        // Somebody who died after the cameras stopped is still in the film.
+        if (!person || (!isWorking(ctx.cfg, person, rel.year, role === 'director' ? 0 : undefined) && !finishedBefore(person, absWeek(rel)))) continue;
         const until = Math.min(to, shortBooking(ctx, role, now) ?? to);
         const yours = play.bookings.filter((b) => b.personId === person.id && b.studioId === play.studioId);
         let id = person.id;
@@ -1182,6 +1184,11 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
   // Rival credits are read from bookings on release day (from + leadTimeWeeks); ours from the production.
   play.bookings = play.bookings.filter((b) => now < b.to || now <= b.from + s.leadTimeWeeks);
   const hired = castRivals(ctx, play, now);
+  for (const f of rivalSlate(ctx, play, fromAbsWeek(now + s.leadTimeWeeks).year)) {
+    const lead = hired.find((b) => b.filmId === f.record.id && (b.role === 'lead' || b.role === 'voice'));
+    const use = lead && planRivalUse(ctx, play, f.record, lead.personId, world);
+    if (use) for (const b of hired) if (b.filmId === use.filmId) b.title = use.title;
+  }
   play.bookings.push(...hired);
   {
     const leads = hired.filter((b) => b.role === 'lead').map((b) => ({ b, a: ctx.db.actors[b.personId]! })).filter((x) => x.a)
@@ -1754,6 +1761,12 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     if (n.headline) say(freshHeadline(ctx.db, new Rng(`${play.saveSeed}:rightsnews:${now}:${i}`), n.headline.key, n.headline.vars, usedNews, '', monthOf(date)));
   });
   // Deals: reminders, and the ones that end.
+  for (const p of diedIn(ctx, now)) {
+    const name = personName(ctx, p.id), ours = play.slate.filter((x) => !x.result && x.schedule.wrap > now && (x.directorId === p.id || x.cast.some((c) => c.personId === p.id)));
+    const known = 'gender' in p && ctx.db.actors[p.id] ? personStatsAt(ctx.cfg, ctx.db.actors[p.id]!, date, ctx.statChanges).stats.draw ?? 0 : 100;
+    if (known >= 40 || ours.length) say(`${name} has died, aged ${date.year - p.birthYear}`, [p.id]);
+    for (const x of ours) inbox(play, date, 'production', `${name} has died`, `${name} was ${x.directorId === p.id ? 'directing' : 'in'} ‘${x.pitch.script.title}’, and the shoot isn't finished. Open the film's page to choose who takes over. If you don't, it is finished with what there is.`, true, x.id);
+  }
   if (!play.over) contractsWeek(ctx, play).forEach((n, i) => play.inbox.push({ id: RIGHTS_IDS + now * 100 + 80 + i, date, kind: 'deal', personId: n.deal.personId, ...dealMemo(ctx, play, n) }));
   if (!play.over) {
     const signed = rivalSignings(ctx, play, world)[0];

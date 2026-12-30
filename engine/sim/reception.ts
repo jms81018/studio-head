@@ -17,6 +17,9 @@ export interface ReceptionInputs {
   leadDraw: number;
   leadCharisma: number;
   budgetRatio: number;
+  /** How long it runs, and how long films like it do. */
+  minutes?: number;
+  usualMinutes?: number;
   /** Someone's against-type gamble paid off. */
   inspired: boolean;
   /** Someone was cast against type and it didn't pay off. */
@@ -50,6 +53,23 @@ function tierFor(ctx: SimContext, score: number): ReviewTier {
   return score >= t.rave ? 'rave' : score >= t.positive ? 'positive' : score >= t.mixed ? 'mixed' : 'pan';
 }
 
+/** "[long] …": a line only for films that are. */
+const CONDITION = /^\[(long|short|lavish)\] /;
+const lineFits = (line: string, x: ReceptionInputs): boolean => {
+  const over = (x.minutes ?? 0) - (x.usualMinutes ?? x.minutes ?? 0);
+  switch (CONDITION.exec(line)?.[1]) {
+    case 'long': return over >= 10 || (x.minutes ?? 0) >= 145;
+    case 'short': return over <= -10;
+    case 'lavish': return x.budgetRatio >= 1;
+    default: return true;
+  }
+};
+/** 121 → "two hours", as a critic would say it. */
+export function lengthWords(minutes: number): string {
+  const q = Math.max(4, Math.round(minutes / 15)), h = Math.floor(q / 4), part = ['', ' and a quarter', ' and a half', ' and three quarters'][q % 4]!;
+  return q === 6 ? 'ninety minutes' : h === 1 ? `an hour${part}` : `${['', '', 'two', 'three', 'four'][h] ?? h}${part} hours`;
+}
+
 /** One critic's review: quality bent by their biases and tastes, plus a quote. */
 export function review(ctx: SimContext, critic: Critic, x: ReceptionInputs, rng: Rng, used?: Set<string>): Review {
   const c = ctx.cfg.critics;
@@ -72,9 +92,11 @@ export function review(ctx: SimContext, critic: Critic, x: ReceptionInputs, rng:
   // Critics don't echo each other on the same film: skip lines already used, when there's an alternative.
   const fresh = (xs: readonly string[]) => (used ? xs.filter((q) => !used.has(q)) : xs);
   const pool = fresh(own).length && rng.chance(0.5) ? fresh(own) : fresh(shared).length ? fresh(shared) : fresh(own).length ? fresh(own) : shared;
-  const template = pool.length ? rng.pick(pool) : '{title}.';
+  const drawn = pool.length ? rng.pick(pool) : '{title}.';
+  // A line about something this film isn't gives way to the next one that fits.
+  const template = lineFits(drawn, x) ? drawn : [...pool.slice(pool.indexOf(drawn)), ...pool].find((q) => lineFits(q, x)) ?? '{title}.';
   used?.add(template);
-  const quote = fill(template, { title: x.title, lead: x.leadName, director: x.directorName, genre: x.genre.name.toLowerCase() });
+  const quote = fill(template.replace(CONDITION, ''), { length: lengthWords(x.minutes ?? 105), title: x.title, lead: x.leadName, director: x.directorName, genre: x.genre.name.toLowerCase() });
   return { criticId: critic.id, name: critic.name, outlet: critic.outlet, score, tier, quote };
 }
 

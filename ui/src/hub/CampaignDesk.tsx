@@ -231,7 +231,7 @@ function ReplaceSomeone({ film: p }: { film: Production }) {
   const people = [p.directorId, ...p.cast.map((c) => c.personId)];
   const role = (id: string) => (id === p.directorId ? 'director' : p.cast.find((c) => c.personId === id)!.role.replace('_', '-'));
   const name = (id: string) => personName((ctx.db.actors[id] ?? ctx.db.directors[id])!);
-  const options = useMemo(() => (who ? standIns(ctx, save, p, who).slice(0, 25) : []), [ctx.db, save, p, who]);
+  const options = useMemo(() => (who ? standIns(ctx, save, p, who) : []), [ctx.db, save, p, who]);
   const q = who ? replaceQuote(ctx, save, p, who, to || undefined) : undefined;
   return (
     <>

@@ -15,6 +15,7 @@ import { filmGrants, grantEnd, isPublic, rightsOn } from './rights';
 import type { Database } from '../model/pack';
 import { changeOwner } from './owners';
 import type { PlaySave } from './state';
+import { lastFilmWith, titleIdeas } from './subject';
 import { moneyText } from './text';
 
 type Films = Pick<SaveWorld, 'films'>;
@@ -74,13 +75,25 @@ export function answerRightsOffer(db: Database, src: PlaySave, id: string, yes: 
   return play;
 }
 
-/** A rival's film opens. With rights to something that fits, its lead plays that character. Returns the record, changed or not. Changes `play`. */
-export function rivalUse(ctx: SimContext, play: PlaySave, rec: FilmRecord): { rec: FilmRecord; property?: Property; rushed?: boolean } {
-  if (!rightsMarketOn(ctx, play) || rec.studioId === play.studioId) return { rec };
-  const lead = rec.credits.findIndex((c) => c.role === 'lead' || c.role === 'voice');
-  if (lead < 0 || rec.credits.some((c) => c.characterId)) return { rec };
+/** A rival's film that is really about a known character: settled when it starts shooting, so its title says so from then on. */
+export interface RivalUse { filmId: string; propertyId: string; characterId: string; as: string; title: string; rushed?: true }
+
+/** The rights-holding studio's film as it is known once the character is in it. */
+const dressed = (rec: FilmRecord, u: RivalUse): FilmRecord => (rec.title === u.title ? rec : { ...rec, title: u.title });
+export const withRivalUses = <T extends { record: FilmRecord }>(slate: T[], uses: readonly RivalUse[] | undefined): T[] => {
+  if (!uses?.length) return slate;
+  const by = new Map(uses.map((u) => [u.filmId, u]));
+  return slate.map((f) => { const u = by.get(f.record.id); return u ? { ...f, record: dressed(f.record, u) } : f; });
+};
+
+/**
+ * A rival starts shooting. With rights to something that fits, the film becomes one about that character, title and all.
+ * Only a film the game made up can become something else: a planned film is already about what it is about. Changes `play`.
+ */
+export function planRivalUse(ctx: SimContext, play: PlaySave, rec: FilmRecord, leadId: string, world: Films): RivalUse | undefined {
+  if (!rightsMarketOn(ctx, play) || rec.studioId === play.studioId || ctx.db.planned_films[rec.id] || play.rivalUses?.some((u) => u.filmId === rec.id)) return undefined;
   const c = ctx.cfg.rights.rivals, y = play.date.year, dice = new Rng(`${play.saveSeed}:rightsuse:${rec.id}`), roll = dice.next();
-  const actor = ctx.db.actors[rec.credits[lead]!.personId];
+  const actor = ctx.db.actors[leadId];
   const works = Object.values(ctx.db.properties).filter((p) => p.characters.length && !isPublic(ctx, play, p)).flatMap((property) => {
     const own = property.holderId === rec.studioId;
     const g = filmGrants(ctx, play, property.id).filter((x) => x.studioId === rec.studioId)[0];
@@ -90,13 +103,39 @@ export function rivalUse(ctx: SimContext, play: PlaySave, rec: FilmRecord): { re
     return last || (property.genres[rec.genre] ?? 0) > 0 ? [{ property, g, last }] : [];
   }).sort((a, b) => Number(b.last) - Number(a.last) || a.property.id.localeCompare(b.property.id));
   const pick = works.find((w) => w.last || roll < c.useChance);
-  if (!pick) return { rec };
+  if (!pick) return undefined;
   const people = pick.property.characters.flatMap((id) => { const x = ctx.db.characters[id]; return x && x.startState.status !== 'dead' && (!x.gender || !actor || actor.gender === x.gender || (actor.gender !== 'male' && actor.gender !== 'female')) ? [x] : []; });
   const who = people.sort((a, b) => b.popularity - a.popularity)[0];
-  if (!who) return { rec };
+  if (!who) return undefined;
   if (pick.g?.films !== undefined) play.rivalGrants = (play.rivalGrants ?? []).map((g) => (g.key === pick.g!.key ? { ...g, made: [...g.made, rec.id] } : g));
   else if (pick.g?.useItOrLoseItYears) play.rightsUsed = { ...play.rightsUsed, [pick.g.key]: y };
-  return { rec: { ...rec, credits: rec.credits.map((x, i) => (i === lead ? { ...x, characterId: who.id, as: who.name } : x)) }, property: pick.property, ...(pick.last ? { rushed: true } : {}) };
+  const about = { kind: lastFilmWith(ctx, play, world, [who.id]) ? 'sequel' as const : 'solo' as const, characters: [who.id] };
+  const title = titleIdeas(ctx, play, world, about).find((t) => !play.rivalUses?.some((u) => u.title === t)) ?? who.name;
+  const use: RivalUse = { filmId: rec.id, propertyId: pick.property.id, characterId: who.id, as: who.name, title, ...(pick.last ? { rushed: true } : {}) };
+  play.rivalUses = [...(play.rivalUses ?? []), use].slice(-200);
+  return use;
+}
+
+/** A rival's film opens: if it was made about a known character, its lead plays them. */
+export function rivalUse(ctx: SimContext, play: PlaySave, rec: FilmRecord): { rec: FilmRecord; property?: Property; rushed?: boolean } {
+  const u = play.rivalUses?.find((x) => x.filmId === rec.id), property = u && ctx.db.properties[u.propertyId];
+  const lead = rec.credits.findIndex((c) => c.role === 'lead' || c.role === 'voice');
+  if (!u || !property || lead < 0 || rec.credits.some((c) => c.characterId)) return { rec };
+  return { rec: { ...dressed(rec, u), credits: rec.credits.map((x, i) => (i === lead ? { ...x, characterId: u.characterId, as: u.as } : x)) }, property, ...(u.rushed ? { rushed: true } : {}) };
+}
+
+/**
+ * Saves from before the fix: a rival's planned film was handed one of its studio's characters when it opened (a comedy with a
+ * pirate captain in it). Takes those out again. Characters the plan itself has in it stay.
+ */
+export function untangle(db: Pick<Database, 'planned_films'>, films: readonly FilmRecord[]): FilmRecord[] {
+  return films.map((f) => {
+    const plan = f.source === 'background' ? db.planned_films[f.id] : undefined;
+    if (!plan || !f.credits.some((c) => c.characterId)) return f;
+    const real = new Set(plan.credits.flatMap((c) => c.characterId ?? []));
+    if (f.credits.every((c) => !c.characterId || real.has(c.characterId))) return f;
+    return { ...f, credits: f.credits.map((c) => { if (!c.characterId || real.has(c.characterId)) return c; const { characterId: _c, as: _a, ...rest } = c; return rest; }) };
+  });
 }
 
 export interface MarketNews { title?: string; body?: string; attention?: boolean; headline?: { key: string; vars: Record<string, string> } }

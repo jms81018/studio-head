@@ -1,4 +1,4 @@
-import { ceremonyNow, createCharacter, promoteCharacter, holdScreenTest, negotiate, buyOut, answerOfferFor, answerRaise, holdDate, type DealTerms, type DealAnswer, type NewCharacter, type PartPicks } from '../../../engine';
+import { untangle, ceremonyNow, createCharacter, promoteCharacter, holdScreenTest, negotiate, buyOut, answerOfferFor, answerRaise, holdDate, type DealTerms, type DealAnswer, type NewCharacter, type PartPicks } from '../../../engine';
 import { GAME_TITLE } from '../../../platform/title';
 import { create } from 'zustand';
 import { slateCovers, holdScreens, submissionsSetting, bidFor, withdrawBid, type BidLevel, actorOptions, directorOptions, draftPlan, isLeadRole, passProject, projectRelease, scriptParts, shelveFilm, replacePerson, bookMoment, answerRightsOffer, sellAsOfficial, offerForRights, type RightsAnswer, type RightsTerms, linkedSlate, changeRunner, dropMoment, filmOfShow, reviveShow, setHomework, type CommissionScope, type Homework, type MomentKind, type MomentOption, makePilot, shopShow, askEpisodes, takeFarewell, tryNetwork, cutPrice, endShow, type NewShow, suggestedMarketing, type HeldScript, type StudioProject, type UniverseInfo, answerAgent, castForOffer, heldScript, scriptForOffer, setAgentLetters, type AgentLetters,
@@ -332,6 +332,8 @@ function load(get: () => GameState, set: (p: Partial<GameState>) => void, raw: u
   const { packBase, packs } = get();
   if (!packBase) return;
   const { save: file, warnings } = readSaveFile(raw, packs);
+  // Older games put studios' characters into films that have nothing to do with them.
+  file.world.films = untangle(packBase.db, file.world.films) as typeof file.world.films;
   if (!packBase.db.studios[file.play.studioId]) throw new SaveError(`The save's studio (${file.play.studioId}) isn't in the loaded packs.`);
   const restored = restoreSave(packBase, file);
   let play = restored.play;

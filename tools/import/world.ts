@@ -6,6 +6,7 @@
  * How every number is worked out: docs/importer.md.
  */
 import { readAwards } from './awards';
+import { pastWinners } from './winners';
 import { franchises, readFranchises } from './franchises';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -23,9 +24,9 @@ import { Net } from './net';
 import { applyTopGrosses, fetchOpenings, fetchReissued, fetchTopGrosses } from './openings';
 import { rateNewActors, rateNewDirectors, selectArrivals, type Arrival } from './arrivals';
 import { barred, select, type Candidate, type Selection } from './select';
-import { fetchFilms, fetchStreamingServices, fetchPeople, findPeople, type SourceFilm } from './sources';
+import { fetchFilms, fetchStreamingServices, fetchPeople, findPeople, type SourceFilm, stoppedBefore, weekOfDate } from './sources';
 import { baseSpread, debutOf, rateActors, rateDirectors, summarize, type PersonSummary, type Rated } from './stats';
-import { plannedFilms, slatePeople } from './slate';
+import { isNonfiction, plannedFilms, slatePeople } from './slate';
 import { pickStudios, studioKey, rateStudios, type StudioChoice } from './studios';
 import { fetchShows, seasonRatings, showPeople, television, type TvSettings } from './shows';
 import { keyframes } from '../../engine/sim/util';
@@ -158,7 +159,7 @@ async function main() {
   const PACK = `real_${START}`;
   const pid = (kind: 'actor' | 'director', id: string) => `${PACK}:${kind}.${id.toLowerCase()}`;
   const genreId = (g: G) => `base:genre.${g}`;
-  const coming = films.filter((f) => f.year >= START && f.year < START + PLANNED_YEARS);
+  const coming = films.filter((f) => f.year >= START && f.year < START + PLANNED_YEARS && !isNonfiction(f));
   for (const f of coming) f.distributors = f.distributors.filter((d) => !streaming.has(studioKey(d)));
   const later = new Map(picks.map((p) => [p, coming.filter((f) => studioOf(f) === p || partnersOf(f).includes(p))]));
   const founded = await foundedYears(net, picks.map((p) => p.choice.name));
@@ -181,6 +182,9 @@ async function main() {
   const naRated = rateNewActors(newActors, naSum, { endYear: END, feeYear: START, universe: ctx, base: spread });
   const ndRated = rateNewDirectors(newDirectors, ndSum, { endYear: END, base: spread });
 
+  // Who had stopped working before the game opens, by the source's own dates.
+  const retired = await stoppedBefore(net, [...actors.chosen, ...directors.chosen].map((c) => c.id), START);
+  if (retired.size) console.log(`Already retired in ${START}: ${[...retired.keys()].map((id) => people.get(id)!.name).join(', ')}.`);
   /** Directors who come with one of the studios' upcoming films (6b). */
   let xdSum = new Map<string, PersonSummary>();
   const person = (c: Candidate, r: Rated, kind: 'actor' | 'director', hidden: string[], arrives?: number) => {
@@ -192,7 +196,7 @@ async function main() {
       gender: /female|woman/.test(c.person.gender ?? '') ? 'female' : /^(male|man|cisgender man|trans man)/.test(c.person.gender ?? '') ? 'male' : 'nonbinary',
       birthYear: Number(c.person.born!.slice(0, 4)), debutYear: arrives ?? Math.min(START - 1, debutOf(c, s, kind === 'actor' ? 5 : 16)),
       nationality: c.person.countries.includes('US') ? 'US' : c.person.countries[0] ?? 'US', bio: '',
-      career: r.career, salary: { base: r.fee }, genres: Object.fromEntries(GENRES.filter((g) => r.genres[g] !== 0).map((g) => [genreId(g), r.genres[g]])), tags: r.tags,
+      career: retired.has(c.id) ? { ...r.career, retireAge: Math.max(15, retired.get(c.id)! - Number(c.person.born!.slice(0, 4))) } : r.career, ...(c.person.died ? { died: weekOfDate(c.person.died) } : {}), salary: { base: r.fee }, genres: Object.fromEntries(GENRES.filter((g) => r.genres[g] !== 0).map((g) => [genreId(g), r.genres[g]])), tags: r.tags,
       stats: r.stats, hidden: Object.fromEntries(hidden.map((k) => [k, 50])),
       ext: { source: c.id, ...(estimated.length ? { estimated } : {}) },
     };
@@ -294,7 +298,7 @@ async function main() {
 
   // 6c. The biggest and best known films of later years, as ideas: on nobody's calendar until someone makes them.
   const possible = Array.from({ length: Math.max(0, END - START - PLANNED_YEARS + 1) }, (_, i) => START + PLANNED_YEARS + i).flatMap((y) =>
-    allFilms.filter((f) => f.year === y).map((f) => ({ ...f, distributors: f.distributors.filter((d) => !streaming.has(studioKey(d))) }))
+    allFilms.filter((f) => f.year === y && !isNonfiction(f)).map((f) => ({ ...f, distributors: f.distributors.filter((d) => !streaming.has(studioKey(d))) }))
       .filter((f) => studioOf(f)).sort((a, b) => b.links - a.links || a.id.localeCompare(b.id)).slice(0, IDEAS_PER_YEAR));
   for (const [id, p] of await fetchPeople(net, slatePeople(possible).filter((id) => !castPeople.has(id)))) castPeople.set(id, p);
   const ideas = plannedFilms(possible, slateOptions);
@@ -314,6 +318,8 @@ async function main() {
   // 6e. Awards: yours, copied as they are. The importer names none, and no winners are made up for the years before the start.
   const awardsFile = join(work, 'awards.json');
   const awards = existsSync(awardsFile) ? readAwards(readFileSync(awardsFile, 'utf8')) : undefined;
+  const winners = awards && await pastWinners(net, readFileSync(awardsFile, 'utf8'), { startYear: START, pack: PACK, history, personId: (q, kind) => ((kind === 'actor' ? everyA : everyD).has(q) ? pid(kind, q) : undefined) });
+  if (winners) console.log(`Past awards: ${winners.records.length} nominations, ${winners.records.filter((r) => r.won).length} winners.${winners.missing.length ? ` Not found: ${winners.missing.join('; ')}.` : ''}`);
   console.log(awards ? `Awards: ${awards.map((a) => a.name).join(', ')}.` : `No awards.json in ${work}: this mod will have no awards season.`);
 
   // 6f. Known characters and franchises: yours to list, with who holds the film rights.
@@ -321,13 +327,14 @@ async function main() {
   const known2 = asked && await franchises(net, asked, {
     startYear: START, pack: PACK, films: allFilms, history, planned, ideas, genreId: (g) => genreId(g as G), toStart: (v, y) => convertMoney(cfg, v, y, START, 'ticketPrice'),
     studioId: (n) => { const p = picks.find((x) => [x.key, x.choice.name, x.choice.shortName, ...(x.choice.aliases ?? [])].some((k) => k && nameKey(k) === nameKey(n))); return p && `${PACK}:studio.${slug(p.key)}`; },
+    about: ((by) => (n: string) => by.get(n))(new Map([...castPeople.values()].map((p) => [p.name.replace(/\s*\(.*\)$/, ''), { gender: p.gender, born: p.born ? Number(p.born.slice(0, 4)) : undefined }]))),
     actorId: ((by) => (n: string) => by.get(n))(new Map(actorRecs.map((a) => [`${a.name.first} ${a.name.last}`.trim(), a.id]))),
   });
   console.log(known2 ? `Characters: ${known2.characters.length}, in ${known2.properties.length} franchises.` : `No franchises.json in ${work}: this mod will have no known characters or franchises.`);
 
   // 7. Write the mod. Only the importer's own files are replaced; edits live in their own mod and load on top.
   mkdirSync(mod, { recursive: true });
-  for (const f of ['actors.json', 'directors.json', 'executives.json', 'studios.json', 'networks.json', 'shows.json', 'awards.json', 'rights_holders.json', 'properties.json', 'characters.json', 'rights.json', 'films.json', 'planned_films.json', 'film_ideas.json', 'reality.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
+  for (const f of ['actors.json', 'directors.json', 'executives.json', 'studios.json', 'networks.json', 'shows.json', 'awards.json', 'past_awards.json', 'rights_holders.json', 'properties.json', 'characters.json', 'rights.json', 'films.json', 'planned_films.json', 'film_ideas.json', 'reality.json', 'titles.json', 'pack.json']) rmSync(join(mod, f), { force: true });
   write(join(mod, 'actors.json'), actorRecs);
   write(join(mod, 'directors.json'), directorRecs);
   write(join(mod, 'executives.json'), execs);
@@ -335,6 +342,7 @@ async function main() {
   write(join(mod, 'networks.json'), tv.networks);
   write(join(mod, 'shows.json'), tv.shows);
   if (awards) write(join(mod, 'awards.json'), awards);
+  if (winners) write(join(mod, 'past_awards.json'), winners.records);
   if (known2) {
     write(join(mod, 'rights_holders.json'), known2.holders);
     write(join(mod, 'properties.json'), known2.properties);

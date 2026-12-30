@@ -1,7 +1,7 @@
 import { drawnRecord, posterOfRecord, PosterThumb } from '../design/art';
 import { useMemo, useState } from 'react';
 import {
-  absWeek, fromAbsWeek, rivalWeeks, studioCalendar, type CalendarEvent, type Production,
+  absWeek, fromAbsWeek, rivalWeeks, studioCalendar, type CalendarEvent, type MadeFilm, type Production,
 } from '../../../engine';
 import { crowdLevel, dateLabel, money, seasonLabel } from '../game/format';
 import { ctxOf, useGame } from '../game/store';
@@ -28,6 +28,8 @@ export function Calendar() {
   const months = MONTHS.map((name) => ({ name, weeks: weeks.filter((w) => dateLabel(w.date).slice(0, 3) === name.slice(0, 3)) }));
   const films = save.slate.filter((p) => absWeek(p.greenlit) < first + WEEKS && absWeek(p.release) + (p.result?.boxOffice.weekly.length ?? 0) >= first)
     .sort((a, b) => absWeek(a.release) - absWeek(b.release));
+  // Finished films leave the slate, but the year they opened in is still theirs.
+  const done = save.films.filter((f) => !save.slate.some((p) => p.id === f.id) && absWeek(f.release) < first + WEEKS && absWeek(f.release) + (f.weekly?.length ?? 1) > first).sort((a, b) => absWeek(a.release) - absWeek(b.release));
   const openFilm = (id?: string) => {
     if (!id) return;
     const p = save.slate.find((x) => x.id === id);
@@ -61,7 +63,8 @@ export function Calendar() {
           ))}{inYear && <em style={{ left: `${((now - first) / WEEKS) * 100}%` }} />}</div>
         </div>
         {films.map((p) => <FilmRow key={p.id} p={p} first={first} now={inYear ? now : null} onOpen={() => openFilm(p.id)} campaignWeeks={ctx.cfg.studioSim.marketingWeeksBefore} />)}
-        {!films.length && <p className="h-empty">Nothing of ours in production in {year}.</p>}
+        {done.map((f, i) => <DoneRow key={f.id ?? i} f={f} first={first} now={inYear ? now : null} onOpen={() => openFilm(f.id)} />)}
+        {!films.length && !done.length && <p className="h-empty">Nothing of ours in production or in theaters in {year}.</p>}
         <p className="calkey"><i className="prep" /> prep <i className="shoot" /> shoot <i className="post" /> post <i className="ready" /> finished <i className="camp" /> campaign <i className="run" /> in theaters
           <span>Weekends: taller is a busier season; green open, amber busy, red crowded.</span></p>
       </div>
@@ -88,7 +91,7 @@ export function Calendar() {
                         <PosterThumb db={ctx.db} poster={posterOfRecord(ctx.db, r.record)} film={drawnRecord(r.record)} />{r.record.title} <span className="sub">{studioShort(ctx, r.record.studioId)} · {ctx.db.genres[r.record.genre]?.name}</span>
                       </div>
                     ))}
-                    {rivals.length > SHOWN && <div className="sub" title={rivals.slice(SHOWN).map((r) => r.record.title).join(', ')}>and {rivals.length - SHOWN} more</div>}
+                    {rivals.length > SHOWN && <details className="sub"><summary>and {rivals.length - SHOWN} more</summary>{rivals.slice(SHOWN).map((r) => <div key={r.record.id}>{r.record.title} · {studioShort(ctx, r.record.studioId)}</div>)}</details>}
                     {!mine.length && !rivals.length && <span className="sub">{genre ? '—' : 'Open weekend'}</span>}
                   </div>
                 </div>
@@ -96,6 +99,20 @@ export function Calendar() {
             })}
           </section>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/** A film whose run is over: when it opened and how long it played. */
+function DoneRow({ f, first, now, onOpen }: { f: MadeFilm; first: number; now: number | null; onOpen: () => void }) {
+  const r = absWeek(f.release), from = Math.max(first, r), to = Math.min(first + WEEKS, r + (f.weekly?.length ?? 1));
+  return (
+    <div className="calrow">
+      <button type="button" className="namelink" onClick={onOpen}>{f.title}</button>
+      <div>
+        <i className="span run" title={`opened ${dateLabel(f.release)}, ${money(f.worldwide)} worldwide`} style={{ left: `${((from - first) / WEEKS) * 100}%`, width: `${((to - from) / WEEKS) * 100}%` }} />
+        {now !== null && <em style={{ left: `${((now - first) / WEEKS) * 100}%` }} />}
       </div>
     </div>
   );

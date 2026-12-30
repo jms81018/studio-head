@@ -13,7 +13,7 @@ import type { FilmResult } from '../sim/film';
 import { characterSuit, type Part } from '../sim/parts';
 import { castFit, type SimContext } from '../sim/quality';
 import { clamp } from '../sim/util';
-import { partsWith, poolCharacter, popularityNow, type PartPicks } from './characters';
+import { alreadySomebody, facesOf, partsWith, poolCharacter, popularityNow, type PartPicks } from './characters';
 import { fanTake, lastPortrayal, verdictOf } from './portrayal';
 import type { PlaySave, Production } from './state';
 
@@ -50,7 +50,9 @@ export function fanPicks(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld,
   if (loud < c.from) return undefined;
   const rng = new Rng(`${play.saveSeed}:fancast:${script.id}:${characterId}`), year = play.date.year, day = { year, week: 1 };
   const plan = { script, studioId: play.studioId, directorId: '', cast: [], budget: 0, shootDate: day };
-  const all = Object.values(ctx.db.actors).filter((a) => canHire(ctx.cfg, a, year, script.planId)).sort((a, b) => (a.id < b.id ? -1 : 1)).map((a) => {
+  const faces = facesOf(ctx, play, world);
+  // Nobody asks for a face they already know as somebody else.
+  const all = Object.values(ctx.db.actors).filter((a) => canHire(ctx.cfg, a, year, script.planId) && !alreadySomebody(faces, a.id, characterId)).sort((a, b) => (a.id < b.id ? -1 : 1)).map((a) => {
     // One roll each for everybody, so one more name in the world doesn't reshuffle the rest of the list's tastes.
     const taste = new Rng(`${play.saveSeed}:fantaste:${characterId}:${a.id}`).normal(0, 1), s = characterSuit(ctx, a, part.character, year);
     return { id: a.id, taste, draw: personStatsAt(ctx.cfg, a, day, ctx.statChanges).stats.draw ?? 0, fit: castFit(ctx, a, genre, plan), gap: s.ageGap, type: s.type === true ? 1 : s.type === false ? -1 : 0, rewrite: s.rewrite };
@@ -63,9 +65,9 @@ export function fanPicks(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld,
   if (last && last.value >= 0) add(all.find((x) => x.id === last.personId), 'last', 1.4 + last.value / 60);
   // A pack may say who its fans have always wanted.
   for (const id of ctx.db.characters[characterId]?.fanCasts ?? []) { const x = all.find((y) => y.id === id); if (x && out.length < 4) add(x, x.draw >= c.star ? 'star' : 'fit', 1.2); }
-  const stars = all.filter((x) => x.draw >= c.star && x.gap <= 8), fits = all.filter((x) => x.gap === 0 && x.type >= 0 && x.draw >= c.unknown / 2);
+  const stars = all.filter((x) => x.draw >= c.star && x.gap <= 3), fits = all.filter((x) => x.gap === 0 && x.type >= 0 && x.draw >= c.unknown / 2);
   const odd = all.filter((x) => x.gap <= 5 && (x.draw < c.unknown || x.type < 0));
-  const star = (x: (typeof all)[number]) => x.draw + 8 * x.type - 2 * x.gap + 8 * x.taste, fit = (x: (typeof all)[number]) => x.fit + 6 * x.type + 5 * x.taste;
+  const star = (x: (typeof all)[number]) => 0.6 * x.draw + 0.6 * x.fit + 10 * x.type - 4 * x.gap + 8 * x.taste, fit = (x: (typeof all)[number]) => x.fit + 10 * x.type + 5 * x.taste;
   add(best(stars, star), 'star', 1);
   add(best(fits, fit), 'fit', 0.9);
   if (out.length < 5 && rng.chance(0.5)) add(best(stars, star), 'star', 0.6);

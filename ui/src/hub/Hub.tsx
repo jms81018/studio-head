@@ -507,7 +507,9 @@ function waiting(save: PlaySave, i: InboxItem): boolean {
 function InTray({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
   const g = useGame();
   const skin = useSkin();
-  const items = useMemo(() => [...save.inbox].reverse().slice(0, 40), [save.inbox]);
+  const [all, setAll] = useState(false);
+  // Newest first. Whatever still waits for an answer is always in the list, however old.
+  const items = useMemo(() => [...save.inbox].reverse().filter((i, n) => all || n < 40 || waiting(save, i)), [save, all]);
   const todo = items.filter((i) => waiting(save, i));
   const [picked, setPicked] = useState<number | null>(null);
   const now = absWeek(save.date);
@@ -576,6 +578,7 @@ function InTray({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
         {items.map((i) => (
           <button key={i.id} className={`item memo ${i.kind} ${i.id === sel?.id ? 'on' : ''} ${waiting(save, i) ? 'todo' : ''}`} onClick={() => setPicked(i.id)}><span className="d">{dateLabel(i.date).replace(/,.*/, '')}</span><span className="t">{i.title}</span></button>
         ))}
+        {items.length < save.inbox.length && <button className="morerows" onClick={() => setAll(true)}>Older messages ({save.inbox.length - items.length})</button>}
         {!items.length && <p className="story">Nothing in the tray.</p>}
       </div>
       {sel && (

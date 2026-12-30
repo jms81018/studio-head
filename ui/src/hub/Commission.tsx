@@ -54,8 +54,10 @@ export function CommissionDesk() {
   const [deal, setDeal] = useState('');
   const [done, setDone] = useState<Commission | null>(null);
 
+  // Our own first, then whoever else we can film, then the rest.
+  const rank = (x: { lock: string | undefined; note: string }) => (x.lock ? 2 : x.note === 'Ours' || x.note.startsWith('Licensed') ? 0 : 1);
   const pool = useMemo(() => characterPool(ctx, save).map((c) => ({ c, lock: characterLock(ctx, save, c.id), note: rightsNote(ctx, save, c.id), profile: characterProfile(ctx, save, g.world, c.id)! }))
-    .sort((a, b) => (b.profile.popularity.at(-1)?.value ?? 0) - (a.profile.popularity.at(-1)?.value ?? 0) || a.c.name.localeCompare(b.c.name)), [ctx, save, g.world]);
+    .sort((a, b) => rank(a) - rank(b) || (b.profile.popularity.at(-1)?.value ?? 0) - (a.profile.popularity.at(-1)?.value ?? 0) || a.c.name.localeCompare(b.c.name)), [ctx, save, g.world]);
   const byId = new Map(pool.map((x) => [x.c.id, x]));
   const rows = pool.filter((x) => (!ours || !x.lock) && (!q || `${x.c.name} ${x.c.source?.name ?? ''}`.toLowerCase().includes(q.trim().toLowerCase())));
   const kinds = known ? subjectKinds(ctx, save, g.world, chars) : [];
@@ -67,10 +69,9 @@ export function CommissionDesk() {
   const quote = commissionQuote(ctx, save, req);
   const problems = commissionProblems(ctx, save, req);
   const directors = Object.values(ctx.db.directors)
-    .filter((d) => isWorking(ctx.cfg, d, save.date.year))
+    .filter((d) => isWorking(ctx.cfg, d, save.date.year, 0))
     .map((d) => ({ d, fit: d.genres[genre] ?? 0 }))
-    .sort((a, b) => b.fit - a.fit || personName(a.d).localeCompare(personName(b.d)))
-    .slice(0, 30);
+    .sort((a, b) => b.fit - a.fit || personName(a.d).localeCompare(personName(b.d)));
 
   const workOf = (id: string) => ctx.db.characters[id]?.propertyId;
   const locked = chars.filter((id) => byId.get(id)?.lock && workOf(id));
@@ -128,13 +129,13 @@ export function CommissionDesk() {
               <label className="check"><input type="checkbox" checked={ours} onChange={(e) => setOurs(e.target.checked)} /> Only those we can film now</label>
             </div>
             <div className="tablewrap subjects"><table className="dense pick"><thead><tr><th /><th>Character</th><th>From</th><th className="r">Popularity</th><th>Last played by</th><th>Film rights</th></tr></thead>
-              <tbody>{rows.slice(0, 200).map(({ c, lock, note, profile }) => {
+              <tbody>{rows.map(({ c, lock, note, profile }) => {
                 const last = profile.films.filter((f) => f.role !== 'cameo').at(-1);
                 return <tr key={c.id} className={chars.includes(c.id) ? 'sel' : ''} onClick={() => toggle(c.id)}>
                   <td><input type="checkbox" aria-label={c.name} checked={chars.includes(c.id)} onChange={() => toggle(c.id)} onClick={(e) => e.stopPropagation()} /></td>
                   <td><b>{c.name}</b></td><td>{c.source?.name ?? 'Made in this game'}</td><td className="r">{Math.round(profile.popularity.at(-1)?.value ?? 0)}</td>
                   <td>{last ? last.name ?? (last.personId ? personName((ctx.db.actors[last.personId])!) : '') : <span className="sub">nobody yet</span>}</td>
-                  <td className={lock ? 'warn' : 'good'}>{lock ? lock : note || 'ours to film'}</td></tr>;
+                  <td className={lock ? 'warn' : 'good'}>{lock ? lock : note || 'Ours'}</td></tr>;
               })}</tbody></table>
               {!rows.length && <p className="sub">Nobody matches.{ours ? ' Untick “Only those we can film now” to see who holds the others.' : ''}</p>}</div>
             {chars.map((id) => byId.get(id) && <CharacterCard key={id} id={id} p={byId.get(id)!.profile} />)}

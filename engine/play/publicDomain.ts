@@ -104,7 +104,7 @@ export function versionSlate(ctx: SimContext, play: PlaySave, world: Films): Pro
 
 /** A rival's film opens: a free character may be in it. Mostly small studios, mostly soon after the date, and horror whatever the work was. */
 export function rivalVersion(ctx: SimContext, play: PlaySave, world: Films, rec: FilmRecord): { rec: FilmRecord; property?: Property; shock?: boolean } {
-  if (!versionsOn(ctx, play) || rec.studioId === play.studioId || rec.credits.some((c) => c.characterId)) return { rec };
+  if (!versionsOn(ctx, play) || rec.studioId === play.studioId || ctx.db.planned_films[rec.id] || rec.credits.some((c) => c.characterId)) return { rec };
   const lead = rec.credits.findIndex((c) => c.role === 'lead' || c.role === 'voice'), tier = ctx.db.studios[rec.studioId]?.tier;
   if (lead < 0 || !tier) return { rec };
   const c = ctx.cfg.rights.versions, actor = ctx.db.actors[rec.credits[lead]!.personId], dice = new Rng(`${play.saveSeed}:version:${rec.id}`);

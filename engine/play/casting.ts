@@ -29,6 +29,15 @@ export const CASTING_STYLES: readonly { id: CastingStyle; name: string; note: st
   { id: 'character', name: 'Character actors', note: 'The best fit for every part. Fame ignored.' },
 ];
 
+/** What the casting director knows about the known characters in the script. */
+export interface CastingNotes {
+  parts: readonly Part[];
+  /** People already remembered as another known character. */
+  taken?: (personId: string, characterId: string) => boolean;
+  /** Who had the part last, when people liked them in it. */
+  last?: (personId: string, characterId: string) => boolean;
+}
+
 export interface CastingDraft {
   /** One per part, locked picks included; null where the money ran out or nobody was free. Cameos are left to the player. */
   cast: (CastSlot | null)[];
@@ -87,8 +96,8 @@ function pick(ctx: SimContext, parts: readonly Part[], options: readonly ActorOp
  * its fee. `seen` counts how often each person was already suggested for this film, so asking again brings new faces.
  */
 export function castInStyle(
-  ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope'>, options: readonly ActorOption[], locked: readonly (CastSlot | null)[],
-  budget: number, filmBudget: number, date: GameDate, style: CastingStyle, seen: ReadonlyMap<string, number> = new Map(),
+  ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope' | 'world'>, options: readonly ActorOption[], locked: readonly (CastSlot | null)[],
+  budget: number, filmBudget: number, date: GameDate, style: CastingStyle, seen: ReadonlyMap<string, number> = new Map(), notes?: CastingNotes,
 ): CastingDraft {
   const f = ctx.cfg.casting.fill;
   const st = f.styles[style]!;
@@ -105,9 +114,12 @@ export function castInStyle(
     // cast against it by hand.
     const suit = characterSuit(ctx, o.actor, part.character, date.year);
     const wrong = (suit.rewrite || misread(o, part) ? 200 : 0) + Math.min(30, suit.ageGap);
-    return fame - extravagant - tooBig - wrong + st.perYear * Math.max(0, st.youngAge - o.age) + st.upside * Math.max(0, o.fit - draw) - f.repeatPenalty * (seen.get(o.actor.id) ?? 0);
+    // Everybody has a picture of a known character: age and type count for more, and nobody wants another hero's face.
+    const k = part.known, n = f.known;
+    const known = !k ? 0 : (suit.type === true ? n.type : suit.type === false ? -n.type : 0) - n.perYear * Math.min(20, suit.ageGap) - (notes?.taken?.(o.actor.id, k) ? n.taken : 0) + (notes?.last?.(o.actor.id, k) ? n.last : 0);
+    return fame - extravagant - tooBig - wrong + known + st.perYear * Math.max(0, st.youngAge - o.age) + st.upside * Math.max(0, o.fit - draw) - f.repeatPenalty * (seen.get(o.actor.id) ?? 0);
   };
-  const parts = scriptParts(ctx, script);
+  const parts = notes?.parts ?? scriptParts(ctx, script);
   const rated: Rated = new Map();
   const at = (price: number) => pick(ctx, parts, options, locked, date.year, price, taste, rated);
   let lo = (f.costWeight * st.cost * 100) / Math.max(1, filmBudget), hi = lo;
@@ -124,7 +136,7 @@ export function castInStyle(
  * player can see: fit, draw, age, type and fees. The dearest suitable cast that fits the money.
  */
 export function castTheRest(
-  ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope'>, options: readonly ActorOption[],
+  ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope' | 'world'>, options: readonly ActorOption[],
   locked: readonly (CastSlot | null)[], budget: number, date: GameDate,
 ): CastingDraft {
   const parts = scriptParts(ctx, script);
@@ -163,13 +175,13 @@ function trim(ctx: SimContext, parts: readonly Part[], options: readonly ActorOp
 
 /** A sensible budget for the open parts, and the least and most worth offering. */
 export function castingBudgets(
-  ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope'>, options: readonly ActorOption[], locked: readonly (CastSlot | null)[], filmBudget: number, date: GameDate,
-  style?: CastingStyle,
+  ctx: SimContext, script: Pick<Script, 'id' | 'genre' | 'scope' | 'world'>, options: readonly ActorOption[], locked: readonly (CastSlot | null)[], filmBudget: number, date: GameDate,
+  style?: CastingStyle, notes?: CastingNotes,
 ): { least: number; usual: number; most: number } {
-  const parts = scriptParts(ctx, script);
+  const parts = notes?.parts ?? scriptParts(ctx, script);
   const at = (price: number) => pick(ctx, parts, options, locked, date.year, price).spent;
   // With a style, the usual budget is what that style would spend if left alone, with a little room to swap.
-  const usual = style ? 1.1 * castInStyle(ctx, script, options, locked, Infinity, filmBudget, date, style).spent : at((ctx.cfg.casting.fill.costWeight * 100) / Math.max(1, filmBudget));
+  const usual = style ? 1.1 * castInStyle(ctx, script, options, locked, Infinity, filmBudget, date, style, undefined, notes).spent : at((ctx.cfg.casting.fill.costWeight * 100) / Math.max(1, filmBudget));
   const least = Math.min(usual, at(1));
   return { least, usual, most: Math.max(usual, at(0)) };
 }

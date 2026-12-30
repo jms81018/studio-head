@@ -47,7 +47,7 @@ import * as Portrait from './portrait.js';
           ${face(f.cast[0], 45, 30, 180)}
           <rect y="0" width="${W}" height="60" fill="url(#${id}sky)" opacity=".0"/>
           ${tag(f, 26, '#ffe8b8')}
-          <text x="${W / 2}" y="320" text-anchor="middle" font-family="'Anton',sans-serif" font-size="${ts}" fill="url(#${id}ch)" stroke="#3a1206" stroke-width="1.4" letter-spacing="1">${esc(f.title.toUpperCase())}</text>
+          <text x="${W / 2}" y="320" text-anchor="middle" font-family="'Anton Banner','Anton',Impact,sans-serif" font-size="${ts}" fill="url(#${id}ch)" stroke="#3a1206" stroke-width="1.4" letter-spacing="1">${esc(f.title.toUpperCase())}</text>
           ${billing(f, id, true)}`;
       },
       modern(f, id, r) {
@@ -152,6 +152,43 @@ import * as Portrait from './portrait.js';
     },
   };
 
+  /*
+   * No cast yet: a finished title poster, all type and one bold shape, instead of a blank figure.
+   * Each genre has its colours and its shape; the title decides which way round they go.
+   */
+  const SHAPES = {
+    action: (c, k) => `<path d="M-20,${250 + k * 20} L290,${90 + k * 20} L290,${170 + k * 20} L-20,${330 + k * 20} Z" fill="${c}"/><path d="M-20,${212 + k * 20} L290,${52 + k * 20} L290,${66 + k * 20} L-20,${226 + k * 20} Z" fill="${c}"/>`,
+    scifi: (c, k) => `<circle cx="${k % 2 ? 200 : 70}" cy="110" r="92" fill="${c}"/><ellipse cx="${k % 2 ? 200 : 70}" cy="110" rx="150" ry="22" fill="none" stroke="${c}" stroke-width="5" transform="rotate(${k % 2 ? -16 : 16} ${k % 2 ? 200 : 70} 110)"/>`,
+    horror: (c, k) => [0, 1, 2, 3].map((i) => `<path d="M${40 + i * 52 + k * 4},0 L${58 + i * 52 + k * 4},0 L${46 + i * 52},${150 + ((i + k) % 3) * 34} Z" fill="${c}"/>`).join(''),
+    comedy: (c, k) => `<circle cx="135" cy="120" r="84" fill="${c}"/><path d="M85,128 a50,50 0 0 0 100,0 Z" fill="#14100c"/><circle cx="${108 + k}" cy="98" r="8" fill="#14100c"/><circle cx="${160 + k}" cy="98" r="8" fill="#14100c"/>`,
+    romance: (c, k) => `<circle cx="104" cy="120" r="72" fill="${c}"/><circle cx="166" cy="120" r="72" fill="none" stroke="${c}" stroke-width="6"/>`,
+    drama: (c, k) => `<rect x="${k % 2 ? 150 : 30}" y="30" width="90" height="180" fill="${c}"/><rect x="${k % 2 ? 30 : 134}" y="120" width="106" height="6" fill="${c}"/>`,
+  };
+  const INK = {
+    action: [['#1b1410', '#d8432a'], ['#10191f', '#e39a2d'], ['#d8a12c', '#1b1410']], scifi: [['#0d1626', '#6fb7d6'], ['#141021', '#c9d4e6'], ['#0f2327', '#e07a3c']],
+    horror: [['#120c0c', '#b3202a'], ['#d9d2c0', '#1a1312'], ['#101613', '#7f9f78']], comedy: [['#e7b62f', '#fff6e0'], ['#2b7a86', '#f4d35e'], ['#d9573b', '#fbe6c5']],
+    romance: [['#5b1a2b', '#e9a6a0'], ['#f0d9c8', '#b0394a'], ['#22304a', '#e8b77e']], drama: [['#28302b', '#c8b68c'], ['#e9e2d3', '#6e2b26'], ['#1d2733', '#9fb0bd']],
+  };
+  /** The title on up to four lines, each as large as its words allow. */
+  const stack = (title) => {
+    const words = title.toUpperCase().split(/\s+/), most = Math.max(9, ...words.map((w) => w.length)), out = [];
+    for (const w of words) { const last = out[out.length - 1]; if (last !== undefined && `${last} ${w}`.length <= most) out[out.length - 1] = `${last} ${w}`; else out.push(w); }
+    while (out.length > 4) { const i = out.slice(1).reduce((b, l, j) => (l.length + out[j].length < out[b].length + out[b + 1].length ? j : b), 0); out.splice(i, 2, `${out[i]} ${out[i + 1]}`); }
+    return out;
+  };
+  function titled(f, id, r) {
+    const fam = FAMILY_OF_GENRE[f.genre] || 'drama', k = Math.floor(r() * 5);
+    const [ground, shape] = INK[fam][Math.floor(r() * 3)];
+    const n = parseInt(ground.slice(1), 16), light = ((n >> 16) * 3 + ((n >> 8) & 255) * 6 + (n & 255)) / 10 > 130;
+    const ink = light ? '#14100c' : '#f6efe0';
+    as('Anton');
+    const lines = stack(f.title), sizes = lines.map((l) => Math.min(76, 236 / (l.length * 0.5)));
+    const squeeze = Math.min(1, 168 / sizes.reduce((a, b) => a + b * 1.08, 0));
+    let y = 346;
+    const text = lines.map((l, i) => [l, sizes[i] * squeeze]).reverse().map(([l, s]) => { const at = y; y -= s * 1.08; return `<text x="17" y="${at}" font-family="'Anton Banner','Anton',Impact,sans-serif" font-size="${s}" fill="${ink}">${esc(l)}</text>`; }).join('');
+    return `<rect width="${W}" height="${H}" fill="${ground}"/>${SHAPES[fam](shape, k)}<rect y="${y - 6}" width="${W}" height="${H - y + 6}" fill="${ground}"/>${text}${billing({ ...f, cast: [] }, id, !light)}`;
+  }
+
   // Film grain: invisible at list size, and slow to draw a hundred times.
   const GRAIN = /\s*<defs><filter id="po\d+gr">.*?<\/defs>\s*<rect[^>]*gr\)"\/>/s;
   /** f: { title, tagline, genre, year, studio: {name}, cast: [person], director, rating, quote, quoteBy } */
@@ -159,7 +196,7 @@ import * as Portrait from './portrait.js';
     const f = { ...film, tagline: film.tagline ?? '' };
     const fam = FAMILY_OF_GENRE[f.genre] || 'drama';
     const era = opts.family || family(f.year);
-    const tpl = T[fam][era === 'nineties' ? 'modern' : era];
+    const tpl = f.cast.every((c) => c.unknown) ? titled : T[fam][era === 'nineties' ? 'modern' : era];
     const id = `po${++uid}`;
     const r = Portrait.rng(f.title);
     return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Poster for ${esc(f.title)}">${tpl(f, id, r)}

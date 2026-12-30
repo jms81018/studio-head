@@ -50,7 +50,7 @@ export function PlayerPage() {
         </section>
         {career.before.length > 0 && <section className="pn">
           <h3 className="bar">Before this job<small>{career.before.length} films, {money(career.beforeGross)}</small></h3>
-          <div className="well scrolltable"><table className="h-table num"><tbody>{career.before.slice(0, 60).map(({ film: f, as }) => <tr key={f.id}><td>{f.year}</td><td><b>{f.title}</b></td><td>{as}</td><td className="r">{money(worldwide(f))}</td><td className="r">{f.criticScore}</td></tr>)}</tbody></table></div>
+          <div className="well scrolltable"><table className="h-table num"><tbody>{career.before.map(({ film: f, as }) => <tr key={f.id}><td>{f.year}</td><td><b>{f.title}</b></td><td>{as}</td><td className="r">{money(worldwide(f))}</td><td className="r">{f.criticScore}</td></tr>)}</tbody></table></div>
         </section>}
       </div>
       <div className="side">

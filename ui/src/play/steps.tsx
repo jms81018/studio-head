@@ -4,6 +4,7 @@ import { CharacterPicker } from './CharacterPicker';
 import { lengthOn, lengthCost, lengthNote, lengthRoom, lengthShowings, minutesText, refitStory, usualMinutes, withLength, cofinanceOn, partnerOffers, rightsCut, hasEffects, prepCost, prepEffect, prepOn, type Genre, type Prep, contentBeats, storyDraft, hypeEnabled, TRAILER_TIMINGS, trailerWeeksBefore } from '../../../engine';
 import { TRAILER_NOTE } from '../hub/CampaignDesk';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { alreadySomebody, facesOf, lastPortrayal, type CastingNotes } from '../../../engine';
 import {
   rivalDeal, fanTake, screenTest, testsLeft, actorOptions, buyProblems, CASTING_STYLES, castInStyle, castingBudgets, characterSuit, partFee, partProblem, scriptParts, slotFor, developmentCap, directorOptions, filmCap, openFilms, slateCovers, filmsInProgress, heldScript, plannedWeeks, type PitchOffer, draftPlan, greenlightCosts, greenlightProblems, releaseWeeks, suggestedMarketing,
   genreSkills, type GenreSkill, type ActorOption, type Booking, type CastingStyle, type CastSlot, CONTENT_TAGS, genreContent, ratingEffects, type ContentTag,
@@ -133,6 +134,27 @@ export function PitchStep() {
   );
 }
 
+/** Find people in a hiring table: by name, age, gender, fee, and who is free. */
+interface Find { q: string; from: string; to: string; gender: string; fee: string; free: boolean }
+const ANYONE: Find = { q: '', from: '', to: '', gender: '', fee: '', free: false };
+const finds = (f: Find, p: { name: { first: string; last: string; billing?: string | undefined }; gender: string }, age: number, fee: number, free: boolean) =>
+  (!f.q.trim() || personName(p).toLowerCase().includes(f.q.trim().toLowerCase())) && (!f.from || age >= Number(f.from)) && (!f.to || age <= Number(f.to))
+  && (!f.gender || p.gender === f.gender) && (!f.fee || fee <= Number(f.fee) * 1e6) && (!f.free || free);
+function FindBar({ find: f, set, found, all, what }: { find: Find; set: (f: Find) => void; found: number; all: number; what: string }) {
+  const on = JSON.stringify(f) !== JSON.stringify(ANYONE);
+  return (
+    <div className="findbar" role="search">
+      <input type="search" placeholder={`Find ${what}`} aria-label={`Find ${what} by name`} value={f.q} onChange={(e) => set({ ...f, q: e.target.value })} />
+      <label>Age <input type="number" min={0} max={110} aria-label="Youngest" placeholder="any" value={f.from} onChange={(e) => set({ ...f, from: e.target.value })} /> to <input type="number" min={0} max={110} aria-label="Oldest" placeholder="any" value={f.to} onChange={(e) => set({ ...f, to: e.target.value })} /></label>
+      <select aria-label="Gender" value={f.gender} onChange={(e) => set({ ...f, gender: e.target.value })}><option value="">Any gender</option><option value="female">Women</option><option value="male">Men</option><option value="nonbinary">Nonbinary</option></select>
+      <label>Fee up to $<input type="number" min={0} step={0.5} aria-label="Highest fee in millions" placeholder="any" value={f.fee} onChange={(e) => set({ ...f, fee: e.target.value })} />M</label>
+      <label className="check"><input type="checkbox" checked={f.free} onChange={(e) => set({ ...f, free: e.target.checked })} /> Free now</label>
+      <span className="sub">{on ? `${found} of ${all}` : `${all} people`}</span>
+      {on && <button type="button" className="link" onClick={() => set(ANYONE)}>Clear</button>}
+    </div>
+  );
+}
+
 // ─── Director ───────────────────────────────────────────────────────────────
 
 const skillAt = (skills: GenreSkill[] | undefined, genreId: string) => skills?.find((k) => k.genreId === genreId)?.value ?? 0;
@@ -144,16 +166,18 @@ export function DirectorStep() {
   const offer = g.draft.offer;
   const opts = useMemo(() => (ctx && g.save && offer ? directorOptions(ctx, g.save, draftPlan(g.save, offer.pitch, offer.budgetNeeded)) : []), [ctx?.db, g.save, offer]);
   const [sort, setSort] = useState('handling');
+  const [find, setFind] = useState(ANYONE);
   const skills = useMemo(() => new Map(ctx && g.save ? opts.map((o) => [o.director.id, genreSkills(ctx, 'director', o.director, g.save!.date)]) : []), [opts]);
   if (!ctx || !offer) return null;
   const genre = ctx.db.genres[offer.pitch.script.genre]!;
   const genres = Object.values(ctx.db.genres);
-  const rows = sortRows(opts, (o) => sort === 'handling' ? o.execution : sort === 'fee' ? o.fee : o.stats[sort] ?? skillAt(skills.get(o.director.id), sort));
+  const rows = sortRows(opts.filter((o) => finds(find, o.director, o.age, o.fee, !o.busy)), (o) => sort === 'handling' ? o.execution : sort === 'fee' ? o.fee : o.stats[sort] ?? skillAt(skills.get(o.director.id), sort));
   return (
     <div>
       <h1>Hire a director</h1>
       <p className="lede">"Handling" is how well they'd execute <i>{offer.pitch.script.title}</i>: their craft, vision and work with actors, plus experience in {genre.name.toLowerCase()}. A great director lifts a script; a weak one wastes it.</p>
       <SkillKey kind="director" />
+      <FindBar find={find} set={setFind} found={rows.length} all={opts.length} what="a director" />
       <div className="tablewrap"><table className="dense pick">
         <thead>
           <tr className="groups"><th colSpan={3} /><th colSpan={4} title={SKILL_NOTE.director}>Directing skills</th><th /><th colSpan={genres.length} title={GENRE_NOTE.director}>Genre fit · ▲ strength ▼ weakness</th><th colSpan={2} /></tr>
@@ -179,7 +203,7 @@ export function DirectorStep() {
             </tr>
           ))}
         </tbody>
-      </table></div>
+      </table>{!rows.length && <p className="h-empty">Nobody matches. <button type="button" className="link" onClick={() => setFind(ANYONE)}>Clear the search</button></p>}</div>
       <div className="next"><CastSoFar />
         <button onClick={() => g.setPhase('pitch')}>← Back</button>
         <button className="primary" disabled={!g.draft.directorId} onClick={() => g.setPhase('cast')}>Cast the film →</button>
@@ -205,6 +229,7 @@ export function CastStep() {
   const parts = useMemo(() => (ctx && g.save && offer ? partsWith(ctx, g.save, offer.pitch.script, picks) : []), [ctx?.db, g.save, offer, picks]);
   const [choosing, setChoosing] = useState(false);
   const [sort, setSort] = useState('suit');
+  const [find, setFind] = useState(ANYONE);
   const skills = useMemo(() => new Map(ctx && g.save ? opts.map((o) => [o.actor.id, genreSkills(ctx, 'actor', o.actor, g.save!.date)]) : []), [opts]);
   const cast = parts.map((p, i) => (g.draft.cast[i]?.role === p.role ? g.draft.cast[i]! : null));
   // Suggested picks aren't decided yet: they stay a draft until kept.
@@ -212,7 +237,13 @@ export function CastStep() {
   const locked = cast.map((c, i) => (c && !suggested.has(parts[i]!.id) ? c : null));
   const lockedKey = locked.map((c) => c?.personId ?? '').join();
   const style = useOptions((o) => o.castingStyle);
-  const range = useMemo(() => (ctx && g.save && offer && opts.length ? castingBudgets(ctx, offer.pitch.script, opts, locked, offer.budgetNeeded, g.save.date, style) : { least: 0, usual: 0, most: 0 }), [opts, lockedKey, style]);
+  // What the casting director knows about the known characters in it.
+  const notes = useMemo((): CastingNotes => {
+    if (!ctx || !g.save) return { parts };
+    const s = g.save, w = g.world, faces = facesOf(ctx, s, w), last = new Map(parts.flatMap((p) => { const l = p.known && lastPortrayal(ctx, s, w, p.known); return l && l.value >= 0 ? [[p.known!, l.personId] as const] : []; }));
+    return { parts, taken: (id, c) => alreadySomebody(faces, id, c), last: (id, c) => last.get(c) === id };
+  }, [parts, g.save, g.world]);
+  const range = useMemo(() => (ctx && g.save && offer && opts.length ? castingBudgets(ctx, offer.pitch.script, opts, locked, offer.budgetNeeded, g.save.date, style, notes) : { least: 0, usual: 0, most: 0 }), [opts, lockedKey, style]);
   const [money0, setMoney] = useState<number | null>(null);
   // How often each person was suggested for this film, so asking again brings new faces.
   const seen = useRef(new Map<string, number>());
@@ -237,7 +268,7 @@ export function CastStep() {
   const suitOf = (o: ActorOption) => characterSuit(ctx, o.actor, part.character, year);
   const fitOf = (o: ActorOption) => Math.max(0, Math.min(100, Math.round(o.fit + suitOf(o).points)));
   const suitScore = (o: ActorOption) => { const s = suitOf(o); return (s.type ? 3 : 0) - s.ageGap - (s.rewrite ? 4 : 0); };
-  const sorted = sortRows(opts, (o) => sort === 'fit' ? fitOf(o) : sort === 'fee' ? feeOf(o) : sort === 'suit' ? suitScore(o) * 100 + o.fit : o.stats[sort] ?? skillAt(skills.get(o.actor.id), sort));
+  const sorted = sortRows(opts.filter((o) => finds(find, o.actor, o.age, feeOf(o), !partProblem(ctx, o, part))), (o) => sort === 'fit' ? fitOf(o) : sort === 'fee' ? feeOf(o) : sort === 'suit' ? suitScore(o) * 100 + o.fit : o.stats[sort] ?? skillAt(skills.get(o.actor.id), sort));
   // People who can't take this part go last.
   const rows = [...sorted.filter((o) => !partProblem(ctx, o, part)), ...sorted.filter((o) => partProblem(ctx, o, part))];
   const open = parts.filter((p, i) => !locked[i] && !p.optional).length;
@@ -270,7 +301,7 @@ export function CastStep() {
   const keep = (i: number) => { const sg = new Set(suggested); sg.delete(parts[i]!.id); put([...cast], sg); };
   const fill = (budget: number, by = style, again = false) => {
     if (again) for (const c of cast) if (c && !locked.includes(c)) seen.current.set(c.personId, (seen.current.get(c.personId) ?? 0) + 1);
-    const out = castInStyle(ctx, offer.pitch.script, opts, locked, budget, offer.budgetNeeded, g.save!.date, by, seen.current);
+    const out = castInStyle(ctx, offer.pitch.script, opts, locked, budget, offer.budgetNeeded, g.save!.date, by, seen.current, notes);
     put(out.cast, new Set(parts.filter((_, i) => out.cast[i] && !locked[i]).map((p) => p.id)));
   };
   const total = cast.reduce((t, c, i) => { const o = c && byId.get(c.personId); return t + (o ? partFee(ctx, o, parts[i]!, parts) : 0); }, 0);
@@ -308,7 +339,7 @@ export function CastStep() {
           {open > 0 && <div className="row">
             <select aria-label="Casting style" value={style} title={CASTING_STYLES.find((s) => s.id === style)!.note}
               onChange={(e) => { const by = e.target.value as CastingStyle; useOptions.getState().set({ castingStyle: by }); seen.current.clear(); setMoney(null);
-                if (suggested.size) fill(castingBudgets(ctx, offer.pitch.script, opts, locked, offer.budgetNeeded, g.save!.date, by).usual, by); }}>
+                if (suggested.size) fill(castingBudgets(ctx, offer.pitch.script, opts, locked, offer.budgetNeeded, g.save!.date, by, notes).usual, by); }}>
               {CASTING_STYLES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
             <input type="range" aria-label="Budget for the open parts" min={range.least} max={range.most} step={Math.max(1, (range.most - range.least) / 40)} value={restBudget}
@@ -335,6 +366,7 @@ export function CastStep() {
         ? cast[sel]?.personId === before.option.actor.id ? 'Cast again.' : beforeNo ? `Not available: ${beforeNo}.` : <button type="button" className="h-btn small" onClick={() => assign(before.option!)}>Cast them again, {money(feeOf(before.option))}</button> : 'They aren’t working now.'}</p>}
       {wanted && <FanStrip picks={wanted} options={byId} feeOf={feeOf} problemOf={(o) => partProblem(ctx, o, part)} chosen={cast[sel]?.personId} onPick={assign} picked={picks ?? {}} />}
       <SkillKey kind="actor" />
+      <FindBar find={find} set={setFind} found={rows.length} all={opts.length} what="an actor" />
       <div className="tablewrap"><table className="dense pick">
         <thead>
           <tr className="groups"><th colSpan={6} /><th colSpan={5} title={SKILL_NOTE.actor}>Acting skills</th><th colSpan={genres.length} title={GENRE_NOTE.actor}>Genre fit · ▲ strength ▼ weakness</th><th colSpan={2} /></tr>
@@ -368,7 +400,7 @@ export function CastStep() {
             );
           })}
         </tbody>
-      </table></div>
+      </table>{!rows.length && <p className="h-empty">Nobody matches. <button type="button" className="link" onClick={() => setFind(ANYONE)}>Clear the search</button></p>}</div>
       <div className="next"><CastSoFar onPick={setSlot} />
         <button onClick={() => g.setPhase('director')}>← Back</button>
         {suggested.size > 0 ? <span className="sub">Keep or discard the suggested picks to go on.</span> : missing > 0 && <span className="sub">{missing} part{missing === 1 ? '' : 's'} to fill</span>}

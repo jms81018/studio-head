@@ -2,6 +2,7 @@
  * Contracts, step C1 (docs/proposals/contracts.md): sign someone for several films at a price agreed today, hold a start date,
  * renew, or pay for the films you never made. Off until the owner has seen it measured (contracts.enabled).
  */
+import { isGone } from './passing';
 import { absWeek, fromAbsWeek } from '../ai/bots';
 import type { GameDate } from '../model/world';
 import type { Actor, Director } from '../model/entities';
@@ -249,7 +250,7 @@ export function dealMemo(ctx: SimContext, play: PlaySave, n: DealNews): { title:
   if (n.kind === 'left') return { title: `${name} signs with ${other}`, body: `Our deal is over and they have gone. We owe nothing for the films we didn't make.`, attention: true };
   return n.kind === 'warning' ? { title: `${name}: ${n.weeks} weeks left on the deal`, body: `${name} still owes us ${films}. Make ${left === 1 ? 'it' : 'them'}, renew, or the deal costs us ${moneyText(n.amount)} when it ends.`, attention: true }
     : n.kind === 'ended' ? { title: `${name}’s deal is over`, body: `We never made ${films} of it, and paid ${moneyText(n.amount)} to settle. Anyone can hire ${name} now.`, attention: true }
-      : n.kind === 'retired' ? { title: `${name} has stopped working`, body: `The deal ends there, with ${films} unmade. It costs us nothing.`, attention: true }
+      : n.kind === 'retired' ? { title: isGone(ctx.db, n.deal.personId) ? `${name} has died` : `${name} has stopped working`, body: `The deal ends there, with ${films} unmade. It costs us nothing.`, attention: true }
         : { title: `${name}’s deal lapses`, body: `It was for a character we no longer hold the rights to. The remaining ${films} fall away, unpaid.`, attention: true };
 }
 

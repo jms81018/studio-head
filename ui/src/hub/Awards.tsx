@@ -1,3 +1,4 @@
+import { useSteps } from '../components/bits';
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   absWeek, awardBodies, awardHistory, awardName, awardNight, categoryName, historyFilms, honours, nominationWeek, raceOdds, raceWeek,
@@ -23,9 +24,9 @@ const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 const pct = (x: number) => (x < 0.01 ? 'under 1%' : x > 0.99 ? 'over 99%' : `${Math.round(x * 100)}%`);
 
 /** A film's title, opening its page when there is one. */
-function FilmName({ f }: { f: FilmRecord | undefined }) {
+function FilmName({ f, name }: { f: FilmRecord | undefined; name?: string | undefined }) {
   const g = useGame();
-  if (!f) return <span className="sub">A film</span>;
+  if (!f) return <span className={name ? '' : 'sub'}>{name ?? 'A film'}</span>;
   return f.source === 'player' ? <button className="namelink" onClick={() => g.setView({ kind: 'results', filmId: f.id })}>{f.title}</button> : <span>{f.title}</span>;
 }
 
@@ -90,7 +91,7 @@ function SeasonTable({ b, season, films, now }: { b: AwardBody; season: AwardSea
               const f = films.get(n.filmId), ours = f?.studioId === save.studioId;
               return (
                 <tr key={n.filmId + (n.personId ?? '')} className={`${ours ? 'you' : ''} ${won(c.id, n) ? 'aw-won' : ''}`}>
-                  <td>{n.personId && <><PersonLink id={n.personId} /><br /></>}<span className={n.personId ? 'sub' : ''}><FilmName f={f} /> · {studioShort(ctx, f?.studioId ?? '')}</span></td>
+                  <td>{(n.personId || n.person) && <>{n.personId ? <PersonLink id={n.personId} /> : <b>{n.person}</b>}<br /></>}<span className={n.personId || n.person ? 'sub' : ''}><FilmName f={f} name={n.film} />{f && <> · {studioShort(ctx, f.studioId)}</>}</span></td>
                   <td className="r">{season.done ? won(c.id, n) ? <b>Won</b> : '' : pct(p)}</td>
                 </tr>
               );
@@ -111,6 +112,7 @@ function PastWinners({ a: { ctx, save, films, records, bodies } }: { a: A }) {
   const rows = records.filter((r) => r.awardId === id && r.won && (!cat || r.category === cat) && (!q || text(r).includes(q.toLowerCase()))).reverse();
   const order = new Map(b.categories.map((c, i) => [c.id, i]));
   rows.sort((x, y) => y.year - x.year || (order.get(x.category) ?? 99) - (order.get(y.category) ?? 99));
+  const [shown, more] = useSteps(rows, `${id}|${cat}|${q}`, 200);
   return (
     <>
       <div className="aw-bodies">
@@ -120,11 +122,11 @@ function PastWinners({ a: { ctx, save, films, records, bodies } }: { a: A }) {
       </div>
       <div className="h-scrollbox"><table className="h-table">
         <thead className="stick"><tr><th>Films of</th><th>Category</th><th>Winner</th><th>Film</th><th>Studio</th></tr></thead>
-        <tbody>{rows.slice(0, 400).map((r) => {
+        <tbody>{shown.map((r) => {
           const f = films.get(r.filmId ?? '');
-          return <tr key={r.category + r.year} className={f?.studioId === save.studioId ? 'you' : ''}><td>{r.year}</td><td>{categoryName(b, r.category)}</td><td>{r.personId ? <PersonLink id={r.personId} /> : <FilmName f={f} />}</td><td>{r.personId && <FilmName f={f} />}</td><td>{studioShort(ctx, f?.studioId ?? '')}</td></tr>;
+          return <tr key={r.category + r.year + (r.filmId ?? r.film ?? '') + (r.personId ?? r.person ?? '')} className={f?.studioId === save.studioId ? 'you' : ''}><td>{r.year}</td><td>{categoryName(b, r.category)}</td><td>{r.personId ? <PersonLink id={r.personId} /> : r.person ?? <FilmName f={f} name={r.film} />}</td><td>{(r.personId || r.person) && <FilmName f={f} name={r.film} />}</td><td>{studioShort(ctx, f?.studioId ?? '')}</td></tr>;
         })}</tbody>
-      </table>{!rows.length && <p className="h-empty">{records.some((r) => r.awardId === id) ? 'Nothing matches.' : b.past ? 'No winners yet.' : 'The years before this game aren’t in the database, so the list starts with the first night you see.'}</p>}</div>
+      </table>{more}{!rows.length && <p className="h-empty">{records.some((r) => r.awardId === id) ? 'Nothing matches.' : b.past ? 'No winners yet.' : 'The years before this game aren’t in the database, so the list starts with the first night you see.'}</p>}</div>
     </>
   );
 }

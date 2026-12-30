@@ -19,6 +19,7 @@ const api = desktopApi(folders);
 
 // A game doesn't need Chromium's background component downloads.
 app.commandLine.appendSwitch('disable-component-update');
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 
 protocol.registerSchemesAsPrivileged([
   { scheme: MOD_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
@@ -39,6 +40,8 @@ function createWindow() {
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,
+      // Keep drawing when another window covers part of the game: otherwise bars, photos and pages can stay blank until you scroll.
+      backgroundThrottling: false,
     },
   });
   // Links open in the player's browser, never inside the game window.

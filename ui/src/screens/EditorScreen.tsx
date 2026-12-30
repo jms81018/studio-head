@@ -1,3 +1,4 @@
+import { useSteps } from '../components/bits';
 import { useGame } from '../game/store';
 import { Pick, ScenarioChanges } from './ScenarioEditor';
 import { useEffect, useMemo, useState } from 'react';
@@ -198,7 +199,6 @@ function sectionsFor(c: Editable, db: Database): Section[] {
 }
 
 /** Rows the list draws at once: the 2008 mod has thousands of films. */
-const LIST_MOST = 300;
 const nameOfRec = (c: Editable, r: Rec): string => {
   if (c === 'actors' || c === 'directors' || c === 'executives') {
     const n = r.name as { first?: string; last?: string; billing?: string } | undefined;
@@ -339,6 +339,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
     })
     .filter((r) => !q || r.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => (sortByStat ? b.key - a.key : 0) || a.name.localeCompare(b.name));
+  const [shown, more] = useSteps(rows, `${tab}|${q}`, 200);
   const current = sel ? editedRecord(mod, base, tab, sel) : undefined;
   const own = !!(sel && mod.added[tab][sel]);
   const baseRec = sel ? (base[tab] as Record<string, Rec>)[sel] : undefined;
@@ -623,7 +624,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
             <label className="sub"><input type="checkbox" checked={sortByStat} onChange={(e) => setSortByStat(e.target.checked)} /> by {SORT_KEY[tab][1]}</label>
           </div>
           <ul>
-            {rows.slice(0, LIST_MOST).map((r) => (
+            {shown.map((r) => (
               <li key={r.id}>
                 <button className={sel === r.id ? 'on' : ''} onClick={() => setSel(r.id)}>
                   <span>{r.name}</span>
@@ -634,7 +635,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
                 </button>
               </li>
             ))}
-            {rows.length > LIST_MOST && <li className="sub">{rows.length - LIST_MOST} more. Search to find them.</li>}
+            {more && <li>{more}</li>}
           </ul>
           <div className="ed-list-actions">
             <button className="h-btn ghost" onClick={() => void addRecord()}>New</button>
@@ -655,7 +656,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
                   {own ? 'Remove from mod' : 'Revert this record'}
                 </button>
               </div>
-              {uses?.of === sel && <div className="ed-uses">{uses.list.length ? <>Used by {uses.list.length === 200 ? 'at least 200' : uses.list.length}: {uses.list.slice(0, 40).map((u, n) => { const to = TABS.find(([c]) => c === u.collection)?.[0]; return <span key={n}>{n > 0 && ' · '}{to ? <button className="link" onClick={() => { setTab(to); setSel(u.id); }}>{u.name}</button> : u.name} <span className="sub">{u.collection.replace(/_/g, ' ')}</span></span>; })}{uses.list.length > 40 && ' …'}</> : 'Nothing else mentions it.'}</div>}
+              {uses?.of === sel && <div className="ed-uses">{uses.list.length ? <>Used by {uses.list.length === 200 ? 'at least 200' : uses.list.length}: {uses.list.map((u, n) => { const to = TABS.find(([c]) => c === u.collection)?.[0]; return <span key={n}>{n > 0 && ' · '}{to ? <button className="link" onClick={() => { setTab(to); setSel(u.id); }}>{u.name}</button> : u.name} <span className="sub">{u.collection.replace(/_/g, ' ')}</span></span>; })}</> : 'Nothing else mentions it.'}</div>}
               {(tab === 'actors' || tab === 'directors') && (() => {
                 const n = nowOf(current);
                 return n && (

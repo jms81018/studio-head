@@ -1,5 +1,26 @@
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import type { Genre, GenreSkill, KnownRange } from '../../../engine';
 import { statClass } from '../game/format';
+
+/**
+ * A long list a step at a time: more arrives as you scroll to the end, or with the button, until everything is there.
+ * `key` starts it from the top again (a new search or filter).
+ */
+export function useSteps<T>(list: readonly T[], key: string = '', step = 100): [T[], ReactNode] {
+  const [at, setAt] = useState({ key, n: step });
+  const n = at.key === key ? at.n : step;
+  const more = useCallback(() => setAt({ key, n: n + step }), [key, n, step]);
+  const left = list.length - n;
+  // Watched from the moment the button exists: a list can appear long after its screen does.
+  const end = useCallback((el: HTMLButtonElement | null) => {
+    if (!el) return undefined;
+    const o = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) more(); }, { rootMargin: '200px' });
+    o.observe(el);
+    return () => o.disconnect();
+  }, [more]);
+  const shown = useMemo(() => list.slice(0, n), [list, n]);
+  return [shown, left > 0 ? <button type="button" ref={end} className="morerows" onClick={more}>Show more ({left} left)</button> : null];
+}
 
 export function Stat({ v }: { v: number }) {
   return <span className={`stat ${statClass(v)}`}>{Math.round(v)}</span>;

@@ -38,6 +38,14 @@ export function validateReferences(db: Database): LoadIssue[] {
     if (!x) err(f.id, `unknown producer "${id}"`);
     else if (f.year < x.debutYear) err(f.id, `producer: ${id} works in ${f.year}, before their debut (${x.debutYear})`, 'warning');
   }
+  for (const a of Object.values(db.past_awards)) {
+    const b = db.awards[a.awardId];
+    if (!b) err(a.id, `unknown award "${a.awardId}"`);
+    else if (!b.categories.some((c) => c.id === a.category)) err(a.id, `unknown category "${a.category}"`);
+    if (a.filmId && !db.films[a.filmId]) err(a.id, `unknown film "${a.filmId}"`);
+    if (a.personId && !db.actors[a.personId] && !db.directors[a.personId]) err(a.id, `unknown person "${a.personId}"`);
+    if (!a.filmId && !a.film) err(a.id, 'needs filmId, or film with its title');
+  }
   for (const s of Object.values(db.studios)) {
     for (const g of Object.keys(s.genreSpecialties)) genre(s.id, g, 'genreSpecialties');
   }

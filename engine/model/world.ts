@@ -94,6 +94,9 @@ export interface AwardRecord {
   year: number;
   filmId?: string;
   personId?: string;
+  /** Names, for a film or a person the pack doesn't have. */
+  film?: string;
+  person?: string;
   won: boolean;
 }
 

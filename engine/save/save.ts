@@ -26,7 +26,7 @@ const GameDate = z.object({ year: z.number().int(), week: z.number().int().min(1
 const Range = z.object({ lo: z.number(), hi: z.number() });
 
 const PitchSchema = z.object({
-  script: z.object({ id: z.string(), title: z.string(), genre: z.string(), logline: z.string(), quality: z.number(), scope: z.number(), planId: z.string().optional(), needShare: z.number().positive().optional(), written: z.number().positive().optional(),
+  script: z.object({ id: z.string(), title: z.string(), genre: z.string(), logline: z.string(), quality: z.number(), scope: z.number(), planId: z.string().optional(), world: z.string().optional(), needShare: z.number().positive().optional(), written: z.number().positive().optional(),
     length: z.object({ minutes: z.number(), usual: z.number() }).optional() }),
   coverage: z.string(),
 });
@@ -127,7 +127,7 @@ const PlaySaveSchema = z.object({
   awardWins: z.record(z.string(), z.number()).optional(),
   awards: z.array(z.object({
     awardId: z.string(), year: z.number().int(), done: z.literal(true).optional(),
-    categories: z.array(z.object({ id: z.string(), nominees: z.array(z.object({ filmId: z.string(), personId: z.string().optional(), score: z.number() })) })),
+    categories: z.array(z.object({ id: z.string(), nominees: z.array(z.object({ filmId: z.string(), personId: z.string().optional(), score: z.number(), film: z.string().optional(), person: z.string().optional(), won: z.literal(true).optional() })) })),
   })).optional(),
   flows: z.array(z.object({ week: z.number().int(), amount: z.number(), kind: z.enum(['marketing', 'theatrical', 'ancillary']), filmId: z.string(), title: z.string().optional() })),
   inbox: z.array(z.object({
@@ -211,6 +211,7 @@ const PlaySaveSchema = z.object({
     })),
   }).optional(),
   rightsUsed: z.record(z.string(), z.number().int()).optional(),
+  rivalUses: z.array(z.object({ filmId: z.string(), propertyId: z.string(), characterId: z.string(), as: z.string(), title: z.string(), rushed: z.literal(true).optional() })).optional(),
   grants: z.array(z.object({ key: z.string(), propertyId: z.string(), kind: z.enum(['license', 'owned', 'loan', 'shared', 'coproduction']), media: z.literal('television').optional(), characters: z.array(z.string()).optional(), share: z.number().optional(), with: z.string().optional(), from: z.number().int(), until: z.number().int().optional(), films: z.number().int().optional(), made: z.array(z.string()), paid: z.number() })).optional(),
   holders: z.record(z.string(), z.object({ score: z.number(), notes: z.array(z.object({ week: z.number().int(), by: z.number(), text: z.string() })) })).optional(),
   owners: z.record(z.string(), z.string()).optional(),
@@ -271,7 +272,7 @@ const WorldSchema = z.object({
   people: z.object({ actors: z.array(Actor), directors: z.array(Director) }),
   films: z.array(FilmRecordSchema),
   awards: z.array(z.object({
-    awardId: z.string(), category: z.string(), year: z.number().int(), filmId: z.string().optional(), personId: z.string().optional(), won: z.boolean(),
+    awardId: z.string(), category: z.string(), year: z.number().int(), filmId: z.string().optional(), personId: z.string().optional(), film: z.string().optional(), person: z.string().optional(), won: z.boolean(),
   })),
   chronicle: z.object({
     weekly: z.array(z.object({ date: GameDate, kind: z.enum(['headline', 'inbox', 'hype', 'event']), text: z.string(), refs: z.array(z.string()).optional() })),

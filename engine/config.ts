@@ -378,6 +378,8 @@ export const BalanceConfig = z.object({
       feeGrade: z.string(), scopes: z.object({ small: z.number().positive(), standard: z.number().positive(), big: z.number().positive() }),
       /** In a hurry: what each way does to the weeks, the fee and the script's hidden quality. */
       rush: z.object({ paid: Rush, fast: Rush }),
+      /** A commissioned draft below this quality is usually written again, and the better one delivered. */
+      secondDraft: z.object({ enabled: z.boolean(), below: z.number(), chance: z.number().min(0).max(1) }),
     }),
   }),
   pipeline: z.object({
@@ -447,7 +449,7 @@ export const BalanceConfig = z.object({
   }),
   /** Awards season (play/awards.ts): information only. How each body votes is in the packs (awards.json). */
   awards: z.object({
-    enabled: z.boolean(), performance: z.number().min(0).max(1), popularScale: z.number(), newcomerYears: z.number().int().min(0),
+    enabled: z.boolean(), performance: z.number().min(0).max(1), prestige: z.object({ director: z.number(), cast: z.number(), studio: z.number(), budget: z.number(), typical: z.number(), unknown: z.number() }), popularScale: z.number(), newcomerYears: z.number().int().min(0),
     personLuck: z.number().min(0), perFilm: z.number().int().min(1), goals: z.boolean(), rumorChance: z.number().min(0).max(1), recentYears: z.number().int().min(0), owedYears: z.number().int().min(0),
   }),
   /** How films open (play/pattern.ts, docs/proposals/release.md). */
@@ -554,7 +556,7 @@ export const BalanceConfig = z.object({
       starValue: z.number().min(0), costWeight: z.number().min(0),
       aList: z.number(), aListPenalty: z.number().min(0),
       /** Standing (lead fee over the dearest there is) above which someone is too big for the part, and points off per 0.01 over. */
-      standing: z.object({ co_lead: z.number(), supporting: z.number(), ensemble: z.number(), cameo: z.number(), penalty: z.number().min(0) }), repeatPenalty: z.number().min(0),
+      standing: z.object({ co_lead: z.number(), supporting: z.number(), ensemble: z.number(), cameo: z.number(), penalty: z.number().min(0) }), repeatPenalty: z.number().min(0), known: z.object({ type: z.number(), perYear: z.number(), taken: z.number(), last: z.number() }),
       styles: z.record(z.enum(['stars', 'balanced', 'rising', 'character']), z.object({
         overName: z.number().min(0),
         cost: z.number().positive(), leadDraw: z.number(), coLeadDraw: z.number(), nameDraw: z.number().min(0).max(100),

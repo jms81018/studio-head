@@ -1,3 +1,4 @@
+import { useSteps } from '../components/bits';
 import { useMemo, useState } from 'react';
 import { absWeek, askNote, asksOn, episodeCost, episodeFee, fullOrder, tryProblem, usualOrder, fromAbsWeek, liveShows, networksOn, pilotCost, playContext, regularOptions, regularsCost, rerunOutlook, seasonOf, showCap, showConcepts, showMood, showProblems, showrunners, tvOn, viewersOf, type Show } from '../../../engine';
 import { dateLabel, money } from '../game/format';
@@ -216,7 +217,9 @@ function PilotForm({ close }: { close: () => void }) {
   const [error, setError] = useState('');
   const concept = ideas.find((c) => c.id === pick);
   const options = useMemo(() => (concept ? regularOptions(ctx, save, concept.genre) : []), [g.base, save, concept?.genre]);
-  const shown = [...options].sort((a, b) => (by === 'fee' ? a.fee - b.fee : b[by] - a[by])).slice(0, 60);
+  const [find, setFind] = useState('');
+  const sorted = useMemo(() => options.filter((o) => !find || `${o.actor.name.first} ${o.actor.name.last}`.toLowerCase().includes(find.trim().toLowerCase())).sort((a, b) => (by === 'fee' ? a.fee - b.fee : b[by] - a[by])), [options, find, by]);
+  const [shown, more] = useSteps(sorted, `${pick}|${by}|${find}`, 60);
   if (!concept) return <p className="h-empty">No ideas on the desk. New ones come each quarter. <button type="button" onClick={close}>Close</button></p>;
   const people = showCharacters(ctx, save), parts = Object.fromEntries(cast.flatMap((id) => (as[id] ? [[id, as[id]!]] : [])));
   const n = { concept, networkId, ...(runnerId ? { runnerId } : {}), regulars: cast, characters: parts, scale, ...(ask === undefined ? {} : { ask }) };
@@ -238,10 +241,10 @@ function PilotForm({ close }: { close: () => void }) {
         </div>
         <div>
           <h3>Regulars <span className="sub">{cast.length} of {max}, the first one leads</span></h3>
-          <p className="sortby">Sort by {(['fit', 'draw', 'fee'] as const).map((k) => <button type="button" key={k} className={by === k ? 'on' : ''} onClick={() => setBy(k)}>{k}</button>)}</p>
+          <p className="sortby">Sort by {(['fit', 'draw', 'fee'] as const).map((k) => <button type="button" key={k} className={by === k ? 'on' : ''} onClick={() => setBy(k)}>{k}</button>)} <input type="search" placeholder="Find a name" aria-label="Find an actor" value={find} onChange={(e) => setFind(e.target.value)} /></p>
           <div className="pilotcast"><table className="h-table num pick"><thead><tr><th>Actor</th><th className="r">Fit</th><th className="r">Draw</th><th className="r">An episode</th></tr></thead><tbody>
             {shown.map((o) => { const at = cast.indexOf(o.actor.id); return <tr key={o.actor.id} className={at >= 0 ? 'sel' : ''} onClick={() => setCast(at >= 0 ? cast.filter((x) => x !== o.actor.id) : cast.length < max ? [...cast, o.actor.id] : cast)}><td>{at >= 0 ? `${at + 1}. ` : ''}{o.actor.name.first} {o.actor.name.last}</td><td className="r">{o.fit}</td><td className="r">{o.draw}</td><td className="r">{money(o.fee)}</td></tr>; })}
-          </tbody></table></div>
+          </tbody></table>{more}</div>
         </div>
         <div>
           <h3>The deal</h3>

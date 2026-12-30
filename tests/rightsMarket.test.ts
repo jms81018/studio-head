@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  absWeek, advanceWeek, answerRightsOffer, contextFor, dealKinds, defaultBalance, filmGrants, gameContext, holderView, marketWeek, offerForRights, playContext, readSaveFile, rightsAsk, rightsProblem, rightsMap, rivalUse, simplePlan, greenlight, startGame, toSaveFile,
+  absWeek, advanceWeek, answerRightsOffer, contextFor, dealKinds, defaultBalance, filmGrants, gameContext, holderView, marketWeek, offerForRights, playContext, readSaveFile, rightsAsk, rightsProblem, rightsMap, rivalUse, planRivalUse, untangle, simplePlan, greenlight, startGame, toSaveFile,
   type FilmChoices, type FilmRecord, type PlaySave,
 } from '../engine';
 import { loadBase } from './helpers';
@@ -77,11 +77,22 @@ describe('rivals using what they hold', () => {
   it('rush any film out in the last year', () => {
     const grant = (until: number) => ({ key: 'rival:grant.1', propertyId: bean.id, studioId: rival, kind: 'license' as const, from: 1984, until, films: 1, made: [] });
     const play: PlaySave = { ...g.play, rivalGrants: [grant(1985)] };
-    const used = rivalUse(ctx, { ...play, date: { year: 1985, week: 20 } }, rec(off));
-    expect(used.rec.credits[0]!.characterId).toBeDefined();
-    expect(used.rushed).toBe(true);
-    const other = rivalUse(ctx, { ...play, rivalGrants: [grant(1990)] }, rec(off));
-    expect(other.property?.id).not.toBe(bean.id);
+    const used = planRivalUse(ctx, { ...play, date: { year: 1985, week: 20 } }, rec(off), actor.id, { films: [] })!;
+    expect(used).toMatchObject({ propertyId: bean.id, rushed: true });
+    // The film is called after whoever it is about, and opens with them in the lead.
+    expect(used.title).not.toBe('T');
+    expect(rivalUse(ctx, { ...play, rivalUses: [used] }, rec(off)).rec.credits[0]!.characterId).toBe(used.characterId);
+    expect(planRivalUse(ctx, { ...play, rivalGrants: [grant(1990)] }, rec(off), actor.id, { films: [] })?.propertyId).not.toBe(bean.id);
+  });
+  it('never put a character into a film the pack describes, or into one nobody decided on', () => {
+    const film = rec(Object.keys(bean.genres)[0]!), play: PlaySave = { ...g.play, rivalGrants: [{ key: 'rival:grant.1', propertyId: bean.id, studioId: rival, kind: 'license', from: 1984, until: 1985, films: 1, made: [] }] };
+    expect(rivalUse(ctx, play, film).rec.credits[0]!.characterId).toBeUndefined();
+    const real = { ...ctx, db: { ...ctx.db, planned_films: { [film.id]: { id: film.id, credits: [] } } } } as unknown as typeof ctx;
+    expect(planRivalUse(real, play, film, actor.id, { films: [] })).toBeUndefined();
+    // A save made before the fix is repaired when it is loaded.
+    const wrong = { ...film, source: 'background', credits: [{ personId: actor.id, role: 'lead', characterId: bean.characters[0]!, as: 'X' }] } as unknown as FilmRecord;
+    expect(untangle(real.db, [wrong])[0]!.credits[0]).toEqual({ personId: actor.id, role: 'lead' });
+    expect(untangle(ctx.db, [wrong])[0]).toBe(wrong);
   });
 });
 

@@ -12,7 +12,8 @@ import type { Actor, Director, PlannedFilm } from '../model/entities';
 import type { CastSlot, Script } from '../model/production';
 import type { GameDate } from '../model/world';
 import { Rng } from '../rng/rng';
-import { ageAt, isWorking, personStatsAt } from '../sim/aging';
+import { ageAt, hasDied, isWorking, personStatsAt } from '../sim/aging';
+import { finishedBefore } from './passing';
 import { ownsPlanned } from '../sim/background';
 import { feeScaleOf, impliedScope, scriptParts } from '../sim/parts';
 import { coverageGrade, scriptPrice, type Pitch } from '../sim/pitch';
@@ -100,13 +101,13 @@ export function projectFor(ctx: SimContext, play: PlaySave, f: PlannedFilm, at: 
   const names = f.credits.filter((c) => c.role !== 'director').slice(0, 3).map((c) => c.name);
   const helm = f.credits.find((c) => c.role === 'director')?.name;
   const script = (scope: number): Script => ({
-    id: `plan.${f.id.split(':')[1]}`, planId: f.id, title: f.title, genre: f.genre, quality, scope: Math.round(scope * 100) / 100, ...(f.minutes ? { written: f.minutes } : {}),
+    id: `plan.${f.id.split(':')[1]}`, planId: f.id, title: f.title, genre: f.genre, quality, scope: Math.round(scope * 100) / 100, ...(f.minutes ? { written: f.minutes } : {}), ...(f.propertyId && ctx.db.properties[f.propertyId]?.people.length ? { world: f.propertyId } : {}),
     logline: `${genre.name}${helm ? ` from ${helm}` : ''}${names.length ? `, with ${listed(names)}` : ''}.${f.series ? ` Part of the series ‘${f.series}’.` : ''}`,
   });
   const castFor = (s: Script): CastSlot[] => {
     const parts = scriptParts(ctx, s).filter((x) => !x.optional);
     const seen = new Set<string>(director ? [director.id] : []);
-    const people = f.credits.filter((c) => c.role !== 'director').map(person).filter((id) => ctx.db.actors[id] && !seen.has(id) && !!seen.add(id));
+    const people = f.credits.filter((c) => c.role !== 'director').map(person).filter((id) => ctx.db.actors[id] && (!hasDied(ctx.db.actors[id]!, f.year) || finishedBefore(ctx.db.actors[id]!, absWeek(f))) && !seen.has(id) && !!seen.add(id));
     const plays = new Map(f.credits.flatMap((c) => (c.characterId && c.role !== 'director' && ctx.db.characters[c.characterId] && !characterLock(ctx, play, c.characterId) ? [[person(c), c.characterId] as const] : [])));
     return people.slice(0, parts.length).map((id, i) => { const slot = slotFor(parts[i]!, id), who = plays.get(id); return who ? { ...slot, characterId: who, as: ctx.db.characters[who]!.name } : slot; });
   };

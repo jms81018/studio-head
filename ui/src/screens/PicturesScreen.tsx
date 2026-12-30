@@ -1,3 +1,4 @@
+import { useSteps } from '../components/bits';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { artKey, fullName, matchArt, personStatsAt, type Actor, type ArtMatch, type BalanceConfig, type Director, type Executive, type LoadResult } from '../../../engine';
 import { DEFAULT_CROP, draw, toPortrait, type Crop } from '../platform/pictures';
@@ -43,6 +44,7 @@ export function PicturesScreen({ res, onBack, onSaved }: { res: LoadResult; onBa
   const has = (r: Row) => (r.key in changed ? !!changed[r.key] : !!r.person.portrait);
 
   const list = rows.filter((r) => (show === 'all' || has(r) === (show === 'have') || r.key === sel) && (!q || r.name.toLowerCase().includes(q.toLowerCase())));
+  const [shown, more] = useSteps(list, `${show}|${q}`, 200);
   const cur = rows.find((r) => r.key === sel) ?? list[0];
   const missing = rows.filter((r) => !has(r));
 
@@ -171,7 +173,7 @@ export function PicturesScreen({ res, onBack, onSaved }: { res: LoadResult; onBa
             <input type="search" placeholder="Search names" aria-label="Search names" value={q} onChange={(e) => setQ(e.target.value)} />
             <select aria-label="Show" value={show} onChange={(e) => { setShow(e.target.value as Show); go(null); }}><option value="missing">missing</option><option value="have">have one</option><option value="all">everyone</option></select>
           </div>
-          <ul>{list.slice(0, 400).map((r) => <li key={r.key}><button className={r.key === cur?.key ? 'on' : ''} onClick={() => go(r.key)}><span>{has(r) ? '✓ ' : ''}{r.name}</span><small>{Math.round(r.fame)}</small></button></li>)}</ul>
+          <ul>{shown.map((r) => <li key={r.key}><button className={r.key === cur?.key ? 'on' : ''} onClick={() => go(r.key)}><span>{has(r) ? '✓ ' : ''}{r.name}</span><small>{Math.round(r.fame)}</small></button></li>)}{more && <li>{more}</li>}</ul>
         </aside>
         {cur ? (
           <section className="pic-one">

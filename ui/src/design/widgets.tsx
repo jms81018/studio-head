@@ -17,7 +17,7 @@ export function Bars({ rows, max, wide }: { rows: BarRow[]; max?: number; wide?:
       {rows.map((r, i) => (
         <div key={i} className={`ig-row ${r.tone ?? ''} ${r.big ? 'big' : ''}`}>
           <div className="lab">{r.label}{r.sub && <small>{r.sub}</small>}</div>
-          <div className="track"><div className="fill" style={{ width: `${(Math.abs(r.value) / top) * 100}%`, animationDelay: `${i * 60}ms` }} /></div>
+          <div className="track"><div className="fill" style={{ width: `${(Math.abs(r.value) / top) * 100}%` }} /></div>
           <div className="val num">{r.display}</div>
         </div>
       ))}
@@ -31,7 +31,7 @@ export function WeekColumns({ values, max }: { values: number[]; max?: number })
   return (
     <>
       <div className="ig-cols">
-        {values.map((v, i) => <div key={i} className={i === 0 ? 'first' : ''} style={{ height: `${(v / top) * 100}%`, animationDelay: `${i * 40}ms` }} title={`Week ${i + 1}`} />)}
+        {values.map((v, i) => <div key={i} className={i === 0 ? 'first' : ''} style={{ height: `${(v / top) * 100}%` }} title={`Week ${i + 1}`} />)}
       </div>
       <div className="ig-axis">{values.map((_, i) => <span key={i}>{i + 1}</span>)}</div>
     </>

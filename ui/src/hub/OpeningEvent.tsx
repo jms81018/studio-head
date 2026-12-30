@@ -45,9 +45,12 @@ export function OpeningEvent({ productionId }: { productionId: string }) {
   const [stage, setStage] = useState(0);
   const next = useRef<HTMLButtonElement>(null);
   const lit = story ? Math.round(story.crowd / 5) : 0;
-  const steps = [lit + 3, Math.min(REVIEWS_SHOWN, r?.reviews.length ?? 0) + 2, 3, 4][stage]!;
+  const steps = [lit + 3, Math.min(REVIEWS_SHOWN, r?.reviews.length ?? 0) + 2, 3, 0][stage]!;
   const beat = useBeats(steps, (n) => (stage === 0 ? (n === 0 ? 900 : n > 1 && n <= lit + 1 ? 60 : 500) : stage === 1 ? 600 : stage === 2 ? 900 : 350), `${productionId}:${stage}`);
   useEffect(() => { next.current?.focus({ preventScroll: true }); }, [stage]);
+  // Each stage starts at the top, whatever was scrolled before.
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => { body.current?.scrollTo(0, 0); }, [stage]);
   const see = useSeen((x) => x.see);
   useEffect(() => { if (r) see(openingKey(game.play.saveSeed, productionId)); }, [productionId, !!r]);
 
@@ -77,7 +80,7 @@ export function OpeningEvent({ productionId }: { productionId: string }) {
       <ol className="ev-stages">
           {STAGES.map((s, i) => <li key={s} className={i === stage ? 'on' : i < stage ? 'done' : ''} aria-current={i === stage ? 'step' : undefined}>{i < stage ? <button type="button" onClick={() => setStage(i)}>{s}</button> : s}</li>)}
         </ol>
-      <div className="ev-in" onClick={() => !beat.done && beat.finish()}>
+      <div className="ev-in" ref={body} onClick={() => !beat.done && beat.finish()}>
         {fell
           ? <RecordBanner kick={`${SCOPE[fell.scope]} record, ${KIND[fell.kind]}`} title={p.pitch.script.title} figure={fell.kind === 'opening' ? money(fell.value) : String(fell.value)} star={lead} year={p.release.year}>
               Past {fell.old.title}, which held it from {fell.old.year} with {fell.kind === 'opening' ? money(fell.old.value) : fell.old.value}.
@@ -89,7 +92,7 @@ export function OpeningEvent({ productionId }: { productionId: string }) {
           {stage === 0 && <Friday story={story} n={beat.n} lit={lit} />}
           {stage === 1 && <Reviews reviews={r.reviews.slice(0, REVIEWS_SHOWN)} critics={r.criticScore} audiences={r.audienceScore} n={beat.n} />}
           {stage === 2 && <Weekend story={story} n={beat.n} title={p.pitch.script.title} opening={r.boxOffice.openingWeekend} studioName={studio.shortName} />}
-          {stage === 3 && <Fallout story={story} n={beat.n} />}
+          {stage === 3 && <Fallout story={story} />}
         </section>
         </div>
       </div>
@@ -196,16 +199,16 @@ function Weekend({ story, n, title, opening, studioName }: { story: OpeningStory
   );
 }
 
-function Fallout({ story, n }: { story: OpeningStory; n: number }) {
+/** All of it at once: nothing here waits for a drum roll. */
+function Fallout({ story }: { story: OpeningStory }) {
   const g = useGame();
   const db = ctxOf(g)!.db;
   const mark = (r: RecordNote, v: number) => (r.kind === 'opening' ? money(v) : v);
   const o = story.outlook;
   const d = story.director;
-  const col = (i: number) => `ev-fall ${n > i ? '' : 'wait'}`;
   return (
     <>
-    {o && <div className={`ev-money ${n > 0 ? '' : 'wait'}`}>
+    {o && <div className="ev-money">
       <div>
         <h3>{o.profit.mid < 0 ? 'Projected loss' : 'Projected profit'}</h3>
         <b className={`ev-sum ${o.profit.mid < 0 ? 'l' : 'w'}`}>{o.profit.mid < 0 ? '−' : '+'}{money(Math.abs(o.profit.mid))}</b>
@@ -215,30 +218,30 @@ function Fallout({ story, n }: { story: OpeningStory; n: number }) {
       <div className="ev-chair"><h3>The chairman</h3><p>{story.chairman}</p></div>
     </div>}
     <div className="ev-falls">
-      <div className={col(0)}>
+      <div className="ev-fall">
         <h3>The stars and the director</h3>
         {story.stars.length ? story.stars.slice(0, 6).map((s) => {
           const who = db.actors[s.personId] ?? db.directors[s.personId];
           const up = s.to > s.from;
           return <div key={s.personId + s.stat} className="ev-move"><span className={up ? 'w' : 'l'}>{up ? '▲' : '▼'}</span><span>{who ? personName(who) : 'Someone'}<em>{STAT[s.stat] ?? s.stat}{s.fee && money(s.fee.from) !== money(s.fee.to) && `; asks ${money(s.fee.to)}, was ${money(s.fee.from)}`}</em></span><b>{s.from} → {s.to}</b></div>;
         }) : <p>No star's standing moved.</p>}
-        {d && db.directors[d.personId] && <p><b>{personName(db.directors[d.personId]!)}</b> {d.films === 0 ? `has a first film in the book, reviewed at ${d.critic}.` : `earned reviews of ${d.critic}, against ${d.average} on average before. ${d.place === 1 ? 'Their best yet.' : d.place > d.films ? 'Their worst yet.' : `No. ${d.place} of their ${d.films + 1} films.`}`}</p>}
+        {d && db.directors[d.personId] && <p><b>{personName(db.directors[d.personId]!)}</b> {d.films === 0 ? `earned reviews of ${d.critic}. We have no earlier film of theirs on record.` : `earned reviews of ${d.critic}, against ${d.average} on average before. ${d.place === 1 ? 'Their best yet.' : d.place > d.films ? 'Their worst yet.' : `No. ${d.place} of their ${d.films + 1} films.`}`}</p>}
       </div>
-      <div className={col(1)}>
+      <div className="ev-fall">
         <h3>The record book</h3>
         {story.records.length ? story.records.map((r) => (
           <p key={r.kind}><b className="w">{r.scope === 'all time' ? 'All-time' : r.scope === 'genre' ? 'Genre' : 'Studio'} best, {KIND[r.kind]}:</b> {mark(r, r.value)}, past ‘{r.old.title}’ ({mark(r, r.old.value)}, {r.old.year}).</p>
         )) : !story.people.length && <p>No records fell.</p>}
         {story.people.slice(0, 4).map((x) => <p key={x.id + x.text}><b className={x.tone === 'good' ? 'w' : ''}>{x.who}</b> {x.tone === 'good' ? x.text : `is ${x.text}`}.</p>)}
       </div>
-      <div className={col(2)}>
+      <div className="ev-fall">
         <h3>The board</h3>
         {story.board.length ? <>
           {story.board.map((b) => <p key={b.goal}><b className={b.tone === 'good' ? 'w' : b.tone === 'bad' ? 'l' : ''}>{b.tone === 'good' ? '✓' : b.tone === 'bad' ? '✗' : '•'}</b> {b.goal} <em>{b.text}.</em></p>)}
           <p><em>Confidence stays at {story.confidence} until the January verdict.</em></p>
         </> : <p>None of this year's goals ride on this one.</p>}
       </div>
-      <div className={col(3)}>
+      <div className="ev-fall">
         <h3>The trades and the whispers</h3>
         {story.headlines.slice(0, 3).map((t) => <p key={t}>{t}</p>)}
         {story.gossip.slice(0, 3).map((x, i) => <p key={i}><b className={x.called ? 'w' : 'l'}>{db.gossip_sources[x.sourceId]?.name ?? 'A source'} {x.called ? 'called it' : 'got it wrong'}:</b> {x.what}.</p>)}

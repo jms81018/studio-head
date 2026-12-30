@@ -192,6 +192,9 @@ Written to `networks.json` and `shows.json` in the mod. Television itself is swi
 copies it into the mod and names none itself. It always sets `past: false`, so no winner is made up for the years before the start. Without
 the file the mod has no awards season.
 
+A category can carry `"source": ["Q…"]`, the award's Wikidata numbers. The importer then looks up who really won for the years before the start and
+writes them to `past_awards.json`. A year Wikidata doesn't know stays empty; nothing is guessed.
+
 ## Characters and franchises
 
 `Importer/franchises.json` is optional: which characters and franchises exist, and who held the film rights at the start. You write it, because the open sources
@@ -211,6 +214,10 @@ don't keep rights in a usable form; the importer names none itself. Without it, 
 - **Popularity is an estimate** for the month the game opens: 22 + 14 × ln(1 + Wikipedia languages covering the character then), plus up to 14 points for the best takings of
   their films in the ten years before (40% of that when they weren't among the first two billed), between 15 and 92. `"languages": 40` skips looking the number up. A first-named character without an article
   of their own counts a third of the languages of the work's `article` (or, left out, its last film's).
+- A holder can carry `"studio": "Big Studio"` when that studio is its own film arm: its characters then read "Ours" there, not "Licensed to us".
+- The character a work is named after is the lead in its films, whatever the cast list's order. Jokes and cameos
+  ("himself as …") are not castings. Side characters never rank above the one the work is named after.
+- Supporting names found in the cast lists are kept with the work, and fill the smaller parts of new films about it.
 - Everything unsure is listed in `Importer/franchises-report.txt`.
 
 ## Planned films and producing companies

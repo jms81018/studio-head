@@ -4,6 +4,8 @@ import type { SourceFilm, SourcePerson } from './sources';
 import type { StudioPick } from './studios';
 
 const RATINGS = ['G', 'PG', 'PG-13', 'R', 'NC-17'];
+/** Concert films, documentaries and stage recordings: nobody writes, casts or votes on them like a feature. */
+export const isNonfiction = (f: Pick<SourceFilm, 'genres'>): boolean => f.genres.some((g) => /documentary|concert|stand-up|filmed (theat|stage)/i.test(g) && !/mockumentary|pseudo-documentary/i.test(g));
 /** Billed names kept per film. */
 const CAST = 6;
 

@@ -17,6 +17,7 @@ import { developmentCap } from './schedule';
 import type { Commission, CommissionScope, HeldScript, PlaySave, Subject, Submissions } from './state';
 import { subjectLine, subjectParts, subjectProblems } from './subject';
 import { deskQualityShift } from './desk';
+import { poolCharacter } from './characters';
 
 // ─── Focus ──────────────────────────────────────────────────────────────────
 
@@ -169,6 +170,9 @@ export function orderCommission(ctx: SimContext, play: PlaySave, req: Commission
   return { ...play, cash: play.cash - q.fee, ledger, commissions: [...(play.commissions ?? []), commission], commissionCounter: n };
 }
 
+/** The world a script about somebody known is set in. */
+const worldOf = (ctx: SimContext, play: PlaySave, s: Subject): { world?: string } => { const id = s.characters.flatMap((c) => poolCharacter(ctx, play, c)?.source?.id ?? [])[0]; return id && ctx.db.properties[id] ? { world: id } : {}; };
+
 /**
  * Scripts written to order that are due by this week, turned into held scripts. Quality is drawn
  * from the same distribution as the desk's (with its prestige shift); the scope is the one asked for.
@@ -181,9 +185,16 @@ export function deliverCommissions(ctx: SimContext, play: PlaySave, date: GameDa
   for (const c of play.commissions ?? []) {
     if (c.due > now) { waiting.push(c); continue; }
     const rng = new Rng(`${play.saveSeed}:commission:${c.id}:script`);
-    const pitch = generatePitch(ctx, rng, c.genre, { qualityShift: deskQualityShift(ctx, play) + (c.rush ? ctx.cfg.scriptSupply.commission.rush[c.rush].quality : 0), avoidWords });
+    const draw = { qualityShift: deskQualityShift(ctx, play) + (c.rush ? ctx.cfg.scriptSupply.commission.rush[c.rush].quality : 0), avoidWords };
+    let pitch = generatePitch(ctx, rng, c.genre, draw);
+    // A draft that fails is usually sent back once, and the better of the two is delivered.
+    const again = ctx.cfg.scriptSupply.commission.secondDraft;
+    if (again.enabled && pitch.script.quality < again.below && rng.chance(again.chance)) {
+      const second = generatePitch(ctx, rng, c.genre, draw);
+      if (second.script.quality > pitch.script.quality) pitch = second;
+    }
     const scope = ctx.cfg.scriptSupply.commission.scopes[c.scope];
-    const script = { ...pitch.script, scope, ...(c.title ? { title: c.title } : {}), ...(c.about ? { logline: subjectLine(ctx, play, c.about, c.id) } : {}) };
+    const script = { ...pitch.script, scope, ...(c.title ? { title: c.title } : {}), ...(c.about ? { logline: subjectLine(ctx, play, c.about, c.id), ...worldOf(ctx, play, c.about) } : {}) };
     const genre = ctx.db.genres[c.genre]!;
     delivered.push({
       pitch: { ...pitch, script }, price: c.fee, budgetNeeded: Math.round(budgetNeeded(ctx, genre, scope, date.year)),

@@ -65,6 +65,7 @@ export * from './play/links';
 export * from './play/shared';
 export * from './play/rightsDeals';
 export * from './play/rightsMarket';
+export * from './play/passing';
 export * from './play/owners';
 export * from './play/publicDomain';
 export * from './play/timeline';

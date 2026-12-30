@@ -172,6 +172,14 @@ Like an actor, with
 - Films are sold in headlines as "the {prize} at the {festival}", so choose names that read well after "the".
 - A replacement universe brings its own. Without any, its games have none. Headlines: `festival_prize`, `festival_good`, `festival_bad`, `festival_rival`.
 
+### Dying, and playing a character
+
+- A person can have `"died": { "year": 2004, "week": 12 }`. From then on nobody can hire them, fans stop asking for them and awards skip them; a film
+  they had finished still opens with them in it. `retireAge` still ends a career earlier.
+- A film credit can name its `characterId`, and a character's earlier faces go in `playedBy`, with an optional `role` (`lead`, `co_lead`, `supporting`).
+- A property can list `people`: names from its world. They fill the smaller parts of films about it, instead of invented names.
+- Shared review lines (`quotes.json`) can start with `[long]`, `[short]` or `[lavish]` so they are only used for films that are, and can use `{length}`.
+
 ### Award body (`awards.json`)
 
 ```json
@@ -193,6 +201,8 @@ Like an actor, with
   after, then a third), up to `sweptMax`. `luck` is spread in who gets named, `swing` how far a race can still turn. All are points out of 100.
 - **Categories:** `for` is `picture`, `director`, `lead`, `supporting`, `newcomer`, `script` or `popular`. `gender`, `genre`, `from` and `to`
   are optional; `least` skips a year with fewer films or people than that.
+- Real winners from before the game go in `past_awards.json`: `{ "id", "awardId", "category", "year", "won": true, "filmId" or "film", "personId" or "person" }`.
+  Use the ids when the film or person is in the pack, and the name when they aren't. They win over anything worked out by rule.
 - `past: true` works out winners for the years before the game from the pack's own films, by the same rule. Use `false` for a real body, so no
   winner is ever made up for it.
 - Write `shortName` so that "at {shortName}" reads well. A replacement universe brings its own bodies; without any, it has no awards season.

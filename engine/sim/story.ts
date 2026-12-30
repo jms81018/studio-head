@@ -25,7 +25,7 @@ export interface StorySlot {
 }
 export type StoryCard = StorySlot[];
 export type StoryStyle = 'crowd' | 'critics' | 'shock' | 'series';
-type ScriptKey = Pick<Script, 'id' | 'genre' | 'scope' | 'title' | 'logline' | 'length'>;
+type ScriptKey = Pick<Script, 'id' | 'genre' | 'scope' | 'world' | 'title' | 'logline' | 'length'>;
 
 export const SEGMENTS: readonly StorySegment[] = ['opening', 'middle', 'setpiece', 'climax', 'ending', 'credits'];
 

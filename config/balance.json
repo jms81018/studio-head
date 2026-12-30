@@ -605,7 +605,9 @@
     "learnMax": 15,
     "commission": { "weeks": [8, 14], "bigExtraWeeks": 3, "directorExtraWeeks": 3, "feeGrade": "C+", "scopes": { "small": 0.7, "standard": 1.0, "big": 1.6 },
       "_rush": "A hurry, only when asked for. paid: more writers, same quality. fast: the same writers, a rougher script. weeks and fee are multiples; quality is points off the hidden quality.",
-      "rush": { "paid": { "weeks": 0.5, "fee": 1.75, "quality": 0 }, "fast": { "weeks": 0.5, "fee": 1, "quality": -8 } } }
+      "rush": { "paid": { "weeks": 0.5, "fee": 1.75, "quality": 0 }, "fast": { "weeks": 0.5, "fee": 1, "quality": -8 } },
+      "_secondDraft": "Off until the owner has seen the measurements. A commissioned draft graded D or F (hidden quality below `below`) is written again with this chance, and the better one is delivered. The desk already swaps in a decent script 85% of the time; a commission has no such net.",
+      "secondDraft": { "enabled": false, "below": 44, "chance": 0.85 } }
   },
   "pipeline": {
     "_readme": "The weekly game (step 6). Timing and presentation only: costs and revenue are the studioSim rules above. A film is in pre-production for preProductionWeeks after greenlight; its shoot and post lengths are in production below. studioSim.leadTimeWeeks and personBusyWeeks still time rival films and the headless studio runner.",
@@ -681,7 +683,7 @@
   },
   "awards": {
     "_readme": "Awards season (docs/proposals/awards.md). Information only: no money, quality or fame. A person's score = performance x how good they are at the part + the rest from how the film was received. popularScale: points for a film ten times as big as the year's typical one, in popular categories. A newcomer debuted within newcomerYears. personLuck: how much more luck there is in noticing a person than a film. perFilm: most places one film can take in a category. goals: whether the board may ask for awards (off until the owner approves: it changes which goals are proposed). rumorChance: how often in a race week a gossip source names a winner. A win counts as recent for recentYears; earlier nominations count for owedYears. How each body votes is in the packs (awards.json).",
-    "enabled": true, "performance": 0.35, "popularScale": 12, "newcomerYears": 2, "personLuck": 6, "perFilm": 2, "goals": false, "rumorChance": 0.4, "recentYears": 3, "owedYears": 15
+    "enabled": true, "performance": 0.35, "_prestige": "Points a film gets with voters besides its reviews: per point of its director and its leads above `typical` (`unknown` for people the game does not have), per point of the studio's prestige above 50, and up to `budget` for money on screen.", "prestige": { "director": 0.35, "cast": 0.2, "studio": 0.08, "budget": 4, "typical": 65, "unknown": 52 }, "popularScale": 12, "newcomerYears": 2, "personLuck": 6, "perFilm": 2, "goals": false, "rumorChance": 0.4, "recentYears": 3, "owedYears": 15
   },
   "patterns": {
     "_readme": "How a film opens (docs/proposals/release.md, F1). OFF until the owner has seen it measured. Wide = today. Platform: `weeks` in a few cities before the booked date on `upfront` of the campaign, then a choice. Going wide multiplies the opening and run by exp(word x (scores - neutral) / 10), kept in wordRange, by the lead's star factor to the power of minus `star`, and by exp(-spectacle x genre spectacle). small, stop, limited: shares of a wide opening and run. auto: scores from which the distribution desk goes wide or stays small by itself.",
@@ -782,7 +784,7 @@
     "_fill": "Cast the rest: how the casting director trades fit, star power (points of fit per point of draw above 50, leads and co-leads) and money. Suggestions only; no effect on results.",
     "_fillStyles": "The casting styles the player picks from, in points of fit. cost multiplies costWeight. leadDraw and coLeadDraw: points per point of draw above 50, counted up to nameDraw (minus = avoids fame). youngAge, perYear: points per year under that age. upside: points per point of fit above draw (better than they are famous). aList, aListPenalty: every style avoids people above that draw below the co-leads. repeatPenalty: per earlier time someone was suggested, so Suggest again brings new faces. starValue is the balance bots' picker.",
     "fill": {
-      "starValue": 0.15, "costWeight": 0.6, "aList": 60, "aListPenalty": 2, "standing": { "co_lead": 0.22, "supporting": 0.13, "ensemble": 0.07, "cameo": 0.1, "penalty": 3 }, "repeatPenalty": 150,
+      "starValue": 0.15, "costWeight": 0.6, "aList": 60, "aListPenalty": 2, "standing": { "co_lead": 0.22, "supporting": 0.13, "ensemble": 0.07, "cameo": 0.1, "penalty": 3 }, "repeatPenalty": 150, "_known": "Cast the rest, for a known character: points for the right type (lost for the wrong one), per year outside the playing age, for somebody already known as another character, and for whoever had the part last and was liked.", "known": { "type": 8, "perYear": 3, "taken": 40, "last": 25 },
       "styles": {
         "stars": { "overName": 0, "cost": 0.5, "leadDraw": 0.6, "coLeadDraw": 0.4, "nameDraw": 100, "youngAge": 0, "perYear": 0, "upside": 0 },
         "balanced": { "overName": 1, "cost": 1, "leadDraw": 0.6, "coLeadDraw": 0, "nameDraw": 60, "youngAge": 0, "perYear": 0, "upside": 0 },

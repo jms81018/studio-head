@@ -596,3 +596,16 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **Rivals also deal in rights there** (`rights_market`). My choice, so that there is somebody to deal with; off in the base game.
 - **More people:** 640 actors and 75 directors at the start, up from 500 and 61. Nobody under 19 in the first year.
 - **"Cast the rest" reads the name of a part:** "Mrs. Hale" goes to a woman, "Mr. Hale" to a man. It changes who is suggested in the base game as well.
+
+## Playtest of April 2009: links, deaths, awards, lists (owner)
+
+- **Rival films no longer borrow a franchise.** A rival opening used to be given any character its studio held that fitted the genre. Now a rival film only carries a
+  character when it is really about them, and older saves are untangled when loaded.
+- **Death counts.** People with a known date of death can't be hired after it (this replaces the earlier "real deaths are not forced"). What they finished still opens.
+- **Real winners before the start**, where the pack has them. From then on, voters also weigh the director's and cast's standing, the studio and the scale of the film,
+  so a well-reviewed small thriller no longer sweeps. Concert films and documentaries are kept off the slate. Awards still move no money.
+- **"Cast the rest" sees the chosen character**: age, type and whether the actor is already known as somebody else.
+- **No list is cut short.** Long lists load as you scroll.
+- **Second drafts for commissions: built, off.** A commissioned script is one draw, with no net, unlike the desk. Off until the owner has seen the money test.
+- **Fan reaction on openings: still off,** being measured.
+- The desktop window keeps drawing when another window covers it, and bars and photos no longer wait for an animation.

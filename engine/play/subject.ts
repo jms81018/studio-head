@@ -87,7 +87,7 @@ export function subjectLine(ctx: SimContext, play: PlaySave, s: Subject, seed: s
 }
 
 /** Who plays what: the first leads, villains get the villain's part, everyone else the biggest part left. */
-export function subjectParts(ctx: SimContext, play: PlaySave, script: Pick<Script, 'id' | 'genre' | 'scope'>, characters: readonly string[]): PartPicks {
+export function subjectParts(ctx: SimContext, play: PlaySave, script: Pick<Script, 'id' | 'genre' | 'scope' | 'world'>, characters: readonly string[]): PartPicks {
   const parts = scriptParts(ctx, script), picks: PartPicks = {};
   characters.forEach((id, i) => {
     const free = parts.filter((p) => !picks[p.id]);

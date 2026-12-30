@@ -1,3 +1,4 @@
+import { useSteps } from '../components/bits';
 import { useMemo, useState } from 'react';
 import { absWeek, decisionLine, fromAbsWeek, worldTimeline, type PlaySave, type SaveWorld, type TimelineChange, type TimelineRow, type TimelineSide } from '../../../engine';
 import { dateLabel, money } from '../game/format';
@@ -20,6 +21,7 @@ export function WorldTimeline() {
   const other = real ? 'Real life' : 'As planned';
   const differs = (r: TimelineRow) => r.changes.some((c) => c !== 'results');
   const rows = t.rows.filter((r) => show === 'all' || differs(r)).reverse();
+  const [shown, more] = useSteps(rows, `${show}|${ahead}`, 200);
   const share = t.apart.due ? Math.round((t.apart.differ / t.apart.due) * 100) : 0;
   const studio = (id: string) => ctx.db.studios[id]?.shortName ?? ctx.db.studios[id]?.name ?? 'Independent';
   const cell = (s: TimelineSide | undefined, r: TimelineRow, mine: boolean) => {
@@ -39,7 +41,7 @@ export function WorldTimeline() {
       <div className="tl-turns well">
         <h3>Turning points</h3>
         {!t.turns.length && <p className="sub">Nothing has gone differently yet.</p>}
-        <ol>{[...t.turns].reverse().slice(0, 60).map((d, i) => <li key={i} className={d.by === 'you' ? 'mine' : ''}><span className="sub">{dateLabel(fromAbsWeek(d.week))} · {BY[d.by]}</span>{decisionLine(d)}</li>)}</ol>
+        <ol>{[...t.turns].reverse().map((d, i) => <li key={i} className={d.by === 'you' ? 'mine' : ''}><span className="sub">{dateLabel(fromAbsWeek(d.week))} · {BY[d.by]}</span>{decisionLine(d)}</li>)}</ol>
       </div>
       <div className="tl-main">
         <p className="tl-apart"><b>{share}% apart.</b> {t.apart.due ? `${t.apart.differ} of the ${t.apart.due} films due so far went differently in who made them, when, or whether they were made at all.` : 'No films to compare yet.'}</p>
@@ -53,10 +55,10 @@ export function WorldTimeline() {
             <tr><th>Opens</th><th>Studio</th><th>Star</th><th className="r">Worldwide</th><th>Opened</th><th>Studio</th><th>Star</th><th className="r">Worldwide</th></tr>
           </thead>
           <tbody>
-            {rows.slice(0, 200).map((r) => <tr key={r.id}><td><b>{r.title}</b></td>{cell(r.here, r, true)}{cell(r.there, r, false)}</tr>)}
+            {shown.map((r) => <tr key={r.id}><td><b>{r.title}</b></td>{cell(r.here, r, true)}{cell(r.there, r, false)}</tr>)}
             {!rows.length && <tr><td colSpan={9} className="sub">{show === 'different' ? 'So far everything due went as it would have.' : 'No films are due yet.'}</td></tr>}
           </tbody>
-        </table></div>
+        </table>{more}</div>
       </div>
     </div>
   );

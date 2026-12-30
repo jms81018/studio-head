@@ -1,3 +1,4 @@
+import { isGone } from '../../../engine';
 import { DealBox } from './Deals';
 import { wantedFor } from '../../../engine';
 import { drawnRecord, posterOfRecord, PosterThumb } from '../design/art';
@@ -186,7 +187,7 @@ export function PersonPage({ personId }: { personId: string }) {
       <PeopleList kind={kind} personId={personId} />
       <div className="mid">
         <section className="pn person">
-          <h1 className="bar">{personName(p)} <ShortlistStar id={p.id} /><small>{kind === 'actor' ? 'Actor' : 'Director'}{!working && (p.attachedTo?.length ? `, comes with ${p.attachedTo.map((f) => `‘${ctx.db.planned_films[f]?.title ?? 'one film'}’`).slice(0, 2).join(' and ')} only` : ', not working now')} · {save.date.year - p.birthYear} years old · debut {p.debutYear} · {films.length} film{films.length === 1 ? '' : 's'}{ours > 0 && `, ${ours} with us`}</small></h1>
+          <h1 className="bar">{personName(p)} <ShortlistStar id={p.id} /><small>{kind === 'actor' ? 'Actor' : 'Director'}{p.died && isGone(ctx.db, p.id) ? `, died ${p.died.year}` : !working && (p.attachedTo?.length ? `, comes with ${p.attachedTo.map((f) => `‘${ctx.db.planned_films[f]?.title ?? 'one film'}’`).slice(0, 2).join(' and ')} only` : ', not working now')} · {save.date.year - p.birthYear} years old · debut {p.debutYear} · {films.length} film{films.length === 1 ? '' : 's'}{ours > 0 && `, ${ours} with us`}</small></h1>
           <div className="pcard">
             <div><div className="frame"><Photo person={p} year={save.date.year} /><b><Status save={save} id={p.id} /></b></div>
               {typeof p.ext?.photo === 'string' && <p className="sub photo-credit">{p.ext.photo}</p>}</div>

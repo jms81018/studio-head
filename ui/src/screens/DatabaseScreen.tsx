@@ -197,7 +197,7 @@ function ExecutivesView({ res, year }: { res: LoadResult; year: number }) {
           <div className="kicker">{sel.roles.join(' and ')}</div><h1>{sel.name.first} {sel.name.last}</h1>
           <div className="sub">Born {sel.birthYear} · in the business {sel.debutYear}–{sel.retireYear ?? ''} · {sel.nationality}</div><p className="bio">{sel.bio}</p></div></div>
         {sel.jobs.length > 0 && <><h3>Jobs</h3><table className="dense"><tbody>{sel.jobs.map((j, i) => <tr key={i}><td>{j.from}–{j.to ?? ''}</td><td>{j.title}</td><td>{db.studios[j.studioId]?.name}</td></tr>)}</tbody></table></>}
-        {films.length > 0 && <><h3>Produced <span className="sub">({films.length})</span></h3><div className="scroll"><table className="dense"><tbody>{films.slice(0, 40).map((f) => <tr key={f.id}><td>{f.year}</td><td>{f.title}</td><td className="sub">{db.studios[f.studioId]?.shortName}</td><td>{money(f.gross.domestic + f.gross.international)}</td></tr>)}</tbody></table></div></>}
+        {films.length > 0 && <><h3>Produced <span className="sub">({films.length})</span></h3><div className="scroll"><table className="dense"><tbody>{films.map((f) => <tr key={f.id}><td>{f.year}</td><td>{f.title}</td><td className="sub">{db.studios[f.studioId]?.shortName}</td><td>{money(f.gross.domestic + f.gross.international)}</td></tr>)}</tbody></table></div></>}
       </section>
     </div>
   );

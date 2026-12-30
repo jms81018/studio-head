@@ -6,7 +6,7 @@ import type { PlayerCharacter } from './player';
 import type { Deal, RivalDeal, Talks } from './contracts';
 import type { Homework } from './links';
 import type { UniversesState } from './shared';
-import type { Auction, RightsOffer, RivalGrant } from './rightsMarket';
+import type { Auction, RightsOffer, RivalGrant, RivalUse } from './rightsMarket';
 import type { BoughtGrant, HolderView, RightsTalks } from './rightsDeals';
 import type { TvState } from './tv';
 import type { Canon } from './canon';
@@ -397,6 +397,8 @@ export interface PlaySave {
   characters?: CharactersState;
   /** The last year the studio used each of its grants that can lapse (play/rights.ts). */
   rightsUsed?: Record<string, number>;
+  /** Rivals' films made about a character they hold, settled when they start shooting (play/rightsMarket.ts). */
+  rivalUses?: RivalUse[];
   /** Rights bought in this game, what each holder thinks of us, and talks under way (play/rightsDeals.ts). */
   grants?: BoughtGrant[];
   holders?: Record<string, HolderView>;
