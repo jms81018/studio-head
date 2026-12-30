@@ -1,4 +1,4 @@
-import { useSteps } from '../components/bits';
+import { Steps } from '../components/bits';
 import { useGame } from '../game/store';
 import { Pick, ScenarioChanges } from './ScenarioEditor';
 import { useEffect, useMemo, useState } from 'react';
@@ -339,7 +339,6 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
     })
     .filter((r) => !q || r.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => (sortByStat ? b.key - a.key : 0) || a.name.localeCompare(b.name));
-  const [shown, more] = useSteps(rows, `${tab}|${q}`, 200);
   const current = sel ? editedRecord(mod, base, tab, sel) : undefined;
   const own = !!(sel && mod.added[tab][sel]);
   const baseRec = sel ? (base[tab] as Record<string, Rec>)[sel] : undefined;
@@ -624,7 +623,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
             <label className="sub"><input type="checkbox" checked={sortByStat} onChange={(e) => setSortByStat(e.target.checked)} /> by {SORT_KEY[tab][1]}</label>
           </div>
           <ul>
-            {shown.map((r) => (
+            <Steps list={rows} from={`${tab}|${q}`} step={200}>{(r) => (
               <li key={r.id}>
                 <button className={sel === r.id ? 'on' : ''} onClick={() => setSel(r.id)}>
                   <span>{r.name}</span>
@@ -634,8 +633,7 @@ export function EditorScreen({ res, onBack, onSaved }: Props) {
                   </span>
                 </button>
               </li>
-            ))}
-            {more && <li>{more}</li>}
+            )}</Steps>
           </ul>
           <div className="ed-list-actions">
             <button className="h-btn ghost" onClick={() => void addRecord()}>New</button>

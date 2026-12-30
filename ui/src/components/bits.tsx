@@ -22,6 +22,12 @@ export function useSteps<T>(list: readonly T[], key: string = '', step = 100): [
   return [shown, left > 0 ? <button type="button" ref={end} className="morerows" onClick={more}>Show more ({left} left)</button> : null];
 }
 
+/** The same, as a part of its own: for screens that can't call a hook where their list is made. */
+export function Steps<T>({ list, from, step, children }: { list: readonly T[]; from: string; step?: number; children: (item: T) => ReactNode }) {
+  const [shown, more] = useSteps(list, from, step);
+  return <>{shown.map(children)}{more && <li key="more">{more}</li>}</>;
+}
+
 export function Stat({ v }: { v: number }) {
   return <span className={`stat ${statClass(v)}`}>{Math.round(v)}</span>;
 }

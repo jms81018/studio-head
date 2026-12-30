@@ -53,6 +53,8 @@ require('fs').mkdirSync(out, { recursive: true });
   must(await page.locator('.rec-badge').count() > 0, `${top.trim()} wears the badge`);
   await page.screenshot({ path: out + 'records-4-badge.png' });
   await page.locator('.rec-badge').first().click();
+  // A star can wear an award before a record: that badge opens the awards.
+  if (!await page.locator('.ig-tabs button', { hasText: 'Top earners' }).count()) await page.getByRole('button', { name: 'History', exact: true }).first().click();
   await page.locator('.ig-tabs button', { hasText: 'Top earners' }).click();
   await page.getByRole('button', { name: 'Year before' }).click();
   must(await page.locator('.earners').first().locator('tr').count() > 3, "last year's top earners");

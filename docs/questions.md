@@ -428,7 +428,7 @@ ten-year profit, 95% range): film counts, a major in the mod 50.0% → 49.8% (�
 from 1985 35.8% → 35.1% (−$20M ±$60M). Nobody was fired in any of them. Both together: the major 50.0% → 50.2%
 (+$17M ±$252M, no firings); a small studio in the mod 11.2% → 14.3% (+$110M ±$83M, games that ended early 24 → 25 of 300). **ANSWERED: both ON, base game and 2008 mod (owner).**
 
-## Other start years (docs/proposals/other-start-years.md)
+## Other start years (docs/proposals/any-start-year.md)
 
 - Which first, 2000 or 2015? Is 2015 worth playing before streaming income exists? May the game invent newcomers once real debuts run out?
 
@@ -447,3 +447,12 @@ Paired five-year games at the largest studio, 2008 to 2012, simple bot, 300 game
 - The planned films cost about $2.0B (±$0.16B): five start the game already paid for, and they come with their own director and cast, reviewed about 9 points lower than films picked from the open desk.
 - Two more large studios follow. **Question: keep the planned films as they are, or ease them?** Nothing is changed until the owner decides.
 - "Cast the rest" reading a part's name, base game, 150 paired five-year games at each of two studios: +$8M (±$16M) and -$1M (±$20M). No effect on money.
+
+## Correction to 24: the test of known characters
+
+The bot in that test ordered scripts about known characters but never filmed one: it only picked from the regular desk. "Characters used" therefore measured the fees, not the films.
+The bot now films them, and the comparison runs again on 300 paired games, with second drafts, fans' reaction and hits raising popularity.
+
+## Any start year, 1999 to 2026
+
+Proposal: docs/proposals/any-start-year.md, with six questions at the end. Nothing is built.
