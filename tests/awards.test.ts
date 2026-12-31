@@ -117,4 +117,16 @@ describe('awards season', () => {
     const real = { ...ctx, db: { ...ctx.db, awards: { [industry.id]: { ...industry, past: false } } } };
     expect(awardHistory(real, start.play, start.world)).toEqual([]);
   });
+
+  it('uses the winners a pack records for the years before the game, and never judges the same film twice', () => {
+    const films = historyFilms(ctx.db, { films: [] }, 1985);
+    const late = films.find((f) => f.year === 1984 && f.week > critics.closes)!, picture = critics.categories.find((c) => c.for === 'picture' && !c.genre)!;
+    const told = { id: 'base:honour.x', awardId: critics.id, category: picture.id, year: 1984, won: true, filmId: late.id };
+    const c = { ...ctx, db: { ...ctx.db, past_awards: { [told.id]: told } } } as unknown as SimContext;
+    const past = awardHistory(c, start.play, start.world).filter((r) => r.awardId === critics.id);
+    expect(past.map((r) => [r.year, r.filmId, r.won])).toEqual([[1984, late.id, true]]);
+    const up = (x: SimContext) => contenders(x, { ...critics, nominees: 500 }, films, 1985, [], 's').flatMap((k) => k.nominees.map((n) => n.filmId));
+    expect(up(ctx)).toContain(late.id);
+    expect(up(c)).not.toContain(late.id);
+  });
 });

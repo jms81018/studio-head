@@ -182,8 +182,9 @@ async function main() {
   const naRated = rateNewActors(newActors, naSum, { endYear: END, feeYear: START, universe: ctx, base: spread });
   const ndRated = rateNewDirectors(newDirectors, ndSum, { endYear: END, base: spread });
 
-  // Who had stopped working before the game opens, by the source's own dates.
+  // Who had stopped working before the game opens, by the source's own dates. Some of those dates are wrong: whoever has a film since hadn't stopped.
   const retired = await stoppedBefore(net, [...actors.chosen, ...directors.chosen].map((c) => c.id), START);
+  for (const id of [...retired.keys()]) if ([...(allCast.get(id) ?? []), ...(allCrew.get(id) ?? [])].some((c) => c.film.year >= START)) retired.delete(id);
   if (retired.size) console.log(`Already retired in ${START}: ${[...retired.keys()].map((id) => people.get(id)!.name).join(', ')}.`);
   /** Directors who come with one of the studios' upcoming films (6b). */
   let xdSum = new Map<string, PersonSummary>();
@@ -289,6 +290,8 @@ async function main() {
     const d = directorRec(c, xdRated.get(c.id)!);
     directorRecs.push({ ...d, attachedTo: theirs.filter((f) => f.directors.slice(0, 2).includes(c.id)).map((f) => `${PACK}:film.${f.id.toLowerCase()}`), ext: { ...d.ext, ...(xdSum.get(c.id)!.credits.length < 2 ? { estimated: [...((d.ext?.estimated as string[]) ?? []), 'stats'] } : {}) } });
     everyD.add(c.id);
+    // Their earlier films in the history were made before they were on any list: credit them.
+    for (const f of history) if (f.year >= d.debutYear && ofFilm.get(f.id.slice(f.id.lastIndexOf('.') + 1).toUpperCase())?.directors.includes(c.id)) f.credits.push({ personId: d.id, role: 'director' });
   }
   const slateOptions: Parameters<typeof plannedFilms>[1] = {
     studioOf, partnersOf, people: castPeople, genreId, studioId: (k) => `${PACK}:studio.${slug(k)}`, filmId: (f) => `${PACK}:film.${f.id.toLowerCase()}`,

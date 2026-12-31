@@ -304,7 +304,8 @@ export function characterProfile(ctx: SimContext, play: PlaySave, world: Pick<Sa
     const seen = films.filter((x) => x.film.year === year);
     for (const { film, role } of seen) {
       const reach = Math.sqrt(worldwide(film) / (tops.get(year) ?? 1)) * (role === 'cameo' ? k.cameoShare : 1);
-      const move = (film.audienceScore - k.likedAt) * k.perPoint * reach;
+      const carried = role === 'lead' || role === 'co_lead' || role === 'voice';
+      const move = (film.audienceScore - k.likedAt) * k.perPoint * reach + (carried && film.audienceScore >= k.likedAt ? k.hit * reach : 0);
       value = clamp(value + (move > 0 ? move * (1 - value / 100) : move), 0, 100);
     }
     if (!seen.length && year > start) value = Math.max(Math.min(value, k.fadeFloor), value - k.fadePerYear);

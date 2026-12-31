@@ -54,7 +54,8 @@ const usa = 'wd:Q30';
 export const isStudioList = (series: string | undefined) => !series || /feature films|animated (features|films)|films? by|list of|filmography|classics|canon\b/i.test(series);
 const say = (s: string) => process.stdout.write(`\r  ${s.padEnd(70)}`);
 /** The English name of ?v, or the "all languages" one that Wikidata now uses for most names of people and films. */
-const label = (v: string, as: string) => `OPTIONAL { ?${v} rdfs:label ?${as}En FILTER(lang(?${as}En) = "en") } OPTIONAL { ?${v} rdfs:label ?${as}Mul FILTER(lang(?${as}Mul) = "mul") } BIND(COALESCE(?${as}En, ?${as}Mul) AS ?${as})`;
+/** A name in English, or the one name the source uses for every language. */
+export const label = (v: string, as: string) => `OPTIONAL { ?${v} rdfs:label ?${as}En FILTER(lang(?${as}En) = "en") } OPTIONAL { ?${v} rdfs:label ?${as}Mul FILTER(lang(?${as}Mul) = "mul") } BIND(COALESCE(?${as}En, ?${as}Mul) AS ?${as})`;
 const values = (ids: readonly string[]) => ids.map((i) => `wd:${i}`).join(' ');
 const push = <T>(m: Map<string, T[]>, k: string, v: T) => { const l = m.get(k); if (!l) m.set(k, [v]); else if (!l.includes(v)) l.push(v); };
 

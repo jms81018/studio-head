@@ -123,7 +123,8 @@ function field(ctx: SimContext, b: AwardBody, c: AwardCategory, films: readonly 
       }
       const won = past.lastWin.get(x.personId);
       const owed = c.for === 'newcomer' ? 0 : Math.min(w.owedMax, (past.nominated.get(x.personId) ?? 0) * w.owed) - (won !== undefined && year - won <= k.recentYears ? w.recentWin : 0);
-      add(f, skill * k.performance + film * (1 - k.performance) + owed, x.personId);
+      const own = c.for === 'director' ? k.directing : k.performance;
+      add(f, skill * own + film * (1 - own) + owed, x.personId);
     }
   }
   const taken = new Map<string, number>();
@@ -136,7 +137,9 @@ function field(ctx: SimContext, b: AwardBody, c: AwardCategory, films: readonly 
 
 /** One year's contenders in every category, best first. A category without enough to choose from isn't given. */
 export function contenders(ctx: SimContext, b: AwardBody, films: readonly FilmRecord[], year: number, records: readonly AwardRecord[], seed: string): AwardSeason['categories'] {
-  const mine = eligibleFilms(b, films, year), past = pastOf(b, records, year, ctx.cfg.awards.owedYears, new Map(films.map((f) => [f.id, f.studioId])));
+  // A film from the last weeks before the game can have had its turn already, by the real record.
+  const judged = new Set(pastAwards(ctx, b.id).filter((r) => r.year === year - 1).map((r) => r.filmId));
+  const mine = eligibleFilms(b, films, year).filter((f) => !judged.has(f.id)), past = pastOf(b, records, year, ctx.cfg.awards.owedYears, new Map(films.map((f) => [f.id, f.studioId])));
   return categoriesIn(b, year).flatMap((c) => {
     const all = field(ctx, b, c, mine, year, past, seed);
     return all.length < c.least ? [] : [{ id: c.id, nominees: all.slice(0, b.nominees) }];

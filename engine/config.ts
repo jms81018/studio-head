@@ -398,7 +398,7 @@ export const BalanceConfig = z.object({
     fans: z.object({ enabled: z.boolean(), points: z.number().min(0), fitMid: z.number(), perFit: z.number(), perYear: z.number(), type: z.number(), attachment: z.number().min(0) }),
     /** What known characters add to the opening: strength at 100, each part's share, and others' from the same or another world. */
     pull: z.object({ enabled: z.boolean(), strength: z.number().min(0), others: z.number(), crossover: z.number(), /** How much each film of the last years with them takes off. */ tired: z.number().min(0), tiredYears: z.number().positive(), parts: z.record(z.string(), z.number()) }),
-    popularity: z.object({ likedAt: z.number(), perPoint: z.number().min(0), cameoShare: z.number().min(0).max(1), fadePerYear: z.number().min(0), fadeFloor: z.number().min(0).max(100) }),
+    popularity: z.object({ likedAt: z.number(), perPoint: z.number().min(0), /** Points a liked film adds by its size alone, for whoever carries it: this times how near it came to the year's biggest. */ hit: z.number().min(0).default(0), cameoShare: z.number().min(0).max(1), fadePerYear: z.number().min(0), fadeFloor: z.number().min(0).max(100) }),
   }),
   /** Television (docs/proposals/television.md). Levels are shares of what a network expects from a show, 1 = as hoped. Money in 1985 dollars. */
   tv: z.object({
@@ -449,7 +449,7 @@ export const BalanceConfig = z.object({
   }),
   /** Awards season (play/awards.ts): information only. How each body votes is in the packs (awards.json). */
   awards: z.object({
-    enabled: z.boolean(), performance: z.number().min(0).max(1), prestige: z.object({ director: z.number(), cast: z.number(), studio: z.number(), budget: z.number(), typical: z.number(), unknown: z.number() }), popularScale: z.number(), newcomerYears: z.number().int().min(0),
+    enabled: z.boolean(), performance: z.number().min(0).max(1), /** The same share for directors. */ directing: z.number().min(0).max(1), prestige: z.object({ director: z.number(), cast: z.number(), studio: z.number(), budget: z.number(), typical: z.number(), unknown: z.number() }), popularScale: z.number(), newcomerYears: z.number().int().min(0),
     personLuck: z.number().min(0), perFilm: z.number().int().min(1), goals: z.boolean(), rumorChance: z.number().min(0).max(1), recentYears: z.number().int().min(0), owedYears: z.number().int().min(0),
   }),
   /** How films open (play/pattern.ts, docs/proposals/release.md). */

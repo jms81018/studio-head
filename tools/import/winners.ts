@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Film, PastAward } from '../../engine';
 import type { Net } from './net';
+import { label } from './sources';
 
 /**
  * Who really won, for the years before the game opens. Your awards.json says where: a category's `source` lists the
@@ -24,8 +25,7 @@ export async function pastWinners(net: Net, awardsText: string, o: {
     const rows: WinnerRow[] = [];
     // One award at a time: together they are too much for the source to answer.
     for (const q of c.source) {
-      rows.push(...await net.sparql(`SELECT ?s ?label ?film ?filmLabel ?isFilm ?won ?t WHERE { { ?s p:P166 ?x. ?x ps:P166 wd:${q}. BIND("1" AS ?won) } UNION { ?s p:P1411 ?x. ?x ps:P1411 wd:${q}. BIND("0" AS ?won) }
-        ?x pq:P585 ?t. BIND(EXISTS { ?s wdt:P57 ?d } AS ?isFilm) OPTIONAL { ?x pq:P1686 ?film. ?film rdfs:label ?filmLabel. FILTER(LANG(?filmLabel) = "en") } ?s rdfs:label ?label. FILTER(LANG(?label) = "en") } ORDER BY ?t ?s`) as unknown as WinnerRow[]);
+      rows.push(...await honours(net, q));
     }
     const found = honoursOf(rows, { kind: c.for, nextYear: b.week <= b.closes });
     const byYear = new Map<number, typeof found>();
@@ -40,6 +40,23 @@ export async function pastWinners(net: Net, awardsText: string, o: {
     for (let y = o.startYear - 1; y >= o.startYear - 10; y--) if (!byYear.get(y)?.some((x) => x.won)) missing.push(`${b.id.split('.').pop()} ${c.id}: no winner found for the films of ${y}`);
   }
   return { records, missing };
+}
+
+/** Everyone and everything named for one award. Asked in small steps: names and all in one question is more than the source can answer. */
+async function honours(net: Net, award: string): Promise<WinnerRow[]> {
+  const bare: { s: string; film?: string; won: string; t: string }[] = [];
+  for (const [prop, won] of [['P166', '1'], ['P1411', '0']] as const) {
+    for (const r of await net.sparql(`SELECT ?s ?film ?t WHERE { ?s p:${prop} ?x. ?x ps:${prop} wd:${award}; pq:P585 ?t. OPTIONAL { ?x pq:P1686 ?film } }`)) bare.push({ s: r.s!, ...(r.film ? { film: r.film } : {}), won, t: r.t! });
+  }
+  const names = new Map<string, string>(), directed = new Set<string>();
+  const ids = [...new Set(bare.flatMap((r) => [r.s, ...(r.film ? [r.film] : [])]))].filter((x) => /^Q\d+$/.test(x)).sort();
+  for (let i = 0; i < ids.length; i += 200) {
+    const v = ids.slice(i, i + 200).map((x) => `wd:${x}`).join(' ');
+    for (const r of await net.sparql(`SELECT ?s ?l WHERE { VALUES ?s { ${v} } ${label('s', 'l')} }`)) if (r.l) names.set(r.s!, r.l);
+    for (const r of await net.sparql(`SELECT DISTINCT ?s WHERE { VALUES ?s { ${v} } ?s wdt:P57 ?d }`)) directed.add(r.s!);
+  }
+  return bare.filter((r) => names.has(r.s)).sort((a, b) => a.t.localeCompare(b.t) || a.s.localeCompare(b.s))
+    .map((r) => ({ ...r, label: names.get(r.s)!, isFilm: String(directed.has(r.s)), ...(r.film && names.has(r.film) ? { filmLabel: names.get(r.film)! } : {}) }));
 }
 
 const idOf = (u: string) => u.split('/').pop()!;
