@@ -1,3 +1,4 @@
+import { billedAs } from '../../../engine';
 import { useGame } from '../game/store';
 import { logoUrl, StudioPlate } from '../design/art';
 import { useMemo, useState } from 'react';
@@ -40,7 +41,7 @@ export function DatabaseScreen({ res }: { res: LoadResult }) {
   /** Display name for any id in the database. */
   const nameOf = (id: string): string => {
     const p = db.actors[id] ?? db.directors[id];
-    if (p) return `${p.name.first} ${p.name.last}`;
+    if (p) return billedAs(p.name);
     const rec = db.characters[id] ?? db.properties[id] ?? db.studios[id] ?? db.rights_holders[id] ?? db.franchises[id] ?? db.arcs[id] ?? db.films[id];
     if (rec) return 'title' in rec ? rec.title : rec.name;
     return id;
@@ -96,7 +97,7 @@ function ActorsView({ res, year, history }: { res: LoadResult; year: number; his
   // In a universe of real people, those still to arrive are a surprise.
   const rows = Object.values(db.actors).filter((a) => !res.universe?.rules || a.debutYear <= year)
     .map((a) => ({ a, s: personStatsAt(ctx.cfg, a, { year, week: 1 }).stats, g: byGenre ? skill(a) : 0 }))
-    .filter(({ a }) => !q || `${a.name.first} ${a.name.last}`.toLowerCase().includes(q.toLowerCase()))
+    .filter(({ a }) => !q || billedAs(a.name).toLowerCase().includes(q.toLowerCase()))
     .sort((x, y) => (byGenre ? y.g - x.g : sort === 'draw' ? (y.s.draw ?? 0) - (x.s.draw ?? 0) : x.a.name.last.localeCompare(y.a.name.last)));
   const sel = (selected && db.actors[selected]) || rows[0]?.a;
   return (
@@ -121,7 +122,7 @@ function ActorsView({ res, year, history }: { res: LoadResult; year: number; his
               {rows.map(({ a, s, g }) => (
                 <tr key={a.id} onClick={() => setSelected(a.id)} className={`${sel?.id === a.id ? 'sel' : ''} ${a.debutYear > year ? 'future' : ''}`}>
                   <td><Portrait person={a} size={22} /></td>
-                  <td>{a.name.first} {a.name.last}{profileOf(a) && <span className="star" title="Hand-written profile"> ✦</span>}</td>
+                  <td>{billedAs(a.name)}{profileOf(a) && <span className="star" title="Hand-written profile"> ✦</span>}</td>
                   <td>{year - a.birthYear}</td>
                   <td className="sub">{a.debutYear}</td>
                   <td className="sub">{words(a.career.curve)}</td>
@@ -155,7 +156,7 @@ function DirectorsView({ res, year, history }: { res: LoadResult; year: number; 
                 const s = personStatsAt(ctx.cfg, d, { year, week: 1 }).stats;
                 return (
                   <tr key={d.id} onClick={() => setSelected(d.id)} className={`${sel?.id === d.id ? 'sel' : ''} ${d.debutYear > year ? 'future' : ''}`}>
-                    <td>{d.name.first} {d.name.last}</td>
+                    <td>{billedAs(d.name)}</td>
                     <td>{year - d.birthYear}</td>
                     <td className="sub">{profileOf(d)?.specialty ?? personaOf(d.tags)}</td>
                     <td><StatCell v={s.vision!} /></td><td><StatCell v={s.craft!} /></td>
@@ -187,14 +188,14 @@ function ExecutivesView({ res, year }: { res: LoadResult; year: number }) {
           <thead><tr><th>Name</th><th>Age</th><th>Does</th><th>In {year}</th><th>Known for</th></tr></thead>
           <tbody>{rows.map((x) => { const j = jobIn(x, year); return (
             <tr key={x.id} onClick={() => setSelected(x.id)} className={`${sel.id === x.id ? 'sel' : ''} ${execWorking(x, year) ? '' : 'future'}`}>
-              <td>{x.name.first} {x.name.last}</td><td>{year - x.birthYear}</td><td className="sub">{x.roles.join(', ')}</td>
+              <td>{billedAs(x.name)}</td><td>{year - x.birthYear}</td><td className="sub">{x.roles.join(', ')}</td>
               <td className="sub">{!execWorking(x, year) ? (x.debutYear > year ? `from ${x.debutYear}` : 'retired') : j ? `${j.title}, ${db.studios[j.studioId]?.shortName}` : 'independent'}</td>
               <td className="sub">{Object.keys(x.genres).map((g) => db.genres[g]?.name).join(', ')}</td></tr>); })}</tbody>
         </table></div>
       </section>
       <section className="panel card">
         <div className="card-head"><Portrait person={sel} size={96} /><div>
-          <div className="kicker">{sel.roles.join(' and ')}</div><h1>{sel.name.first} {sel.name.last}</h1>
+          <div className="kicker">{sel.roles.join(' and ')}</div><h1>{billedAs(sel.name)}</h1>
           <div className="sub">Born {sel.birthYear} · in the business {sel.debutYear}–{sel.retireYear ?? ''} · {sel.nationality}</div><p className="bio">{sel.bio}</p></div></div>
         {sel.jobs.length > 0 && <><h3>Jobs</h3><table className="dense"><tbody>{sel.jobs.map((j, i) => <tr key={i}><td>{j.from}–{j.to ?? ''}</td><td>{j.title}</td><td>{db.studios[j.studioId]?.name}</td></tr>)}</tbody></table></>}
         {films.length > 0 && <><h3>Produced <span className="sub">({films.length})</span></h3><div className="scroll"><table className="dense"><tbody>{films.map((f) => <tr key={f.id}><td>{f.year}</td><td>{f.title}</td><td className="sub">{db.studios[f.studioId]?.shortName}</td><td>{money(f.gross.domestic + f.gross.international)}</td></tr>)}</tbody></table></div></>}
@@ -220,7 +221,7 @@ function PersonCard({ person, kind, res, credits, year }: {
         {kind === 'actor' && <Portrait person={person as Actor} size={96} />}
         <div>
           <div className="kicker">{profile?.specialty ?? personaOf(person.tags)}</div>
-          <h1>{person.name.first} {person.name.last}</h1>
+          <h1>{billedAs(person.name)}</h1>
           <div className="sub">Born {person.birthYear} · debut {person.debutYear} · {person.nationality} · {person.debutYear > year ? `not working yet in ${year}` : `asks ${money(fee)} in ${year}`}</div>
           <p className="bio">{person.bio}</p>
         </div>

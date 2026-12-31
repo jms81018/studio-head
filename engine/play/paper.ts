@@ -1,3 +1,4 @@
+import { billedAs } from '../model/entities';
 import { lengthShowings } from '../sim/length';
 import { gossipColumn, type ColumnItem } from './gossip';
 /**
@@ -325,7 +326,7 @@ export interface FrontPage {
 
 const personName = (ctx: SimContext, id: string) => {
   const p = ctx.db.actors[id] ?? ctx.db.directors[id];
-  return p ? (p.name.billing ?? `${p.name.first} ${p.name.last}`) : 'someone';
+  return p ? (billedAs(p.name)) : 'someone';
 };
 
 const RECORD_PHRASE: Record<RecordKind, string> = {

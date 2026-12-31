@@ -20,7 +20,7 @@ tracked file holds imported records.
 
 A film is kept when one of your studios released it. If old films are missing, their distributor probably went by another name then: add that name to the studio's `aliases` in `studios.json`.
 
-Options: `--start 2008`, `--actors 640`, `--directors 75`, `--executives 80`, `--out <folder>`.
+Options: `--start 2008`, `--actors 650`, `--directors 75`, `--executives 80`, `--out <folder>`.
 
 ## Sources
 
@@ -34,6 +34,7 @@ Ids are Wikidata's (`real_2008:actor.q123`), so a person keeps one id in every p
 ## Who gets in
 
 Films: American films and co-productions covered by at least 10 Wikipedia languages; no television films, shorts or documentaries.
+A film counts from when it first came out: an older one shown again later is left out.
 
 - **Barred:** no birth date in the source; born less than 19 years before the start year (so nobody is under 18 at any
   time in the first year); died before the start; no film before the start.
@@ -181,7 +182,7 @@ Written to `networks.json` and `shows.json` in the mod. Television itself is swi
 `Importer/networks.json` is optional. `television.txt` in the same folder lists the networks found and companies without a studio.
 
 ```json
-{ "networks": [{ "name": "Channel One", "shortName": "One", "kind": "premium", "reach": 75, "skip": false }],
+{ "networks": [{ "name": "Channel One", "shortName": "One", "called": "Channel 1", "kind": "premium", "reach": 75, "skip": false }],
   "makers": { "Pine Pictures": ["Tall Pine Television"] },
   "skipShows": ["A Show To Leave Out"] }
 ```

@@ -5,6 +5,7 @@
  * until the night. All luck comes from its own dice, keyed by body, year, category and candidate, so watching can't change a game,
  * and the years before a game began can be worked out again whenever somebody looks.
  */
+import { billedAs } from '../model/entities';
 import { settleAwardRumors, awardRumor, type GossipState, type RumorContext } from './gossip';
 import { Rng } from '../rng/rng';
 import { absWeek } from '../ai/bots';
@@ -328,7 +329,7 @@ export function awardGossip(ctx: SimContext, play: PlaySave, films: ReadonlyMap<
 
 // ─── What the studio and the trades say ──────────────────────────────────────
 
-const nameOf = (ctx: SimContext, id: string) => { const p = ctx.db.actors[id] ?? ctx.db.directors[id]; return p ? p.name.billing ?? `${p.name.first} ${p.name.last}` : 'somebody'; };
+const nameOf = (ctx: SimContext, id: string) => { const p = ctx.db.actors[id] ?? ctx.db.directors[id]; return p ? billedAs(p.name) : 'somebody'; };
 export const awardName = (b: AwardBody) => b.shortName ?? b.name;
 export const categoryName = (b: AwardBody | undefined, id: string) => b?.categories.find((c) => c.id === id)?.name ?? id.replace(/_/g, ' ');
 

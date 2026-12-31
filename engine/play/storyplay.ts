@@ -1,4 +1,5 @@
 /** Story booking inside a game: how worn each moment is, and what a film's booked story is worth when it opens. */
+import { billedAs } from '../model/entities';
 import type { FilmPlan } from '../model/production';
 import type { GameDate } from '../model/world';
 import { Rng } from '../rng/rng';
@@ -169,7 +170,7 @@ export function storyReport(ctx: SimContext, play: PlaySave, p: Production, plan
   const script = plan.script, parts = storyParts(ctx, script, plan.cast), draft = storyDraft(ctx, script), card = p.story ?? draft;
   const rng = new Rng(`${play.saveSeed}:told:${p.id}`), used = new Set<string>();
   const helm = ctx.db.directors[plan.directorId];
-  const who = (x: { name: { first: string; last: string; billing?: string | undefined } } | undefined) => (x ? x.name.billing ?? `${x.name.first} ${x.name.last}` : 'the cast');
+  const who = (x: { name: { first: string; last: string; billing?: string | undefined } } | undefined) => (x ? billedAs(x.name) : 'the cast');
   const words = (at: number) => {
     const s = card[at]!, b = ctx.db.story_beats[s.beatId ?? ''];
     const first = b && rolesOf(b, s.way)[0];

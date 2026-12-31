@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  absWeek, advanceWeek, combinePackSources, contextFor, defaultBalance, gameContext, leadOnFilm, loadPacks, memoryPackSource, playContext, rivalSlate, startGame, type Game, type SimContext,
+  absWeek, advanceWeek, combinePackSources, contextFor, defaultBalance, gameContext, leadOnFilm, loadPacks, memoryPackSource, playContext, rivalSlate, soldFilm, startGame, type Game, type SimContext,
 } from '../engine';
 import { fsPackSource } from '../platform/node/fsPackSource';
 import { pickStudios } from '../tools/import/studios';
@@ -59,6 +59,12 @@ describe('planned films', () => {
     const x = rivalSlate(playContext(gameContext(ctx, g.world), g.play), g.play, 2008).find((f) => f.record.title === 'Planned 5')!.record;
     expect(x.budget).toBeGreaterThan(1e6);
   });
+  it('go to the studio they were made with when yours has to let them go', () => {
+    const play = startGame(ctx, ME, 2008, 'plan').play, f = res.db.planned_films['alt:film.plan3']!;
+    const partner = Object.values(ctx.db.studios).find((s) => s.id !== ME && !s.producer)!.id;
+    for (const saveSeed of ['a', 'b', 'c', 'd']) expect(soldFilm(ctx, { ...play, saveSeed }, { ...f, partners: ['A company outside the game', partner] })?.studioId).toBe(partner);
+  });
+
   it('book their own cast, and replace someone who is working for you', () => {
     const s = ctx.cfg.studioSim;
     const shoot = absWeek({ year: 2008, week: 45 }) - s.leadTimeWeeks;

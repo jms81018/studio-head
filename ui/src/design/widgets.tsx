@@ -39,7 +39,7 @@ export function WeekColumns({ values, max }: { values: number[]; max?: number })
 }
 
 /** A number that counts up to its value. */
-export function CountUp({ value, format, ms = 1200 }: { value: number; format: (v: number) => string; ms?: number }) {
+export function CountUp({ value, format, ms = 700 }: { value: number; format: (v: number) => string; ms?: number }) {
   const [v, setV] = useState(0);
   useEffect(() => {
     let raf = 0;
@@ -50,7 +50,9 @@ export function CountUp({ value, format, ms = 1200 }: { value: number; format: (
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    // Animation can stand still in a covered window: the real number is always there on time.
+    const end = setTimeout(() => { cancelAnimationFrame(raf); setV(value); }, ms);
+    return () => { cancelAnimationFrame(raf); clearTimeout(end); };
   }, [value, ms]);
   return <>{format(v)}</>;
 }

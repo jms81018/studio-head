@@ -2,6 +2,7 @@
  * Your world beside the one it left (docs/proposals/what-if.md, W3). Reads the running game, the pack's own content and,
  * for how things turned out, `reality`: results that live outside the game's content, so no rule can see them.
  */
+import { billedAs } from '../model/entities';
 import type { Reality } from '../model/pack';
 import type { FilmRecord } from '../model/world';
 import type { SaveWorld } from '../save/save';
@@ -31,7 +32,7 @@ const side = (r: { year: number; week: number; studioId: string }) => ({ year: r
 /** `packBase`: the content before any scenario. `all`: also show films whose date hasn't come yet. */
 export function worldTimeline(packBase: SimContext, ctx: SimContext, play: PlaySave, world: SaveWorld, reality: Reality = {}, all = false): Timeline {
   const now = absWeek(play.date);
-  const nameOf = (id?: string) => { const p = id ? ctx.db.actors[id] ?? ctx.db.directors[id] ?? packBase.db.actors[id] ?? packBase.db.directors[id] : undefined; return p && (p.name.billing ?? `${p.name.first} ${p.name.last}`.trim()); };
+  const nameOf = (id?: string) => { const p = id ? ctx.db.actors[id] ?? ctx.db.directors[id] ?? packBase.db.actors[id] ?? packBase.db.directors[id] : undefined; return p && (billedAs(p.name)); };
   const done = (r: FilmRecord): TimelineSide => {
     const lead = leadOnFilm(ctx.db, r)?.name;
     const director = nameOf(r.credits.find((c) => c.role === 'director')?.personId) ?? ctx.db.planned_films[r.planId ?? r.id]?.credits.find((c) => c.role === 'director')?.name;

@@ -9,6 +9,7 @@
  * Everything here is a pure function of (pack content, game state): the UI calls advanceWeek or
  * simUntil and renders what comes back.
  */
+import { billedAs } from '../model/entities';
 import { byGrade } from '../sim/pitch';
 import { coProducer, rightsCut } from './rightsDeals';
 import { cofinanceOn, othersShare, partnerOffers, settleStakes, stakeOffers, type FilmPartner } from './cofinance';
@@ -491,7 +492,7 @@ export function greenlightProblems(base: SimContext, play: PlaySave, c: FilmChoi
     const b = id === c.directorId || !role ? bookingClash(mine, id, from, to) : roleClash(ctx, mine, id, from, bookedUntil(ctx, role, from, to), role);
     if (!b) continue;
     const p = ctx.db.actors[id] ?? ctx.db.directors[id];
-    out.push(`${p ? `${p.name.first} ${p.name.last}` : id} is busy on ‘${b.title}’.`);
+    out.push(`${p ? billedAs(p.name) : id} is busy on ‘${b.title}’.`);
   }
   return out;
 }
@@ -1027,7 +1028,7 @@ export interface WeekReport {
 
 const personName = (ctx: SimContext, id: string) => {
   const p = ctx.db.actors[id] ?? ctx.db.directors[id];
-  return p ? (p.name.billing ?? `${p.name.first} ${p.name.last}`) : 'someone';
+  return p ? (billedAs(p.name)) : 'someone';
 };
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -1145,12 +1146,12 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
     // Real people arriving get the same welcome, the most promising first.
     if (!invent) {
       const arrivals = Object.values(ctx.db.actors).filter((a) => a.debutYear === date.year).sort((a, b) => b.stats.draw - a.stats.draw || a.id.localeCompare(b.id));
-      for (const a of arrivals.slice(0, 2)) news('newcomer', { name: `${a.name.first} ${a.name.last}`, age: date.year - a.birthYear, first: a.name.first });
+      for (const a of arrivals.slice(0, 2)) news('newcomer', { name: billedAs(a.name), age: date.year - a.birthYear, first: a.name.first });
     }
     if (fresh.actors.length || fresh.directors.length) {
       world.people = { actors: [...world.people.actors, ...fresh.actors], directors: [...world.people.directors, ...fresh.directors] };
       for (const a of fresh.actors.slice(0, 2)) {
-        news('newcomer', { name: `${a.name.first} ${a.name.last}`, age: date.year - a.birthYear, first: a.name.first });
+        news('newcomer', { name: billedAs(a.name), age: date.year - a.birthYear, first: a.name.first });
       }
       ctx = playContext(withTalent(ctx, fresh), play);
     }
@@ -1640,7 +1641,7 @@ export function advanceWeek(base: SimContext, game: Game): WeekReport {
         const g = (ctx.db.genres[h.pitch.script.genre]?.name ?? '').toLowerCase();
         const d = h.director ? ctx.db.directors[h.director.id] : undefined;
         inbox(play, date, 'scripts', `Writers' room: ‘${h.pitch.script.title}’ is in`,
-          `${h.about ? `The ${g} script about ${joined(h.about.characters.flatMap((id) => poolCharacter(ctx, play, id)?.name ?? []))}` : `The ${g} script`} we commissioned is on your desk, graded ${h.pitch.coverage} by the readers. ${h.pitch.script.logline}${d ? ` Written for ${d.name.first} ${d.name.last}, whose fee is locked if we go ahead.` : ''} It's in development; greenlight it or let it sit.`, true);
+          `${h.about ? `The ${g} script about ${joined(h.about.characters.flatMap((id) => poolCharacter(ctx, play, id)?.name ?? []))}` : `The ${g} script`} we commissioned is on your desk, graded ${h.pitch.coverage} by the readers. ${h.pitch.script.logline}${d ? ` Written for ${billedAs(d.name)}, whose fee is locked if we go ahead.` : ''} It's in development; greenlight it or let it sit.`, true);
       }
     }
   }

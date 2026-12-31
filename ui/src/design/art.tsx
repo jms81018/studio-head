@@ -1,3 +1,4 @@
+import { billedAs } from '../../../engine';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { logoAt, posterFor, type Actor, type Database, type Director, type Executive, type FilmRecord, type MadeFilm, type Studio } from '../../../engine';
 import * as PortraitGen from '../art/portrait.js';
@@ -13,7 +14,7 @@ import { textOn } from '../game/format';
 
 type Person = Pick<Actor | Director | Executive, 'id' | 'name' | 'gender' | 'birthYear' | 'portrait' | 'ext'>;
 
-const nameOf = (p: Person) => p.name.billing ?? `${p.name.first} ${p.name.last}`;
+const nameOf = (p: Person) => billedAs(p.name);
 const lookOf = (p: Person) => (p.ext?.look && typeof p.ext.look === 'object' ? (p.ext.look as Record<string, unknown>) : undefined);
 export const portraitPerson = (p: Person) => ({ id: p.id, name: nameOf(p), gender: p.gender, birthYear: p.birthYear, look: lookOf(p), photo: assetUrl(p.portrait) });
 

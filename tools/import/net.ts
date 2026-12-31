@@ -59,6 +59,32 @@ export class Net {
     return out;
   }
 
+  /** Where Wikipedia sends each old page name today: only those that moved. */
+  async moved(titles: readonly string[]): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    const file = (t: string) => this.file(`moved:${t}`);
+    const left = [...new Set(titles)].filter((t) => {
+      if (!existsSync(file(t))) return true;
+      const to = gunzipSync(readFileSync(file(t))).toString('utf8');
+      if (to) out.set(t, to);
+      this.cached++;
+      return false;
+    });
+    for (const part of chunks(left, 50)) {
+      const params = new URLSearchParams({ action: 'query', titles: part.join('|'), redirects: '1', format: 'json', formatversion: '2', maxlag: '5' });
+      const raw = await this.fetch('wikipedia', `https://en.wikipedia.org/w/api.php?${params}`, {}) as { query?: { redirects?: { from: string; to: string; tofragment?: string }[]; normalized?: { from: string; to: string }[] } };
+      const tidy = new Map((raw.query?.normalized ?? []).map((r) => [r.from, r.to]));
+      // A redirect to one part of a page is a mention, not an article of their own.
+      const sent = new Map((raw.query?.redirects ?? []).filter((r) => !r.tofragment).map((r) => [r.from, r.to]));
+      for (const t of part) {
+        const name = tidy.get(t) ?? t, to = sent.get(name) ?? name;
+        if (to !== t) out.set(t, to);
+        this.save(file(t), to === t ? '' : to);
+      }
+    }
+    return out;
+  }
+
   /** The opening of one article as it stood on a day ("2008-01-15"), '' if it didn't exist yet. */
   async introAsOf(title: string, day: string, hops = 2): Promise<string> {
     const text = await this.oldIntro(title, day);

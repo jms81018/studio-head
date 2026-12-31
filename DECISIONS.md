@@ -608,4 +608,8 @@ Design: [docs/proposals/universes.md](docs/proposals/universes.md). Gap analysis
 - **No list is cut short.** Long lists load as you scroll.
 - **Second drafts for commissions: built, off.** A commissioned script is one draw, with no net, unlike the desk. Off until the owner has seen the money test.
 - **Fan reaction on openings: still off,** being measured.
-- The desktop window keeps drawing when another window covers it, and bars and photos no longer wait for an animation.
+- The desktop window keeps drawing when another window covers it, and bars, photos and counting numbers no longer wait for an animation.
+- **A film your studio can't afford at the start goes to the studio it was really made with**, not to a random one.
+- **Opening night's forecast was checked and left alone**: over 333 films in the base game its range held 80% of the time and it said 70% would make money; 68% did.
+- **Importer:** a film is dated by when it first came out, so old films shown again later are left out (history starts in 1980). Renamed pages are followed, so nobody loses their
+  credits. Networks can carry the name and the first year they had (`called`, `from` in networks.json). 650 actors by default.

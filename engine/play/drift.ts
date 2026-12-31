@@ -3,6 +3,7 @@
  * another date, another studio, or are never made. Worked out once at the start from the save's seed, for reasons a studio
  * could have: who suits the part, who is about as famous, who is free. The news breaks when the decision falls.
  */
+import { billedAs } from '../model/entities';
 import type { Actor, Director, PlannedCredit, PlannedFilm } from '../model/entities';
 import { Rng } from '../rng/rng';
 import { absWeek, fromAbsWeek } from '../ai/bots';
@@ -36,7 +37,7 @@ export function driftRivals(ctx: SimContext, level: WorldHistory, studioId: stri
   const job = (id: string, w: number) => { const l = jobs.get(id); if (l) l.push(w); else jobs.set(id, [w]); };
   for (const f of all) for (const c of f.credits) if (c.personId && (c.role === 'lead' || c.role === 'voice' || c.role === 'director')) job(c.personId, opens(f));
   const free = (id: string, w: number) => !(jobs.get(id) ?? []).some((x) => Math.abs(x - w) < 26);
-  const name = (x: Actor | Director) => x.name.billing ?? `${x.name.first} ${x.name.last}`.trim();
+  const name = (x: Actor | Director) => billedAs(x.name);
   const studio = (id: string) => ctx.db.studios[id]?.shortName ?? ctx.db.studios[id]?.name ?? id;
   const month = (w: number) => { const d = fromAbsWeek(w); return `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Math.min(11, Math.floor(((d.week - 1) * 12) / 52))]} ${d.year}`; };
 

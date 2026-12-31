@@ -74,7 +74,7 @@ export function FilmResults({ filmId }: { filmId: string }) {
       </div>
       <div className="ig-grid">
         <section style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>
-          <FilmPoster title={f.title} genreId={f.genre} year={f.release.year} studio={studio.name} cast={leads} director={ctx.db.directors[f.directorId]} width={170} poster={posterFor(ctx.db, f)} />
+          <FilmPoster title={f.title} genreId={f.genre} year={f.release.year} studio={studio.name} cast={leads} director={ctx.db.directors[f.directorId]} rating={f.rating ?? "PG"} width={170} poster={posterFor(ctx.db, f)} />
           <div>
             <h3>Worldwide</h3>
             <div className="ig-big"><CountUp value={f.worldwide} format={money} /></div>

@@ -103,7 +103,7 @@ export function executives(o: {
     const estimated = [...(p.born ? [] : ['birthYear']), ...(p.gender ? [] : ['gender']), ...(firstYear === Infinity ? ['debutYear'] : []), ...(mine.some((j) => !j.boss.from) ? ['jobs'] : [])];
     const debut = Math.min(o.startYear - 1, firstYear === Infinity ? born + 25 : firstYear, ...mine.flatMap((j) => (j.boss.from ? [j.boss.from] : [])));
     return {
-      id: o.id(id), name: { first: first!, last: rest.join(' ') || first! }, gender: genderOf(p.gender), birthYear: born, debutYear: debut,
+      id: o.id(id), name: { first: first!, last: rest.join(' ') || first!, ...(rest.length ? {} : { billing: first! }) }, gender: genderOf(p.gender), birthYear: born, debutYear: debut,
       nationality: p.countries.includes('US') ? 'US' : p.countries[0] ?? 'US', bio: '',
       roles: [...(films.length || !mine.length || o.always.has(id) ? ['producer' as const] : []), ...(mine.length ? ['executive' as const] : [])],
       jobs: mine.map((j) => ({ studioId: j.studioId, title: j.boss.title[0]!.toUpperCase() + j.boss.title.slice(1), from: j.boss.from ?? o.startYear - 1 })),

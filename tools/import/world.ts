@@ -32,7 +32,7 @@ import { fetchShows, seasonRatings, showPeople, television, type TvSettings } fr
 import { keyframes } from '../../engine/sim/util';
 
 const START = Number(arg('start') ?? 2008);
-const ACTORS = Number(arg('actors') ?? 640);
+const ACTORS = Number(arg('actors') ?? 650);
 const DIRECTORS = Number(arg('directors') ?? 75);
 const STUDIOS = 18;
 /** New people a year, keeping the working pool about level (docs/importer.md). */
@@ -193,7 +193,7 @@ async function main() {
     const [first, ...rest] = c.person.name.replace(/\s*\(.*\)$/, '').split(' ');
     const estimated = [!c.person.gender && 'gender', !c.person.countries.length && 'nationality', !c.person.firstFilm && 'debutYear', c.person.born!.length <= 4 && 'birthYear'].filter(Boolean);
     return {
-      id: pid(kind, c.id), name: { first: first!, last: rest.join(' ') || first! },
+      id: pid(kind, c.id), name: { first: first!, last: rest.join(' ') || first!, ...(rest.length ? {} : { billing: first! }) },
       gender: /female|woman/.test(c.person.gender ?? '') ? 'female' : /^(male|man|cisgender man|trans man)/.test(c.person.gender ?? '') ? 'male' : 'nonbinary',
       birthYear: Number(c.person.born!.slice(0, 4)), debutYear: arrives ?? Math.min(START - 1, debutOf(c, s, kind === 'actor' ? 5 : 16)),
       nationality: c.person.countries.includes('US') ? 'US' : c.person.countries[0] ?? 'US', bio: '',

@@ -3,6 +3,7 @@
  * starts, and kept in the save as whole film records laid over the pack's. Every other rule then plays on from them without
  * knowing. The log keeps one line per difference, whoever caused it.
  */
+import { billedAs } from '../model/entities';
 import { creditFor, scenarioClashes } from '../content/scenarios';
 import type { Film, PlannedCredit, PlannedFilm, Scenario, WhatIfChange } from '../model/entities';
 import type { CastSlot } from '../model/production';
@@ -17,7 +18,7 @@ import type { FilmChoices } from './desk';
 import { ownerName } from './owners';
 import type { Decision, PlaySave } from './state';
 
-const nameOf = (ctx: SimContext, id: string) => { const p = ctx.db.actors[id] ?? ctx.db.directors[id]; return p ? p.name.billing ?? `${p.name.first} ${p.name.last}`.trim() : id; };
+const nameOf = (ctx: SimContext, id: string) => { const p = ctx.db.actors[id] ?? ctx.db.directors[id]; return p ? billedAs(p.name) : id; };
 const creditName = (ctx: SimContext, c: { personId?: string; name?: string } | undefined) => (c?.personId && (ctx.db.actors[c.personId] ?? ctx.db.directors[c.personId]) ? nameOf(ctx, c.personId) : c?.name);
 const studioName = (ctx: SimContext, id: string) => ctx.db.studios[id]?.shortName ?? ctx.db.studios[id]?.name ?? id;
 const monthYear = (d: { year: number; week: number }) => `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Math.min(11, Math.floor(((d.week - 1) * 12) / 52))]} ${d.year}`;

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { applyTopGrosses, openingsFrom, topGrosses, topWeekends } from '../tools/import/openings';
 import { dollars, field, names, parseInfobox, releaseDate } from '../tools/import/infobox';
+import { reissues } from '../tools/import/sources';
 import { contextFor, defaultBalance, loadPacks, Rng, universeConfig } from '../engine';
 import { fsPackSource } from '../platform/node/fsPackSource';
 import { ACTOR_MIX, creditsByPerson, fameAt } from '../tools/import/fame';
@@ -308,5 +309,14 @@ describe('awards settings', () => {
     const text = readFileSync('packs/base/awards.json', 'utf8');
     expect(readAwards(text).every((a) => a.past === false)).toBe(true);
     expect(() => readAwards('[{"id":"x:award.y"}]')).toThrow(/awards\.json has a mistake/);
+  });
+});
+
+describe('importer: films shown again', () => {
+  it('leaves out an old film that only came back later, and keeps one that reached America late', () => {
+    const first = new Map([['old', '1973-07-26'], ['late', '1978-05-01'], ['new', '1984-02-01']]);
+    const us = new Map([['old', '1973-08-19'], ['late', '1981-03-01']]);
+    expect(reissues(['old', 'late', 'new', 'undated'], first, us, 1980)).toEqual(['old']);
+    expect(reissues(['old'], first, new Map(), 1980)).toEqual(['old']);
   });
 });

@@ -65,6 +65,15 @@ export async function fetchStreamingServices(net: Net): Promise<string[]> {
   return [...new Set(rows.map((r) => r.n!))];
 }
 
+/** Films from before the first year, found only because they were shown again later, somewhere. One that reached America late still counts. */
+export function reissues(ids: readonly string[], first: ReadonlyMap<string, string>, us: ReadonlyMap<string, string>, from: number): string[] {
+  const before = (d: string | undefined) => d !== undefined && new Date(d).getUTCFullYear() < from;
+  return ids.filter((id) => before(first.get(id)) && (us.get(id) === undefined || before(us.get(id))));
+}
+
+/** Whose page each title is. */
+const peopleOf = async (net: Net, titles: readonly string[]) => new Map((await net.sparql(`SELECT ?t ?p WHERE { VALUES ?n { ${titles.map((t) => `${JSON.stringify(t)}@en`).join(' ')} } ?a schema:name ?n; schema:isPartOf <https://en.wikipedia.org/>; schema:about ?p. BIND(STR(?n) AS ?t) }`)).map((r) => [r.t!, r.p!]));
+
 /** Theatrical-scale American films (including co-productions) first shown in these years. */
 export async function fetchFilms(net: Net, from: number, to: number, minLinks: number): Promise<SourceFilm[]> {
   const films = new Map<string, SourceFilm>();
@@ -98,7 +107,7 @@ export async function fetchFilms(net: Net, from: number, to: number, minLinks: n
     }
   }
   const ids = [...films.keys()].sort();
-  const usDate = new Map<string, string>();
+  const usDate = new Map<string, string>(), firstDate = new Map<string, string>();
   const scores = new Map<string, { by: string; how: string; v: string }[]>();
   n = 0;
   for (const part of buckets(ids, 120)) {
@@ -122,11 +131,13 @@ export async function fetchFilms(net: Net, from: number, to: number, minLinks: n
       push(scores as Map<string, unknown[]>, r.f!, { by: r.by!, how: r.how ?? '', v: r.v! });
     }
     for (const r of await net.sparql(`SELECT ?f (MIN(?d) AS ?date) WHERE { VALUES ?f { ${v} } ?f p:P577 ?s. ?s ps:P577 ?d; pq:P291 ${usa} } GROUP BY ?f`)) usDate.set(r.f!, r.date!);
+    for (const r of await net.sparql(`SELECT ?f (MIN(?d) AS ?date) WHERE { VALUES ?f { ${v} } ?f wdt:P577 ?d } GROUP BY ?f`)) firstDate.set(r.f!, r.date!);
     for (const r of await net.sparql(`SELECT ?f ?p (MAX(?a) AS ?amount) WHERE { VALUES ?f { ${v} } VALUES (?p ?n) { (p:P2142 psv:P2142) (p:P2130 psv:P2130) } ?f ?p ?s. ?s ?n ?x. ?x wikibase:quantityAmount ?a; wikibase:quantityUnit wd:Q4917 } GROUP BY ?f ?p`)) {
       const f = films.get(r.f!)!;
       if (r.p!.endsWith('P2142')) f.worldwide = Number(r.amount); else f.budget = Number(r.amount);
     }
   }
+  for (const id of reissues([...films.keys()], firstDate, usDate, from)) films.delete(id);
   for (const f of films.values()) {
     const d = usDate.get(f.id);
     if (d && Math.abs(new Date(d).getUTCFullYear() - f.year) <= 1) { const x = new Date(d); f.year = x.getUTCFullYear(); f.month = x.getUTCMonth() + 1; f.day = x.getUTCDate(); }
@@ -160,7 +171,15 @@ export async function fetchFilms(net: Net, from: number, to: number, minLinks: n
   n = 0;
   for (const part of buckets(titles, 150)) {
     say(`matching cast names ${(n += part.length)} of ${titles.length}`);
-    for (const r of await net.sparql(`SELECT ?t ?p WHERE { VALUES ?n { ${part.map((t) => `${JSON.stringify(t)}@en`).join(' ')} } ?a schema:name ?n; schema:isPartOf <https://en.wikipedia.org/>; schema:about ?p. BIND(STR(?n) AS ?t) }`)) people.set(r.t!, r.p!);
+    for (const [t, p] of await peopleOf(net, part)) people.set(t, p);
+  }
+  // A page renamed since the film's article was written still means the same person.
+  const linked = new Set([...stars.values()].flat().filter((x) => !x.plain).map((x) => x.title));
+  say('following renamed pages');
+  const moved = await net.moved(titles.filter((t) => linked.has(t) && !people.has(t)));
+  for (const part of buckets([...new Set(moved.values())].sort(), 150)) {
+    const now = await peopleOf(net, part);
+    for (const [from, to] of moved) { const p = now.get(to); if (p) people.set(from, p); }
   }
   for (const [id, names] of stars) {
     const f = films.get(id)!;
@@ -236,6 +255,12 @@ export async function findPeople(net: Net, names: readonly string[]): Promise<Ma
     for (const r of await net.sparql(`SELECT ?t ?p WHERE { VALUES ?n { ${part.map((t) => `${JSON.stringify(t)}@en`).join(' ')} } ?a schema:name ?n; schema:isPartOf <https://en.wikipedia.org/>; schema:about ?p. ?p wdt:P31 wd:Q5. ${film} BIND(STR(?n) AS ?t) }`)) out.set(r.t!, r.p!);
     const rows = await net.sparql(`SELECT ?t ?p ?links WHERE { VALUES ?n { ${part.flatMap((t) => [`${JSON.stringify(t)}@en`, `${JSON.stringify(t)}@mul`]).join(' ')} } ?p rdfs:label ?n; wdt:P31 wd:Q5; wikibase:sitelinks ?links. ${film} BIND(STR(?n) AS ?t) }`);
     for (const r of rows.sort((a, b) => Number(b.links) - Number(a.links))) if (!out.has(r.t!)) out.set(r.t!, r.p!);
+  }
+  // An article that has since been renamed ("Pat Smith (actor)" to "Pat Smith"): the best known of that plain name.
+  const plain = new Map(list.filter((t) => !out.has(t) && / \([^)]*\)$/.test(t)).map((t) => [t, t.replace(/ \([^)]*\)$/, '')]));
+  if (plain.size) {
+    const again = await findPeople(net, [...plain.values()]);
+    for (const [t, short] of plain) { const p = again.get(short); if (p) out.set(t, p); }
   }
   return out;
 }

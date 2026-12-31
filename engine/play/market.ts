@@ -41,10 +41,12 @@ export function soldFilm(ctx: SimContext, play: PlaySave, f: PlannedFilm): Moved
   return studioId ? { planId: f.id, studioId, year: f.year, week: f.week } : undefined;
 }
 
-/** By size and specialty, as rivals' generated films are dealt out. */
+/** The studio it was made with, if there is one; else by size and specialty, as rivals' generated films are dealt out. */
 function buyer(ctx: SimContext, play: PlaySave, f: PlannedFilm, rng: Rng): string | undefined {
   const own = ctx.cfg.boxOffice.rivalStudios;
   const studios = Object.values(ctx.db.studios).filter((s) => s.id !== play.studioId && (!s.producer || s.producer.owns));
+  const partner = f.partners.find((id) => studios.some((s) => s.id === id));
+  if (partner) return partner;
   return studios.length ? rng.weighted(studios, (s) => (own ? own.tierWeight[s.tier] * (own.offGenre + Math.max(0, s.genreSpecialties[f.genre] ?? 0)) : 1)).id : undefined;
 }
 

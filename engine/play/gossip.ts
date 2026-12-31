@@ -10,6 +10,7 @@
  * False rumors use the same templates with the facts flipped or a plausible wrong name, so they read
  * like true ones; the source's voice and record are how you tell them apart.
  */
+import { billedAs } from '../model/entities';
 import type { GossipSource } from '../model/entities';
 import { absWeek, fromAbsWeek } from '../ai/bots';
 import { isWorking, personStatsAt } from '../sim/aging';
@@ -115,7 +116,7 @@ const setWhat = (ctx: SimContext, k: string) => phrase(ctx.db, `set_${k}`, SET_W
 
 const personName = (ctx: SimContext, id: string | undefined) => {
   const p = id ? ctx.db.actors[id] ?? ctx.db.directors[id] : undefined;
-  return p ? `${p.name.first} ${p.name.last}` : 'someone';
+  return p ? billedAs(p.name) : 'someone';
 };
 
 export interface RumorContext {

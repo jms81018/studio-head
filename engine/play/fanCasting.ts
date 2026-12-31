@@ -3,6 +3,7 @@
  * chooses, the film opens, and either side can turn out to be wrong.
  * Information only: nothing here changes hype, takings, fees or quality. Fans use only what everybody can see. Its own dice.
  */
+import { billedAs } from '../model/entities';
 import { absWeek } from '../ai/bots';
 import type { CastSlot, Script } from '../model/production';
 import type { FilmRecord } from '../model/world';
@@ -117,7 +118,7 @@ export function announceCharacters(ctx: SimContext, play: PlaySave, world: Pick<
 }
 
 export interface FanNews { key: string; seed: string; vars: Record<string, string>; refs: string[] }
-const personOf = (ctx: SimContext, id: string) => { const a = ctx.db.actors[id]; return a ? `${a.name.first} ${a.name.last}` : 'someone new'; };
+const personOf = (ctx: SimContext, id: string) => { const a = ctx.db.actors[id]; return a ? billedAs(a.name) : 'someone new'; };
 
 /** What fans are saying this week about the scripts we have announced. */
 export function campaignNews(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 'films'>, now: number): FanNews[] {

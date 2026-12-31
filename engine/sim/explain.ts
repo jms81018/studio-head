@@ -3,6 +3,7 @@
  * simulation already kept (box office factors, scores, costs). The results screen shows the
  * strongest few, so a flop never feels random when it had a cause.
  */
+import { billedAs } from '../model/entities';
 import type { FilmResult } from './film';
 import type { SimContext } from './quality';
 import { minutesText } from './length';
@@ -98,7 +99,7 @@ const STAT_WORD: Record<string, string> = { consistency: 'consistency', professi
 export function behindTheScenes(ctx: SimContext, r: Omit<FilmResult, 'competitors'>): SceneNote[] {
   const name = (id: string) => {
     const p = ctx.db.actors[id] ?? ctx.db.directors[id];
-    return p ? `${p.name.first} ${p.name.last}` : id.split('.').pop()!;
+    return p ? billedAs(p.name) : id.split('.').pop()!;
   };
   const out: SceneNote[] = [];
   if (r.quality.event === 'troubled') out.push({ text: 'A troubled shoot: problems on set cost the film.', tone: 'bad' });

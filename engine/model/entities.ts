@@ -25,6 +25,9 @@ const PersonName = z.object({
   billing: z.string().optional(),
 });
 
+/** How someone is called on screen: one name for those who use one. */
+export const billedAs = (n: { first: string; last: string; billing?: string | undefined }) => n.billing ?? `${n.first} ${n.last}`.trim();
+
 /**
  * Career shape. `curve` picks a preset from config/balance.json → aging.curves.
  * `peakAge` optionally overrides the preset's peak age for this person.

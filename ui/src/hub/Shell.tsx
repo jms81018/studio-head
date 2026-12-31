@@ -138,7 +138,7 @@ export function CommandBar() {
         {PAGES.map((p) => {
           const note = notes[p.label];
           return (
-            <button key={p.key} className={lit(p) ? 'on' : ''} aria-current={lit(p) ? 'page' : undefined} title={`${p.label} (${p.key})${note ? `: ${note.text}` : ''}`} onClick={() => p.view && g.setView(p.view)}>
+            <button key={p.key} className={lit(p) ? 'on' : ''} aria-current={lit(p) ? 'page' : undefined} title={`${p.label} (${p.key})${note ? `: ${note.text}` : ''}`} onClick={() => { if (p.view?.kind === 'talent') useTalentFilter.setState({ starred: false }); if (p.view) g.setView(p.view); }}>
               {p.label}{note?.hot && <span className="side-note" aria-label={note.text}>!</span>}
             </button>
           );

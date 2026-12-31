@@ -60,7 +60,7 @@ import * as Portrait from './portrait.js';
           <path d="M0,330 Q135,300 270,330 L270,400 L0,400 Z" fill="#f08a33" opacity=".5"/>
           ${as('Oswald')}<text x="${W / 2}" y="290" text-anchor="middle" font-family="'Oswald',sans-serif" font-weight="700" font-size="${fitTitle(f.title, 200, 34)}" fill="#fff" letter-spacing="3">${esc(f.title.toUpperCase())}</text>
           <text x="${W / 2}" y="308" text-anchor="middle" font-family="'Oswald',sans-serif" font-size="8" fill="#ffd2a8" letter-spacing="2.5">${esc(f.tagline.toUpperCase())}</text>
-          <text x="${W / 2}" y="340" text-anchor="middle" font-family="'Oswald',sans-serif" font-size="9" fill="#fff" letter-spacing="3">COMING SOON</text>${billing(f, id, true)}`;
+          <text x="${W / 2}" y="340" text-anchor="middle" font-family="'Oswald',sans-serif" font-size="9" fill="#fff" letter-spacing="3">${f.rating === 'NR' ? 'COMING SOON' : 'NOW PLAYING'}</text>${billing(f, id, true)}`;
       },
     },
     scifi: {

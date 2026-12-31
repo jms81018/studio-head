@@ -225,7 +225,7 @@ function Feature({ ctx, game, page, opened }: { ctx: SimContext; game: Game; pag
       <h3 className="bar">{top ? 'No. 1 this weekend' : 'Your office'}<small>nothing of ours opens soon</small></h3>
       <div className="lead1">
         <div className="frame">{rec && !star ? posterOf(ctx, rec) : <Photo person={star} year={save.date.year} />}</div>
-        <div>{top ? <><h2>{top.title}</h2><p>{studioShort(ctx, top.studioId)}{star && <>, with <PersonLink id={star.id} /></>}. {money(top.weekend)} in its {top.weeks === 1 ? 'first weekend' : `week ${top.weeks}`}, {money(top.total)} in all.</p></> : <p>Press “Next week” and the box office will start to move.</p>}
+        <div>{top ? <><h2>{top.title}</h2><p>{studioShort(ctx, top.studioId)}{star && <>, with <PersonLink id={star.id} /></>}{!star && studioShort(ctx, top.studioId).endsWith('.') ? '' : '.'} {money(top.weekend)} in its {top.weeks === 1 ? 'first weekend' : `week ${top.weeks}`}, {money(top.total)} in all.</p></> : <p>Press “Next week” and the box office will start to move.</p>}
           <button className="go" onClick={() => { g.setPhase('pitch'); g.setView({ kind: 'greenlight' }); }}>Greenlight a film</button></div>
         <div><HottestNames ctx={ctx} save={save} rows={5} /></div>
       </div>
@@ -475,7 +475,7 @@ function OurFilms({ ctx, save }: { ctx: SimContext; save: PlaySave }) {
               <td>{status}</td><td className="r">{price}</td>
             </tr>
           ))}</tbody>
-        </table> : <p className="story">{submissionsSetting(ctx, save) === 'off' ? 'Submissions are off: commission what you want.' : 'Nothing on the desk this week.'}</p>}
+        </table> : <p className="story">{submissionsSetting(ctx, save) === 'off' ? 'Submissions are off: commission what you want.' : 'No new scripts on the desk. You can commission one.'}</p>}
       </div>
     </section>
   );

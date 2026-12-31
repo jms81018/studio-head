@@ -1,3 +1,4 @@
+import { billedAs } from '../model/entities';
 import type { BalanceConfig } from '../config';
 import type { Film } from '../model/entities';
 import type { Database } from '../model/pack';
@@ -163,7 +164,7 @@ const isLead = (c: { role: string }) => c.role === 'lead' || c.role === 'voice';
 export function leadOnFilm(db: Database, film: Pick<FilmRecord, 'id' | 'credits'>): { id?: string; name: string } | undefined {
   const id = film.credits.find(isLead)?.personId;
   const person = id ? db.actors[id] : undefined;
-  if (person) return { id: person.id, name: `${person.name.first} ${person.name.last}`.trim() };
+  if (person) return { id: person.id, name: billedAs(person.name) };
   const planned = db.planned_films[film.id]?.credits.find(isLead);
   return planned && { ...(planned.personId && db.actors[planned.personId] ? { id: planned.personId } : {}), name: planned.name };
 }

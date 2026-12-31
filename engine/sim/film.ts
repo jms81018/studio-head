@@ -1,3 +1,4 @@
+import { billedAs } from '../model/entities';
 import type { FilmLength, FilmPlan } from '../model/production';
 import type { DiscoveredStats, FilmRecord, GameDate, StatChange } from '../model/world';
 import type { Rng } from '../rng/rng';
@@ -148,7 +149,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
 
   // 2. Who's on the poster (leads, else voice leads, else anyone)
   const { leads, draw: leadDraw, charisma: leadCharisma } = starPower(ctx, plan.cast, release.date);
-  const leadName = leads[0] ? (leads[0].name.billing ?? `${leads[0].name.first} ${leads[0].name.last}`) : 'the cast';
+  const leadName = leads[0] ? (billedAs(leads[0].name)) : 'the cast';
   const dNow = personStatsAt(ctx.cfg, director, plan.shootDate, ctx.statChanges).stats;
   const inspired = quality.performances.some((p) => p.inspired);
   const failedGamble = quality.performances.some((p) => p.againstType && !p.inspired);
@@ -162,7 +163,7 @@ export function simulateFilm(ctx: SimContext, input: SimulateFilmInput, rng: Rng
   const fresh = receive(ctx, {
     minutes: plan.script.length?.minutes ?? plan.script.written ?? usualRun, usualMinutes: usualRun,
     title: plan.script.title, genre, year: release.date.year, quality: finalQuality,
-    directorVision: dNow.vision!, directorCommercial: dNow.commercial!, directorName: `${director.name.first} ${director.name.last}`,
+    directorVision: dNow.vision!, directorCommercial: dNow.commercial!, directorName: billedAs(director.name),
     leadName, leadDraw, leadCharisma, budgetRatio: quality.budgetRatio, inspired, failedGamble, beatAudience: beats.audience + (input.story?.audience ?? 0) + (input.version?.audience ?? 0) + prep.audience + (input.edit?.audience ?? 0) + long.audience, ratingFx, ...(critics ? { storyCritics: critics } : {}),
   }, rng);
   const reception = input.notices ? { ...fresh, ...input.notices } : fresh;

@@ -8,6 +8,7 @@
  * What an agent says about a client's temperament is only as good as the agent. Claims are checked against what
  * the player has learned, never against the true number before then.
  */
+import { billedAs } from '../model/entities';
 import { byGrade } from '../sim/pitch';
 import type { Agent } from '../model/entities';
 import type { CastSlot } from '../model/production';
@@ -100,7 +101,7 @@ export function clientsOf(ctx: SimContext, agentId: string, year: number): strin
 
 const nameOf = (ctx: SimContext, id: string) => {
   const p = ctx.db.actors[id] ?? ctx.db.directors[id];
-  return p ? p.name.billing ?? `${p.name.first} ${p.name.last}` : 'someone';
+  return p ? billedAs(p.name) : 'someone';
 };
 
 // ─── Claims ─────────────────────────────────────────────────────────────────

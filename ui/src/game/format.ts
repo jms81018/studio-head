@@ -1,3 +1,4 @@
+import { billedAs } from '../../../engine';
 import type { GameDate } from '../../../engine';
 
 export const money = (v: number) => {
@@ -20,7 +21,7 @@ export const dateLabel = (d: GameDate) => {
 
 export const shortId = (id: string) => id.slice(id.indexOf('.') + 1);
 
-export const personName = (p: { name: { first: string; last: string; billing?: string } }) => p.name.billing ?? `${p.name.first} ${p.name.last}`;
+export const personName = (p: { name: { first: string; last: string; billing?: string } }) => billedAs(p.name);
 
 /** CSS class for a 0–100 stat. */
 export const statClass = (v: number) => (v >= 75 ? 'hi' : v >= 55 ? 'mid' : v >= 35 ? 'lo' : 'vlo');

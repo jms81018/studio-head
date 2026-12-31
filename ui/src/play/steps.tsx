@@ -81,6 +81,7 @@ export function PitchStep() {
   const covered = slateCovers(ctx, g.save);
   const open = covered ? openFilms(ctx, g.save) : [];
   const projects = g.save.projects ?? [];
+  const lastPlanned = Math.max(0, ...Object.values(ctx.db.planned_films).map((f) => f.year));
   const plan = sel?.pitch.script.planId;
   const rename = (title: string) => g.setDraft({ offer: { ...sel!, pitch: { ...sel!.pitch, script: { ...sel!.pitch.script, title } } } });
   const card = (o: PitchOffer, bought?: string, ours?: string) => {
@@ -121,7 +122,12 @@ export function PitchStep() {
         <div className="pitches">{held.map((h) => card(h, dateLabel(h.bought)))}</div>
         {g.offers.length > 0 && <h2 className="pitch-group">On the desk</h2>}
       </>)}
-      {!projects.length && !held.length && !g.offers.length && <p className="sub">Nothing is waiting. {open.length ? 'Bid for a rival film, or commission a script.' : 'Commission a script, or see what turns up next week.'}</p>}
+      {!projects.length && !g.offers.length && (
+        <div className="pitch-empty">
+          <p>{covered ? `No new scripts for now. Studios make their planned films first, and none of ours is due yet. Writers start sending new ideas around ${lastPlanned}.` : 'No new scripts on the desk this week.'}</p>
+          <div className="row"><button className="primary" onClick={() => g.setView({ kind: 'commission' })}>Commission a script</button>{open.length > 0 && <span className="sub">or bid for a rival's film with the button above</span>}</div>
+        </div>
+      )}
       <div className="pitches">{g.offers.map((o) => card(o))}</div>
       <div className="next"><CastSoFar />
         {plan && <label className="sub">Title <input value={sel!.pitch.script.title} maxLength={80} onChange={(e) => rename(e.target.value)} /></label>}

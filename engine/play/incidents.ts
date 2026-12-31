@@ -18,6 +18,7 @@
  * Everything here is pure: the weekly loop (play/week.ts) and the balance bots (ai/studioRun.ts) call
  * the same functions.
  */
+import { billedAs } from '../model/entities';
 import { filmCtx } from './contracts';
 import type { FilmPlan } from '../model/production';
 import { personStatsAt } from '../sim/aging';
@@ -162,7 +163,7 @@ const DEFAULTS: Record<IncidentKind, string> = { clash: 'ride', injury: 'double'
 
 const name = (ctx: SimContext, id: string | undefined) => {
   const p = id ? ctx.db.actors[id] ?? ctx.db.directors[id] : undefined;
-  return p ? `${p.name.first} ${p.name.last}` : 'someone';
+  return p ? billedAs(p.name) : 'someone';
 };
 
 /** The choices for an incident, priced for this film. The first is always the default. */

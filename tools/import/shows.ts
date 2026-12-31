@@ -11,7 +11,7 @@ import type { SourcePerson } from './sources';
 import { studioKey, type StudioPick } from './studios';
 
 /** Importer/networks.json, yours to edit: networks to change or skip, and which companies belong to a studio. */
-export interface TvSettings { networks?: { name: string; shortName?: string; kind?: Network['kind']; reach?: number; patience?: number; from?: number; skip?: boolean }[]; makers?: Record<string, string[]>; /** Titles to leave out. */ skipShows?: string[] }
+export interface TvSettings { networks?: { name: string; shortName?: string; kind?: Network['kind']; reach?: number; patience?: number; from?: number; /** The name it went by when the game opens. */ called?: string; skip?: boolean }[]; makers?: Record<string, string[]>; /** Titles to leave out. */ skipShows?: string[] }
 export interface SourceShow {
   id: string; title: string; article?: string; links: number; start: string; end?: string; networks: string[]; genres: string[]; minutes?: 30 | 60; companies: string[]; starring: { title: string; plain: boolean }[]; cast: string[]; premise?: string;
 }
@@ -165,14 +165,16 @@ export function television(src: { shows: readonly SourceShow[]; networks: Readon
   const chosen = [...by].flatMap(([id, l]) => {
     const n = src.networks.get(id), said = n && own.get(n.name.toLowerCase());
     if (!n || said?.skip || (!said && (l.length < FEWEST || n.country !== 'Q30' || n.kinds.some((k) => KIDS_NETWORK.test(k)) || l.filter((s) => (genreShares(s).animation ?? 0) > 0.4).length > l.length / 2))) return [];
-    return [{ n, said, shows: l, kind: said?.kind ?? networkKind(n.kinds) }];
+    // A show from before the network existed ran somewhere else first.
+    const since = said?.from;
+    return [{ n, said, shows: since === undefined ? l : l.filter((s) => yearOf(s.start) >= since), kind: said?.kind ?? networkKind(n.kinds) }];
   }).sort((a, b) => b.shows.length - a.shows.length || a.n.id.localeCompare(b.n.id));
   const all = genreMix(src.shows), most = Math.max(...chosen.map((c) => c.shows.length), 1);
   const networks = chosen.map(({ n, said, shows, kind }): Network => {
     const mix = genreMix(shows), first = Math.min(...shows.map((s) => yearOf(s.start)));
     const tastes = Object.fromEntries(GENRES.flatMap((g) => { const v = Math.round(Math.max(-15, Math.min(15, 8 * Math.log2((mix[g] * shows.length + 1) / (all[g] * shows.length + 1))))); return Math.abs(v) >= 3 ? [[o.genreId(g), v]] : []; }));
     return {
-      id: o.networkId(n.id), name: n.name, ...(said?.shortName ? { shortName: said.shortName } : {}), kind,
+      id: o.networkId(n.id), name: said?.called ?? n.name, ...(said?.shortName ? { shortName: said.shortName } : {}), kind,
       // A streaming service buys shows from its first one, not from the day the company began.
       from: said?.from ?? (kind === 'streaming' ? first : Math.min(n.from ?? first, first)),
       reach: said?.reach ?? Math.round(62 + 18 * Math.sqrt(shows.length / most)), patience: said?.patience ?? 60, tastes, bio: '', ext: { source: n.id, estimated: [...(said?.reach ? [] : ['reach']), ...(said?.patience ? [] : ['patience']), 'tastes'] },
@@ -188,6 +190,7 @@ export function television(src: { shows: readonly SourceShow[]; networks: Readon
     const home = s.networks.map((n) => kindOf.get(n)).find(Boolean);
     if (!home) continue;
     const year = yearOf(s.start), week = weekOf(s.start), running = year < o.startYear || s.start < `${o.startYear}-01-05`;
+    if (year < home.from) continue;
     // Those running are the best known a network can hold; later ones, the best known of each year.
     const key = `${home.id}:${running ? 'on' : year}`, held = room.get(key) ?? 0;
     if (held >= (running ? MOST[home.kind] : Math.ceil(MOST[home.kind] / 2))) continue;

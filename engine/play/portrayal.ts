@@ -4,6 +4,7 @@
  * The match and the fans' effect on the opening are off until the owner has seen them measured
  * (casting.match.enabled, characters.fans.enabled). Everything uses its own dice.
  */
+import { billedAs } from '../model/entities';
 import { absWeek } from '../ai/bots';
 import type { CastSlot, Script } from '../model/production';
 import { Rng } from '../rng/rng';
@@ -86,7 +87,7 @@ export function fanTake(ctx: SimContext, play: PlaySave, world: Pick<SaveWorld, 
   if (!c || !actor || !genre || slot.role === 'cameo') return undefined;
   const f = ctx.cfg.characters.fans;
   const last = lastPortrayal(ctx, play, world, id);
-  const name = (p: string) => { const a = ctx.db.actors[p]; return a ? `${a.name.first} ${a.name.last}` : 'the last one'; };
+  const name = (p: string) => { const a = ctx.db.actors[p]; return a ? billedAs(a.name) : 'the last one'; };
   let score: number, why: string, instead: string | undefined;
   if (last?.personId === slot.personId) {
     score = last.value;

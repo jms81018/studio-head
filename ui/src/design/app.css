@@ -328,7 +328,9 @@ tr.groups th { text-align: center; border-bottom: 0; color: var(--tx); } .sorthe
 .charpick .tablewrap { max-height: 300px; overflow: auto; }
 .char-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 14px; align-items: end; }
 .char-form input[type='number'] { width: 64px; }
-.charpage .charlist .well { max-height: calc(100vh - 240px); }
+.personpage.charpage .charlist { overflow: hidden; } .personpage.charpage .charlist > .pn { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.charlist .well { flex: 1; min-height: 0; overflow: hidden auto; } .charlist .h-table { table-layout: fixed; width: 100%; } .charlist .h-table th:first-child { width: 42%; } .charlist .h-table th:last-child { width: 44px; } .charlist .h-table td { overflow-wrap: anywhere; }
+.pitch-empty { border: 1px solid var(--line, #333); padding: 12px 14px; margin: 10px 0; } .pitch-empty p { margin: 0 0 10px; max-width: 70ch; } .pitch-empty .row { justify-content: flex-start; gap: 12px; align-items: center; }
 .charwho > span { flex: 1; text-align: left; } .charwho { gap: 8px; margin-bottom: 6px; align-items: center; }
 .popbar { display: inline-block; width: 110px; height: 8px; background: var(--line, #333); vertical-align: middle; }
 .popbar i { display: block; height: 100%; background: var(--accent, #d8a93a); }

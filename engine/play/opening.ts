@@ -2,6 +2,7 @@
  * Opening weekend told in four stages: Friday's estimate and the exit polls, the reviews, the weekend against the
  * rival, and the fallout. Pure reads of a result that already exists; nothing here changes the game.
  */
+import { billedAs } from '../model/entities';
 import { peopleNotes, type PeopleNote } from './peopleNews';
 import type { FilmRecord } from '../model/world';
 import { absWeek } from '../ai/bots';
@@ -168,12 +169,12 @@ export function openingStory(base: SimContext, game: Game, productionId: string)
     ...(rival ? { theirs: fridayNight(ctx, rival.film.opening, `${play.saveSeed}:friday:${rival.film.id}`) } : {}),
     exitGrade: exitGrade(r.audienceScore),
     exitLine: freshHeadline(ctx.db, new Rng(`${play.saveSeed}:exit:${p.id}`), `exit_poll_${mood}`, {
-      title: r.title, star: lead ? lead.name.billing ?? `${lead.name.first} ${lead.name.last}` : 'the lead',
+      title: r.title, star: lead ? billedAs(lead.name) : 'the lead',
     }, new Set()),
     ...(outlook ? { outlook } : {}), ...(p.told ? { told: p.told } : {}),
     chairman: freshHeadline(ctx.db, new Rng(`${play.saveSeed}:chairman:${p.id}`), `chairman_${moodOf(1 + (outlook?.profit.mid ?? 0) / Math.max(1, outlook?.cost ?? 1))}`, {
-      title: r.title, amount: moneyText(Math.abs(outlook?.profit.mid ?? 0)), cost: moneyText(outlook?.cost ?? 0), director: helm ? helm.name.billing ?? `${helm.name.first} ${helm.name.last}` : 'the director',
-      star: lead ? lead.name.billing ?? `${lead.name.first} ${lead.name.last}` : 'the lead',
+      title: r.title, amount: moneyText(Math.abs(outlook?.profit.mid ?? 0)), cost: moneyText(outlook?.cost ?? 0), director: helm ? billedAs(helm.name) : 'the director',
+      star: lead ? billedAs(lead.name) : 'the lead',
     }, new Set()),
     ...(helm ? { director: { personId: helm.id, critic: r.criticScore, films: earlier.length, average: earlier.length ? Math.round(earlier.reduce((t, f) => t + f.criticScore, 0) / earlier.length) : 0, place: 1 + earlier.filter((f) => f.criticScore > r.criticScore).length } } : {}),
     rank: weekendChart(ctx, game, p.release).find((x) => x.productionId === p.id)?.rank ?? null,

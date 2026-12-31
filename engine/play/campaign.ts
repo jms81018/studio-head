@@ -6,6 +6,7 @@
  * casting news and set leaks show on the meter as talk, because their effect on the opening is
  * already in the star power and against-type factors.
  */
+import { billedAs } from '../model/entities';
 import { Rng } from '../rng/rng';
 import { typicalMarketing } from '../sim/boxoffice';
 import { hypeEnabled, pressTour, tourCost, trailerPoints, trailerWeeksBefore, type TourOutcome, type TrailerTiming } from '../sim/hype';
@@ -131,7 +132,7 @@ export function campaignWeek(ctx: SimContext, play: PlaySave, p: Production, now
       const actor = ctx.db.actors[id];
       const slot = p.cast.find((x) => x.personId === id);
       if (!actor || !slot) continue;
-      const name = `${actor.name.first} ${actor.name.last}`;
+      const name = billedAs(actor.name);
       const problem = tourProblem(ctx, play, p, id);
       if (problem) {
         c.lines.push({ week: now, kind: 'tour', points: 0, counts: true, text: `${name} couldn't tour: ${problem}.` });
